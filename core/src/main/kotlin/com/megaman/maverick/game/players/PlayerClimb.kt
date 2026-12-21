@@ -133,20 +133,33 @@ fun playerClimbBehavior(player: MegaPlayer, params: ClimbParams): IBehavior = ob
     override fun init(vararg args: Any) {
         val body = player.body
         val ladderBody = ladder.body
+        val bounds = body.getBounds()
         when (player.direction) {
             Direction.UP, Direction.DOWN -> {
                 body.setCenterX(ladderBody.getCenter().x)
                 when {
-                    body.getMaxY() <= ladderBody.getY() -> body.setY(ladderBody.getY())
-                    body.getY() >= ladderBody.getMaxY() -> body.setMaxY(ladderBody.getMaxY())
+                    bounds.getMaxY() <= ladderBody.getY() -> body.translate(
+                        x = 0f,
+                        y = ladderBody.getY() - bounds.getY()
+                    )
+                    bounds.getY() >= ladderBody.getMaxY() -> body.translate(
+                        x = 0f,
+                        y = ladderBody.getMaxY() - bounds.getMaxY()
+                    )
                 }
             }
 
             Direction.LEFT, Direction.RIGHT -> {
                 body.setCenterY(ladderBody.getCenter().y)
                 when {
-                    body.getMaxX() <= ladderBody.getX() -> body.setX(ladderBody.getX())
-                    body.getX() >= ladderBody.getMaxX() -> body.setMaxX(ladderBody.getMaxX())
+                    bounds.getMaxX() <= ladderBody.getX() -> body.translate(
+                        x = ladderBody.getX() - bounds.getX(),
+                        y = 0f
+                    )
+                    bounds.getX() >= ladderBody.getMaxX() -> body.translate(
+                        x = ladderBody.getMaxX() - bounds.getMaxX(),
+                        y = 0f
+                    )
                 }
             }
         }

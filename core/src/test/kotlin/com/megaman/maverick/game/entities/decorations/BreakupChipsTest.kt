@@ -1,6 +1,5 @@
 package com.megaman.maverick.game.entities.decorations
 
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
@@ -20,6 +19,7 @@ import com.maverick.game.engine.updatables.UpdatablesSystem
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.TestAtlas
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
@@ -28,11 +28,11 @@ import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.projectiles.Asteroid
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.testTexture
 import com.megaman.maverick.game.utils.GameObjectPools
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every
-import io.mockk.mockk
 import kotlin.math.roundToInt
 
 private const val PPM = ConstVals.PPM.toFloat()
@@ -55,12 +55,8 @@ class BreakupChipsTest : DescribeSpec({
             }))
         })
         services = testServices(engine = engine)
-        val texture = mockk<Texture>(relaxed = true)
-        every { texture.width } returns 1024
-        every { texture.height } returns 1024
-        val atlas = mockk<TextureAtlas>()
-        every { atlas.findRegion(any()) } answers { AtlasRegion(texture, 0, 0, STRIP_WIDTH, STRIP_HEIGHT) }
-        every { atlas.findRegion(any(), any()) } answers { AtlasRegion(texture, 0, 0, STRIP_WIDTH, STRIP_HEIGHT) }
+        val texture = testTexture()
+        val atlas = TestAtlas { AtlasRegion(texture, 0, 0, STRIP_WIDTH, STRIP_HEIGHT) }
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         MegaEntityFactory.init(services)
     }

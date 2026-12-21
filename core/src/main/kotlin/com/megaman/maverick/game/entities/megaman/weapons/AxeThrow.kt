@@ -4,10 +4,12 @@ import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
+import com.maverick.game.engine.common.extensions.setTurnedBy
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.levels.MaverickLevels
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.isSensing
 
@@ -43,14 +45,12 @@ internal object AxeThrow {
     }
 
     fun spawnPoint(center: Vector2, direction: Direction, facing: Facing, out: Vector2): Vector2 {
-        out.set(center)
-        when (direction) {
-            Direction.UP -> out.add(-0.1f * ConstVals.PPM * facing.value, 0.75f * ConstVals.PPM)
-            Direction.DOWN -> out.add(0.1f * ConstVals.PPM * facing.value, -0.75f * ConstVals.PPM)
-            Direction.LEFT -> out.add(-0.75f * ConstVals.PPM, 0.1f * ConstVals.PPM * facing.value)
-            Direction.RIGHT -> out.add(0.75f * ConstVals.PPM, -0.1f * ConstVals.PPM * facing.value)
-        }
-        return out
+        val offset = GameObjectPools.fetch(Vector2::class).setTurnedBy(
+            direction = direction,
+            localX = -0.1f * ConstVals.PPM * facing.value,
+            localY = 0.75f * ConstVals.PPM
+        )
+        return out.set(center).add(offset)
     }
 
     fun slowed(megaman: Megaman) = megaman.services.levelState.currentLevel!! == MaverickLevels.MOON_MAN ||

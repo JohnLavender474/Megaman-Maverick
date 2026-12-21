@@ -2,9 +2,7 @@ package com.megaman.maverick.game.entities.bosses.reactormonkey
 
 import com.badlogic.gdx.assets.AssetManager
 import com.badlogic.gdx.graphics.OrthographicCamera
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.Queue
@@ -51,6 +49,7 @@ import com.megaman.maverick.game.entities.state.BossPhase
 import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.PlayPhaseComponent
 import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.utils.GameObjectPools
@@ -137,8 +136,6 @@ internal class ReactorMonkeyRig(hardMode: Boolean = false) {
     private val engine = mockk<GameEngine>(relaxed = true)
     private val audio = mockk<MegaAudioManager>(relaxed = true)
     private val assets = mockk<AssetManager>(relaxed = true)
-    private val atlas = mockk<TextureAtlas>()
-    private val texture = mockk<Texture>(relaxed = true)
     private var ticks = 0
 
     private val recorder = object : IEventListener {
@@ -184,9 +181,7 @@ internal class ReactorMonkeyRig(hardMode: Boolean = false) {
             gameCamera = CameraView(camera)
         )
         if (hardMode) services.gameState.setDifficultyMode(DifficultyMode.HARD)
-        every { texture.width } returns 1024
-        every { texture.height } returns 1024
-        every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, 64, 48)
+        val atlas = oneRegionAtlas(64, 48)
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         services.events.addListener(recorder)
         MegaEntityFactory.init(services)
@@ -315,7 +310,7 @@ internal class ReactorMonkeyRig(hardMode: Boolean = false) {
         time += STEP
         GameObjectPools.performNextReclaim()
         if (++ticks % CLEAR_EVERY == 0) clearMocks(
-            texture, engine, audio, assets, answers = false, recordedCalls = true, childMocks = false,
+            engine, audio, assets, answers = false, recordedCalls = true, childMocks = false,
             verificationMarks = false, exclusionRules = false
         )
     }

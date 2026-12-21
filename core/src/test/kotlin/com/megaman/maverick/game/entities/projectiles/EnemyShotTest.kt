@@ -1,9 +1,7 @@
 package com.megaman.maverick.game.entities.projectiles
 
 import com.badlogic.gdx.graphics.OrthographicCamera
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.GameEngine
@@ -41,6 +39,7 @@ import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
 import com.megaman.maverick.game.entities.explosions.Disintegration
+import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.TestBodyPlayer
 import com.megaman.maverick.game.players.WorldGravity
@@ -65,7 +64,6 @@ private const val PPM = ConstVals.PPM.toFloat()
 private const val STEP = 1f / 150f
 private const val VIEW_SIZE = 64f
 private const val PLAYER_X = 10f
-private const val TEXTURE_SIZE = 1024
 
 private class TestShieldWall(services: MegaServices) : MegaGameEntity(services), IBodyEntity {
 
@@ -124,11 +122,7 @@ class EnemyShotTest : DescribeSpec({
                 }
             )
         )
-        val texture = mockk<Texture>(relaxed = true)
-        every { texture.width } returns TEXTURE_SIZE
-        every { texture.height } returns TEXTURE_SIZE
-        val atlas = mockk<TextureAtlas>()
-        every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, 64, 64)
+        val atlas = oneRegionAtlas()
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         MegaEntityFactory.init(services)
 

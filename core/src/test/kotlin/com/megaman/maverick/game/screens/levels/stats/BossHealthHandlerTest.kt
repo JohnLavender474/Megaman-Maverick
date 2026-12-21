@@ -1,9 +1,7 @@
 package com.megaman.maverick.game.screens.levels.stats
 
 import com.badlogic.gdx.assets.AssetManager
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.megaman.maverick.game.ConstKeys
@@ -12,6 +10,7 @@ import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.drawables.ui.BossBitsBar
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
+import com.megaman.maverick.game.oneRegionAtlas
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
@@ -24,11 +23,7 @@ private const val JITTER = 0.004f
 class BossHealthHandlerTest : DescribeSpec({
 
     fun handler(audio: MegaAudioManager = mockk(relaxed = true)): BossHealthHandler {
-        val texture = mockk<Texture>(relaxed = true)
-        every { texture.width } returns 1024
-        every { texture.height } returns 1024
-        val atlas = mockk<TextureAtlas>()
-        every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, 8, 2)
+        val atlas = oneRegionAtlas(8, 2)
         val assets = mockk<AssetManager>(relaxed = true)
         every { assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         val game = mockk<MegamanMaverickGame>(relaxed = true)

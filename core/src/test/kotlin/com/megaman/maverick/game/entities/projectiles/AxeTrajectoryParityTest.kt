@@ -1,9 +1,7 @@
 package com.megaman.maverick.game.entities.projectiles
 
 import com.badlogic.gdx.graphics.OrthographicCamera
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.GameEngine
@@ -20,6 +18,7 @@ import com.maverick.game.engine.world.contacts.ContactRuleDispatcher
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
@@ -34,13 +33,11 @@ import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
 import io.mockk.clearAllMocks
 import io.mockk.every
-import io.mockk.mockk
 import kotlin.math.sqrt
 
 private const val PPM = ConstVals.PPM.toFloat()
 private const val STEP = 1f / 150f
 private const val VIEW_SIZE = 64f
-private const val TEXTURE_SIZE = 1024
 private const val FRAME_SIZE = 16
 private const val STEPS = 100
 private const val SPACING = 0.5f * PPM
@@ -112,11 +109,7 @@ class AxeTrajectoryParityTest : DescribeSpec({
                 }
             )
         )
-        val texture = mockk<Texture>(relaxed = true)
-        every { texture.width } returns TEXTURE_SIZE
-        every { texture.height } returns TEXTURE_SIZE
-        val atlas = mockk<TextureAtlas>()
-        every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, FRAME_SIZE, FRAME_SIZE)
+        val atlas = oneRegionAtlas(FRAME_SIZE, FRAME_SIZE)
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         MegaEntityFactory.init(services)
     }

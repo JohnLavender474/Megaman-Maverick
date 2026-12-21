@@ -1,10 +1,9 @@
 package com.megaman.maverick.game.entities.special
 
 import com.megaman.maverick.game.entities.state.TagsComponent
+import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.testServices
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.GameEngine
@@ -43,7 +42,6 @@ import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 import io.mockk.every
-import io.mockk.mockk
 
 private const val PPM = ConstVals.PPM.toFloat()
 private const val STEP = 1f / 150f
@@ -94,8 +92,7 @@ class CartItemTest : DescribeSpec({
         )
         engine = GameEngine(Array<GameSystem>().apply { add(worldSystem) })
         services = testServices(engine = engine, players = players, gravity = gravity)
-        val atlas = mockk<TextureAtlas>()
-        every { atlas.findRegion(any()) } returns AtlasRegion(mockk<Texture>(relaxed = true), 0, 0, 64, 64)
+        val atlas = oneRegionAtlas()
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
 
         Block(services).spawn(

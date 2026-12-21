@@ -135,7 +135,6 @@ class GroundProbe(private val owner: IBodyEntity, private val levelState: LevelS
         return PASSABLE_LABELS.none { body.hasBodyLabel(it) }
     }
 
-    // TODO: COLLIDE_UP_ONLY is never ground here, also for a turned entity under it; it follows the direction TODO in MegaCollisionHandler
     private fun isGround(body: IBody): Boolean {
         if (!isSolidFor(body)) return false
         return !body.hasBodyLabel(BodyLabel.COLLIDE_UP_ONLY) && !body.hasBodyLabel(BodyLabel.CEILING)

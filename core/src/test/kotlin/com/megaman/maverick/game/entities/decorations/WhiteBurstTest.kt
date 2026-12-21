@@ -1,8 +1,6 @@
 package com.megaman.maverick.game.entities.decorations
 
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.GameEngine
@@ -13,6 +11,7 @@ import com.maverick.game.engine.components.require
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.world.body.FixtureType
 import io.kotest.core.spec.style.DescribeSpec
@@ -42,8 +41,7 @@ class WhiteBurstTest : DescribeSpec({
     beforeEach {
         engine = mockk(relaxed = true)
         val services = testServices(engine = engine)
-        val atlas = mockk<TextureAtlas>()
-        every { atlas.findRegion(any()) } returns AtlasRegion(mockk<Texture>(relaxed = true), 0, 0, 96, 32)
+        val atlas = oneRegionAtlas(96, 32)
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         burst = WhiteBurst(services)
     }

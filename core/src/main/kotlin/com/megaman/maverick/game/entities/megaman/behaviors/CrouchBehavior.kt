@@ -2,7 +2,6 @@ package com.megaman.maverick.game.entities.megaman.behaviors
 
 import com.maverick.game.engine.behaviors.AbstractBehaviorImpl
 import com.maverick.game.engine.behaviors.IBehavior
-import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.entities.input
 import com.maverick.game.engine.entities.isAnyBehaviorActive
@@ -52,17 +51,6 @@ internal fun Megaman.crouchBehavior(): IBehavior {
 
         override fun init(vararg params: Any) {
             if (direction.isVertical()) body.physics.velocity.x = 0f else body.physics.velocity.y = 0f
-            when (direction) {
-                Direction.UP -> {}
-                Direction.DOWN -> body.translate(0f, 0.75f * ConstVals.PPM)
-                Direction.LEFT -> body.translate(0.5f * ConstVals.PPM, 0.3f * ConstVals.PPM)
-                Direction.RIGHT -> body.translate(-0.5f * ConstVals.PPM, 0.3f * ConstVals.PPM)
-            }
-        }
-
-        override fun end() {
-            if (!isBehaviorActive(BehaviorType.GROUND_SLIDING) && direction.isHorizontal())
-                body.translate(0f, -0.3f * ConstVals.PPM)
         }
     }
 }

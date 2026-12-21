@@ -1,7 +1,6 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.assets.AssetManager
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
@@ -34,6 +33,7 @@ import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.TestAtlas
 import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.MegaEntityFactory
@@ -66,11 +66,13 @@ import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.TestHealthPlayer
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.testTexture
 import com.megaman.maverick.game.updatables.VisualUpdatesComponent
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.setBodySense
 import io.mockk.clearAllMocks
+import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockk
 import java.util.Random
@@ -168,8 +170,7 @@ internal class WilyFinalBossRig(
     private val engine = mockk<GameEngine>(relaxed = true)
     private val audio = mockk<MegaAudioManager>(relaxed = true)
     private val assets = mockk<AssetManager>(relaxed = true)
-    private val atlas = mockk<TextureAtlas>()
-    private val texture = mockk<Texture>(relaxed = true)
+    private val texture = testTexture()
     private var ticks = 0
 
     private val recorder = object : IEventListener {
@@ -236,11 +237,8 @@ internal class WilyFinalBossRig(
             players = MegaPlayers(playerCount),
             random = SeededRandom(Random(seed))
         )
-        every { texture.width } returns 1024
-        every { texture.height } returns 1024
-        every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, 64, 64)
-        every { atlas.findRegion(match { it.endsWith("_frozen_frozen") }) } returns null
-        every { atlas.findRegion(any(), any<Int>()) } returns AtlasRegion(texture, 0, 0, 64, 64)
+        val region = AtlasRegion(texture, 0, 0, 64, 64)
+        val atlas = TestAtlas { if (it.endsWith("_frozen_frozen")) null else region }
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         services.events.addListener(recorder)
         if (hardMode) services.gameState.setDifficultyMode(DifficultyMode.HARD)
@@ -378,9 +376,10 @@ internal class WilyFinalBossRig(
         processSpawns()
         processDestroys()
         GameObjectPools.performNextReclaim()
-        // All mocks, not only the rig's: entity companions cache texture regions from an earlier spec's mock
-        // Texture (ProjectConfig), and each sprite update records a call on it.
-        if (++ticks % CLEAR_EVERY == 0) clearAllMocks(answers = false, recordedCalls = true, childMocks = false)
+        if (++ticks % CLEAR_EVERY == 0) clearMocks(
+            engine, audio, assets, answers = false, recordedCalls = true, childMocks = false,
+            verificationMarks = false, exclusionRules = false
+        )
     }
 
     fun ticks(seconds: Float) {

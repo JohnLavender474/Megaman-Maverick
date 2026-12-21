@@ -3,12 +3,11 @@ package com.megaman.maverick.game.entities.megaman.weapons
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.OrderedMap
 import com.maverick.game.engine.common.GameLogger
-import com.maverick.game.engine.common.UtilMethods
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
-import com.maverick.game.engine.common.enums.Position
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.setToDirection
+import com.maverick.game.engine.common.extensions.setTurnedBy
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.utils.OrbitUtils
@@ -39,10 +38,12 @@ import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.players.bodyOverGround
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.MegaUtilMethods
+import com.megaman.maverick.game.utils.extensions.getPositionPoint
+import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
 import com.megaman.maverick.game.weapons.WeaponState
 import com.megaman.maverick.game.world.body.BodySense
+import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
-import com.megaman.maverick.game.world.body.getPositionPoint
 import com.megaman.maverick.game.world.body.isSensing
 
 private const val TAG = MegamanWeaponsHandler.TAG
@@ -228,27 +229,12 @@ internal fun fireInfernalBarrage(megaman: Megaman, state: WeaponState, stat: Meg
         return
     }
 
-    val spawn = when (megaman.direction) {
-        Direction.UP -> megaman.body.getPositionPoint(Position.BOTTOM_CENTER)
-            .add(ConstVals.PPM.toFloat() * megaman.facing.value, 0.25f * ConstVals.PPM)
-        Direction.DOWN -> megaman.body.getPositionPoint(Position.TOP_CENTER)
-            .add(ConstVals.PPM.toFloat() * -megaman.facing.value, -0.25f * ConstVals.PPM)
-        Direction.LEFT -> megaman.body.getPositionPoint(Position.CENTER_RIGHT)
-            .add(-ConstVals.PPM.toFloat(), ConstVals.PPM.toFloat() * megaman.facing.value)
-        Direction.RIGHT -> megaman.body.getPositionPoint(Position.CENTER_LEFT)
-            .add(ConstVals.PPM.toFloat(), ConstVals.PPM.toFloat() * -megaman.facing.value)
-    }
-
-    val trajectory = when (megaman.direction) {
-        Direction.UP -> GameObjectPools.fetch(Vector2::class)
-            .set(MegamanValues.MAGMA_WAVE_VEL * megaman.facing.value * ConstVals.PPM, 0f)
-        Direction.DOWN -> GameObjectPools.fetch(Vector2::class)
-            .set(MegamanValues.MAGMA_WAVE_VEL * -megaman.facing.value * ConstVals.PPM, 0f)
-        Direction.LEFT -> GameObjectPools.fetch(Vector2::class)
-            .set(0f, MegamanValues.MAGMA_WAVE_VEL * megaman.facing.value * ConstVals.PPM)
-        Direction.RIGHT -> GameObjectPools.fetch(Vector2::class)
-            .set(0f, MegamanValues.MAGMA_WAVE_VEL * -megaman.facing.value * ConstVals.PPM)
-    }
+    val spawn = magmaWaveSpawn(megaman)
+    val trajectory = GameObjectPools.fetch(Vector2::class).setTurnedBy(
+        direction = megaman.direction,
+        localX = MegamanValues.MAGMA_WAVE_VEL * megaman.facing.value * ConstVals.PPM,
+        localY = 0f
+    )
 
     val fireWave = MegaEntityFactory.fetch(MagmaWave::class)!!
     fireWave.spawn(
@@ -263,6 +249,23 @@ internal fun fireInfernalBarrage(megaman: Megaman, state: WeaponState, stat: Meg
 
     state.addSpawned(stat, fireWave)
     megaman.requestToPlaySound(SoundAsset.CRASH_BOMBER_SOUND, loop = false)
+}
+
+/**
+ * `MagmaWave` places its unturned bounds by their feet edge, so a sideways wave lands (height - width) / 2 past the
+ * spawn point; the spawn is lifted by that much to keep the wave's turned feet edge where `UP` puts it.
+ */
+internal fun magmaWaveSpawn(megaman: Megaman): Vector2 {
+    val unturnedEdgeLift =
+        if (megaman.direction.isHorizontal()) (MagmaWave.BODY_HEIGHT - MagmaWave.BODY_WIDTH) / 2f else 0f
+    val feet = DirectionPositionMapper.getInvertedPosition(megaman.direction)
+    return megaman.body.getBounds().getPositionPoint(feet).add(
+        GameObjectPools.fetch(Vector2::class).setTurnedBy(
+            direction = megaman.direction,
+            localX = ConstVals.PPM.toFloat() * megaman.facing.value,
+            localY = (0.25f + unturnedEdgeLift) * ConstVals.PPM
+        )
+    )
 }
 
 internal fun fireMoonScythes(megaman: Megaman, state: WeaponState, stat: MegaChargeStatus) {
@@ -427,13 +430,13 @@ internal fun fireNeedleSpin(megaman: Megaman, state: WeaponState, stat: MegaChar
         val angle = MegamanValues.NEEDLE_ANGLES[i]
         val xOffset = MegamanValues.NEEDLE_X_OFFSETS[i]
 
-        val position = megaman.body.getCenter()
-        when (direction) {
-            Direction.UP -> position.add(xOffset * ConstVals.PPM, MegamanValues.NEEDLE_Y_OFFSET * ConstVals.PPM)
-            Direction.DOWN -> position.add(xOffset * ConstVals.PPM, -MegamanValues.NEEDLE_Y_OFFSET * ConstVals.PPM)
-            Direction.LEFT -> position.add(-MegamanValues.NEEDLE_Y_OFFSET * ConstVals.PPM, xOffset * ConstVals.PPM)
-            Direction.RIGHT -> position.add(MegamanValues.NEEDLE_Y_OFFSET * ConstVals.PPM, xOffset * ConstVals.PPM)
-        }
+        val position = megaman.body.getCenter().add(
+            GameObjectPools.fetch(Vector2::class).setTurnedBy(
+                direction = direction,
+                localX = xOffset * ConstVals.PPM,
+                localY = MegamanValues.NEEDLE_Y_OFFSET * ConstVals.PPM
+            )
+        )
 
         val impulse = GameObjectPools.fetch(Vector2::class)
         when (direction) {
@@ -512,17 +515,13 @@ internal fun fireRodentClaws(megaman: Megaman, state: WeaponState, stat: MegaCha
     }.map { angle -> angle + megaman.direction.rotation }
 
     val wallSlideOffset = ConstVals.PPM * if (megaman.isBehaviorActive(BehaviorType.WALL_SLIDING)) 0.5f else 0f
-
-    val slashWaveCenter = GameObjectPools.fetch(Vector2::class)
-        .set(megaman.body.getCenter())
-        .also {
-            when (megaman.direction) {
-                Direction.UP -> it.add(0.25f * ConstVals.PPM * megaman.facing.value, wallSlideOffset)
-                Direction.DOWN -> it.add(-0.25f * ConstVals.PPM * megaman.facing.value, -wallSlideOffset)
-                Direction.LEFT -> it.add(-wallSlideOffset, -0.25f * ConstVals.PPM * megaman.facing.value)
-                Direction.RIGHT -> it.add(wallSlideOffset, 0.25f * ConstVals.PPM * megaman.facing.value)
-            }
-        }
+    val slashWaveCenter = megaman.body.getCenter().add(
+        GameObjectPools.fetch(Vector2::class).setTurnedBy(
+            direction = megaman.direction,
+            localX = 0.25f * ConstVals.PPM * megaman.facing.value,
+            localY = wallSlideOffset
+        )
+    )
 
     slashAngles.forEach { slashAngle ->
         val trajectory = GameObjectPools.fetch(Vector2::class)
@@ -546,16 +545,13 @@ internal fun fireRodentClaws(megaman: Megaman, state: WeaponState, stat: MegaCha
         else -> 0.75f
     }
 
-    val slashDissipationCenter = GameObjectPools.fetch(Vector2::class)
-        .set(megaman.body.getCenter())
-        .also {
-            when (megaman.direction) {
-                Direction.UP -> it.add(slashDissipationOffsetX * ConstVals.PPM * megaman.facing.value, wallSlideOffset)
-                Direction.DOWN -> it.add(-slashDissipationOffsetX * ConstVals.PPM * megaman.facing.value, -wallSlideOffset)
-                Direction.LEFT -> it.add(-wallSlideOffset, slashDissipationOffsetX * ConstVals.PPM * megaman.facing.value)
-                Direction.RIGHT -> it.add(wallSlideOffset, slashDissipationOffsetX * ConstVals.PPM * megaman.facing.value)
-            }
-        }
+    val slashDissipationCenter = megaman.body.getCenter().add(
+        GameObjectPools.fetch(Vector2::class).setTurnedBy(
+            direction = megaman.direction,
+            localX = slashDissipationOffsetX * ConstVals.PPM * megaman.facing.value,
+            localY = wallSlideOffset
+        )
+    )
 
     val slashDissipation = MegaEntityFactory.fetch(SlashDissipation::class)!!
     slashDissipation.spawn(

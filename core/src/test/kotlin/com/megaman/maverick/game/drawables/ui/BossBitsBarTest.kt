@@ -8,7 +8,9 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.utils.ObjectIntMap
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.TestAtlas
 import com.megaman.maverick.game.screens.levels.stats.BossHealthHandler
+import com.megaman.maverick.game.testTexture
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every
@@ -18,11 +20,6 @@ private data class Runs(val lowRegion: Int, val lowCount: Int, val highRegion: I
 
 private data class DrawnBits(val standard: Int, val phase2: Int)
 
-private fun texture() = mockk<Texture>(relaxed = true).also {
-    every { it.width } returns 1024
-    every { it.height } returns 1024
-}
-
 private fun runs(phase: Int, phases: Int, count: Int, max: Int = 30) =
     BossBitsBar.runs(phase, phases, count, max, BossBitRuns()).let {
         Runs(it.lowRegion, it.lowCount, it.highRegion, it.highCount)
@@ -31,12 +28,14 @@ private fun runs(phase: Int, phases: Int, count: Int, max: Int = 30) =
 private class DeductedDrawnBits(val phase1Bits: Int, val phase2Bits: Int)
 
 private fun drawnBits(phase: Int, count: Int, deductedBitsEnd: Int, deductedBitsShown: Boolean): DeductedDrawnBits {
-    val phase1Texture = texture()
-    val phase2Texture = texture()
-    val atlas = mockk<TextureAtlas>()
-    every { atlas.findRegion(ConstKeys.STANDARD) } returns AtlasRegion(phase1Texture, 0, 0, 8, 2)
-    every { atlas.findRegion(BossBitsBar.PHASE_2_BITS) } returns AtlasRegion(phase2Texture, 0, 0, 8, 2)
-    every { atlas.findRegion(ConstKeys.BLACK) } returns AtlasRegion(texture(), 0, 0, 8, 2)
+    val phase1Texture = testTexture()
+    val phase2Texture = testTexture()
+    val atlasRegions = mapOf(
+        ConstKeys.STANDARD to AtlasRegion(phase1Texture, 0, 0, 8, 2),
+        BossBitsBar.PHASE_2_BITS to AtlasRegion(phase2Texture, 0, 0, 8, 2),
+        ConstKeys.BLACK to AtlasRegion(testTexture(), 0, 0, 8, 2)
+    )
+    val atlas = TestAtlas { atlasRegions[it] }
     val assets = mockk<AssetManager>(relaxed = true)
     every { assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
     val regions = gdxArrayOf(ConstKeys.STANDARD, BossBitsBar.PHASE_2_BITS)
@@ -160,12 +159,14 @@ class BossBitsBarTest : DescribeSpec({
     }
     describe("the drawn bits") {
         it("follow the regions of the current health phase group after the phase count goes from 2 to 1") {
-            val standard = texture()
-            val phase2 = texture()
-            val atlas = mockk<TextureAtlas>()
-            every { atlas.findRegion(ConstKeys.STANDARD) } returns AtlasRegion(standard, 0, 0, 8, 2)
-            every { atlas.findRegion(BossBitsBar.PHASE_2_BITS) } returns AtlasRegion(phase2, 0, 0, 8, 2)
-            every { atlas.findRegion(ConstKeys.BLACK) } returns AtlasRegion(texture(), 0, 0, 8, 2)
+            val standard = testTexture()
+            val phase2 = testTexture()
+            val atlasRegions = mapOf(
+                ConstKeys.STANDARD to AtlasRegion(standard, 0, 0, 8, 2),
+                BossBitsBar.PHASE_2_BITS to AtlasRegion(phase2, 0, 0, 8, 2),
+                ConstKeys.BLACK to AtlasRegion(testTexture(), 0, 0, 8, 2)
+            )
+            val atlas = TestAtlas { atlasRegions[it] }
             val assets = mockk<AssetManager>(relaxed = true)
             every { assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
 

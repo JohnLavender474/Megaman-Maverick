@@ -16,8 +16,7 @@ mocks only for the engine, the assets and the audio. `MegamanHeartTankTest` show
   not call `update()`: `CameraView` reads those fields.
 - Do not make many calls to a MockK mock. MockK keeps each call with a full stack trace, and a mock in a static field
   keeps them for the whole run, against a small test heap (`core/build.gradle`). A spec with many steps can call
-  `clearAllMocks(answers = false)` in `afterEach` (`ProtomanTest`). Example: each spawn of `QuickSand` reads a mocked
-  `Texture` for each 1-tile cell, so keep test sand small.
+  `clearAllMocks(answers = false)` in `afterEach` (`ProtomanTest`).
 - Do not call `verify` (or `every`) in a loop, for example once per simulated tick. Each call on a `Unit` function
   leaves a MockK "temporary mock" that is never released, for the whole run. To check a call each tick, stub it once
   with an answer that counts (`WilyFinalBossPhase3TransitionTest.countMusicCalls`). (2026-12-18, branch
@@ -25,8 +24,13 @@ mocks only for the engine, the assets and the audio. `MegamanHeartTankTest` show
 - Do not step the game in a loop without `GameObjectPools.performNextReclaim()` once per step, as the game does each
   frame (`BossRig.tick`). Without it, every scratch object of the test stays in one bucket, and the free list keeps
   that peak for the whole run. (2026-12-21: `WilyFinalBossRig.tick` left about 250 MB live after its package.)
+- Do not mock a `TextureAtlas`, a `Texture` or a region. An entity init reads them once per region it makes (a
+  `Megaman` init about 25 000 times). Use the real ones of `TestAtlas.kt`: `oneRegionAtlas`, `TestAtlas` and
+  `testTexture`, and stub only `assets.get(..., TextureAtlas::class.java)`.
 - Do not rely on state that an earlier spec left. `ProjectConfig` (`io/kotest/provided/`) cleans up after each spec
-  and each test; read it for what it keeps.
+  and each test; read it for what it keeps. Example: many entity classes cache their regions from the first atlas
+  they read, so a spec that passes after another spec can fail alone. Stub the atlas in each spec that needs one,
+  also when `MegaEntityFactory.init` is all it calls (`MegamanDeathCleanupTest`).
 
 ## Traps of the test setup
 

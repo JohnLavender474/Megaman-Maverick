@@ -85,6 +85,7 @@ class MegamanDeathCleanupTest : DescribeSpec({
             engine = mockk(relaxed = true)
             val gameState = GameState().also { it.addWeapon(PlayerCharacter.MEGAMAN, MegamanWeapons.AXE_SWINGER) }
             services = testServices(engine = engine, gameState = gameState)
+            stubOneRegionAtlas(services)
             MegaEntityFactory.init(services)
             existence = EntityExistenceState.LIVE
             windup = AxeThrowWindup(MegamanValues.AXE_HOLD_TIME)
