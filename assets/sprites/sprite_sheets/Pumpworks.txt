@@ -3,65 +3,93 @@ size: 3940, 334
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
+BugZapper/lying
+  rotate: false
+  xy: 169, 1
+  size: 64, 32
+  orig: 64, 32
+  offset: 0, 0
+  index: -1
+BugZapper/lying_zap
+  rotate: false
+  xy: 529, 1
+  size: 192, 32
+  orig: 192, 32
+  offset: 0, 0
+  index: -1
+BugZapper/upright
+  rotate: false
+  xy: 51, 1
+  size: 32, 64
+  orig: 32, 64
+  offset: 0, 0
+  index: -1
+BugZapper/upright_zap
+  rotate: false
+  xy: 301, 1
+  size: 96, 64
+  orig: 96, 64
+  offset: 0, 0
+  index: -1
 Decor/belt
   rotate: false
-  xy: 33, 1
+  xy: 399, 1
   size: 128, 8
   orig: 128, 8
   offset: 0, 0
   index: -1
 Decor/cup0
   rotate: false
-  xy: 421, 1
+  xy: 981, 1
   size: 638, 72
   orig: 638, 72
   offset: 0, 0
   index: -1
 Decor/cup1
   rotate: false
-  xy: 1061, 1
+  xy: 1621, 1
   size: 638, 72
   orig: 638, 72
   offset: 0, 0
   index: -1
 Decor/cup2
   rotate: false
-  xy: 1701, 1
+  xy: 2261, 1
   size: 638, 72
   orig: 638, 72
   offset: 0, 0
   index: -1
 Decor/daisy0
   rotate: false
-  xy: 2341, 1
+  xy: 2901, 1
   size: 638, 72
   orig: 638, 72
   offset: 0, 0
   index: -1
 Decor/daisy1
   rotate: false
-  xy: 2981, 1
+  xy: 1, 75
   size: 638, 72
   orig: 638, 72
   offset: 0, 0
   index: -1
 Decor/daisy2
   rotate: false
-  xy: 1, 75
+  xy: 641, 75
   size: 638, 72
   orig: 638, 72
   offset: 0, 0
   index: -1
 Decor/lamp
   rotate: false
-  xy: 11, 1
+  xy: 29, 1
   size: 20, 10
   orig: 20, 10
   offset: 0, 0
   index: -1
 Decor/spray0
   rotate: false
-  xy: 1411, 75
+  xy: 2051, 75
   size: 1776, 82
   orig: 1776, 82
   offset: 0, 0
@@ -103,15 +131,43 @@ Decor/wheel
   index: -1
 Decor/wheel_small
   rotate: false
-  xy: 641, 75
+  xy: 1281, 75
   size: 768, 64
   orig: 768, 64
   offset: 0, 0
   index: -1
 Decor/window
   rotate: false
-  xy: 163, 1
+  xy: 723, 1
   size: 256, 64
   orig: 256, 64
+  offset: 0, 0
+  index: -1
+Mosquito/burnt
+  rotate: false
+  xy: 11, 1
+  size: 16, 16
+  orig: 16, 16
+  offset: 0, 0
+  index: -1
+Mosquito/fly
+  rotate: false
+  xy: 85, 1
+  size: 32, 16
+  orig: 32, 16
+  offset: 0, 0
+  index: -1
+Mosquito/pop
+  rotate: false
+  xy: 119, 1
+  size: 48, 16
+  orig: 48, 16
+  offset: 0, 0
+  index: -1
+Mosquito/zapped
+  rotate: false
+  xy: 235, 1
+  size: 64, 16
+  orig: 64, 16
   offset: 0, 0
   index: -1
