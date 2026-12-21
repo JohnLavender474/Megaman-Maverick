@@ -6,7 +6,6 @@ import com.maverick.game.engine.locks.LocksComponent
 import com.maverick.game.engine.players.IPlayer
 import com.megaman.maverick.game.entities.state.*
 import com.megaman.maverick.game.locks.MegaLockGroup
-import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.state.SessionRules
 
 // TODO: stun, freeze and damage can become MOVEMENT lock reasons, so that this rule reads only the lock (item 126)
@@ -19,12 +18,8 @@ val MegaPlayer.playerCanMove: Boolean
     }
 
 val MegaPlayer.playerCanAttack: Boolean
-    get() = inPlay && !stunned && !damaged && !teleporting && !frozen && !heldByBlackHole &&
+    get() = inPlay && !stunned && !damaged && !teleporting && !frozen &&
         !services.gameCamera.rotating && !services.levelState.roomTransition
-
-/** True while a black hole's core holds the player (`Starkner`): no control, and a pain pose with no flash frames. */
-val MegaPlayer.heldByBlackHole: Boolean
-    get() = require(LocksComponent::class).getLockGroup(MegaLockGroup.MOVEMENT).isLockedBy(MegaLockReason.BLACK_HOLE)
 
 // TODO: the owner chain of rootPlayer goes 2 levels deep (item 030)
 fun IPlayer.playerAllowsDamageFrom(damager: IDamagerEntity, rules: SessionRules): Boolean {

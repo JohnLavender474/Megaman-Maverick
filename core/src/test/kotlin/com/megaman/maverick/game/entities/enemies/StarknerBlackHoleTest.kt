@@ -17,7 +17,6 @@ import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameCircle
 import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.entities.body
-import com.maverick.game.engine.locks.LocksComponent
 import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.points.PointsSystem
 import com.maverick.game.engine.systems.GameSystem
@@ -41,8 +40,6 @@ import com.megaman.maverick.game.entities.enemies.Starkner.StarknerState
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.StarknerShard
-import com.megaman.maverick.game.locks.MegaLockGroup
-import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.players.BlackHolePullLookComponent
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
@@ -186,17 +183,17 @@ class StarknerBlackHoleTest : DescribeSpec({
             }
         }
 
-        it("pulls only while fully open, and never hurts on contact") {
+        it("pulls only while fully open, and its core is the only part that hurts") {
             val hole = spawnBlackHole()
             runFor(0.1f)
             fixture(hole, FixtureType.FORCE).isActive() shouldBe false
             fixture(hole, FixtureType.DAMAGER).isActive() shouldBe false
 
             runFor(Starkner.BLACKHOLE_FADE_DUR)
-            val pull = fixture(hole, FixtureType.FORCE)
-            pull.isActive() shouldBe true
-            (pull.getShape() as GameCircle).getRadius() shouldBe Starkner.BLACKHOLE_PULL_RANGE * PPM
-            fixture(hole, FixtureType.DAMAGER).isActive() shouldBe false
+            fixture(hole, FixtureType.FORCE).isActive() shouldBe true
+            val core = fixture(hole, FixtureType.DAMAGER)
+            core.isActive() shouldBe true
+            (core.getShape() as GameCircle).getRadius() shouldBe Starkner.BLACKHOLE_CORE_RADIUS * PPM
             hole.invincible shouldBe true
 
             runFor(Starkner.BLACKHOLE_DUR - 2f * Starkner.BLACKHOLE_FADE_DUR)
@@ -235,32 +232,6 @@ class StarknerBlackHoleTest : DescribeSpec({
             val start = Starkner.BLACKHOLE_PULL_RANGE + 0.3f
 
             (distanceAfter(hole, start, 0f, 0.5f) < start - 0.5f) shouldBe true
-        }
-
-        it("holds a player whose center reaches the core, with no control, and lets go when it closes") {
-            val hole = spawnBlackHole()
-            runFor(Starkner.BLACKHOLE_FADE_DUR + FRAME)
-            val player = registeredPlayer()
-            player.existenceState = EntityExistenceState.LIVE
-            player.addComponent(LocksComponent(MegaLockGroup.entries.size))
-            player.body.setSize(PPM, 1.5f * PPM)
-            player.body.setCenter((HOLE_X + 0.5f) * PPM, HOLE_Y * PPM)
-            val bodyFixture = Fixture(player.body, FixtureType.BODY)
-            bodyFixture.putProperty(ConstKeys.ENTITY, player)
-            val pull = fixture(hole, FixtureType.FORCE).receiver(Receivers.VELOCITY_ALTERATION)!!
-            pull.invoke(bodyFixture, FRAME, ProcessState.CONTINUE)
-            val locks = player.getComponent(LocksComponent::class)!!
-
-            runFor(0.5f)
-            locks.getLockGroup(MegaLockGroup.MOVEMENT).isLockedBy(MegaLockReason.BLACK_HOLE) shouldBe true
-            locks.getLockGroup(MegaLockGroup.BEHAVIORS).isLockedBy(MegaLockReason.BLACK_HOLE) shouldBe true
-            player.body.getCenter().dst(holeCenter()) shouldBe (0f plusOrMinus 0.01f)
-            player.body.physics.gravityOn shouldBe false
-
-            runFor(Starkner.BLACKHOLE_DUR)
-            locks.getLockGroup(MegaLockGroup.MOVEMENT).isLocked() shouldBe false
-            locks.getLockGroup(MegaLockGroup.BEHAVIORS).isLocked() shouldBe false
-            player.body.physics.gravityOn shouldBe true
         }
 
         it("bends the look of a player in its pull by distance, and lets it ease back once the pull ends") {

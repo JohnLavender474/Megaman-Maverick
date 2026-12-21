@@ -17,7 +17,6 @@ import com.megaman.maverick.game.entities.megaman.behaviors.wallClimbStarting
 import com.megaman.maverick.game.entities.megaman.constants.MegamanPushPose
 import com.megaman.maverick.game.entities.megaman.constants.MegamanWallClimb
 import com.megaman.maverick.game.players.bodyOverGround
-import com.megaman.maverick.game.players.heldByBlackHole
 import com.megaman.maverick.game.entities.megaman.components.fullyCharged
 import com.megaman.maverick.game.entities.megaman.components.halfCharged
 import com.megaman.maverick.game.entities.megaman.components.holdingAxe
@@ -70,7 +69,7 @@ fun Megaman.getAnimationKey(priorAnimKey: String?) = when {
 
     stunned -> "stunned"
 
-    damaged || heldByBlackHole -> "damaged"
+    damaged -> "damaged"
 
     ridingSandTornado -> "spin"
 

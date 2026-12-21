@@ -14,7 +14,6 @@ import com.megaman.maverick.game.entities.megaman.constants.MegamanWallClimb
 import com.megaman.maverick.game.entities.megaman.sprites.MegamanAnimationDefs
 import com.megaman.maverick.game.entities.megaman.sprites.MegamanAnimations
 import com.megaman.maverick.game.entities.megaman.weapons.currentLook
-import com.megaman.maverick.game.players.heldByBlackHole
 
 private const val AXE_THROW_KEY = "axe_throw"
 private const val AXE_HOLD_KEY = "axe_hold"
@@ -49,11 +48,6 @@ private fun Megaman.isWallClimbCycleKey(key: String?) =
     key == MegamanAnimations.buildFullKey(MegamanAnimationDefs.WALL_CLIMB_KEY, currentWeapon)
 
 internal fun Megaman.shouldUpdateAnimation(key: String, animation: IAnimation, delta: Float): Boolean {
-    // Held by a black hole, the pain pose stays on its first frame: the other two are the white and black flashes.
-    if (heldByBlackHole && key.contains("damaged")) {
-        animation.setCurrentTime(0f)
-        return false
-    }
     if (isWallClimbCycleKey(key)) {
         when (wallClimb) {
             MegamanWallClimb.UP -> return true

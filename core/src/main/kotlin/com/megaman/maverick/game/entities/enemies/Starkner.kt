@@ -25,7 +25,6 @@ import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameCircle
-import com.maverick.game.engine.behaviors.BehaviorsComponent
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.shapes.IGameShape2D
 import com.maverick.game.engine.common.time.Timer
@@ -49,8 +48,6 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.maverick.game.engine.locks.LocksComponent
-import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.world.body.IBody
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
@@ -62,13 +59,11 @@ import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
-import com.megaman.maverick.game.entities.contracts.AbstractHealthEntity
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.contracts.EnemyDeathEffect
 import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
-import com.megaman.maverick.game.entities.decorations.BlackHoleTornCopy
 import com.megaman.maverick.game.entities.decorations.StarknerMeteorHole
 import com.megaman.maverick.game.entities.decorations.StarknerTrailSprite
 import com.megaman.maverick.game.entities.enemies.starkner.StarknerBlueTelegraphPose
@@ -110,8 +105,6 @@ import com.megaman.maverick.game.entities.special.GauntletMaster
 import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.entities.utils.GroundProbe
 import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.locks.MegaLockGroup
-import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.players.BlackHolePullLookComponent
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.players.rootPlayer
@@ -342,9 +335,6 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         internal const val BLACKHOLE_PULL_MAX_SPEED = 12f
         /** The pull just inside the range, so a player whose body overlaps the drawn ring is pulled at once. */
         internal const val BLACKHOLE_PULL_RING_SPEED = 1.5f
-        internal const val BLACKHOLE_DRAIN_INTERVAL = 0.2f
-        internal const val BLACKHOLE_DRAIN = 1
-        internal const val BLACKHOLE_TORN_COPY_INTERVAL = 0.05f
         /** The radius of the black centre of the 112 px `blackhole` frames: 15 NES px. */
         internal const val BLACKHOLE_CORE_RADIUS = 0.9375f
         internal const val AURA_DOTS = 72
@@ -420,9 +410,6 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         get() = state == StarknerState.BLACKHOLE && stateTimer.time >= BLACKHOLE_FADE_DUR &&
             stateTimer.time <= stateTimer.duration - BLACKHOLE_FADE_DUR
     private val stateTimer = Timer()
-    private val heldPlayers = Array<IPlayer>()
-    private val drainTimer = Timer(BLACKHOLE_DRAIN_INTERVAL)
-    private val tornCopyTimer = Timer(BLACKHOLE_TORN_COPY_INTERVAL)
     private val telegraphTimer = Timer()
     private val recoverTimer = Timer(RECOVER_DUR)
     private var telegraphTargetVertical = false
@@ -588,14 +575,12 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     override fun onDestroyQueued() {
         releaseAliveId()
         releaseBeams()
-        releaseHeldPlayers()
         super<AbstractEnemy>.onDestroyQueued()
     }
 
     override fun onDestroy() {
         releaseAliveId()
         releaseBeams()
-        releaseHeldPlayers()
         stopHeldSounds()
         super.onDestroy()
     }
@@ -725,7 +710,6 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                 }
                 StarknerState.BLACKHOLE -> {
                     stateTimer.update(delta)
-                    updateHeldPlayers(delta)
                     if (stateTimer.isFinished()) destroy() else if (blackHoleOpen) pullBlackHoleDebris(delta)
 
                     if (!services.audio.isSoundPlaying(SoundAsset.STARKNER_BLACKHOLE_LOOP_SOUND))
@@ -794,86 +778,6 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         val dx = maxOf(bounds.getX() - center.x, 0f, center.x - bounds.getMaxX())
         val dy = maxOf(bounds.getY() - center.y, 0f, center.y - bounds.getMaxY())
         return Vector2.len(dx, dy) / ConstVals.PPM
-    }
-
-    /**
-     * Holds [player], whose center reached the core: it loses control and is pinned to the center, loses
-     * [BLACKHOLE_DRAIN] health every [BLACKHOLE_DRAIN_INTERVAL], and sheds torn copies of its sprite. The hole lets go
-     * when it closes or goes.
-     */
-    private fun holdPlayer(player: IPlayer) {
-        if (heldPlayers.contains(player, true)) return
-        GameLogger.debug(TAG, "holdPlayer(): player=$player")
-        if (heldPlayers.isEmpty) {
-            drainTimer.reset()
-            tornCopyTimer.reset()
-        }
-        heldPlayers.add(player)
-        player.getComponent(BehaviorsComponent::class)?.reset()
-        player.getComponent(LocksComponent::class)?.let { locks ->
-            locks.add(MegaLockGroup.MOVEMENT, MegaLockReason.BLACK_HOLE)
-            locks.add(MegaLockGroup.BEHAVIORS, MegaLockReason.BLACK_HOLE)
-        }
-    }
-
-    private fun updateHeldPlayers(delta: Float) {
-        if (heldPlayers.isEmpty) return
-        if (!blackHoleOpen) {
-            releaseHeldPlayers()
-            return
-        }
-        for (i in heldPlayers.size - 1 downTo 0) {
-            val player = heldPlayers[i]
-            if (!player.existenceState.liveAfterUpdate) {
-                releaseHeldPlayer(i)
-                continue
-            }
-            val physics = player.body.physics
-            physics.velocity.setZero()
-            physics.gravityOn = false
-            player.body.setCenter(body.getCenter())
-        }
-        drainTimer.update(delta)
-        if (drainTimer.isFinished()) {
-            drainTimer.reset()
-            for (i in heldPlayers.size - 1 downTo 0) drainHealth(heldPlayers[i])
-        }
-        tornCopyTimer.update(delta)
-        if (tornCopyTimer.isFinished()) {
-            tornCopyTimer.reset()
-            for (i in 0 until heldPlayers.size) spawnTornCopy(heldPlayers[i])
-        }
-    }
-
-    private fun drainHealth(player: IPlayer) {
-        val health = player as? AbstractHealthEntity ?: return
-        if (health.getCurrentHealth() - BLACKHOLE_DRAIN <= health.getMinHealth()) health.depleteHealth(killer = this)
-        else health.translateHealth(-BLACKHOLE_DRAIN)
-    }
-
-    private fun spawnTornCopy(player: IPlayer) {
-        val sprite = player.getComponent(BlackHolePullLookComponent::class)?.drawnSprite ?: return
-        if (sprite.hidden) return
-        MegaEntityFactory.fetch(BlackHoleTornCopy::class)!!.spawn(
-            props(
-                ConstKeys.SPRITE pairTo sprite,
-                ConstKeys.POSITION pairTo body.getCenter()
-            )
-        )
-    }
-
-    private fun releaseHeldPlayer(index: Int) {
-        val player = heldPlayers.removeIndex(index)
-        GameLogger.debug(TAG, "releaseHeldPlayer(): player=$player")
-        player.getComponent(LocksComponent::class)?.let { locks ->
-            locks.remove(MegaLockGroup.MOVEMENT, MegaLockReason.BLACK_HOLE)
-            locks.remove(MegaLockGroup.BEHAVIORS, MegaLockReason.BLACK_HOLE)
-        }
-        player.body.physics.gravityOn = true
-    }
-
-    private fun releaseHeldPlayers() {
-        while (!heldPlayers.isEmpty) releaseHeldPlayer(heldPlayers.size - 1)
     }
 
     private fun linkNearbyStars() {
@@ -1563,8 +1467,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         pullFixture.setReceiver(Receivers.VELOCITY_ALTERATION) { fixture, delta, processState ->
             pullAlteration.forceX = 0f
             pullAlteration.forceY = 0f
-            val player = fixture.getEntity().asPlayer
-            if (processState != ProcessState.END && player != null) {
+            if (processState != ProcessState.END && fixture.getEntity().asPlayer != null) {
                 val step = GameObjectPools.fetch(Vector2::class)
                 setBlackHolePull(
                     from = fixture.getBody().getCenter(),
@@ -1579,7 +1482,6 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                     center = body.getCenter(),
                     strength = starknerBlackHoleLookStrength(distance)
                 )
-                if (distance <= BLACKHOLE_CORE_RADIUS) holdPlayer(player)
             }
             pullAlteration
         }
@@ -1599,7 +1501,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             damageableCircle.setRadius(radius)
             val blackHole = state == StarknerState.BLACKHOLE
             damagerCircle.setRadius(if (blackHole) BLACKHOLE_CORE_RADIUS * ConstVals.PPM else radius)
-            damagerFixture.setActive(!blackHole)
+            damagerFixture.setActive(!blackHole || blackHoleOpen)
             pullFixture.setActive(blackHoleOpen)
             blockListenerShape.setSize(body.getWidth(), body.getHeight())
         }

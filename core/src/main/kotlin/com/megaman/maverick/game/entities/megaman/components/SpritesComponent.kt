@@ -132,7 +132,6 @@ internal fun Megaman.defineMegamanSprite(component: SpritesComponent) {
         if ((playerSlot?.index ?: 0) > 0) player.setColor(SECOND_PLAYER_TINT)
         applyHideAndFlash(player)
         val pullLook = require(BlackHolePullLookComponent::class)
-        pullLook.drawnSprite = player
         pullLook.layOutSlices(
             box = player.boundingRectangle,
             slices = slices

@@ -518,8 +518,8 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
                 if (windup === axeWindup && (services.levelState.roomTransition || services.gameCamera.rotating))
                     return@ButtonActuator
 
-                if (!inPlay || stunned || damaged || heldByBlackHole || teleporting ||
-                    currentWeapon.stopsChargeOnHold || !canFireAfterWindupOf(windup)
+                if (!inPlay || stunned || damaged || teleporting || currentWeapon.stopsChargeOnHold ||
+                    !canFireAfterWindupOf(windup)
                 ) {
                     stopWindup()
                     return@ButtonActuator
@@ -529,7 +529,7 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
                 windups.hold(windup, delta)
             },
             onJustReleased = {
-                if (stunned || damaged || heldByBlackHole || services.gameCamera.rotating || teleporting || !inPlay ||
+                if (stunned || damaged || services.gameCamera.rotating || teleporting || !inPlay ||
                     !weaponsHandler.canFireWeapon(currentWeapon, chargeStatus) ||
                     services.levelState.roomTransition
                 ) {

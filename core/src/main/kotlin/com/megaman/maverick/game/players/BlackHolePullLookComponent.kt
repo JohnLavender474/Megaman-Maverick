@@ -46,9 +46,6 @@ class BlackHolePullLookComponent(private val body: IBody) : IGameComponent {
     var strength = 0f
         private set
 
-    /** The player's main sprite as last drawn; a black hole that holds the player copies it into torn copies. */
-    var drawnSprite: GameSprite? = null
-
     private val center = Vector2()
     private var recordedStrength = 0f
     private var recordedStep = Body.NO_STEP
