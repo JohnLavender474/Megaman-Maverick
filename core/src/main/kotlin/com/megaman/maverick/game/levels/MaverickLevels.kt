@@ -41,7 +41,7 @@ object MaverickLevels {
         type = LevelType.ROBOT_MASTER_LEVEL,
         mugshotAtlas = "FACES_1",
         mugshotRegion = "Moon Man",
-        tmxMapSource = "MoonMan_16x14_v5.tmx",
+        tmxMapSource = "MoonMan_16x14_v6.tmx",
         music = MusicAsset.MMX5_DARK_DIZZY_MUSIC,
         screenOnCompletion = RobotMasterLevelOnCompletion
     )
