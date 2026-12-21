@@ -147,6 +147,10 @@ class Water(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
         spriteToAnimMap.clear()
     }
 
+    /** The body is only the part of the water in the camera view; this reads all of it. */
+    fun covers(area: GameRectangle) = area.getX() >= fullBounds.getX() && area.getMaxX() <= fullBounds.getMaxX() &&
+        area.getY() >= fullBounds.getY() && area.getMaxY() <= fullBounds.getMaxY()
+
     override fun shouldSplash(fixture: IFixture): Boolean {
         val entity = fixture.getEntity()
         return entity.getType() != EntityType.PROJECTILE || (entity as IProjectileEntity).owner.asPlayer == null

@@ -69,7 +69,7 @@ class FlyerPathStrategy(
     }
 }
 
-private class FlyerPathWriter(
+internal class FlyerPathWriter(
     private val result: PathfinderResult,
     private val targetColumn: Int,
     private val targetRow: Int
