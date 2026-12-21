@@ -75,6 +75,7 @@ import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.S
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleAttackPattern
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleCannonStrip
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleCannons
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleSkullShields
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleDiveGrab
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleCard
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleHealthStage
@@ -277,6 +278,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         private const val WILY_PHASE_2_SPRITE_WIDTH = 8f
         private const val WILY_PHASE_2_SPRITE_HEIGHT = 8f
+
+        /** The ship frame is drawn centered this far (tiles) above the body center. */
+        private const val SHIP_DRAW_ABOVE_BODY = 0.5f
 
         private const val FREEZE_DUR = 0.75f
 
@@ -1718,7 +1722,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         .build()
 
     private fun shipDrawCenter(out: Vector2): Vector2 =
-        body.getCenter(out).add(flyByPullBack(), 0.5f * ConstVals.PPM + phase1Handler.shipMotion.offsetY)
+        body.getCenter(out).add(flyByPullBack(), SHIP_DRAW_ABOVE_BODY * ConstVals.PPM + phase1Handler.shipMotion.offsetY)
 
     private fun flyByPullBack(): Float {
         if (currentPhase != WilyFinalBossPhase.PHASE_1 || phaseTransitionHandler.active) return 0f
@@ -4889,6 +4893,24 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             body.addFixture(damageable)
             damageable.drawingColor = Color.PURPLE
             debugShapes.add { damageable }
+
+            for (index in 0 until WilyCapsuleSkullShields.count) {
+                val box = GameRectangle()
+                val skullShield = Fixture(
+                    body = body,
+                    type = FixtureType.SHIELD,
+                    rawShape = box
+                )
+                WilyCapsuleSkullShields.place(
+                    index = index,
+                    frameAboveBody = SHIP_DRAW_ABOVE_BODY * ConstVals.PPM,
+                    box = box,
+                    offset = skullShield.offsetFromBodyAttachment
+                )
+                body.addFixture(skullShield)
+                skullShield.drawingColor = Color.CYAN
+                debugShapes.add { skullShield }
+            }
 
             val bodyFixture = Fixture(
                 body, FixtureType.BODY,

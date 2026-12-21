@@ -376,6 +376,10 @@ stateDiagram-v2
 - Phase 2 draws, back to front: the capsule (`PLAYGROUND` 3) and its steam (4), an orb that flies out of its hole (5),
   the cannon glow (6), the claw joints (7), the claw tip (8) and its dust and sparks (9), then an orb that is out of
   its hole and its launch burst (10). No boss sprite draws over a joint (`WilyFinalBossPhase2DrawOrderTest`).
+- The phase 2 skull, above Dr. Wily's seat, blocks shots with the `SHIELD` boxes of `WilyCapsuleSkullShields`, traced
+  in frame px and placed at the ship draw center; they end at the damageable box's top, so a shot at the skull bounces
+  and only one that touches the seat damages (`WilyFinalBossPhase2SkullShieldTest`). A change of the skull outline in
+  the phase 2 frames updates the boxes.
 - A break-up hitbox covers only drawn art: a change of a stage or wreck frame updates `STAGE_BOXES` or `WRECK_BOXES`.
 - The capsule light is several overlapping circles, so its count stays within `HangarLights.CAPACITY`. Phase 3 adds no
   light.
