@@ -49,7 +49,8 @@ import kotlin.math.min
 
 /**
  * A piece of storm sky behind a rift in the rock, fixed to the world, with its own blown dust. Its map object is the
- * rect of the backdrop; `region` names its shape, [RIFT_A] or [RIFT_B] (rift B has a narrow opening and gets twice the
+ * rect of the backdrop (large openings use whole multiples of the doubled frame size).
+ * `region` names its shape, [RIFT_A] or [RIFT_B] (rift B has a narrow opening and gets twice the
  * clusters), and `storm_level` (int, 0 to [RiftStormLevel.MAX], default [RiftStormLevel.MAX]) how hard the storm
  * outside blows: it picks the art of the shape, the dust and the grains ([RiftStormLevel]). `band` refers to a rect
  * object whose rows are the rows of the opening, where the dust flies. The tiles around the rect must be opaque: the
@@ -96,6 +97,28 @@ class RiftBackdrop(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     }
 
     private enum class RiftLayer { BACKDROP, DUST, GRAINS }
+
+    private class RiftHazeSprite : GameSprite(BACKDROP_PRIORITY.copy()) {
+
+        override fun draw(drawer: Batch) {
+            if (hidden) return
+            val frameWidth = regionWidth * 2f
+            val frameHeight = regionHeight * 2f
+            if (width <= frameWidth && height <= frameHeight) {
+                super.draw(drawer)
+                return
+            }
+            var bottom = y
+            while (bottom < y + height) {
+                var left = x
+                while (left < x + width) {
+                    drawer.draw(this, left, bottom, frameWidth, frameHeight)
+                    left += frameWidth
+                }
+                bottom += frameHeight
+            }
+        }
+    }
 
     private inner class RiftDustSprite(priority: DrawingPriority) : GameSprite(priority) {
 
@@ -177,7 +200,7 @@ class RiftBackdrop(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             frames = gdxArrayOf(SandstormCalmDust.clumpSmallFrames)
         )
         grains = RiftSandGrains(grainsRandom)
-        backdropSprite = GameSprite(BACKDROP_PRIORITY.copy())
+        backdropSprite = RiftHazeSprite()
         addComponent(
             SpritesComponent(
                 RiftLayer.BACKDROP pairTo backdropSprite,
