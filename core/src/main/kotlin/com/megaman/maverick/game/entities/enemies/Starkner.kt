@@ -357,7 +357,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         internal const val BLACKHOLE_CORE_RADIUS = 0.9375f
         /** Within this many tiles the pull's look turns from a slide toward the hole into a tear in place. */
         internal const val BLACKHOLE_LOOK_TEAR_RANGE = 2.5f
-        /** How often a held player's sprite flashes up as a torn copy somewhere around the center. */
+        /** How often the sprite of a player in the core flashes up as a torn copy somewhere around the center. */
         internal const val BLACKHOLE_TORN_COPY_INTERVAL = 0.05f
         internal const val AURA_DOTS = 72
         internal const val AURA_TURN_DEGREES_PER_SEC = -20f
