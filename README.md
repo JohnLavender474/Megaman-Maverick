@@ -408,6 +408,7 @@ List of creators and the stages in which their artwork is used. Some stages cont
   - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com/), directed by the developer
   - Updated by ChatGPT Astra 6.3, an AI model by [OpenAI](https://openai.com/), directed by the developer
   - Updated by GPT 6.3 Astra, an AI model by [OpenAI](https://openai.com/), directed by the developer
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by [Super Icon Ltd](https://assetstore.unity.com/publishers/5990) ([Mega 8-Bit Pixel Pack](https://assetstore.unity.com/packages/2d/environments/mega-8-bit-pixel-pack-60158)) and the Desert Man tileset credited above
 - Desert Man storm sky (`DesertSunSky` storm steps and calm haze, rift backdrops and their calm, hazy and dusty views)
   - Original: the Desert Man Backgrounds above (`DesertSunSky`)
