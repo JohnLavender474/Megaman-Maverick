@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.11" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="750" height="125" tilewidth="32" tileheight="32" infinite="0" nextlayerid="25" nextobjectid="1452">
+<map version="1.11" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="750" height="125" tilewidth="32" tileheight="32" infinite="0" nextlayerid="25" nextobjectid="1474">
  <tileset firstgid="1" source="../tsx/desert_man_tileset.tsx"/>
  <layer id="18" name="tiles3" width="750" height="125">
   <data encoding="csv">
@@ -2599,13 +2599,13 @@
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
-  <object id="1447" name="PumpworksWindow" x="17040" y="768" width="64" height="64">
+  <object id="1447" name="PumpworksWindow" x="16992" y="704" width="64" height="64">
    <properties>
     <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
-  <object id="1448" name="PumpworksWindow" x="17264" y="768" width="64" height="64">
+  <object id="1448" name="PumpworksWindow" x="17280" y="704" width="64" height="64">
    <properties>
     <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
     <property name="spawn_type" value="spawn_room"/>
@@ -3540,6 +3540,41 @@
   <object id="1416" x="13952" y="1024" width="224" height="32"/>
   <object id="1417" x="14272" y="1088" width="64" height="64"/>
   <object id="1418" x="14336" y="1120" width="160" height="32"/>
+  <object id="1452" x="16896" y="960" width="32" height="64">
+   <properties>
+    <property name="storm_cover" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="1453" x="16928" y="896" width="64" height="128">
+   <properties>
+    <property name="storm_cover" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="1454" x="16992" y="832" width="64" height="160">
+   <properties>
+    <property name="storm_cover" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="1455" x="17056" y="768" width="160" height="256">
+   <properties>
+    <property name="storm_cover" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="1456" x="17216" y="832" width="64" height="192">
+   <properties>
+    <property name="storm_cover" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="1457" x="17280" y="896" width="64" height="96">
+   <properties>
+    <property name="storm_cover" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="1458" x="17344" y="960" width="32" height="32">
+   <properties>
+    <property name="storm_cover" type="bool" value="false"/>
+   </properties>
+  </object>
  </objectgroup>
  <objectgroup id="12" name="children">
   <object id="665" name="DesertMan" x="21952" y="1408" width="32" height="32">
@@ -4063,6 +4098,103 @@
     <property name="storm" type="object" value="756"/>
     <property name="throw_direction" value="right"/>
     <property name="throw_y" type="float" value="14"/>
+   </properties>
+  </object>
+  <object id="1459" name="BugZapper" x="15680" y="544" width="64" height="32">
+   <properties>
+    <property name="count" type="int" value="2"/>
+    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="1460" name="BugZapper" x="15904" y="544" width="64" height="32">
+   <properties>
+    <property name="count" type="int" value="2"/>
+    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="1461" name="BugZapper" x="16128" y="544" width="64" height="32">
+   <properties>
+    <property name="count" type="int" value="2"/>
+    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="1462" name="BugZapper" x="16384" y="544" width="64" height="32">
+   <properties>
+    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="1463" name="BugZapper" x="16576" y="544" width="64" height="32">
+   <properties>
+    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="1464" name="BugZapper" x="17040" y="544" width="64" height="32">
+   <properties>
+    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="1465" name="BugZapper" x="17232" y="544" width="64" height="32">
+   <properties>
+    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="1466" name="BugZapper" x="17456" y="544" width="64" height="32">
+   <properties>
+    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="1467" name="BugZapper" x="17760" y="544" width="64" height="32">
+   <properties>
+    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="1468" name="BugZapper" x="17984" y="544" width="64" height="32">
+   <properties>
+    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="1469" name="BugZapper" x="18304" y="544" width="64" height="32">
+   <properties>
+    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="1470" name="BugZapper" x="15680" y="608" width="32" height="64">
+   <properties>
+    <property name="count" type="int" value="2"/>
+    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="1471" name="BugZapper" x="15968" y="608" width="32" height="64">
+   <properties>
+    <property name="count" type="int" value="2"/>
+    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="1472" name="BugZapper" x="16096" y="608" width="32" height="64">
+   <properties>
+    <property name="count" type="int" value="2"/>
+    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="1473" name="BugZapper" x="16224" y="608" width="32" height="64">
+   <properties>
+    <property name="count" type="int" value="2"/>
+    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
+    <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
  </objectgroup>
@@ -4763,7 +4895,7 @@
   <object id="1242" name="Met" x="15784" y="1008" width="16" height="16"/>
   <object id="1243" name="Arigock" x="15880" y="592" width="16" height="16"/>
   <object id="1244" name="Met" x="16552" y="848" width="16" height="16"/>
-  <object id="1245" name="LampeonBandito" x="17040" y="960" width="32" height="32"/>
+  <object id="1245" name="LampeonBandito" x="17152" y="736" width="32" height="32"/>
   <object id="1246" name="Met" x="17736" y="984" width="16" height="16"/>
   <object id="1247" name="Met" x="18152" y="720" width="16" height="16"/>
   <object id="1248" name="Arigock" x="18088" y="912" width="16" height="16"/>
