@@ -45,6 +45,7 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaGameEntities
+import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.state.PlayPhase
@@ -237,8 +238,10 @@ class SandTornadoTest : DescribeSpec({
         x: Float = 10f,
         height: Float = 6f,
         withStorm: Boolean = true,
+        onFloor: Boolean = true,
         extra: kotlin.Array<Pair<String, Any>> = emptyArray()
     ): SandTornado {
+        if (onFloor) Block(services).spawn(props(ConstKeys.BOUNDS pairTo GameRectangle(x * PPM, 0f, 2f * PPM, PPM)))
         val tornado = SandTornado(services)
         val spawnProps = props(
             ConstKeys.BOUNDS pairTo GameRectangle(x * PPM, PPM, 2f * PPM, height * PPM),
@@ -809,6 +812,163 @@ class SandTornadoTest : DescribeSpec({
             }
             pushed.columnX() shouldBe (5f plusOrMinus 0.0001f)
             pushed.columnX() shouldBeLessThanOrEqual 9f
+        }
+    }
+
+    describe("the ground follow") {
+
+        fun deepRoom() {
+            val room = stormTestRoom()
+            room.rectangle.set(0f, -4f * PPM, 40f * PPM, 18f * PPM)
+            services.levelState.currentRoomSupplier = { room }
+        }
+
+        fun SandTornado.bottom() = activeColumn!!.getY() / PPM
+
+        fun SandTornado.top() = activeColumn!!.getMaxY() / PPM
+
+        it("grows down one tile per 0.05 s with no block under its feet, keeps its top, and stops at the room bottom") {
+            stillGust()
+            deepRoom()
+            val tornado = spawnTornado(ConstKeys.GUST, onFloor = false)
+            frame()
+            tornado.bottom() shouldBe (1f plusOrMinus 0.001f)
+
+            step(0.1f)
+            withClue("0.107 s with no ground") { tornado.bottom() shouldBe (-1f plusOrMinus 0.001f) }
+            tornado.top() shouldBe (7f plusOrMinus 0.001f)
+            tornado.look.columnTiles shouldBe 8
+
+            step(0.15f)
+            withClue("0.257 s with no ground: 5 tiles down, at the room bottom") {
+                tornado.bottom() shouldBe (-4f plusOrMinus 0.001f)
+            }
+            step(1f)
+            tornado.bottom() shouldBe (-4f plusOrMinus 0.001f)
+            tornado.top() shouldBe (7f plusOrMinus 0.001f)
+            tornado.look.columnTiles shouldBe 11
+            tornado.look.tiles shouldBe 11
+        }
+
+        it("does not grow on a block") {
+            stillGust()
+            deepRoom()
+            val tornado = spawnTornado(ConstKeys.GUST)
+            step(0.5f)
+            tornado.bottom() shouldBe (1f plusOrMinus 0.001f)
+            tornado.look.columnTiles shouldBe 6
+        }
+
+        it("snaps back to its map height when its feet touch a block again") {
+            stillGust()
+            deepRoom()
+            Block(services).spawn(props(ConstKeys.BOUNDS pairTo GameRectangle(0f, -6f * PPM, 6f * PPM, 7f * PPM)))
+            val tornado = spawnTornado(
+                mode = ConstKeys.GUST,
+                x = 7f,
+                onFloor = false,
+                extra = arrayOf(
+                    "min_x" to RectangleMapObject(5f * PPM, PPM, PPM, PPM),
+                    "max_x" to RectangleMapObject(9f * PPM, PPM, PPM, PPM)
+                )
+            )
+            step(1.5f)
+            tornado.bottom() shouldBe (-4f plusOrMinus 0.001f)
+            var frames = 0
+            while (tornado.columnX() >= 6f && frames < Math.round(2f / STEP)) {
+                frame()
+                frames++
+                withClue("over the pit at x${tornado.columnX()}") { tornado.bottom() shouldBe (-4f plusOrMinus 0.001f) }
+            }
+            frame()
+            tornado.bottom() shouldBe (1f plusOrMinus 0.001f)
+            tornado.top() shouldBe (7f plusOrMinus 0.001f)
+            tornado.look.columnTiles shouldBe 6
+        }
+
+        it("catches a player in the grown part and still releases him at the top") {
+            stillGust()
+            deepRoom()
+            spawnTornado(ConstKeys.GUST, onFloor = false, extra = arrayOf("throw_y" to 4f))
+            step(0.4f)
+            val player = spawnPlayer(0, x = 11f, y = -2f)
+            frame()
+            player.riding() shouldBe true
+
+            player.frameUntilFreed(2f)
+
+            player.body.physics.velocity.y shouldBe (8f * PPM plusOrMinus 0.01f)
+            val centerY = player.body.getCenter(Vector2()).y / PPM
+            centerY shouldBeGreaterThanOrEqual 6.5f
+            centerY shouldBeLessThan 7f
+        }
+    }
+
+    describe("the throw direction") {
+
+        for ((direction, sign) in listOf(ConstKeys.RIGHT to 1f, ConstKeys.LEFT to -1f)) {
+            it("throws $direction at 15 tiles/s for the whole flight with throw_direction=$direction") {
+                stillGust()
+                val tornado = spawnTornado(
+                    mode = ConstKeys.GUST,
+                    extra = arrayOf("throw_y" to 4f, "throw_direction" to direction)
+                )
+                val player = spawnPlayer(0, x = 11f, y = 6.4f)
+                frame()
+                player.frameUntilFreed(0.1f)
+                player.body.physics.velocity.x shouldBe (sign * 15f * PPM plusOrMinus 0.01f)
+                player.body.physics.velocity.y shouldBe (8f * PPM plusOrMinus 0.01f)
+
+                step(0.2f)
+                player.riding() shouldBe false
+                player.body.physics.velocity.x shouldBe (sign * 15f * PPM plusOrMinus 0.01f)
+                withClue("no storm push in the throw") { tornado.holdsBody(player.body) shouldBe true }
+
+                player.body.setBodySense(BodySense.FEET_ON_GROUND, true)
+                frame()
+                tornado.holdsBody(player.body) shouldBe false
+                frame()
+                withClue("friction after the landing") {
+                    (sign * player.body.physics.velocity.x) shouldBeLessThan 15f * PPM
+                }
+            }
+        }
+
+        it("ends the throw on a side touch and on an air dash") {
+            stillGust()
+            val tornado = spawnTornado(
+                mode = ConstKeys.GUST,
+                extra = arrayOf("throw_direction" to ConstKeys.RIGHT)
+            )
+            val player = spawnPlayer(0, x = 11f, y = 6.4f)
+            frame()
+            player.frameUntilFreed(0.1f)
+            step(0.1f)
+            player.body.setBodySense(BodySense.SIDE_TOUCHING_BLOCK_RIGHT, true)
+            frame()
+            tornado.holdsBody(player.body) shouldBe false
+
+            engine.reset()
+            stillGust()
+            val dashed = spawnTornado(
+                mode = ConstKeys.GUST,
+                extra = arrayOf("throw_direction" to ConstKeys.RIGHT)
+            )
+            val dasher = spawnPlayer(1, x = 11f, y = 6.4f)
+            frame()
+            dasher.frameUntilFreed(0.1f)
+            step(0.1f)
+            dasher.dashHeld = true
+            frame()
+            dashed.holdsBody(dasher.body) shouldBe false
+            dasher.body.physics.velocity.x / PPM shouldBeGreaterThan 9f
+            dasher.body.physics.velocity.x / PPM shouldBeLessThan 10.01f
+        }
+
+        it("throws for a throw_direction other than left or right") {
+            val tornado = spawnTornado(ConstKeys.GUST, extra = arrayOf("throw_direction" to "up"))
+            shouldThrow<IllegalArgumentException> { frame() }
+            MegaGameEntities.remove(tornado)
         }
     }
 

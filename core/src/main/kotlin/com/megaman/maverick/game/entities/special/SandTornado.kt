@@ -10,6 +10,8 @@ import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.behaviors.BehaviorsComponent
 import com.maverick.game.engine.common.GameLogger
+import com.maverick.game.engine.common.enums.Facing
+import com.maverick.game.engine.common.enums.Position
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.common.extensions.objectMapOf
@@ -27,6 +29,7 @@ import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.drawables.sprites.splitAndFlatten
 import com.maverick.game.engine.entities.body
+import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.entities.contracts.ICullableEntity
 import com.maverick.game.engine.entities.isBehaviorActive
 import com.maverick.game.engine.events.Event
@@ -37,6 +40,10 @@ import com.maverick.game.engine.locks.unlock
 import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.updatables.UpdatablesComponent
+import com.maverick.game.engine.world.body.Body
+import com.maverick.game.engine.world.body.BodyComponent
+import com.maverick.game.engine.world.body.BodyType
+import com.maverick.game.engine.world.body.Fixture
 import com.maverick.game.engine.world.body.IBody
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
@@ -54,13 +61,19 @@ import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.weather.StormPhase
 import com.megaman.maverick.game.weather.StormRoomMap
+import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.BodySense
+import com.megaman.maverick.game.world.body.FixtureType
+import com.megaman.maverick.game.world.body.Receivers
+import com.megaman.maverick.game.world.body.getFeetBlocks
 import com.megaman.maverick.game.world.body.isSensing
+import com.megaman.maverick.game.world.body.isSensingAny
+import com.megaman.maverick.game.world.body.setReceiver
+import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.min
-import kotlin.math.roundToInt
 
-class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableEntity, IEventListener {
+class SandTornado(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ICullableEntity, IEventListener {
 
     companion object {
         const val TAG = "SandTornado"
@@ -78,7 +91,10 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
         private const val ENTRY_MIN_FALL_SPEED = 1f
         private const val ENTRY_ACCELERATION = 12f
         private const val ENTRY_DEPTH = 1f
+        private const val FEET_HEIGHT = 0.2f
+        private const val THROW_SPEED_X = 15f
         private const val THROW_Y_KEY = "${ConstKeys.THROW}_${ConstKeys.Y}"
+        private const val THROW_DIRECTION_KEY = "${ConstKeys.THROW}_${ConstKeys.DIRECTION}"
         private const val MIN_X_KEY = "${ConstKeys.MIN}_${ConstKeys.X}"
         private const val MAX_X_KEY = "${ConstKeys.MAX}_${ConstKeys.X}"
         const val BACK_LAYER = "back"
@@ -97,6 +113,8 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
         private val regions = ObjectMap<String, Array<TextureRegion>>()
 
         private fun snap(value: Float) = floor(value / GRID) * GRID
+
+        private fun tilesOf(height: Float) = ceil(height / ConstVals.PPM - 0.001f).toInt()
 
         private fun loadFrames(services: MegaServices, name: String, count: Int) {
             val region = services.assets.getTextureRegion(TextureAsset.SANDSTORM.source, name)
@@ -119,6 +137,7 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
             if (hidden || look.stage == SandTornadoLookStage.HIDDEN) return
             val left = snap(column.getX() + column.getWidth() / 2f - FRAME_WIDTH / 2f)
             val bottom = snap(column.getY())
+            val top = column.getMaxY()
             if (look.stage == SandTornadoLookStage.FORMING) {
                 drawer.draw(forming[look.frame], left, bottom, FRAME_WIDTH, FRAME_HEIGHT)
                 return
@@ -131,7 +150,8 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
                     SandTornadoPart.MID_ALT -> if (looping) loopMidAlt else collapseMid
                     SandTornadoPart.TOP -> if (looping) loopTop else collapseTop
                 }
-                drawer.draw(frames[look.frame], left, bottom + row * FRAME_HEIGHT, FRAME_WIDTH, FRAME_HEIGHT)
+                val rowBottom = if (row == 0) bottom else snap(top - (look.columnTiles - row) * FRAME_HEIGHT)
+                drawer.draw(frames[look.frame], left, rowBottom, FRAME_WIDTH, FRAME_HEIGHT)
             }
         }
     }
@@ -152,6 +172,9 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
     override val eventKeyMask: ObjectSet<Any> = objectSetOf(EventType.PUSH_HAZARD_PHASE)
 
     private val column = GameRectangle()
+    private val feetShape = GameRectangle()
+    private var homeBottom = 0f
+    private var growTime = 0f
     private var mode = SandTornadoMode.GUST
     private var stormId = 0
     private var zone: SandstormZone? = null
@@ -166,6 +189,7 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
 
     private var lift = 0f
     private var throwY: Float? = null
+    private var throwDirection: Facing? = null
 
     private var patrols = false
     private var patrolMinX = 0f
@@ -177,6 +201,7 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
     private lateinit var flung: BooleanArray
     private lateinit var topEntry: BooleanArray
     private lateinit var entrySinking: BooleanArray
+    private lateinit var throwHeld: BooleanArray
     private lateinit var regrabTimers: kotlin.Array<Timer>
 
     private val bodyBounds = GameRectangle()
@@ -202,8 +227,10 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
         flung = BooleanArray(slots)
         topEntry = BooleanArray(slots)
         entrySinking = BooleanArray(slots)
+        throwHeld = BooleanArray(slots)
         regrabTimers = kotlin.Array(slots) { Timer(REGRAB_DELAY) }
         column.drawingColor = Color.ORANGE
+        addComponent(defineBodyComponent())
         addComponent(defineUpdatablesComponent())
         addComponent(
             SpritesComponent(
@@ -226,10 +253,17 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
         super.onSpawn(spawnProps)
 
         column.set(spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!)
+        homeBottom = column.getY()
+        growTime = 0f
+        feetShape.setSize(
+            width = column.getWidth(),
+            height = FEET_HEIGHT * ConstVals.PPM
+        )
         mode = readMode(spawnProps)
         stormId = readStormId(spawnProps)
         lift = spawnProps.getOrDefault(ConstKeys.LIFT, LIFT, Float::class) * ConstVals.PPM
         throwY = spawnProps.get(THROW_Y_KEY, Float::class)
+        throwDirection = readThrowDirection(spawnProps)
         readPatrol(spawnProps)
 
         for (i in riding.indices) {
@@ -237,13 +271,14 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
             flung[i] = false
             topEntry[i] = false
             entrySinking[i] = false
+            throwHeld[i] = false
             regrabTimers[i].setToEnd()
         }
         zone = null
         lifeKnown = false
         active = false
         collapseTimer.setToEnd()
-        look.reset((column.getHeight() / ConstVals.PPM).roundToInt())
+        look.reset(tilesOf(column.getHeight()))
         puffTime = Float.MAX_VALUE
 
         services.events.addListener(this)
@@ -264,7 +299,10 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
         if (eventZone is SandstormZone && eventZone.mapObjectId == stormId) zone = eventZone
     }
 
+    /** True for a body whose center is in the active column, and for a player in a throw of [THROW_DIRECTION_KEY]:
+     *  the storm zone gives neither a push, which keeps the throw's x speed fixed. */
     fun holdsBody(body: IBody): Boolean {
+        for (i in throwHeld.indices) if (throwHeld[i] && services.players.get(PlayerSlot(i))?.body === body) return true
         if (!active) return false
         return column.contains(body.getBounds(bodyBounds).getCenter(bodyCenter))
     }
@@ -277,6 +315,18 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
             else -> throw IllegalArgumentException(
                 "$TAG (id=$mapObjectId) has ${ConstKeys.MODE}=$value. Set it to ${ConstKeys.GUST} (active in the " +
                     "gust) or ${ConstKeys.STORM} (active from the gust until the dust clears)."
+            )
+        }
+    }
+
+    private fun readThrowDirection(spawnProps: Properties): Facing? {
+        val value = spawnProps.get(THROW_DIRECTION_KEY) ?: return null
+        return when (value) {
+            ConstKeys.LEFT -> Facing.LEFT
+            ConstKeys.RIGHT -> Facing.RIGHT
+            else -> throw IllegalArgumentException(
+                "$TAG (id=$mapObjectId) has $THROW_DIRECTION_KEY=$value. Set it to ${ConstKeys.LEFT} or " +
+                    "${ConstKeys.RIGHT}, or remove it for a throw that keeps the rider's own x speed."
             )
         }
     }
@@ -343,10 +393,42 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
         } else if (active && collapseTimer.isFinished()) collapseTimer.reset()
     }
 
+    /** The body updates off camera too: the default skips an ABSTRACT body there, which freezes the feet sense. */
+    private fun defineBodyComponent(): BodyComponent {
+        val body = Body(BodyType.ABSTRACT)
+        body.physics.collisionOn = false
+        val feetFixture = Fixture(
+            body = body,
+            type = FixtureType.FEET,
+            rawShape = feetShape,
+            bodyAttachmentPosition = Position.BOTTOM_CENTER
+        )
+        feetFixture.setReceiver(Receivers.FILTER) { fixture -> fixture.getType() == FixtureType.BLOCK }
+        feetFixture.drawingColor = Color.GREEN
+        body.addFixture(feetFixture)
+        body.preProcess.put(ConstKeys.DEFAULT) {
+            body.setPosition(
+                x = column.getX(),
+                y = column.getY()
+            )
+            body.setSize(
+                width = column.getWidth(),
+                height = column.getHeight()
+            )
+        }
+        return BodyComponentCreator.create(
+            entity = this,
+            body = body,
+            debugShapes = gdxArrayOf({ feetFixture }),
+            doUpdate = { true }
+        )
+    }
+
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
         if (services.levelState.roomTransition) return@UpdatablesComponent
         updateLife()
         updateCollapse(delta)
+        updateGroundFollow(delta)
         updatePatrol(delta)
         updateRiders(delta)
         if (active) destroyProjectilesInside()
@@ -375,6 +457,36 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
         for (i in riding.indices) if (riding[i]) fling(i)
     }
 
+    private fun updateGroundFollow(delta: Float) {
+        if (body.isSensing(BodySense.FEET_ON_GROUND)) {
+            growTime = 0f
+            setColumnBottom(groundTop())
+            return
+        }
+        val room = services.levelState.currentRoom ?: return
+        val lowestBottom = min(homeBottom, room.rectangle.y)
+        if (column.getY() <= lowestBottom) return
+        growTime += delta
+        while (growTime >= SandTornadoLook.RISE_STEP && column.getY() > lowestBottom) {
+            growTime -= SandTornadoLook.RISE_STEP
+            setColumnBottom(maxOf(column.getY() - ConstVals.PPM, lowestBottom))
+        }
+    }
+
+    private fun groundTop(): Float {
+        var top = -Float.MAX_VALUE
+        val blocks = body.getFeetBlocks()
+        for (block in blocks) top = maxOf(top, block.body.getMaxY())
+        return min(top, homeBottom)
+    }
+
+    private fun setColumnBottom(bottom: Float) {
+        val top = column.getMaxY()
+        column.setY(bottom)
+        column.setHeight(top - bottom)
+        look.resize(tilesOf(column.getHeight()))
+    }
+
     private fun updatePatrol(delta: Float) {
         if (!patrols) return
         var velocityX = patrolSpeed * patrolDirection
@@ -393,15 +505,33 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
             regrabTimers[i].update(delta)
             val player = players.get(PlayerSlot(i)) ?: continue
             if (flung[i]) landPuff(player, i)
+            if (throwHeld[i]) holdThrow(player, i)
             if (riding[i]) {
                 if (!players.isLive(player)) release(i) else ride(player, i, delta)
             } else if (active && collapseTimer.isFinished() && regrabTimers[i].isFinished() && players.isLive(player) &&
-                !player.isBehaviorActive(BehaviorType.AIR_DASHING) &&
-                player.getComponent(LocksComponent::class)?.getLockGroup(MegaLockGroup.MOVEMENT)
-                    ?.isLockedBy(MegaLockReason.SAND_TORNADO) != true &&
+                !player.isBehaviorActive(BehaviorType.AIR_DASHING) && !isRidingAnyTornado(player) &&
                 column.contains(player.body.getBounds(bodyBounds).getCenter(bodyCenter))
             ) catch(player, i, delta)
         }
+    }
+
+    private fun isRidingAnyTornado(player: IPlayer) =
+        player.getComponent(LocksComponent::class)?.getLockGroup(MegaLockGroup.MOVEMENT)
+            ?.isLockedBy(MegaLockReason.SAND_TORNADO) == true
+
+    private fun holdThrow(player: IPlayer, slot: Int) {
+        val body = player.body
+        if (!services.players.isLive(player) || player.isBehaviorActive(BehaviorType.AIR_DASHING) ||
+            isRidingAnyTornado(player) || body.isSensingAny(
+                BodySense.FEET_ON_GROUND,
+                BodySense.SIDE_TOUCHING_BLOCK_LEFT,
+                BodySense.SIDE_TOUCHING_BLOCK_RIGHT
+            )
+        ) {
+            throwHeld[slot] = false
+            return
+        }
+        body.physics.velocity.x = throwDirection!!.value * THROW_SPEED_X * ConstVals.PPM
     }
 
     private fun landPuff(player: IPlayer, slot: Int) {
@@ -418,6 +548,7 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
     private fun catch(player: IPlayer, slot: Int, delta: Float) {
         GameLogger.debug(TAG, "catch(): player=$player")
         riding[slot] = true
+        throwHeld[slot] = false
         val velocityY = player.body.physics.velocity.y
         val releaseDepth = min(FLING_DEPTH * ConstVals.PPM, column.getHeight() * 0.5f)
         topEntry[slot] = velocityY < 0f &&
@@ -493,6 +624,9 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
         flung[slot] = true
         val releaseSpeed = throwY ?: services.random.nextFloat(RANDOM_THROW_MIN_Y, RANDOM_THROW_MAX_Y)
         player.body.physics.velocity.y = (releaseSpeed + boost) * ConstVals.PPM
+        val direction = throwDirection ?: return
+        throwHeld[slot] = true
+        player.body.physics.velocity.x = direction.value * THROW_SPEED_X * ConstVals.PPM
     }
 
     private fun release(slot: Int): IPlayer {
