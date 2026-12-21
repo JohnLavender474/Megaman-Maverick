@@ -369,6 +369,19 @@ class StarknerYellowMovesTest : DescribeSpec({
 
             verify(exactly = 1) { asteroid.explodeAndDie() }
         }
+
+        it("do not hurt a star") {
+            val starkner = spawn(
+                moves = "homing",
+                position = Vector2(5f * PPM, 5f * PPM)
+            )
+            runUntil(starkner, StarknerPhase.MOVE)
+            val asteroid = mockk<Asteroid>(relaxed = true)
+            every { asteroid.owner } returns null
+
+            starkner.canBeDamagedBy(Bullet(services)) shouldBe true
+            starkner.canBeDamagedBy(asteroid) shouldBe false
+        }
     }
 
     describe("the homing") {

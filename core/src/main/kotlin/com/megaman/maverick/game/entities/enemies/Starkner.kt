@@ -648,6 +648,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         val result = when {
             !super.canBeDamagedBy(damager) -> false
             isTwinkleGone() -> false
+            // The star smashes the asteroid instead (see the asteroid smasher fixture).
+            damager is Asteroid -> false
             damager is IOwnable<*> -> {
                 val owner = damager.owner
                 owner !is AbstractEnemy
