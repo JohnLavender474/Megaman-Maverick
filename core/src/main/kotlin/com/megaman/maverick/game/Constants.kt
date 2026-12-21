@@ -433,6 +433,7 @@ object ConstKeys {
     const val BACKGROUNDS = "backgrounds"
     const val POSITION = "position"
     const val PRIOR = "prior"
+    const val PROBE = "probe"
     const val PLAYER = "player"
     const val SLOT = "slot"
     const val SLOTS = "slots"

@@ -100,7 +100,10 @@ class StarknerRedMovesTest : DescribeSpec({
         services = testServices(engine = engine, players = players, gameCamera = CameraView(camera))
         services.levelState.worldContainer = container
         val atlas = mockk<TextureAtlas>()
-        every { atlas.findRegion(any()) } returns AtlasRegion(mockk<Texture>(relaxed = true), 0, 0, 64, 64)
+        val texture = mockk<Texture>(relaxed = true)
+        every { texture.width } returns 64
+        every { texture.height } returns 64
+        every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, 64, 64)
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         playerBody = Body(BodyType.ABSTRACT)
         playerBody.setSize(PPM, 1.5f * PPM)

@@ -1485,7 +1485,12 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             )
         )
         val impact = meteor.marker
-        MegaEntityFactory.fetch(StarknerMeteorHole::class)!!.spawn(props(ConstKeys.POSITION pairTo impact))
+        MegaEntityFactory.fetch(StarknerMeteorHole::class)!!.spawn(
+            props(
+                ConstKeys.POSITION pairTo impact,
+                ConstKeys.PROBE pairTo blockProbe
+            )
+        )
         val explosion = MegaEntityFactory.fetch(Explosion::class)!!
         explosion.spawn(
             props(
