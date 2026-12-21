@@ -337,6 +337,7 @@ hazards.TubeBeamerV2: TubeBeamerV2
 hazards.UnderwaterFan: UnderwaterFan
 hazards.ViewEdgeHazard: ViewEdgeHazard
 hazards.WanaanLauncher: WanaanLauncher
+hazards.WilyCapsuleBarrel: WilyCapsuleBarrel
 hazards.WilyCapsuleTentacleJoint: WilyCapsuleTentacleJoint
 hazards.WilyCapsuleTentacleScissor: WilyCapsuleTentacleScissor
 hazards.WilyCapsuleTentacle: WilyCapsuleTentacle

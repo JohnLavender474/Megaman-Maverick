@@ -44,6 +44,7 @@ import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.decorations.WilyShipDebris
 import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.explosions.WilySwoopEruption
+import com.megaman.maverick.game.entities.hazards.WilyCapsuleBarrel
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacle
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleJoint
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleScissor
@@ -348,7 +349,8 @@ internal class WilyFinalBossRig(
         processSpawns()
         val stepped = spawned.filter {
             it.existenceState.liveNow &&
-                (it === boss || it is DrWily || it.isClawPart() || it.isMechFist() || it is WilyPlaneBody ||
+                (it === boss || it is DrWily || it.isClawPart() || it.isMechFist() || it is WilyCapsuleBarrel ||
+                    it is WilyPlaneBody ||
                     it is WilyShipDebris || (stepsCannonOrbs && it is WilyCapsuleOrb))
         }
         val visuals = stepped.toList()

@@ -24,6 +24,8 @@ flowchart LR
     Boss --> Hull["WilyCapsuleHullMotion<br/>hop, bob, pull: the hull center"]
     Boss --> Tells["WilyCapsuleTells<br/>pose, face, sound per card"]
     Boss --> Cannons["WilyCapsuleCannons<br/>cannon holes, strip and frame"]
+    Boss --> HitShapes["WilyCapsuleHitShapes<br/>phase 2 shields and damageable shapes"]
+    Boss --> Barrels["WilyCapsuleBarrel (hazards)<br/>side barrel: shields, health, break"]
     Boss --> Breakup["WilyShipBreakup<br/>break-up and wreck tables, timeline"]
     Boss --> Field["WilyShipDebrisField<br/>flying parts and effects"]
     Motion -. offsetY .-> Draw["ship draw center"]
@@ -180,7 +182,18 @@ stateDiagram-v2
   again when both have launched or gone. When phase 2 ends, the orbs that have not launched pop where they are;
   launched orbs fly on. The orbs pause beside the platforms, never over one (`WilyCapsuleStations.orbPauseX`); the
   pause points keep their place from the cannon offsets, not from the holes. The orbs keep this volley geometry at
-  every spot (`WilyCapsuleOrbSpots.plan`).
+  every spot (`WilyCapsuleOrbSpots.plan`). A broken barrel's hole fires no orb and shows no cannon art; with both
+  barrels broken no volley hover comes (`WilyFinalBossPhase2BarrelTest`).
+- The side barrels (owner, 2026-12-21) are `WilyCapsuleBarrel` entities on the capsule, as the fists are in phase 3;
+  the phase 2 frames no longer draw them. A barrel bounces shots off with `SHIELD` boxes fitted to its art, and each
+  shot of Mega Man on a box also costs it health (a buster shot 1, any other shot 2; 6 in normal mode, 8 in hard
+  mode), with no hit pause, so the count is a count of shots. At half health it shows `damaged`; a collapse shows a
+  whole barrel damaged, and a freeze shows `frozen` (`frozen_damaged` below half). At 0 it breaks: its boxes go, the
+  `debris` strip plays once over the `broken` stub, which stays on the mount, and that side is open to shots at Dr.
+  Wily. A break costs the boss `Phase2ConstVals.BARREL_BREAK_COST` (3 HP), never its last 1 HP, so a break never ends
+  the phase. The capsule's cannon damagers still hurt Mega Man on contact. The boss places both barrels each time it
+  moves the body. A level reset or a respawn brings them back whole; the phase 3 start removes them, and the phase 3
+  frames keep their baked barrels.
 - A launched phase 2 orb steers (owner, 2026-12-19): each frame it tests its swept path (its body width, so a graze
   counts) to Mega Man against the live `WilyArenaPlatform`s. A clear path aims at him; a blocked one aims at the
   corner of the first platform in the way that gives the shortest way round. The heading turns at most
@@ -373,14 +386,15 @@ stateDiagram-v2
   anchor) and its drift stays bounded and out of sync between the claws; a claw draws no path line
   (`WilyFinalBossPhase2ClawBodyTest`, `WilyCapsuleTentacleChainTest`, `WilyCapsuleTentacleLashPathTest`,
   `WilyCapsuleClawDriftTest`).
-- Phase 2 draws, back to front: the capsule (`PLAYGROUND` 3) and its steam (4), an orb that flies out of its hole (5),
-  the cannon glow (6), the claw joints (7), the claw tip (8) and its dust and sparks (9), then an orb that is out of
-  its hole and its launch burst (10). No boss sprite draws over a joint (`WilyFinalBossPhase2DrawOrderTest`).
+- Phase 2 draws, back to front: the capsule (`PLAYGROUND` 3), its barrels and their debris and its steam (4), an orb
+  that flies out of its hole (5), the cannon glow (6), the claw joints (7), the claw tip (8) and its dust and sparks
+  (9), then an orb that is out of its hole and its launch burst (10). No boss sprite draws over a joint (`WilyFinalBossPhase2DrawOrderTest`).
 - The phase 2 hit shapes (`WilyCapsuleHitShapes`) are traced in frame px and placed at the ship draw center: `SHIELD`
-  boxes over the skull, and `DAMAGEABLE` boxes and a circle over the enclosure that holds Dr. Wily, down to and with
-  its spikes. The two meet on one edge with no gap and no overlap; a shot at the skull bounces, a shot at the enclosure
-  damages, and one that touches both damages. The barrels and the round port take no damage
-  (`WilyFinalBossPhase2HitShapesTest`). A change of an outline in the phase 2 frames updates the shapes.
+  boxes over the skull, the skirt, the round port and each barrel, and `DAMAGEABLE` boxes and a circle over the
+  enclosure that holds Dr. Wily, down to and with its spikes. A shield meets the enclosure on an edge, with no gap and
+  no overlap; a shot at a shield bounces, a shot at the enclosure damages, and one that touches both damages
+  (`WilyFinalBossPhase2HitShapesTest`). A change of an outline in the phase 2 frames or the barrel art updates the
+  shapes.
 - A break-up hitbox covers only drawn art: a change of a stage or wreck frame updates `STAGE_BOXES` or `WRECK_BOXES`.
 - The capsule light is several overlapping circles, so its count stays within `HangarLights.CAPACITY`. Phase 3 adds no
   light.

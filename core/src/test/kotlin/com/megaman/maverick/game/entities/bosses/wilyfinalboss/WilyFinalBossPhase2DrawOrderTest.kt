@@ -11,6 +11,7 @@ import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.ints.shouldBeGreaterThan
+import io.kotest.matchers.shouldBe
 
 private fun prioritiesOf(entity: MegaGameEntity): Map<String, DrawingPriority> {
     val component = entity.getComponent(SpritesComponent::class)!!
@@ -26,7 +27,7 @@ class WilyFinalBossPhase2DrawOrderTest : DescribeSpec({
 
     afterEach { rig.dispose() }
 
-    it("draws, back to front, the capsule, the cannon glow, the claw joints, then the claw tips; no capsule part over a joint (owner, 2026-12-20); an orb out of its hole over the claw (owner, 2026-12-21)") {
+    it("draws, back to front, the capsule, the barrels and their debris (owner, 2026-12-21), the cannon glow, the claw joints, then the claw tips; no capsule part over a joint (owner, 2026-12-20); an orb out of its hole over the claw (owner, 2026-12-21)") {
         rig = WilyFinalBossRig()
         rig.toPhase2()
         rig.landPlayers()
@@ -52,6 +53,12 @@ class WilyFinalBossPhase2DrawOrderTest : DescribeSpec({
         val orb = WilyCapsuleOrb(rig.services).also { it.init() }
         val inHole = prioritiesOf(orb)[WilyCapsuleOrb.TAG]!!
         for (cannon in cannons) if (inHole >= cannon) faults.add("orb in its hole $inHole not under the cannon $cannon")
+        val barrels = rig.barrels()
+        withClue("barrels") { barrels.size shouldBe 2 }
+        for (barrel in barrels) for ((key, priority) in prioritiesOf(barrel)) {
+            if (priority <= capsule) faults.add("barrel sprite $key $priority not over the capsule $capsule")
+            if (priority >= inHole) faults.add("barrel sprite $key $priority not under an orb in its hole $inHole")
+        }
         orb.pop()
         val topClawPart = (joints + tips).max()
         for ((key, priority) in prioritiesOf(orb)) {
