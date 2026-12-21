@@ -43,6 +43,7 @@ import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getCenter
+import kotlin.math.min
 
 /**
  * It is not `IOwnable` on purpose: `AbstractEnemy.canBeDamagedBy` refuses a damager that a non-player owns, and this
@@ -54,18 +55,20 @@ class SeaMineBlast(services: MegaServices) : MegaGameEntity(services), IHazard, 
     companion object {
         const val TAG = "SeaMineBlast"
 
-        private const val DAMAGE_RADIUS = 2f
         private const val ICE_RADIUS = 2.5f
         private const val SPRITE_SIZE = 5f
         private const val FRAMES = 7
         private const val FRAME_DURATION = 0.06f
-        private const val DAMAGE_DURATION = 0.25f
+
+        /** One radius per drawn frame, up to the reach of its fireballs. No damage after the last one: the fire breaks up. */
+        private val DAMAGE_RADII = gdxArrayOf(0.65f, 1.3f, 1.7f, 2f, 2f)
 
         private var region: TextureRegion? = null
     }
 
     private val durationTimer = Timer(FRAMES * FRAME_DURATION)
-    private val damageTimer = Timer(DAMAGE_DURATION)
+    private val damageTimer = Timer(DAMAGE_RADII.size * FRAME_DURATION)
+    private val damageArea = GameCircle()
     private val alreadyHit = ObjectSet<IDamageableEntity>()
 
     override fun init(vararg params: Any) {
@@ -86,6 +89,7 @@ class SeaMineBlast(services: MegaServices) : MegaGameEntity(services), IHazard, 
         body.forEachFixture { fixture -> fixture.setActive(true) }
         durationTimer.reset()
         damageTimer.reset()
+        setDamageRadius(0)
         alreadyHit.clear()
         if (overlapsGameCamera()) requestToPlaySound(SoundAsset.BLAST_2_SOUND, false)
     }
@@ -102,8 +106,13 @@ class SeaMineBlast(services: MegaServices) : MegaGameEntity(services), IHazard, 
         alreadyHit.add(damageable)
     }
 
+    private fun setDamageRadius(frame: Int) {
+        damageArea.setRadius(DAMAGE_RADII[frame] * ConstVals.PPM)
+    }
+
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
         damageTimer.update(delta)
+        setDamageRadius(min((damageTimer.time / FRAME_DURATION).toInt(), DAMAGE_RADII.size - 1))
         if (damageTimer.isJustFinished()) body.forEachFixture { fixture -> fixture.setActive(false) }
         durationTimer.update(delta)
         if (durationTimer.isFinished()) destroy()
@@ -124,7 +133,7 @@ class SeaMineBlast(services: MegaServices) : MegaGameEntity(services), IHazard, 
         val body = Body(BodyType.ABSTRACT)
         body.setSize(2f * ICE_RADIUS * ConstVals.PPM)
 
-        val damagerFixture = Fixture(body, FixtureType.DAMAGER, GameCircle().setRadius(DAMAGE_RADIUS * ConstVals.PPM))
+        val damagerFixture = Fixture(body, FixtureType.DAMAGER, damageArea)
         body.addFixture(damagerFixture)
 
         val explosionFixture = Fixture(body, FixtureType.EXPLOSION, GameCircle().setRadius(ICE_RADIUS * ConstVals.PPM))

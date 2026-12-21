@@ -45,6 +45,10 @@ class SubmarineJoeWreck(services: MegaServices) : MegaGameEntity(services), IBod
         private const val REGION = "SubmarineJoe/wreck"
         private const val SINK_SPEED = 3f
         private const val BODY_SIZE = 1.5f
+
+        /** From the center to the lowest drawn row of the hull, which is below the body. */
+        private const val HULL_BOTTOM = 1f
+
         private var region: TextureRegion? = null
     }
 
@@ -89,7 +93,7 @@ class SubmarineJoeWreck(services: MegaServices) : MegaGameEntity(services), IBod
             FixtureType.FEET,
             GameRectangle().setSize(BODY_SIZE * ConstVals.PPM, 0.2f * ConstVals.PPM)
         )
-        feetFixture.offsetFromBodyAttachment.y = -body.getHeight() / 2f
+        feetFixture.offsetFromBodyAttachment.y = -HULL_BOTTOM * ConstVals.PPM
         body.addFixture(feetFixture)
 
         return BodyComponentCreator.create(this, body)
