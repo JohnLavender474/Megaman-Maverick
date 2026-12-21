@@ -17,7 +17,8 @@ mocks only for the engine, the assets and the audio. `MegamanHeartTankTest` show
 - Do not make many calls to a MockK mock. MockK keeps each call with a full stack trace, and a mock in a static field
   keeps them for the whole run, against a small test heap (`core/build.gradle`). A spec with many steps can call
   `clearAllMocks(answers = false)` in `afterEach` (`ProtomanTest`). Example: each spawn of `QuickSand` reads a mocked
-  `Texture` for each 1-tile cell, so keep test sand small.
+  `Texture` for each 1-tile cell, so keep test sand small. An entity init reads its atlas and texture once per region
+  (a `Megaman` init about 25 000 times), so give it a real atlas and texture, as `stubOneRegionAtlas` does, not mocks.
 - Do not rely on state that an earlier spec left. `ProjectConfig` (`io/kotest/provided/`) cleans up after each spec
   and each test; read it for what it keeps.
 
