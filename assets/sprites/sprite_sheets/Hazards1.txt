@@ -19,7 +19,7 @@ AcidGoop/falling_green
   index: -1
 AcidGoop/falling_old
   rotate: false
-  xy: 328, 97
+  xy: 128, 97
   size: 144, 48
   orig: 144, 48
   offset: 0, 0
@@ -131,14 +131,14 @@ Flame2
   index: -1
 Flame3/Still
   rotate: false
-  xy: 831, 64
+  xy: 671, 64
   size: 100, 33
   orig: 100, 33
   offset: 0, 0
   index: -1
 Flame3/Whoosh
   rotate: false
-  xy: 0, 97
+  xy: 771, 64
   size: 100, 33
   orig: 100, 33
   offset: 0, 0
@@ -285,7 +285,7 @@ Lava/FallBlack
   index: -1
 Lava/Flow
   rotate: false
-  xy: 100, 97
+  xy: 871, 64
   size: 100, 33
   orig: 100, 33
   offset: 0, 0
@@ -348,14 +348,14 @@ LavaBeamer
   index: -1
 LavaBeamer/Off
   rotate: false
-  xy: 200, 97
+  xy: 0, 97
   size: 64, 44
   orig: 64, 44
   offset: 0, 0
   index: -1
 LavaBeamer/On
   rotate: false
-  xy: 264, 97
+  xy: 64, 97
   size: 64, 44
   orig: 64, 44
   offset: 0, 0
@@ -493,51 +493,37 @@ Saw/saw
   orig: 260, 130
   offset: 0, 0
   index: -1
-SeaMine/blow
+SeaMine/chase
   rotate: false
   xy: 672, 32
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
-SeaMine/chase
+SeaMine/flash
   rotate: false
   xy: 736, 32
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
-SeaMine/flash
+SeaMine/puff
   rotate: false
   xy: 800, 32
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
-SeaMine/puff
+SeaMine/sleep
   rotate: false
   xy: 864, 32
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
-SeaMine/sleep
-  rotate: false
-  xy: 0, 64
-  size: 64, 32
-  orig: 64, 32
-  offset: 0, 0
-  index: -1
-SeaMine/wait
-  rotate: false
-  xy: 64, 64
-  size: 96, 32
-  orig: 96, 32
-  offset: 0, 0
-  index: -1
 SeaMine/wake
   rotate: false
-  xy: 160, 64
+  xy: 0, 64
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
@@ -551,42 +537,42 @@ Spike1
   index: -1
 Spike2
   rotate: false
-  xy: 224, 64
+  xy: 64, 64
   size: 30, 32
   orig: 30, 32
   offset: 0, 0
   index: -1
 Spike3
   rotate: false
-  xy: 254, 64
+  xy: 94, 64
   size: 33, 32
   orig: 33, 32
   offset: 0, 0
   index: -1
 Spike4
   rotate: false
-  xy: 287, 64
+  xy: 127, 64
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Spike5
   rotate: false
-  xy: 319, 64
+  xy: 159, 64
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Spike6
   rotate: false
-  xy: 351, 64
+  xy: 191, 64
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Spike7
   rotate: false
-  xy: 383, 64
+  xy: 223, 64
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
@@ -600,7 +586,7 @@ SpikeBall/Chain
   index: -1
 SpikeBall/SpikeBall
   rotate: false
-  xy: 415, 64
+  xy: 255, 64
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
@@ -635,56 +621,56 @@ SwingingAxe_UpsideDown
   index: -1
 UnderwaterFan/gray
   rotate: false
-  xy: 472, 97
+  xy: 272, 97
   size: 160, 56
   orig: 160, 56
   offset: 0, 0
   index: -1
 UnderwaterFan/green
   rotate: false
-  xy: 632, 97
+  xy: 432, 97
   size: 160, 56
   orig: 160, 56
   offset: 0, 0
   index: -1
 WanaanLauncher/bust
   rotate: false
-  xy: 447, 64
+  xy: 287, 64
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 WanaanLauncher/lab/bust
   rotate: false
-  xy: 511, 64
+  xy: 351, 64
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 WanaanLauncher/lab/launcher
   rotate: false
-  xy: 575, 64
+  xy: 415, 64
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 WanaanLauncher/launcher
   rotate: false
-  xy: 639, 64
+  xy: 479, 64
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 WanaanLauncher/wily/bust
   rotate: false
-  xy: 703, 64
+  xy: 543, 64
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 WanaanLauncher/wily/launcher
   rotate: false
-  xy: 767, 64
+  xy: 607, 64
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
