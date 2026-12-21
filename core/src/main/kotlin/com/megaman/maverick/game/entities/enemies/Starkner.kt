@@ -42,9 +42,6 @@ import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
 import com.maverick.game.engine.entities.direction
 import com.maverick.game.engine.events.Event
-import com.maverick.game.engine.pathfinding.PathResult
-import com.maverick.game.engine.pathfinding.PathfinderParams
-import com.maverick.game.engine.pathfinding.PathfindingComponent
 import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
@@ -110,11 +107,8 @@ import com.megaman.maverick.game.entities.projectiles.StarknerFlare
 import com.megaman.maverick.game.entities.projectiles.StarknerShard
 import com.megaman.maverick.game.entities.special.GauntletMaster
 import com.megaman.maverick.game.entities.state.mapObjectId
-import com.megaman.maverick.game.entities.utils.DynamicBodyHeuristic
 import com.megaman.maverick.game.entities.utils.GroundProbe
 import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.pathfinding.BlockCells
-import com.megaman.maverick.game.pathfinding.FlyerPathStrategy
 import com.megaman.maverick.game.players.BlackHolePullLookComponent
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.players.rootPlayer
@@ -123,7 +117,6 @@ import com.megaman.maverick.game.utils.VelocityAlteration
 import com.megaman.maverick.game.utils.VelocityAlterationType
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getRotatedBounds
-import com.megaman.maverick.game.utils.extensions.toGridCoordinate
 import com.megaman.maverick.game.utils.misc.FacingUtils
 import com.megaman.maverick.game.utils.misc.NesPixelGrid
 import com.megaman.maverick.game.world.body.BodyComponentCreator
@@ -272,18 +265,6 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
 
         internal const val HOMING_SPEED = 7.125f
         internal const val HOMING_TURN_DEGREES_PER_SEC = 96f
-        /**
-         * The turn rate while a block is in the straight line to the target and the star follows its flyer path round
-         * the block instead: fast enough to take the path's corners, so it does not stay under a platform.
-         */
-        internal const val HOMING_PATH_TURN_DEGREES_PER_SEC = 360f
-        /** How many steps of the flyer path the homing star looks along for the farthest one in clear flight. */
-        internal const val HOMING_PATH_LOOKAHEAD = 10
-        /**
-         * The cells that the flyer path search of the homing star may expand. The search grows evenly round the star,
-         * so the game's default of 100 runs out under a wide platform before it finds the way round.
-         */
-        internal const val HOMING_PATH_MAX_ITERATIONS = 1000
         internal const val HOMING_EASE_TIME = 8f / 30f
         internal const val HOMING_FLY_TIME = 4.6f
         internal const val HOMING_BRAKE_TIME = 14f / 30f
@@ -485,9 +466,6 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     private val twinkle = StarknerTwinkle { out -> chooseTwinkleSpot(out) }
     private val homing = StarknerHoming()
     private val meteorGroundTopUnder: (Float) -> Float = { x -> groundTopUnder(x) }
-    private val homingWaypoint = Vector2()
-    private var homingWaypointSet = false
-    private var homingSearchCountAtBegin = 0
     private val meteor = StarknerMeteor { onMeteorImpact() }
     private val supernova = StarknerSupernova { burstShards() }
     private val floor = GameRectangle()
@@ -546,7 +524,6 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         }
         super.init()
         addComponent(defineAnimationsComponent())
-        addComponent(defineHomingPathComponent())
         canDamagePredicates.add { !isTwinkleGone() }
     }
 
@@ -1100,8 +1077,6 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                     from = body.getCenter(),
                     target = target
                 )
-                homingWaypointSet = false
-                homingSearchCountAtBegin = getComponent(PathfindingComponent::class)?.result?.searchCount ?: 0
             }
             StarknerMove.METEOR -> {
                 val view = services.gameCamera.getRotatedBounds()
@@ -1366,64 +1341,17 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         body.physics.velocity.setZero()
         val upDegrees = 90f + direction.rotation
         val target = targetPlayer.body.getCenter()
-        val followPath = homingWaypointSet && !hasClearFlight(body.getCenter(), target)
         val done = homing.update(
             delta = delta,
-            target = if (followPath) homingWaypoint else target,
+            target = target,
             upDegrees = upDegrees,
-            // The path keeps off the floor, and a pull-up under a platform would turn the star into it.
-            nearFloor = !followPath && blockBelowWithin(HOMING_PULL_UP_HEIGHT * ConstVals.PPM),
-            turnDegreesPerSec = if (followPath) HOMING_PATH_TURN_DEGREES_PER_SEC else HOMING_TURN_DEGREES_PER_SEC
+            nearFloor = blockBelowWithin(HOMING_PULL_UP_HEIGHT * ConstVals.PPM)
         )
         keepInView(homing.position)
         body.setCenter(homing.position)
         turnIndex = homing.directionIndex(upDegrees)
         updateTrail(delta)
         return done
-    }
-
-    /**
-     * The flyer path of the homing star to its target, so that the star flies round a block in the straight line (a
-     * platform over the star and the player on it): while the line is blocked, it steers to [homingWaypoint]. A search
-     * that does not reach the target gives no path, not its best cell, and the star then flies straight through the
-     * blocks.
-     */
-    private fun defineHomingPathComponent(): PathfindingComponent {
-        val params = PathfinderParams(
-            startCoordinateSupplier = { body.getCenter().toGridCoordinate() },
-            targetCoordinateSupplier = { targetPlayer.body.getCenter().toGridCoordinate() },
-            allowDiagonal = { true },
-            filter = { x, y, cells -> cells == null || !BlockCells.containsBlockOverlappingCell(cells, x, y) },
-            properties = props(
-                ConstKeys.HEURISTIC pairTo DynamicBodyHeuristic(),
-                ConstKeys.ITERATIONS pairTo HOMING_PATH_MAX_ITERATIONS,
-                // FlyerPathStrategy reads "return the best path on failure" from this key.
-                ConstKeys.DEFAULT pairTo false
-            )
-        )
-        return PathfindingComponent(
-            FlyerPathStrategy(services.levelState, services.pathServices, params),
-            { result -> setHomingWaypoint(result) },
-            { isMoving(StarknerMove.HOMING) }
-        )
-    }
-
-    /**
-     * Sets [homingWaypoint] to the center of the farthest of the first [HOMING_PATH_LOOKAHEAD] steps of [result] that
-     * the star can fly to in a straight line; leaves it unset for a result from before the move began.
-     */
-    private fun setHomingWaypoint(result: PathResult) {
-        if (!isMoving(StarknerMove.HOMING) || result.searchCount == homingSearchCountAtBegin) return
-        homingWaypointSet = false
-        val center = body.getCenter()
-        val cell = GameObjectPools.fetch(Vector2::class)
-        for (i in 0 until min(result.size, HOMING_PATH_LOOKAHEAD)) {
-            val step = result[i]
-            cell.set((step.column + 0.5f) * ConstVals.PPM, (step.row + 0.5f) * ConstVals.PPM)
-            if (!hasClearFlight(center, cell)) break
-            homingWaypoint.set(cell)
-            homingWaypointSet = true
-        }
     }
 
     private fun canSmashAsteroids() =

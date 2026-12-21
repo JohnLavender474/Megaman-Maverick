@@ -15,8 +15,8 @@ import kotlin.math.sin
 
 /**
  * The yellow homing flight: the star flies at [HOMING_SPEED] tiles/s and turns its heading toward the target by at
- * most [HOMING_TURN_DEGREES_PER_SEC] (or the rate that the caller gives), so a late sidestep makes it overshoot and
- * curve back. Near the floor it pulls up at the full turn rate instead. After [HOMING_FLY_TIME] it brakes to a stop in
+ * most [HOMING_TURN_DEGREES_PER_SEC], so a late sidestep makes it overshoot and curve back. Near the floor it pulls
+ * up at the full turn rate instead. It flies through blocks. After [HOMING_FLY_TIME] it brakes to a stop in
  * [HOMING_BRAKE_TIME], so the move never lasts longer than the two.
  */
 class StarknerHoming {
@@ -40,23 +40,16 @@ class StarknerHoming {
     }
 
     /**
-     * Turns toward [target] by at most [turnDegreesPerSec] and moves [position] one frame; returns true when the brake
-     * ends. [upDegrees] is the world angle of the star's up; [nearFloor] is true when a block is below the star within
-     * the pull-up height.
+     * Turns toward [target] and moves [position] one frame; returns true when the brake ends. [upDegrees] is the
+     * world angle of the star's up; [nearFloor] is true when a block is below the star within the pull-up height.
      */
-    fun update(
-        delta: Float,
-        target: Vector2,
-        upDegrees: Float,
-        nearFloor: Boolean,
-        turnDegreesPerSec: Float = HOMING_TURN_DEGREES_PER_SEC
-    ): Boolean {
+    fun update(delta: Float, target: Vector2, upDegrees: Float, nearFloor: Boolean): Boolean {
         time += delta
         if (stage == StarknerHomingStage.FLY && time >= HOMING_FLY_TIME) {
             stage = StarknerHomingStage.BRAKE
             time = 0f
         }
-        val maxTurn = turnDegreesPerSec * delta
+        val maxTurn = HOMING_TURN_DEGREES_PER_SEC * delta
         val upward = MathUtils.cosDeg(heading - upDegrees)
         val turn = when {
             nearFloor && upward < HOMING_PULL_UP_MAX_UPWARD -> {

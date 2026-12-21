@@ -4,12 +4,9 @@ import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
-import com.badlogic.gdx.maps.MapObjects
-import com.badlogic.gdx.maps.tiled.TiledMap
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
-import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.camera.CameraView
 import com.maverick.game.engine.common.enums.Direction
@@ -22,10 +19,8 @@ import com.maverick.game.engine.damage.IDamageableEntity
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.EntityExistenceState
-import com.maverick.game.engine.pathfinding.SimplePathfindingSystem
 import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.points.PointsSystem
-import com.maverick.game.engine.screens.levels.tiledmap.TiledMapLoadResult
 import com.maverick.game.engine.systems.GameSystem
 import com.maverick.game.engine.updatables.UpdatablesSystem
 import com.maverick.game.engine.world.WorldSystem
@@ -49,14 +44,12 @@ import com.megaman.maverick.game.entities.enemies.Starkner.StarknerState
 import com.megaman.maverick.game.entities.hazards.StarknerGlitter
 import com.megaman.maverick.game.entities.projectiles.Asteroid
 import com.megaman.maverick.game.entities.projectiles.Bullet
-import com.megaman.maverick.game.pathfinding.PathServices
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.Receivers
-import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 import com.megaman.maverick.game.world.body.receiver
 import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
@@ -74,7 +67,6 @@ import kotlin.math.sign
 
 private const val FRAME = 1f / 60f
 private const val PPM = ConstVals.PPM.toFloat()
-private const val MAP_TILES = 40
 
 class StarknerYellowMovesTest : DescribeSpec({
 
@@ -98,7 +90,6 @@ class StarknerYellowMovesTest : DescribeSpec({
         )
         engine = GameEngine(Array<GameSystem>().apply {
             add(world)
-            add(SimplePathfindingSystem())
             add(PointsSystem())
             add(UpdatablesSystem())
         })
@@ -106,21 +97,8 @@ class StarknerYellowMovesTest : DescribeSpec({
             viewportWidth = 400f * PPM
             viewportHeight = 400f * PPM
         }
-        services = testServices(
-            engine = engine,
-            players = players,
-            gameCamera = CameraView(camera),
-            pathServices = PathServices(world)
-        )
+        services = testServices(engine = engine, players = players, gameCamera = CameraView(camera))
         services.levelState.worldContainer = container
-        services.levelState.tiledMapLoadResult = TiledMapLoadResult(
-            mockk<TiledMap>(relaxed = true),
-            ObjectMap<String, MapObjects>(),
-            MAP_TILES,
-            MAP_TILES,
-            ConstVals.PPM,
-            ConstVals.PPM
-        )
         val atlas = mockk<TextureAtlas>()
         every { atlas.findRegion(any()) } returns AtlasRegion(mockk<Texture>(relaxed = true), 0, 0, 64, 64)
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
@@ -394,31 +372,7 @@ class StarknerYellowMovesTest : DescribeSpec({
     }
 
     describe("the homing") {
-        it("follows its flyer path out from under a platform and over it, toward a player standing on it") {
-            room(16f, 14f)
-            block(2f, 8f, 12f, 0.5f)
-            playerBody.setCenter(8f * PPM, 9.25f * PPM)
-            val starkner = spawn(
-                moves = "homing",
-                position = Vector2(8f * PPM, 6f * PPM)
-            )
-            runUntil(starkner, StarknerPhase.MOVE)
-            var flewOverPlatform = false
-            var steps = 0
-            while (starkner.phase == StarknerPhase.MOVE) {
-                engine.update(FRAME)
-                flewOverPlatform = flewOverPlatform || (center(starkner).x in 2f * PPM..14f * PPM &&
-                    starkner.body.getBounds().getY() >= 8.5f * PPM)
-                steps++
-                (steps < 2000) shouldBe true
-            }
-
-            // At its open-air turn rate the star comes out beside the platform too steep to pass close to the player.
-            flewOverPlatform shouldBe true
-            (steps * FRAME <= Starkner.HOMING_FLY_TIME + Starkner.HOMING_BRAKE_TIME + 0.1f) shouldBe true
-        }
-
-        it("flies straight through the blocks to a player that no path reaches") {
+        it("flies straight through the blocks to a player inside a closed box") {
             block(6f, 7.5f, 4f, 0.5f)
             block(6f, 11f, 4f, 0.5f)
             block(6f, 8f, 0.5f, 3f)
