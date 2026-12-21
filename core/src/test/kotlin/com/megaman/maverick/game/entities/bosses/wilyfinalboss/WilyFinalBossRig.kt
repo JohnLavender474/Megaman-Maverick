@@ -699,7 +699,7 @@ internal class WilyFinalBossRig(
         points.update(0f)
     }
 
-    private fun processSpawns() {
+    fun processSpawns() {
         var count = 0
         while (!queued.isEmpty) {
             check(++count < 500) { "spawn loop: ${queued.first().first}" }

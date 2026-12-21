@@ -95,6 +95,9 @@ interface IProjectileEntity : IMegaGameEntity, IBodyEntity, IAudioEntity, ICulla
 
     fun hitBlock(blockFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {}
 
+    /** False when the contact with [shieldFixture] is part of a shield hit that already called [hitShield]. */
+    fun startsShieldHit(shieldFixture: IFixture, thisShape: IGameShape2D) = true
+
     fun hitShield(shieldFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {}
 
     fun hitWater(waterFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {}

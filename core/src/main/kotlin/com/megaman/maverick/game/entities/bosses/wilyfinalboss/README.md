@@ -420,8 +420,9 @@ stateDiagram-v2
   boxes over the skull, the skirt and each barrel, and `DAMAGEABLE` boxes and a circle over the
   enclosure that holds Dr. Wily, down to and with its spikes. A shield meets the enclosure on an edge, with no gap and
   no overlap; a shot at a shield bounces, a shot at the enclosure damages, and one that touches both damages
-  (`WilyFinalBossPhase2HitShapesTest`). A change of an outline in the phase 2 frames or the barrel art updates the
-  shapes.
+  (`WilyFinalBossPhase2HitShapesTest`). A shot that touches several of these shields at once bounces once
+  (`AbstractProjectile.startsShieldHit`, `WilyCapsuleShieldBounceTest`). A change of an outline in the phase 2
+  frames or the barrel art updates the shapes.
 - A break-up hitbox covers only drawn art: a change of a stage or wreck frame updates `STAGE_BOXES` or `WRECK_BOXES`.
 - The capsule light is several overlapping circles, so its count stays within `HangarLights.CAPACITY`. Phase 3 adds no
   light.

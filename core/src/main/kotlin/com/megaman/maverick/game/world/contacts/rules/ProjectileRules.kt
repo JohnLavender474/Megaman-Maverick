@@ -55,7 +55,8 @@ class ProjectileRule(private val rules: SessionRules) : IContactRule {
             }
 
             FixtureType.SHIELD -> {
-                projectile1.hitShield(otherFixture, thisShape, otherShape)
+                if (projectile1.startsShieldHit(otherFixture, thisShape))
+                    projectile1.hitShield(otherFixture, thisShape, otherShape)
             }
 
             FixtureType.WATER -> {
