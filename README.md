@@ -540,8 +540,10 @@ List of creators and the stages in which their artwork is used. Some stages cont
 - Wily roar, phase 1 second health bar (`wily_roar`)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Wily capsule sounds, phases 2 and 3 (`capsule_*`: tells, claw and body attacks, walk, hop, roar, collapse, recovery
-  and the cannon orbs)
+  and the cannon orbs), except the two below
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Wily capsule slingshot sounds (`capsule_slingshot_strain`, `capsule_slingshot_snap`)
+  - Made by Claude Opus 5.6, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Megaman 9 sounds: https://www.sounds-resource.com/xbox_360/megaman9/sound/33185/
 - Megaman 10 sounds: https://www.sounds-resource.com/xbox_360/megaman10/sound/33186/
 - `laser_loop.ogg` and `pink_block_explode.ogg`: synthesized NES-style by Claude Opus 5.5, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer

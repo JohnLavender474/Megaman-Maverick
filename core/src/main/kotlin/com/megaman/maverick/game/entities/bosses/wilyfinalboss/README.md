@@ -335,6 +335,10 @@ stateDiagram-v2
     the hull flies up to over the platform. He drops off on the wall side.
   - In hard mode one snap after the first starts with a fake: the claw on the side away from him plants and the hull
     strains, then the other claw plants for the real snap, with its own full warning.
+  - Sounds: a creak (`CAPSULE_SLINGSHOT_STRAIN_SOUND`) from the start of each strain, a fake's too, cut as the strain
+    or its hold ends, and at once in a gloat, a freeze, a break reaction or a defeat; it starts again when the strain goes
+    on. It lasts 0.95 s, longer than a strain and its hold, so it never ends before the snap. The crack and whoosh
+    (`CAPSULE_SLINGSHOT_SNAP_SOUND`) plays as the hull snaps.
   - The claws do not drift in the whole move, and their keep-out boxes are off (`WilyCapsuleTentacle.keepsOut`), as the
     hull flies through the platforms' space. The shot is `WilyCapsuleTentacle.shootAndPlant`; a planted claw turns
     to its surface (`plantDirection`). A gloat, a freeze or a break reaction holds the beat, and the move goes on.
@@ -472,10 +476,10 @@ stateDiagram-v2
   and a sound there, and its own state in the boss. A tell's claw path never passes the space where Mega Man stands on
   a platform (`WilyCapsuleTells.tellPose`), and no rest pose puts a tip there. An idle claw tip, drift included,
   never enters that space: the boss gives each claw the platform spaces as keep-out boxes
-  (`WilyCapsuleTentacle.idleKeepOut`), which push the tip out through the top or a side, never down, at all times
-  (a hull that rams a box included): the goal on the anchor's side, the head itself on the nearer side, kept while it
-  stays in, so the tip slides along a box and does not jump to another side. The platforms'
-  places are in `WilyCapsuleStations`. A new card joins the pattern through a stage's body cards (or a
+  (`WilyCapsuleTentacle.idleKeepOut`) at all times (a hull that rams a box included). The tip slides along the edge
+  it reached, the bottom too, and does not jump to another side. While it is under a box its goal is beside the box, on
+  the anchor's side, so it does not stay there (under a rider's platform at most about 0.5 s). The platforms' places
+  are in `WilyCapsuleStations`. A new card joins the pattern through a stage's body cards (or a
   new slot) in `WilyCapsuleHealthStage`.
 - A dive's claw grabs only where it is at least `WilyCapsuleDiveGrab.CLEARANCE` from Mega Man, and its tip stays
   planted from the grab until the hold ends (`WilyFinalBossPhase2DiveTest`).

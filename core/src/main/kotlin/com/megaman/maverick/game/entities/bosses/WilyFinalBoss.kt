@@ -467,6 +467,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     private var cannonArtClock = 0f
     private val capsuleOrbs = Array<WilyCapsuleOrb>()
     private var orbFlightLooping = false
+    private var slingshotStrainSounding = false
     private val flightFx = WilyShipFlightFx()
     private val capsuleFx = WilyCapsuleFx()
     private val glassSprite = Sprite()
@@ -835,6 +836,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         phase3Handler.reset()
         phaseTransitionHandler.reset()
         stopOrbFlightLoop()
+        stopSlingshotStrainSound()
 
         frozen = false
     }
@@ -968,6 +970,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             phase1Handler.updateLazorRumble(delta)
             updateOrbFlightLoop()
+            updateSlingshotStrainSound()
 
             if (defeated) {
                 body.physics.velocity.setZero()
@@ -1753,6 +1756,25 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         if (orbFlightLooping) services.audio.stopSound(SoundAsset.CAPSULE_ORB_FLIGHT_LOOP_SOUND)
         orbFlightLooping = false
         capsuleOrbs.clear()
+    }
+
+    /**
+     * The creak of the slingshot, once per strain, a fake's too, cut as the strain ends: it is made longer than a strain.
+     * A defeat, a freeze, a gloat or a break reaction cuts it, and it starts again when the strain goes on. As
+     * [updateOrbFlightLoop], it runs before the early returns of the update and through the audio service.
+     */
+    private fun updateSlingshotStrainSound() {
+        val strains = !frozen && phase2Handler.slingshotStrains()
+        if (!strains) stopSlingshotStrainSound()
+        else if (!slingshotStrainSounding) {
+            services.audio.playSound(SoundAsset.CAPSULE_SLINGSHOT_STRAIN_SOUND, false)
+            slingshotStrainSounding = true
+        }
+    }
+
+    private fun stopSlingshotStrainSound() {
+        if (slingshotStrainSounding) services.audio.stopSound(SoundAsset.CAPSULE_SLINGSHOT_STRAIN_SOUND)
+        slingshotStrainSounding = false
     }
 
     private fun lazorMuzzleSprite() = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 5))
@@ -5886,7 +5908,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     )
                     slingshotGhostCount = 0
                     slingshotGhostTime = 0f
-                    requestToPlaySound(SoundAsset.CAPSULE_LOW_SWAY_SOUND, false)
+                    requestToPlaySound(SoundAsset.CAPSULE_SLINGSHOT_SNAP_SOUND, false)
                 }
 
                 SlingshotPhase.SNAP -> {
@@ -5929,6 +5951,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 }
             }
         }
+
+        /** True while the hull pulls away from the planted claw, or holds there before the snap, and nothing pauses it. */
+        fun slingshotStrains() = currentState() == WilyPhase2State.SLINGSHOT && !gloating && !breakReacting() &&
+            (slingshotPhase == SlingshotPhase.STRAIN || slingshotPhase == SlingshotPhase.COIL)
 
         /** Leaves a ghost where the hull is, once per ghost step; the oldest one goes. */
         private fun trailSlingshotGhost(delta: Float) {
