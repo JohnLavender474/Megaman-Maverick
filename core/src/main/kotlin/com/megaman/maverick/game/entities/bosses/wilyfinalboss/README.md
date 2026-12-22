@@ -273,7 +273,7 @@ stateDiagram-v2
   and `PLAYGROUND`) cover it, the ceiling, the walls and the floor included: the body and its overlays, the spikes (clear
   of the ceiling and the walls when the mech stands), the veins, the head (in phase 3 and in the whole stand-up), its damage, the jaw plate
   and its sparks, and the fists with their glow and flame. The values are in `WilyMechPose`
-  (`*_DRAW_VALUE`), in the order a new fist folded in its socket, body, veins, link sparks, head, head damage, the carried-over barrels, the printer light, jaw plate, then
+  (`*_DRAW_VALUE`), in the order body, veins, link sparks, head, head damage, the carried-over barrels, the printer light, jaw plate, then
   the fists (the jaw plate over every barrel in every plate state, `WilyCapsuleBarrelContactTest`): a fist draws over
   the head and the jaw plate in every state (owner, 2026-12-20), its glow and flame just under it, so a punch, a slam's track or a move-away passes in front of the head, and no state change pops a
   fist from behind the head to in front of it. In front stay the cannons (their launch muzzle covers the orbs, and they
@@ -333,17 +333,24 @@ stateDiagram-v2
   is too high to jump; from a bump (y 192) or the wall step it is jumped, or left for the floor. The high lane passes over
   Mega Man on the floor. From a wall, he drops off under a ram.
 - A fist has 6 buster shots of health and costs Wily none. A destroyed fist's side is empty for 6 s; its replacement
-  then comes out of the mech at the next idle (`WilyMechFistRespawn`, 1.48 s), folded into a cube (owner, 2026-12-22):
-  the socket under the shoulder pod sparks, steams and rumbles with its lamp blinking, and its hatch rolls up over the
-  waiting cube (0.45 s); a rod pushes the cube down out of the hole in 3 notches (0.36 s); free under the socket, the
-  cube unfolds into the fist (5 frames, 0.35 s: the lower plates slide down, the cuff and the nozzle out to the wall
-  side, the fingers to the other, with one frame of overshoot); its rocket catches and it drops past its rest place
-  (0.1 s), then it recoils and settles with a thud and a short shake (0.22 s) while the hatch rolls down.
+  then comes out of the mech at the next idle (`WilyMechFistRespawn`, 1.52 s) as a magazine of 4 pieces that lock
+  together (owner, 2026-12-22; no piece changes size). The pieces (`WilyMechFistPiece`, `fist_piece/`) are the lit fist
+  cut on its own seams, columns 17 and 42 and row 20 of its cell: rocket bar 14 x 32, finger bar 18 x 43, lower cube
+  26 x 25, skull cube 26 x 19, each narrower than the hole. The socket under the shoulder pod sparks, steams and
+  rumbles with its lamp blinking, and its hatch rolls up over the waiting rocket bar (0.36 s). Each push takes 0.07 s
+  at a constant speed with a hard stop: the rocket bar is pushed out (0.36 s) and slides to the wall side (0.47 s),
+  the finger bar is fed into the hole, pushed out (0.56 s) and slides to the other side (0.67 s), the lower cube is
+  pushed down between them (0.76 s), the skull cube on top of it (0.94 s). A piece that stops at its place bumps. At
+  1.1 s the bars, which wait 2 art px outside their places, clamp in, the seams flash white and the steam bursts; at
+  1.2 s the whole fist takes over, its rocket catches and it drops past its rest place (0.1 s), then it recoils and
+  settles with a thud and a short shake (0.22 s) while the hatch rolls down.
   The socket is a housing of 38 x 23 art px in the body art (all light levels, the wreck and the reactor glow), its
-  hole 30 x 14; the cube is 26 x 21, white and orange fist plating with the skull badge, 2 art px of room on each
-  side. The cube is frame 0 of `fist/unfold` and draws under the body, so only its part under the housing shows;
-  `socket/hatch` draws over the body with the part of the cube that is in the hole, a frame per half notch. A change
-  of the notch places changes both. It hurts nobody and takes no damage until it rests
+  hole 30 x 14. `socket/hatch` (the open hatch over the empty hole) draws over the body. A piece draws only its rows
+  in the open part of the hole (over the hatch) and its rows under the socket, so the lower lip covers it on its way
+  out; it moves sideways only when it is under the socket. The clamped pieces equal the lit fist pixel for pixel: only
+  the lower cube's top row is closed with outline, and the skull cube draws over it. A change of the fist's lit frame
+  needs the pieces cut again. The separate pieces stay inside x 4 to 63 and above y 172: off the wall (x 4) and the
+  wall step (y 176). It hurts nobody and takes no damage until it rests
   and glows. The vein tell can start while it comes out, but the card is dealt only once it rests. A punch chained into the
   plate waits until both fists are present; cubes and plain punches go in turn until then. With no fist, the cubes and
   the mouth orbs take turns, so the boss never waits for a fist.

@@ -41,6 +41,7 @@ import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistLane
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistMotion
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistPiece
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistPose
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistRam
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistRespawn
@@ -73,8 +74,9 @@ enum class WilyMechFistState {
  * commands it ([punch], [slam], [ram], [moveAway], [returnToRest], [releaseStuck]); the fist runs the motion of each command.
  *
  * The first pair rises with the mech: in [WilyMechFistState.STAND_UP] the boss places the fist ([standUp]), it hurts
- * nobody and takes no damage; [startFight] then lights the rocket. A replacement comes folded out of the socket under the
- * shoulder pod ([WilyMechFistState.ENTERING], [WilyMechFistRespawn]), as harmless, and rests when it has settled.
+ * nobody and takes no damage; [startFight] then lights the rocket. A replacement comes out of the socket under the
+ * shoulder pod as 4 pieces that lock together ([WilyMechFistState.ENTERING], [WilyMechFistRespawn]), as harmless, and
+ * rests when it has settled.
  *
  * The glow rule (owner, 2026-12-18): the fist hurts on touch while its rocket glow or its punch flame shows, and in the
  * same states it takes damage from Mega Man's shots, on its whole art. A stuck fist shows neither: it is safe and takes
@@ -144,6 +146,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private val SOCKET_STEAM_KEYS = kotlin.Array(WilyMechFistRespawn.STEAMS) { "socket_steam_$it" }
         private const val SOCKET_LAMP = "socket_lamp"
         private const val SOCKET_HATCH = "socket_hatch"
+        private val PIECE_KEYS = kotlin.Array(WilyMechFistRespawn.PIECES.size) { "fist_piece_$it" }
+        private const val PIECE_IN_HOLE = "fist_piece_in_hole"
+        private val SEAM_KEYS = kotlin.Array(WilyMechFistRespawn.SEAMS) { "fist_seam_$it" }
         private const val WHITE_REGION = "white"
         private val LAMP_COLOR = Color.valueOf("FF3800")
         private val LAMP_BRIGHT_COLOR = Color.valueOf("FFB890")
@@ -168,8 +173,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private val dustFrames = Array<TextureRegion>()
         private val socketSparkFrames = Array<TextureRegion>()
         private val socketHatchFrames = Array<TextureRegion>()
-        private val unfoldFrames = Array<TextureRegion>()
         private val regions = ObjectMap<String, TextureRegion>()
+
+        /** The rows of a piece that show: `Sprite.setRegion` copies it, so every piece sprite shares it. */
+        private val pieceRows = TextureRegion()
     }
 
     override var owner: WilyFinalBoss? = null
@@ -275,10 +282,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                     WilyMechFistRespawn.HATCH_CELL_HEIGHT
                 )
             )
-            val unfold = atlas.findRegion(WilyMechFistRespawn.UNFOLD_REGION)
-            for (i in 0 until WilyMechFistRespawn.UNFOLD_FRAMES) unfoldFrames.add(
-                TextureRegion(unfold, i * sideCellWidth, 0, sideCellWidth, sideCellHeight)
-            )
+            for (i in 0 until WilyMechFistRespawn.PIECES.size) {
+                val region = WilyMechFistRespawn.PIECES[i].region
+                regions.put(region, atlas.findRegion(region))
+            }
             regions.put(
                 WHITE_REGION,
                 services.assets.getTextureAtlas(TextureAsset.COLORS.source).findRegion(WHITE_REGION)
@@ -524,8 +531,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         val from = respawnTime
         respawnTime += delta
         placeRespawning()
-        if (WilyMechFistRespawn.notchIn(from, respawnTime)) services.audio.playSound(SoundAsset.SMB3_BUMP_SOUND, false)
-        if (WilyMechStandUp.beatIn(WilyMechFistRespawn.PUSH_END, from, respawnTime))
+        if (WilyMechFistRespawn.pieceArrivesIn(from, respawnTime))
+            services.audio.playSound(SoundAsset.SMB3_BUMP_SOUND, false)
+        if (WilyMechStandUp.beatIn(WilyMechFistRespawn.CLAMP_TIME, from, respawnTime))
             services.audio.playSound(SoundAsset.CAPSULE_AIM_LOCK_SOUND, false)
         if (WilyMechStandUp.beatIn(WilyMechFistRespawn.IGNITE_TIME, from, respawnTime))
             services.audio.playSound(SoundAsset.JET_SOUND, false)
@@ -694,7 +702,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         else -> false
     }
 
-    private fun inPod() = state == WilyMechFistState.ENTERING && WilyMechFistRespawn.behindMech(respawnTime)
+    private fun piecesShown() = state == WilyMechFistState.ENTERING && WilyMechFistRespawn.piecesShown(respawnTime)
 
     override fun canBeDamagedBy(damager: IDamagerEntity) =
         !invincible && damager is IOwnable<*> && damager.owner.asPlayer != null
@@ -817,8 +825,29 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                     .apply { usesBodyDrawOffset = false }
             )
             .preProcess { _, sprite -> placeSocketHatch(sprite) }
+            .sprite(
+                PIECE_IN_HOLE,
+                GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.SOCKET_PIECE_DRAW_VALUE))
+                    .apply { usesBodyDrawOffset = false }
+            )
+            .preProcess { _, sprite -> placePieceInHole(sprite) }
             .sprite(SOCKET_LAMP, socketFxSprite())
             .preProcess { _, sprite -> placeSocketLamp(sprite) }
+        for (i in 0 until WilyMechFistRespawn.PIECES.size) {
+            val piece = WilyMechFistRespawn.PIECES[i]
+            val drawValue = if (piece == WilyMechFistPiece.SKULL_CUBE) WilyMechPose.FIST_SKULL_CUBE_DRAW_VALUE
+            else WilyMechPose.FIST_DRAW_VALUE
+            builder
+                .sprite(
+                    PIECE_KEYS[i],
+                    GameSprite(DrawingPriority(DrawingSection.BACKGROUND, drawValue))
+                        .apply { usesBodyDrawOffset = false }
+                )
+                .preProcess { _, sprite -> placePieceUnderSocket(piece, sprite) }
+        }
+        for (i in 0 until WilyMechFistRespawn.SEAMS) builder
+            .sprite(SEAM_KEYS[i], socketFxSprite())
+            .preProcess { _, sprite -> placeSeam(i, sprite) }
         for (i in 0 until WilyMechFistRespawn.STEAMS) builder
             .sprite(SOCKET_STEAM_KEYS[i], socketFxSprite())
             .preProcess { _, sprite -> placeSocketSteam(i, sprite) }
@@ -847,6 +876,66 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             height = WilyMechFistRespawn.HATCH_CELL_HEIGHT
         )
         sprite.setFlip(side == WilyMechSide.RIGHT, false)
+    }
+
+    /** The part of a piece that the open hole shows, over the hatch. */
+    private fun placePieceInHole(sprite: GameSprite) {
+        val piece = if (piecesShown()) WilyMechFistRespawn.pieceInHole(respawnTime) else null
+        sprite.hidden = piece == null
+        if (piece == null) return
+        placePieceRows(
+            sprite = sprite,
+            piece = piece,
+            top = WilyMechFistRespawn.holeOpenTopY(respawnTime),
+            bottom = WilyMechFistRespawn.HOLE_BOTTOM_Y
+        )
+    }
+
+    /** The part of a piece that has left the socket: the rows under its lower lip. */
+    private fun placePieceUnderSocket(piece: WilyMechFistPiece, sprite: GameSprite) {
+        sprite.hidden = !piecesShown()
+        if (sprite.hidden) return
+        placePieceRows(
+            sprite = sprite,
+            piece = piece,
+            top = WilyMechFistRespawn.SOCKET_BOTTOM_Y,
+            bottom = Float.MAX_VALUE
+        )
+    }
+
+    /** Shows the rows of [piece] from the art y [top] until [bottom], or hides [sprite] when it has none there. */
+    private fun placePieceRows(sprite: GameSprite, piece: WilyMechFistPiece, top: Float, bottom: Float) {
+        val pieceY = piece.y(respawnTime)
+        val from = maxOf(pieceY, top)
+        val rows = (minOf(pieceY + piece.height, bottom) - from).toInt()
+        sprite.hidden = rows <= 0
+        if (sprite.hidden) return
+        pieceRows.setRegion(regions[piece.region], 0, (from - pieceY).toInt(), piece.width, rows)
+        sprite.setRegion(pieceRows)
+        val pieceX = piece.x(respawnTime)
+        placeArt(
+            sprite = sprite,
+            artX = if (side == WilyMechSide.LEFT) pieceX else mirrorX(pieceX) - piece.width,
+            artY = from,
+            width = piece.width,
+            height = rows
+        )
+        sprite.setFlip(side == WilyMechSide.RIGHT, false)
+    }
+
+    private fun placeSeam(index: Int, sprite: GameSprite) {
+        sprite.hidden = state != WilyMechFistState.ENTERING || !WilyMechFistRespawn.seamsFlash(respawnTime)
+        if (sprite.hidden) return
+        sprite.setRegion(regions[WHITE_REGION])
+        val x = WilyMechFistRespawn.seamX(index)
+        val width = WilyMechFistRespawn.seamWidth(index)
+        placeArt(
+            sprite = sprite,
+            artX = if (side == WilyMechSide.LEFT) x else mirrorX(x) - width,
+            artY = WilyMechFistRespawn.seamY(index),
+            width = width,
+            height = WilyMechFistRespawn.seamHeight(index)
+        )
     }
 
     private fun placeSocketLamp(sprite: GameSprite) {
@@ -898,11 +987,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         )
     }
 
-    private fun partsDrawValue() =
-        if (inPod()) WilyMechPose.FIST_IN_POD_DRAW_VALUE else WilyMechPose.FIST_PARTS_DRAW_VALUE
-
     private fun placeFist(sprite: GameSprite) {
-        sprite.priority.value = if (inPod()) WilyMechPose.FIST_IN_POD_DRAW_VALUE else WilyMechPose.FIST_DRAW_VALUE
         val down = pose == WilyMechFistPose.DOWN
         sprite.setRegion(fistRegion())
         val cell = cellTopLeft(GameObjectPools.fetch(Vector2::class))
@@ -915,9 +1000,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             height = if (down) WilyMechFistMotion.DOWN_CELL_HEIGHT else WilyMechFistMotion.SIDE_CELL_HEIGHT
         )
         sprite.setFlip(!down && side == WilyMechSide.RIGHT, false)
-        // The mech's parts take no draw offset: the fist rises, and comes out of its pod, in step with them
+        // The mech's parts take no draw offset: the fist rises, and locks together under its pod, in step with them
         sprite.usesBodyDrawOffset = state != WilyMechFistState.STAND_UP && state != WilyMechFistState.ENTERING
-        sprite.hidden = lightFrame == WilyMechPose.LYING_SILHOUETTE_FRAME || damageBlinkHides()
+        sprite.hidden = lightFrame == WilyMechPose.LYING_SILHOUETTE_FRAME || damageBlinkHides() || piecesShown()
     }
 
     /** The rattle of a stuck fist about to pull out, along the surface that it sticks in: 0 or 1 art px. */
@@ -939,11 +1024,6 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         } else when (state) {
             WilyMechFistState.STUCK -> regions[SIDE_STUCK]
             WilyMechFistState.TELL, WilyMechFistState.RAM_HOLD -> sideTellFrames[blink]
-            WilyMechFistState.ENTERING -> {
-                val frame = WilyMechFistRespawn.unfoldFrame(respawnTime)
-                if (frame < 0) sideLightFrames[LIT_FRAME] else unfoldFrames[frame]
-            }
-
             else -> sideLightFrames[lightFrame]
         }
     }
@@ -952,7 +1032,6 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private fun placeGlow(sprite: GameSprite) {
         sprite.hidden = !glowShown()
         if (sprite.hidden) return
-        sprite.priority.value = partsDrawValue()
         val frame = (clock / GLOW_FRAME_DUR).toInt() % GLOW_FRAMES
         val cell = cellTopLeft(GameObjectPools.fetch(Vector2::class))
         if (pose == WilyMechFistPose.DOWN) {
@@ -985,7 +1064,6 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private fun placeFlame(sprite: GameSprite) {
         sprite.hidden = !flameShown()
         if (sprite.hidden) return
-        sprite.priority.value = partsDrawValue()
         sprite.setRegion(flameFrames[(clock / FLAME_FRAME_DUR).toInt() % FLAME_FRAMES])
         val cell = cellTopLeft(GameObjectPools.fetch(Vector2::class))
         if (pose == WilyMechFistPose.DOWN) {
