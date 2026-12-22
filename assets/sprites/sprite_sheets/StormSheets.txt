@@ -1,0 +1,250 @@
+StormSheets.png
+size: 1888, 1473
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+Front/Block0
+  rotate: false
+  xy: 259, 115
+  size: 512, 224
+  orig: 512, 224
+  offset: 0, 0
+  index: -1
+Front/Block1
+  rotate: false
+  xy: 773, 115
+  size: 512, 224
+  orig: 512, 224
+  offset: 0, 0
+  index: -1
+Front/Block2
+  rotate: false
+  xy: 1287, 115
+  size: 512, 224
+  orig: 512, 224
+  offset: 0, 0
+  index: -1
+Front/Block3
+  rotate: false
+  xy: 1, 341
+  size: 512, 224
+  orig: 512, 224
+  offset: 0, 0
+  index: -1
+Front/In
+  rotate: false
+  xy: 1543, 793
+  size: 256, 225
+  orig: 256, 225
+  offset: 0, 0
+  index: -1
+Front/Lip0
+  rotate: false
+  xy: 77, 1
+  size: 128, 9
+  orig: 128, 9
+  offset: 0, 0
+  index: -1
+Front/Lip1
+  rotate: false
+  xy: 207, 1
+  size: 128, 9
+  orig: 128, 9
+  offset: 0, 0
+  index: -1
+Front/Lip2
+  rotate: false
+  xy: 337, 1
+  size: 128, 9
+  orig: 128, 9
+  offset: 0, 0
+  index: -1
+Front/Lip3
+  rotate: false
+  xy: 467, 1
+  size: 128, 9
+  orig: 128, 9
+  offset: 0, 0
+  index: -1
+Front/Loop0
+  rotate: false
+  xy: 515, 341
+  size: 512, 224
+  orig: 512, 224
+  offset: 0, 0
+  index: -1
+Front/Loop1
+  rotate: false
+  xy: 1029, 341
+  size: 512, 224
+  orig: 512, 224
+  offset: 0, 0
+  index: -1
+Front/Loop2
+  rotate: false
+  xy: 1, 567
+  size: 512, 224
+  orig: 512, 224
+  offset: 0, 0
+  index: -1
+Front/Loop3
+  rotate: false
+  xy: 515, 567
+  size: 512, 224
+  orig: 512, 224
+  offset: 0, 0
+  index: -1
+Front/Out
+  rotate: false
+  xy: 1, 1020
+  size: 256, 225
+  orig: 256, 225
+  offset: 0, 0
+  index: -1
+Front/Thin0
+  rotate: false
+  xy: 1029, 567
+  size: 512, 224
+  orig: 512, 224
+  offset: 0, 0
+  index: -1
+Front/Thin1
+  rotate: false
+  xy: 1, 793
+  size: 512, 224
+  orig: 512, 224
+  offset: 0, 0
+  index: -1
+Front/Thin2
+  rotate: false
+  xy: 515, 793
+  size: 512, 224
+  orig: 512, 224
+  offset: 0, 0
+  index: -1
+Front/Thin3
+  rotate: false
+  xy: 1029, 793
+  size: 512, 224
+  orig: 512, 224
+  offset: 0, 0
+  index: -1
+Strips/Far
+  rotate: false
+  xy: 857, 1
+  size: 256, 112
+  orig: 256, 112
+  offset: 0, 0
+  index: -1
+Strips/Grit
+  rotate: false
+  xy: 1115, 1
+  size: 256, 112
+  orig: 256, 112
+  offset: 0, 0
+  index: -1
+Strips/Gust
+  rotate: false
+  xy: 1373, 1
+  size: 256, 112
+  orig: 256, 112
+  offset: 0, 0
+  index: -1
+Strips/Mid
+  rotate: false
+  xy: 1631, 1
+  size: 256, 112
+  orig: 256, 112
+  offset: 0, 0
+  index: -1
+Strips/Near
+  rotate: false
+  xy: 1, 115
+  size: 256, 112
+  orig: 256, 112
+  offset: 0, 0
+  index: -1
+Strips/SandSheet
+  rotate: false
+  xy: 1, 1
+  size: 64, 8
+  orig: 64, 8
+  offset: 0, 0
+  index: -1
+Sun/Halo
+  rotate: false
+  xy: 597, 1
+  size: 128, 64
+  orig: 128, 64
+  offset: 0, 0
+  index: -1
+Sun/Shine
+  rotate: false
+  xy: 727, 1
+  size: 128, 64
+  orig: 128, 64
+  offset: 0, 0
+  index: -1
+Veil/Dark
+  rotate: false
+  xy: 67, 1
+  size: 8, 8
+  orig: 8, 8
+  offset: 0, 0
+  index: -1
+Veil/In
+  rotate: false
+  xy: 259, 1020
+  size: 256, 225
+  orig: 256, 225
+  offset: 0, 0
+  index: -1
+Veil/InDark
+  rotate: false
+  xy: 517, 1020
+  size: 256, 225
+  orig: 256, 225
+  offset: 0, 0
+  index: -1
+Veil/Loop0
+  rotate: false
+  xy: 775, 1020
+  size: 512, 225
+  orig: 512, 225
+  offset: 0, 0
+  index: -1
+Veil/Loop1
+  rotate: false
+  xy: 1289, 1020
+  size: 512, 225
+  orig: 512, 225
+  offset: 0, 0
+  index: -1
+Veil/Loop2
+  rotate: false
+  xy: 1, 1247
+  size: 512, 225
+  orig: 512, 225
+  offset: 0, 0
+  index: -1
+Veil/Loop3
+  rotate: false
+  xy: 515, 1247
+  size: 512, 225
+  orig: 512, 225
+  offset: 0, 0
+  index: -1
+Veil/Out
+  rotate: false
+  xy: 1029, 1247
+  size: 256, 225
+  orig: 256, 225
+  offset: 0, 0
+  index: -1
+Veil/OutDark
+  rotate: false
+  xy: 1287, 1247
+  size: 256, 225
+  orig: 256, 225
+  offset: 0, 0
+  index: -1

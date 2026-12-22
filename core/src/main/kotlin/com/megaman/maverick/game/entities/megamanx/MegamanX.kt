@@ -308,16 +308,18 @@ class MegamanX(services: MegaServices) : MegaPlayer(services), ISpritesEntity, I
                 else -> MegamanXValues.FALL_GRAVITY
             }
 
+            // A launch can send X upward faster than terminal fall speed.
+            val gravityAxisClamp = maxOf(MegamanXValues.FALL_MAX, upSpeed() / ConstVals.PPM)
             when (direction) {
                 Direction.UP, Direction.DOWN -> {
                     body.physics.gravity.set(0f, gravity)
-                    body.physics.velocityClamp.set(MegamanXValues.CLAMP_X, MegamanXValues.FALL_MAX)
+                    body.physics.velocityClamp.set(MegamanXValues.CLAMP_X, gravityAxisClamp)
                         .scl(ConstVals.PPM.toFloat())
                 }
 
                 Direction.LEFT, Direction.RIGHT -> {
                     body.physics.gravity.set(gravity, 0f)
-                    body.physics.velocityClamp.set(MegamanXValues.FALL_MAX, MegamanXValues.CLAMP_X)
+                    body.physics.velocityClamp.set(gravityAxisClamp, MegamanXValues.CLAMP_X)
                         .scl(ConstVals.PPM.toFloat())
                 }
             }

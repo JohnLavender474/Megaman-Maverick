@@ -378,7 +378,7 @@ List of creators and the stages in which their artwork is used. Some stages cont
   - [Mega 8-Bit Pixel Pack](https://assetstore.unity.com/packages/2d/environments/mega-8-bit-pixel-pack-60158)
   - Desert Man
     - Original by [Super Icon Ltd](https://assetstore.unity.com/publishers/5990) ([Mega 8-Bit Pixel Pack](https://assetstore.unity.com/packages/2d/environments/mega-8-bit-pixel-pack-60158))
-    - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+    - Updated by Claude Fable 5.2 and Claude Opus 5.5, AI models by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - [SamuelX4](https://www.deviantart.com/samuelx4)
   - Moon Man
     - Original by [SamuelX4](https://www.deviantart.com/samuelx4)
@@ -410,12 +410,20 @@ List of creators and the stages in which their artwork is used. Some stages cont
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by [Super Icon Ltd](https://assetstore.unity.com/publishers/5990) ([Mega 8-Bit Pixel Pack](https://assetstore.unity.com/packages/2d/environments/mega-8-bit-pixel-pack-60158)): the hills
   - Inspired by Capcom: the sunset
-- Desert Man sandstorm (storm streaks, sand tornado, debris, tumbleweed, lee and drift decor)
-  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Desert Man sandstorm (storm streaks, storm dust sheets, sand tornado, debris, tumbleweed, lee and drift decor, kickable sand piles, sand grain shades, rift sand, calm dust, sunbeams)
+  - Made by Claude Fable 5.2 and Claude Opus 5.5, AI models by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by [Super Icon Ltd](https://assetstore.unity.com/publishers/5990) ([Mega 8-Bit Pixel Pack](https://assetstore.unity.com/packages/2d/environments/mega-8-bit-pixel-pack-60158)): the Desert Man tileset that the decor is drawn for
-- Desert Man storm sky (`DesertSunSky` storm steps)
-  - Original: the Desert Man Backgrounds above (`DesertSunSky`)
+- Desert Man animated windbreak screens and Jetto platform supports
+  - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com/), directed by the developer
+  - Inspired by [Super Icon Ltd](https://assetstore.unity.com/publishers/5990) ([Mega 8-Bit Pixel Pack](https://assetstore.unity.com/packages/2d/environments/mega-8-bit-pixel-pack-60158)): the Desert Man tileset that the supports are drawn for
+- Desert Man pump house and cistern tiles, storm arcade, delivery hall, pumps, pipes, sprinkler garden and flowers
+  - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com/), directed by the developer
+  - Updated by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com/), directed by the developer
   - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by [Super Icon Ltd](https://assetstore.unity.com/publishers/5990) ([Mega 8-Bit Pixel Pack](https://assetstore.unity.com/packages/2d/environments/mega-8-bit-pixel-pack-60158)) and the Desert Man tileset credited above
+- Desert Man storm sky (`DesertSunSky` storm steps and calm haze, rift backdrops and their calm, hazy and dusty views)
+  - Original: the Desert Man Backgrounds above (`DesertSunSky`)
+  - Updated by Claude Fable 5.2 and Claude Opus 5.5, AI models by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Moon Man Backgrounds (`Space`, `MoonNebula`, `MoonSky`, `MoonComets`, `MoonRidge`, `LunarMeteorShower`)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Wily Stage 1 (tileset, backgrounds and the generator)

@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.entities.enemies
 
+import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.entities.body
@@ -19,6 +20,11 @@ import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 
+private const val GRAVITY_IN_AIR = 37.5f
+private const val LEDGE_X = 2f
+
+private data class MetFallFrame(val airTime: Float, val x: Float, val velocity: Vector2, val key: String)
+
 class MetMovementTest : DescribeSpec({
 
     lateinit var rig: MetRig
@@ -26,6 +32,46 @@ class MetMovementTest : DescribeSpec({
     beforeEach { rig = MetRig(cameraTiles = 400f) }
 
     afterEach { rig.dispose() }
+
+    fun ledgeLevel() {
+        rig.block(
+            x = -30f,
+            y = 0f,
+            width = 32f,
+            height = 1f
+        )
+        rig.block(
+            x = 2f,
+            y = -2f,
+            width = 28f,
+            height = 1f
+        )
+        rig.placePlayer(
+            x = 15f,
+            y = -1f
+        )
+    }
+
+    fun fallOffLedge(met: Met, maxSeconds: Float): ArrayList<MetFallFrame> {
+        val frames = ArrayList<MetFallFrame>()
+        var stood = false
+        var airborneSince = -1f
+        rig.ticksUntil(maxSeconds) {
+            val onGround = met.body.isSensing(BodySense.FEET_ON_GROUND)
+            if (onGround) stood = true
+            if (stood && !onGround && airborneSince < 0f) airborneSince = rig.time
+            if (airborneSince >= 0f && !onGround) frames.add(
+                MetFallFrame(
+                    airTime = rig.time - airborneSince,
+                    x = met.body.getX(),
+                    velocity = met.body.physics.velocity.cpy(),
+                    key = met.key()
+                )
+            )
+            airborneSince >= 0f && onGround
+        } shouldBe true
+        return frames
+    }
 
     fun pitLevel() {
         rig.block(-30f, 0f, 32f, 1f)
@@ -79,6 +125,22 @@ class MetMovementTest : DescribeSpec({
             met.body.getX() shouldBeGreaterThan 2f * MET_PPM
         }
 
+        it("starts its fall off a SAFE_DROP ledge with no speed into the ground") {
+            ledgeLevel()
+            val met = rig.met(
+                x = 0f,
+                y = 1f
+            )
+            val frames = fallOffLedge(
+                met = met,
+                maxSeconds = 5f
+            )
+            frames.size intShouldBeGreaterThan 2
+            for (frame in frames.drop(1)) withClue("at ${frame.airTime} s in the air") {
+                frame.velocity.y shouldBeGreaterThan -GRAVITY_IN_AIR * (frame.airTime + 2f * MET_DELTA) * MET_PPM
+            }
+        }
+
         it("goes straight to SHIELDING after POP_UP when its way is blocked, with no Run frame") {
             pitLevel()
             val met = rig.met(1.44f, 1f)
@@ -107,6 +169,38 @@ class MetMovementTest : DescribeSpec({
         }
     }
 
+    describe("a Met at the edge of a ledge") {
+        it("stands while its centre is at most 0.25 tile past the edge") {
+            ledgeLevel()
+            val met = rig.met(
+                x = LEDGE_X + 0.2f,
+                y = 1f,
+                Met.RUNNING_ALLOWED to false
+            )
+            rig.ticks(1f)
+            met.body.isSensing(BodySense.FEET_ON_GROUND) shouldBe true
+            met.body.getY() shouldBe (MET_PPM plusOrMinus 0.01f)
+        }
+
+        it("is not on the ground and falls when its centre is more than 0.25 tile past the edge") {
+            ledgeLevel()
+            val met = rig.met(
+                x = LEDGE_X + 0.3f,
+                y = 1f,
+                Met.RUNNING_ALLOWED to false
+            )
+            rig.tick()
+            met.body.isSensing(BodySense.FEET_ON_GROUND) shouldBe false
+            rig.ticksUntil(2f) { met.body.getY() < -0.9f * MET_PPM } shouldBe true
+            rig.ticks(0.5f)
+            met.body.isSensing(BodySense.FEET_ON_GROUND) shouldBe true
+            met.body.getY() shouldBe (-MET_PPM plusOrMinus 0.01f)
+            withClue("it slid off the ledge corner before the fall") {
+                met.body.getX() shouldBeGreaterThan (LEDGE_X - 0.02f) * MET_PPM
+            }
+        }
+    }
+
     describe("a desperate Met") {
         it("stands at a PIT, faces the player and never shoots") {
             pitLevel()
@@ -132,10 +226,55 @@ class MetMovementTest : DescribeSpec({
             }
             rig.bulletsOf(met) shouldBe 0
         }
+
+        it("drops off a SAFE_DROP ledge with no run speed in NoHelmetJump and runs on from the lower floor") {
+            ledgeLevel()
+            val met = rig.met(
+                x = -2f,
+                y = 1f,
+                ConstKeys.RIGHT to true
+            )
+            rig.ticks(0.2f)
+            rig.stun(
+                met = met,
+                full = true,
+                fromLeft = false
+            )
+            val helmet = rig.helmetOf(met).shouldNotBeNull()
+            rig.ticks(0.15f)
+            rig.hitHelmet(
+                helmet = helmet,
+                fromRight = false
+            )
+            rig.ticks(0.1f)
+            rig.hitHelmet(
+                helmet = helmet,
+                fromRight = false
+            )
+            rig.ticksUntil(2f) { met.key() in DESPERATE_KEYS } shouldBe true
+            val frames = fallOffLedge(
+                met = met,
+                maxSeconds = 4f
+            )
+            frames.size intShouldBeGreaterThan 2
+            for (frame in frames) withClue("at ${frame.airTime} s in the air") {
+                frame.key shouldBe "NoHelmetJump"
+                frame.velocity.x shouldBe (0f plusOrMinus 0.01f)
+                withClue("slides only until its body clears the ledge") {
+                    frame.x shouldBeLessThan (LEDGE_X + 0.05f) * MET_PPM
+                }
+            }
+            met.body.getX() shouldBe (frames.last().x plusOrMinus 0.01f)
+            for (frame in frames.drop(1)) withClue("at ${frame.airTime} s in the air") {
+                frame.velocity.y shouldBeGreaterThan -GRAVITY_IN_AIR * (frame.airTime + 2f * MET_DELTA) * MET_PPM
+            }
+            met.body.getY() shouldBe (-MET_PPM plusOrMinus 0.05f * MET_PPM)
+            (met.key() in DESPERATE_KEYS) shouldBe true
+        }
     }
 
     describe("a lost helmet") {
-        it("gives CRY when the way to the helmet is blocked; the helmet is released, then DESPERATE_RUN") {
+        it("gives CRY when the way to the helmet is blocked; the helmet is released, then the wind-up and the run") {
             rig.block(-30f, 0f, 32f, 1f)
             val met = rig.met(1.4f, 1f)
             rig.stun(met)
@@ -144,7 +283,42 @@ class MetMovementTest : DescribeSpec({
             helmet.owner.shouldBeNull()
             val cry = rig.ticksWhile(met, "Cry", 2f)
             cry shouldBe (1f plusOrMinus 2f * MET_DELTA)
+            met.key() shouldBe "NoHelmetWindUp"
+            val windUp = rig.ticksWhile(met, "NoHelmetWindUp", 1f)
+            windUp shouldBe (0.3f plusOrMinus 2f * MET_DELTA)
             met.key() shouldBe "NoHelmetRun"
+        }
+
+        it("winds up for 0.3 s after the cry, still and facing the player as it starts, then runs") {
+            rig.block(-30f, 0f, 60f, 1f)
+            val met = rig.met(0f, 1f)
+            rig.stun(met)
+            rig.helmetOf(met).shouldNotBeNull().destroy()
+            rig.ticksUntil(2f) { met.key() == "Cry" } shouldBe true
+            met.facing shouldBe Facing.LEFT
+            rig.placePlayer(
+                x = 20f,
+                y = 1f
+            )
+            rig.ticksUntil(2f) { met.key() != "Cry" } shouldBe true
+            met.key() shouldBe "NoHelmetWindUp"
+            met.facing shouldBe Facing.RIGHT
+
+            rig.placePlayer(
+                x = -20f,
+                y = 1f
+            )
+            val start = rig.time
+            rig.ticksUntil(1f) {
+                if (met.key() == "NoHelmetWindUp") withClue("${rig.time - start} s into the wind-up") {
+                    met.body.physics.velocity.x shouldBe (0f plusOrMinus 0.01f)
+                    met.facing shouldBe Facing.RIGHT
+                }
+                met.key() != "NoHelmetWindUp"
+            } shouldBe true
+            (rig.time - start) shouldBe (0.3f plusOrMinus 2f * MET_DELTA)
+            met.key() shouldBe "NoHelmetRun"
+            met.facing shouldBe Facing.LEFT
         }
 
         it("gives CRY when the helmet is culled") {
