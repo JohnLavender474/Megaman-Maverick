@@ -32,4 +32,58 @@ class PushComponentTest : DescribeSpec({
             push.scale(PushKind.CONVEYOR) shouldBe PushKind.CONVEYOR.defaultScale
         }
     }
+
+    describe("sourceVelocityX") {
+
+        it("is the summed source velocity before the scale, also at scale 0, and only for the current step") {
+            val body = Body(BodyType.DYNAMIC)
+            val push = PushComponent(body, objectMapOf(PushKind.STORM pairTo 0f))
+            body.beginStep(1)
+            push.record(
+                kind = PushKind.STORM,
+                sourceVelocityX = -3f,
+                full = false,
+                active = true
+            )
+            push.record(
+                kind = PushKind.STORM,
+                sourceVelocityX = -2f,
+                full = false,
+                active = true
+            )
+
+            push.sourceVelocityX(PushKind.STORM) shouldBe -5f
+            push.pushVelocityX(PushKind.STORM) shouldBe 0f
+            push.setScale(PushKind.STORM, 2f)
+            push.sourceVelocityX(PushKind.STORM) shouldBe -5f
+            push.sourceVelocityX(PushKind.FAN) shouldBe 0f
+
+            body.beginStep(2)
+            push.sourceVelocityX(PushKind.STORM) shouldBe 0f
+        }
+    }
+
+    describe("pushVelocityXOfAllKinds") {
+
+        it("sums the pushes of all kinds in the step, each by its own scale") {
+            val body = Body(BodyType.DYNAMIC)
+            val push = PushComponent(
+                body = body,
+                scales = objectMapOf(PushKind.STORM pairTo 0.5f)
+            )
+            body.beginStep(1)
+            listOf(PushKind.STORM to -8f, PushKind.FAN to 3f, PushKind.CONVEYOR to 2f).forEach { (kind, velocityX) ->
+                push.record(
+                    kind = kind,
+                    sourceVelocityX = velocityX,
+                    full = false,
+                    active = true
+                )
+            }
+
+            push.pushVelocityXOfAllKinds() shouldBe 1f
+            body.beginStep(2)
+            push.pushVelocityXOfAllKinds() shouldBe 0f
+        }
+    }
 })
