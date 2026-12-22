@@ -472,10 +472,10 @@ stateDiagram-v2
   and a sound there, and its own state in the boss. A tell's claw path never passes the space where Mega Man stands on
   a platform (`WilyCapsuleTells.tellPose`), and no rest pose puts a tip there. An idle claw tip, drift included,
   never enters that space: the boss gives each claw the platform spaces as keep-out boxes
-  (`WilyCapsuleTentacle.idleKeepOut`), which push the tip out through the top or a side, never down, at all times
-  (a hull that rams a box included): the goal on the anchor's side, the head itself on the nearer side, kept while it
-  stays in, so the tip slides along a box and does not jump to another side. The platforms'
-  places are in `WilyCapsuleStations`. A new card joins the pattern through a stage's body cards (or a
+  (`WilyCapsuleTentacle.idleKeepOut`) at all times (a hull that rams a box included). The tip slides along the edge
+  it reached, the bottom too, and does not jump to another side. While it is under a box its goal is beside the box, on
+  the anchor's side, so it does not stay there (under a rider's platform at most about 0.5 s). The platforms' places
+  are in `WilyCapsuleStations`. A new card joins the pattern through a stage's body cards (or a
   new slot) in `WilyCapsuleHealthStage`.
 - A dive's claw grabs only where it is at least `WilyCapsuleDiveGrab.CLEARANCE` from Mega Man, and its tip stays
   planted from the grab until the hold ends (`WilyFinalBossPhase2DiveTest`).

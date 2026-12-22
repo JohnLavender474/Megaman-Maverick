@@ -16,6 +16,7 @@ import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import kotlin.math.abs
+import kotlin.math.sin
 
 /** The platform keep-out spaces (tiles) of phase 2: `WilyCapsuleStations.platformSpace` with the claw margin. */
 private val KEEP_OUT = listOf(floatArrayOf(1f, 6.5f, 5f, 9f), floatArrayOf(11f, 6.5f, 15f, 9f))
@@ -31,6 +32,12 @@ private const val TURN_BOUND = WilyCapsuleTentacleReachPath.TURN_RADIUS - 0.15f
  * (10) and a little; a push out of a keep-out space at its edge does not count.
  */
 private const val IDLE_MAX_SPEED = 10.5f
+
+/** The fastest idle head in the room (tiles per second): [IDLE_MAX_SPEED] and the hull that carries it in a charge. */
+private const val IDLE_MAX_SPEED_CARRIED = 18f
+
+/** The longest time (seconds) that an idle head on its way to a side stays at the bottom of a rider's space. */
+private const val MAX_TIME_UNDER_RIDER = 0.6f
 
 /** The move of [claw] in phase 2 [state]. */
 private fun moveOf(state: String, claw: WilyCapsuleTentacle) = when {
@@ -265,6 +272,59 @@ class WilyFinalBossPhase2ClawBodyTest : DescribeSpec({
         idleFrames shouldBeGreaterThan 3000
         withClue("fastest idle head from its anchor, off the keep-out edges (tiles per second)") {
             fastest shouldBeLessThan IDLE_MAX_SPEED
+        }
+    }
+
+    describe("an idle claw next to a Mega Man on a platform") {
+        for ((seed, side) in listOf(18L to 0, 1L to 0, 8L to 1, 4L to 1))
+            it("slides around his space and never jumps across it (seed $seed, ${if (side == 0) "left" else "right"} platform)") {
+                rig = WilyFinalBossRig(hardMode = true, seed = seed)
+                rig.toPhase2()
+                rig.landPlayers()
+                rig.players[0].body.setCenter((if (side == 0) 3f else 13f) * T, 7.75f * T)
+                var idleFrames = 0
+                val last = HashMap<WilyCapsuleTentacle, Vector2>()
+                rig.ticksUntil(70f) {
+                    for (claw in rig.claws()) {
+                        if (!claw.isIdle() || rig.phase2State == "SLINGSHOT") {
+                            last.remove(claw)
+                            continue
+                        }
+                        idleFrames++
+                        val tip = tipOf(claw)
+                        withClue("${rig.phase2State} at ${rig.tickIndex}: idle tip $tip, before ${last[claw]}") {
+                            nearKeepOut(tip, margin = -0.01f) shouldBe false
+                            last[claw]?.let { tip.dst(it) / STEP shouldBeLessThan IDLE_MAX_SPEED_CARRIED }
+                        }
+                        last[claw] = tip
+                    }
+                    false
+                }
+                idleFrames shouldBeGreaterThan 3000
+            }
+
+        it("does not stay under his platform when its pose is above him") {
+            rig = WilyFinalBossRig(hardMode = true, seed = 19L)
+            rig.toPhase2()
+            rig.landPlayers()
+            val under = HashMap<WilyCapsuleTentacle, Int>()
+            var longest = 0
+            var tick = 0
+            rig.ticksUntil(60f) {
+                val hop = 2.5f * abs(sin(++tick * STEP * 3.5f))
+                rig.players[0].body.setCenter(3f * T, (7.75f + hop) * T)
+                for (claw in rig.claws()) {
+                    val tip = tipOf(claw)
+                    val atBottom = claw.isIdle() && claw.keepsOut && KEEP_OUT.any {
+                        tip.x > it[0] && tip.x < it[2] && abs(tip.y - it[1]) < 0.01f
+                    }
+                    under[claw] = if (atBottom) (under[claw] ?: 0) + 1 else 0
+                    longest = maxOf(longest, under[claw]!!)
+                }
+                false
+            }
+            longest shouldBeGreaterThan 0
+            longest * STEP shouldBeLessThan MAX_TIME_UNDER_RIDER
         }
     }
 })

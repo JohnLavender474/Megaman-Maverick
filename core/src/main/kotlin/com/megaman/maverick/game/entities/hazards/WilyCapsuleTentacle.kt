@@ -107,11 +107,12 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
          */
         private const val PLANT_APPROACH = 2.5f
 
-        /** The side of a keep-out box that the idle target leaves through ([keepIdleTargetOut]). */
+        /** The side of a keep-out box that a point leaves through ([keepOut]). */
         private const val NO_EXIT = 0
         private const val EXIT_TOP = 1
         private const val EXIT_LEFT = 2
         private const val EXIT_RIGHT = 3
+        private const val EXIT_BOTTOM = 4
 
         // Multi-step: pull 2nd lunge slightly toward anchor so it's not directly at Mega Man
         private const val MULTI_STEP_PULL_TOWARD_ANCHOR = 0.2f
@@ -136,9 +137,8 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
     /**
      * Boxes (game px) that the idle tip, drift included, never enters. The owner fills it right after spawn(), which can
-     * run onSpawn() later, so only onDestroy() clears it. A tip that would go in leaves through the top while the anchor
-     * is above the box, else through a side, never down, so the claw never hangs down through a box ([keepOut]). Only
-     * the idle tip: a lunge and a held move go through.
+     * run onSpawn() later, so only onDestroy() clears it. A tip that would go in slides along the box to a side or the
+     * top, and does not stay under it ([keepOut]). Only the idle tip: a lunge and a held move go through.
      */
     val idleKeepOut = Array<GameRectangle>()
 
@@ -807,8 +807,8 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
             point = raw,
             from = lastIdleHead,
             pad = KEEP_OUT_PAD * ConstVals.PPM,
-            below = KEEP_OUT_BELOW * ConstVals.PPM,
-            sideOfAnchor = true,
+            padBelow = KEEP_OUT_BELOW * ConstVals.PPM,
+            isGoal = true,
             exits = keepOutExits
         )
         val goalX = raw.x - anchor.x
@@ -843,8 +843,8 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
             point = currentIdleTarget,
             from = lastIdleHead,
             pad = 0f,
-            below = 0f,
-            sideOfAnchor = false,
+            padBelow = 0f,
+            isGoal = false,
             exits = headKeepOutExits
         )
         if (currentIdleTarget.x != beforeX) idleFollowVelocity.x = 0f
@@ -1009,6 +1009,8 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         idleFollowOffset.set(currentTipTarget).sub(anchor)
         idleFollowVelocity.set(homeVelocity)
         lastIdleHead.set(currentTipTarget)
+        keepOutExits.clear()
+        headKeepOutExits.clear()
         tentacle!!.setState(TentacleState.IDLE)
     }
 
@@ -1092,19 +1094,21 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     }
 
     /**
-     * Pushes [point] out of each keep-out box, grown by [pad] (game px) and by [below] more at its bottom, through the
-     * side it came in by (top, left or right) from [from], and keeps that side in [exits] while the point stays in, so
-     * the point slides along the box and never moves to another side in one frame. A point that comes in from below,
-     * or starts inside, leaves through the top while the anchor is above the box, else through the side nearer the
-     * anchor when [sideOfAnchor] (the target, which the head follows smoothly), or nearer the point (the head itself,
-     * so its push is short).
+     * Pushes [point] out of each keep-out box, grown by [pad] (game px) and by [padBelow] more at its bottom, through
+     * the side it came in by from [from], and keeps that side in [exits] while the point stays in, so the point slides
+     * along the box and never moves to another side in one frame. [from] is the head's last place in both calls.
+     *
+     * The head itself (not [isGoal]) that rises into a box from below slides along the bottom. The goal never leaves
+     * through the bottom: while the head is under the box, a goal in or above the box goes to the side nearer the
+     * anchor, or the head would stay under the box. A point that starts inside leaves through the top while the anchor is
+     * above the box, else through the side nearer the anchor (the goal) or nearer the point (the head).
      */
     private fun keepOut(
         point: Vector2,
         from: Vector2,
         pad: Float,
-        below: Float,
-        sideOfAnchor: Boolean,
+        padBelow: Float,
+        isGoal: Boolean,
         exits: IntArray
     ) {
         while (exits.size < idleKeepOut.size) exits.add(NO_EXIT)
@@ -1112,23 +1116,27 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
             val box = idleKeepOut[i]
             val minX = box.getX() - pad
             val maxX = box.getMaxX() + pad
-            val minY = box.getY() - pad - below
+            val minY = box.getY() - pad - padBelow
             val maxY = box.getMaxY() + pad
-            if (point.x <= minX || point.x >= maxX || point.y <= minY || point.y >= maxY) {
+            val below = from.y <= box.getY()
+            val blocksGoal = isGoal && below && from.x > box.getX() && from.x < box.getMaxX()
+            if (point.x <= minX || point.x >= maxX || point.y <= minY || (point.y >= maxY && !blocksGoal)) {
                 exits[i] = NO_EXIT
                 continue
             }
-            if (exits[i] == NO_EXIT) exits[i] = when {
+            if (exits[i] == NO_EXIT || (exits[i] == EXIT_TOP && below)) exits[i] = when {
                 from.y >= maxY -> EXIT_TOP
                 from.x <= minX -> EXIT_LEFT
                 from.x >= maxX -> EXIT_RIGHT
-                anchor.y >= maxY -> EXIT_TOP
-                (if (sideOfAnchor) anchor.x else point.x) < (minX + maxX) / 2f -> EXIT_LEFT
+                below && !isGoal -> EXIT_BOTTOM
+                anchor.y >= maxY && !below -> EXIT_TOP
+                (if (isGoal) anchor.x else point.x) < (minX + maxX) / 2f -> EXIT_LEFT
                 else -> EXIT_RIGHT
             }
             when (exits[i]) {
                 EXIT_TOP -> point.y = maxY
                 EXIT_LEFT -> point.x = minX
+                EXIT_BOTTOM -> point.y = minY
                 else -> point.x = maxX
             }
         }

@@ -65,9 +65,8 @@ class WilyFinalBossPhase2ShortStabTest : DescribeSpec({
             var wasLunging = false
             var last = claw.getTarget(Vector2())!!
             rig.ticksUntil(90f) {
-                // Neither is a stab. The slingshot's claw shots are faster (WilyFinalBossPhase2SlingshotTest), and a charge
-                // can carry an idle claw through the rider's space.
-                val otherMove = rig.phase2State == "SLINGSHOT" || rig.phase2State == "CHARGE"
+                // The slingshot's claw shots are not stabs, and faster (WilyFinalBossPhase2SlingshotTest).
+                val otherMove = rig.phase2State == "SLINGSHOT"
                 val lunging = !otherMove && claw.getTentacleState() == TentacleState.LUNGING
                 if (wasLunging && !lunging) stabs++
                 wasLunging = lunging
