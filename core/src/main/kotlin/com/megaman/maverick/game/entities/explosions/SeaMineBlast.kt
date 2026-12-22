@@ -16,6 +16,7 @@ import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.damage.IDamageableEntity
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
+import com.maverick.game.engine.drawables.shapes.IDrawableShape
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
@@ -139,7 +140,8 @@ class SeaMineBlast(services: MegaServices) : MegaGameEntity(services), IHazard, 
         val explosionFixture = Fixture(body, FixtureType.EXPLOSION, GameCircle().setRadius(ICE_RADIUS * ConstVals.PPM))
         body.addFixture(explosionFixture)
 
-        addComponent(DrawableShapesComponent(debugShapeSuppliers = gdxArrayOf({ damagerFixture }, { explosionFixture }), debug = true))
+        val debugShapes = gdxArrayOf<() -> IDrawableShape?>({ damagerFixture }, { explosionFixture })
+        addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
 
         return BodyComponentCreator.create(this, body)
     }

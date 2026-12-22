@@ -238,7 +238,10 @@ class SubmarineJoe(services: MegaServices) : AbstractEnemy(services), IAnimatedE
 
     override fun collectDeathEffects(out: ObjectSet<EnemyDeathEffect>) {
         super.collectDeathEffects(out)
-        if (cracked) out.remove(EnemyDeathEffect.DISINTEGRATE)
+        if (!cracked) return
+        out.remove(EnemyDeathEffect.DISINTEGRATE)
+        // removed before the pilot left, for example by a room change: no defeat, so no drop
+        if (!crackTimer.isFinished()) out.remove(EnemyDeathEffect.DROP_ITEM)
     }
 
     override fun defineUpdatablesComponent(updatablesComponent: UpdatablesComponent) {

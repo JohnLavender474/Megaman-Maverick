@@ -56,7 +56,7 @@ class SwimCells(private val hazardMargin: Float, private val mineMargin: Float) 
     }
 
     fun copy(): SwimCells {
-        val copy = SwimCells(hazardMargin, mineMargin)
+        val copy = SwimCells(hazardMargin = hazardMargin, mineMargin = mineMargin)
         copy.column = column
         copy.row = row
         copy.columns = columns
