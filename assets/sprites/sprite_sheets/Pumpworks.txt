@@ -1,5 +1,5 @@
 Pumpworks.png
-size: 3948, 334
+size: 3940, 334
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
@@ -12,28 +12,28 @@ Decor/belt
   index: -1
 Decor/cup0
   rotate: false
-  xy: 1389, 1
+  xy: 1065, 1
   size: 638, 72
   orig: 638, 72
   offset: 0, 0
   index: -1
 Decor/cup1
   rotate: false
-  xy: 2029, 1
+  xy: 1705, 1
   size: 638, 72
   orig: 638, 72
   offset: 0, 0
   index: -1
 Decor/cup2
   rotate: false
-  xy: 2669, 1
+  xy: 2345, 1
   size: 638, 72
   orig: 638, 72
   offset: 0, 0
   index: -1
 Decor/daisy0
   rotate: false
-  xy: 3309, 1
+  xy: 2985, 1
   size: 638, 72
   orig: 638, 72
   offset: 0, 0
@@ -110,36 +110,22 @@ Decor/wheel_small
   index: -1
 Decor/window
   rotate: false
-  xy: 487, 1
+  xy: 163, 1
   size: 256, 64
   orig: 256, 64
   offset: 0, 0
   index: -1
-TubeLight/lying
+TubeLight/flicker
   rotate: false
-  xy: 745, 1
-  size: 256, 32
-  orig: 256, 32
-  offset: 0, 0
-  index: -1
-TubeLight/lying_flicker
-  rotate: false
-  xy: 1003, 1
+  xy: 679, 1
   size: 384, 32
   orig: 384, 32
   offset: 0, 0
   index: -1
-TubeLight/upright
+TubeLight/hum
   rotate: false
-  xy: 163, 1
-  size: 128, 64
-  orig: 128, 64
-  offset: 0, 0
-  index: -1
-TubeLight/upright_flicker
-  rotate: false
-  xy: 293, 1
-  size: 192, 64
-  orig: 192, 64
+  xy: 421, 1
+  size: 256, 32
+  orig: 256, 32
   offset: 0, 0
   index: -1

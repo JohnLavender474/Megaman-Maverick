@@ -28,15 +28,13 @@ import io.mockk.mockk
 private const val PPM = ConstVals.PPM.toFloat()
 private const val STEP = 0.02f
 private const val LIGHT_ID = 1459
-private const val LYING_WIDTH = 64
-private const val UPRIGHT_WIDTH = 32
+private const val FRAME_WIDTH = 64
+private const val FRAME_HEIGHT = 32
 
 /** The top row of each strip in the stub atlas, which tells the strips apart. */
 private val STRIP_TOPS = mapOf(
-    "lying" to 0,
-    "lying_flicker" to 64,
-    "upright" to 128,
-    "upright_flicker" to 192
+    "hum" to 0,
+    "flicker" to 64
 )
 
 private fun stubAtlas(services: MegaServices) {
@@ -46,11 +44,9 @@ private fun stubAtlas(services: MegaServices) {
     val atlas = mockk<TextureAtlas>()
     every { atlas.regions } returns Array()
     STRIP_TOPS.forEach { (name, top) ->
-        val lying = name.startsWith("lying")
-        val frames = if (name.endsWith("flicker")) TubeLight.FLICKER_FRAMES else TubeLight.HUM_FRAMES
-        val frameWidth = if (lying) LYING_WIDTH else UPRIGHT_WIDTH
-        val height = if (lying) UPRIGHT_WIDTH else LYING_WIDTH
-        every { atlas.findRegion("TubeLight/$name") } returns AtlasRegion(texture, 0, top, frames * frameWidth, height)
+        val frames = if (name == "flicker") TubeLight.FLICKER_FRAMES else TubeLight.HUM_FRAMES
+        every { atlas.findRegion("TubeLight/$name") } returns
+            AtlasRegion(texture, 0, top, frames * FRAME_WIDTH, FRAME_HEIGHT)
     }
     every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
 }
@@ -112,7 +108,7 @@ class TubeLightTest : DescribeSpec({
 
             val pictures = light.pictures(2f)
 
-            pictures.map { it.first }.distinct() shouldContainExactly listOf("lying")
+            pictures.map { it.first }.distinct() shouldContainExactly listOf("hum")
             pictures.zipWithNext().forEach { (before, after) ->
                 after.second shouldBe (before.second + 1) % TubeLight.HUM_FRAMES
             }
@@ -122,32 +118,22 @@ class TubeLightTest : DescribeSpec({
         it("flickers once through each frame after a gap, then hums again") {
             val light = spawnLight()
 
-            val gap = light.secondsUntil("lying_flicker")
+            val gap = light.secondsUntil("flicker")
             val flicker = light.pictures(1f)
 
             gap shouldBeGreaterThanOrEqual TubeLight.MIN_FLICKER_GAP - STEP
             gap shouldBeLessThanOrEqual TubeLight.MAX_FLICKER_GAP + STEP
-            flicker.filter { it.first == "lying_flicker" }.map { it.second } shouldContainExactly
+            flicker.filter { it.first == "flicker" }.map { it.second } shouldContainExactly
                 (0 until TubeLight.FLICKER_FRAMES).toList()
-            flicker.last().first shouldBe "lying"
+            flicker.last().first shouldBe "hum"
         }
 
         it("flickers at another time than its neighbour") {
-            val gap = spawnLight(LIGHT_ID).secondsUntil("lying_flicker")
+            val gap = spawnLight(LIGHT_ID).secondsUntil("flicker")
             engine.reset()
-            val neighbourGap = spawnLight(LIGHT_ID + 1).secondsUntil("lying_flicker")
+            val neighbourGap = spawnLight(LIGHT_ID + 1).secondsUntil("flicker")
 
             neighbourGap shouldNotBe gap
-        }
-
-        it("uses the upright art for a rect of 1x2 tiles") {
-            val light = spawnLight(
-                width = 1f,
-                height = 2f
-            )
-
-            light.strip() shouldBe "upright"
-            light.secondsUntil("upright_flicker")
         }
 
         it("draws in the rect of its map object, behind every other entity") {
@@ -163,7 +149,7 @@ class TubeLightTest : DescribeSpec({
         it("fails at its spawn for a rect of another size") {
             shouldThrow<IllegalArgumentException> {
                 spawnLight(
-                    width = 2f,
+                    width = 1f,
                     height = 2f
                 )
             }

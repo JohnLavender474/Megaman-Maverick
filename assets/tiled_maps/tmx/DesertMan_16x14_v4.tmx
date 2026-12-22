@@ -4176,30 +4176,6 @@
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
-  <object id="1470" name="TubeLight" x="15680" y="608" width="32" height="64">
-   <properties>
-    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
-    <property name="spawn_type" value="spawn_room"/>
-   </properties>
-  </object>
-  <object id="1471" name="TubeLight" x="15968" y="608" width="32" height="64">
-   <properties>
-    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
-    <property name="spawn_type" value="spawn_room"/>
-   </properties>
-  </object>
-  <object id="1472" name="TubeLight" x="16096" y="608" width="32" height="64">
-   <properties>
-    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
-    <property name="spawn_type" value="spawn_room"/>
-   </properties>
-  </object>
-  <object id="1473" name="TubeLight" x="16224" y="608" width="32" height="64">
-   <properties>
-    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
-    <property name="spawn_type" value="spawn_room"/>
-   </properties>
-  </object>
  </objectgroup>
  <objectgroup id="20" name="specials_backgrounds">
   <object id="813" name="EventTrigger" x="6368" y="1920" width="32" height="32">

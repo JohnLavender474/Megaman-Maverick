@@ -2,7 +2,6 @@ package com.megaman.maverick.game.entities.decorations
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.utils.Array
-import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.extensions.getTextureRegion
@@ -31,10 +30,9 @@ import com.megaman.maverick.game.entities.utils.getRoomListCullingLogic
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 
 /**
- * A tube light on a wall, with no body. Its map object is the rect of its art: 2x1 tiles for a lying tube, 1x2 for an
- * upright one. The current hums along the tube all the time, and now and then the tube drops out and strikes again.
- * The start of the hum and the flicker times come from a random stream seeded by the object id, so the lights are out
- * of step with each other.
+ * A tube light on a wall, with no body. Its map object is the rect of its art, 2x1 tiles. The current hums along the
+ * tube all the time, and now and then the tube drops out and strikes again. The start of the hum and the flicker times
+ * come from a random stream seeded by the object id, so the lights are out of step with each other.
  *
  * `spawn_room` lists each room from which the light shows, so that it does not pop in after a pan.
  */
@@ -50,47 +48,36 @@ class TubeLight(services: MegaServices) : MegaGameEntity(services), ISpritesEnti
         const val MAX_FLICKER_GAP = 14f
         private const val HUM_TIME = HUM_FRAMES * HUM_FRAME_TIME
         private const val FLICKER_TIME = FLICKER_FRAMES * FLICKER_FRAME_TIME
-        private const val LYING = "lying"
-        private const val LYING_FLICKER = "lying_flicker"
-        private const val UPRIGHT = "upright"
-        private const val UPRIGHT_FLICKER = "upright_flicker"
-        private const val LONG_SIDE = 2f * ConstVals.PPM
-        private const val SHORT_SIDE = 1f * ConstVals.PPM
+        private const val HUM_REGION = "hum"
+        private const val FLICKER_REGION = "flicker"
+        private const val WIDTH = 2f * ConstVals.PPM
+        private const val HEIGHT = 1f * ConstVals.PPM
 
         /** Seeds of neighbouring object ids give nearly equal first draws; this factor spreads the seeds apart. */
         private const val SEED_SPREAD = 2654435761L
-        private val strips = ObjectMap<String, Array<TextureRegion>>()
+        private val humFrames = Array<TextureRegion>()
+        private val flickerFrames = Array<TextureRegion>()
     }
 
     private val bounds = GameRectangle()
     private val rooms = ObjectSet<String>()
     private val random = LayoutRandom()
-    private lateinit var humFrames: Array<TextureRegion>
-    private lateinit var flickerFrames: Array<TextureRegion>
     private var isFlickering = false
     private var time = 0f
     private var timeToFlicker = 0f
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
-        if (strips.isEmpty) {
-            loadStrip(
-                name = LYING,
-                frames = HUM_FRAMES
-            )
-            loadStrip(
-                name = LYING_FLICKER,
-                frames = FLICKER_FRAMES
-            )
-            loadStrip(
-                name = UPRIGHT,
-                frames = HUM_FRAMES
-            )
-            loadStrip(
-                name = UPRIGHT_FLICKER,
-                frames = FLICKER_FRAMES
-            )
-        }
+        if (humFrames.isEmpty) loadStrip(
+            name = HUM_REGION,
+            frames = HUM_FRAMES,
+            out = humFrames
+        )
+        if (flickerFrames.isEmpty) loadStrip(
+            name = FLICKER_REGION,
+            frames = FLICKER_FRAMES,
+            out = flickerFrames
+        )
         super.init()
         addComponent(
             SpritesComponent(
@@ -128,9 +115,10 @@ class TubeLight(services: MegaServices) : MegaGameEntity(services), ISpritesEnti
         roomNames.split(",").forEach { room -> if (room.isNotBlank()) rooms.add(room.trim()) }
 
         bounds.set(spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!)
-        val upright = readUpright()
-        humFrames = strips[if (upright) UPRIGHT else LYING]
-        flickerFrames = strips[if (upright) UPRIGHT_FLICKER else LYING_FLICKER]
+        if (bounds.getWidth() != WIDTH || bounds.getHeight() != HEIGHT) throw IllegalArgumentException(
+            "$TAG (id=$mapObjectId) is ${bounds.getWidth()}x${bounds.getHeight()}. Make it " +
+                "${WIDTH.toInt()}x${HEIGHT.toInt()}."
+        )
 
         random.reseed((mapObjectId ?: 0) * SEED_SPREAD)
         isFlickering = false
@@ -149,30 +137,15 @@ class TubeLight(services: MegaServices) : MegaGameEntity(services), ISpritesEnti
         super.onDestroy()
     }
 
-    private fun loadStrip(name: String, frames: Int) {
-        val region = services.assets.getTextureRegion(
+    private fun loadStrip(name: String, frames: Int, out: Array<TextureRegion>) {
+        services.assets.getTextureRegion(
             atlas = TextureAsset.PUMPWORKS.source,
             region = "$TAG/$name"
-        )
-        val split = region.splitAndFlatten(
+        ).splitAndFlatten(
             rows = 1,
             columns = frames,
-            out = Array()
+            out = out
         )
-        strips.put(name, split)
-    }
-
-    private fun readUpright(): Boolean {
-        val width = bounds.getWidth()
-        val height = bounds.getHeight()
-        return when {
-            width == LONG_SIDE && height == SHORT_SIDE -> false
-            width == SHORT_SIDE && height == LONG_SIDE -> true
-            else -> throw IllegalArgumentException(
-                "$TAG (id=$mapObjectId) is ${width}x$height. Make it ${LONG_SIDE.toInt()}x${SHORT_SIDE.toInt()} for " +
-                    "a lying light or ${SHORT_SIDE.toInt()}x${LONG_SIDE.toInt()} for an upright one."
-            )
-        }
     }
 
     private fun update(delta: Float) {
