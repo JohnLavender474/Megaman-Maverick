@@ -32,6 +32,7 @@ import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameCircle
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.common.shapes.IGameShape2D
 import com.maverick.game.engine.common.time.TimeMarkedRunnable
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.damage.IDamagerEntity
@@ -2110,6 +2111,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     /** A barrel takes hits only in the phase 2 fight: not in a transition, nor after the defeat. */
     fun capsuleBarrelsTakeHits() =
         currentPhase == WilyFinalBossPhase.PHASE_2 && !phaseTransitionHandler.active && !defeated
+
+    /** True when [shape] touches a shield box of a barrel that is on ([WilyCapsuleBarrel.cutsThrough]). */
+    fun capsuleBarrelTouches(shape: IGameShape2D) =
+        phase2Handler.leftBarrel?.shieldTouches(shape) == true ||
+            phase2Handler.rightBarrel?.shieldTouches(shape) == true ||
+            phase2Handler.bottomBarrel?.shieldTouches(shape) == true
 
     fun capsuleCollapsed() = currentPhase == WilyFinalBossPhase.PHASE_2 && phase2Handler.collapsed()
 

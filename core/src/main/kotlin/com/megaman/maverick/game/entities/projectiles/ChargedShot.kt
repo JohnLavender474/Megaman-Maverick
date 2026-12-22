@@ -32,6 +32,7 @@ import com.maverick.game.engine.drawables.sprites.setCenter
 import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
+import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.entities.direction
 import com.maverick.game.engine.entities.facing
 import com.maverick.game.engine.updatables.UpdatablesComponent
@@ -49,6 +50,7 @@ import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.decorations.ChargedShotResidual
 import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
+import com.megaman.maverick.game.entities.hazards.WilyCapsuleBarrel
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.*
@@ -188,6 +190,13 @@ class ChargedShot(services: MegaServices) : AbstractProjectile(services), IAnima
     override fun hitShield(shieldFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
         val shieldEntity = shieldFixture.getEntity()
         if (shieldEntity == owner || (shieldEntity is IOwnable<*> && shieldEntity.owner == owner)) return
+
+        // A barrel took the damage in its own receiver before this call; the shot bursts there instead of bouncing, once
+        // for all the boxes that it touches in one frame
+        if (shieldEntity is WilyCapsuleBarrel) {
+            if (existenceState == EntityExistenceState.LIVE) explodeAndDie()
+            return
+        }
 
         val pushDir = shieldFixture.getOrDefaultProperty(
             ConstKeys.DIRECTION,

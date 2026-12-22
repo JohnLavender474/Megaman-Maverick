@@ -11,6 +11,7 @@ import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.common.shapes.IGameShape2D
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.damage.IDamageableEntity
 import com.maverick.game.engine.damage.IDamagerEntity
@@ -28,6 +29,7 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
+import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
@@ -50,6 +52,7 @@ import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.Receivers
+import com.megaman.maverick.game.world.body.getEntity
 import com.megaman.maverick.game.world.body.setReceiver
 
 /**
@@ -57,8 +60,9 @@ import com.megaman.maverick.game.world.body.setReceiver
  * hard-mode bottom barrel ([WilyCapsuleBarrelMount.BOTTOM]) on its mount; its own entity on the capsule, as the fists
  * are in phase 3. In phase 2 it bounces shots off with `SHIELD` boxes fitted to its art and hurts Mega Man on contact
  * with `DAMAGER` boxes on the same outline ([WilyCapsuleHitShapes.placeBarrelBox]); a shot of Mega Man that touches a
- * shield also costs it health ([hitBy]): an axe, a moon scythe and a full charged shot 2, any other shot 1. An axe
- * and a moon scythe do not bounce off it: they cut through, and can go on to hit Wily. When its health runs out it breaks: the
+ * shield also costs it health ([hitBy]): an axe, a moon scythe and a full charged shot 4, any other shot 3. An axe
+ * and a moon scythe do not bounce off it: they cut through, and can go on to hit Wily ([cutsThrough]). A charged shot
+ * that touches it bursts into its explosion there ([ChargedShot.hitShield]). When its health runs out it breaks: the
  * shields go, the damagers shrink to the stub, the debris strip plays once over the stub, and the boss reacts
  * ([WilyFinalBoss.onCapsuleBarrelBroken]). The stub stays on the mount until the barrel is destroyed.
  *
@@ -81,6 +85,19 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
          * at once and each box reports it, so without this pause one shot would cost its damage once per box.
          */
         const val HIT_PAUSE_DURATION = 0.75f
+
+        /** Added to the cost of every shot of Mega Man (owner, 2026-12-22): a bullet costs 3, an axe 4. */
+        private const val DAMAGE_BUMP = 2
+
+        /**
+         * True when an axe or a moon scythe at [shot] passes [shieldFixture] by: a shield of a barrel, and also a shield
+         * of the capsule while the shot touches a shield box of a barrel, since the capsule's boxes meet the barrel's
+         * (the skull's rows over a barrel and next to its inner end) and a shot as big as a tile touches both at once.
+         */
+        fun cutsThrough(shieldFixture: IFixture, shot: IGameShape2D): Boolean {
+            val entity = shieldFixture.getEntity()
+            return entity is WilyCapsuleBarrel || (entity is WilyFinalBoss && entity.capsuleBarrelTouches(shot))
+        }
 
         private const val SIDE_PREFIX = "phase_2/barrel/"
         private const val BOTTOM_PREFIX = "phase_2/barrel/bottom/"
@@ -197,7 +214,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         val owner = owner ?: return
         if (broken || !owner.capsuleBarrelsTakeHits() || projectile.owner.asPlayer == null) return
         if (!hitPauseTimer.isFinished()) return
-        health -= when {
+        health -= DAMAGE_BUMP + when {
             projectile is Axe || projectile is MoonScythe -> 2
             projectile is ChargedShot && projectile.fullyCharged -> 2
             else -> 1
@@ -205,6 +222,15 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         hitPauseTimer.reset()
         services.audio.playSound(SoundAsset.ENEMY_DAMAGE_SOUND, false)
         if (broken) breakOff()
+    }
+
+    /** True when [shape] touches a shield box of this barrel that is on. */
+    fun shieldTouches(shape: IGameShape2D): Boolean {
+        for (i in 0 until shields.size) {
+            val shield = shields[i]
+            if (shield.isActive() && shield.getShape().overlaps(shape)) return true
+        }
+        return false
     }
 
     private fun breakOff() {

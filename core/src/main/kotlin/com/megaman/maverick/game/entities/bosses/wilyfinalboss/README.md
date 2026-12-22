@@ -200,9 +200,15 @@ stateDiagram-v2
   each side, and in hard mode a third under the skirt that points down, on its mount (`WilyCapsuleBarrelMount`). The
   capsule frames of phases 2 and 3 no longer draw them. A barrel bounces shots off with `SHIELD` boxes fitted to its
   art, and a shot of Mega Man on a box also costs it health: 30 health in both modes, a full
-  charged shot, a moon scythe and an axe cost 2 (the last two cut through it, and can go on to hit Wily for 1; owner,
-  2026-12-22), any other shot 1, and after a hit no shot costs health for 0.75 s, as `GutsTankFist` (owner, 2026-12-21). The pause also
-  keeps one shot that touches several boxes to one hit. Below half health it shows `damaged`; a collapse
+  charged shot, a moon scythe and an axe cost 4 (10 hits break it with any other shot, 8 with these; owner, 2026-12-22:
+  every cost is 2 above the old one), any other shot 3, and after a hit no shot costs health for 0.75 s, as
+  `GutsTankFist` (owner, 2026-12-21). The pause also keeps one shot that touches several boxes to one hit. The moon
+  scythe and the axe cut through a barrel's shields and can go on to hit Wily for 1; they also pass a shield of the
+  capsule's skull or skirt while they touch a shield box of a barrel, since those boxes meet the barrel's and a shot a
+  tile wide touches both (`WilyCapsuleBarrel.cutsThrough`; owner, 2026-12-22). A charged shot, full or half, that
+  touches a barrel bursts into its `ChargedShotExplosion` there instead of bouncing (the barrel takes its cost from the
+  shot's own contact, the explosion has no `PROJECTILE` fixture and costs nothing more). Other shots still bounce off
+  the barrel. Below half health it shows `damaged`; a collapse
   shows a whole barrel damaged, and a freeze shows `frozen` (`frozen_damaged` below half). At 0 it breaks: its boxes go,
   the `debris` strip plays once over the `broken` stub, which stays on the mount, and that side is open to shots at Dr.
   Wily. A break costs the boss no health. It starts the break reaction (owner, 2026-12-21;
