@@ -219,8 +219,11 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
 
     private fun update(delta: Float) {
         if (launcher?.existenceState?.liveNow != true) launcher = null
+        updateFlight(delta)
         updateLook(delta)
+    }
 
+    private fun updateFlight(delta: Float) {
         val met = owner
         if (status == HelmetStatus.SEATED && met != null) {
             seatOnOwner()

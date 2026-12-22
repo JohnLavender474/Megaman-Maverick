@@ -194,7 +194,6 @@ class MetHelmetTest : DescribeSpec({
                 helmet.status == MetHelmet.HelmetStatus.RESTING
             } shouldBe true
             angles.size intShouldBeGreaterThan 2
-            rig.tick()
             helmet.sprite().rotation shouldBe 0f
         }
 
@@ -218,14 +217,11 @@ class MetHelmetTest : DescribeSpec({
             val met = rig.met(0f, 1f)
             val helmet = launch(met)
             var seated = 0
-            var wasSeated = false
             rig.ticksUntil(2f) {
-                val isSeated = helmet.existenceState.liveNow && helmet.status == MetHelmet.HelmetStatus.SEATED
-                if (isSeated && wasSeated) {
+                if (helmet.existenceState.liveNow && helmet.status == MetHelmet.HelmetStatus.SEATED) {
                     seated++
                     helmet.sprite().rotation shouldBe 0f
                 }
-                wasSeated = isSeated
                 !helmet.existenceState.liveNow
             } shouldBe true
             seated intShouldBeGreaterThan 0
