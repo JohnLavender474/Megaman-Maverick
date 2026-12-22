@@ -640,7 +640,7 @@ class Protoman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, I
 
     override fun defineSpritesComponent(): SpritesComponent {
         // TODO: bend Protoman in a black hole's pull as Megaman does: a SpriteSliceOffsets on the sprite, a
-        //  BlackHolePullLookComponent and its update; Megaman only for now (078j follow-up)
+        //  BlackHolePullLookComponent and its update; Megaman only for now (item 208, #570)
         val sprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 1))
         val component = SpritesComponent(TAG pairTo sprite)
         component.putPreProcess(TAG) { _, player ->

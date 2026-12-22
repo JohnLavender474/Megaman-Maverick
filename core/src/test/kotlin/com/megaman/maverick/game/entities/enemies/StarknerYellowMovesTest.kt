@@ -231,6 +231,39 @@ class StarknerYellowMovesTest : DescribeSpec({
             (step.x > 0f) shouldBe true
             (step.y > 0f) shouldBe true
         }
+
+        it("does not leave its tell to the black hole that reuses the pooled star") {
+            room(12f, 8f)
+            playerBody.setCenter(9f * PPM, 4.5f * PPM)
+            val starkner = spawn(
+                moves = "ricochet",
+                position = Vector2(3f * PPM, 4f * PPM)
+            )
+            runUntil(starkner, StarknerPhase.TELEGRAPH)
+            val sprites = starkner.getComponent(SpritesComponent::class)!!
+            var steps = 0
+            do {
+                engine.update(FRAME)
+                sprites.preProcess(FRAME)
+                steps++
+                (steps < 200) shouldBe true
+            } while (sprites.sprites["dash_tell_0"].hidden)
+            starkner.phase shouldBe StarknerPhase.TELEGRAPH
+            starkner.destroy()
+            engine.update(0f)
+
+            starkner.spawn(
+                props(
+                    ConstKeys.ID pairTo 402,
+                    ConstKeys.POSITION pairTo Vector2(3f * PPM, 4f * PPM),
+                    ConstKeys.STATE pairTo StarknerState.BLACKHOLE
+                )
+            ) shouldBe true
+            engine.update(0f)
+            starkner.getComponent(SpritesComponent::class)!!.preProcess(FRAME)
+
+            starkner.getComponent(SpritesComponent::class)!!.sprites["dash_tell_0"].hidden shouldBe true
+        }
     }
 
     describe("the glitter") {

@@ -38,6 +38,7 @@ import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
@@ -69,6 +70,7 @@ import io.kotest.matchers.shouldBe
 import io.mockk.clearAllMocks
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 
 private const val FRAME = 1f / 60f
 private const val PPM = ConstVals.PPM.toFloat()
@@ -449,6 +451,29 @@ class StarknerRedMovesTest : DescribeSpec({
                 sprite.isFlipX shouldBe false
                 sprite.isFlipY shouldBe false
             }
+        }
+
+        it("stops the shared charge sound only when the last swelling star dies") {
+            room()
+            playerBody.setCenter(8f * PPM, 0.75f * PPM)
+            val stars = listOf(403, 404).map { id ->
+                spawn(
+                    position = Vector2(8f * PPM, 6f * PPM),
+                    extra = props(ConstKeys.ID pairTo id, ConstKeys.MOVES pairTo "supernova")
+                )
+            }
+            stars.forEach { runUntil(it, StarknerPhase.MOVE) }
+            runFor(5f * FRAME)
+            stars.forEach { it.phase shouldBe StarknerPhase.MOVE }
+            val charge = SoundAsset.STARKNER_SUPERNOVA_CHARGE_SOUND
+
+            stars[0].destroy()
+            engine.update(0f)
+            verify(exactly = 0) { services.audio.stopSound(charge) }
+
+            stars[1].destroy()
+            engine.update(0f)
+            verify(exactly = 1) { services.audio.stopSound(charge) }
         }
 
         it("lines up a shard on the player during its swell, without flying into him") {

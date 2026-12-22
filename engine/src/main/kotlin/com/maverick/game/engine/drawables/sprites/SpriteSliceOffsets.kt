@@ -15,8 +15,8 @@ enum class SliceAxis {
 /**
  * Makes a [GameSprite] that holds it in [GameSprite.sliceOffsets] draw its quad as slices of [sliceSize] world units
  * along [axis], each moved along itself by its entry in [offsets] and across itself by its entry in [acrossOffsets];
- * a slice past the last entry of a list does not move that way. With no [offsets] the sprite draws as one quad. The slices keep the draw offset, the far-half draw, the flip and the color.
- * Several sprites can share one object.
+ * a slice past the last entry of a list does not move that way. With no [offsets] the sprite draws as one quad. The
+ * slices keep the draw offset, the far-half draw, the flip and the color. Several sprites can share one object.
  */
 class SpriteSliceOffsets {
 

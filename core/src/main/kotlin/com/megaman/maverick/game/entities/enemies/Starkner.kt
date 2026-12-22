@@ -415,7 +415,9 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         private val regions = ObjectMap<String, TextureRegion>()
         private val glintFrames = Array<TextureRegion>()
         private val ringFrames = Array<TextureRegion>()
+        /** A yellow pixel of the middle glint frame: the left end of its bar. */
         private var dashTellDot: TextureRegion? = null
+        /** A white pixel of the smallest glint frame: its center; the aura tints it. */
         private var auraDot: TextureRegion? = null
         private val STATE_KEYS = StarknerState.entries.map { it.name.lowercase() }.toTypedArray()
         private val TURN_KEYS = StarknerState.entries.map { state ->
@@ -523,9 +525,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             services.assets.getTextureAtlas(TextureAsset.PROJECTILES_1.source)
                 .findRegion("StarknerGlint")
                 .splitAndFlatten(GLINT_FRAMES, 1, glintFrames)
-            // A yellow pixel of the middle glint frame: the left end of its bar.
             dashTellDot = TextureRegion(glintFrames[1], 1, 3, 1, 1)
-            // A white pixel of the smallest glint frame: its center; the aura tints it.
             auraDot = TextureRegion(glintFrames[0], 3, 3, 1, 1)
         }
         super.init()
@@ -609,6 +609,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         glitterTimer.reset()
         bounceGlintTime = RICOCHET_GLINT_SIZES.size / RICOCHET_GLINT_STEPS_PER_SEC
         moveGlintSize = 0
+        dashTellLength = 0f
+        dashTellTime = 0f
 
         ALIVE.add(mapObjectId!!)
         holdsAliveId = true
@@ -629,23 +631,25 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     }
 
     /**
-     * Stops the sounds that would outlast this star: the black hole's loop, which all black holes share, so only the
-     * last one stops it; and the charge of a cut-off supernova.
+     * Stops the sounds that would outlast this star: the black hole's loop, and the charge of a cut-off supernova. All
+     * stars share these sounds, so only the last star that needs one stops it.
      */
     private fun stopHeldSounds() {
-        if (state == StarknerState.BLACKHOLE && !existsOtherBlackHole())
+        if (state == StarknerState.BLACKHOLE && !existsOther { it.state == StarknerState.BLACKHOLE })
             services.audio.stopSound(SoundAsset.STARKNER_BLACKHOLE_LOOP_SOUND)
-        if (isMoving(StarknerMove.SUPERNOVA) && supernova.stage == StarknerSupernova.StarknerSupernovaStage.SWELL)
+        if (isSwelling() && !existsOther { it.isSwelling() })
             services.audio.stopSound(SoundAsset.STARKNER_SUPERNOVA_CHARGE_SOUND)
     }
 
-    private fun existsOtherBlackHole(): Boolean {
+    private fun isSwelling() =
+        isMoving(StarknerMove.SUPERNOVA) && supernova.stage == StarknerSupernova.StarknerSupernovaStage.SWELL
+
+    private inline fun existsOther(matches: (Starkner) -> Boolean): Boolean {
         val stars = MegaGameEntities.getOfTag(TAG).orderedItems()
         for (i in 0 until stars.size) {
             val other = stars[i]
-            if (other !== this && other is Starkner && other.state == StarknerState.BLACKHOLE &&
-                other.existenceState.liveAfterUpdate
-            ) return true
+            if (other !== this && other is Starkner && other.existenceState.liveAfterUpdate && matches(other))
+                return true
         }
         return false
     }
@@ -928,7 +932,6 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         val playerLive = targetPlayer.existenceState.liveAfterUpdate
         if (body.getBounds().overlaps(services.gameCamera.getRotatedBounds())) offScreenTime = 0f
         else offScreenTime += delta
-        // A move keeps the star in view or hides it on purpose (the meteor), so the panic waits for the move's end.
         if (phase != StarknerPhase.MOVE && phase != StarknerPhase.PANIC && offScreenTime >= PANIC_AFTER) {
             GameLogger.debug(TAG, "updateStarStage(): out of view for $offScreenTime s, panic")
             phase = StarknerPhase.PANIC
@@ -1200,8 +1203,10 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         return done
     }
 
-    // Only the camera view edges reflect the ricochet: the star flies through blocks, so that it never sticks in one,
-    // and it stays in view instead of flying off and being culled.
+    /**
+     * Only the camera view edges reflect the ricochet: the star flies through blocks, so that it never sticks in one,
+     * and it stays in view instead of flying off and being culled.
+     */
     private fun bounceOffCameraEdges() {
         val view = services.gameCamera.getRotatedBounds()
         val halfWidth = body.getWidth() / 2f
@@ -1300,7 +1305,10 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             StarknerTwinkle.StarknerTwinkleStage.APPEAR ->
                 TWINKLE_APPEAR_GLINT_SIZES[min(step, TWINKLE_APPEAR_GLINT_SIZES.size - 1)]
             StarknerTwinkle.StarknerTwinkleStage.HOLD -> {
-                moveGlintCenter.add(TWINKLE_HOLD_GLINT_X * NesPixelGrid.PIXEL, TWINKLE_HOLD_GLINT_Y * NesPixelGrid.PIXEL)
+                moveGlintCenter.add(
+                    TWINKLE_HOLD_GLINT_X * NesPixelGrid.PIXEL,
+                    TWINKLE_HOLD_GLINT_Y * NesPixelGrid.PIXEL
+                )
                 if (twinkleBlinkOn(step)) TWINKLE_HOLD_GLINT_SIZE else 0
             }
             StarknerTwinkle.StarknerTwinkleStage.DASH, StarknerTwinkle.StarknerTwinkleStage.BRAKE -> 0
@@ -1508,7 +1516,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     }
 
     // TODO: the meteor lands on a ground top and hides above the camera's top, so a star under a turned gravity still
-    //  dives down (078j)
+    //  dives down (item 207, #569)
     private fun onMeteorImpact() {
         GameLogger.debug(TAG, "onMeteorImpact(): marker=${meteor.marker}")
         services.events.submitEvent(
@@ -1540,7 +1548,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         )
         for (i in 0 until METEOR_FLARE_ARC_VELOCITIES_X.size) spawnFlare(
             mode = StarknerFlare.StarknerFlareMode.ARC,
-            position = GameObjectPools.fetch(Vector2::class).set(impact.x, impact.y + METEOR_FLARE_RISE * ConstVals.PPM),
+            position = GameObjectPools.fetch(Vector2::class)
+                .set(impact.x, impact.y + METEOR_FLARE_RISE * ConstVals.PPM),
             trajectory = GameObjectPools.fetch(Vector2::class).set(
                 METEOR_FLARE_ARC_VELOCITIES_X[i] * ConstVals.PPM,
                 METEOR_FLARE_ARC_VELOCITIES_Y[i] * ConstVals.PPM
@@ -1719,8 +1728,6 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         body.addFixture(pullFixture)
         debugShapes.add { if (pullFixture.isActive()) pullFixture else null }
 
-        // A star smashes each asteroid it touches; the asteroid's own explosion is the bang. The hole and a star that
-        // is gone (in its twinkle, or hidden in its meteor) do not.
         val asteroidSmasher = Fixture(body, FixtureType.CONSUMER, damageableCircle)
         asteroidSmasher.setReceiver(Receivers.FILTER) { fixture ->
             fixture.getType() == FixtureType.PROJECTILE && fixture.getEntity() is Asteroid
