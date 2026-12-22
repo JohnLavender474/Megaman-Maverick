@@ -378,7 +378,6 @@ object ConstKeys {
     const val SENSORS = "sensors"
     const val SENSOR = "sensor"
     const val RESPAWNABLE = "respawnable"
-    const val RESPAWN = "respawn"
     const val REARM_MARGIN = "rearm_margin"
     const val X = "x"
     const val Y = "y"

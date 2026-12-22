@@ -153,26 +153,10 @@
   </object>
  </objectgroup>
  <objectgroup id="6" name="hazards">
-  <object id="9" name="SeaMine" x="488" y="360" width="16" height="16">
-   <properties>
-    <property name="respawn" type="bool" value="true"/>
-   </properties>
-  </object>
-  <object id="19" name="SeaMine" x="1096" y="296" width="16" height="16">
-   <properties>
-    <property name="respawn" type="bool" value="true"/>
-   </properties>
-  </object>
-  <object id="29" name="SeaMine" x="1992" y="296" width="16" height="16">
-   <properties>
-    <property name="respawn" type="bool" value="true"/>
-   </properties>
-  </object>
-  <object id="40" name="SeaMine" x="2824" y="392" width="16" height="16">
-   <properties>
-    <property name="respawn" type="bool" value="true"/>
-   </properties>
-  </object>
+  <object id="9" name="SeaMine" x="488" y="360" width="16" height="16"/>
+  <object id="19" name="SeaMine" x="1096" y="296" width="16" height="16"/>
+  <object id="29" name="SeaMine" x="1992" y="296" width="16" height="16"/>
+  <object id="40" name="SeaMine" x="2824" y="392" width="16" height="16"/>
   <object id="41" name="UnderwaterFan" x="2624" y="384" width="32" height="32">
    <properties>
     <property name="direction" value="right"/>
@@ -181,26 +165,10 @@
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
-  <object id="49" name="SeaMine" x="4200" y="360" width="16" height="16">
-   <properties>
-    <property name="respawn" type="bool" value="true"/>
-   </properties>
-  </object>
-  <object id="59" name="SeaMine" x="5576" y="232" width="16" height="16">
-   <properties>
-    <property name="respawn" type="bool" value="true"/>
-   </properties>
-  </object>
-  <object id="120" name="SeaMine" x="14568" y="360" width="16" height="16">
-   <properties>
-    <property name="respawn" type="bool" value="true"/>
-   </properties>
-  </object>
-  <object id="129" name="SeaMine" x="15816" y="296" width="16" height="16">
-   <properties>
-    <property name="respawn" type="bool" value="true"/>
-   </properties>
-  </object>
+  <object id="49" name="SeaMine" x="4200" y="360" width="16" height="16"/>
+  <object id="59" name="SeaMine" x="5576" y="232" width="16" height="16"/>
+  <object id="120" name="SeaMine" x="14568" y="360" width="16" height="16"/>
+  <object id="129" name="SeaMine" x="15816" y="296" width="16" height="16"/>
  </objectgroup>
  <objectgroup id="7" name="specials">
   <object id="6" name="Water" x="64" y="64" width="640" height="384"/>

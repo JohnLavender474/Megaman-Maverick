@@ -88,9 +88,6 @@ class SeaMine(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
         /** How fast the mine takes its own speed back, per second. A push of `f` tiles/s2 ends at `f / STEERING` tiles/s. */
         private const val STEERING = 4f
 
-        private const val RESPAWN_DELAY = 2f
-        private const val RESPAWN_CLEAR_RADIUS = 1.5f
-        private const val STRAY_DUR = 1f
         private const val CULL_TIME = 1f
 
         private const val PATHFINDING_UPDATE_INTERVAL = 0.1f
@@ -111,29 +108,22 @@ class SeaMine(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
         WAKE("wake"),
         CHASE("chase"),
         FLASH("flash"),
-        PUFF("puff"),
-        AWAITING_RESPAWN("sleep")
+        PUFF("puff")
     }
 
     val awake: Boolean
-        get() = state != SeaMineState.SLEEP && state != SeaMineState.AWAITING_RESPAWN
+        get() = state != SeaMineState.SLEEP
 
     private var state = SeaMineState.SLEEP
     private var detonate = false
-    private var respawn = false
     private var touchedJellyfish: Jellyfish? = null
 
-    private val home = Vector2()
-    private val homeBounds = GameRectangle().setSize(ConstVals.PPM.toFloat())
-    private val homeClearArea = GameCircle().setRadius(RESPAWN_CLEAR_RADIUS * ConstVals.PPM)
     private val course = Vector2()
     private val wakeArea = GameCircle().setRadius(WAKE_RADIUS * ConstVals.PPM)
 
     private val wakeTimer = Timer(WAKE_DUR)
     private val flashTimer = Timer(FLASH_DUR)
     private val puffTimer = Timer(PUFF_DUR)
-    private val respawnTimer = Timer(RESPAWN_DELAY)
-    private val strayTimer = Timer(STRAY_DUR)
 
     private val chasing: Boolean
         get() = state == SeaMineState.CHASE || state == SeaMineState.FLASH
@@ -158,49 +148,21 @@ class SeaMine(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
         super.onSpawn(spawnProps)
 
-        spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!.getCenter(home)
-        homeBounds.setCenter(home)
-        homeClearArea.setCenter(home)
-        respawn = spawnProps.getOrDefault(ConstKeys.RESPAWN, false, Boolean::class)
+        body.setCenter(spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!.getCenter())
+        body.physics.velocity.setZero()
+        course.setZero()
+        wakeArea.setCenter(body.getCenter())
 
-        sleepAtHome()
-    }
-
-    override fun canDamage(damageable: IDamageableEntity) = false
-
-    private fun sleepAtHome() {
-        moveHome()
-        setPresent(true)
         state = SeaMineState.SLEEP
+        detonate = false
+        touchedJellyfish = null
+
         wakeTimer.reset()
         flashTimer.reset()
         puffTimer.reset()
     }
 
-    private fun awaitRespawn() {
-        GameLogger.debug(TAG, "awaitRespawn()")
-        moveHome()
-        setPresent(false)
-        state = SeaMineState.AWAITING_RESPAWN
-        respawnTimer.reset()
-    }
-
-    private fun moveHome() {
-        body.setCenter(home)
-        body.physics.velocity.setZero()
-        course.setZero()
-        strayTimer.reset()
-        detonate = false
-        touchedJellyfish = null
-        wakeArea.setCenter(home)
-        getComponent(PathfindingComponent::class)!!.reset()
-    }
-
-    private fun setPresent(present: Boolean) {
-        body.physics.collisionOn = present
-        body.forEachFixture { fixture -> fixture.setActive(present) }
-        defaultSprite.hidden = !present
-    }
+    override fun canDamage(damageable: IDamageableEntity) = false
 
     private fun wake() {
         if (state == SeaMineState.SLEEP) state = SeaMineState.WAKE
@@ -213,7 +175,7 @@ class SeaMine(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
             val blast = MegaEntityFactory.fetch(SeaMineBlast::class)!!
             blast.spawn(props(ConstKeys.POSITION pairTo body.getCenter()))
         }
-        if (respawn) awaitRespawn() else destroy()
+        destroy()
     }
 
     private fun shockWith(jellyfish: Jellyfish) {
@@ -234,27 +196,11 @@ class SeaMine(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
         targetPlayer.body.getCenter().dst(body.getCenter()) <= tiles * ConstVals.PPM
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
-        when {
-            state == SeaMineState.AWAITING_RESPAWN -> updateRespawn(delta)
-            detonate -> blast()
-            respawn && hasStrayed(delta) -> awaitRespawn()
-            else -> {
-                wakeArea.setCenter(body.getCenter())
-                updateState(delta)
-            }
+        if (detonate) blast() else {
+            wakeArea.setCenter(body.getCenter())
+            updateState(delta)
         }
     })
-
-    private fun updateRespawn(delta: Float) {
-        respawnTimer.update(delta)
-        if (respawnTimer.isFinished() && !targetPlayer.body.getBounds().overlaps(homeClearArea)) sleepAtHome()
-    }
-
-    private fun hasStrayed(delta: Float): Boolean {
-        if (body.getBounds().overlaps(services.gameCamera.getRotatedBounds())) strayTimer.reset()
-        else strayTimer.update(delta)
-        return strayTimer.isFinished()
-    }
 
     private fun updateState(delta: Float) {
         when (state) {
@@ -279,8 +225,6 @@ class SeaMine(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
                     return
                 }
             }
-
-            SeaMineState.AWAITING_RESPAWN -> return
         }
 
         if (!chasing) course.setZero()
@@ -361,7 +305,7 @@ class SeaMine(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
             ConstKeys.CULL_EVENTS pairTo getStandardEventCullingLogic(this),
             ConstKeys.CULL_OUT_OF_BOUNDS pairTo CullableOnUncontained(
                 { services.gameCamera.getRotatedBounds() },
-                { body.getBounds().overlaps(it) || (respawn && homeBounds.overlaps(it)) },
+                { body.getBounds().overlaps(it) },
                 CULL_TIME
             )
         )
