@@ -136,6 +136,7 @@ import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.damaged
 import com.megaman.maverick.game.entities.decorations.WarningSign
 import com.megaman.maverick.game.entities.decorations.WilyFlightArrow
+import com.megaman.maverick.game.entities.decorations.WilyMechSilhouette
 import com.megaman.maverick.game.entities.decorations.WilyShipDebris
 import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.explosions.WilySwoopEruption
@@ -729,6 +730,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         val room = spawnProps.get(ConstKeys.ROOM, RectangleMapObject::class)!!.rectangle
         this.room.set(room)
+        WilyMechSilhouette.destroyAll()
 
         currentPhase = startPhase
         stateMachines.values().forEach { it.reset() }

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="128" height="34" tilewidth="32" tileheight="32" infinite="0" nextlayerid="15" nextobjectid="179">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="128" height="34" tilewidth="32" tileheight="32" infinite="0" nextlayerid="15" nextobjectid="181">
  <tileset firstgid="1" source="../tsx/MM10Endless.tsx"/>
  <tileset firstgid="673" source="../tsx/GlacierManTileset.tsx"/>
  <tileset firstgid="17953" source="../tsx/wily_stage_3_tileset.tsx"/>
@@ -590,6 +590,20 @@
   </object>
  </objectgroup>
  <objectgroup id="9" name="decorations">
+  <object id="179" name="WilyMechSilhouette" x="2432" y="512" width="512" height="448">
+   <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
+    <property name="spawn_room" value="wily_phase2_boss"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="180" name="WilyMechSilhouette" x="3200" y="512" width="512" height="448">
+   <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
+    <property name="spawn_room" value="wily_phase3_boss"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
   <object id="26" name="WilyGenerator" x="368" y="928" width="32" height="32">
    <properties>
     <property name="keys" value="1"/>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="500" height="250" tilewidth="32" tileheight="32" infinite="0" nextlayerid="31" nextobjectid="779">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="500" height="250" tilewidth="32" tileheight="32" infinite="0" nextlayerid="31" nextobjectid="780">
  <tileset firstgid="1" source="../tsx/wily_stage_3_tileset.tsx"/>
  <layer id="13" name="fade_tiles_9" width="500" height="250" opacity="0.1">
   <data encoding="csv">
@@ -3334,7 +3334,15 @@
    </properties>
   </object>
  </objectgroup>
- <objectgroup id="25" name="decorations"/>
+ <objectgroup id="25" name="decorations">
+  <object id="779" name="WilyMechSilhouette" x="11360" y="3744" width="512" height="448">
+   <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
+    <property name="spawn_room" value="wily_room"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+ </objectgroup>
  <objectgroup id="24" name="children">
   <object id="416" x="8448" y="4352" width="64" height="224"/>
   <object id="417" x="8384" y="4352" width="64" height="224"/>

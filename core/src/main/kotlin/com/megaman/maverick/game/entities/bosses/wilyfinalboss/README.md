@@ -456,6 +456,8 @@ stateDiagram-v2
   `WilyCapsuleClawDriftTest`).
 - A block of the room (floor, wall, step, bump, platform; not the ceiling) under the hull or a barrel shows as a flat silhouette, in every phase, as Mega Man does
   (`WilyPlayerSilhouette`; owner, 2026-12-22).
+- The boss spawns after the room transition, so the map object `WilyMechSilhouette` shows the lying mech from the start
+  of the transition; the boss's spawn removes it.
 - Phase 2 draws, back to front: the ghosts of a slingshot snap (`PLAYGROUND` 0),
   the capsule's jets (`PLAYGROUND` 2), the capsule with its glass (3), its barrels and
   their debris and its steam (4), an orb that flies out of its hole (5), the cannon glow and the hit spark, smoke and
