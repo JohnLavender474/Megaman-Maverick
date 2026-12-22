@@ -7,6 +7,7 @@ import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.camera.CameraView
+import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
@@ -118,7 +119,10 @@ class AbstractEnemyBlockDropTest : DescribeSpec({
     }
 
     fun spawnEnemy(centerX: Float, centerY: Float, type: BodyType = BodyType.DYNAMIC): BlockDropEnemy {
-        val enemy = BlockDropEnemy(services, type)
+        val enemy = BlockDropEnemy(
+            services = services,
+            bodyType = type
+        )
         enemy.spawn(props(ConstKeys.POSITION pairTo Vector2(centerX * PPM, centerY * PPM))) shouldBe true
         return enemy
     }
@@ -132,7 +136,13 @@ class AbstractEnemyBlockDropTest : DescribeSpec({
 
     describe("the item drop of an enemy that dies at a block") {
         it("stays on for an enemy that stands on a floor, although its body touches the floor") {
-            spawnBlock(Block(services), x = -4f, y = -1f, width = 8f, height = 1f)
+            spawnBlock(
+                block = Block(services),
+                x = -4f,
+                y = -1f,
+                width = 8f,
+                height = 1f
+            )
             val enemy = spawnEnemy(centerX = 0f, centerY = 0.5f)
             step(10)
 
@@ -141,7 +151,13 @@ class AbstractEnemyBlockDropTest : DescribeSpec({
         }
 
         it("stays on for an enemy whose side is in a wall and whose center is not") {
-            spawnBlock(Block(services), x = 0.25f, y = -4f, width = 4f, height = 8f)
+            spawnBlock(
+                block = Block(services),
+                x = 0.25f,
+                y = -4f,
+                width = 4f,
+                height = 8f
+            )
             val enemy = spawnEnemy(centerX = 0f, centerY = 0f, type = BodyType.ABSTRACT)
             step(2)
 
@@ -150,15 +166,56 @@ class AbstractEnemyBlockDropTest : DescribeSpec({
         }
 
         it("turns off for an enemy whose center is inside a block") {
-            spawnBlock(Block(services), x = -0.25f, y = -4f, width = 4f, height = 8f)
+            spawnBlock(
+                block = Block(services),
+                x = -0.25f,
+                y = -4f,
+                width = 4f,
+                height = 8f
+            )
             val enemy = spawnEnemy(centerX = 0f, centerY = 0f, type = BodyType.ABSTRACT)
             step(2)
 
             kill(enemy) shouldBe false
         }
 
+        it("stays on for an enemy that fell into a floor less deep than an item is high") {
+            spawnBlock(
+                block = Block(services),
+                x = -4f,
+                y = -4f,
+                width = 8f,
+                height = 4.25f
+            )
+            val enemy = spawnEnemy(centerX = 0f, centerY = 0f, type = BodyType.ABSTRACT)
+            step(2)
+
+            kill(enemy) shouldBe true
+        }
+
+        it("takes the side against the gravity as the way out of the floor") {
+            services.gravity.direction = Direction.LEFT
+            spawnBlock(
+                block = Block(services),
+                x = -0.25f,
+                y = -4f,
+                width = 4f,
+                height = 8f
+            )
+            val enemy = spawnEnemy(centerX = 0f, centerY = 0f, type = BodyType.ABSTRACT)
+            step(2)
+
+            kill(enemy) shouldBe true
+        }
+
         it("stays on inside a one-way platform, which an item falls through") {
-            spawnBlock(CollideDownOnlyBlock(services), x = -4f, y = -0.5f, width = 8f, height = 1f)
+            spawnBlock(
+                block = CollideDownOnlyBlock(services),
+                x = -4f,
+                y = -0.5f,
+                width = 8f,
+                height = 1f
+            )
             val enemy = spawnEnemy(centerX = 0f, centerY = 0f, type = BodyType.ABSTRACT)
             step(2)
 
