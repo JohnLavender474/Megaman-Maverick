@@ -236,7 +236,6 @@ class MegamanAxeHoldTest : DescribeSpec({
         it("shows the first frame of a real axe throw animation while holding, and the throw frame after the jump") {
             val animation = Animation(gdxArrayOf(TextureRegion(), TextureRegion()), 0.1f, loop = false)
             animation.update(0.15f)
-            animation.reset()
             animation.getIndex() shouldBe 1
             hold(0.2f)
 
