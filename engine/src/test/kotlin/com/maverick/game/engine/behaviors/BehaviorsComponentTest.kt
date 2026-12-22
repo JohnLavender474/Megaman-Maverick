@@ -22,7 +22,11 @@ class BehaviorsComponentTest : DescribeSpec({
         component = BehaviorsComponent()
         component.addBehavior(
             key = KEY,
-            behavior = FunctionalBehaviorImpl(evaluate = { wanted }, init = { inits++ }, end = { ends++ })
+            behavior = FunctionalBehaviorImpl(
+                evaluate = { wanted },
+                init = { inits++ },
+                end = { ends++ }
+            )
         )
         val entity = MockGameEntity()
         entity.addComponent(component)

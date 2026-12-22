@@ -32,7 +32,10 @@ class MegaLocksTest : DescribeSpec({
         it("ends a running behavior once, and allows it again only when the group is free") {
             var pressed = true
             var ends = 0
-            val behavior = FunctionalBehaviorImpl(evaluate = { pressed }, end = { ends++ })
+            val behavior = FunctionalBehaviorImpl(
+                evaluate = { pressed },
+                end = { ends++ }
+            )
             behavior.update(DELTA)
             val behaviors = BehaviorsComponent().also { it.addBehavior("jump", behavior) }
             val entity = LockedEntity()

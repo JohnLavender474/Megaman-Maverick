@@ -52,24 +52,52 @@ class MegamanBehaviorsLockTest : DescribeSpec({
     }
 
     fun startClimb() {
-        val ladderBody = Body(BodyType.ABSTRACT).also { it.set(-0.5f * PPM, -3f * PPM, 2f * PPM, 8f * PPM) }
+        val ladderBody = Body(BodyType.ABSTRACT).also {
+            it.set(
+                x = -0.5f * PPM,
+                y = -3f * PPM,
+                width = 2f * PPM,
+                height = 8f * PPM
+            )
+        }
         val ladder = mockk<IBodyEntity>(relaxed = true)
         every { ladder.body } returns ladderBody
-        rig.body.putProperty(ConstKeys.LADDER, ladder)
-        rig.body.setBodySense(BodySense.HEAD_TOUCHING_LADDER, true)
-        rig.body.setBodySense(BodySense.FEET_TOUCHING_LADDER, true)
+        rig.body.putProperty(
+            key = ConstKeys.LADDER,
+            p = ladder
+        )
+        rig.body.setBodySense(
+            bodySense = BodySense.HEAD_TOUCHING_LADDER,
+            value = true
+        )
+        rig.body.setBodySense(
+            bodySense = BodySense.FEET_TOUCHING_LADDER,
+            value = true
+        )
         rig.ground(false)
         rig.step(MegaControllerButton.UP to ButtonStatus.PRESSED)
     }
 
     fun lock(reason: MegaLockReason) {
-        rig.megaman.lock(MegaLockGroup.MOVEMENT, reason)
-        rig.megaman.lock(MegaLockGroup.BEHAVIORS, reason)
+        rig.megaman.lock(
+            group = MegaLockGroup.MOVEMENT,
+            reason = reason
+        )
+        rig.megaman.lock(
+            group = MegaLockGroup.BEHAVIORS,
+            reason = reason
+        )
     }
 
     fun unlock(reason: MegaLockReason) {
-        rig.megaman.unlock(MegaLockGroup.MOVEMENT, reason)
-        rig.megaman.unlock(MegaLockGroup.BEHAVIORS, reason)
+        rig.megaman.unlock(
+            group = MegaLockGroup.MOVEMENT,
+            reason = reason
+        )
+        rig.megaman.unlock(
+            group = MegaLockGroup.BEHAVIORS,
+            reason = reason
+        )
     }
 
     beforeEach {
@@ -94,6 +122,7 @@ class MegamanBehaviorsLockTest : DescribeSpec({
 
             lock(MegaLockReason.BOSS_GRAB)
             rig.ground(false)
+            rig.press()
             rig.body.physics.velocity.y = THROW_Y
             rig.body.preProcess()
 
