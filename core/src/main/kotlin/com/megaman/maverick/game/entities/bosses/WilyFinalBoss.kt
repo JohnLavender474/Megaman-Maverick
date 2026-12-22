@@ -7266,7 +7266,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /** True when the ship shows the hitboxes of [breakupStage]: the break-up and the fly-up, not the pause. */
         fun breakupHitboxesShown() = shipBreakup &&
-            (state == WilyPhaseTransState.INIT || state == WilyPhaseTransState.FLY_UP) && !shipHidden()
+            (state == WilyPhaseTransState.INIT ||
+                (state == WilyPhaseTransState.FLY_UP && body.getY() <= room.getMaxY()))
 
         override fun update(delta: Float) {
             if (shipBreakup) breakupClock += delta
