@@ -45,8 +45,8 @@ flowchart LR
   the phase 2 bar. A start at phase 3 starts the phase 2 to 3 stand-up at its first second (owner, Q2): the capsule
   at the same place, no claws, the phase 2 bar empty; the fight follows as after a phase 2 kill. No phase 1 entity
   (lazors, flight arrow, warning signs) spawns; the room grounds load at spawn for every phase. The boss is ready when
-  every player stands on the ground, as the first swoop of phase 1 waits; its logic (also the stand-up) holds until
-  then.
+  every player stands on the ground, also on the edge of a ledge with only his body over it (`playersLanded`), as the
+  first swoop of phase 1 waits; its logic (also the stand-up) holds until then.
 - The two test arenas share one `HangarBackground`, centered between them: backgrounds show and hide by name, so two
   objects of one name would both draw.
 
