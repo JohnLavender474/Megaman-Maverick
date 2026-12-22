@@ -45,8 +45,8 @@ class SpritesSystem(
                     getDrawOffset(entity, component)
                     val entityWrapRegion = getEntityWrapRegion(wrapRegion, entity)
                     component.sprites.values().forEach { sprite ->
-                        sprite.drawOffsetX = drawOffsetFor(sprite.x, drawOffset.x)
-                        sprite.drawOffsetY = drawOffsetFor(sprite.y, drawOffset.y)
+                        sprite.drawOffsetX = drawOffsetFor(sprite.x, if (sprite.usesBodyDrawOffset) drawOffset.x else 0f)
+                        sprite.drawOffsetY = drawOffsetFor(sprite.y, if (sprite.usesBodyDrawOffset) drawOffset.y else 0f)
                         sprite.wrapOffsetX = getWrapOffsetX(sprite, entityWrapRegion)
                         collector.invoke(sprite)
                     }

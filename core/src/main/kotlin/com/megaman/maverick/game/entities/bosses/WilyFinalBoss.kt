@@ -1263,7 +1263,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         .preProcess { _, sprite -> placeReactorGlow(sprite) }
         .sprite(MECH_BODY_DAMAGE, mechPartSprite(WilyMechPose.BODY_DAMAGE_DRAW_VALUE))
         .preProcess { _, sprite -> placeMechBodyDamage(sprite) }
-        .sprite(HEAD_DAMAGE, mechPartSprite(WilyMechPose.HEAD_DAMAGE_DRAW_VALUE))
+        .sprite(HEAD_DAMAGE, mechPartSprite(WilyMechPose.HEAD_DAMAGE_DRAW_VALUE, followsHead = true))
         .preProcess { _, sprite -> placeHeadDamage(sprite) }
         .sprite(MECH_SPIKE_LEFT, mechPartSprite(WilyMechPose.SPIKE_DRAW_VALUE))
         .preProcess { _, sprite -> placeMechSpike(sprite, right = false) }
@@ -1344,7 +1344,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     }
 
     /** A sprite of a mech part: behind the tiles ([WilyMechPose.BODY_DRAW_VALUE]). */
-    private fun mechPartSprite(value: Int) = GameSprite(DrawingPriority(DrawingSection.BACKGROUND, value))
+    /**
+     * A part of the mech. It stands in the room, so the moving ship's draw offset must not shift it, unless it
+     * [followsHead] in the sortie: the head is this boss's body.
+     */
+    private fun mechPartSprite(value: Int, followsHead: Boolean = false) =
+        GameSprite(DrawingPriority(DrawingSection.BACKGROUND, value)).apply { usesBodyDrawOffset = followsHead }
 
     /** True in the phase 2 to 3 transition: the mech stands up ([WilyMechStandUp]). */
     private fun standUpShown() = phaseTransitionHandler.active && phaseTransitionHandler.standUp
@@ -1471,7 +1476,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
      */
     private fun addMechVeinSprites(builder: SpritesComponentBuilder) {
         for (i in 0 until WilyMechVeins.JOINT_COUNT) {
-            builder.sprite(MECH_VEIN_KEYS[i], mechPartSprite(WilyMechPose.VEIN_DRAW_VALUE))
+            builder.sprite(MECH_VEIN_KEYS[i], mechPartSprite(WilyMechPose.VEIN_DRAW_VALUE, followsHead = true))
             builder.preProcess { _, sprite ->
                 sprite.hidden = currentPhase != WilyFinalBossPhase.PHASE_3 || !veinJointLinked(i)
                 if (sprite.hidden) return@preProcess

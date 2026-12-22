@@ -65,6 +65,9 @@ open class GameSprite(
         private val shiftedVertices = FloatArray(VERTICES_SIZE)
     }
 
+    /** False for a sprite that does not move with its entity's body, for example a part fixed to the room. */
+    var usesBodyDrawOffset = true
+
     var drawOffsetX = 0f
     var drawOffsetY = 0f
     var wrapOffsetX = 0f
