@@ -221,9 +221,10 @@ stateDiagram-v2
   (`WilyCapsuleHitShapes.placeHullDamager`). The bottom barrel stays out in a dive and a slingshot, and overlaps the
   floor for the moment of a slam (owner, 2026-12-21). The boss places the barrels each time it moves the body. A level
   reset or a respawn brings them back whole. Phase 3 keeps them as phase 2 left them, drawn on the docked head between
-  the head damage and the jaw plate, which draws over every barrel in every plate state (owner, 2026-12-21); there they
-  take no hit, a broken barrel's hole fires no orb, and once docked their damagers, whole or stub, are the head's cannon
-  damagers (the stand-up is harmless).
+  the head damage and the jaw plate, which draws over every barrel in every plate state (owner, 2026-12-21); there a
+  whole barrel's shields still bounce shots (the axe and the moon scythe cut through, a charged shot bursts, as in phase
+  2; the stand-up has no shields) but it takes no hit, a broken barrel's stub has no shield, a broken barrel's hole fires
+  no orb, and once docked their damagers, whole or stub, are the head's cannon damagers (the stand-up is harmless).
 - A launched phase 2 orb steers (owner, 2026-12-19): each frame it tests its swept path (its body width, so a graze
   counts) to Mega Man against the live `WilyArenaPlatform`s. A clear path aims at him; a blocked one aims at the
   corner of the first platform in the way that gives the shortest way round. The heading turns at most
@@ -245,8 +246,12 @@ stateDiagram-v2
   spawn at rest. The boss is in phase 3 from the stand-up's start, with every fixture off; no lock, no controller
   change, no music call (owner, 2026-12-18). The flash is a `FOREGROUND` sprite over the game camera's view.
 - Phase 3: the capsule docks as the head of the mech (`WilyMechPose.dockedHeadCenter`) and stays there. The plate of a
-  chained punch drops the jaw plate (`WilyMechJawPlate`): the head takes damage only while `openToShots` (from frame 4
-  of the drop until the close starts), and a `SHIELD` fixture covers it the rest of the time.
+  chained punch drops the jaw plate (`WilyMechJawPlate`): the head takes damage only while `openToShots` (while the
+  drawn plate is at frame 5 or lower: from frame 5 of the drop, and in the close until it is back above frame 5), and
+  the closed plate's `SHIELD` boxes cover it the rest of the time. Those boxes (`WilyCapsuleHitShapes`) cover the whole
+  drawn plate, its edges and its tapering chin (art x 97 to 159, y 50 to 113). The skull's phase 2 shield boxes are on
+  the docked head for the whole phase, in the sortie too: they end where the damageable box starts, so they never cover
+  an open head.
 - Draw order (owner, 2026-12-20): every part of the mech draws in `BACKGROUND`, so the tiles (drawn between `BACKGROUND`
   and `PLAYGROUND`) cover it, the ceiling, the walls and the floor included: the body and its overlays, the spikes (cut
   by the ceiling in every pose), the veins, the head (in phase 3 and in the whole stand-up), its damage, the jaw plate
@@ -279,8 +284,8 @@ stateDiagram-v2
   whole life, also while it glows, punches, slams or flies in: a `Block` owned by the fist (`COLLIDE_DOWN_ONLY`),
   spawned and destroyed with the fist, so a destroyed fist's plate goes and its replacement brings one. The fist's
   body pre-process gives the block the size of the top and the velocity that brings it there in one world step, so
-  `FeetBlockRule` carries a rider by the block's position delta. The damager leaves out the top band (a quarter tile)
-  and 4 art px of each side (the feet leave the plate while the body still overlaps the fist), and a fist never hurts
+  `FeetBlockRule` carries a rider by the block's position delta. The damager leaves out the top band (half a tile, 8 art px,
+  the height of the plate art; the platform's surface is the fist's top) and 4 art px of each side (the feet leave the plate while the body still overlaps the fist), and a fist never hurts
   its own rider (`canDamage`: the block trails the fist by one step). The plate art is two rows of 4 pieces of the
   arena platform (`fx/platform`, rows 0-3 and 12-15) over the top 8 art px of the fist: 56 px wide on a side fist,
   44 px on a down fist; it blinks with the fist.

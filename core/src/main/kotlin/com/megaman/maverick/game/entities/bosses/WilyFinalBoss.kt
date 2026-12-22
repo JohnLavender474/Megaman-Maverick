@@ -61,6 +61,7 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
+import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
@@ -2084,8 +2085,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     /** The barrels show with the capsule of phases 2 and 3, in the transitions too, and blink with it. */
     fun capsuleBarrelHidden() = currentPhase == WilyFinalBossPhase.PHASE_1 || shipHidden()
 
-    /** A barrel's shields work only in phase 2: in phase 3 the barrels take no hits. */
-    fun capsuleBarrelShieldsOn() = currentPhase == WilyFinalBossPhase.PHASE_2
+    /**
+     * A whole barrel's shields work in phase 2 and on the docked phase 3 capsule, not in the stand-up. In phase 3 they
+     * only bounce shots: the barrels take no hits ([capsuleBarrelsTakeHits]).
+     */
+    fun capsuleBarrelShieldsOn() = currentPhase == WilyFinalBossPhase.PHASE_2 ||
+        (currentPhase == WilyFinalBossPhase.PHASE_3 && !phaseTransitionHandler.active)
 
     /**
      * A barrel's damagers (whole or stub) work in phase 2 and on the docked phase 3 capsule, in place of fixed cannon
@@ -6352,6 +6357,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         val jawPlate = WilyMechJawPlate()
 
+        /** The shield boxes of the closed jaw plate: on while the plate covers the head, unlike the skull's shields. */
+        private val closedPlateShields = Array<IFixture>()
+
         private val idleTimer = Timer()
         private val veinTellTimer = Timer(WilyMechVeins.PULSE_DUR)
         private val pattern = WilyMechAttackPattern()
@@ -6535,14 +6543,45 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             damageable.drawingColor = Color.PURPLE
             debugShapes.add { damageable }
 
-            val shield = Fixture(
-                body, FixtureType.SHIELD,
-                GameRectangle().setSize(3.5f * ConstVals.PPM, 3f * ConstVals.PPM)
-            )
-            shield.offsetFromBodyAttachment.y = -0.25f * ConstVals.PPM
-            body.addFixture(shield)
-            shield.drawingColor = Color.CYAN
-            debugShapes.add { shield }
+            val frameAboveBody = SHIP_DRAW_ABOVE_BODY * ConstVals.PPM
+
+            closedPlateShields.clear()
+            for (index in 0 until WilyCapsuleHitShapes.jawPlateShieldCount) {
+                val box = GameRectangle()
+                val plateShield = Fixture(
+                    body = body,
+                    type = FixtureType.SHIELD,
+                    rawShape = box
+                )
+                WilyCapsuleHitShapes.placeJawPlateShield(
+                    index = index,
+                    frameAboveBody = frameAboveBody,
+                    box = box,
+                    offset = plateShield.offsetFromBodyAttachment
+                )
+                body.addFixture(plateShield)
+                closedPlateShields.add(plateShield)
+                plateShield.drawingColor = Color.CYAN
+                debugShapes.add { plateShield }
+            }
+
+            for (index in 0 until WilyCapsuleHitShapes.skullShieldCount) {
+                val box = GameRectangle()
+                val skullShield = Fixture(
+                    body = body,
+                    type = FixtureType.SHIELD,
+                    rawShape = box
+                )
+                WilyCapsuleHitShapes.placeSkullShield(
+                    index = index,
+                    frameAboveBody = frameAboveBody,
+                    box = box,
+                    offset = skullShield.offsetFromBodyAttachment
+                )
+                body.addFixture(skullShield)
+                skullShield.drawingColor = Color.CYAN
+                debugShapes.add { skullShield }
+            }
 
             val bodyFixture = Fixture(
                 body, FixtureType.BODY,
@@ -6965,8 +7004,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         /**
-         * The head's damageable fixture is on only while the plate leaves it open to shots, its shield otherwise. In
-         * the stand-up every fixture is off: the transition is harmless.
+         * The head's damageable fixture is on only while the plate leaves it open to shots, the closed plate's shield
+         * otherwise. The skull's shields stay on, in the sortie too: they end above the damageable box. In the stand-up
+         * every fixture is off: the transition is harmless.
          */
         private fun setHeadFixtures() {
             val standingUp = phaseTransitionHandler.active
@@ -6975,7 +7015,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 when {
                     standingUp -> fixture.setActive(false)
                     fixture.getType() == FixtureType.DAMAGEABLE -> fixture.setActive(headOpen)
-                    fixture.getType() == FixtureType.SHIELD -> fixture.setActive(!headOpen)
+                    fixture.getType() == FixtureType.SHIELD && closedPlateShields.contains(fixture, true) ->
+                        fixture.setActive(!headOpen)
+
                     else -> fixture.setActive(true)
                 }
             }

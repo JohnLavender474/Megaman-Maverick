@@ -17,6 +17,9 @@ enum class WilyCapsuleBarrelMount { LEFT, RIGHT, BOTTOM }
  * phase 2 frame. Each shield box meets the enclosure on an edge, with no gap and no overlap; a side barrel's boxes stop
  * at the enclosure's left edge (frame x 40), 2 px short of its art; the bottom barrel's boxes start under its mount
  * (frame y 103), which the skirt's boxes cover.
+ *
+ * Phase 3 uses the skull's boxes too, on the docked head, and adds the shield of the closed jaw plate
+ * ([JAW_PLATE_SHIELD_BOXES]).
  */
 object WilyCapsuleHitShapes {
 
@@ -36,6 +39,21 @@ object WilyCapsuleHitShapes {
         13, 46, 115, 50,
         16, 50, 112, 52,
         40, 52, 88, SEAT_TOP
+    )
+
+    /**
+     * The shield of the closed phase 3 jaw plate, as [SKULL_SHIELD_BOXES]: a cap over the plate's top, the plate's body
+     * with its edges (frame x 33 to 95), then the chin in steps that follow its taper, down to its tip (frame y 115).
+     * Each box covers the widest row of its band. The plate's art is frame x 33 to 95, y 59 to 115.
+     */
+    private val JAW_PLATE_SHIELD_BOXES = intArrayOf(
+        36, 52, 92, 59,
+        33, 59, 95, 88,
+        34, 88, 94, 95,
+        37, 95, 91, 101,
+        40, 101, 88, 107,
+        43, 107, 85, 111,
+        46, 111, 82, 115
     )
 
     /** The enclosure boxes, as [SKULL_SHIELD_BOXES]: top rail, posts, console, spikes, the lip between the spikes. */
@@ -136,6 +154,9 @@ object WilyCapsuleHitShapes {
     val skullShieldCount: Int
         get() = SKULL_SHIELD_BOXES.size / 4
 
+    val jawPlateShieldCount: Int
+        get() = JAW_PLATE_SHIELD_BOXES.size / 4
+
     val seatBoxCount: Int
         get() = SEAT_BOXES.size / 4
 
@@ -171,6 +192,15 @@ object WilyCapsuleHitShapes {
     /** Sets [box] and [offset] to skull box [index], as [placeBox]. */
     fun placeSkullShield(index: Int, frameAboveBody: Float, box: GameRectangle, offset: Vector2) = placeBox(
         boxes = SKULL_SHIELD_BOXES,
+        index = index,
+        frameAboveBody = frameAboveBody,
+        box = box,
+        offset = offset
+    )
+
+    /** Sets [box] and [offset] to closed jaw plate shield box [index], as [placeBox]. */
+    fun placeJawPlateShield(index: Int, frameAboveBody: Float, box: GameRectangle, offset: Vector2) = placeBox(
+        boxes = JAW_PLATE_SHIELD_BOXES,
         index = index,
         frameAboveBody = frameAboveBody,
         box = box,
