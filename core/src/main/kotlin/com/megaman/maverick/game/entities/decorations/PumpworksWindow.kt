@@ -9,7 +9,6 @@ import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.common.extensions.objectMapOf
-import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.random.LayoutRandom
@@ -21,8 +20,6 @@ import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.drawables.sprites.splitAndFlatten
 import com.maverick.game.engine.entities.contracts.ICullableEntity
-import com.maverick.game.engine.events.Event
-import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
@@ -32,22 +29,19 @@ import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.entities.utils.getRoomListCullingLogic
-import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 import com.megaman.maverick.game.weather.DebrisPieces
 import com.megaman.maverick.game.weather.fly
-import com.megaman.maverick.game.world.push.PushHazard
-import com.megaman.maverick.game.world.push.PushHazardPhase
-import com.megaman.maverick.game.world.push.PushKind
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 /**
- * A window of the pumpworks that a storm rattles, with no body. Its map object is the rect of the art, 2 by 2 tiles,
- * anywhere on the NES pixel grid. At each gust of a storm that covers its center, its panes swing apart
- * ([PumpworksWindowCreak]) and sand grains blow in through the center gap; at the end of the gust it
- * closes. A window that spawns during a gust stays closed until the next one. The creak and the grains come from a
- * random stream seeded by the object id, so each window differs from the others and is the same on each visit.
+ * A window of the pumpworks that the storm outside rattles all the time, with no body. Its map object is the rect of
+ * the art, 2 by 2 tiles, anywhere on the NES pixel grid. Its panes stand apart and rattle ([PumpworksWindowCreak]), and
+ * sand grains blow in to the left through the center gap. It reads no storm: no storm zone reaches the rooms of the
+ * pumpworks. The rattle and the grains come from a random stream seeded by the object id, so each window differs from
+ * the others and is the same on each visit. It runs [WARM_UP_SECONDS] of both at its spawn, so it is open, with sand in
+ * the air, when it shows.
  *
  * The grains look as those of [RiftSandGrains]: they fly downwind, sink and fade out at the end of
  * [RiftSandGrains.LIFE]. No block stops them and they draw in front of the tiles, so keep [GRAIN_REACH] downwind of
@@ -55,7 +49,7 @@ import kotlin.math.roundToInt
  *
  * Spawn it as a [PumpworksDecor]: `spawn_type=spawn_room` with the rooms of the pumpworks in `spawn_room`.
  */
-class PumpworksWindow(services: MegaServices) : MegaGameEntity(services), ICullableEntity, IEventListener {
+class PumpworksWindow(services: MegaServices) : MegaGameEntity(services), ICullableEntity {
 
     companion object {
         const val TAG = "PumpworksWindow"
@@ -73,6 +67,9 @@ class PumpworksWindow(services: MegaServices) : MegaGameEntity(services), ICulla
         /** Seeds of neighbouring object ids give nearly equal first draws; this factor spreads the seeds apart. */
         private const val SEED_SPREAD = 2654435761L
         private const val MIN_GRAIN_SPEED_X = 3.5f * ConstVals.PPM
+        private const val WARM_UP_SECONDS = RiftSandGrains.LIFE
+        private const val WARM_UP_STEP = 1f / 30f
+        private val WIND = Facing.LEFT
         private val frames = Array<TextureRegion>()
     }
 
@@ -104,15 +101,12 @@ class PumpworksWindow(services: MegaServices) : MegaGameEntity(services), ICulla
         }
     }
 
-    override val eventKeyMask: ObjectSet<Any> = objectSetOf(EventType.PUSH_HAZARD_PHASE)
-
     private val bounds = GameRectangle()
     private val center = Vector2()
     private val rooms = ObjectSet<String>()
     private val random = LayoutRandom()
     private val creak = PumpworksWindowCreak(random)
     private val grains = DebrisPieces(GRAIN_CAPACITY)
-    private var wind = Facing.LEFT
     private var timeToNextGrain = 0f
     private lateinit var windowSprite: GameSprite
 
@@ -174,50 +168,31 @@ class PumpworksWindow(services: MegaServices) : MegaGameEntity(services), ICulla
         )
         bounds.getCenter(center)
 
-        wind = Facing.LEFT
         random.reseed((mapObjectId ?: 0) * SEED_SPREAD)
         creak.reset()
         grains.clear()
         timeToNextGrain = 0f
 
-        windowSprite.setRegion(frames[0])
         windowSprite.setBounds(bounds.getX(), bounds.getY(), bounds.getWidth(), bounds.getHeight())
-        services.events.addListener(this)
+        repeat(ceil(WARM_UP_SECONDS / WARM_UP_STEP).toInt()) { update(WARM_UP_STEP) }
     }
 
     override fun onDestroy() {
         GameLogger.debug(TAG, "onDestroy()")
         super.onDestroy()
-        services.events.removeListener(this)
-    }
-
-    override fun onEvent(event: Event) {
-        if (event.key != EventType.PUSH_HAZARD_PHASE) return
-        val hazard = event.getProperty(ConstKeys.SOURCE, PushHazard::class)!!
-        if (hazard.pushKind != PushKind.STORM || !hazard.covers(center)) return
-        if (event.getProperty(ConstKeys.PHASE, PushHazardPhase::class)!! != PushHazardPhase.ACTIVE) {
-            creak.endGust()
-            return
-        }
-        wind = event.getProperty(ConstKeys.DIRECTION, Facing::class)!!
-        creak.startGust()
     }
 
     private fun onNesPixel(position: Float) = (position / NES_PIXEL).roundToInt() * NES_PIXEL
 
     private fun update(delta: Float) {
         creak.update(delta)
-        val step = creak.step
-        windowSprite.setRegion(frames[step])
-        windowSprite.setFlip(wind == Facing.RIGHT, false)
+        windowSprite.setRegion(frames[creak.step])
 
-        if (step > 0) {
-            timeToNextGrain -= delta
-            while (timeToNextGrain <= 0f) {
-                repeat(GRAINS_PER_PUFF) { spawnGrain() }
-                timeToNextGrain += creak.grainInterval / step
-            }
-        } else timeToNextGrain = 0f
+        timeToNextGrain -= delta
+        while (timeToNextGrain <= 0f) {
+            repeat(GRAINS_PER_PUFF) { spawnGrain() }
+            timeToNextGrain += creak.grainInterval / creak.step
+        }
 
         grains.advanceTime(delta)
         var i = 0
@@ -238,7 +213,7 @@ class PumpworksWindow(services: MegaServices) : MegaGameEntity(services), ICulla
                 min = GAP_BOTTOM,
                 max = GAP_TOP
             ),
-            velocityX = wind.value * random.nextFloat(
+            velocityX = WIND.value * random.nextFloat(
                 min = MIN_GRAIN_SPEED_X,
                 max = MAX_GRAIN_SPEED_X
             ),
