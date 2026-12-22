@@ -268,8 +268,8 @@ stateDiagram-v2
   and `PLAYGROUND`) cover it, the ceiling, the walls and the floor included: the body and its overlays, the spikes (clear
   of the ceiling and the walls when the mech stands), the veins, the head (in phase 3 and in the whole stand-up), its damage, the jaw plate
   and its sparks, and the fists with their glow, flame and top plate. The values are in `WilyMechPose`
-  (`*_DRAW_VALUE`), in the order body, veins, link sparks, head, head damage, the carried-over barrels, jaw plate, then
-  the fists (the jaw plate over every barrel in every plate state, `WilyCapsuleBarrelContactTest`): a fist draws over
+  (`*_DRAW_VALUE`), in the order body, veins, link sparks, head, head damage, the carried-over barrels, the printer
+  light, jaw plate, then the fists (the jaw plate over every barrel in every plate state, `WilyCapsuleBarrelContactTest`): a fist draws over
   the head and the jaw plate in every state (owner, 2026-12-20), its glow and flame just under it and its top
   plate just over it, so a punch, a slam's track or a move-away passes in front of the head, and no state change pops a
   fist from behind the head to in front of it. In front stay the cannons (their launch muzzle covers the orbs, and they
@@ -294,11 +294,22 @@ stateDiagram-v2
   tell blinking, and rams. A level ram flies across at his height, between the bottom of a moved-away fist and the low
   lane. A dive goes from the upper corner down to him on a diagonal, then level into the far wall. The other fist moves
   away. A stage chains 1 (stage 1) or 2 rams, hard mode one more; a dive card takes turns with level rams.
-- The cubes (`CUBES`, `CUBES_SLAM`; `WilyMechCube`): they form in the air at places 3.5 tiles or more from Mega Man
-  (`WilyMechCubeFormation`; 0.6 s, harmless), hang, then one by one lock on him, flash 0.3 s and fly straight. They
+- The cubes (`CUBES`, `CUBES_SLAM`; `WilyMechCube`): the mouth prints them in the air at places 3.5 tiles or more
+  from Mega Man (`WilyMechCubeFormation`; harmless, and no shot hits an unfinished one), they hang, then one by one lock
+  on him, flash 0.3 s and fly straight. They
   break on him, on a block, out of the room, or by 3 buster shots (any other shot at once). Behind a slam, 2 cubes hang
   until the fist has landed. A cube runs on its own clock, so it always ends; a freeze of the boss holds the ones that
   have not flown.
+- The cube print (owner, 2026-12-22: a tell, and a source for the cubes; `WilyMechCubePrinter`): in the vein pulse
+  before a cube card the plate parts to frame 3 and the slit fills with light, with a charge sound (0.6 s). The head
+  stays covered: the plate's phase is still `CLOSED`. The boss reads the next card each tick of the pulse with
+  `WilyMechAttackPattern.deal` and a start that refuses. A card that becomes a cube card late in the pulse (a fist is
+  lost) prints only after a full tell. Then the corners of every place show at once, and the cubes print one after
+  another, each in 0.6 s, 0.25 s apart (hard 0.4 s, 0.15 s), so that the last one is done before the first one flies.
+  Each cube draws its own print and beam (`WilyMechCubePrintSprite`: 5 layers from the bottom, whole art px, no alpha),
+  so a cube that goes takes its beam with it, and an unfinished cube goes at once, with no break. The print tick and
+  the light last until no cube prints; then the plate closes. A freeze holds the print and turns the light and the
+  beams off.
 - The mouth orbs (`MOUTH_ORBS`; `WilyMechMouthOrbs`): the plate opens with no punch, and the mouth shoots phase 1
   pellets behind the phase 1 mouth glow, 1 s after the plate's tell starts: an aimed fan whose every other volley has
   its gap on Mega Man (stage 1), a fixed curtain with alternating gaps (from stage 2), a stream that sweeps from the
