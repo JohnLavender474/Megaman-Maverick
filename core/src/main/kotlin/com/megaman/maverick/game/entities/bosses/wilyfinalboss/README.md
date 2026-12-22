@@ -113,7 +113,8 @@ sequenceDiagram
   the hover box cut to the opaque art; `WilyShipBreakupTest` checks the boxes against the frames.
 - Pieces, chunks, junk, bursts and smoke live in one `WilyShipDebris` entity (a fixed sprite pool of
   `WilyShipDebrisField.CAPACITY`). It and the wreck go on a level reset; the boss destroys both in its own destroy.
-- The phase 2 to 3 transition and the final defeat keep the blink and the explosion entities.
+- The last hit of phase 1 blinks the breaking ship as any hit does (owner, 2026-12-22). The phase 2 to 3 transition and
+  the final defeat keep the blink and the explosion entities.
 
 ## The cycle of phase 2
 
@@ -447,7 +448,7 @@ stateDiagram-v2
   anchor) and its drift stays bounded and out of sync between the claws; a claw draws no path line
   (`WilyFinalBossPhase2ClawBodyTest`, `WilyCapsuleTentacleChainTest`, `WilyCapsuleTentacleLashPathTest`,
   `WilyCapsuleClawDriftTest`).
-- A block of the room (floor, wall step, bump, platform) under the hull or a barrel shows as a flat silhouette, in every phase, as Mega Man does
+- A block of the room (floor, wall, step, bump, platform; not the ceiling) under the hull or a barrel shows as a flat silhouette, in every phase, as Mega Man does
   (`WilyPlayerSilhouette`; owner, 2026-12-22).
 - Phase 2 draws, back to front: the ghosts of a slingshot snap (`PLAYGROUND` 0),
   the capsule's jets (`PLAYGROUND` 2), the capsule with its glass (3), its barrels and

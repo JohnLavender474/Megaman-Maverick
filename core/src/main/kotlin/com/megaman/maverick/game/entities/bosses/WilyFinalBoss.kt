@@ -179,6 +179,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /** The spawn prop of the phase that the fight starts at: 1 (the default), 2 or 3, for a phase's test room. */
         const val START_PHASE = "${ConstKeys.START}_${ConstKeys.PHASE}"
 
+        /** A block with its bottom this close to the top of the room is the ceiling. */
+        private const val CEILING_MAX_DEPTH = 1.5f * ConstVals.PPM
+
         private const val REST_MAX_STEP_MOVE = 0.01f * ConstVals.PPM
 
         private const val LAZOR_MUZZLE_LEFT = "lazor_muzzle_left"
@@ -1318,7 +1321,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
     /**
      * Draws the blocks of the room as flat silhouettes where [cover], a sprite of the boss, is over them: an arena
-     * platform by its own art, any other block (its art is map tiles) by its bounds.
+     * platform by its own art, any other block (its art is map tiles) by its bounds. The ceiling shows none.
      */
     fun drawBlockSilhouettes(drawer: Batch, cover: GameSprite) {
         val blocks = MegaGameEntities.getOfType(EntityType.BLOCK).orderedItems()
@@ -1331,6 +1334,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
             if (block !is IBodyEntity) continue
             val body = block.body
+            if (body.getY() > room.getMaxY() - CEILING_MAX_DEPTH) continue
             blockShape.setRegion(regions[SCREEN_FLASH_REGION])
             blockShape.setBounds(body.getX(), body.getY(), body.getWidth(), body.getHeight())
             playerSilhouette.draw(drawer, cover, blockShape)
@@ -2270,12 +2274,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
     private fun shipHidden(): Boolean {
         if (phaseTransitionHandler.active) {
-            // The break-up never blinks: the blink would hide the art.
-            val blink = damageBlink && !phaseTransitionHandler.shipBreakup
             return when (phaseTransitionHandler.state) {
-                WilyPhaseTransState.FLY_UP -> blink || body.getY() > room.getMaxY()
+                WilyPhaseTransState.FLY_UP -> damageBlink || body.getY() > room.getMaxY()
                 WilyPhaseTransState.PAUSE -> true
-                else -> blink
+                else -> damageBlink
             }
         }
 
