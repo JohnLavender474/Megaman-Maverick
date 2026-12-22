@@ -1127,8 +1127,21 @@ class SandstormZoneTest : DescribeSpec({
                 batch.draw(
                     any<Texture>(), any(), any(), any(), any(), any<Int>(), any<Int>(), any<Int>(), any<Int>(), any(), any()
                 )
-            } answers { quads.add(GameRectangle(arg(1), arg(2), arg(3), arg(4))) }
-            sheetPriorities.forEach { zone.drawLayer(it, batch) }
+            } answers {
+                val quad = GameRectangle(
+                    x = arg(1),
+                    y = arg(2),
+                    width = arg(3),
+                    height = arg(4)
+                )
+                quads.add(quad)
+            }
+            sheetPriorities.forEach { priority ->
+                zone.drawLayer(
+                    priority = priority,
+                    batch = batch
+                )
+            }
             return quads
         }
 
@@ -1143,7 +1156,11 @@ class SandstormZoneTest : DescribeSpec({
             val zone = zone(offset = GUST_START + 0.5f)
             step(0.1f)
             drawnQuads(zone).isNotEmpty() shouldBe true
-            sendRoomEvent(services, EventType.BEGIN_ROOM_TRANS, stormTestRoom("other"))
+            sendRoomEvent(
+                services = services,
+                type = EventType.BEGIN_ROOM_TRANS,
+                room = stormTestRoom("other")
+            )
             step(StormLookTime.TAIL_DURATION + 0.1f)
             drawnQuads(zone).size shouldBe 0
         }

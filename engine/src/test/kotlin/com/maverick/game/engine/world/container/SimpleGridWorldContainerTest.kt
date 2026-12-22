@@ -610,8 +610,21 @@ class SimpleGridWorldContainerTest : DescribeSpec({
         it("clear keeps the cells for the next fill of the same place") {
             // given
             fun fill() {
-                grid.addBody(gridBody(0f, 0f, 25f, 25f))
-                grid.addFixture(gridFixture(TestFixtureType.F1, 0f, 0f, 25f, 25f))
+                val body = gridBody(
+                    x = 0f,
+                    y = 0f,
+                    width = 25f,
+                    height = 25f
+                )
+                grid.addBody(body)
+                val fixture = gridFixture(
+                    type = TestFixtureType.F1,
+                    x = 0f,
+                    y = 0f,
+                    width = 25f,
+                    height = 25f
+                )
+                grid.addFixture(fixture)
             }
             fill()
             val cells = grid.getOccupiedBodyCellCount()
@@ -648,8 +661,26 @@ class SimpleGridWorldContainerTest : DescribeSpec({
                     grid.getKeptBodyCellCount() shouldBe 0
                 }
                 mostKept = maxOf(mostKept, grid.getKeptBodyCellCount(), grid.getKeptFixtureCellCount())
-                grid.addBody(gridBody(column * 10f + 1f, row * 10f + 1f, 158f, 138f))
-                grid.addFixture(Fixture(fixtureBody, TestFixtureType.F, GameRectangle(column * 10f + 1f, row * 10f + 1f, 158f, 138f), attachedToBody = false))
+                val body = gridBody(
+                    x = column * 10f + 1f,
+                    y = row * 10f + 1f,
+                    width = 158f,
+                    height = 138f
+                )
+                grid.addBody(body)
+                val shape = GameRectangle(
+                    x = column * 10f + 1f,
+                    y = row * 10f + 1f,
+                    width = 158f,
+                    height = 138f
+                )
+                val fixture = Fixture(
+                    body = fixtureBody,
+                    type = TestFixtureType.F,
+                    rawShape = shape,
+                    attachedToBody = false
+                )
+                grid.addFixture(fixture)
                 grid.getOccupiedBodyCellCount() shouldBe viewCells
                 mostCells = maxOf(
                     mostCells,
@@ -667,12 +698,38 @@ class SimpleGridWorldContainerTest : DescribeSpec({
         it("clear keeps no reference to a body or a fixture") {
             // given - the references are made in a function, so that no local holds the objects
             fun fillAndQuery(): kotlin.Array<WeakReference<Any>> {
-                val body = gridBody(10f, 10f, 10f, 10f)
-                val fixture = Fixture(body, TestFixtureType.F, GameRectangle(10f, 10f, 10f, 10f), attachedToBody = false)
+                val body = gridBody(
+                    x = 10f,
+                    y = 10f,
+                    width = 10f,
+                    height = 10f
+                )
+                val shape = GameRectangle(
+                    x = 10f,
+                    y = 10f,
+                    width = 10f,
+                    height = 10f
+                )
+                val fixture = Fixture(
+                    body = body,
+                    type = TestFixtureType.F,
+                    rawShape = shape,
+                    attachedToBody = false
+                )
                 grid.addBody(body)
                 grid.addFixture(fixture)
-                grid.forEachBody(0, 0, 2, 2) { _, _ -> true }
-                grid.forEachFixture(0, 0, 2, 2) { _, _ -> true }
+                grid.forEachBody(
+                    minX = 0,
+                    minY = 0,
+                    maxX = 2,
+                    maxY = 2
+                ) { _, _ -> true }
+                grid.forEachFixture(
+                    minX = 0,
+                    minY = 0,
+                    maxX = 2,
+                    maxY = 2
+                ) { _, _ -> true }
                 return arrayOf(WeakReference(body), WeakReference(fixture))
             }
             val references = fillAndQuery()
@@ -693,10 +750,27 @@ class SimpleGridWorldContainerTest : DescribeSpec({
         it("gives the same results in the same order as a new container over many clears, moves and queries") {
             // given
             val random = Random(780)
-            val bodies = (0 until 60).map { gridBody(0f, 0f, 1f + random.nextInt(45), 1f + random.nextInt(45)) }
+            val bodies = (0 until 60).map {
+                gridBody(
+                    x = 0f,
+                    y = 0f,
+                    width = 1f + random.nextInt(45),
+                    height = 1f + random.nextInt(45)
+                )
+            }
             val fixtures = (0 until 60).map {
-                val shape = GameRectangle(0f, 0f, 1f + random.nextInt(45), 1f + random.nextInt(45))
-                shape to Fixture(fixtureBody, TestFixtureType.F, shape, attachedToBody = false)
+                val shape = GameRectangle(
+                    x = 0f,
+                    y = 0f,
+                    width = 1f + random.nextInt(45),
+                    height = 1f + random.nextInt(45)
+                )
+                shape to Fixture(
+                    body = fixtureBody,
+                    type = TestFixtureType.F,
+                    rawShape = shape,
+                    attachedToBody = false
+                )
             }
             var originX = -2000f
             var drops = 0
@@ -710,12 +784,18 @@ class SimpleGridWorldContainerTest : DescribeSpec({
                 if (grid.getKeptBodyCellCount() < keptBefore) drops++
                 val fresh = SimpleGridWorldContainer(ppm)
                 bodies.shuffled(random).take(random.nextInt(61)).forEach {
-                    it.setPosition(originX + random.nextInt(200), random.nextInt(200) - 100f)
+                    it.setPosition(
+                        x = originX + random.nextInt(200),
+                        y = random.nextInt(200) - 100f
+                    )
                     grid.addBody(it)
                     fresh.addBody(it)
                 }
                 fixtures.shuffled(random).take(random.nextInt(61)).forEach { (shape, fixture) ->
-                    shape.setPosition(originX + random.nextInt(200), random.nextInt(200) - 100f)
+                    shape.setPosition(
+                        x = originX + random.nextInt(200),
+                        y = random.nextInt(200) - 100f
+                    )
                     grid.addFixture(fixture)
                     fresh.addFixture(fixture)
                 }
@@ -733,10 +813,30 @@ class SimpleGridWorldContainerTest : DescribeSpec({
                             visited.add(value)
                             return visited.size % limit != 0
                         }
-                        visited.add(container.forEachBody(minX, minY, maxX, maxY) { body, _ -> visit(body) })
-                        visited.add(container.forEachFixture(minX, minY, maxX, maxY) { fixture, _ -> visit(fixture) })
-                        visited.add(container.forEachBody(minX, minY) { body, _ -> visit(body) })
-                        visited.add(container.forEachFixture(minX, minY) { fixture, _ -> visit(fixture) })
+                        val bodiesInRange = container.forEachBody(
+                            minX = minX,
+                            minY = minY,
+                            maxX = maxX,
+                            maxY = maxY
+                        ) { body, _ -> visit(body) }
+                        visited.add(bodiesInRange)
+                        val fixturesInRange = container.forEachFixture(
+                            minX = minX,
+                            minY = minY,
+                            maxX = maxX,
+                            maxY = maxY
+                        ) { fixture, _ -> visit(fixture) }
+                        visited.add(fixturesInRange)
+                        val bodiesInCell = container.forEachBody(
+                            x = minX,
+                            y = minY
+                        ) { body, _ -> visit(body) }
+                        visited.add(bodiesInCell)
+                        val fixturesInCell = container.forEachFixture(
+                            x = minX,
+                            y = minY
+                        ) { fixture, _ -> visit(fixture) }
+                        visited.add(fixturesInCell)
                         return visited
                     }
                     val expected = visits(fresh)

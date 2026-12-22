@@ -234,7 +234,11 @@ class StormRoomMap {
         val rockHeight = (floor - rockTop).toFloat()
         for (u in max(face - leeWidth, 0) until min(face, width)) {
             val x = windX(u)
-            val boundaryRow = ceil(rockTop + boundary((face - u).toFloat(), rockHeight)).toInt().coerceIn(0, floor)
+            val boundaryOffset = boundary(
+                dx = (face - u).toFloat(),
+                height = rockHeight
+            )
+            val boundaryRow = ceil(rockTop + boundaryOffset).toInt().coerceIn(0, floor)
             for (y in boundaryRow until floor) if (kinds[y * width + x] == OPEN) kinds[y * width + x] = POCKET
         }
     }

@@ -70,11 +70,33 @@ class StormRoomRects {
         zoneFirst = zoneLeft - mapLeft
         zoneLast = zoneFirst + ceil(map.zoneRight).toInt() - floor(map.zoneLeft).toInt()
 
-        collect(rects = dust, cell = DUST_CELL) { x, y -> isDusty(x, y) }
-        collect(rects = shelter, cell = DUST_CELL) { x, y -> kindAt(x, y) == StormRoomMap.POCKET }
-        collect(rects = solids, cell = SOLID_CELL) { x, y -> isSolid(x, y) }
+        collect(rects = dust, cell = DUST_CELL) { x, y ->
+            isDusty(
+                x = x,
+                y = y
+            )
+        }
+        collect(rects = shelter, cell = DUST_CELL) { x, y ->
+            kindAt(
+                x = x,
+                y = y
+            ) == StormRoomMap.POCKET
+        }
+        collect(rects = solids, cell = SOLID_CELL) { x, y ->
+            isSolid(
+                x = x,
+                y = y
+            )
+        }
         collect(rects = blockInsides, cell = SOLID_CELL) { x, y ->
-            kindAt(x, y) == StormRoomMap.BLOCK && isInZone(x, y, inset = BLOCK_ZONE_INSET)
+            kindAt(
+                x = x,
+                y = y
+            ) == StormRoomMap.BLOCK && isInZone(
+                x = x,
+                y = y,
+                inset = BLOCK_ZONE_INSET
+            )
         }
         collectFloorTops()
         lips.clear()
@@ -85,7 +107,10 @@ class StormRoomRects {
     private fun kindAt(x: Int, y: Int) = map.kinds[y * map.width + map.windX(x)]
 
     private fun isSolid(x: Int, y: Int): Boolean {
-        val kind = kindAt(x, y)
+        val kind = kindAt(
+            x = x,
+            y = y
+        )
         return kind == StormRoomMap.BLOCK || kind == StormRoomMap.BLOCK_EDGE
     }
 
@@ -116,7 +141,10 @@ class StormRoomRects {
                 val right = mapLeft + x
                 while (above < rowRects.size && rects.left(rowRects[above]) < left) above++
                 if (above < rowRects.size && rects.left(rowRects[above]) == left && rects.right(rowRects[above]) == right) {
-                    rects.extendDown(rowRects[above], top + cell)
+                    rects.extendDown(
+                        index = rowRects[above],
+                        bottom = top + cell
+                    )
                     nextRowRects.add(rowRects[above])
                     continue
                 }
@@ -140,7 +168,17 @@ class StormRoomRects {
             var x = 0
             while (x < map.width) {
                 val first = x
-                while (x < map.width && isSolid(x, y) && isDusty(x, y - 1)) x++
+                while (
+                    x < map.width &&
+                    isSolid(
+                        x = x,
+                        y = y
+                    ) &&
+                    isDusty(
+                        x = x,
+                        y = y - 1
+                    )
+                ) x++
                 if (x == first) {
                     x++
                     continue
@@ -177,14 +215,25 @@ class StormRoomRects {
             )
             val bottom = ceil(rockTop + boundary).toInt()
             val top = bottom - LIP_ROWS
-            val isOpen = top >= 0 && bottom <= floorRow && kindAt(x, top) == StormRoomMap.OPEN &&
-                kindAt(x, bottom - 1) == StormRoomMap.OPEN
+            val isOpen = top >= 0 &&
+                bottom <= floorRow &&
+                kindAt(
+                    x = x,
+                    y = top
+                ) == StormRoomMap.OPEN &&
+                kindAt(
+                    x = x,
+                    y = bottom - 1
+                ) == StormRoomMap.OPEN
             if (!isOpen) {
                 previousTop = Int.MIN_VALUE
                 continue
             }
             if (top == previousTop) {
-                lips.extendRight(lips.size - 1, mapLeft + x + LIP_CELL)
+                lips.extendRight(
+                    index = lips.size - 1,
+                    right = mapLeft + x + LIP_CELL
+                )
                 continue
             }
             previousTop = top

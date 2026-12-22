@@ -43,7 +43,7 @@ him. Not proposed.
 **Recommendation: C.** Not mirrored (physically right, and it never changes side when the actor turns), offset
 -12, +4 game px (6 and 2 NES px: up-left, away from the sheen in the upper right, as if the light comes from the
 upper right), drawn as a 50% checker of NES grey `7C7C7C` on the world NES-pixel grid. The checker is the NES way to
-show "half there" with palette colors only (the sandstorm already dithers with `BayerThresholds`). Anchored to the
+show "half there" with palette colors only (the sandstorm already uses dither: it is drawn from a baked `StormSheets` atlas). Anchored to the
 world grid, the pattern stays still while the silhouette moves through it, like a screen door: the classic look.
 The offset and the mirror flag are constants, so the owner can judge them in play (`reports.md`: a look question
 goes in a play check, not before).

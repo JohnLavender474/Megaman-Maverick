@@ -172,7 +172,10 @@ class StormSheetLayout {
         val loopRight = veilTail + VEIL_OUT_JOIN
         useLoop(
             sheet = StormSheet.VEIL_LOOP,
-            scroll = scrolled(VEIL_DRIFT_SPEED, motion),
+            scroll = scrolled(
+                speed = VEIL_DRIFT_SPEED,
+                motion = motion
+            ),
             frameStep = VEIL_FRAME_STEP
         )
         shiftX -= viewLeft
@@ -289,10 +292,17 @@ class StormSheetLayout {
         val dustRight = veilTail - DUST_STRIP_TAIL_LEAD
         if (dustOn) {
             for (i in 0 until room.floorTops.size) {
-                if (!isInView(room.floorTops, i)) continue
+                val isShown = isInView(
+                    rects = room.floorTops,
+                    i = i
+                )
+                if (!isShown) continue
                 useSheet(
                     sheet = StormSheet.FLOOR_SAND,
-                    x = -scrolled(FLOOR_SAND_SPEED, motion),
+                    x = -scrolled(
+                        speed = FLOOR_SAND_SPEED,
+                        motion = motion
+                    ),
                     y = room.floorTops.top(i)
                 )
                 emitOne(
@@ -327,7 +337,10 @@ class StormSheetLayout {
                 left = dustFront,
                 right = dustRight,
                 jitterSet = 4,
-                fall = scrolled(GRIT_FALL_SPEED, motion)
+                fall = scrolled(
+                    speed = GRIT_FALL_SPEED,
+                    motion = motion
+                )
             )
         }
         activeCuts = noCuts
@@ -345,7 +358,10 @@ class StormSheetLayout {
     ) {
         useSheet(
             sheet = sheet,
-            x = -scrolled(speed, motion),
+            x = -scrolled(
+                speed = speed,
+                motion = motion
+            ),
             y = fall
         )
         emit(
@@ -359,7 +375,10 @@ class StormSheetLayout {
 
     private fun layOutFront(motion: Float) {
         quads.beginLayer(StormSheetLayer.FRONT)
-        val drift = scrolled(FRONT_DRIFT_SPEED, motion)
+        val drift = scrolled(
+            speed = FRONT_DRIFT_SPEED,
+            motion = motion
+        )
         cuts.clear()
         addCuts(dustFreeColumns)
         activeCuts = cuts
@@ -421,9 +440,16 @@ class StormSheetLayout {
                 right = dustTail + FRONT_OUT_START + StormSheet.FRONT_OUT.width
             )
         }
-        val lipDrift = scrolled(LIP_SPEED, motion)
+        val lipDrift = scrolled(
+            speed = LIP_SPEED,
+            motion = motion
+        )
         for (i in 0 until room.lips.size) {
-            if (!isInView(room.lips, i)) continue
+            val isShown = isInView(
+                rects = room.lips,
+                i = i
+            )
+            if (!isShown) continue
             useLoop(
                 sheet = StormSheet.FRONT_LIP,
                 scroll = lipDrift,
@@ -443,7 +469,11 @@ class StormSheetLayout {
 
     private fun emitActorGaps(gaps: StormRects) {
         for (g in 0 until gaps.size) {
-            if (!isInView(gaps, g)) continue
+            val isShown = isInView(
+                rects = gaps,
+                i = g
+            )
+            if (!isShown) continue
             for (i in 0 until room.dust.size) {
                 val left = max(gaps.left(g), max(room.dust.left(i), dustFront + THIN_LEAD))
                 val top = max(gaps.top(g), room.dust.top(i))
@@ -461,12 +491,19 @@ class StormSheetLayout {
     }
 
     private fun addCuts(rects: StormRects) {
-        for (i in 0 until rects.size) if (isInView(rects, i)) cuts.add(
-            left = rects.left(i),
-            top = rects.top(i),
-            right = rects.right(i),
-            bottom = rects.bottom(i)
-        )
+        for (i in 0 until rects.size) {
+            val isShown = isInView(
+                rects = rects,
+                i = i
+            )
+            if (!isShown) continue
+            cuts.add(
+                left = rects.left(i),
+                top = rects.top(i),
+                right = rects.right(i),
+                bottom = rects.bottom(i)
+            )
+        }
     }
 
     private fun scrolled(speed: Float, motion: Float) = floor(speed * motion).toInt()
@@ -492,14 +529,21 @@ class StormSheetLayout {
 
     private fun emit(rects: StormRects, left: Int, right: Int, leftJitterSet: Int = -1, rightJitterSet: Int = -1) {
         if (left - JOIN_JITTER >= coverRight || right + JOIN_JITTER <= coverLeft) return
-        for (i in 0 until rects.size) if (isInView(rects, i)) emitOne(
-            rects = rects,
-            index = i,
-            left = left,
-            right = right,
-            leftJitterSet = leftJitterSet,
-            rightJitterSet = rightJitterSet
-        )
+        for (i in 0 until rects.size) {
+            val isShown = isInView(
+                rects = rects,
+                i = i
+            )
+            if (!isShown) continue
+            emitOne(
+                rects = rects,
+                index = i,
+                left = left,
+                right = right,
+                leftJitterSet = leftJitterSet,
+                rightJitterSet = rightJitterSet
+            )
+        }
     }
 
     private fun emitOne(

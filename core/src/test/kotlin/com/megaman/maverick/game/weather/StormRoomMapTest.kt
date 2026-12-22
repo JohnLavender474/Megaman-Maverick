@@ -16,19 +16,45 @@ private const val TILE = StormRoomMap.NES_PX_PER_TILE
 
 class StormRoomMapTest : DescribeSpec({
 
-    val zone = GameRectangle(0f, 0f, 30f * PPM, 14f * PPM)
-    val floor = tileRect(0f, 0f, 30f, 1f)
+    val zone = GameRectangle(
+        x = 0f,
+        y = 0f,
+        width = 30f * PPM,
+        height = 14f * PPM
+    )
+    val floor = tileRect(
+        x = 0f,
+        y = 0f,
+        width = 30f,
+        height = 1f
+    )
 
     fun roomMap(vararg blocks: MapObject): StormRoomMap {
         val field = ShelterField()
-        field.load(tiledMap(mapLayer(ConstKeys.BLOCKS, floor, *blocks)), zone, Facing.LEFT)
-        return StormRoomMap().apply { build(field, zone, Facing.LEFT) }
+        field.load(
+            map = tiledMap(mapLayer(ConstKeys.BLOCKS, floor, *blocks)),
+            zone = zone,
+            wind = Facing.LEFT
+        )
+        return StormRoomMap().apply {
+            build(
+                field = field,
+                zone = zone,
+                wind = Facing.LEFT
+            )
+        }
     }
 
     describe("the room map") {
 
         it("gives a 1-tile-tall rock a pocket 1 tile tall and 3 tiles wide") {
-            val map = roomMap(tileRect(14f, 1f, 2f, 1f))
+            val rock = tileRect(
+                x = 14f,
+                y = 1f,
+                width = 2f,
+                height = 1f
+            )
+            val map = roomMap(rock)
             var pocket = 0
             for (y in 0 until map.height) for (x in 0 until map.width) {
                 if (map.left + x < 0 || map.kinds[y * map.width + x] != StormRoomMap.POCKET) continue
@@ -42,7 +68,13 @@ class StormRoomMapTest : DescribeSpec({
         }
 
         it("ends the strips 0, 4 or 8 px past the far end of a pocket, the same in each band of 8 rows, never inside") {
-            val map = roomMap(tileRect(14f, 1f, 2f, 3f))
+            val rock = tileRect(
+                x = 14f,
+                y = 1f,
+                width = 2f,
+                height = 3f
+            )
+            val map = roomMap(rock)
             val farEnd = 11 * TILE - map.left
             val extrasOfBands = HashMap<Int, MutableSet<Int>>()
             for (y in 0 until map.height) {

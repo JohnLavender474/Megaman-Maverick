@@ -805,7 +805,10 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         shineSprite.hidden = quads.isEmpty(StormSheetLayer.SHINE)
         frontStripsSprite.hidden = quads.isEmpty(StormSheetLayer.FRONT_STRIPS)
         frontSprite.hidden = quads.isEmpty(StormSheetLayer.FRONT)
-        diagnostics?.count("storm.quads", quads.size)
+        diagnostics?.count(
+            name = "storm.quads",
+            value = quads.size
+        )
         diagnostics?.endEntry()
     }
 
