@@ -364,6 +364,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             "phase_2/angry" pairTo AnimationDef(3, 1, 0.1f, true),
             "phase_2/laugh" pairTo AnimationDef(2, 1, 0.1f, true),
             "phase_2/scared" pairTo AnimationDef(2, 1, 0.1f, true),
+            "phase_2/strained" pairTo AnimationDef(2, 1, 0.1f, true),
             "phase_2/frozen" pairTo AnimationDef(),
             "phase_2/collapse" pairTo AnimationDef(2, 1, 0.2f, true),
             "phase_3/hover" pairTo AnimationDef(3, 1, gdxArrayOf(0.5f, 0.1f, 0.1f), true),
@@ -4496,9 +4497,16 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private fun currentState() =
             (stateMachines.get(WilyFinalBossPhase.PHASE_2) as StateMachine<WilyPhase2State>).getCurrentElement()
 
-        /** The face of the tell in PREPARE, angry in the frenzy roar and the collapse's recovery; null otherwise. */
+        /**
+         * The face of the tell in PREPARE, strained while a slingshot pulls back on its claw (a fake too), angry in the
+         * frenzy roar and the collapse's recovery; null otherwise.
+         */
         fun stateFace() = when (currentState()) {
             WilyPhase2State.PREPARE -> WilyCapsuleTells.face(card)
+            WilyPhase2State.SLINGSHOT -> when (slingshotPhase) {
+                SlingshotPhase.STRAIN, SlingshotPhase.COIL -> "strained"
+                else -> null
+            }
             WilyPhase2State.FRENZY_ROAR -> "angry"
             WilyPhase2State.COLLAPSE -> if (collapsePhase == CollapsePhase.RECOVER) "angry" else null
             else -> null

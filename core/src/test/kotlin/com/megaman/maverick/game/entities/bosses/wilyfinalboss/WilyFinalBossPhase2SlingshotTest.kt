@@ -185,6 +185,24 @@ class WilyFinalBossPhase2SlingshotTest : DescribeSpec({
         rig.toSlingshot()
     }
 
+    it("shows the strained face while it pulls back on the claw, the fake's pull too, and in no other beat") {
+        start(hardMode = true)
+        val faces = HashMap<String, MutableSet<String?>>()
+        var fakeStrained = false
+        while (rig.phase2State == "SLINGSHOT") {
+            val beat = rig.beat()
+            rig.tick()
+            if (rig.beat() != beat) continue
+            faces.getOrPut(beat) { HashSet() }.add(rig.animKey)
+            if (beat == "STRAIN" && rig.faking()) fakeStrained = true
+        }
+        fakeStrained shouldBe true
+        for (beat in listOf("STRAIN", "COIL")) withClue(beat) { faces[beat] shouldBe setOf("phase_2/strained") }
+        for (beat in faces.keys - setOf("STRAIN", "COIL")) withClue(beat) {
+            faces[beat] shouldBe setOf("phase_2/hover")
+        }
+    }
+
     for (hardMode in listOf(false, true)) {
         it("tucks its claws, drops to the low line at the center, snaps, and rises at the center with the claws free again (hard=$hardMode)") {
             start(hardMode)

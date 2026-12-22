@@ -322,7 +322,7 @@ stateDiagram-v2
   hull tucks its claws, drops at the room center to the low line, and makes 3 snaps, 4 in hard mode. Then it goes level
   to the room center and rises to its station.
   - A snap: one claw shoots out (0.2 s) and plants; the hull strains up to 1.4 tiles away from it, shaking, with its
-    jets (0.5 s, hard 0.45 s), holds (0.1 s), snaps (0.33 s, hard 0.3 s) with three ghosts behind it, and settles
+    jets (0.5 s, hard 0.45 s), holds (0.1 s), both with the strained face, snaps (0.33 s, hard 0.3 s) with three ghosts behind it, and settles
     (0.45 s, hard 0.35 s) while the claw comes home.
   - Each snap goes where Mega Man is as the claw shoots, led by 0.2 s of his movement. The landing locks as the claw
     plants, about 0.6 s before the snap; nothing re-aims after that.
