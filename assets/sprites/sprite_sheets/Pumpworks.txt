@@ -1,67 +1,39 @@
 Pumpworks.png
-size: 3940, 334
+size: 3948, 334
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
-BugZapper/lying
-  rotate: false
-  xy: 143, 1
-  size: 64, 32
-  orig: 64, 32
-  offset: 0, 0
-  index: -1
-BugZapper/lying_zap
-  rotate: false
-  xy: 609, 1
-  size: 192, 32
-  orig: 192, 32
-  offset: 0, 0
-  index: -1
-BugZapper/upright
-  rotate: false
-  xy: 59, 1
-  size: 32, 64
-  orig: 32, 64
-  offset: 0, 0
-  index: -1
-BugZapper/upright_zap
-  rotate: false
-  xy: 283, 1
-  size: 96, 64
-  orig: 96, 64
-  offset: 0, 0
-  index: -1
 Decor/belt
   rotate: false
-  xy: 479, 1
+  xy: 33, 1
   size: 128, 8
   orig: 128, 8
   offset: 0, 0
   index: -1
 Decor/cup0
   rotate: false
-  xy: 1061, 1
+  xy: 1389, 1
   size: 638, 72
   orig: 638, 72
   offset: 0, 0
   index: -1
 Decor/cup1
   rotate: false
-  xy: 1701, 1
+  xy: 2029, 1
   size: 638, 72
   orig: 638, 72
   offset: 0, 0
   index: -1
 Decor/cup2
   rotate: false
-  xy: 2341, 1
+  xy: 2669, 1
   size: 638, 72
   orig: 638, 72
   offset: 0, 0
   index: -1
 Decor/daisy0
   rotate: false
-  xy: 2981, 1
+  xy: 3309, 1
   size: 638, 72
   orig: 638, 72
   offset: 0, 0
@@ -138,36 +110,36 @@ Decor/wheel_small
   index: -1
 Decor/window
   rotate: false
-  xy: 803, 1
+  xy: 487, 1
   size: 256, 64
   orig: 256, 64
   offset: 0, 0
   index: -1
-Mosquito/burnt
+TubeLight/lying
   rotate: false
-  xy: 33, 1
-  size: 24, 24
-  orig: 24, 24
+  xy: 745, 1
+  size: 256, 32
+  orig: 256, 32
   offset: 0, 0
   index: -1
-Mosquito/fly
+TubeLight/lying_flicker
   rotate: false
-  xy: 93, 1
-  size: 48, 24
-  orig: 48, 24
+  xy: 1003, 1
+  size: 384, 32
+  orig: 384, 32
   offset: 0, 0
   index: -1
-Mosquito/pop
+TubeLight/upright
   rotate: false
-  xy: 209, 1
-  size: 72, 24
-  orig: 72, 24
+  xy: 163, 1
+  size: 128, 64
+  orig: 128, 64
   offset: 0, 0
   index: -1
-Mosquito/zapped
+TubeLight/upright_flicker
   rotate: false
-  xy: 381, 1
-  size: 96, 24
-  orig: 96, 24
+  xy: 293, 1
+  size: 192, 64
+  orig: 192, 64
   offset: 0, 0
   index: -1
