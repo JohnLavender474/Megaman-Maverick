@@ -811,7 +811,12 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
                 val interval = event.properties.get(ConstKeys.INTERVAL, Float::class)!!
                 val shakeX = event.properties.get(ConstKeys.X, Float::class)!!
                 val shakeY = event.properties.get(ConstKeys.Y, Float::class)!!
-                cameraShake.startShake(duration, interval, shakeX, shakeY)
+                cameraShake.startShake(
+                    duration = duration,
+                    interval = interval,
+                    shakeX = shakeX,
+                    shakeY = shakeY
+                )
             }
 
             EventType.END_LEVEL -> {

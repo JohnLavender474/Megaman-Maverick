@@ -309,38 +309,82 @@ class CameraPartsTest : DescribeSpec({
             return camera.position.x
         }
 
-        fun running(duration: Float, x: Float) = CameraShake(1f).apply { startShake(duration, 0.1f, x, 0f) }
+        fun running(duration: Float, x: Float) = CameraShake(1f).apply {
+            startShake(
+                duration = duration,
+                interval = 0.1f,
+                shakeX = x,
+                shakeY = 0f
+            )
+        }
 
         it("a stronger request replaces a running shake, also with a shorter duration") {
-            val shake = running(5f, 1f)
-            shake.startShake(0.3f, 0.1f, 3f, 0f)
+            val shake = running(
+                duration = 5f,
+                x = 1f
+            )
+            shake.startShake(
+                duration = 0.3f,
+                interval = 0.1f,
+                shakeX = 3f,
+                shakeY = 0f
+            )
             offsetAfterOneStep(shake) shouldBe 3f
             shake.update(camera(), 0.3f)
             shake.isFinished shouldBe true
         }
 
         it("a weaker request does not interrupt a running shake, also with a longer duration") {
-            val shake = running(0.5f, 3f)
-            shake.startShake(5f, 0.1f, 1f, 0f)
+            val shake = running(
+                duration = 0.5f,
+                x = 3f
+            )
+            shake.startShake(
+                duration = 5f,
+                interval = 0.1f,
+                shakeX = 1f,
+                shakeY = 0f
+            )
             offsetAfterOneStep(shake) shouldBe 3f
             shake.update(camera(), 0.5f)
             shake.isFinished shouldBe true
         }
 
         it("the strength is the length of the offset on both axes") {
-            val shake = running(5f, 4f)
-            shake.startShake(5f, 0.1f, 3f, 3f)
+            val shake = running(
+                duration = 5f,
+                x = 4f
+            )
+            shake.startShake(
+                duration = 5f,
+                interval = 0.1f,
+                shakeX = 3f,
+                shakeY = 3f
+            )
             offsetAfterOneStep(shake) shouldBe 3f
         }
 
         it("an equal request restarts the shake only when it ends later") {
-            val shake = running(1f, 2f)
+            val shake = running(
+                duration = 1f,
+                x = 2f
+            )
             shake.update(camera(), 0.6f)
-            shake.startShake(0.3f, 0.1f, 2f, 0f)
+            shake.startShake(
+                duration = 0.3f,
+                interval = 0.1f,
+                shakeX = 2f,
+                shakeY = 0f
+            )
             shake.update(camera(), 0.35f)
             shake.isFinished shouldBe false
 
-            shake.startShake(0.5f, 0.1f, 2f, 0f)
+            shake.startShake(
+                duration = 0.5f,
+                interval = 0.1f,
+                shakeX = 2f,
+                shakeY = 0f
+            )
             shake.update(camera(), 0.45f)
             shake.isFinished shouldBe false
             shake.update(camera(), 0.1f)
@@ -348,15 +392,26 @@ class CameraPartsTest : DescribeSpec({
         }
 
         it("a weaker request starts after the running shake ends") {
-            val shake = running(0.5f, 3f)
+            val shake = running(
+                duration = 0.5f,
+                x = 3f
+            )
             shake.update(camera(), 0.5f)
-            shake.startShake(1f, 0.1f, 1f, 0f)
+            shake.startShake(
+                duration = 1f,
+                interval = 0.1f,
+                shakeX = 1f,
+                shakeY = 0f
+            )
             offsetAfterOneStep(shake) shouldBe 1f
         }
 
         it("a reset of the camera controller stops the shake") {
             val controller = CameraController(camera())
-            val shake = running(5f, 1f)
+            val shake = running(
+                duration = 5f,
+                x = 1f
+            )
             controller.addEffect(shake)
             controller.reset()
             shake.isFinished shouldBe true
