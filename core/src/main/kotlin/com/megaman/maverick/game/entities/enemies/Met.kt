@@ -632,7 +632,12 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             MetState.DESPERATE_RUN -> {
                 facePlayer()
                 blockedAhead = body.isSensing(BodySense.FEET_ON_GROUND) &&
-                    !canRunOnto(checkAhead(runSpeed * DESPERATE_SPEED_SCALAR, delta = 0f))
+                    !canRunOnto(
+                        checkAhead(
+                            speed = runSpeed * DESPERATE_SPEED_SCALAR,
+                            delta = services.settings.performance.fixedStep
+                        )
+                    )
                 stateTimer.resetDuration(DESPERATE_RUN_DURATION)
             }
             MetState.DESPERATE_PAUSE -> {
@@ -1020,7 +1025,10 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     }
 
     private fun runOrJumpAhead(speed: Float, delta: Float, target: GameRectangle, mayPlanJumps: Boolean = true): Boolean {
-        val ahead = checkAhead(speed, delta)
+        val ahead = checkAhead(
+            speed = speed,
+            delta = delta
+        )
         if (canRunOnto(ahead)) {
             setRunVelocity(speed)
             return true
