@@ -78,12 +78,13 @@ class SeaMine(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
         private const val FAST_FUSE_RADIUS = 1.25f
 
         private const val WAKE_DUR = 0.4f
-        private const val FLASH_DUR = 1.2f
+        private const val FLASH_DUR = 1.5f
+        private const val FLASH_DUR_HARD = 2f
         private const val PUFF_DUR = 0.3f
         private const val FAST_FUSE_SCALAR = 3f
 
-        private const val SPEED = 1.5f
-        private const val SPEED_HARD = 2f
+        private const val SPEED = 1.75f
+        private const val SPEED_HARD = 2.75f
 
         /** How fast the mine takes its own speed back, per second. A push of `f` tiles/s2 ends at `f / STEERING` tiles/s. */
         private const val STEERING = 4f
@@ -158,7 +159,7 @@ class SeaMine(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
         touchedJellyfish = null
 
         wakeTimer.reset()
-        flashTimer.reset()
+        flashTimer.resetDuration(if (services.gameState.hardMode) FLASH_DUR_HARD else FLASH_DUR)
         puffTimer.reset()
     }
 
@@ -281,6 +282,7 @@ class SeaMine(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
         debugShapes.add { body }
 
         val bodyFixture = Fixture(body, FixtureType.BODY, GameCircle().setRadius(0.5f * ConstVals.PPM))
+        bodyFixture.setReceiver(Receivers.HIT_BY_BODY) { other, _ -> if (other is SeaMine) detonate = true }
         body.addFixture(bodyFixture)
         debugShapes.add { bodyFixture }
 
