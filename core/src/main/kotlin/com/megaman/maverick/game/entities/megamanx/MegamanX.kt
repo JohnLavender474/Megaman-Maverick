@@ -339,12 +339,11 @@ class MegamanX(services: MegaServices) : MegaPlayer(services), ISpritesEntity, I
         MegamanValues.STUN_DUR,
         onSurface = { body.isSensing(BodySense.FEET_ON_GROUND) },
         onStun = {
-            // TODO: the stun bounce assumes that the body points up, as Megaman's does; the X6 levels have no gravity
-            //  change (item 058)
-            body.physics.velocity.let {
-                it.x = MegamanValues.STUN_IMPULSE_X * ConstVals.PPM * -facing.value
-                it.y = MegamanValues.STUN_IMPULSE_Y * ConstVals.PPM
-            }
+            stunBounce(
+                facing = facing,
+                backSpeed = MegamanValues.STUN_IMPULSE_X * ConstVals.PPM,
+                upSpeed = MegamanValues.STUN_IMPULSE_Y * ConstVals.PPM
+            )
         }
     )
 

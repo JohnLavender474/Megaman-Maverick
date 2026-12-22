@@ -465,6 +465,20 @@ class MegamanXTest : DescribeSpec({
         }
     }
 
+    describe("the stun bounce") {
+        for (facing in Facing.entries) for (direction in Direction.entries) {
+            it("bounces X up from the feet and back from the facing: gravity $direction, facing $facing") {
+                x.body.direction = direction
+                x.facing = facing
+                x.onEvent(stunSlot0Event())
+                x.body.physics.velocity shouldBe expectedStunBounce(
+                    direction = direction,
+                    facing = facing
+                )
+            }
+        }
+    }
+
     describe("the sprite") {
         fun drawn(): GameSprite {
             val sprites = x.defineSpritesComponent()

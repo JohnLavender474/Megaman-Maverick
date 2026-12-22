@@ -69,6 +69,7 @@ import com.megaman.maverick.game.entities.projectiles.ProtoBuster
 import com.megaman.maverick.game.entities.players.PlayerSabreSlash
 import com.megaman.maverick.game.players.SabreState
 import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.assertions.withClue
 import com.megaman.maverick.game.players.SabreStateMissingException
 import com.megaman.maverick.game.players.SabreParams
 import com.megaman.maverick.game.players.PlayerSabre
@@ -88,6 +89,9 @@ import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.locks.isLocked
 import com.badlogic.gdx.utils.ObjectSet
 import com.megaman.maverick.game.entities.megaman.constants.MegaChargeStatus
+import com.megaman.maverick.game.entities.megaman.feetPoint
+import com.megaman.maverick.game.entities.megaman.shouldBeNear
+import com.megaman.maverick.game.entities.megaman.toUpFrame
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.maverick.game.engine.common.extensions.objectMapOf
@@ -545,6 +549,25 @@ class ProtomanTest : DescribeSpec({
             proto.sabre.move shouldBe ProtomanSabreMoves.AIR
             spawned.none { it.first is ProtoBuster } shouldBe true
             proto.sabre.chain() shouldBe false
+        }
+
+        it("places the air slash arc in every gravity direction where UP does, turned") {
+            overGround = false
+            upB()
+            val slash = proto.sabre.slash!!
+            fun arcCenterFromBody() = slash.center(
+                player = proto,
+                sabre = proto.sabre,
+                move = ProtomanSabreMoves.AIR,
+                out = Vector2()
+            ).sub(body.getCenter(Vector2()))
+            val up = arcCenterFromBody()
+            Direction.entries.forEach { gravity ->
+                withClue("gravity $gravity") {
+                    body.direction = gravity
+                    arcCenterFromBody().toUpFrame(gravity).shouldBeNear(up)
+                }
+            }
         }
 
         it("ends a floor combo when he leaves the ground") {
@@ -1303,6 +1326,16 @@ class ProtomanTest : DescribeSpec({
                 val (width, height) = if (gravity.isHorizontal()) 36f to 14f else 14f to 36f
                 shield().rect().getWidth() shouldBe (width plusOrMinus TOLERANCE)
                 shield().rect().getHeight() shouldBe (height plusOrMinus TOLERANCE)
+            }
+        }
+
+        Direction.entries.forEach { gravity ->
+            it("drops with the air sprite toward the feet in the air, with the gravity $gravity") {
+                overGround = false
+                waitForGuard()
+                body.direction = gravity
+                place()
+                shieldCenter().toUpFrame(gravity).shouldBeNear(Vector2(23f, 2f))
             }
         }
 
@@ -2128,6 +2161,20 @@ class ProtomanTest : DescribeSpec({
         }
     }
 
+    describe("the stun bounce") {
+        for (facing in Facing.entries) for (direction in Direction.entries) {
+            it("bounces Proto Man up from the feet and back from the facing: gravity $direction, facing $facing") {
+                proto.body.direction = direction
+                proto.facing = facing
+                proto.onEvent(stunSlot0Event())
+                proto.body.physics.velocity shouldBe expectedStunBounce(
+                    direction = direction,
+                    facing = facing
+                )
+            }
+        }
+    }
+
     describe("the sprite") {
         fun drawn(): GameSprite {
             val sprites = proto.defineSpritesComponent()
@@ -2150,6 +2197,32 @@ class ProtomanTest : DescribeSpec({
             proto.require(FreezeComponent::class).freeze()
             proto.setPlayPhase(PlayPhase.PRE_PLAY)
             drawn().hidden shouldBe false
+        }
+
+        for (facing in Facing.entries) for (gravity in Direction.entries) {
+            listOf(
+                true to 1.5f,
+                false to 1.25f
+            ).forEach { (grounded, upCenterAboveFeet) ->
+                it("stands on the feet edge as in UP: gravity $gravity, facing $facing, over ground $grounded") {
+                    overGround = grounded
+                    proto.facing = facing
+                    body.direction = gravity
+                    body.setCenter(
+                        x = 10f * ConstVals.PPM,
+                        y = 10f * ConstVals.PPM
+                    )
+                    body.preProcess()
+                    val sprite = drawn()
+                    val center = Vector2(sprite.x + sprite.width / 2f, sprite.y + sprite.height / 2f)
+                    val feet = feetPoint(
+                        body = body,
+                        direction = gravity
+                    )
+                    center.sub(feet).toUpFrame(gravity).shouldBeNear(Vector2(0f, upCenterAboveFeet * ConstVals.PPM))
+                    sprite.rotation shouldBe gravity.rotation
+                }
+            }
         }
 
         it("flashes in the damage recovery") {
