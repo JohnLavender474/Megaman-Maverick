@@ -335,6 +335,10 @@ stateDiagram-v2
     the hull flies up to over the platform. He drops off on the wall side.
   - In hard mode one snap after the first starts with a fake: the claw on the side away from him plants and the hull
     strains, then the other claw plants for the real snap, with its own full warning.
+  - Sounds: a creak (`CAPSULE_SLINGSHOT_STRAIN_SOUND`) from the start of each strain, a fake's too, cut as the strain
+    or its hold ends, and at once in a gloat, a freeze, a break reaction or a defeat; it starts again when the strain goes
+    on. It lasts 0.95 s, longer than a strain and its hold, so it never ends before the snap. The crack and whoosh
+    (`CAPSULE_SLINGSHOT_SNAP_SOUND`) plays as the hull snaps.
   - The claws do not drift in the whole move, and their keep-out boxes are off (`WilyCapsuleTentacle.keepsOut`), as the
     hull flies through the platforms' space. The shot is `WilyCapsuleTentacle.shootAndPlant`; a planted claw turns
     to its surface (`plantDirection`). A gloat, a freeze or a break reaction holds the beat, and the move goes on.

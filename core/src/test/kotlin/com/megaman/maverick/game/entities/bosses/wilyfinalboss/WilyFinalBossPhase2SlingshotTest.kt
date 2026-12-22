@@ -4,6 +4,7 @@ import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.contracts.IBodyEntity
+import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase2ConstVals
 import com.megaman.maverick.game.world.body.FixtureType
@@ -18,6 +19,7 @@ import io.kotest.matchers.floats.shouldBeLessThanOrEqual
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.ints.shouldBeInRange
 import io.kotest.matchers.shouldBe
+import io.mockk.every
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -170,6 +172,25 @@ private fun runSnap(rig: WilyFinalBossRig, x: Float, feet: Float, escapeX: Float
     }
     error("the snap did not end")
 }
+
+/** What the boss asked of the audio service for the creak of the strain. */
+private class CreakLog {
+    var plays = 0
+    var playing = false
+}
+
+private fun WilyFinalBossRig.logCreak(): CreakLog {
+    val log = CreakLog()
+    every { services.audio.playSound(SoundAsset.CAPSULE_SLINGSHOT_STRAIN_SOUND, false) } answers {
+        log.plays++
+        log.playing = true
+    }
+    every { services.audio.stopSound(SoundAsset.CAPSULE_SLINGSHOT_STRAIN_SOUND) } answers { log.playing = false }
+    return log
+}
+
+private fun WilyFinalBossRig.snapSounds() =
+    soundRequests().count { it == SoundAsset.CAPSULE_SLINGSHOT_SNAP_SOUND }
 
 class WilyFinalBossPhase2SlingshotTest : DescribeSpec({
 
@@ -436,6 +457,40 @@ class WilyFinalBossPhase2SlingshotTest : DescribeSpec({
         }
     }
 
+    for (hardMode in listOf(false, true)) {
+        it("creaks in each strain and its hold, a fake's too, and cracks at each snap (hard=$hardMode)") {
+            start(hardMode)
+            val creak = rig.logCreak()
+            var strains = 0
+            var snaps = 0
+            var last = ""
+            var strained = false
+            while (rig.phase2State == "SLINGSHOT") {
+                val beat = rig.beat()
+                val straining = beat == "STRAIN" || beat == "COIL"
+                if (beat == "STRAIN" && last != "STRAIN") strains++
+                if (beat == "SNAP" && last != "SNAP") snaps++
+                withClue("$beat at ${rig.tickIndex}, faking=${rig.faking()}") {
+                    // The creak follows the beat one tick later.
+                    creak.playing shouldBe strained
+                    rig.snapSounds() shouldBe snaps
+                }
+                strained = straining
+                last = beat
+                rig.tick()
+            }
+            snaps shouldBe if (hardMode) 4 else 3
+            strains shouldBe if (hardMode) 5 else 3
+            creak.plays shouldBe strains
+            creak.playing shouldBe false
+        }
+    }
+
+    it("has a creak that lasts longer than the longest strain and its hold") {
+        SoundAsset.CAPSULE_SLINGSHOT_STRAIN_SOUND.seconds shouldBeGreaterThan
+            Phase2ConstVals.SLINGSHOT_STRAIN_DURATION + Phase2ConstVals.SLINGSHOT_COIL_DURATION
+    }
+
     it("trails ghosts of the hull in a snap only") {
         start()
         val shown = HashSet<String>()
@@ -502,6 +557,48 @@ class WilyFinalBossPhase2SlingshotTest : DescribeSpec({
                 rig.dispose()
             }
             start()
+        }
+
+        for (beat in listOf("STRAIN", "COIL")) {
+            val pauses = listOf<Pair<String, (WilyFinalBossRig) -> Unit>>(
+                "gloat" to { it.players[0].startDamage() },
+                "freeze" to { it.boss.frozen = true },
+                "break reaction" to { it.breakBarrel(it.barrel(WilyCapsuleBarrelMount.LEFT)) }
+            )
+            for ((name, pause) in pauses) it("cuts the creak in a $name in $beat, and creaks again when the strain goes on") {
+                start()
+                val creak = rig.logCreak()
+                rig.toBeat(beat)
+                rig.ticks(2 * STEP)
+                creak.playing shouldBe true
+                pause(rig)
+                rig.ticks(2 * STEP)
+                creak.playing shouldBe false
+                rig.ticks(0.3f)
+                creak.playing shouldBe false
+                rig.beat() shouldBe beat
+                rig.boss.frozen = false
+                rig.ticksUntil(2f) { creak.playing } shouldBe true
+                rig.beat() shouldBe beat
+                rig.toBeat("SNAP")
+                rig.tick()
+                creak.playing shouldBe false
+                creak.plays shouldBe 2
+            }
+
+            for (reset in listOf(false, true))
+                it("cuts the creak when the ${if (reset) "level resets" else "phase ends"} in $beat") {
+                    start()
+                    val creak = rig.logCreak()
+                    rig.toBeat(beat)
+                    rig.ticks(2 * STEP)
+                    creak.playing shouldBe true
+                    if (reset) rig.levelReset() else rig.killPhase()
+                    rig.tick()
+                    creak.playing shouldBe false
+                    rig.ticks(1f)
+                    creak.plays shouldBe 1
+                }
         }
 
         it("leaves no claw behind when the phase ends or the level resets in any beat") {
