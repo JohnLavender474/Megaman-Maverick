@@ -1,6 +1,5 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
-import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.contracts.IBodyEntity
@@ -36,8 +35,7 @@ private fun ticksOf(seconds: Float) = Math.round(seconds / STEP)
 
 private fun dodgeRig(hardMode: Boolean = false, seed: Long = 1L) = WilyFinalBossRig(
     hardMode = hardMode,
-    seed = seed,
-    editSpawnProps = { it.put("low_sway_target_y", RectangleMapObject(7.5f * T, 3.5f * T, T, T)) }
+    seed = seed
 )
 
 /** Puts Mega Man's feet at [feetY] (tiles), his center at [x] (tiles), and sets whether he stands. */
@@ -142,8 +140,8 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
                 }
                 var idleTicks = 0
                 rig.ticksUntil(120f) {
-                    // The slingshot flies its hull, and its tucked claws, through that space (WilyFinalBossPhase2SlingshotTest).
-                    if (rig.phase2State != "SLINGSHOT") for (claw in rig.claws()) {
+                    // The slingshot and the body lunge fly through that space (WilyFinalBossPhase2SlingshotTest, LungeTest).
+                    if (rig.phase2State != "SLINGSHOT" && rig.phase2State != "CHARGE") for (claw in rig.claws()) {
                         if (!claw.isIdle()) continue
                         idleTicks++
                         val tip = claw.getTarget(Vector2())!!.scl(1f / T)

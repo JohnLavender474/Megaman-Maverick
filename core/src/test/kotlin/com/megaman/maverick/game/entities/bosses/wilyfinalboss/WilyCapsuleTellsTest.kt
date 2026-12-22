@@ -153,8 +153,30 @@ class WilyCapsuleTellsTest : DescribeSpec({
 
         it("tucks both claws under the hull, mirrored") {
             val left = WilyCapsuleTells.tuckPose(leftClaw = true, out = Vector2())
-            left shouldBe pose(WilyCapsuleCard.CHARGE, leftClaw = true, attackerLeft = true)
+            left shouldBe Vector2(1f, -1f)
             WilyCapsuleTells.tuckPose(leftClaw = false, out = Vector2()) shouldBe Vector2(-left.x, left.y)
+        }
+
+        it("folds both claws up beside the hull, mirrored, over a Mega Man who ducks under it") {
+            val left = WilyCapsuleTells.foldPose(leftClaw = true, out = Vector2())
+            left.x shouldBeLessThan 0f
+            left.y shouldBeGreaterThan 1f
+            WilyCapsuleTells.foldPose(leftClaw = false, out = Vector2()) shouldBe Vector2(-left.x, left.y)
+        }
+
+        it("opens the jaws of a charge ahead of the hull, one claw on each side of the aim, and closes them to the aim") {
+            for (angle in listOf(180f, 200f, 225f, 260f, 270f, 280f, 315f, 340f, 0f)) withClue("aim at $angle degrees") {
+                val aim = Vector2(1f, 0f).setAngleDeg(angle)
+                fun open(leftClaw: Boolean) = WilyCapsuleTells.openJaw(leftClaw, aim.x, aim.y, Vector2())
+                fun closed(leftClaw: Boolean) = WilyCapsuleTells.closedJaw(leftClaw, aim.x, aim.y, Vector2())
+                val left = open(leftClaw = true)
+                val right = open(leftClaw = false)
+                for (tip in listOf(left, right)) aim.dot(tip) shouldBeGreaterThan 2f
+                aim.crs(left) * aim.crs(right) shouldBeLessThan 0f
+                left.x shouldBeLessThan right.x + 0.001f
+                left.dst(right) shouldBeGreaterThan 1.9f
+                closed(leftClaw = true).dst(closed(leftClaw = false)) shouldBeLessThan 1f
+            }
         }
     }
 
@@ -226,6 +248,37 @@ class WilyCapsuleTellsTest : DescribeSpec({
                     WilyCapsuleStations.crossesPlatformSpace(
                         anchor.x + spread.x, anchor.y + spread.y, anchor.x + hang.x, anchor.y + hang.y, TIP_HALF
                     ) shouldBe false
+                }
+            }
+        }
+
+        it("swings the claws of a charge to their pose on a path that passes no platform, up over the hull if it must") {
+            for (station in 0 until WilyCapsuleStations.COUNT) for (leftClaw in listOf(true, false)) {
+                val anchor = anchorAt(station, leftClaw)
+                val inward = if (leftClaw) 1f else -1f
+                for (from in listOf(
+                    WilyCapsuleTells.restPose(leftClaw = leftClaw, anchorX = anchor.x, anchorY = anchor.y, out = Vector2()),
+                    WilyCapsuleTells.tuckPose(leftClaw = leftClaw, out = Vector2()),
+                    Vector2(-inward, -1f)
+                )) {
+                    fun crosses(to: Vector2) = WilyCapsuleStations.crossesPlatformSpace(
+                        anchor.x + from.x, anchor.y + from.y, anchor.x + to.x, anchor.y + to.y, TELL_PATH_CLEARANCE
+                    )
+                    val to = WilyCapsuleTells.tellPose(
+                        card = WilyCapsuleCard.CHARGE,
+                        leftClaw = leftClaw,
+                        attackerLeft = true,
+                        anchorX = anchor.x,
+                        anchorY = anchor.y,
+                        fromX = from.x,
+                        fromY = from.y,
+                        out = Vector2()
+                    )
+                    val wide = pose(WilyCapsuleCard.CHARGE, leftClaw = leftClaw, attackerLeft = true)
+                    withClue("station $station left claw $leftClaw from $from to $to") {
+                        (to == wide) shouldBe !crosses(wide)
+                        if (!crosses(from)) crosses(to) shouldBe false
+                    }
                 }
             }
         }

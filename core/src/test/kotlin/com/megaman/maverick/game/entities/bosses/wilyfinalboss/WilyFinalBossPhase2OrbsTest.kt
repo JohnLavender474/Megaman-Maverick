@@ -1,6 +1,5 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
-import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase2ConstVals
@@ -34,8 +33,7 @@ private class TrackedOrb(val orb: WilyCapsuleOrb, val spawnTick: Int) {
 
 private fun orbRig(hardMode: Boolean = false) = WilyFinalBossRig(
     hardMode = hardMode,
-    stepsCannonOrbs = true,
-    editSpawnProps = { it.put("low_sway_target_y", RectangleMapObject(7.5f * T, 3.5f * T, T, T)) }
+    stepsCannonOrbs = true
 )
 
 private fun WilyFinalBossRig.standMegamanAt(x: Float) {

@@ -257,7 +257,7 @@ class WilyFinalBossPhase2ClawBodyTest : DescribeSpec({
                 val anchor = claw.getAnchor(Vector2())!!.scl(1f / T)
                 val tip = tipOf(claw)
                 val offset = Vector2(tip).sub(anchor)
-                val idle = moveOf(rig.phase2State, claw) == "idle" && rig.phase2State != "CHARGE"
+                val idle = moveOf(rig.phase2State, claw) == "idle" && rig.phase2State !in listOf("CHARGE", "SLINGSHOT")
                 if (idle) {
                     idleFrames++
                     withClue("${rig.phase2State}: idle tip $tip in a keep-out space") {
@@ -287,7 +287,7 @@ class WilyFinalBossPhase2ClawBodyTest : DescribeSpec({
                 val last = HashMap<WilyCapsuleTentacle, Vector2>()
                 rig.ticksUntil(70f) {
                     for (claw in rig.claws()) {
-                        if (!claw.isIdle() || rig.phase2State == "SLINGSHOT") {
+                        if (!claw.isIdle() || rig.phase2State == "SLINGSHOT" || rig.phase2State == "CHARGE") {
                             last.remove(claw)
                             continue
                         }

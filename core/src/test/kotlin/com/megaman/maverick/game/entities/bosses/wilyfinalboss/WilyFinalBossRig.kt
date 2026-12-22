@@ -16,6 +16,7 @@ import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
+import com.maverick.game.engine.common.random.GameRandom
 import com.maverick.game.engine.common.random.SeededRandom
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.drawables.sprites.GameSprite
@@ -136,13 +137,14 @@ internal class Phase2Change(
 
 /**
  * [editSpawnProps] changes the boss's spawn props (map positions) before each spawn. [stepsCannonOrbs] also moves and
- * updates the cannon orbs, which the rig otherwise leaves where they spawn.
+ * updates the cannon orbs, which the rig otherwise leaves where they spawn. [random] replaces the random numbers of [seed].
  */
 internal class WilyFinalBossRig(
     playerCount: Int = 1,
     hardMode: Boolean = false,
     seed: Long = 1L,
     private val stepsCannonOrbs: Boolean = false,
+    random: GameRandom = SeededRandom(Random(seed)),
     private val editSpawnProps: (Properties) -> Unit = {}
 ) {
 
@@ -235,7 +237,7 @@ internal class WilyFinalBossRig(
             assets = assets,
             audio = audio,
             players = MegaPlayers(playerCount),
-            random = SeededRandom(Random(seed))
+            random = random
         )
         val region = AtlasRegion(texture, 0, 0, 64, 64)
         val atlas = TestAtlas { if (it.endsWith("_frozen_frozen")) null else region }
@@ -740,7 +742,7 @@ internal class WilyFinalBossRig(
         for (i in 1..3) keys.add("bomb_pos_$i")
         keys.addAll(
             "lazor_left_bound", "lazor_right_bound", "bomb_start_left", "bomb_start_right", "skull_head_target",
-            "wily_upper_target", "wily_lower_target", "low_sway_target_y", "swoop_explosion_bounds"
+            "wily_upper_target", "wily_lower_target", "swoop_explosion_bounds"
         )
         keys.forEachIndexed { i, key -> props.put(key, RectangleMapObject((1f + i % 14) * T, (2f + i % 10) * T, T, T)) }
         props.put("skull_head_target", RectangleMapObject(6f * T, 5f * T, T, T))
