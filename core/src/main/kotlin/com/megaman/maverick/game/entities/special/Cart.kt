@@ -75,6 +75,8 @@ class Cart(services: MegaServices) : Block(services), ISpritesEntity, IAnimatedE
     private val moving: Boolean
         get() = abs(body.physics.velocity.x) > MIN_VEL_X * ConstVals.PPM
 
+    private val jumpCarry = CartJumpCarry(cart = this, players = players)
+
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
@@ -105,6 +107,7 @@ class Cart(services: MegaServices) : Block(services), ISpritesEntity, IAnimatedE
         super.onSpawn(copyProps)
 
         facing = Facing.valueOf(spawnProps.get(ConstKeys.FACING, String::class)!!.uppercase())
+        jumpCarry.reset()
     }
 
     override fun onDestroy() {
@@ -126,7 +129,11 @@ class Cart(services: MegaServices) : Block(services), ISpritesEntity, IAnimatedE
     private fun shouldMove() = players.anyLive { body.getBounds().overlaps(it.feetFixture.getShape()) }
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
-        val shouldImpulse = shouldMove() && abs(body.physics.velocity.x) < MAX_VEL_X * ConstVals.PPM
+        jumpCarry.update(delta)
+
+        val speed = abs(body.physics.velocity.x)
+        val shouldImpulse =
+            speed < MAX_VEL_X * ConstVals.PPM && (shouldMove() || speed < jumpCarry.fastestCarrySpeed())
         if (shouldImpulse) body.physics.velocity.x += IMPULSE_X * ConstVals.PPM * delta * facing.value
     })
 
