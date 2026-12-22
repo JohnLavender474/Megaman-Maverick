@@ -4,6 +4,7 @@ import com.megaman.maverick.game.testServices
 import com.maverick.game.engine.controller.ControllerComponent
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.GameEngine
+import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.behaviors.BehaviorsComponent
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
@@ -123,6 +124,7 @@ class MegamanStunTargetTest : DescribeSpec({
         it("scales only the backward part of the bounce with the movement scalar") {
             megaman.body.direction = Direction.LEFT
             megaman.facing = Facing.RIGHT
+            megaman.addComponent(AnimationsComponent())
             megaman.movementScalar = 0.5f
             megaman.onEvent(stunSlot0Event())
             megaman.body.physics.velocity shouldBe expectedStunBounce(
