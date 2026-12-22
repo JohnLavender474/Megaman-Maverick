@@ -143,6 +143,8 @@ import com.megaman.maverick.game.entities.hazards.WilyDeathPlaneLazor
 import com.megaman.maverick.game.entities.hazards.WilyMechFist
 import com.megaman.maverick.game.entities.hazards.WilyMechFistState
 import com.megaman.maverick.game.entities.hazards.WilyPlaneBody
+import com.megaman.maverick.game.entities.projectiles.Axe
+import com.megaman.maverick.game.entities.projectiles.MoonScythe
 import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.HomingMissile
@@ -422,6 +424,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         override fun get(damager: IDamagerEntity): Int {
             if (damager is Bullet) return 1
+            // In phase 2 these two pass through the barrels, which is their strength there
+            if (currentPhase == WilyFinalBossPhase.PHASE_2 && (damager is Axe || damager is MoonScythe)) return 1
             val actualDamage = super.get(damager)
             return if (actualDamage == 1) 2 else actualDamage
         }
