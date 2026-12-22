@@ -22,6 +22,7 @@ import com.megaman.maverick.game.state.GameClock
 import com.megaman.maverick.game.state.GameSettings
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.state.SessionRules
+import java.util.concurrent.ExecutorService
 
 class MegaServices(
     val engine: GameEngine,
@@ -44,5 +45,6 @@ class MegaServices(
     val random: GameRandom,
     val entityClassResolver: EntityClassResolver,
     val diagnostics: RuntimeDiagnostics?,
+    val stormLayoutExecutor: ExecutorService,
     val pathServices: PathServices
 )

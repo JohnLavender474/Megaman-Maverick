@@ -27,8 +27,10 @@ import com.megaman.maverick.game.state.GameSettings
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.state.Performance
 import com.megaman.maverick.game.state.SessionRules
+import com.megaman.maverick.game.weather.StormLayoutAhead
 import io.mockk.mockk
 import java.util.Random
+import java.util.concurrent.ExecutorService
 
 /**
  * @param gameCamera has no viewport by default: an `ABSTRACT` body at rest with the default `doUpdate` does not
@@ -54,6 +56,7 @@ fun testServices(
     rules: SessionRules = GameMode.SINGLE.rules,
     random: GameRandom = SeededRandom(Random(1L)),
     entityClassResolver: EntityClassResolver = EntityClassResolver(),
+    stormLayoutExecutor: ExecutorService = StormLayoutAhead.daemonExecutor(),
     pathServices: PathServices = PathServices(mockk(relaxed = true))
 ) = MegaServices(
     engine,
@@ -76,5 +79,6 @@ fun testServices(
     random,
     entityClassResolver,
     diagnostics = null,
+    stormLayoutExecutor = stormLayoutExecutor,
     pathServices = pathServices
 )

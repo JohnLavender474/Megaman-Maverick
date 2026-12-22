@@ -52,6 +52,7 @@ import com.megaman.maverick.game.state.Performance
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.weather.StormLookTime
 import com.megaman.maverick.game.weather.StormPhase
+import com.megaman.maverick.game.weather.StormQuadVertices
 import com.megaman.maverick.game.weather.mapLayer
 import com.megaman.maverick.game.weather.tileRect
 import com.megaman.maverick.game.weather.tiledMap
@@ -1123,11 +1124,16 @@ class SandstormZoneTest : DescribeSpec({
         fun drawnQuads(zone: SandstormZone): List<GameRectangle> {
             val batch = mockk<Batch>(relaxed = true)
             val quads = mutableListOf<GameRectangle>()
-            every {
-                batch.draw(
-                    any<Texture>(), any(), any(), any(), any(), any<Int>(), any<Int>(), any<Int>(), any<Int>(), any(), any()
-                )
-            } answers { quads.add(GameRectangle(arg(1), arg(2), arg(3), arg(4))) }
+            every { batch.draw(any<Texture>(), any<FloatArray>(), any(), any()) } answers {
+                val vertices = arg<FloatArray>(1)
+                val first = arg<Int>(2)
+                for (i in first until first + arg<Int>(3) step StormQuadVertices.FLOATS_PER_QUAD) {
+                    val top = i + 2 * StormQuadVertices.FLOATS_PER_VERTEX
+                    val left = vertices[i]
+                    val bottom = vertices[i + 1]
+                    quads.add(GameRectangle(left, bottom, vertices[top] - left, vertices[top + 1] - bottom))
+                }
+            }
             sheetPriorities.forEach { zone.drawLayer(it, batch) }
             return quads
         }

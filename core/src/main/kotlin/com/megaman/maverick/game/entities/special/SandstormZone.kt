@@ -52,14 +52,16 @@ import com.megaman.maverick.game.weather.STORM_PUSH_SPEED
 import com.megaman.maverick.game.weather.ShelterField
 import com.megaman.maverick.game.weather.ShelterSeeker
 import com.megaman.maverick.game.weather.StormCycle
+import com.megaman.maverick.game.weather.StormFrame
+import com.megaman.maverick.game.weather.StormLayoutAhead
 import com.megaman.maverick.game.weather.StormLookTime
 import com.megaman.maverick.game.weather.StormPhase
-import com.megaman.maverick.game.weather.StormQuads
+import com.megaman.maverick.game.weather.StormQuadVertices
 import com.megaman.maverick.game.weather.StormRoomMap
 import com.megaman.maverick.game.weather.StormRoomRects
-import com.megaman.maverick.game.weather.StormSheet
 import com.megaman.maverick.game.weather.StormSheetLayer
 import com.megaman.maverick.game.weather.StormSheetLayout
+import com.megaman.maverick.game.weather.StormSheetRegions
 import com.megaman.maverick.game.weather.StormSkyStep
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
@@ -133,7 +135,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         val DEBRIS_PRIORITY = DrawingPriority(DrawingSection.FOREGROUND, 25)
         val FRONT_PRIORITY = DrawingPriority(DrawingSection.FOREGROUND, 30)
         private val chipFrames = Array<TextureRegion>()
-        private val sheetRegions = Array<Array<TextureRegion>>()
+        private var sheetRegions: StormSheetRegions? = null
     }
 
     private enum class StormLayer(val sheetLayer: StormSheetLayer? = null) {
@@ -176,37 +178,10 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
             }
 
             val sheetLayer = layer.sheetLayer ?: return
-            for (i in quads.start(sheetLayer) until quads.end(sheetLayer)) drawQuad(
-                drawer = drawer,
-                index = i
-            )
-        }
-
-        private fun drawQuad(drawer: Batch, index: Int) {
-            val region = sheetRegions[quads.sheetOrdinal(index)][quads.frame(index)]
-            val sheet = quads.sheetOrdinal(index)
-            val width = quads.width(index)
-            val height = quads.height(index)
-            val fillsWithSheet = sheet == StormSheet.VEIL_DARK.ordinal
-            val worldLeft = StormRoomRects.worldLeft(
-                windLeft = quads.left(index),
-                width = width,
-                wind = wind
-            )
-            val scale = StormRoomMap.GAME_PX_PER_NES_PX
-            drawer.draw(
-                region.texture,
-                worldLeft * scale,
-                -(quads.top(index) + height) * scale,
-                width * scale,
-                height * scale,
-                region.regionX + quads.sheetX(index),
-                region.regionY + quads.sheetY(index),
-                if (fillsWithSheet) region.regionWidth else width,
-                if (fillsWithSheet) region.regionHeight else height,
-                wind == Facing.RIGHT,
-                false
-            )
+            val frame = layoutAhead.shown
+            val first = frame.quads.start(sheetLayer) * StormQuadVertices.FLOATS_PER_QUAD
+            val end = frame.quads.end(sheetLayer) * StormQuadVertices.FLOATS_PER_QUAD
+            drawer.draw(frame.regions.texture, frame.vertices.values, first, end - first)
         }
     }
 
@@ -267,6 +242,20 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     private val pushView = GameRectangle()
     private val pushRegion = GameRectangle()
 
+    /** The layout reads this copy on another thread, so it takes values only, no entity and no pool scratch. */
+    private val takeSnapshot: (StormFrame) -> Unit = { frame ->
+        val diagnostics = services.diagnostics
+        diagnostics?.beginEntry("storm.gather")
+        frame.time.copyFrom(lookTime)
+        frame.room = roomRects
+        frame.regions = sheetRegions!!
+        frame.wind = wind
+        frame.sunlightEnabled = sunlightEnabled
+        gatherThinDust(frame)
+        gatherDustFreeColumns(frame)
+        diagnostics?.endEntry()
+    }
+
     private val onPhaseChange: (StormPhase) -> Unit = { phase ->
         if (phase == StormPhase.TELEGRAPH) cycle.setGust(gustOfCurrentRoom())
         submitPhaseEvent(phase)
@@ -291,8 +280,8 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     private val lookTime = StormLookTime()
     private val roomMap = StormRoomMap()
     private val roomRects = StormRoomRects()
-    private val sheetLayout = StormSheetLayout()
-    private val quads = StormQuads()
+    private val layoutAhead = StormLayoutAhead(services.stormLayoutExecutor)
+    private var layoutDue = false
     private val debrisView = GameRectangle()
     private lateinit var debris: SandstormDebris
     private lateinit var calmDust: SandstormCalmDust
@@ -319,7 +308,8 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
             services.assets.getTextureRegion(atlas, CHIPS_REGION).splitAndFlatten(1, CHIP_FRAMES, chipFrames)
         }
         SandstormCalmDust.loadFrames(services.assets)
-        if (sheetRegions.isEmpty) loadSheetRegions()
+        if (sheetRegions == null)
+            sheetRegions = StormSheetRegions(services.assets.getTextureAtlas(TextureAsset.STORM_SHEETS.source))
         super.init()
         debris = SandstormDebris(
             random = services.random,
@@ -331,18 +321,6 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         addComponent(defineBodyComponent())
         addComponent(defineUpdatablesComponent())
         addComponent(defineSpritesComponent())
-    }
-
-    private fun loadSheetRegions() {
-        val atlas = services.assets.getTextureAtlas(TextureAsset.STORM_SHEETS.source)
-        StormSheet.entries.forEach { sheet ->
-            val regions = Array<TextureRegion>()
-            for (frame in 0 until sheet.frames) {
-                val name = sheet.regionOf(frame)
-                regions.add(atlas.findRegion(name) ?: throw IllegalStateException("The storm atlas has no region $name"))
-            }
-            sheetRegions.add(regions)
-        }
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -385,6 +363,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         cycle.reset(calm = calm, telegraph = telegraph, gust = gust, offset = 0f)
         shelterField.load(services.levelState.tiledMapLoadResult!!.map, bounds, wind)
         roomMap.build(shelterField, bounds, wind)
+        layoutAhead.awaitLayout()
         roomRects.build(
             map = roomMap,
             field = shelterField
@@ -766,6 +745,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     private fun updateLook() {
         if (fading) lookTime.update(StormPhase.CALM, fadeTime, cycle.telegraph, cycle.gust)
         else lookTime.update(cycle.phase, cycle.timeInPhase, cycle.telegraph, cycle.gust)
+        layoutDue = true
         if (!lookTime.visible) hideLayers()
     }
 
@@ -775,6 +755,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         shineSprite.hidden = true
         frontStripsSprite.hidden = true
         frontSprite.hidden = true
+        layoutAhead.reset()
     }
 
     // TODO: the layers are fixed to an upright view, so a turned camera shows them unturned; no storm room turns the
@@ -783,23 +764,21 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         if (!lookTime.visible) return
         val diagnostics = services.diagnostics
         diagnostics?.beginEntry("storm.refresh")
-        gatherThinDust()
-        gatherDustFreeColumns()
         services.gameCamera.toGameRectangle(drawView)
         val viewLeft = floor(drawView.getX() / StormRoomMap.GAME_PX_PER_NES_PX).toInt()
-        sheetLayout.layOut(
-            time = lookTime,
-            room = roomRects,
-            wind = wind,
+        layoutAhead.refresh(
             viewLeft = StormRoomRects.windLeft(
                 worldLeft = viewLeft,
                 worldRight = viewLeft + StormSheetLayout.VIEW_WIDTH,
                 wind = wind
             ),
             viewTop = -ceil(drawView.getMaxY() / StormRoomMap.GAME_PX_PER_NES_PX).toInt(),
-            sunlightEnabled = sunlightEnabled,
-            quads = quads
+            due = layoutDue,
+            diagnostics = diagnostics,
+            takeSnapshot = takeSnapshot
         )
+        layoutDue = false
+        val quads = layoutAhead.shown.quads
         veilSprite.hidden = quads.isEmpty(StormSheetLayer.VEIL)
         backStripsSprite.hidden = quads.isEmpty(StormSheetLayer.BACK_STRIPS)
         shineSprite.hidden = quads.isEmpty(StormSheetLayer.SHINE)
@@ -809,8 +788,8 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         diagnostics?.endEntry()
     }
 
-    private fun gatherThinDust() {
-        val gaps = sheetLayout.actorGaps
+    private fun gatherThinDust(frame: StormFrame) {
+        val gaps = frame.actorGaps
         gaps.clear()
         val players = services.players
         players.forEach { player ->
@@ -838,8 +817,8 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         return if (wind == Facing.RIGHT) -x else x
     }
 
-    private fun gatherDustFreeColumns() {
-        val columns = sheetLayout.dustFreeColumns
+    private fun gatherDustFreeColumns(frame: StormFrame) {
+        val columns = frame.dustFreeColumns
         columns.clear()
         val tornadoes = MegaGameEntities.getOfTag(SandTornado.TAG).orderedItems()
         for (i in 0 until tornadoes.size) {

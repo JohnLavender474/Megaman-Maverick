@@ -101,6 +101,7 @@ class StormSheetLayout {
     private var viewTop = 0
     private var coverLeft = 0
     private var coverRight = 0
+    private var coverTop = 0
     private var coverBottom = 0
 
     private var sheet = StormSheet.VEIL_LOOP
@@ -113,13 +114,18 @@ class StormSheetLayout {
     private var dustFront = 0
     private var dustTail = 0
 
-    /** @param viewLeft the left of the view in wind space; @param viewTop its top row */
+    /**
+     * @param viewLeft the left of the view in wind space
+     * @param viewTop its top row
+     * @param margin pixels past each side of the view that get dust too
+     */
     fun layOut(
         time: StormLookTime,
         room: StormRoomRects,
         wind: Facing,
         viewLeft: Int,
         viewTop: Int,
+        margin: Int,
         sunlightEnabled: Boolean,
         quads: StormQuads
     ) {
@@ -130,13 +136,14 @@ class StormSheetLayout {
         this.room = room
         this.viewLeft = viewLeft
         this.viewTop = viewTop
-        coverLeft = viewLeft - 1
-        coverRight = coverLeft + COVER_COLUMNS
-        coverBottom = viewTop + COVER_ROWS
+        coverLeft = viewLeft - 1 - margin
+        coverRight = coverLeft + COVER_COLUMNS + 2 * margin
+        coverTop = viewTop - margin
+        coverBottom = viewTop + COVER_ROWS + margin
         viewRect.clear()
         viewRect.add(
             left = coverLeft,
-            top = viewTop,
+            top = coverTop,
             right = coverRight,
             bottom = coverBottom
         )
@@ -488,7 +495,7 @@ class StormSheetLayout {
     }
 
     private fun isInView(rects: StormRects, i: Int) = rects.left(i) < coverRight && rects.right(i) > coverLeft &&
-        rects.top(i) < coverBottom && rects.bottom(i) > viewTop
+        rects.top(i) < coverBottom && rects.bottom(i) > coverTop
 
     private fun emit(rects: StormRects, left: Int, right: Int, leftJitterSet: Int = -1, rightJitterSet: Int = -1) {
         if (left - JOIN_JITTER >= coverRight || right + JOIN_JITTER <= coverLeft) return
@@ -512,7 +519,7 @@ class StormSheetLayout {
     ) {
         val rectLeft = max(rects.left(index), coverLeft)
         val rectRight = min(rects.right(index), coverRight)
-        val rectTop = max(rects.top(index), viewTop)
+        val rectTop = max(rects.top(index), coverTop)
         val rectBottom = min(rects.bottom(index), coverBottom)
         val leftIsRagged = leftJitterSet >= 0 && left + reachOf(leftJitterSet) > rectLeft
         val rightIsRagged = rightJitterSet >= 0 && right - reachOf(rightJitterSet) < rectRight
