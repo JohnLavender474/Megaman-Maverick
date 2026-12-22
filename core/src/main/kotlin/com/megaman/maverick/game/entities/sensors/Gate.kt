@@ -92,7 +92,8 @@ class Gate(services: MegaServices) : MegaGameEntity(services), IBodyEntity, IAud
     override val eventKeyMask = objectSetOf<Any>(
         EventType.LEVEL_RESET,
         EventType.END_ROOM_TRANS,
-        EventType.UNLOCK_GATE
+        EventType.UNLOCK_GATE,
+        EventType.PLAYER_RETURNED_TO_CHECKPOINT
     )
     override lateinit var direction: Direction
 
@@ -217,6 +218,15 @@ class Gate(services: MegaServices) : MegaGameEntity(services), IBodyEntity, IAud
 
                     triggerable = true
                 }
+            }
+
+            EventType.PLAYER_RETURNED_TO_CHECKPOINT -> if (resettable && state == GateState.CLOSED) {
+                GameLogger.debug(
+                    TAG,
+                    "onEvent(): nextRoomKey=$nextRoomKey, mapObjectId=$mapObjectId, PLAYER_RETURNED_TO_CHECKPOINT: reopen"
+                )
+
+                state = GateState.OPENABLE
             }
         }
     }

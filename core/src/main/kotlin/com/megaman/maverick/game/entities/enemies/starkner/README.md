@@ -24,6 +24,12 @@ flowchart LR
   picking of the move list and the supernova aim (`starknerSupernovaAim`, which takes the block checks as functions)
   are functions of time or input, so their specs need no engine.
 
+## The black hole takes a player
+
+A player whose center stays in the open core for `BLACKHOLE_TAKE_TIME` falls through Moon Man's library back to the
+checkpoint. `Starkner` only asks for it, with `PLAYER_IN_BLACK_HOLE`, and closes the hole when the level took the
+player. The fall is in `screens/levels/blackhole/` (its README has the flow).
+
 ## Rules
 
 - `Starkner` owns the tunings: the constants are in its companion object, and a part reads them through imports of

@@ -32,6 +32,7 @@ import com.maverick.game.engine.common.interfaces.Initializable
 import com.maverick.game.engine.common.interfaces.Resettable
 import com.maverick.game.engine.common.objects.InsertionOrderPriorityQueue
 import com.maverick.game.engine.common.objects.Properties
+import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.time.Timer
@@ -104,6 +105,8 @@ import com.megaman.maverick.game.screens.levels.camera.PlayersFocus
 import com.megaman.maverick.game.screens.levels.camera.isPastCameraEdge
 import com.megaman.maverick.game.screens.levels.camera.PartnerSpot
 import com.megaman.maverick.game.screens.levels.camera.WarpSpotTest
+import com.megaman.maverick.game.screens.levels.blackhole.BlackHoleFall
+import com.megaman.maverick.game.screens.levels.blackhole.BlackHoleShaftView
 import com.megaman.maverick.game.screens.levels.events.BossSpawnEventHandler
 import com.megaman.maverick.game.screens.levels.events.EndLevelEventHandler
 import com.megaman.maverick.game.screens.levels.respawn.BeamDown
@@ -150,6 +153,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         EventType.GAME_RESUME,
 
         EventType.PLAYER_JUST_DIED,
+        EventType.PLAYER_IN_BLACK_HOLE,
 
         EventType.ADD_PLAYER_HEALTH,
         EventType.ADD_WEAPON_ENERGY,
@@ -233,6 +237,8 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
     private lateinit var cameraScroll: CameraScroll
     private var viewEdges: CameraViewEdges? = null
     private var slotRespawn: SlotRespawn? = null
+    private lateinit var blackHoleFall: BlackHoleFall
+    private lateinit var blackHoleShaftView: BlackHoleShaftView
     private var gateRunning = false
     private var playersFocus: PlayersFocus? = null
     private var roomExits: CameraRoomExits? = null
@@ -367,8 +373,9 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
             anyInPlay && !roomTransition.transitioning && !game.cameraView.rotating &&
                 game.cameraRotation.direction == Direction.UP && !roomHasCameraSection()
         }
+        val warpSpots = WarpSpotTest(ConstVals.PPM.toFloat(), game.services.rules) { game.levelState.worldContainer }
         val partnerSpot = PartnerSpot(
-            WarpSpotTest(ConstVals.PPM.toFloat(), game.services.rules) { game.levelState.worldContainer },
+            warpSpots,
             game.cameraView,
             game.cameraController.settledPosition
         )
@@ -394,11 +401,21 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
             partnerSpot,
             Array(game.players.capacity) { BeamDown(game.assets) { game.addDrawable(it) } },
             ::slotRespawnProps
-        ) {
-            !respawn.finished || game.levelState.roomTransition || game.cameraView.rotating || gateRunning
-        } else null
+        ) { playerMovesHeld() || blackHoleFall.active } else null
+        blackHoleFall = BlackHoleFall(
+            services = game.services,
+            partnerSpot = partnerSpot,
+            dropSpots = warpSpots,
+            held = ::playerMovesHeld,
+            refused = { fights.active || !endLevelEventHandler.finished || viewEdges?.isHeld(it) == true },
+            returnToCheckpoint = ::returnToCheckpoint,
+            checkpointProps = ::slotRespawnProps
+        )
+        blackHoleShaftView = BlackHoleShaftView(game.assets)
         val playersFocus = viewEdges?.let { edges ->
-            PlayersFocus(game.players, game.cameraView, game.services.rules.viewEdges, viewEdgesOn) { edges.isHeld(it) }
+            PlayersFocus(game.players, game.cameraView, game.services.rules.viewEdges, viewEdgesOn) {
+                edges.isHeld(it) || blackHoleFall.isAway(it)
+            }
         }
         // TODO: the room exits hold the players only in an upright room; in a turned room a side exit is not a left or
         //  right room edge (item 047, ticket #87)
@@ -406,7 +423,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
             CameraRoomExits(game.players, roomBounds, {
                 anyInPlay && !roomTransition.transitioning && !game.cameraView.rotating &&
                     game.cameraRotation.direction == Direction.UP
-            }) { edges.isHeld(it) }
+            }) { edges.isHeld(it) || blackHoleFall.isAway(it) }
         }
         if (playersFocus != null) {
             game.cameraController.addEffect(playersFocus)
@@ -630,6 +647,40 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         return if (slot == PlayerSlot(0)) spawnProps else slotSpawnProps(slot, spawnProps)
     }
 
+    private fun playerMovesHeld() =
+        !respawn.finished || game.levelState.roomTransition || game.cameraView.rotating || gateRunning
+
+    /**
+     * Moves the camera, the gravity and the current room to the checkpoint, with no [EventType.LEVEL_RESET]: the
+     * entities of the level stay as they are. The gravity is set after the camera is turned, so that the players do
+     * not start a camera turn.
+     */
+    private fun returnToCheckpoint() {
+        val spawnProps = checkpointSpawnProps()
+        GameLogger.debug(TAG, "returnToCheckpoint(): spawnProps=$spawnProps")
+
+        val gravity = Direction.valueOf(
+            spawnProps.getOrDefault(ConstKeys.DIRECTION, ConstKeys.UP, String::class).uppercase()
+        )
+        val cameraDirection = if (gravity.isVertical()) gravity else gravity.getOpposite()
+        backgrounds.forEach { background -> background.immediateRotation(cameraDirection) }
+        game.cameraRotation.snap(cameraDirection)
+        game.cameraController.reset()
+        game.cameraController.applyOrientation()
+        game.gravity.set(gravity)
+        cameraFollow.stopSmoothFollow()
+        if (!cameraShake.isFinished) cameraShake.stop()
+
+        val center = spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!.getCenter(Vector2())
+        val left = roomBounds.currentGameRoom
+        val room = roomBounds.gameRooms?.firstOrNull { it.rectangle.contains(center) }
+        if (room == null || room == left) return
+        eventsMan.submitEvent(
+            Event(EventType.SET_TO_ROOM_NO_TRANS, props(ConstKeys.ROOM pairTo room, ConstKeys.PRIOR pairTo left))
+        )
+        eventsMan.submitEvent(Event(EventType.PLAYER_RETURNED_TO_CHECKPOINT))
+    }
+
     private fun resetLevelForRespawn() {
         GameLogger.debug(TAG, "resetLevelForRespawn(): reset the room bounds and spawn the players")
 
@@ -647,6 +698,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         game.getSystem(WorldSystem::class)?.let { GateWorldSkip.end(it) }
 
         slotRespawn?.reset()
+        blackHoleFall.reset()
 
         MegaGameEntities.getOfType(EntityType.ENEMY).forEach { it.destroy() }
         spawnsMan.rearm()
@@ -690,6 +742,11 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
                     slotRespawn?.onDeath(game.players.get(slot)!!, !respawn.finished, respawn.defeatRunning)
                         ?: (slot == PlayerSlot(0))
                 if (startRoutine) respawn.startAtDeath()
+            }
+
+            EventType.PLAYER_IN_BLACK_HOLE -> {
+                val slot = event.getProperty(PlayerEventKeys.SLOT, PlayerSlot::class)!!
+                if (blackHoleFall.take(game.players.get(slot)!!)) event.getProperty(PlayerEventKeys.ON_TAKEN)!!.invoke()
             }
 
             EventType.ADD_WEAPON_ENERGY -> {
@@ -881,7 +938,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         if (isPauseRequested(
                 paused = game.clock.paused,
                 alive = anyAlive,
-                inPlay = anyInPlay,
+                inPlay = anyInPlay || blackHoleFall.inShaft,
                 locked = game.inputLocked,
                 playerFrame = player.input,
                 // TODO: Esc is pause in gameplay for now; consider another action for Esc in gameplay later (031
@@ -902,7 +959,10 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
 
         playerStatsHandler.update(delta)
 
-        if (!game.clock.paused) {
+        if (!game.clock.paused) blackHoleFall.update(delta)
+        val worldRuns = !blackHoleFall.inShaft
+
+        if (!game.clock.paused && worldRuns) {
             if (endLevelEventHandler.finished) {
                 respawn.update(delta)
                 slotRespawn?.update(delta)
@@ -918,9 +978,9 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
             if (anyAlive) deathFade.setInactive()
         }
 
-        engine.update(delta)
+        if (worldRuns) engine.update(delta)
 
-        if (!game.clock.paused) {
+        if (!game.clock.paused && worldRuns) {
             playerCheckpointMan.run()
 
             backgrounds.forEach { it.update(delta) }
@@ -992,6 +1052,12 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
 
         game.viewports.get(ConstKeys.UI).apply()
         drawer.projectionMatrix = uiCamera.combined
+
+        if (blackHoleFall.inShaft) blackHoleShaftView.draw(
+            drawer = drawer,
+            time = blackHoleFall.shaftTime,
+            players = game.players
+        )
 
         if (game.levelState.isInMarioLevel) {
             levelPointsText.draw(batch)
@@ -1104,6 +1170,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
 
         respawn.cancel()
         slotRespawn?.reset()
+        blackHoleFall.reset()
         beamIn.reset()
         deathFade.setToEnd()
 

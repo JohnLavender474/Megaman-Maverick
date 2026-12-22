@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.entities.sensors
 
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
+import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.common.objects.Properties
@@ -89,7 +90,7 @@ class GateTest : DescribeSpec({
 
     fun opened() = recorder.received.any { it.key == EventType.GATE_INIT_OPENING }
 
-    fun spawnGate(vararg keys: Pair<String, String>): Gate {
+    fun spawnGate(vararg keys: Pair<String, Any>): Gate {
         val gate = Gate(services)
         val spawnProps = props(
             ConstKeys.BOUNDS pairTo GameRectangle(0f, 0f, 32f, 96f),
@@ -154,6 +155,45 @@ class GateTest : DescribeSpec({
 
         it("throws at spawn when the gate has both a boss key and a gauntlet key") {
             shouldThrow<IllegalStateException> { spawnGate(BOSS_KEY to "1", GAUNTLET_KEY to "g0") }
+        }
+    }
+
+    describe("Gate and a player who returned to the checkpoint in another room") {
+        fun pass(gate: Gate) {
+            update(gate, touching = arrayOf(first))
+            update(gate, delta = 1f)
+            val room = RectangleMapObject().also { it.name = "next_room" }
+            send(EventType.END_ROOM_TRANS, props(ConstKeys.ROOM pairTo room))
+            update(gate, delta = 1f)
+        }
+
+        it("opens again for a touch after it closed behind the player, and keeps its unlock") {
+            val gate = spawnGate(BOSS_KEY to "1")
+            send(EventType.UNLOCK_GATE, props(ConstKeys.KEY pairTo "1"))
+            pass(gate)
+            unlockedAndTriggered(gate) shouldBe false
+
+            send(EventType.PLAYER_RETURNED_TO_CHECKPOINT)
+
+            unlockedAndTriggered(gate) shouldBe true
+        }
+
+        it("does not unlock a locked gate") {
+            val gate = spawnGate(BOSS_KEY to "1")
+
+            send(EventType.PLAYER_RETURNED_TO_CHECKPOINT)
+
+            unlockedAndTriggered(gate) shouldBe false
+        }
+
+        it("stays closed when the gate is not resettable") {
+            val gate = spawnGate(ConstKeys.RESET to false)
+            unlockedAndTriggered(gate) shouldBe true
+            pass(gate)
+
+            send(EventType.PLAYER_RETURNED_TO_CHECKPOINT)
+
+            unlockedAndTriggered(gate) shouldBe false
         }
     }
 

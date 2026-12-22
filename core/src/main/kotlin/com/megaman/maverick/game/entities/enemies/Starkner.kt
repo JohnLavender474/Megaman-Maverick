@@ -7,6 +7,7 @@ import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
+import com.badlogic.gdx.utils.FloatArray as GdxFloatArray
 import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.animations.Animation
@@ -111,6 +112,7 @@ import com.megaman.maverick.game.entities.special.GauntletMaster
 import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.entities.utils.GroundProbe
 import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.events.PlayerEventKeys
 import com.megaman.maverick.game.players.BlackHolePullLookComponent
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.players.rootPlayer
@@ -381,6 +383,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         internal const val BLACKHOLE_LOOK_TEAR_RANGE = 2.5f
         /** How often the sprite of a player in the core flashes up as a torn copy somewhere around the center. */
         internal const val BLACKHOLE_TORN_COPY_INTERVAL = 0.05f
+        /** How long a player's center stays in the core before the hole takes him to the library. */
+        internal const val BLACKHOLE_TAKE_TIME = 0.3f
         internal const val AURA_DOTS = 72
         internal const val AURA_TURN_DEGREES_PER_SEC = -20f
         internal const val AURA_DOT_SIZE = 2
@@ -503,6 +507,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
 
     private var holdsAliveId = false
     private val playersInCore = Array<IPlayer>()
+    private val timesInCore = GdxFloatArray()
+    private val closeOnPlayerTaken: () -> Unit = { closeBlackHole() }
     private val tornCopyTimer = Timer(BLACKHOLE_TORN_COPY_INTERVAL)
     private val stageSpawnProps = Properties()
     private val pullAlteration = VelocityAlteration(
@@ -619,13 +625,13 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
 
     override fun onDestroyQueued() {
         releaseAliveId()
-        playersInCore.clear()
+        clearCore()
         super<AbstractEnemy>.onDestroyQueued()
     }
 
     override fun onDestroy() {
         releaseAliveId()
-        playersInCore.clear()
+        clearCore()
         stopHeldSounds()
         super.onDestroy()
     }
@@ -880,7 +886,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     /**
      * Puts in [pullAlteration] the pull on [player]'s body ([playerBody]) for a step of [delta] seconds. Each move away
      * from the core but his own sideways one is cancelled; that one beats the pull, by at least
-     * [BLACKHOLE_ESCAPE_SPEED]. A player whose center ends in the core sheds torn copies of his sprite.
+     * [BLACKHOLE_ESCAPE_SPEED]. A player whose center ends in the core sheds torn copies of his sprite, and the hole
+     * takes him after [BLACKHOLE_TAKE_TIME].
      */
     private fun pullPlayer(player: IPlayer, playerBody: IBody, delta: Float) {
         val lateral = GameObjectPools.fetch(Vector2::class)
@@ -897,29 +904,66 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         step.add(pull)
         pullAlteration.forceX = step.x
         pullAlteration.forceY = step.y
-        // TODO: a player who reaches the core falls through Moon Man's book shaft back to the checkpoint
-        //  (item 205, #564)
         val inCore = from.add(pull).dst(body.getCenter()) <= BLACKHOLE_CORE_RADIUS * ConstVals.PPM
         val index = playersInCore.indexOf(player, true)
         if (inCore && index < 0) {
             if (playersInCore.isEmpty) tornCopyTimer.reset()
             playersInCore.add(player)
-        } else if (!inCore && index >= 0) playersInCore.removeIndex(index)
+            timesInCore.add(0f)
+        } else if (!inCore) leaveCore(player)
     }
 
-    /** Flashes torn copies of each player in the core; drops the ones that are no longer live or no longer pulled. */
+    private fun leaveCore(player: IPlayer) {
+        val index = playersInCore.indexOf(player, true)
+        if (index < 0) return
+        playersInCore.removeIndex(index)
+        timesInCore.removeIndex(index)
+    }
+
+    private fun clearCore() {
+        playersInCore.clear()
+        timesInCore.clear()
+    }
+
+    /**
+     * Flashes torn copies of each player in the core, and asks the level to take each one who stayed for
+     * [BLACKHOLE_TAKE_TIME]; drops the ones that are no longer live or no longer pulled.
+     */
     private fun updatePlayersInCore(delta: Float) {
         if (playersInCore.isEmpty) return
         if (!blackHoleOpen) {
-            playersInCore.clear()
+            clearCore()
             return
         }
         for (i in playersInCore.size - 1 downTo 0)
-            if (!playersInCore[i].existenceState.liveAfterUpdate) playersInCore.removeIndex(i)
+            if (!playersInCore[i].existenceState.liveAfterUpdate) leaveCore(playersInCore[i])
+        for (i in 0 until playersInCore.size) {
+            timesInCore.incr(i, delta)
+            if (timesInCore[i] < BLACKHOLE_TAKE_TIME) continue
+            timesInCore[i] = 0f
+            requestToTake(playersInCore[i])
+        }
         tornCopyTimer.update(delta)
         if (!tornCopyTimer.isFinished()) return
         tornCopyTimer.reset()
         for (i in 0 until playersInCore.size) spawnTornCopy(playersInCore[i])
+    }
+
+    private fun requestToTake(player: IPlayer) {
+        GameLogger.debug(TAG, "requestToTake(): player=$player")
+        services.events.submitEvent(
+            Event(
+                EventType.PLAYER_IN_BLACK_HOLE, props(
+                    PlayerEventKeys.SLOT pairTo player.slot,
+                    PlayerEventKeys.ON_TAKEN pairTo closeOnPlayerTaken
+                )
+            )
+        )
+    }
+
+    /** Starts the fade out of an open black hole, so it does not take the same player again when he comes back. */
+    private fun closeBlackHole() {
+        if (blackHoleOpen) stateTimer.update(stateTimer.duration - BLACKHOLE_FADE_DUR - stateTimer.time)
     }
 
     private fun spawnTornCopy(player: IPlayer) {
@@ -1711,8 +1755,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             pullAlteration.forceX = 0f
             pullAlteration.forceY = 0f
             val player = fixture.getEntity().asPlayer
-            if (player != null && processState == ProcessState.END) playersInCore.removeValue(player, true)
-            else if (player != null && !isStrongestBlackHole(fixture.getBody())) playersInCore.removeValue(player, true)
+            if (player != null && processState == ProcessState.END) leaveCore(player)
+            else if (player != null && !isStrongestBlackHole(fixture.getBody())) leaveCore(player)
             else if (player != null) {
                 val playerBody = fixture.getBody()
                 val distance = playerBody.getCenter().dst(body.getCenter()) / ConstVals.PPM
