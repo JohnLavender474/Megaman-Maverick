@@ -120,14 +120,19 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusterF
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusters
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechAttackPattern
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCard
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCubeFormation
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistLane
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistMotion
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistPose
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistRam
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechHangarSprite
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechHealthStage
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechJawPlate
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechJawPlatePhase
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechMouthOrbs
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechMouthPattern
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechPose
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechRamKind
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechSide
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechSortie
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechStandUp
@@ -155,6 +160,7 @@ import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.HomingMissile
 import com.megaman.maverick.game.entities.projectiles.WilyPlaneBomb
+import com.megaman.maverick.game.entities.projectiles.WilyMechCube
 import com.megaman.maverick.game.entities.projectiles.WilyPlasmaPellet
 import com.megaman.maverick.game.entities.special.DrWily
 import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
@@ -428,7 +434,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         HOVER, REST, PREPARE, LUNGE, DIVE, PIN, CHARGE, SLINGSHOT, WALK, FRENZY_ROAR, COLLAPSE
     }
 
-    private enum class WilyPhase3State { IDLE, VEIN_TELL, PUNCH, SLAM, SLAM_PUNCH, DOUBLE_PUNCH }
+    private enum class WilyPhase3State {
+        IDLE, VEIN_TELL, PUNCH, RAM, SLAM, SLAM_PUNCH, DOUBLE_PUNCH, CUBES, CUBES_SLAM, MOUTH_ORBS
+    }
 
     private enum class WilyPhaseTransState { INIT, FLY_UP, PAUSE, POST_PAUSE, END }
 
@@ -1866,13 +1874,18 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
     /** Centers the glow frame on the point where the volley's pellets spawn; the art holds the jaw's place. */
     private fun placeMouthGlow(sprite: GameSprite) {
-        val shown = !defeated && !frozen && !phaseTransitionHandler.active &&
-            currentPhase == WilyFinalBossPhase.PHASE_1
-        val time = if (shown) phase1Handler.volleyWarmUpTime() else WilyVolleyWarmUp.NONE
+        val time = when {
+            defeated || frozen || phaseTransitionHandler.active -> WilyVolleyWarmUp.NONE
+            currentPhase == WilyFinalBossPhase.PHASE_1 -> phase1Handler.volleyWarmUpTime()
+            currentPhase == WilyFinalBossPhase.PHASE_3 -> phase3Handler.mouthWarmUpTime()
+            else -> WilyVolleyWarmUp.NONE
+        }
         sprite.hidden = !WilyVolleyWarmUp.glowShown(time)
         if (sprite.hidden) return
         sprite.setRegion(mouthGlowFrames[WilyVolleyWarmUp.glowFrame(time)])
-        val mouth = phase1Handler.volleyMouth(GameObjectPools.fetch(Vector2::class))
+        val mouth = GameObjectPools.fetch(Vector2::class)
+        if (currentPhase == WilyFinalBossPhase.PHASE_3) phase3Handler.mouthCenter(mouth)
+        else phase1Handler.volleyMouth(mouth)
         sprite.setCenter(mouth.x, mouth.y)
     }
 
@@ -6329,9 +6342,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     }
 
     private object Phase3ConstVals {
-        const val IDLE_DUR = 1f
-        const val IDLE_DUR_HARD = 0.7f
-
         /** The volley flies out this long after the plate is fully open. */
         const val VOLLEY_DELAY = 0.5f
 
@@ -6346,6 +6356,24 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         const val CANNON_BOTTOM_OFFSET_Y = 2f
         const val ORB_FLYOUT_BOTTOM_Y = -4f
+
+        /** Where the mouth orbs come out, in art px: between Dr. Wily's enclosure and the dropped plate. */
+        const val MOUTH_X = 128f
+        const val MOUTH_Y = 98f
+
+        /** Seconds a formed cube hangs before the first one aims, and from one cube's aim to the next. */
+        const val CUBE_HOLD_DUR = 0.5f
+        const val CUBE_INTERVAL = 0.55f
+        const val CUBE_INTERVAL_HARD = 0.4f
+
+        /** Tiles per second. */
+        const val CUBE_SPEED = 11f
+        const val CUBE_SPEED_HARD = 13.5f
+
+        /** Behind a slam: the first cube aims after the fist has landed. */
+        const val SLAM_CUBES = 2
+        const val SLAM_CUBES_HARD = 3
+        const val SLAM_CUBES_DELAY = 2.2f
     }
 
     private inner class Phase3Handler : PhaseHandler {
@@ -6418,6 +6446,24 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         private var orbLaunchSpeed = 0f
 
+        // The ram cards: the ramming fist, the rams still to come after it, and whether the next one dives
+        private var ramFist: WilyMechFist? = null
+        private var ramsLeft = 0
+        private var nextRamKind = WilyMechRamKind.LEVEL
+
+        private val cubes = Array<WilyMechCube>()
+        private val cubePlaces = Array<Vector2>()
+        private var cubeFormation = 0
+
+        /** The mouth orbs run on their own card, and in the plate card when phase 2 broke every barrel. */
+        private val mouthOrbs = WilyMechMouthOrbs { angle, aimed ->
+            spawnMouthOrb(
+                angle = angle,
+                aimed = aimed
+            )
+        }
+        private var mouthCards = 0
+
         private val startDealtCard: (WilyMechCard) -> Boolean = {
             card = it
             startCard()
@@ -6433,8 +6479,18 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             .transition(WilyPhase3State.VEIN_TELL, WilyPhase3State.DOUBLE_PUNCH) {
                 card == WilyMechCard.DOUBLE_PUNCH
             }
+            .transition(WilyPhase3State.VEIN_TELL, WilyPhase3State.RAM) {
+                card == WilyMechCard.PUNCH || card == WilyMechCard.DIVE_PUNCH
+            }
+            .transition(WilyPhase3State.VEIN_TELL, WilyPhase3State.CUBES) { card == WilyMechCard.CUBES }
+            .transition(WilyPhase3State.VEIN_TELL, WilyPhase3State.CUBES_SLAM) { card == WilyMechCard.CUBES_SLAM }
+            .transition(WilyPhase3State.VEIN_TELL, WilyPhase3State.MOUTH_ORBS) { card == WilyMechCard.MOUTH_ORBS }
             .transition(WilyPhase3State.VEIN_TELL, WilyPhase3State.PUNCH) { true }
             .transition(WilyPhase3State.PUNCH, WilyPhase3State.IDLE) { true }
+            .transition(WilyPhase3State.RAM, WilyPhase3State.IDLE) { true }
+            .transition(WilyPhase3State.CUBES, WilyPhase3State.IDLE) { true }
+            .transition(WilyPhase3State.CUBES_SLAM, WilyPhase3State.IDLE) { true }
+            .transition(WilyPhase3State.MOUTH_ORBS, WilyPhase3State.IDLE) { true }
             .transition(WilyPhase3State.SLAM, WilyPhase3State.IDLE) { true }
             .transition(WilyPhase3State.SLAM_PUNCH, WilyPhase3State.IDLE) { true }
             .transition(WilyPhase3State.DOUBLE_PUNCH, WilyPhase3State.IDLE) { true }
@@ -6449,8 +6505,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             GameLogger.debug(TAG, "Phase3Handler: onChangeState(): current=$current, previous=$previous")
             when (current) {
                 WilyPhase3State.IDLE -> {
-                    resetIdleTimer()
                     pattern.startStage(WilyMechHealthStage.of(getCurrentHealth()))
+                    resetIdleTimer()
                     damageLevel = pattern.stage.damageLevel
                 }
 
@@ -6460,7 +6516,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         private fun resetIdleTimer() = idleTimer.resetDuration(
-            if (services.gameState.hardMode) Phase3ConstVals.IDLE_DUR_HARD else Phase3ConstVals.IDLE_DUR
+            if (services.gameState.hardMode) pattern.stage.idleDurationHard else pattern.stage.idleDuration
         )
 
         /** The time into the pulse of the vein tell or the stand-up, or -1 outside ([WilyMechVeins.pulseFrame]). */
@@ -6469,6 +6525,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             val stateMachine = stateMachines.get(WilyFinalBossPhase.PHASE_3) ?: return -1f
             return if (stateMachine.getCurrentElement() == WilyPhase3State.VEIN_TELL) veinTellTimer.time else -1f
         }
+
+        private fun firesFromBarrel() = !phase2Handler.barrelBroken(-1) || !phase2Handler.barrelBroken(1) ||
+            !phase2Handler.barrelBroken(0)
 
         /**
          * The charge-up sound starts with the plate's tell: tell, drop and [Phase3ConstVals.VOLLEY_DELAY] add up to
@@ -6479,6 +6538,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             volleyFired = false
             plateClock = 0f
             requestToPlaySound(SoundAsset.CAPSULE_ORB_CHARGE_UP_SOUND, false)
+            if (!firesFromBarrel()) {
+                volleyFired = true
+                startMouthOrbs(WilyMechMouthPattern.AIMED_FAN)
+            }
         }
 
         override fun init(vararg params: Any) {
@@ -6493,6 +6556,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             clock = 0f
             cardStarted = false
             clearPunchCard()
+            clearAirAttacks()
             leftFistReplaceTimer.reset()
             rightFistReplaceTimer.reset()
             orbLaunchSpeed =
@@ -6591,6 +6655,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 stateMachines.get(WilyFinalBossPhase.PHASE_3) as StateMachine<WilyPhase3State>
 
             updateFistReplacements(delta)
+            forgetGoneCubes()
 
             when (phase3StateMachine.getCurrentElement()) {
                 WilyPhase3State.IDLE -> {
@@ -6611,6 +6676,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 }
 
                 WilyPhase3State.PUNCH -> if (updatePunchCard(delta)) phase3StateMachine.next()
+                WilyPhase3State.RAM -> if (updateRamCard()) phase3StateMachine.next()
+                WilyPhase3State.CUBES -> if (cubesLaunched()) phase3StateMachine.next()
+                WilyPhase3State.CUBES_SLAM -> if (updateCubesSlamCard()) phase3StateMachine.next()
+                WilyPhase3State.MOUTH_ORBS -> if (updateMouthCard(delta)) phase3StateMachine.next()
                 WilyPhase3State.SLAM -> if (updateSlamCard()) phase3StateMachine.next()
                 WilyPhase3State.SLAM_PUNCH -> if (updateSlamPunchCard(delta)) phase3StateMachine.next()
                 WilyPhase3State.DOUBLE_PUNCH -> if (updateDoublePunchCard(delta)) phase3StateMachine.next()
@@ -6627,21 +6696,21 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             cardStarted = pattern.deal(
                 bothFistsPresent = leftFist.present() && rightFist.present(),
                 riderOnRestingFist = ridden != null,
+                anyFistPresent = leftFist.present() || rightFist.present(),
                 start = startDealtCard
             ) != null
         }
 
-        /** The vein tell starts only when each fist that is there rests, and at least one is there. */
-        private fun fistsReady(): Boolean {
-            if (leftFist == null && rightFist == null) return false
-            return (leftFist == null || leftFist.resting()) && (rightFist == null || rightFist.resting())
-        }
+        /** The vein tell starts only when each fist that is there rests; with none, the cubes and the mouth attack. */
+        private fun fistsReady() =
+            (leftFist == null || leftFist.resting()) && (rightFist == null || rightFist.resting())
 
         private fun startCard() = when (card) {
-            WilyMechCard.PUNCH -> startPunchCard(chains = false)
-            WilyMechCard.PUNCH_PLATE, WilyMechCard.PUNCH_SORTIE ->
-                startPunchCard(chains = leftFist.present() && rightFist.present())
-
+            WilyMechCard.PUNCH, WilyMechCard.DIVE_PUNCH -> startRamCard()
+            WilyMechCard.PUNCH_PLATE, WilyMechCard.PUNCH_SORTIE -> startChainedPunchCard()
+            WilyMechCard.CUBES -> startCubesCard()
+            WilyMechCard.CUBES_SLAM -> startCubesSlamCard()
+            WilyMechCard.MOUTH_ORBS -> startMouthCard()
             WilyMechCard.DOUBLE_PUNCH -> startDoublePunchCard()
             WilyMechCard.SLAM -> startSlamCard(withPunch = false)
             WilyMechCard.SLAM_PUNCH -> startSlamCard(withPunch = true)
@@ -6789,32 +6858,227 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private fun WilyMechSide.other() = if (this == WilyMechSide.LEFT) WilyMechSide.RIGHT else WilyMechSide.LEFT
 
         /**
-         * Starts a punch, if a fist can throw it: the punch side alternates, and with one fist the other one punches.
-         * A punch [chains] into the plate only with both fists present (Q7; [WilyMechAttackPattern]). Returns false
-         * when no fist rests, or when the fist on the target wall still flies in.
+         * Starts the punch that chains into the plate or the sortie; the punch side alternates. The pattern deals it only
+         * with both fists present (Q7; [WilyMechAttackPattern]). Returns false when one of them does not rest.
          */
-        private fun startPunchCard(chains: Boolean): Boolean {
-            val side = when {
-                fistOf(nextPunchSide).resting() -> nextPunchSide
-                fistOf(nextPunchSide.other()).resting() -> nextPunchSide.other()
-                else -> return false
-            }
-            val far = fistOf(side.other())
-            if (far != null && far.state == WilyMechFistState.ENTERING) return false
+        private fun startChainedPunchCard(): Boolean {
+            val punch = fistOf(nextPunchSide)
+            val far = fistOf(nextPunchSide.other())
+            if (!punch.resting() || !far.resting()) return false
 
-            punchFist = fistOf(side)
+            punchFist = punch
             farFist = far
-            punchChainsHeadCard = chains
-            punchChainsSortie = chains && card == WilyMechCard.PUNCH_SORTIE
-            punchLane = if (chains) WilyMechFistLane.HIGH else nextPunchLane
+            punchChainsHeadCard = true
+            punchChainsSortie = card == WilyMechCard.PUNCH_SORTIE
+            punchLane = WilyMechFistLane.HIGH
             punchStarted = false
             headCardStarted = false
-            if (far.resting()) far!!.moveAway()
+            far!!.moveAway()
 
-            nextPunchSide = side.other()
-            if (!chains) nextPunchLane = nextPunchLane.otherLane()
-            GameLogger.debug(TAG, "Phase3Handler: startPunchCard(): side=$side, chainsPlate=$chains")
+            GameLogger.debug(TAG, "Phase3Handler: startChainedPunchCard(): side=$nextPunchSide, card=$card")
+            nextPunchSide = nextPunchSide.other()
             return true
+        }
+
+        /**
+         * The ram cards: the stage's count of rams one after another, one more in hard mode. A dive card starts with a
+         * dive and then takes turns with level rams. Returns false when no fist can ram.
+         */
+        private fun startRamCard(): Boolean {
+            ramsLeft = pattern.stage.rams + if (services.gameState.hardMode) 1 else 0
+            nextRamKind = if (card == WilyMechCard.DIVE_PUNCH) WilyMechRamKind.DIVE else WilyMechRamKind.LEVEL
+            return startRam()
+        }
+
+        /**
+         * The fist on the side away from Mega Man rams, so that it never lines up on top of him; the other fist rams when
+         * that one is missing. The fist that does not ram moves out of the way.
+         */
+        private fun startRam(): Boolean {
+            val playerLeft = targetPlayer.body.getCenter().x < room.getX() + room.getWidth() / 2f
+            val farSide = if (playerLeft) WilyMechSide.RIGHT else WilyMechSide.LEFT
+            val side = when {
+                fistOf(farSide)?.canRam() == true -> farSide
+                fistOf(farSide.other())?.canRam() == true -> farSide.other()
+                else -> return false
+            }
+            ramsLeft--
+            val fist = fistOf(side)!!
+            fist.ram(
+                kind = nextRamKind,
+                stuckDuration =
+                    if (ramsLeft > 0) WilyMechFistRam.STUCK_DUR_BETWEEN_RAMS else WilyMechFistRam.STUCK_DUR
+            )
+            GameLogger.debug(TAG, "Phase3Handler: startRam(): side=$side, kind=$nextRamKind, ramsLeft=$ramsLeft")
+            ramFist = fist
+            if (card == WilyMechCard.DIVE_PUNCH) nextRamKind =
+                if (nextRamKind == WilyMechRamKind.DIVE) WilyMechRamKind.LEVEL else WilyMechRamKind.DIVE
+            val other = fistOf(side.other())
+            if (other.resting()) other!!.moveAway()
+            return true
+        }
+
+        /** Returns true when the last ram's fist is back at rest (or gone); a fist that moved away then returns. */
+        private fun updateRamCard(): Boolean {
+            val fist = ramFist?.takeIf { it.existenceState.liveAfterUpdate }
+            if (fist != null && fist.state != WilyMechFistState.REST) return false
+            if (ramsLeft > 0 && startRam()) return false
+            leftFist?.takeIf { it.existenceState.liveAfterUpdate }?.returnToRest()
+            rightFist?.takeIf { it.existenceState.liveAfterUpdate }?.returnToRest()
+            clearPunchCard()
+            return true
+        }
+
+        private fun startCubesCard(): Boolean {
+            val hardMode = services.gameState.hardMode
+            spawnCubes(
+                count = pattern.stage.cubes + if (hardMode) 1 else 0,
+                firstDelay = WilyMechCube.APPEAR_DUR + Phase3ConstVals.CUBE_HOLD_DUR
+            )
+            return true
+        }
+
+        /** The cubes form as the fist rises, and hang there until it has landed: then they fly one by one. */
+        private fun startCubesSlamCard(): Boolean {
+            if (!startSlamCard(withPunch = false)) return false
+            spawnCubes(
+                count = if (services.gameState.hardMode) Phase3ConstVals.SLAM_CUBES_HARD else Phase3ConstVals.SLAM_CUBES,
+                firstDelay = Phase3ConstVals.SLAM_CUBES_DELAY
+            )
+            return true
+        }
+
+        private fun updateCubesSlamCard(): Boolean {
+            if (!cubesLaunched()) return false
+            return updateSlamCard()
+        }
+
+        private fun spawnCubes(count: Int, firstDelay: Float) {
+            val playerCenter = targetPlayer.body.getCenter()
+            val places = WilyMechCubeFormation.places(
+                order = cubeFormation++,
+                count = count,
+                player = GameObjectPools.fetch(Vector2::class).set(
+                    WilyMechFistMotion.toArtX(
+                        room = room,
+                        gameX = playerCenter.x
+                    ),
+                    WilyMechFistMotion.toArtY(
+                        room = room,
+                        gameY = playerCenter.y
+                    )
+                ),
+                out = cubePlaces
+            )
+            val hardMode = services.gameState.hardMode
+            val interval = if (hardMode) Phase3ConstVals.CUBE_INTERVAL_HARD else Phase3ConstVals.CUBE_INTERVAL
+            val speed = if (hardMode) Phase3ConstVals.CUBE_SPEED_HARD else Phase3ConstVals.CUBE_SPEED
+            for (i in 0 until places.size) {
+                val cube = MegaEntityFactory.fetch(WilyMechCube::class)!!
+                cube.spawn(
+                    props(
+                        ConstKeys.OWNER pairTo this@WilyFinalBoss,
+                        ConstKeys.POSITION pairTo WilyMechFistMotion.toGame(
+                            room = room,
+                            artX = places[i].x,
+                            artY = places[i].y,
+                            out = GameObjectPools.fetch(Vector2::class)
+                        ),
+                        ConstKeys.DELAY pairTo firstDelay + i * interval,
+                        ConstKeys.PLAYER pairTo targetPlayer,
+                        ConstKeys.SPEED pairTo speed * ConstVals.PPM,
+                        ConstKeys.ROOM pairTo room,
+                        ConstKeys.CULL_OUT_OF_BOUNDS pairTo false
+                    )
+                )
+                cubes.add(cube)
+            }
+            requestToPlaySound(SoundAsset.DISAPPEARING_BLOCK_SOUND, false)
+        }
+
+        private fun forgetGoneCubes() {
+            for (i in cubes.size - 1 downTo 0) if (!cubes[i].existenceState.liveAfterUpdate) cubes.removeIndex(i)
+        }
+
+        private fun cubesLaunched(): Boolean {
+            for (i in 0 until cubes.size) if (cubes[i].launchPending) return false
+            return true
+        }
+
+        /** The plate opens with no punch, for one mouth pattern; the stage's patterns take turns. */
+        private fun startMouthCard(): Boolean {
+            jawPlate.open()
+            volleyFired = true
+            val patterns = pattern.stage.mouthPatterns
+            startMouthOrbs(patterns[mouthCards++ % patterns.size])
+            requestToPlaySound(SoundAsset.CAPSULE_ORB_CHARGE_UP_SOUND, false)
+            return true
+        }
+
+        private fun startMouthOrbs(pattern: WilyMechMouthPattern) = mouthOrbs.start(
+            pattern = pattern,
+            hardMode = services.gameState.hardMode,
+            sweepsFromLeft = targetPlayer.body.getCenter().x > room.getX() + room.getWidth() / 2f
+        )
+
+        /** Returns true when the plate has closed again. */
+        private fun updateMouthCard(delta: Float): Boolean {
+            jawPlate.update(delta)
+            setHeadFixtures()
+            updateMouthOrbs(delta)
+            return jawPlate.phase == WilyMechJawPlatePhase.CLOSED
+        }
+
+        /** The mouth shoots only while the plate is fully open. */
+        private fun updateMouthOrbs(delta: Float) {
+            if (jawPlate.phase == WilyMechJawPlatePhase.CLOSE || jawPlate.phase == WilyMechJawPlatePhase.CLOSED)
+                mouthOrbs.stop()
+            if (jawPlate.phase != WilyMechJawPlatePhase.OPEN || !mouthOrbs.update(delta)) return
+            requestToPlaySound(
+                if (mouthOrbs.pattern == WilyMechMouthPattern.SWEEP) SoundAsset.ENEMY_BULLET_SOUND
+                else SoundAsset.SOLAR_BLAZE_SOUND,
+                false
+            )
+        }
+
+        fun mouthWarmUpTime() = mouthOrbs.warmUpTime().takeIf { jawPlate.phase == WilyMechJawPlatePhase.OPEN }
+            ?: WilyVolleyWarmUp.NONE
+
+        fun mouthCenter(out: Vector2) = WilyMechFistMotion.toGame(
+            room = room,
+            artX = Phase3ConstVals.MOUTH_X,
+            artY = Phase3ConstVals.MOUTH_Y,
+            out = out
+        )
+
+        /** One orb out of the mouth, [angle] degrees to the right of straight down or, [aimed], of the line to Mega Man. */
+        private fun spawnMouthOrb(angle: Float, aimed: Boolean) {
+            val mouth = mouthCenter(GameObjectPools.fetch(Vector2::class))
+            val trajectory = GameObjectPools.fetch(Vector2::class).set(0f, -1f)
+            if (aimed) {
+                trajectory.set(targetPlayer.body.getCenter()).sub(mouth)
+                if (trajectory.isZero) trajectory.set(0f, -1f)
+            }
+            val speed = if (services.gameState.hardMode) WilyMechMouthOrbs.SPEED_HARD else WilyMechMouthOrbs.SPEED
+            trajectory.nor().scl(speed * ConstVals.PPM).rotateDeg(angle)
+            val orb = MegaEntityFactory.fetch(WilyPlasmaPellet::class)!!
+            orb.spawn(
+                props(
+                    ConstKeys.POSITION pairTo mouth,
+                    ConstKeys.TRAJECTORY pairTo trajectory,
+                    ConstKeys.OWNER pairTo this@WilyFinalBoss,
+                    ConstKeys.GROUND pairTo groundBlocks
+                )
+            )
+        }
+
+        /** The cubes break where they are, and the mouth stops. */
+        private fun clearAirAttacks() {
+            for (i in 0 until cubes.size) if (cubes[i].existenceState.liveAfterUpdate) cubes[i].breakApart()
+            cubes.clear()
+            cubeFormation = 0
+            mouthOrbs.stop()
+            mouthCards = 0
         }
 
         /**
@@ -6861,6 +7125,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             punchFist = null
             farFist = null
             slamFist = null
+            ramFist = null
+            ramsLeft = 0
             cardClock = 0f
             punchStarted = false
             punchChainsHeadCard = false
@@ -6879,7 +7145,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             val second = fistOf(nextPunchSide.other())
             if (!first.resting() || !second.resting()) {
                 card = WilyMechCard.PUNCH
-                return startPunchCard(chains = false)
+                return startRamCard()
             }
             first!!.punch(
                 lane = WilyMechFistLane.LOW,
@@ -6956,6 +7222,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             plateClock += delta
             jawPlate.update(delta)
             setHeadFixtures()
+            updateMouthOrbs(delta)
             if (!volleyFired && jawPlate.phase == WilyMechJawPlatePhase.OPEN &&
                 jawPlate.time >= Phase3ConstVals.VOLLEY_DELAY
             ) {
@@ -6982,7 +7249,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         /** True while the plate is fully open: the only time the cannons show. */
-        fun cannonsShown() = jawPlate.phase == WilyMechJawPlatePhase.OPEN && !punchChainsSortie
+        fun cannonsShown() = jawPlate.phase == WilyMechJawPlatePhase.OPEN && !punchChainsSortie &&
+            stateMachines.get(WilyFinalBossPhase.PHASE_3).getCurrentElement() != WilyPhase3State.MOUTH_ORBS
 
         fun volleyPending() = !volleyFired
 
@@ -7087,6 +7355,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             clock = 0f
             cardStarted = false
             clearPunchCard()
+            clearAirAttacks()
             leftFist?.destroy()
             leftFist = null
             rightFist?.destroy()
