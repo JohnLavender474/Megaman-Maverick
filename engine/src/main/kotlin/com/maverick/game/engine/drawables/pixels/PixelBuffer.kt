@@ -7,7 +7,11 @@ import com.badlogic.gdx.utils.Disposable
 import java.nio.ByteOrder
 import java.nio.IntBuffer
 
-class PixelBuffer(val width: Int, val height: Int) : Disposable {
+class PixelBuffer(
+    val width: Int,
+    val height: Int,
+    private val wrap: Texture.TextureWrap = Texture.TextureWrap.ClampToEdge
+) : Disposable {
 
     val rgbaPixels = IntArray(width * height)
     val region: TextureRegion
@@ -22,11 +26,12 @@ class PixelBuffer(val width: Int, val height: Int) : Disposable {
         require(width > 0 && height > 0) { "A pixel buffer needs a size above 0: width=$width, height=$height" }
     }
 
-    fun upload() {
+    fun upload(source: IntArray = rgbaPixels) {
+        require(source.size == width * height) { "The buffer needs ${width * height} pixels, not ${source.size}" }
         if (pixmap == null) create()
         val ints = ints!!
         ints.clear()
-        ints.put(rgbaPixels)
+        ints.put(source)
         texture!!.draw(pixmap!!, 0, 0)
     }
 
@@ -44,6 +49,7 @@ class PixelBuffer(val width: Int, val height: Int) : Disposable {
         pixmap.blending = Pixmap.Blending.None
         val texture = Texture(pixmap)
         texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest)
+        texture.setWrap(wrap, wrap)
         ints = pixmap.pixels.duplicate().order(ByteOrder.BIG_ENDIAN).asIntBuffer()
         this.pixmap = pixmap
         this.texture = texture

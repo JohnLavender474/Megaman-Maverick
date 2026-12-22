@@ -18,6 +18,10 @@ class PixelBufferTest : DescribeSpec({
             shouldThrow<IllegalArgumentException> { PixelBuffer(0, 4) }
         }
 
+        it("takes only a source with one int per pixel") {
+            shouldThrow<IllegalArgumentException> { PixelBuffer(4, 4).upload(IntArray(15)) }
+        }
+
         it("can be disposed before the first upload") {
             PixelBuffer(4, 4).dispose()
         }

@@ -27,6 +27,15 @@ class StormLookTime {
 
     private var gustSeen = false
 
+    fun copyFrom(other: StormLookTime) {
+        frontTime = other.frontTime
+        tailTime = other.tailTime
+        motionTime = other.motionTime
+        visible = other.visible
+        skyStep = other.skyStep
+        gustSeen = other.gustSeen
+    }
+
     fun reset() {
         gustSeen = false
         visible = false
