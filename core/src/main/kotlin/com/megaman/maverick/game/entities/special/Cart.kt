@@ -75,7 +75,10 @@ class Cart(services: MegaServices) : Block(services), ISpritesEntity, IAnimatedE
     private val moving: Boolean
         get() = abs(body.physics.velocity.x) > MIN_VEL_X * ConstVals.PPM
 
-    private val jumpCarry = CartJumpCarry(cart = this, players = players)
+    private val jumpCarry = CartJumpCarry(
+        cart = this,
+        players = players
+    )
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")

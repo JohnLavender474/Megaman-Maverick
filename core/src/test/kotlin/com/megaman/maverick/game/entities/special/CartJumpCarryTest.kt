@@ -24,8 +24,10 @@ import com.megaman.maverick.game.players.TestBodyPlayer
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.FixtureType
+import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.isSensing
 import com.megaman.maverick.game.world.body.setBodySense
 import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
@@ -81,7 +83,11 @@ private class CartJumpRig(wallX: Float? = null) {
 
         player = TestBodyPlayer(services)
         player.body.putProperty(ConstKeys.ENTITY, player)
-        val feet = Fixture(player.body, FixtureType.FEET, GameRectangle().setSize(0.5f * PPM, 0.2f * PPM))
+        val feet = Fixture(
+            body = player.body,
+            type = FixtureType.FEET,
+            rawShape = GameRectangle().setSize(0.5f * PPM, 0.2f * PPM)
+        )
         feet.offsetFromBodyAttachment.y = -player.body.getHeight() / 2f
         feet.setEntity(player)
         player.body.addFixture(feet)

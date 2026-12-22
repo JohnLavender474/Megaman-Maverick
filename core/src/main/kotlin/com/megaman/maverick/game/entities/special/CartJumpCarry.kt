@@ -10,13 +10,17 @@ import com.megaman.maverick.game.entities.damaged
 import com.megaman.maverick.game.entities.feetFixture
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.world.body.BodySense
+import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.isSensing
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sign
 
-class CartJumpCarry(private val cart: Cart, private val players: MegaPlayers) {
+class CartJumpCarry(
+    private val cart: Cart,
+    private val players: MegaPlayers
+) {
 
     companion object {
         private const val MAX_FORWARD_SPEED = 10f
@@ -50,8 +54,16 @@ class CartJumpCarry(private val cart: Cart, private val players: MegaPlayers) {
             if (wasStanding && !standing[index]) carryVelocitiesX[index] = cart.body.physics.velocity.x
 
             if (carryVelocitiesX[index] == 0f) continue
-            if (standing[index] || endsCarry(player, carryVelocitiesX[index])) carryVelocitiesX[index] = 0f
-            else carry(player, carryVelocitiesX[index], delta)
+            val ends = standing[index] || endsCarry(
+                player = player,
+                carryVelocityX = carryVelocitiesX[index]
+            )
+            if (ends) carryVelocitiesX[index] = 0f
+            else carry(
+                player = player,
+                carryVelocityX = carryVelocitiesX[index],
+                delta = delta
+            )
         }
     }
 
@@ -61,13 +73,16 @@ class CartJumpCarry(private val cart: Cart, private val players: MegaPlayers) {
         return player.damaged || player.body.isSensing(wallAhead) ||
             player.body.isSensing(BodySense.FEET_ON_GROUND) || player.body.isSensing(BodySense.IN_WATER) ||
             player.isBehaviorActive(BehaviorType.CLIMBING) || player.isBehaviorActive(BehaviorType.AIR_DASHING) ||
-            player.isBehaviorActive(BehaviorType.WALL_SLIDING)
+            player.isBehaviorActive(BehaviorType.WALL_SLIDING) || player.isBehaviorActive(BehaviorType.JETPACKING)
     }
 
     private fun carry(player: IPlayer, carryVelocityX: Float, delta: Float) {
         val direction = sign(carryVelocityX)
         val ownForwardSpeed = max(0f, player.body.physics.velocity.x * direction)
         val speed = min(abs(carryVelocityX), max(0f, MAX_FORWARD_SPEED * ConstVals.PPM - ownForwardSpeed))
-        player.body.translate(speed * direction * delta, 0f)
+        player.body.translate(
+            x = speed * direction * delta,
+            y = 0f
+        )
     }
 }
