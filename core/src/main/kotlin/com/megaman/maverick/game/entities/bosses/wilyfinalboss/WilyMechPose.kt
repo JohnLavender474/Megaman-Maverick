@@ -70,11 +70,11 @@ object WilyMechPose {
     const val JAW_PLATE_DRAW_VALUE = 9
     const val JAW_SPARK_DRAW_VALUE = 11
 
-    /** A fist's glow, flame and tether: over the head and the jaw plate, under the fist (owner, 2026-12-20). */
+    /** A fist's glow and flame: over the head and the jaw plate, under the fist (owner, 2026-12-20). */
     const val FIST_PARTS_DRAW_VALUE = 12
 
     /**
-     * The fist entities and the stand-up's fists: over the head and the jaw plate in every state, so that a punch,
+     * The fist entities, also in the stand-up: over the head and the jaw plate in every state, so that a punch,
      * a slam's track or a move-away that crosses the head passes in front of it (owner, 2026-12-20).
      */
     const val FIST_DRAW_VALUE = 13

@@ -292,12 +292,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private const val SCREEN_FLASH_PRIORITY = 20
         private const val SCREEN_FLASH_REGION = "white"
 
-        /** The fists of the stand-up: drawn by the boss, harmless; the fist entities spawn when the fight starts. */
-        const val STAND_UP_FIST_LEFT = "stand_up_fist_left"
-        const val STAND_UP_FIST_RIGHT = "stand_up_fist_right"
         private val LINK_SPARK_KEYS = Array(WilyMechVeins.PORT_JOINTS.size) { "mech_link_spark_$it" }
         private val jawPlateLightFrames = Array<TextureRegion>()
-        private val standUpFistLightFrames = Array<TextureRegion>()
         private val linkSparkFrames = Array<TextureRegion>()
 
         private const val STAND_UP_SHAKE_DUR = 0.4f
@@ -637,26 +633,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     0,
                     WilyMechJawPlate.CELL_WIDTH,
                     WilyMechJawPlate.CELL_HEIGHT
-                )
-            )
-            val fistLight = bossAtlas.findRegion(WilyMechFist.SIDE_LIGHT)
-            for (i in 0 until WilyMechPose.LIGHT_FRAMES) standUpFistLightFrames.add(
-                TextureRegion(
-                    fistLight,
-                    i * WilyMechFistMotion.SIDE_CELL_WIDTH,
-                    0,
-                    WilyMechFistMotion.SIDE_CELL_WIDTH,
-                    WilyMechFistMotion.SIDE_CELL_HEIGHT
-                )
-            )
-            regions.put(
-                WilyMechFist.DOWN_TELL,
-                TextureRegion(
-                    bossAtlas.findRegion(WilyMechFist.DOWN_TELL),
-                    0,
-                    0,
-                    WilyMechFistMotion.DOWN_CELL_WIDTH,
-                    WilyMechFistMotion.DOWN_CELL_HEIGHT
                 )
             )
             val linkSpark = bossAtlas.findRegion(WilyMechStandUp.LINK_SPARK_REGION)
@@ -1283,10 +1259,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         .preProcess { _, sprite -> placeJawPlate(sprite) }
         .sprite(JAW_SPARK, mechPartSprite(WilyMechPose.JAW_SPARK_DRAW_VALUE))
         .preProcess { _, sprite -> placeJawSpark(sprite) }
-        .sprite(STAND_UP_FIST_LEFT, mechPartSprite(WilyMechPose.FIST_DRAW_VALUE))
-        .preProcess { _, sprite -> placeStandUpFist(sprite, WilyMechSide.LEFT) }
-        .sprite(STAND_UP_FIST_RIGHT, mechPartSprite(WilyMechPose.FIST_DRAW_VALUE))
-        .preProcess { _, sprite -> placeStandUpFist(sprite, WilyMechSide.RIGHT) }
         .also { builder -> addLinkSparkSprites(builder) }
         .sprite(SCREEN_FLASH, GameSprite(DrawingPriority(DrawingSection.FOREGROUND, SCREEN_FLASH_PRIORITY)))
         .preProcess { _, sprite -> placeScreenFlash(sprite) }
@@ -1553,52 +1525,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 )
             }
         }
-    }
-
-    /**
-     * A fist of the stand-up, drawn by the boss (no fixtures): it rises with the mech at its rest place in the light
-     * level of the mech, then smashes the arena platform on its side, if one is there ([WilyMechStandUp.smashFist]).
-     */
-    private fun placeStandUpFist(sprite: GameSprite, side: WilyMechSide) {
-        val frame = mechLightFrame()
-        sprite.hidden = !standUpShown() || frame == WilyMechPose.LYING_SILHOUETTE_FRAME
-        if (sprite.hidden) return
-        val restX = WilyMechFistMotion.mirrorX(
-            x = WilyMechFistMotion.REST_X,
-            side = side
-        )
-        val restY = WilyMechFistMotion.REST_Y + mechDropY()
-        val center = GameObjectPools.fetch(Vector2::class)
-        val hit = phaseTransitionHandler.smashHit(
-            side = side,
-            out = GameObjectPools.fetch(Vector2::class)
-        )
-        val pose = if (hit == null) {
-            center.set(restX, restY)
-            WilyMechFistPose.SIDE
-        } else WilyMechStandUp.smashFist(
-            time = phaseTransitionHandler.standUpClock,
-            restX = restX,
-            restY = restY,
-            hitX = hit.x,
-            hitY = hit.y,
-            out = center
-        )
-        val down = pose == WilyMechFistPose.DOWN
-        sprite.setRegion(if (down) regions[WilyMechFist.DOWN_TELL] else standUpFistLightFrames[frame])
-        sprite.setFlip(!down && side == WilyMechSide.RIGHT, false)
-        val cellX = center.x -
-            if (down) WilyMechFistMotion.DOWN_CENTER_IN_CELL_X else WilyMechFistMotion.SIDE_CENTER_IN_CELL_X
-        val cellY = center.y -
-            if (down) WilyMechFistMotion.DOWN_CENTER_IN_CELL_Y else WilyMechFistMotion.SIDE_CENTER_IN_CELL_Y
-        val width = if (down) WilyMechFistMotion.DOWN_CELL_WIDTH else WilyMechFistMotion.SIDE_CELL_WIDTH
-        val height = if (down) WilyMechFistMotion.DOWN_CELL_HEIGHT else WilyMechFistMotion.SIDE_CELL_HEIGHT
-        val px = ConstVals.GAME_PX_PER_NES_PX
-        sprite.setSize(width * px, height * px)
-        sprite.setPosition(
-            room.getX() + MathUtils.round(cellX) * px,
-            room.getMaxY() - (MathUtils.round(cellY) + height) * px
-        )
     }
 
     /** The white flash over the game camera's view at the stand-up's light-up; not over the HUD (the UI camera). */
@@ -6500,11 +6426,56 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             resetIdleTimer()
         }
 
-        /** The fight starts as the stand-up ends: the fists spawn at rest, where the stand-up drew them. */
-        fun startFight() {
-            GameLogger.debug(TAG, "Phase3Handler: startFight()")
+        /** The fists of the whole fight, from the start of the stand-up: [placeStandUpFists] raises them. */
+        fun spawnStandUpFists() {
             leftFist = spawnFist(side = WilyMechSide.LEFT, enters = false)
             rightFist = spawnFist(side = WilyMechSide.RIGHT, enters = false)
+        }
+
+        /** Puts both fists where the stand-up has them at its clock. */
+        fun placeStandUpFists() {
+            placeStandUpFist(leftFist!!)
+            placeStandUpFist(rightFist!!)
+        }
+
+        /**
+         * A fist rises with the mech at its rest place in the light level of the mech, smashes the arena platform on its
+         * side, if one is there ([WilyMechStandUp.smashFist]), and at rest again slides its top plate out.
+         */
+        private fun placeStandUpFist(fist: WilyMechFist) {
+            val time = phaseTransitionHandler.standUpClock
+            val restX = WilyMechFistMotion.mirrorX(
+                x = WilyMechFistMotion.REST_X,
+                side = fist.side
+            )
+            val restY = WilyMechFistMotion.REST_Y + mechDropY()
+            val center = GameObjectPools.fetch(Vector2::class).set(restX, restY)
+            val hit = phaseTransitionHandler.smashHit(
+                side = fist.side,
+                out = GameObjectPools.fetch(Vector2::class)
+            )
+            val pose = if (hit == null) WilyMechFistPose.SIDE else WilyMechStandUp.smashFist(
+                time = time,
+                restX = restX,
+                restY = restY,
+                hitX = hit.x,
+                hitY = hit.y,
+                out = center
+            )
+            fist.standUp(
+                artX = center.x,
+                artY = center.y,
+                pose = pose,
+                lightFrame = mechLightFrame(),
+                plateRatio = WilyMechStandUp.fistPlateRatio(time)
+            )
+        }
+
+        /** The fight starts as the stand-up ends: the fists that rose with the mech light their rockets. */
+        fun startFight() {
+            GameLogger.debug(TAG, "Phase3Handler: startFight()")
+            leftFist!!.startFight()
+            rightFist!!.startFight()
             resetIdleTimer()
             setHeadFixtures()
         }
@@ -7182,6 +7153,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             phase3Handler.dockedBodyCenter(dockCenter)
             body.setCenter(driftFrom)
             findPlatforms()
+            phase3Handler.spawnStandUpFists()
         }
 
         /**
@@ -7257,6 +7229,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (WilyMechStandUp.beatIn(WilyMechStandUp.LIT_TIME, from, to))
                 requestToPlaySound(SoundAsset.VOLT_SOUND, false)
             if (WilyMechStandUp.beatIn(WilyMechStandUp.SMASH_HIT_TIME, from, to)) smashPlatforms()
+            // Not before the rise: the first tick can run before the queued spawn of the fists
+            if (to >= WilyMechStandUp.RISE_START) phase3Handler.placeStandUpFists()
+            if (WilyMechStandUp.beatIn(WilyMechStandUp.FIST_PLATE_LOCK_TIME, from, to))
+                requestToPlaySound(SoundAsset.POUND_SOUND, false)
             if (WilyMechStandUp.beatIn(WilyMechStandUp.PLATE_CLOSE_TIME, from, to)) phase3Handler.jawPlate.close()
             if (to > WilyMechStandUp.PLATE_CLOSE_TIME) phase3Handler.jawPlate.update(delta)
 
