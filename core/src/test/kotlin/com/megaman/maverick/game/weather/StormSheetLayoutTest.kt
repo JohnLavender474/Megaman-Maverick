@@ -84,20 +84,12 @@ class StormSheetLayoutTest : DescribeSpec({
 
     fun gust(time: Float) = look(StormPhase.GUST, time)
 
-    fun layOut(
-        time: StormLookTime,
-        room: Room,
-        viewLeft: Int = VIEW_LEFT,
-        viewTop: Int = VIEW_TOP,
-        margin: Int = 0,
-        sunlight: Boolean = true
-    ) = layout.layOut(
+    fun layOut(time: StormLookTime, room: Room, viewLeft: Int = VIEW_LEFT, sunlight: Boolean = true) = layout.layOut(
         time = time,
         room = room.rects,
         wind = room.map.wind,
         viewLeft = StormRoomRects.windLeft(viewLeft, viewLeft + W, room.map.wind),
-        viewTop = viewTop,
-        margin = margin,
+        viewTop = VIEW_TOP,
         sunlightEnabled = sunlight,
         quads = quads
     )
@@ -363,37 +355,6 @@ class StormSheetLayoutTest : DescribeSpec({
             layOut(gust(1f), room(), sunlight = false)
             quads.isEmpty(StormSheetLayer.SHINE) shouldBe true
             sheetsOf(StormSheetLayer.VEIL).contains(StormSheet.SUN_HALO) shouldNotBe true
-        }
-    }
-
-    describe("the margin") {
-
-        for (wind in listOf(Facing.LEFT, Facing.RIGHT)) it("changes no px of the view, wind $wind") {
-            val room = room(rock, wind = wind)
-            layout.actorGaps.addPlayer(x = if (wind == Facing.LEFT) 150f else -150f, y = -40f, radius = 22f)
-            for (time in stormTimes()) for (layer in StormSheetLayer.entries) {
-                layOut(time, room)
-                pixels.draw(quads, layer, VIEW_LEFT, wind)
-                val sheets = pixels.sheets.copyOf()
-                val sources = pixels.sources.copyOf()
-
-                layOut(time, room, margin = StormLayoutAhead.MARGIN)
-                pixels.draw(quads, layer, VIEW_LEFT, wind)
-
-                for (i in sheets.indices) {
-                    val isSame = pixels.sheets[i] == sheets[i] && (sheets[i] == null || pixels.sources[i] == sources[i])
-                    if (!isSame) withClue("$layer at ${i % W},${i / W}, ${time.frontTime}") { isSame shouldBe true }
-                }
-            }
-        }
-
-        it("fills the whole view with the veil after the camera moved by the margin to any side") {
-            val margin = StormLayoutAhead.MARGIN
-            for (dx in listOf(-margin, margin)) for (dy in listOf(-margin, margin)) {
-                layOut(gust(1f), room(), viewLeft = VIEW_LEFT + dx, viewTop = VIEW_TOP + dy, margin = margin)
-                pixels.draw(quads, StormSheetLayer.VEIL, VIEW_LEFT, Facing.LEFT)
-                withClue("$dx,$dy") { pixels.sheets.count { it == null } shouldBe 0 }
-            }
         }
     }
 
