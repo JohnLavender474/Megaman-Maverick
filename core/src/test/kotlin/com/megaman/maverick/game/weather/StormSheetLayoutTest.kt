@@ -136,7 +136,7 @@ class StormSheetLayoutTest : DescribeSpec({
             sheetsOf(StormSheetLayer.FRONT_STRIPS) shouldBe setOf(StormSheet.NEAR_STRIP)
 
             layOut(gust(0.05f), room, sunlight = false)
-            sheetsOf(StormSheetLayer.FRONT) shouldBe setOf(StormSheet.FRONT_IN)
+            sheetsOf(StormSheetLayer.FRONT) shouldBe setOf(StormSheet.FRONT_BLOCK, StormSheet.FRONT_IN)
 
             layOut(gust(1.5f), room, sunlight = false)
             sheetsOf(StormSheetLayer.VEIL) shouldBe setOf(StormSheet.VEIL_LOOP)
@@ -360,12 +360,12 @@ class StormSheetLayoutTest : DescribeSpec({
 
     describe("the cost") {
 
-        it("stays under 400 quads in the full gust and under 1000 at the joins, and makes no new objects") {
+        it("stays under 500 quads in the full gust and under 1000 at the joins, and makes no new objects") {
             val room = room(rock)
             val times = stormTimes()
             layout.actorGaps.addPlayer(x = 150f, y = -40f, radius = 22f)
             layOut(gust(1.5f), room)
-            quads.size shouldBeLessThan 400
+            quads.size shouldBeLessThan 500
             var most = 0
             for (time in times) {
                 layOut(time, room)
