@@ -15,7 +15,6 @@ class JumpPlan {
     var facing = Facing.RIGHT
 }
 
-/** A cling to a wall face for [clingDuration] at [clingFallSpeed], then a kick away from the wall. In tiles, seconds. */
 class WallKickDef(
     val speedAway: Float,
     val speedUp: Float,
@@ -90,9 +89,8 @@ class JumpPlanner(
     }
 
     /**
-     * Plans the arcs of [plan] first. When all fail, each arc that touched a wall face goes on with wall kicks, also the
-     * arcs that start away from [facing], and the quickest climb to the [goal] wins. [minLandingY] is the lowest local y
-     * that [goal] accepts: an arc that falls below it with no wall face left to find stops early.
+     * [minLandingY] is the lowest local y that [goal] accepts: an arc that falls below it with no wall face left to
+     * find stops early. The arc may start away from [facing]: read [JumpPlan.facing].
      */
     fun planWithKicks(
         facing: Facing,
@@ -143,10 +141,7 @@ class JumpPlanner(
         return quickest < NO_CLIMB
     }
 
-    /**
-     * Plans the kick from the wall on [side] that the owner touches now. False when the arc at ([localVelocityX],
-     * [localVelocityY]) reaches the [goal] without a kick, or when no chain of kicks reaches it.
-     */
+    /** Also false when the arc at ([localVelocityX], [localVelocityY]) reaches the [goal] without a kick. */
     fun planKick(
         side: Facing,
         direction: Direction,
@@ -158,7 +153,10 @@ class JumpPlanner(
     ): Boolean {
         val kick = wallKick!!
         startAtOwner(direction)
-        val face = findClingFace(direction, side)
+        val face = findClingFace(
+            direction = direction,
+            side = side
+        )
         if (face == GroundProbe.NO_WALL) return false
         climbContact.x = if (side == Facing.RIGHT) face - arc.getWidth() else face
         climbContact.y = arc.getY()
@@ -189,10 +187,13 @@ class JumpPlanner(
         return true
     }
 
-    /** True while the owner touches a wall face on [side] that it can cling to. */
     fun canCling(side: Facing, direction: Direction): Boolean {
         startAtOwner(direction)
-        return findClingFace(direction, side) != GroundProbe.NO_WALL
+        val face = findClingFace(
+            direction = direction,
+            side = side
+        )
+        return face != GroundProbe.NO_WALL
     }
 
     private fun fliesFromTakeOff(
@@ -239,7 +240,6 @@ class JumpPlanner(
         return false
     }
 
-    /** The time of the chain of clings and kicks from [start] to the [goal], or [NO_CLIMB]. */
     private fun climbTime(
         direction: Direction,
         start: WallContact,
@@ -255,7 +255,12 @@ class JumpPlanner(
         while (time < MAX_CLIMB_TIME) {
             arc.setX(clingX)
             arc.setY(clingY - slide)
-            if (hitsSolidOrDeath(direction) || findClingFace(direction, side) == GroundProbe.NO_WALL) return NO_CLIMB
+            if (hitsSolidOrDeath(direction)) return NO_CLIMB
+            val face = findClingFace(
+                direction = direction,
+                side = side
+            )
+            if (face == GroundProbe.NO_WALL) return NO_CLIMB
             time += kick.clingDuration
 
             val kickX = -side.value * kick.speedAway * ppm
@@ -279,7 +284,11 @@ class JumpPlanner(
     }
 
     private fun startAtOwner(direction: Direction) {
-        GravityFrame.toLocal(direction, owner.body.getBounds(bodyBounds), arc)
+        GravityFrame.toLocal(
+            direction = direction,
+            world = owner.body.getBounds(bodyBounds),
+            out = arc
+        )
     }
 
     /**
@@ -337,7 +346,7 @@ class JumpPlanner(
                 direction = direction,
                 side = if (stepX > 0f) Facing.RIGHT else Facing.LEFT,
                 time = time,
-                contact = contact!!
+                contact = contact
             )
             if (stopAtContact && contact.found) return false
         }
@@ -361,9 +370,19 @@ class JumpPlanner(
         val tolerance = EDGE_TOLERANCE * ppm
         val reach = WALL_REACH * ppm + maxSpeedForward * ppm * fixedStep()
         val stripX = if (side == Facing.RIGHT) arc.getMaxX() - tolerance else arc.getX() - reach
-        localArea.set(stripX, arc.getY() + tolerance, reach + tolerance, arc.getHeight() - 2f * tolerance)
+        localArea.set(
+            x = stripX,
+            y = arc.getY() + tolerance,
+            width = reach + tolerance,
+            height = arc.getHeight() - 2f * tolerance
+        )
+        GravityFrame.toWorld(
+            direction = direction,
+            local = localArea,
+            out = worldArea
+        )
         return probe.findClingFace(
-            area = GravityFrame.toWorld(direction, localArea, worldArea),
+            area = worldArea,
             direction = direction,
             side = side
         )

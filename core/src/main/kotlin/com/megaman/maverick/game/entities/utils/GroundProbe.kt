@@ -137,15 +137,18 @@ class GroundProbe(private val owner: IBodyEntity, private val levelState: LevelS
     }
 
     /**
-     * The local x of the wall face in [area] that a body can cling to, or [NO_WALL]. The face must cover the middle of
-     * the height of [area]. One block in [area] that moves, or that does not count for side touches, refuses the whole
-     * face, and so does ice or DEATH.
+     * The face must cover the middle of the height of [area]. One block in [area] that moves, or that does not count
+     * for side touches, refuses the whole face, and so does ice or DEATH.
      */
     fun findClingFace(area: GameRectangle, direction: Direction, side: Facing): Float {
         queryArea.set(area)
         queryDirection = direction
         wallSide = side
-        GravityFrame.toLocal(direction, area, localQueryArea)
+        GravityFrame.toLocal(
+            direction = direction,
+            world = area,
+            out = localQueryArea
+        )
         wallRefused = false
         nearestFace = NO_WALL
         container().forEachFixture(minCellX(), minCellY(), maxCellX(), maxCellY(), wallAction)
@@ -159,7 +162,11 @@ class GroundProbe(private val owner: IBodyEntity, private val levelState: LevelS
             wallRefused = true
             return
         }
-        GravityFrame.toLocal(queryDirection, body.getBounds(bodyBounds), localBodyBounds)
+        GravityFrame.toLocal(
+            direction = queryDirection,
+            world = body.getBounds(bodyBounds),
+            out = localBodyBounds
+        )
         val middle = localQueryArea.getY() + localQueryArea.getHeight() / 2f
         if (localBodyBounds.getY() > middle || localBodyBounds.getMaxY() < middle) return
         val face = if (wallSide == Facing.RIGHT) localBodyBounds.getX() else localBodyBounds.getMaxX()
