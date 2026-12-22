@@ -44,7 +44,9 @@ import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistLane
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistMotion
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistPose
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistRam
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechPose
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechRamKind
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechSide
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechVeins
 import com.megaman.maverick.game.entities.contracts.IHazard
@@ -67,11 +69,13 @@ import com.megaman.maverick.game.world.body.hasFeetBlock
 import kotlin.math.abs
 
 /** The steps of a phase 3 fist ([WilyMechFist]). */
-enum class WilyMechFistState { ENTERING, REST, MOVE_AWAY, AWAY, TELL, FLY, RISE_TRACK, HOLD, SLAM, STUCK, RETURN }
+enum class WilyMechFistState {
+    ENTERING, REST, MOVE_AWAY, AWAY, TELL, FLY, RISE_TRACK, HOLD, SLAM, LINE_UP, RAM_HOLD, RAM, STUCK, RETURN
+}
 
 /**
  * A rocket fist of the phase 3 mech (`WilyFinalBoss`), one per side, on a vein tether from the mech's wrist. The boss
- * commands it ([punch], [slam], [moveAway], [returnToRest], [releaseStuck]); the fist runs the motion of each command.
+ * commands it ([punch], [slam], [ram], [moveAway], [returnToRest], [releaseStuck]); the fist runs the motion of each command.
  *
  * The glow rule (owner, 2026-12-18): the fist hurts on touch while its rocket glow or its punch flame shows, and in the
  * same states it takes damage from Mega Man's shots. A stuck fist shows neither: it is safe and takes no damage.
@@ -103,14 +107,14 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         /** The slam: the down fist rises and tracks Mega Man, holds (the aim locks), slams, and sticks in the floor. */
         const val RISE_TRACK_DUR = 1.2f
         const val HOLD_DUR = 0.4f
-        const val FLOOR_STUCK_DUR = 1.5f
+        const val FLOOR_STUCK_DUR = 1f
         private const val TRACK_SPEED = 10f
         private const val SLAM_SPEED = 18f
 
         /** Speeds in tiles per second. */
         private const val FLY_SPEED = 14f
         private const val FLY_SPEED_HARD = 16f
-        private const val RETURN_SPEED = 8f
+        private const val RETURN_SPEED = 10f
         private const val ENTRY_SPEED = 8f
         private const val ART_PX_PER_TILE = ConstVals.PPM / ConstVals.GAME_PX_PER_NES_PX
 
@@ -240,6 +244,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private val stateTimer = Timer()
     private val damageBlinkTimer = Timer(DAMAGE_BLINK_DUR)
     private var holdsStuck = false
+    private val ram = WilyMechFistRam()
+    private var ramStuckDuration = 0f
     private var clock = 0f
     private var block: Block? = null
     private val tetherJoints = Array<WilyMechFistTetherJoint>()
@@ -423,6 +429,23 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         )
     }
 
+    /**
+     * Starts a ram from rest or from the moved-away place: the fist lines up with Mega Man, holds (the aim locks), flies
+     * its course ([WilyMechFistRam]) and sticks in the far wall for [stuckDuration].
+     */
+    fun ram(kind: WilyMechRamKind, stuckDuration: Float) {
+        check(canRam()) { "$TAG: ram() in state $state; a fist rams only from rest or from its moved-away place" }
+        holdsStuck = false
+        ramStuckDuration = stuckDuration
+        ram.start(kind)
+        goTo(
+            state = WilyMechFistState.LINE_UP,
+            duration = WilyMechFistRam.LINE_UP_DUR
+        )
+    }
+
+    fun canRam() = state == WilyMechFistState.REST || state == WilyMechFistState.AWAY
+
     /** A punch or a slam that was told to hold stays stuck until this call; then it returns. */
     fun releaseStuck() {
         holdsStuck = false
@@ -528,6 +551,22 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 if (arrived) stick(FLOOR_STUCK_DUR)
             }
 
+            WilyMechFistState.LINE_UP -> lineUpRam(delta)
+
+            WilyMechFistState.RAM_HOLD -> if (stateTimer.isFinished()) {
+                state = WilyMechFistState.RAM
+                services.audio.playSound(SoundAsset.JET_SOUND, false)
+            }
+
+            WilyMechFistState.RAM -> {
+                val speed = if (services.gameState.hardMode) WilyMechFistRam.SPEED_HARD else WilyMechFistRam.SPEED
+                val arrived = ram.advance(
+                    position = center,
+                    step = speed * ART_PX_PER_TILE * delta
+                )
+                if (arrived) stick(ramStuckDuration)
+            }
+
             WilyMechFistState.STUCK -> if (!holdsStuck && stateTimer.isFinished()) startReturn()
 
             WilyMechFistState.RETURN ->
@@ -568,6 +607,42 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private fun lerpFromTo(x: Float, y: Float) {
         val t = stateTimer.getRatio()
         center.set(moveFrom.x + (x - moveFrom.x) * t, moveFrom.y + (y - moveFrom.y) * t)
+    }
+
+    /** The fist follows Mega Man to its line-up place; at the end of the time its aim locks. */
+    private fun lineUpRam(delta: Float) {
+        val player = targetPlayer.body.getCenter()
+        val playerX = WilyMechFistMotion.toArtX(
+            room = room,
+            gameX = player.x
+        )
+        val playerY = WilyMechFistMotion.toArtY(
+            room = room,
+            gameY = player.y
+        )
+        val place = ram.lineUpPlace(
+            side = side,
+            playerY = playerY,
+            out = GameObjectPools.fetch(Vector2::class)
+        )
+        stepToward(
+            x = place.x,
+            y = place.y,
+            tilesPerSecond = WilyMechFistRam.LINE_UP_SPEED,
+            delta = delta
+        )
+        if (!stateTimer.isFinished()) return
+        ram.lock(
+            side = side,
+            from = center,
+            playerX = playerX,
+            playerY = playerY
+        )
+        services.audio.playSound(SoundAsset.CAPSULE_AIM_LOCK_SOUND, false)
+        goTo(
+            state = WilyMechFistState.RAM_HOLD,
+            duration = WilyMechFistRam.HOLD_DUR
+        )
     }
 
     /** Mega Man's x in art px, between the walls: the slam tracks him. */
@@ -881,13 +956,14 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     private fun glowShown() = when (state) {
         WilyMechFistState.REST, WilyMechFistState.MOVE_AWAY, WilyMechFistState.AWAY, WilyMechFistState.TELL,
-        WilyMechFistState.RISE_TRACK, WilyMechFistState.HOLD, WilyMechFistState.RETURN -> true
+        WilyMechFistState.RISE_TRACK, WilyMechFistState.HOLD, WilyMechFistState.LINE_UP, WilyMechFistState.RAM_HOLD,
+        WilyMechFistState.RETURN -> true
 
         else -> false
     }
 
     private fun flameShown() = state == WilyMechFistState.ENTERING || state == WilyMechFistState.FLY ||
-        state == WilyMechFistState.SLAM
+        state == WilyMechFistState.SLAM || state == WilyMechFistState.RAM
 
     /**
      * A rider is never hurt by the fist it rides: the block follows the fist's top one world step late, so in a fast
@@ -1087,7 +1163,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             else -> downTellFrames[0]
         } else when (state) {
             WilyMechFistState.STUCK -> regions[SIDE_STUCK]
-            WilyMechFistState.TELL -> sideTellFrames[blink]
+            WilyMechFistState.TELL, WilyMechFistState.RAM_HOLD -> sideTellFrames[blink]
             else -> sideLitFrames[LIT_FRAME]
         }
     }
