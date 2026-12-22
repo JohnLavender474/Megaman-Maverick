@@ -60,6 +60,18 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
             return events
         }
 
+        /** The type of the entities that the objects of a layer spawn, or null for a layer that spawns none. */
+        fun entityTypeOf(layerName: String?): EntityType? = when (MegaMapLayerBuilders.getLayerKey(layerName)) {
+            ConstKeys.DECORATIONS -> EntityType.DECORATION
+            ConstKeys.ENEMIES -> EntityType.ENEMY
+            ConstKeys.ITEMS -> EntityType.ITEM
+            ConstKeys.BLOCKS -> EntityType.BLOCK
+            ConstKeys.SPECIALS -> EntityType.SPECIAL
+            ConstKeys.HAZARDS -> EntityType.HAZARD
+            ConstKeys.PROJECTILES -> EntityType.PROJECTILE
+            else -> null
+        }
+
         private fun isRoomWeather(clazz: KClass<out MegaGameEntity>) = when (clazz) {
             Snowfall::class, FallingLeaves::class -> true
             else -> false
@@ -79,16 +91,8 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
         if (!returnProps.containsKey(ConstKeys.SPAWNERS)) returnProps.put(ConstKeys.SPAWNERS, Array<ISpawner>())
         val spawners = returnProps.get(ConstKeys.SPAWNERS) as Array<ISpawner>
 
-        val entityType = when (MegaMapLayerBuilders.getLayerKey(layer.name)) {
-            ConstKeys.DECORATIONS -> EntityType.DECORATION
-            ConstKeys.ENEMIES -> EntityType.ENEMY
-            ConstKeys.ITEMS -> EntityType.ITEM
-            ConstKeys.BLOCKS -> EntityType.BLOCK
-            ConstKeys.SPECIALS -> EntityType.SPECIAL
-            ConstKeys.HAZARDS -> EntityType.HAZARD
-            ConstKeys.PROJECTILES -> EntityType.PROJECTILE
-            else -> throw IllegalArgumentException("Unknown spawner type: ${layer.name}")
-        }
+        val entityType = entityTypeOf(layer.name)
+            ?: throw IllegalArgumentException("Unknown spawner type: ${layer.name}")
 
         GameLogger.debug(TAG, "build(): layerName=${layer.name}, entityType=$entityType")
 

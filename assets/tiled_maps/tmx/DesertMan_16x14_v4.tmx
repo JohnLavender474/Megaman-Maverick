@@ -2639,6 +2639,72 @@
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
+  <object id="1459" name="TubeLight" x="15680" y="544" width="64" height="32">
+   <properties>
+    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="1460" name="TubeLight" x="15904" y="544" width="64" height="32">
+   <properties>
+    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="1461" name="TubeLight" x="16128" y="544" width="64" height="32">
+   <properties>
+    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="1462" name="TubeLight" x="16384" y="544" width="64" height="32">
+   <properties>
+    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="1463" name="TubeLight" x="16576" y="544" width="64" height="32">
+   <properties>
+    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="1464" name="TubeLight" x="17040" y="544" width="64" height="32">
+   <properties>
+    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="1465" name="TubeLight" x="17232" y="544" width="64" height="32">
+   <properties>
+    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="1466" name="TubeLight" x="17456" y="544" width="64" height="32">
+   <properties>
+    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="1467" name="TubeLight" x="17760" y="544" width="64" height="32">
+   <properties>
+    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="1468" name="TubeLight" x="17984" y="544" width="64" height="32">
+   <properties>
+    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="1469" name="TubeLight" x="18304" y="544" width="64" height="32">
+   <properties>
+    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
  </objectgroup>
  <objectgroup id="4" name="blocks">
   <object id="4" x="576" y="3232" width="960" height="64">
@@ -4103,72 +4169,6 @@
     <property name="storm" type="object" value="756"/>
     <property name="throw_direction" value="right"/>
     <property name="throw_y" type="float" value="14"/>
-   </properties>
-  </object>
-  <object id="1459" name="TubeLight" x="15680" y="544" width="64" height="32">
-   <properties>
-    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
-    <property name="spawn_type" value="spawn_room"/>
-   </properties>
-  </object>
-  <object id="1460" name="TubeLight" x="15904" y="544" width="64" height="32">
-   <properties>
-    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
-    <property name="spawn_type" value="spawn_room"/>
-   </properties>
-  </object>
-  <object id="1461" name="TubeLight" x="16128" y="544" width="64" height="32">
-   <properties>
-    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
-    <property name="spawn_type" value="spawn_room"/>
-   </properties>
-  </object>
-  <object id="1462" name="TubeLight" x="16384" y="544" width="64" height="32">
-   <properties>
-    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
-    <property name="spawn_type" value="spawn_room"/>
-   </properties>
-  </object>
-  <object id="1463" name="TubeLight" x="16576" y="544" width="64" height="32">
-   <properties>
-    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
-    <property name="spawn_type" value="spawn_room"/>
-   </properties>
-  </object>
-  <object id="1464" name="TubeLight" x="17040" y="544" width="64" height="32">
-   <properties>
-    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
-    <property name="spawn_type" value="spawn_room"/>
-   </properties>
-  </object>
-  <object id="1465" name="TubeLight" x="17232" y="544" width="64" height="32">
-   <properties>
-    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
-    <property name="spawn_type" value="spawn_room"/>
-   </properties>
-  </object>
-  <object id="1466" name="TubeLight" x="17456" y="544" width="64" height="32">
-   <properties>
-    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
-    <property name="spawn_type" value="spawn_room"/>
-   </properties>
-  </object>
-  <object id="1467" name="TubeLight" x="17760" y="544" width="64" height="32">
-   <properties>
-    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
-    <property name="spawn_type" value="spawn_room"/>
-   </properties>
-  </object>
-  <object id="1468" name="TubeLight" x="17984" y="544" width="64" height="32">
-   <properties>
-    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
-    <property name="spawn_type" value="spawn_room"/>
-   </properties>
-  </object>
-  <object id="1469" name="TubeLight" x="18304" y="544" width="64" height="32">
-   <properties>
-    <property name="spawn_room" value="storm_pump_house,storm_cistern,storm_roofs,oasis_overlook,room15"/>
-    <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
  </objectgroup>
