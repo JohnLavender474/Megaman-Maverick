@@ -153,7 +153,12 @@ class MegamanBodyFixturesTest : DescribeSpec({
             val push = PushComponent(rig.body, objectMapOf(PushKind.STORM pairTo 1f))
             rig.megaman.addComponent(push)
             rig.body.setBodySense(BodySense.FEET_ON_GROUND, true)
-            push.record(PushKind.STORM, -5.5f * ConstVals.PPM)
+            push.record(
+                kind = PushKind.STORM,
+                sourceVelocityX = -5.5f * ConstVals.PPM,
+                full = false,
+                active = true
+            )
 
             rig.body.preProcess()
 

@@ -13,6 +13,7 @@
 #   ./run.sh add-spawn MyLevel.tmx 0 --col 1 --row 90
 #   ./run.sh add-marker MyLevel.tmx --layer enemies --name '?' --col 10 --row 88
 #   ./run.sh insert-cols MyLevel.tmx --at-col 78 --count 16
+#   ./run.sh paint-terrain MyLevel.tmx --layer tiles1 --wangset cave_rock --room room1
 #
 # The script uses only the Python standard library, so no virtual environment
 # or dependencies are required. TMX files live under assets/tiled_maps/tmx/.

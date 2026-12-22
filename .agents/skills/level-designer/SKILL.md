@@ -160,8 +160,20 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
    player reaches each new room for the first time.
 3. **One character per object**: Add a notes block after the room to describe each object in
    more detail if needed, e.g., what kind of enemy is intended for a particular `E`.
-4. **Vertical transitions** require matching row gaps; **horizontal transitions** require 
-   matching column gaps.
+4. **Match the openings and check the camera handoff.** Align the clear passage on both sides
+   of a shared edge. For a horizontal crossing, `CameraRoomTransition` pans in X and holds the
+   outgoing camera Y. After `LevelRoomHandler` ends the transition, follow resumes and
+   `CameraLimitStage` takes the new room limits immediately. `CameraRoomClamp` clamps the
+   new focus, which can move the view vertically in one frame.
+   - For the default 14-tile view and rooms at least that tall, use Tiled rows increasing down.
+     The camera center ranges from top + 7 to bottom − 7. Prefer equal ranges. Different
+     heights can work if both rooms clamp each crossing focus Y to the same value. Overlap
+     alone proves little. Check standing, jumping and falling in both directions, including
+     the first body overlap. Account for any camera rules or view changes separately.
+   - Give the player a visible landing and a clear sightline to the next turn. Sweep the full
+     body through the pan to the arrival point (normally two tiles inside the new room).
+     Check the floor, ceiling, wall ends and return landing. Adjust room bounds, ledges or
+     the opening if the camera centers differ or the player clips a corner.
 5. **Entry/exit arrows**: Mark every room transition opening/gate with a direction arrow 
    (`>` `<` `^` `v`) in the cell immediately next to the opening, pointing into the room for
    a room entrance and pointing out of the room for a room exit. Whether an opening is considered

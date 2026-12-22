@@ -55,6 +55,23 @@ fun getStandardEventCullingLogic(
     return cullableOnEvents
 }
 
+/**
+ * Culls [entity] at each level reset, and at a room transition or a room set into a room that [rooms] does not list.
+ * The entity can fill [rooms] after this call, for example at each spawn.
+ */
+fun getRoomListCullingLogic(entity: ICullableEntity, rooms: ObjectSet<String>) = getStandardEventCullingLogic(
+    entity = entity,
+    cullEvents = objectSetOf(
+        EventType.END_ROOM_TRANS,
+        EventType.SET_TO_ROOM_NO_TRANS,
+        EventType.LEVEL_RESET
+    ),
+    additionalPredicates = *arrayOf<(Event) -> Boolean>({ event ->
+        val room = event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)?.name
+        event.key == EventType.LEVEL_RESET || room == null || !rooms.contains(room)
+    })
+)
+
 fun getGameCameraCullingLogic(entity: IBodyEntity, timeToCull: Float = 1f) =
     getGameCameraCullingLogic((entity as MegaGameEntity).services.gameCamera, { entity.body.getBounds() }, timeToCull)
 

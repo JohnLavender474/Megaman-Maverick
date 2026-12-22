@@ -8,5 +8,7 @@ class LockGroupState internal constructor() {
 
     fun isLocked() = reasons != 0
 
+    fun isLockedExcept(reason: LockReason) = reasons and LocksComponent.bit(reason).inv() != 0
+
     fun isLockedBy(reason: LockReason) = reasons and LocksComponent.bit(reason) != 0
 }

@@ -16,7 +16,6 @@ import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.Disposable
 import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet
-import com.badlogic.gdx.utils.OrderedSet
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.behaviors.BehaviorsSystem
 import com.maverick.game.engine.camera.CameraFollow
@@ -285,7 +284,8 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
             if (current != null && anyInPlay) {
                 GameLogger.debug(TAG, "playerCheckpointMan(): onChangeSpawn(): current=${current.name}, old=${old?.name}")
 
-                checkpointText.setText("CHECKPOINT ${current.name}")
+                val label = current.properties.get(ConstKeys.CHECKPOINT_LABEL, current.name, String::class.java)
+                checkpointText.setText("CHECKPOINT $label")
                 checkpointTimer.reset()
 
                 val duplicate = current.properties.get(ConstKeys.DUPLICATE, false, Boolean::class.java)
@@ -587,10 +587,6 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
 
         val disposables = result.get(ConstKeys.DISPOSABLES) as Array<Disposable>? ?: Array()
         this.disposables.addAll(disposables)
-
-        @Suppress("UNCHECKED_CAST")
-        val loadRunnables = result.get(ConstKeys.LOAD_RUNNABLES) as OrderedSet<Runnable>?
-        loadRunnables?.forEach { it.run() }
     }
 
     private fun startAtLaunchRoom(

@@ -6,6 +6,7 @@ import com.maverick.game.engine.entities.body
 import com.megaman.maverick.game.entities.bosses.GutsTankFist
 import com.megaman.maverick.game.entities.decorations.FallingPiece
 import com.megaman.maverick.game.entities.hazards.MetHelmet
+import com.megaman.maverick.game.entities.megaman.components.MEGAMAN_BODY_HEIGHT
 import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
 import com.megaman.maverick.game.entities.projectiles.PurpleBlast
 import com.megaman.maverick.game.world.body.FixtureType
@@ -47,6 +48,15 @@ fun MetRig.hitHelmet(helmet: MetHelmet, fromRight: Boolean = true) {
     val side = if (fromRight) 1f else -1f
     chargedShot(false, center.x + side * 1f, center.y, -side)
     ticksUntil(0.3f) { helmet.hits > hitsBefore || !helmet.existenceState.liveNow } shouldBe true
+}
+
+fun MetRig.standingShotIsDeflected(met: Met): Boolean {
+    val shot = bullet(
+        x = met.tiles().x - 2.5f,
+        y = 1f + MEGAMAN_BODY_HEIGHT / 2f,
+        direction = 1f
+    )
+    return ticksUntil(0.5f) { shot.body.physics.velocity.x < 0f }
 }
 
 class MetChargedHitTest : DescribeSpec({
@@ -334,6 +344,17 @@ class MetChargedHitTest : DescribeSpec({
             rig.ticks(6f)
             met.existenceState.liveNow shouldBe true
             rig.bulletsOf(met) shouldBe 0
+        }
+    }
+
+    describe("a shielded Met") {
+        it("deflects the shot of a player who stands on its floor after it rests there for seconds") {
+            val met = rig.met(0f, 1f, Met.RUNNING_ALLOWED to false)
+            rig.ticks(3f)
+            rig.ticksUntil(3f) { met.key() == "PopUp" } shouldBe true
+            rig.ticksUntil(1f) { met.key() == "LayDown" } shouldBe true
+            rig.standingShotIsDeflected(met) shouldBe true
+            met.getCurrentHealth() shouldBe 30
         }
     }
 })

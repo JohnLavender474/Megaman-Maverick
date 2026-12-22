@@ -115,6 +115,16 @@ class MetShelterTest : DescribeSpec({
             keysFor(met, 0.2f) shouldContain "PopUp"
         }
 
+        it("deflects the shot of a player who stands on its floor when it shields again after the gust") {
+            val met = shelteringMet(0f)
+            framesUntil(5f) { zone.phase == StormPhase.TELEGRAPH }
+            framesUntil(4.1f) { zone.phase == StormPhase.CALM }
+            framesUntil(1.5f) { met.key() == "PopUp" }
+            framesUntil(3f) { met.key() == "LayDown" }
+            rig.standingShotIsDeflected(met) shouldBe true
+            met.getCurrentHealth() shouldBe 30
+        }
+
         it("shields in place with no lee in reach, is carried by the telegraph and is blown away in the gust") {
             val met = shelteringMet(-5f)
             framesUntil(1f) { zone.phase == StormPhase.TELEGRAPH }
