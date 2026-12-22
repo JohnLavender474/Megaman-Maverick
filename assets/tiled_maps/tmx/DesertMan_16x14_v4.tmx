@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.11" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="750" height="125" tilewidth="32" tileheight="32" infinite="0" nextlayerid="25" nextobjectid="1474">
+<map version="1.11" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="750" height="125" tilewidth="32" tileheight="32" infinite="0" nextlayerid="25" nextobjectid="1477">
  <tileset firstgid="1" source="../tsx/desert_man_tileset.tsx"/>
  <layer id="18" name="tiles3" width="750" height="125">
   <data encoding="csv">
@@ -2546,6 +2546,16 @@
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
+  <object id="1474" name="RiftBackdrop" x="18112" y="512" width="96" height="448">
+   <properties>
+    <property name="band" type="object" value="1475"/>
+    <property name="grains" type="bool" value="true"/>
+    <property name="mouth" type="object" value="1476"/>
+    <property name="region" value="RiftHazeA"/>
+    <property name="spawn_room" value="storm_roofs"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
   <object id="1437" name="SandField" x="17376" y="512" width="1216" height="768">
    <properties>
     <property name="pile_1" type="object" value="1438"/>
@@ -3991,10 +4001,10 @@
    </properties>
   </object>
   <object id="944" name="Ladder" x="6304" y="1600" width="32" height="256"/>
-  <object id="972" name="SandstormZone" x="14880" y="512" width="3712" height="768">
+  <object id="972" name="SandstormZone" x="14880" y="512" width="672" height="768">
    <properties>
     <property name="direction" value="left"/>
-    <property name="room" value="storm_market,storm_pump_house,storm_cistern,storm_roofs"/>
+    <property name="room" value="storm_market"/>
     <property name="spawn_type" value="spawn_now"/>
     <property name="sunlight" type="bool" value="false"/>
    </properties>
@@ -4475,6 +4485,10 @@
   <object id="1435" name="rift_dust_band" x="17696" y="744" width="192" height="146"/>
   <object id="1436" name="rift_mouth" x="17748" y="748">
    <polyline points="0,0 2,20 -18,34 -16,46 -46,58 -40,96 -30,112 -36,130 0,142"/>
+  </object>
+  <object id="1475" name="rift_dust_band" x="18112" y="512" width="96" height="416"/>
+  <object id="1476" name="rift_mouth" x="18116" y="516">
+   <polyline points="0,0 0,408"/>
   </object>
  </objectgroup>
  <objectgroup id="24" name="sand_piles">
@@ -5054,17 +5068,6 @@
  </objectgroup>
  <objectgroup id="22" name="storm_shelter">
   <object id="978" name="StormLee" x="14912" y="896" width="160" height="96"/>
-  <object id="979" name="StormLee" x="15552" y="896" width="544" height="128"/>
-  <object id="980" name="StormLee" x="15584" y="576" width="240" height="320"/>
-  <object id="981" name="StormLee" x="15776" y="576" width="512" height="160"/>
-  <object id="1008" name="StormLee" x="15824" y="848" width="176" height="48"/>
-  <object id="1009" name="StormLee" x="16048" y="736" width="48" height="160"/>
-  <object id="1094" name="StormLee" x="16288" y="512" width="1824" height="768"/>
-  <object id="1095" name="StormLee" x="18208" y="512" width="384" height="768"/>
-  <object id="1096" name="StormLee" x="18112" y="736" width="96" height="544"/>
-  <object id="1097" name="StormLee" x="15808" y="736" width="256" height="160"/>
-  <object id="1227" name="StormExposed" x="18112" y="512" width="96" height="224"/>
-  <object id="1228" name="StormExposed" x="18112" y="744" width="96" height="184"/>
   <object id="1263" name="StormLee" x="9504" y="1504" width="128" height="96"/>
   <object id="1363" name="StormLee" x="7936" y="1552" width="32" height="16"/>
   <object id="1364" name="StormLee" x="6592" y="1552" width="32" height="16"/>
