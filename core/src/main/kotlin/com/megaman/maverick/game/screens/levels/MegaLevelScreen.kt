@@ -16,7 +16,6 @@ import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.Disposable
 import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet
-import com.badlogic.gdx.utils.OrderedSet
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.behaviors.BehaviorsSystem
 import com.maverick.game.engine.camera.CameraFollow
@@ -588,10 +587,6 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
 
         val disposables = result.get(ConstKeys.DISPOSABLES) as Array<Disposable>? ?: Array()
         this.disposables.addAll(disposables)
-
-        @Suppress("UNCHECKED_CAST")
-        val loadRunnables = result.get(ConstKeys.LOAD_RUNNABLES) as OrderedSet<Runnable>?
-        loadRunnables?.forEach { it.run() }
     }
 
     private fun startAtLaunchRoom(

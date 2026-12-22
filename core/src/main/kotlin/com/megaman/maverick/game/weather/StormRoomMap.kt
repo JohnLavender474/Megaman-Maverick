@@ -18,17 +18,11 @@ class StormRoomMap {
         const val BLOCK: Byte = 1
         const val BLOCK_EDGE: Byte = 2
         const val POCKET: Byte = 3
-        const val FULL_FACTOR = 255
-        const val LIP_STEPS = 8f
         const val GAME_PX_PER_NES_PX = 2f
         const val NES_PX_PER_TILE = ConstVals.PPM / 2
         const val EDGE_PX = 2
         const val LEE_PX = 48
         const val POCKET_MIN = 28
-        const val FAR_RAMP = 12
-        const val LIP_PX = 9
-        const val LIP_PAST_FAR = 22
-        const val LIP_ON_ROCK = 6
         private const val DROOP_POWER = 1.6f
         private const val CURL_STEP = 10f
         private const val CURL_DEPTH = 8f
@@ -40,11 +34,6 @@ class StormRoomMap {
         const val ZONE_RAGGED_STEPS = 4
         const val STRIPS_ON: Byte = 0
         const val STRIPS_OFF: Byte = 1
-        const val NO_SHEET: Byte = 0
-        private const val SHELTER_BAND_PX = 4
-        private const val CHAMFER_STRAIGHT = 3
-        private const val CHAMFER_DIAGONAL = 4
-        private const val FAR_DISTANCE = Int.MAX_VALUE / 2
 
         fun boundary(dx: Float, height: Float): Float {
             val droop = max(0f, height - POCKET_MIN)
@@ -75,19 +64,10 @@ class StormRoomMap {
 
     var kinds = ByteArray(0)
         private set
-    var factors = ByteArray(0)
-        private set
-    var lips = ByteArray(0)
-        private set
     var stripClip = ByteArray(0)
-        private set
-    var sheetRows = ByteArray(0)
-        private set
-    var shelterLevels = ByteArray(0)
         private set
 
     private var openNear = ByteArray(0)
-    private var shelterDistances = IntArray(0)
 
     fun build(field: ShelterField, zone: GameRectangle, wind: Facing) {
         this.wind = wind
@@ -109,24 +89,19 @@ class StormRoomMap {
 
         ensureCapacity()
         kinds.fill(OPEN, 0, width * height)
-        factors.fill(FULL_FACTOR.toByte(), 0, width * height)
-        lips.fill(0, 0, width * height)
 
         val blocks = field.blockBounds
         for (i in 0 until blocks.size) rasterize(blocks[i], BLOCK, onlyOver = null)
         markBlockEdges()
         val pockets = field.pocketBounds
         for (i in 0 until pockets.size) addPocket(pockets[i])
-        clearLipsOutsideOpen()
 
         val lees = field.leeBounds
         for (i in 0 until lees.size) rasterize(lees[i], POCKET, onlyOver = OPEN)
         val exposed = field.exposedBounds
         for (i in 0 until exposed.size) rasterize(exposed[i], OPEN, onlyOver = POCKET)
 
-        buildShelterLevels()
         buildStripClip(pockets)
-        buildSheetRows()
     }
 
     fun kindAtWorld(worldX: Float, worldY: Float): Byte {
@@ -156,10 +131,7 @@ class StormRoomMap {
     }
 
     private fun buildStripClip(pockets: OwnedArray<GameRectangle>) {
-        for (i in 0 until width * height) {
-            val inBand = kinds[i] == POCKET && (shelterLevels[i].toInt() and 0xFF) < FULL_FACTOR
-            stripClip[i] = if (kinds[i] == OPEN || inBand) STRIPS_ON else STRIPS_OFF
-        }
+        for (i in 0 until width * height) stripClip[i] = if (kinds[i] == OPEN) STRIPS_ON else STRIPS_OFF
         for (i in 0 until pockets.size) addRaggedPocketEnd(pockets[i])
         val zoneTopRow = top - ceil(zoneTop).toInt()
         val zoneBottomRow = top - floor(zoneBottom).toInt()
@@ -193,98 +165,12 @@ class StormRoomMap {
         }
     }
 
-    private fun buildSheetRows() {
-        sheetRows.fill(NO_SHEET, 0, width * height)
-        val sheetHeight = StormStripArt.SHEET_HEIGHT
-        for (y in 1 until height) {
-            val row = y * width
-            for (x in 0 until width) {
-                if (!isBlockKind(kinds[row + x]) || isBlockKind(kinds[row - width + x])) continue
-                for (r in 0 until sheetHeight) {
-                    val sheetY = y - sheetHeight + r
-                    if (sheetY < 0) continue
-                    val i = sheetY * width + x
-                    if (kinds[i] == OPEN) sheetRows[i] = (r + 1).toByte()
-                }
-            }
-        }
-    }
-
-    private fun isBlockKind(kind: Byte) = kind == BLOCK || kind == BLOCK_EDGE
-
-    /**
-     * Render only: a POCKET cell within [SHELTER_BAND_PX] of open air gets less than full shelter, and an open cell
-     * near a pocket gets some. [ShelterField] alone decides who is sheltered.
-     */
-    private fun buildShelterLevels() {
-        val cells = width * height
-        val full = FULL_FACTOR.toByte()
-        for (i in 0 until cells) shelterLevels[i] = if (kinds[i] == POCKET) full else 0
-        measureShelterDistances(intoPockets = true)
-        for (i in 0 until cells) {
-            if (kinds[i] != POCKET) continue
-            shelterLevels[i] = shelterLevelAt(signedDistance = shelterDistances[i].toFloat() / CHAMFER_STRAIGHT - 0.5f)
-        }
-        measureShelterDistances(intoPockets = false)
-        for (i in 0 until cells) {
-            if (!isOpenAir(i)) continue
-            shelterLevels[i] = shelterLevelAt(signedDistance = 0.5f - shelterDistances[i].toFloat() / CHAMFER_STRAIGHT)
-        }
-    }
-
-    private fun shelterLevelAt(signedDistance: Float): Byte {
-        val level = (0.5f + signedDistance / (2f * SHELTER_BAND_PX)).coerceIn(0f, 1f)
-        return (level * FULL_FACTOR).roundToInt().toByte()
-    }
-
-    private fun isOpenAir(i: Int) = kinds[i] == OPEN && (factors[i].toInt() and 0xFF) == FULL_FACTOR
-
-    private fun isShelterSource(i: Int, intoPockets: Boolean) = if (intoPockets) isOpenAir(i) else kinds[i] == POCKET
-
-    private fun isShelterPath(i: Int, intoPockets: Boolean) = if (intoPockets) kinds[i] == POCKET else isOpenAir(i)
-
-    private fun measureShelterDistances(intoPockets: Boolean) {
-        for (i in 0 until width * height)
-            shelterDistances[i] = if (isShelterSource(i = i, intoPockets = intoPockets)) 0 else FAR_DISTANCE
-        for (y in 0 until height) for (x in 0 until width) {
-            val i = y * width + x
-            if (!isShelterPath(i = i, intoPockets = intoPockets)) continue
-            var distance = shelterDistances[i]
-            if (x > 0) distance = min(distance, shelterDistances[i - 1] + CHAMFER_STRAIGHT)
-            if (y > 0) {
-                val above = i - width
-                distance = min(distance, shelterDistances[above] + CHAMFER_STRAIGHT)
-                if (x > 0) distance = min(distance, shelterDistances[above - 1] + CHAMFER_DIAGONAL)
-                if (x < width - 1) distance = min(distance, shelterDistances[above + 1] + CHAMFER_DIAGONAL)
-            }
-            shelterDistances[i] = distance
-        }
-        for (y in height - 1 downTo 0) for (x in width - 1 downTo 0) {
-            val i = y * width + x
-            if (!isShelterPath(i = i, intoPockets = intoPockets)) continue
-            var distance = shelterDistances[i]
-            if (x < width - 1) distance = min(distance, shelterDistances[i + 1] + CHAMFER_STRAIGHT)
-            if (y < height - 1) {
-                val below = i + width
-                distance = min(distance, shelterDistances[below] + CHAMFER_STRAIGHT)
-                if (x < width - 1) distance = min(distance, shelterDistances[below + 1] + CHAMFER_DIAGONAL)
-                if (x > 0) distance = min(distance, shelterDistances[below - 1] + CHAMFER_DIAGONAL)
-            }
-            shelterDistances[i] = distance
-        }
-    }
-
     private fun ensureCapacity() {
         val pixels = width * height
         if (kinds.size < pixels) {
             kinds = ByteArray(pixels)
-            factors = ByteArray(pixels)
-            lips = ByteArray(pixels)
             openNear = ByteArray(pixels)
             stripClip = ByteArray(pixels)
-            sheetRows = ByteArray(pixels)
-            shelterLevels = ByteArray(pixels)
-            shelterDistances = IntArray(pixels)
         }
     }
 
@@ -297,10 +183,7 @@ class StormRoomMap {
             val row = y * width
             for (x in x0 until x1) {
                 val i = row + x
-                if (onlyOver != null && kinds[i] != onlyOver) continue
-                kinds[i] = kind
-                factors[i] = FULL_FACTOR.toByte()
-                lips[i] = 0
+                if (onlyOver == null || kinds[i] == onlyOver) kinds[i] = kind
             }
         }
     }
@@ -333,7 +216,8 @@ class StormRoomMap {
         }
     }
 
-    private fun windX(x: Int) = if (wind == Facing.RIGHT) width - 1 - x else x
+    /** The map column of a column counted along the wind, and the other way around. */
+    fun windX(x: Int) = if (wind == Facing.RIGHT) width - 1 - x else x
 
     private fun addPocket(pocket: GameRectangle) {
         val pocketLeft = (pocket.getX() / GAME_PX_PER_NES_PX).roundToInt() - left
@@ -348,35 +232,14 @@ class StormRoomMap {
 
     private fun addPocket(face: Int, rockTop: Int, floor: Int, leeWidth: Int) {
         val rockHeight = (floor - rockTop).toFloat()
-        val first = max(face - leeWidth - LIP_PAST_FAR, 0)
-        val last = min(face + LIP_ON_ROCK, width)
-        for (u in first until last) {
+        for (u in max(face - leeWidth, 0) until min(face, width)) {
             val x = windX(u)
-            val dx = face - u
-            val boundaryY = rockTop + boundary(max(dx, 0).toFloat(), rockHeight)
-            val boundaryRow = ceil(boundaryY).toInt().coerceIn(0, floor)
-            if (dx in 1..leeWidth) {
-                for (y in boundaryRow until floor) if (kinds[y * width + x] == OPEN) kinds[y * width + x] = POCKET
-            } else if (dx > leeWidth && dx <= leeWidth + FAR_RAMP) {
-                val ramp = ((dx - leeWidth).toFloat() / FAR_RAMP * FULL_FACTOR).roundToInt()
-                for (y in boundaryRow until floor) {
-                    val i = y * width + x
-                    factors[i] = min(factors[i].toInt() and 0xFF, ramp).toByte()
-                }
-            }
-            val lipTop = max(floor(boundaryY - LIP_PX).toInt(), 0)
-            for (y in lipTop until min(boundaryRow, floor)) {
-                val distance = boundaryY - y
-                if (distance <= 0f || distance > LIP_PX) continue
-                val i = y * width + x
-                val steps = max((distance * LIP_STEPS).roundToInt(), 1)
-                val old = lips[i].toInt()
-                if (old == 0 || steps < old) lips[i] = steps.toByte()
-            }
+            val boundaryOffset = boundary(
+                dx = (face - u).toFloat(),
+                height = rockHeight
+            )
+            val boundaryRow = ceil(rockTop + boundaryOffset).toInt().coerceIn(0, floor)
+            for (y in boundaryRow until floor) if (kinds[y * width + x] == OPEN) kinds[y * width + x] = POCKET
         }
-    }
-
-    private fun clearLipsOutsideOpen() {
-        for (i in 0 until width * height) if (kinds[i] != OPEN) lips[i] = 0
     }
 }
