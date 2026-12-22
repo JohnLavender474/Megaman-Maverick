@@ -33,6 +33,7 @@ import com.megaman.maverick.game.entities.state.playPhase
 import com.megaman.maverick.game.entities.state.setPlayPhase
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.locks.MegaLockReason
+import com.megaman.maverick.game.players.MegaPlayer
 import com.megaman.maverick.game.screens.levels.camera.PartnerSpot
 import com.megaman.maverick.game.screens.levels.camera.WarpSpotTest
 import com.megaman.maverick.game.utils.GameObjectPools
@@ -215,6 +216,7 @@ class BlackHoleFall(
         returnToCheckpoint()
         players.forEach {
             if (stageOf(it) != Stage.SHAFT) return@forEach
+            standUp(it)
             val spawn = checkpointProps(it.slot).get(ConstKeys.BOUNDS, GameRectangle::class)!!
             arrive(
                 player = it,
@@ -223,6 +225,11 @@ class BlackHoleFall(
                 staysInView = false
             )
         }
+    }
+
+    /** A slide or a crouch at the take leaves the body low: the frozen world does not grow it back. */
+    private fun standUp(player: IPlayer) {
+        if (player is MegaPlayer) player.body.setHeight(player.cameraFocusHeight * ConstVals.PPM)
     }
 
     private fun updateAway(player: IPlayer) {

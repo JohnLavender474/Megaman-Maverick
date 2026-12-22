@@ -52,6 +52,7 @@ import io.mockk.verify
 private const val PPM = ConstVals.PPM.toFloat()
 private const val STEP = 0.1f
 private const val SIZE = 10f
+private const val HEIGHT = 1.5f * PPM
 private const val FLOOR_TOP = 35f
 
 /** Player 0 is at x 200, player 1 at x 230; the checkpoint of slot n is at x 600 + 100 n. All stand on one floor. */
@@ -102,7 +103,7 @@ private class FallRig(playerCount: Int = 1) {
     private fun player(slot: Int, x: Float): TestHealthPlayer {
         val player = TestHealthPlayer(services)
         player.addComponent(WeaponWindupComponent())
-        player.body.setSize(SIZE, SIZE).setCenter(x, FLOOR_TOP + SIZE / 2f)
+        player.body.setSize(SIZE, HEIGHT).setCenter(x, FLOOR_TOP + HEIGHT / 2f)
         player.body.setBodySense(BodySense.FEET_ON_GROUND, true)
         players.register(PlayerSlot(slot), player)
         player.existenceState = EntityExistenceState.LIVE
@@ -185,7 +186,7 @@ class BlackHoleFallTest : DescribeSpec({
             rig.run(3f * STEP)
             rig.returns shouldBe 1
             rig.fall.inShaft shouldBe false
-            val top = FLOOR_TOP + SIZE / 2f + BlackHoleFall.MAX_DROP_HEIGHT * PPM
+            val top = FLOOR_TOP + HEIGHT / 2f + BlackHoleFall.MAX_DROP_HEIGHT * PPM
             rig.tears() shouldBe listOf(Vector2(600f, top))
             rig.first.body.getCenter().x shouldBe (600f plusOrMinus 0.01f)
             rig.first.body.getCenter().y shouldBe (top plusOrMinus 0.01f)
@@ -256,11 +257,22 @@ class BlackHoleFallTest : DescribeSpec({
         it("opens the tear lower under a low ceiling") {
             val rig = FallRig()
             // The player fits up to a center 1.5 tiles over the spawn, and not at 2 tiles.
-            rig.block(0f, FLOOR_TOP + SIZE + 1.5f * PPM + 2f)
+            rig.block(0f, FLOOR_TOP + HEIGHT + 1.5f * PPM + 2f)
             rig.fall.take(rig.first)
             rig.run(BlackHoleFall.FALL_TIME + STEP)
 
-            rig.tears() shouldBe listOf(Vector2(600f, FLOOR_TOP + SIZE / 2f + 1.5f * PPM))
+            rig.tears() shouldBe listOf(Vector2(600f, FLOOR_TOP + HEIGHT / 2f + 1.5f * PPM))
+        }
+
+        it("finds the place of the tear for the standing body of a player taken in a slide") {
+            val rig = FallRig()
+            rig.block(0f, FLOOR_TOP + HEIGHT + 1.5f * PPM + 2f)
+            rig.first.body.setSize(SIZE, 0.9f * PPM)
+            rig.fall.take(rig.first)
+            rig.run(BlackHoleFall.FALL_TIME + STEP)
+
+            rig.tears() shouldBe listOf(Vector2(600f, FLOOR_TOP + HEIGHT / 2f + 1.5f * PPM))
+            rig.first.body.getHeight() shouldBe HEIGHT
         }
 
         it("opens the tear on the side away from the gravity") {
@@ -271,7 +283,7 @@ class BlackHoleFallTest : DescribeSpec({
             rig.run(BlackHoleFall.FALL_TIME + STEP)
 
             rig.tears() shouldBe
-                listOf(Vector2(600f, FLOOR_TOP + SIZE / 2f - BlackHoleFall.MAX_DROP_HEIGHT * PPM))
+                listOf(Vector2(600f, FLOOR_TOP + HEIGHT / 2f - BlackHoleFall.MAX_DROP_HEIGHT * PPM))
         }
 
         it("can take the player again after the return") {
@@ -311,13 +323,13 @@ class BlackHoleFallTest : DescribeSpec({
 
         it("keeps the tear in the view over a partner near the top of it") {
             val rig = FallRig(playerCount = 2)
-            // The view goes up to y 65, and the player stands with the center at y 40.
-            rig.viewCenter.y = -15f
+            // The view goes up to y 85, and the player stands with the center at y 59.
+            rig.viewCenter.y = 5f
             rig.first.body.setBodySense(BodySense.FEET_ON_GROUND, false)
             rig.fall.take(rig.second!!)
             rig.run(BlackHoleFall.FALL_TIME + BlackHoleFall.PARTNER_SPOT_CAP + 2f * STEP)
 
-            rig.tears().single().y shouldBe (FLOOR_TOP + SIZE / 2f + 0.5f * PPM plusOrMinus 0.01f)
+            rig.tears().single().y shouldBe (FLOOR_TOP + HEIGHT / 2f + 0.5f * PPM plusOrMinus 0.01f)
         }
 
         it("waits while the player moves are held") {
