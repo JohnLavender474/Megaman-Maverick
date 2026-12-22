@@ -26,9 +26,13 @@ class WilyMechHangarSprite(
 ) : GameSprite(priority) {
 
     companion object {
-        /** The frame and its brightness for light level 1, 2 and 3: dimmed, so that the mech stays a background. */
-        private val LEVEL_FRAMES = intArrayOf(1, 3, 3)
-        private val LEVEL_BRIGHTNESS = floatArrayOf(1f, 0.5f, 0.7f)
+        /**
+         * The frame and its brightness for light level 1, 2 and 3: dimmed, so that the mech stays a background. The
+         * lit frame is a dark one (owner, 2026-12-22), so levels 2 and 3 take it, not the half frame, to keep the
+         * strength of the light.
+         */
+        private val LEVEL_FRAMES = intArrayOf(1, 4, 4)
+        private val LEVEL_BRIGHTNESS = floatArrayOf(1f, 0.65f, 0.9f)
     }
 
     override fun draw(drawer: Batch) {
