@@ -22,9 +22,11 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.enemies.Starkner
+import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.players.MegaPlayers
+import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.testServices
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
@@ -75,6 +77,44 @@ class GauntletMasterStartTest : DescribeSpec({
         services.levelState.currentRoomSupplier = null
         engine.reset()
         MegaEntityFactory.reset()
+    }
+
+    fun star(id: Int, hardModeOnly: Boolean) = RectangleMapObject(-16f, -16f, 32f, 32f).apply {
+        name = Starkner.TAG
+        properties.put(ConstKeys.ID, id)
+        properties.put(ConstKeys.STATE, "blue")
+        if (hardModeOnly) properties.put(ConstKeys.HARD_MODE_ONLY, true)
+    }
+
+    /** Runs a gauntlet whose first wave is one hard-mode star; returns the ids of the stars after 1.5 s. */
+    fun starIdsIn(difficultyMode: DifficultyMode): List<Int?> {
+        services.gameState.setDifficultyMode(difficultyMode)
+        val gauntlet = GauntletMaster(services)
+        gauntlet.spawn(
+            props(
+                ConstKeys.ROOM pairTo "mixed",
+                ConstKeys.KEY pairTo "mixed_key",
+                "${ConstKeys.START}_${ConstKeys.DELAY}" pairTo 0f,
+                "${ConstKeys.WAVE}_1_1" pairTo star(id = 8, hardModeOnly = true),
+                "${ConstKeys.WAVE}_2_1" pairTo star(id = 9, hardModeOnly = false)
+            )
+        ) shouldBe true
+        engine.update(0f)
+        val current = room("mixed")
+        services.levelState.currentRoomSupplier = { current }
+        gauntlet.onEvent(Event(EventType.PLAYER_READY))
+        repeat(15) { engine.update(0.1f) }
+        return MegaGameEntities.getOfTag(Starkner.TAG).map { it.mapObjectId }
+    }
+
+    describe("GauntletMaster with a hard mode wave") {
+        it("skips it on normal and goes on to the next wave") {
+            starIdsIn(DifficultyMode.NORMAL) shouldBe listOf(9)
+        }
+
+        it("spawns it on hard and waits for its end") {
+            starIdsIn(DifficultyMode.HARD) shouldBe listOf(8)
+        }
     }
 
     fun starsAfterReadyIn(roomName: String): Int {

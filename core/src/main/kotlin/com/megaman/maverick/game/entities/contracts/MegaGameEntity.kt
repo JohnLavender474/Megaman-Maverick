@@ -47,13 +47,18 @@ abstract class MegaGameEntity(val services: MegaServices) : GameEntity(services.
         val canSpawnInLevel = services.levelState.currentLevel!!.levelOverride?.canSpawn
         if (canSpawnInLevel != null && !canSpawnInLevel.invoke(this)) return false
 
+        return !isExcludedByDifficulty(spawnProps)
+    }
+
+    /** Whether [spawnProps] keep this entity out of the current difficulty mode. */
+    fun isExcludedByDifficulty(spawnProps: Properties): Boolean {
         val difficultyMode = services.gameState.getDifficultyMode()
 
         val hardModeOnly = spawnProps.getOrDefault(ConstKeys.HARD_MODE_ONLY, false, Boolean::class)
-        if (hardModeOnly && difficultyMode != DifficultyMode.HARD) return false
+        if (hardModeOnly && difficultyMode != DifficultyMode.HARD) return true
 
         val normalModeOnly = spawnProps.getOrDefault(ConstKeys.NORMAL_MODE_ONLY, false, Boolean::class)
-        return !(normalModeOnly && difficultyMode != DifficultyMode.NORMAL)
+        return normalModeOnly && difficultyMode != DifficultyMode.NORMAL
     }
 
     override fun onSpawn(spawnProps: Properties) {

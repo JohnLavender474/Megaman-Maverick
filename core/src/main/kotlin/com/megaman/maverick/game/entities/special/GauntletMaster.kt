@@ -41,7 +41,8 @@ import com.maverick.game.engine.players.PlayerSlot
  * - `room`: the name of the room that this master controls
  * - `key`: the gauntlet key; must match the `gauntlet_key` of the room's exit gate
  * - `wave_<w>_<n>`: object ref to enemy `n` of wave `w` (both start at 1); the referenced object must be in a layer
- *   that is not built (e.g. `children`), its name is the enemy class name, and its custom props go to the enemy
+ *   that is not built (e.g. `children`), its name is the enemy class name, and its custom props go to the enemy; an
+ *   enemy with `hard_mode_only` or `normal_mode_only` is skipped in the other mode, and the wave ends without it
  * - `start_delay` (optional): seconds before wave 1 after the player enters the room
  * - `wave_delay` (optional): seconds between waves
  *
@@ -234,7 +235,9 @@ class GauntletMaster(services: MegaServices) : MegaGameEntity(services), IEventL
             )
 
             if (!enemy.spawn(enemyProps)) {
-                GameLogger.error(TAG, "spawnWave(): key=$key, spawn refused: ${mapObject.name}")
+                if (enemy.isExcludedByDifficulty(enemyProps))
+                    GameLogger.log(TAG, "spawnWave(): key=$key, not in this difficulty mode: ${mapObject.name}")
+                else GameLogger.error(TAG, "spawnWave(): key=$key, spawn refused: ${mapObject.name}")
                 return@forEach
             }
 

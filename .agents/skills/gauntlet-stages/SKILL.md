@@ -61,7 +61,8 @@ Reference stage: `assets/tiled_maps/tmx/Gauntlet1_v2.tmx` (design notes in
 - `start_delay` (default 1.5 s) and `wave_delay` (default 1 s). In the stage's spawn room, use a
   longer `start_delay` (about 2.5 s) so that wave 1 does not spawn during the READY sequence.
 - The referenced enemies go in the `children` layer (not built). The object `name` is the enemy
-  class; its custom props go to the enemy. The master adds `cull_out_of_bounds=false` and
+  class; its custom props go to the enemy. An enemy with `hard_mode_only` (bool) is skipped on
+  normal, and the wave ends without it. The master adds `cull_out_of_bounds=false` and
   `cull_events=false`.
 - The master also adds itself as `gauntlet`. An enemy that replaces itself with a new entity (for
   example Starkner's next stage) calls `GauntletMaster.handOff(from, to)` so the wave waits for it.
