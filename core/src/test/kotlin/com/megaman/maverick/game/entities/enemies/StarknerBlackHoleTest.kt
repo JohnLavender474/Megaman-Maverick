@@ -30,6 +30,7 @@ import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
@@ -63,6 +64,7 @@ import io.kotest.matchers.shouldBe
 import io.mockk.clearAllMocks
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 
 private const val FRAME = 1f / 60f
 private const val PPM = ConstVals.PPM.toFloat()
@@ -509,6 +511,26 @@ class StarknerBlackHoleTest : DescribeSpec({
 
             near.existenceState.liveAfterUpdate shouldBe false
             (pullOf(far).invoke(bodyFixture, FRAME, ProcessState.CONTINUE).forceX > 0f) shouldBe true
+        }
+
+        it("stops the shared loop sound only when the last black hole ends") {
+            val first = spawnBlackHole()
+            val last = spawnBlackHole(
+                ConstKeys.ID to 10,
+                Starkner.BLACKHOLE_DURATION_KEY to 5f
+            )
+            val loop = SoundAsset.STARKNER_BLACKHOLE_LOOP_SOUND
+
+            runFor(Starkner.BLACKHOLE_DUR + 0.1f)
+            engine.update(0f)
+            first.existenceState shouldBe EntityExistenceState.UNSPAWNED
+            last.existenceState shouldBe EntityExistenceState.LIVE
+            verify(exactly = 0) { services.audio.stopSound(loop) }
+
+            runFor(2f)
+            engine.update(0f)
+            last.existenceState shouldBe EntityExistenceState.UNSPAWNED
+            verify(exactly = 1) { services.audio.stopSound(loop) }
         }
 
         it("bends the look of each of two players in its pull by his own distance") {

@@ -628,11 +628,26 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         super.onDestroy()
     }
 
-    /** Stops the sounds that would outlast this star: the black hole's loop, and the charge of a cut-off supernova. */
+    /**
+     * Stops the sounds that would outlast this star: the black hole's loop, which all black holes share, so only the
+     * last one stops it; and the charge of a cut-off supernova.
+     */
     private fun stopHeldSounds() {
-        if (state == StarknerState.BLACKHOLE) services.audio.stopSound(SoundAsset.STARKNER_BLACKHOLE_LOOP_SOUND)
+        if (state == StarknerState.BLACKHOLE && !existsOtherBlackHole())
+            services.audio.stopSound(SoundAsset.STARKNER_BLACKHOLE_LOOP_SOUND)
         if (isMoving(StarknerMove.SUPERNOVA) && supernova.stage == StarknerSupernova.StarknerSupernovaStage.SWELL)
             services.audio.stopSound(SoundAsset.STARKNER_SUPERNOVA_CHARGE_SOUND)
+    }
+
+    private fun existsOtherBlackHole(): Boolean {
+        val stars = MegaGameEntities.getOfTag(TAG).orderedItems()
+        for (i in 0 until stars.size) {
+            val other = stars[i]
+            if (other !== this && other is Starkner && other.state == StarknerState.BLACKHOLE &&
+                other.existenceState.liveAfterUpdate
+            ) return true
+        }
+        return false
     }
 
     private fun releaseAliveId() {
