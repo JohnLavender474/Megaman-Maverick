@@ -58,6 +58,7 @@ enum class TextureAsset(src: String) : IAsset {
     MEGAMAN_RUSH_JETPACK("Megaman_v3_RUSH_JET.txt"),
     MEGAMAN_SQUINT("MegamanSquint.txt"),
     SANDSTORM("Sandstorm.txt"),
+    STORM_SHEETS("StormSheets.txt"),
     WINDBREAKS("Windbreaks.txt"),
     PUMPWORKS("Pumpworks.txt"),
     MEGAMAN_TRAIL_SPRITE("MegamanTrailSprite.txt"),
