@@ -1,9 +1,7 @@
 package com.megaman.maverick.game.entities.bosses.reactorman
 
 import com.badlogic.gdx.assets.AssetManager
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
@@ -44,6 +42,7 @@ import com.megaman.maverick.game.entities.projectiles.ReactorShot
 import com.megaman.maverick.game.entities.state.BossPhase
 import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.PlayPhaseComponent
+import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.world.body.BodySense
@@ -117,8 +116,6 @@ internal class ReactorManRig {
     private val engine = mockk<GameEngine>(relaxed = true)
     val audio = mockk<MegaAudioManager>(relaxed = true)
     private val assets = mockk<AssetManager>(relaxed = true)
-    private val atlas = mockk<TextureAtlas>()
-    private val texture = mockk<Texture>(relaxed = true)
     private var ticks = 0
 
     init {
@@ -141,9 +138,7 @@ internal class ReactorManRig {
         services = testServices(
             engine = engine, assets = assets, audio = audio, players = MegaPlayers(2), random = random
         )
-        every { texture.width } returns 1024
-        every { texture.height } returns 1024
-        every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, 96, 96)
+        val atlas = oneRegionAtlas(96, 96)
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         MegaEntityFactory.init(services)
 
@@ -274,7 +269,7 @@ internal class ReactorManRig {
         services.events.run()
         processSpawns()
         if (++ticks % CLEAR_EVERY == 0) clearMocks(
-            texture, engine, audio, assets, answers = false, recordedCalls = true, childMocks = false,
+            engine, audio, assets, answers = false, recordedCalls = true, childMocks = false,
             verificationMarks = false, exclusionRules = false
         )
     }

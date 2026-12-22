@@ -41,10 +41,12 @@ import com.megaman.maverick.game.world.body.Receivers
 import com.megaman.maverick.game.world.body.receiver
 import com.megaman.maverick.game.world.body.setBodySense
 import com.maverick.game.engine.common.extensions.objectMapOf
+import com.maverick.game.engine.common.extensions.setTurnedBy
 import com.maverick.game.engine.common.objects.pairTo
 import com.megaman.maverick.game.entities.state.WeaponWindupComponent
 import com.megaman.maverick.game.world.push.PushComponent
 import com.megaman.maverick.game.world.push.PushKind
+import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every
@@ -195,6 +197,35 @@ class MegamanBodyFixturesTest : DescribeSpec({
 
             audio.playSoundRequests.size shouldBe 0
             rig.megaman.canMakeLandSound shouldBe true
+        }
+
+        it("counts a collide-down-only block as ground while he falls onto it and drops it while he rises, in each direction") {
+            Direction.entries.forEach { direction ->
+                val rig = rig()
+                rig.body.direction = direction
+                val feetGravity = rig.body.getProperty("${ConstKeys.FEET}_${ConstKeys.GRAVITY}") as IFixture
+                val consume = feetGravity.receiver(Receivers.CONSUMER)!!
+                val overGroundNow = rig.body.getProperty(ConstKeys.BODY_OVER_GROUND) as () -> Boolean
+                val oneWayBlock = block(collideDownOnly = true)
+                val blockFixture = Fixture(oneWayBlock.body, FixtureType.BLOCK, GameRectangle())
+                blockFixture.putProperty(ConstKeys.ENTITY, oneWayBlock)
+
+                rig.body.physics.velocity.setTurnedBy(
+                    direction = direction,
+                    localX = 0f,
+                    localY = -2f * ConstVals.PPM
+                )
+                consume(ProcessState.BEGIN, blockFixture)
+                withClue("$direction falling") { overGroundNow() shouldBe true }
+
+                rig.body.physics.velocity.setTurnedBy(
+                    direction = direction,
+                    localX = 0f,
+                    localY = 2f * ConstVals.PPM
+                )
+                consume(ProcessState.CONTINUE, blockFixture)
+                withClue("$direction rising") { overGroundNow() shouldBe false }
+            }
         }
 
         it("sets the air dash or swim task when the feet leave a block with no ground below") {

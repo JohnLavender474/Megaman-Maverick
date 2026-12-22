@@ -1,9 +1,7 @@
 package com.megaman.maverick.game.entities.blocks
 
 import com.badlogic.gdx.graphics.OrthographicCamera
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.GameEngine
@@ -30,6 +28,7 @@ import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.special.QuickSand
 import com.megaman.maverick.game.entities.state.SandReaction
 import com.megaman.maverick.game.entities.state.SandReactionComponent
+import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
@@ -50,7 +49,6 @@ import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.ints.shouldBeLessThan as intShouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.mockk.every
-import io.mockk.mockk
 import kotlin.math.ceil
 
 private const val PPM = ConstVals.PPM.toFloat()
@@ -121,8 +119,7 @@ class PushableBlockTest : DescribeSpec({
             viewportHeight = 200f * PPM
         }
         services = testServices(engine = engine, players = players, gravity = gravity, gameCamera = CameraView(camera))
-        val atlas = mockk<TextureAtlas>()
-        every { atlas.findRegion(any()) } returns AtlasRegion(mockk<Texture>(relaxed = true), 0, 0, 64, 64)
+        val atlas = oneRegionAtlas()
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         MegaEntityFactory.init(services)
     }

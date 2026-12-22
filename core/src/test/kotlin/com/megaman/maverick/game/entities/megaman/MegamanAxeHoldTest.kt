@@ -224,7 +224,11 @@ class MegamanAxeHoldTest : DescribeSpec({
             hold(0.2f)
             val animation = mockk<IAnimation>(relaxed = true)
 
-            megaman.shouldUpdateAnimation(AXE_KEY, animation) shouldBe false
+            megaman.shouldUpdateAnimation(
+                key = AXE_KEY,
+                animation = animation,
+                delta = 0f
+            ) shouldBe false
 
             verify { animation.setCurrentTime(0f) }
         }
@@ -236,7 +240,11 @@ class MegamanAxeHoldTest : DescribeSpec({
             animation.getIndex() shouldBe 1
             hold(0.2f)
 
-            megaman.shouldUpdateAnimation(AXE_KEY, animation) shouldBe false
+            megaman.shouldUpdateAnimation(
+                key = AXE_KEY,
+                animation = animation,
+                delta = 0f
+            ) shouldBe false
             animation.getIndex() shouldBe 0
 
             animation.setCurrentTime(MegamanValues.AXE_WINDUP_TIME)
@@ -247,14 +255,22 @@ class MegamanAxeHoldTest : DescribeSpec({
         it("advances an axe throw key with no hold") {
             val animation = mockk<IAnimation>(relaxed = true)
 
-            megaman.shouldUpdateAnimation(AXE_KEY, animation) shouldBe true
+            megaman.shouldUpdateAnimation(
+                key = AXE_KEY,
+                animation = animation,
+                delta = 0f
+            ) shouldBe true
         }
 
         it("advances another key while holding") {
             hold(0.2f)
             val animation = mockk<IAnimation>(relaxed = true)
 
-            megaman.shouldUpdateAnimation("stand_megabuster", animation) shouldBe true
+            megaman.shouldUpdateAnimation(
+                key = "stand_megabuster",
+                animation = animation,
+                delta = 0f
+            ) shouldBe true
         }
 
         it("starts the next axe throw key at time 0 while holding") {
@@ -275,7 +291,11 @@ class MegamanAxeHoldTest : DescribeSpec({
             hold(0.2f)
             val animation = mockk<IAnimation>(relaxed = true)
 
-            megaman.shouldUpdateAnimation(RUN_HOLD_FULL_KEY, animation) shouldBe true
+            megaman.shouldUpdateAnimation(
+                key = RUN_HOLD_FULL_KEY,
+                animation = animation,
+                delta = 0f
+            ) shouldBe true
         }
 
         it("starts the next axe throw key at time 0 after the run axe hold key while holding") {

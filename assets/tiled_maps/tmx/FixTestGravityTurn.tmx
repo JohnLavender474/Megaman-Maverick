@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="64" height="16" tilewidth="32" tileheight="32" infinite="0" nextlayerid="9" nextobjectid="52">
+ <tileset firstgid="1" source="../tsx/Tileset1.tsx"/>
+ <layer id="8" name="tiles" width="64" height="16">
+  <data encoding="csv">
+175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,
+175,0,0,0,0,0,0,0,0,0,0,0,0,0,0,175,175,175,175,175,175,175,175,175,175,175,175,0,0,0,0,175,175,0,0,0,0,0,0,0,1610612852,0,0,175,175,175,175,175,175,0,0,0,0,0,0,0,0,0,0,0,0,0,0,175,
+175,0,0,0,0,0,0,0,0,0,0,0,0,0,0,175,175,175,175,175,175,175,175,175,175,175,175,0,0,0,0,175,175,0,0,0,0,0,0,0,1610612851,0,0,175,175,175,175,175,175,0,0,0,0,0,0,0,0,0,0,0,0,0,0,175,
+175,0,0,0,0,0,0,0,0,0,0,0,0,0,0,175,175,175,175,175,175,175,175,175,175,175,175,0,0,0,0,175,175,0,0,0,0,0,0,0,1610612850,0,0,175,175,175,175,175,175,0,0,0,0,0,0,0,0,0,0,0,0,0,0,175,
+175,0,0,0,0,0,0,0,0,0,0,0,0,0,0,175,175,175,175,175,175,175,175,175,175,175,175,0,0,0,0,175,175,0,0,0,0,0,0,0,0,0,0,175,175,175,175,175,175,0,0,0,0,0,0,0,0,0,0,0,0,0,0,175,
+175,0,0,0,0,0,0,0,0,0,131,0,0,0,0,175,175,0,0,0,0,0,0,0,0,0,0,0,0,0,0,175,175,0,0,0,0,1610612867,1610612867,1610612867,1610612867,0,0,175,175,175,175,175,175,175,175,175,175,0,0,0,0,0,0,0,0,0,0,175,
+175,0,0,0,0,0,0,0,0,0,131,0,0,0,0,175,175,0,0,0,0,0,0,0,0,0,0,0,0,0,0,175,175,0,0,0,0,0,0,0,0,0,0,175,175,175,175,175,175,175,175,175,175,0,0,175,0,0,0,0,0,0,0,175,
+175,0,0,0,0,0,0,0,0,0,131,0,0,0,0,175,175,3221225588,3221225587,3221225586,0,3221225603,0,175,175,175,0,0,0,0,0,175,175,0,0,0,0,0,0,0,175,0,0,175,175,175,175,175,175,175,175,175,175,0,0,175,0,0,0,0,0,0,0,175,
+175,0,0,0,0,0,175,175,175,0,131,0,114,115,116,175,175,0,0,0,0,3221225603,0,0,0,0,0,0,0,0,0,175,175,0,0,0,0,0,0,0,175,0,0,175,175,175,175,175,175,175,175,175,175,0,0,175,0,0,0,0,0,0,0,175,
+175,0,0,0,0,0,0,0,0,0,0,0,0,0,0,175,175,0,0,0,0,3221225603,0,0,0,0,0,0,0,0,0,175,175,0,0,0,0,0,0,0,175,0,0,175,175,175,175,175,175,175,175,175,175,0,0,0,0,0,0,0,0,0,0,175,
+175,0,0,0,0,0,0,0,0,0,0,0,0,0,0,175,175,0,0,0,0,3221225603,0,0,0,0,0,0,0,0,0,175,175,0,0,0,0,0,0,0,0,0,0,175,175,175,175,175,175,175,175,175,175,0,0,2684354691,2684354691,2684354691,2684354691,0,0,0,0,175,
+175,0,0,0,0,175,175,175,175,175,175,175,175,175,175,175,175,0,0,0,0,0,0,0,0,0,0,0,0,0,0,175,175,0,0,0,0,0,0,0,0,0,0,0,0,0,0,175,175,175,175,175,175,0,0,0,0,0,0,0,0,0,0,175,
+175,0,0,0,0,175,175,175,175,175,175,175,175,175,175,175,175,0,0,0,0,0,0,0,0,0,0,0,0,0,0,175,175,0,0,0,0,0,0,0,0,0,0,0,0,0,0,175,175,175,175,175,175,0,0,2684354674,0,0,0,0,0,0,0,175,
+175,0,0,0,0,175,175,175,175,175,175,175,175,175,175,175,175,0,0,0,0,0,0,0,0,0,0,0,0,0,0,175,175,0,0,0,0,0,0,0,0,0,0,0,0,0,0,175,175,175,175,175,175,0,0,2684354675,0,0,0,0,0,0,0,175,
+175,0,0,0,0,175,175,175,175,175,175,175,175,175,175,175,175,0,0,0,0,0,0,0,0,0,0,0,0,0,0,175,175,0,0,0,0,0,0,0,0,0,0,0,0,0,0,175,175,175,175,175,175,0,0,2684354676,0,0,0,0,0,0,0,175,
+175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175
+</data>
+ </layer>
+ <objectgroup id="1" name="game_rooms">
+  <object id="1" name="gravity_up" x="0" y="0" width="512" height="512"/>
+  <object id="2" name="gravity_down" x="512" y="0" width="512" height="512"/>
+  <object id="3" name="gravity_left" x="1024" y="0" width="512" height="512"/>
+  <object id="4" name="gravity_right" x="1536" y="0" width="512" height="512"/>
+ </objectgroup>
+ <objectgroup id="2" name="blocks">
+  <object id="5" x="0" y="480" width="512" height="32"/>
+  <object id="6" x="0" y="0" width="512" height="32"/>
+  <object id="7" x="0" y="32" width="32" height="448"/>
+  <object id="8" x="480" y="32" width="32" height="448"/>
+  <object id="9" x="160" y="352" width="320" height="128"/>
+  <object id="12" x="512" y="0" width="512" height="32"/>
+  <object id="13" x="512" y="480" width="512" height="32"/>
+  <object id="14" x="992" y="32" width="32" height="448"/>
+  <object id="15" x="512" y="32" width="32" height="448"/>
+  <object id="16" x="544" y="32" width="320" height="128"/>
+  <object id="19" x="1504" y="0" width="32" height="512"/>
+  <object id="20" x="1024" y="0" width="32" height="512"/>
+  <object id="21" x="1056" y="480" width="448" height="32"/>
+  <object id="22" x="1056" y="0" width="448" height="32"/>
+  <object id="23" x="1376" y="32" width="128" height="320"/>
+  <object id="26" x="1536" y="0" width="32" height="512"/>
+  <object id="27" x="2016" y="0" width="32" height="512"/>
+  <object id="28" x="1568" y="0" width="448" height="32"/>
+  <object id="29" x="1568" y="480" width="448" height="32"/>
+  <object id="30" x="1568" y="160" width="128" height="320"/>
+  <object id="33" x="192" y="256" width="96" height="32">
+   <properties>
+    <property name="body_labels" value="collide_up_only"/>
+   </properties>
+  </object>
+  <object id="34" x="384" y="256" width="96" height="8">
+   <properties>
+    <property name="body_labels" value="collide_down_only"/>
+    <property name="fixture_labels" value="no_side_touchie,no_projectile_collision"/>
+   </properties>
+  </object>
+  <object id="35" name="LadderTop" x="320" y="160" width="32" height="8"/>
+  <object id="37" x="736" y="224" width="96" height="32">
+   <properties>
+    <property name="body_labels" value="collide_up_only"/>
+   </properties>
+  </object>
+  <object id="38" x="544" y="248" width="96" height="8">
+   <properties>
+    <property name="body_labels" value="collide_down_only"/>
+    <property name="fixture_labels" value="no_side_touchie,no_projectile_collision"/>
+   </properties>
+  </object>
+  <object id="39" name="LadderTop" x="672" y="344" width="32" height="8"/>
+  <object id="41" x="1280" y="224" width="32" height="96">
+   <properties>
+    <property name="body_labels" value="collide_up_only"/>
+   </properties>
+  </object>
+  <object id="42" x="1280" y="32" width="8" height="96">
+   <properties>
+    <property name="body_labels" value="collide_down_only"/>
+    <property name="fixture_labels" value="no_side_touchie,no_projectile_collision"/>
+   </properties>
+  </object>
+  <object id="43" name="LadderTop" x="1184" y="160" width="8" height="32"/>
+  <object id="45" x="1760" y="192" width="32" height="96">
+   <properties>
+    <property name="body_labels" value="collide_up_only"/>
+   </properties>
+  </object>
+  <object id="46" x="1784" y="384" width="8" height="96">
+   <properties>
+    <property name="body_labels" value="collide_down_only"/>
+    <property name="fixture_labels" value="no_side_touchie,no_projectile_collision"/>
+   </properties>
+  </object>
+  <object id="47" name="LadderTop" x="1880" y="320" width="8" height="32"/>
+ </objectgroup>
+ <objectgroup id="3" name="player">
+  <object id="11" name="0" x="352" y="320" width="32" height="32"/>
+  <object id="18" name="1" x="640" y="160" width="32" height="32"/>
+  <object id="25" name="2" x="1344" y="128" width="32" height="32"/>
+  <object id="32" name="3" x="1696" y="352" width="32" height="32"/>
+ </objectgroup>
+ <objectgroup id="4" name="enemies"/>
+ <objectgroup id="5" name="hazards"/>
+ <objectgroup id="6" name="TODO"/>
+ <objectgroup id="7" name="specials">
+  <object id="10" name="Water" x="32" y="352" width="128" height="128"/>
+  <object id="17" name="Water" x="864" y="32" width="128" height="128"/>
+  <object id="24" name="Water" x="1376" y="352" width="128" height="128"/>
+  <object id="31" name="Water" x="1568" y="32" width="128" height="128"/>
+  <object id="36" name="Ladder" x="320" y="160" width="32" height="128"/>
+  <object id="40" name="Ladder" x="672" y="224" width="32" height="128"/>
+  <object id="44" name="Ladder" x="1184" y="160" width="128" height="32"/>
+  <object id="48" name="Ladder" x="1760" y="320" width="128" height="32"/>
+  <object id="49" name="GravityChange" x="512" y="0" width="512" height="512">
+   <properties>
+    <property name="direction" value="down"/>
+   </properties>
+  </object>
+  <object id="50" name="GravityChange" x="1024" y="0" width="512" height="512">
+   <properties>
+    <property name="direction" value="left"/>
+   </properties>
+  </object>
+  <object id="51" name="GravityChange" x="1536" y="0" width="512" height="512">
+   <properties>
+    <property name="direction" value="right"/>
+   </properties>
+  </object>
+ </objectgroup>
+</map>

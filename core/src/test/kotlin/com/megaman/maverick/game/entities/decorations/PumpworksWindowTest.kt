@@ -1,6 +1,5 @@
 package com.megaman.maverick.game.entities.decorations
 
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
@@ -20,9 +19,11 @@ import com.maverick.game.engine.updatables.UpdatablesSystem
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.TestAtlas
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.testTexture
 import com.megaman.maverick.game.world.push.PushHazard
 import com.megaman.maverick.game.world.push.PushHazardPhase
 import com.megaman.maverick.game.world.push.PushKind
@@ -54,13 +55,10 @@ private object CoveringStorm : PushHazard {
 }
 
 private fun stubAtlas(services: MegaServices) {
-    val texture = mockk<Texture>(relaxed = true)
-    every { texture.width } returns 256
-    every { texture.height } returns 128
-    val atlas = mockk<TextureAtlas>()
-    every { atlas.regions } returns Array()
-    every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, FRAME_SIZE, 10, 2)
-    every { atlas.findRegion("Decor/window") } returns AtlasRegion(texture, 0, 0, FRAMES * FRAME_SIZE, FRAME_SIZE)
+    val texture = testTexture()
+    val window = AtlasRegion(texture, 0, 0, FRAMES * FRAME_SIZE, FRAME_SIZE)
+    val other = AtlasRegion(texture, 0, FRAME_SIZE, 10, 2)
+    val atlas = TestAtlas { name -> if (name == "Decor/window") window else other }
     every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
 }
 

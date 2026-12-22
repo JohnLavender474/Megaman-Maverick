@@ -1,6 +1,5 @@
 package com.megaman.maverick.game.entities.decorations
 
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
@@ -21,12 +20,14 @@ import com.maverick.game.engine.updatables.UpdatablesSystem
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.TestAtlas
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.entities.special.SandstormZone
 import com.megaman.maverick.game.entities.special.sendRoomEvent
 import com.megaman.maverick.game.entities.special.stormTestRoom
+import com.megaman.maverick.game.testTexture
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -64,18 +65,14 @@ private val FRAME_COUNTS = mapOf(
 )
 
 private fun stubPumpworksAtlas(services: MegaServices) {
-    val texture = mockk<Texture>(relaxed = true)
-    every { texture.width } returns 2048
-    every { texture.height } returns 1024
-    val atlas = mockk<TextureAtlas>()
-    every { atlas.regions } returns Array()
+    val texture = testTexture()
+    val regions = mutableMapOf<String, AtlasRegion>()
     FRAME_COUNTS.entries.forEachIndexed { row, (name, frames) ->
-        every { atlas.findRegion("Decor/$name") } returns
-            AtlasRegion(texture, 0, row * SHEET_HEIGHT, frames * SHEET_HEIGHT, SHEET_HEIGHT)
+        regions["Decor/$name"] = AtlasRegion(texture, 0, row * SHEET_HEIGHT, frames * SHEET_HEIGHT, SHEET_HEIGHT)
     }
-    every { atlas.findRegion("Decor/belt") } returns
+    regions["Decor/belt"] =
         AtlasRegion(texture, 0, FRAME_COUNTS.size * SHEET_HEIGHT, BELT_FRAMES * BELT_WIDTH, BELT_HEIGHT)
-    every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
+    every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns TestAtlas { regions[it] }
 }
 
 class PumpworksDecorTest : DescribeSpec({

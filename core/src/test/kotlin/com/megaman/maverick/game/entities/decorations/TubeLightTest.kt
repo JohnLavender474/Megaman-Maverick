@@ -1,6 +1,5 @@
 package com.megaman.maverick.game.entities.decorations
 
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.utils.Array
@@ -13,8 +12,10 @@ import com.maverick.game.engine.updatables.UpdatablesSystem
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.TestAtlas
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.testTexture
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldContainExactly
@@ -23,7 +24,6 @@ import io.kotest.matchers.floats.shouldBeLessThanOrEqual
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.mockk.every
-import io.mockk.mockk
 
 private const val PPM = ConstVals.PPM.toFloat()
 private const val STEP = 0.02f
@@ -38,17 +38,12 @@ private val STRIP_TOPS = mapOf(
 )
 
 private fun stubAtlas(services: MegaServices) {
-    val texture = mockk<Texture>(relaxed = true)
-    every { texture.width } returns 512
-    every { texture.height } returns 256
-    val atlas = mockk<TextureAtlas>()
-    every { atlas.regions } returns Array()
-    STRIP_TOPS.forEach { (name, top) ->
+    val texture = testTexture()
+    val regions = STRIP_TOPS.entries.associate { (name, top) ->
         val frames = if (name == "flicker") TubeLight.FLICKER_FRAMES else TubeLight.HUM_FRAMES
-        every { atlas.findRegion("TubeLight/$name") } returns
-            AtlasRegion(texture, 0, top, frames * FRAME_WIDTH, FRAME_HEIGHT)
+        "TubeLight/$name" to AtlasRegion(texture, 0, top, frames * FRAME_WIDTH, FRAME_HEIGHT)
     }
-    every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
+    every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns TestAtlas { regions[it] }
 }
 
 class TubeLightTest : DescribeSpec({

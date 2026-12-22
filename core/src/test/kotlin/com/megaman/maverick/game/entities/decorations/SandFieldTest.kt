@@ -1,7 +1,6 @@
 package com.megaman.maverick.game.entities.decorations
 
 import com.badlogic.gdx.graphics.OrthographicCamera
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
@@ -31,6 +30,7 @@ import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.TestAtlas
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.blocks.Block
@@ -43,6 +43,7 @@ import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.testTexture
 import com.megaman.maverick.game.utils.VelocityAlteration
 import com.megaman.maverick.game.utils.VelocityAlterationType
 import com.megaman.maverick.game.world.body.BodyComponentCreator
@@ -77,12 +78,8 @@ private const val PILE_ID = 1324
 private const val STORM_PUSH = 5.5f
 
 private fun stubGrainAtlas(services: MegaServices) {
-    val texture = mockk<Texture>(relaxed = true)
-    every { texture.width } returns 64
-    every { texture.height } returns 64
-    val atlas = mockk<TextureAtlas>()
-    every { atlas.findRegion("Decor/grain") } returns AtlasRegion(texture, 0, 0, 2 * SandGrainArt.COLORS, 2)
-    every { atlas.regions } returns Array()
+    val grain = AtlasRegion(testTexture(), 0, 0, 2 * SandGrainArt.COLORS, 2)
+    val atlas = TestAtlas { name -> grain.takeIf { name == "Decor/grain" } }
     every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
 }
 

@@ -1,6 +1,5 @@
 package com.megaman.maverick.game.entities.decorations
 
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
@@ -16,15 +15,16 @@ import com.maverick.game.engine.updatables.UpdatablesSystem
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.TestAtlas
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.testTexture
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.mockk.every
-import io.mockk.mockk
 
 private const val PPM = ConstVals.PPM.toFloat()
 private const val STEP = 1f / 100f
@@ -73,12 +73,9 @@ private const val PLAIN_REGION = "1356"
 private fun artOf(region: String) = BEAM_ARTS.first { it.name == region }
 
 private fun stubSunBeamAtlas(services: MegaServices) {
-    val texture = mockk<Texture>(relaxed = true)
-    every { texture.width } returns 1024
-    every { texture.height } returns 1024
-    val atlas = mockk<TextureAtlas>()
-    BEAM_ARTS.forEach { art ->
-        every { atlas.findRegion("SunBeam/${art.name}") } returns AtlasRegion(
+    val texture = testTexture()
+    val regions = BEAM_ARTS.associate { art ->
+        "SunBeam/${art.name}" to AtlasRegion(
             texture,
             0,
             art.top,
@@ -86,8 +83,7 @@ private fun stubSunBeamAtlas(services: MegaServices) {
             SunBeam.DENSITY_ROWS * art.frameHeight
         )
     }
-    every { atlas.regions } returns Array()
-    every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
+    every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns TestAtlas { regions[it] }
 }
 
 private fun riftObject(stormLevel: Any?, name: String = RiftBackdrop.TAG): RectangleMapObject {

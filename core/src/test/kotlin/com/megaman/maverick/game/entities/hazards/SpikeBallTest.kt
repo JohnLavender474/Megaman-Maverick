@@ -1,8 +1,6 @@
 package com.megaman.maverick.game.entities.hazards
 
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
@@ -14,13 +12,13 @@ import com.maverick.game.engine.motion.Pendulum
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.testServices
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs
 import io.mockk.every
-import io.mockk.mockk
 import io.mockk.unmockkAll
 
 private const val PPM = ConstVals.PPM.toFloat()
@@ -33,8 +31,7 @@ class SpikeBallTest : DescribeSpec({
     beforeEach {
         engine = GameEngine()
         services = testServices(engine = engine)
-        val atlas = mockk<TextureAtlas>()
-        every { atlas.findRegion(any()) } returns AtlasRegion(mockk<Texture>(relaxed = true), 0, 0, 64, 64)
+        val atlas = oneRegionAtlas()
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
     }
 

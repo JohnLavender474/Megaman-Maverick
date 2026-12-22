@@ -61,6 +61,9 @@ class JoeBall(services: MegaServices) : AbstractProjectile(services), IAnimatedE
         addComponent(defineAnimationsComponent())
     }
 
+    override val straightCourse: Vector2?
+        get() = body.physics.velocity
+
     override fun onSpawn(spawnProps: Properties) {
         spawnProps.put(ConstKeys.CULL_TIME, CULL_TIME)
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")

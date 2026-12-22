@@ -155,6 +155,9 @@ comprehensive listing of the credits for the artwork used in this game.
 #### Megaman
 
 - Megaman spritesheet - [SamuelX4](https://www.deviantart.com/samuelx4) and [oldlavygenes](https://www.deviantart.com/oldlavygenes474)
+- Rodent Claws wall climb
+  - Original by [SamuelX4](https://www.deviantart.com/samuelx4) and [oldlavygenes](https://www.deviantart.com/oldlavygenes474) (the Megaman Rodent Claws spritesheet)
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), and GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
 - Charged shot, its explosion and its residual: diagonal frames
   - Original by [SamuelX4](https://www.deviantart.com/samuelx4) and [oldlavygenes](https://www.deviantart.com/oldlavygenes474) (the straight charged shot frames)
   - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
@@ -293,6 +296,15 @@ comprehensive listing of the credits for the artwork used in this game.
 - Met and Snow Met: helmet, stunned with stars, helmet landing, worried run, helmet pickup, crying, no helmet, jump and helmet pieces
   - Original by Capcom, sourced from https://www.spriters-resource.com/
   - Updated by Claude Opus 5.5, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Cannon Hopper mud frames (mud stand, skate, mud rings, skate wake)
+  - Original: the Cannon Hopper sprite above, by [MegaRed225](https://www.deviantart.com/megared225/art/Random-Enemies-Set-5-517418497)
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Timber Woman bayou terrain (mud, mud splash, lily pad, sinking log)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by the water of this game (`Water_v2`): the wave line
+- Gator (all frames, eye glow, overhead marks, mud effects and bubbles)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by the Cannon Hopper sprite above, by [MegaRed225](https://www.deviantart.com/megared225/art/Random-Enemies-Set-5-517418497): the eye
 - Suction Roller
   - Original by Capcom, sourced from https://www.spriters-resource.com/
   - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
@@ -486,6 +498,8 @@ List of creators and the stages in which their artwork is used. Some stages cont
 - `reactor_monkey_roar.ogg`: synthesized NES-style by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - `tube_beam_fire.ogg`: synthesized NES-style by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - `floating_can_knock_off.ogg`: synthesized NES-style by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- `mud_splash.ogg`: synthesized NES-style by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- `gator_chomp.ogg`, `gator_chomp_mud.ogg`, `gator_hop.ogg` and `gator_leap_mud.ogg`: synthesized NES-style by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 
 Sounds belong to Capcom (Megaman-ripped sound effects) and Nintendo (Mario-ripped sound effects)
 

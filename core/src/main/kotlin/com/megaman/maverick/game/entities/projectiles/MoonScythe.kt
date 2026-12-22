@@ -74,6 +74,9 @@ class MoonScythe(services: MegaServices) : AbstractProjectile(services), IAnimat
         addComponent(defineAnimationsComponent())
     }
 
+    override val straightCourse: Vector2?
+        get() = trajectory
+
     override fun onSpawn(spawnProps: Properties) {
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
         super.onSpawn(spawnProps)

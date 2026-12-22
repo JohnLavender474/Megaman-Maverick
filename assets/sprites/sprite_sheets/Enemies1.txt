@@ -1,3273 +1,3665 @@
 Enemies1.png
-size: 996, 1808
+size: 1984, 1158
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
 Apachelan/fly
   rotate: false
-  xy: 786, 410
+  xy: 1534, 206
   size: 64, 40
   orig: 64, 40
   offset: 0, 0
   index: -1
 Apachelan/shoot
   rotate: false
-  xy: 422, 962
+  xy: 68, 554
   size: 64, 80
   orig: 64, 80
   offset: 0, 0
   index: -1
 Arigock/closed
   rotate: false
-  xy: 52, 764
+  xy: 1622, 348
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 Arigock/frozen
   rotate: false
-  xy: 538, 2
+  xy: 717, 2
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Arigock/shooting
   rotate: false
-  xy: 86, 764
+  xy: 1656, 348
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 BabyMockingByte
   rotate: false
-  xy: 542, 452
+  xy: 170, 248
   size: 24, 48
   orig: 24, 48
   offset: 0, 0
   index: -1
 BabyPenguin
   rotate: false
-  xy: 94, 2
+  xy: 255, 2
   size: 20, 15
   orig: 20, 15
   offset: 0, 0
   index: -1
 Bat/Fly
   rotate: false
-  xy: 572, 2
+  xy: 751, 2
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 Bat/frozen
   rotate: false
-  xy: 638, 2
+  xy: 817, 2
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Bat/Hang
   rotate: false
-  xy: 672, 2
+  xy: 851, 2
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Bat/lab/Fly
   rotate: false
-  xy: 706, 2
+  xy: 885, 2
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 Bat/lab/Hang
   rotate: false
-  xy: 772, 2
+  xy: 951, 2
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Bat/lab/OpenEyes
   rotate: false
-  xy: 806, 2
+  xy: 985, 2
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Bat/lab/OpenWings
   rotate: false
-  xy: 840, 2
+  xy: 1019, 2
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Bat/OpenEyes
   rotate: false
-  xy: 874, 2
+  xy: 1053, 2
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Bat/OpenWings
   rotate: false
-  xy: 908, 2
+  xy: 1087, 2
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Beezee/attack
   rotate: false
-  xy: 252, 962
+  xy: 1824, 480
   size: 24, 72
   orig: 24, 72
   offset: 0, 0
   index: -1
 Beezee/frozen
   rotate: false
-  xy: 194, 2
+  xy: 373, 2
   size: 24, 24
   orig: 24, 24
   offset: 0, 0
   index: -1
 Beezee/hover
   rotate: false
-  xy: 278, 962
+  xy: 1850, 480
   size: 24, 72
   orig: 24, 72
   offset: 0, 0
   index: -1
 BikerKibbo/jump
   rotate: false
-  xy: 770, 1338
+  xy: 668, 754
   size: 64, 128
   orig: 64, 128
   offset: 0, 0
   index: -1
 BikerKibbo/ride
   rotate: false
-  xy: 836, 1338
+  xy: 734, 754
   size: 64, 128
   orig: 64, 128
   offset: 0, 0
   index: -1
 BlueScrewie/Down
   rotate: false
-  xy: 942, 2
+  xy: 1121, 2
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 BlueScrewie/Drop
   rotate: false
-  xy: 166, 1044
+  xy: 802, 554
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 BlueScrewie/Rise
   rotate: false
-  xy: 200, 1044
+  xy: 836, 554
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 BlueScrewie/Shoot
   rotate: false
-  xy: 234, 1044
+  xy: 870, 554
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 BuilderKibbo/jump
   rotate: false
-  xy: 568, 452
+  xy: 196, 248
   size: 64, 48
   orig: 64, 48
   offset: 0, 0
   index: -1
 BuilderKibbo/pre_throw
   rotate: false
-  xy: 634, 452
+  xy: 262, 248
   size: 64, 48
   orig: 64, 48
   offset: 0, 0
   index: -1
 BuilderKibbo/stand
   rotate: false
-  xy: 700, 452
+  xy: 328, 248
   size: 64, 48
   orig: 64, 48
   offset: 0, 0
   index: -1
 BuilderKibbo/throw
   rotate: false
-  xy: 584, 1468
+  xy: 1916, 754
   size: 64, 144
   orig: 64, 144
   offset: 0, 0
   index: -1
 Cactus/big/flash_left
   rotate: false
-  xy: 766, 452
+  xy: 394, 248
   size: 96, 48
   orig: 96, 48
   offset: 0, 0
   index: -1
 Cactus/big/flash_right
   rotate: false
-  xy: 864, 452
+  xy: 492, 248
   size: 96, 48
   orig: 96, 48
   offset: 0, 0
   index: -1
 Cactus/big/frozen
   rotate: false
-  xy: 962, 452
+  xy: 590, 248
   size: 32, 48
   orig: 32, 48
   offset: 0, 0
   index: -1
 Cactus/big/idle
   rotate: false
-  xy: 2, 502
+  xy: 624, 248
   size: 32, 48
   orig: 32, 48
   offset: 0, 0
   index: -1
 Cactus/big/left
   rotate: false
-  xy: 36, 502
+  xy: 658, 248
   size: 64, 48
   orig: 64, 48
   offset: 0, 0
   index: -1
 Cactus/big/right
   rotate: false
-  xy: 102, 502
+  xy: 724, 248
   size: 64, 48
   orig: 64, 48
   offset: 0, 0
   index: -1
 Cactus/big/squint_flash_left
   rotate: false
-  xy: 168, 502
+  xy: 790, 248
   size: 96, 48
   orig: 96, 48
   offset: 0, 0
   index: -1
 Cactus/big/squint_flash_right
   rotate: false
-  xy: 266, 502
+  xy: 888, 248
   size: 96, 48
   orig: 96, 48
   offset: 0, 0
   index: -1
 Cactus/big/squint_idle
   rotate: false
-  xy: 364, 502
+  xy: 986, 248
   size: 32, 48
   orig: 32, 48
   offset: 0, 0
   index: -1
 Cactus/big/squint_left
   rotate: false
-  xy: 398, 502
+  xy: 1020, 248
   size: 64, 48
   orig: 64, 48
   offset: 0, 0
   index: -1
 Cactus/big/squint_right
   rotate: false
-  xy: 464, 502
+  xy: 1086, 248
   size: 64, 48
   orig: 64, 48
   offset: 0, 0
   index: -1
 Cactus/big/squint_turn_left
   rotate: false
-  xy: 650, 1468
+  xy: 2, 900
   size: 32, 144
   orig: 32, 144
   offset: 0, 0
   index: -1
 Cactus/big/squint_turn_right
   rotate: false
-  xy: 684, 1468
+  xy: 36, 900
   size: 32, 144
   orig: 32, 144
   offset: 0, 0
   index: -1
 Cactus/big/turn_left
   rotate: false
-  xy: 718, 1468
+  xy: 70, 900
   size: 32, 144
   orig: 32, 144
   offset: 0, 0
   index: -1
 Cactus/big/turn_right
   rotate: false
-  xy: 752, 1468
+  xy: 104, 900
   size: 32, 144
   orig: 32, 144
   offset: 0, 0
   index: -1
 Cactus/small/flash_left
   rotate: false
-  xy: 530, 502
+  xy: 1152, 248
   size: 96, 48
   orig: 96, 48
   offset: 0, 0
   index: -1
 Cactus/small/flash_right
   rotate: false
-  xy: 628, 502
+  xy: 1250, 248
   size: 96, 48
   orig: 96, 48
   offset: 0, 0
   index: -1
 Cactus/small/frozen
   rotate: false
-  xy: 726, 502
+  xy: 1348, 248
   size: 32, 48
   orig: 32, 48
   offset: 0, 0
   index: -1
 Cactus/small/idle
   rotate: false
-  xy: 760, 502
+  xy: 1382, 248
   size: 32, 48
   orig: 32, 48
   offset: 0, 0
   index: -1
 Cactus/small/left
   rotate: false
-  xy: 794, 502
+  xy: 1416, 248
   size: 64, 48
   orig: 64, 48
   offset: 0, 0
   index: -1
 Cactus/small/right
   rotate: false
-  xy: 860, 502
+  xy: 1482, 248
   size: 64, 48
   orig: 64, 48
   offset: 0, 0
   index: -1
 Cactus/small/squint_flash_left
   rotate: false
-  xy: 2, 552
+  xy: 1548, 248
   size: 96, 48
   orig: 96, 48
   offset: 0, 0
   index: -1
 Cactus/small/squint_flash_right
   rotate: false
-  xy: 100, 552
+  xy: 1646, 248
   size: 96, 48
   orig: 96, 48
   offset: 0, 0
   index: -1
 Cactus/small/squint_idle
   rotate: false
-  xy: 198, 552
+  xy: 1744, 248
   size: 32, 48
   orig: 32, 48
   offset: 0, 0
   index: -1
 Cactus/small/squint_left
   rotate: false
-  xy: 232, 552
+  xy: 1778, 248
   size: 64, 48
   orig: 64, 48
   offset: 0, 0
   index: -1
 Cactus/small/squint_right
   rotate: false
-  xy: 298, 552
+  xy: 1844, 248
   size: 64, 48
   orig: 64, 48
   offset: 0, 0
   index: -1
 Cactus/small/squint_turn_left
   rotate: false
-  xy: 786, 1468
+  xy: 138, 900
   size: 32, 144
   orig: 32, 144
   offset: 0, 0
   index: -1
 Cactus/small/squint_turn_right
   rotate: false
-  xy: 820, 1468
+  xy: 172, 900
   size: 32, 144
   orig: 32, 144
   offset: 0, 0
   index: -1
 Cactus/small/turn_left
   rotate: false
-  xy: 854, 1468
+  xy: 206, 900
   size: 32, 144
   orig: 32, 144
   offset: 0, 0
   index: -1
 Cactus/small/turn_right
   rotate: false
-  xy: 888, 1468
+  xy: 240, 900
   size: 32, 144
   orig: 32, 144
   offset: 0, 0
   index: -1
 CannoHoney/frozen
   rotate: false
-  xy: 556, 702
+  xy: 1142, 348
   size: 32, 56
   orig: 32, 56
   offset: 0, 0
   index: -1
 CannoHoney/idle
   rotate: false
-  xy: 610, 1338
+  xy: 508, 754
   size: 32, 112
   orig: 32, 112
   offset: 0, 0
   index: -1
 CannoHoney/squeeze
   rotate: false
-  xy: 200, 1614
+  xy: 538, 900
   size: 32, 168
   orig: 32, 168
   offset: 0, 0
   index: -1
 CanonHopper/frozen
   rotate: false
-  xy: 2, 36
+  xy: 1155, 2
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 CanonHopper/hop
   rotate: false
-  xy: 36, 36
+  xy: 1189, 2
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
+CanonHopper/mud_stand
+  rotate: false
+  xy: 1223, 2
+  size: 64, 32
+  orig: 64, 32
+  offset: 0, 0
+  index: -1
+CanonHopper/mud_stand_rings
+  rotate: false
+  xy: 2, 2
+  size: 64, 2
+  orig: 64, 2
+  offset: 0, 0
+  index: -1
+CanonHopper/skate
+  rotate: false
+  xy: 1289, 2
+  size: 64, 32
+  orig: 64, 32
+  offset: 0, 0
+  index: -1
+CanonHopper/skate_wake
+  rotate: false
+  xy: 68, 2
+  size: 32, 4
+  orig: 32, 4
+  offset: 0, 0
+  index: -1
 CanonHopper/stand
   rotate: false
-  xy: 70, 36
+  xy: 1355, 2
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 CloudedTorpedo/CloudyTorpedo
   rotate: false
-  xy: 104, 36
+  xy: 1389, 2
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 CloudedTorpedo/TorpedoFire
   rotate: false
-  xy: 170, 36
+  xy: 1455, 2
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 CloudedTorpedo/UncloudedTorpedo
   rotate: false
-  xy: 236, 36
+  xy: 1521, 2
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 Cokeyro/die
   rotate: false
-  xy: 120, 764
+  xy: 1690, 348
   size: 48, 64
   orig: 48, 64
   offset: 0, 0
   index: -1
 Cokeyro/frozen
   rotate: false
-  xy: 302, 36
+  xy: 1587, 2
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 Cokeyro/idle
   rotate: false
-  xy: 170, 764
+  xy: 1740, 348
   size: 48, 64
   orig: 48, 64
   offset: 0, 0
   index: -1
 Cokeyro/shake
   rotate: false
-  xy: 220, 764
+  xy: 1790, 348
   size: 96, 64
   orig: 96, 64
   offset: 0, 0
   index: -1
 CryoMet/down
   rotate: false
-  xy: 352, 36
+  xy: 1637, 2
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 CryoMet/flash
   rotate: false
-  xy: 268, 1044
+  xy: 904, 554
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 CryoMet/lower
   rotate: false
-  xy: 386, 36
+  xy: 1671, 2
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 CryoMet/rise
   rotate: false
-  xy: 302, 1044
+  xy: 938, 554
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 CryoMet/run
   rotate: false
-  xy: 318, 764
+  xy: 1888, 348
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 DarkSerket/frozen
   rotate: false
-  xy: 420, 36
+  xy: 1705, 2
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 DarkSerket/grow_claws
   rotate: false
-  xy: 470, 36
+  xy: 1755, 2
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 DarkSerket/jump
   rotate: false
-  xy: 520, 36
+  xy: 1805, 2
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 DarkSerket/launch_claws
   rotate: false
-  xy: 352, 764
+  xy: 2, 414
   size: 96, 64
   orig: 96, 64
   offset: 0, 0
   index: -1
 DarkSerket/scurry
   rotate: false
-  xy: 450, 764
+  xy: 100, 414
   size: 48, 64
   orig: 48, 64
   offset: 0, 0
   index: -1
 DarkSerket/stand
   rotate: false
-  xy: 500, 764
+  xy: 150, 414
   size: 48, 64
   orig: 48, 64
   offset: 0, 0
   index: -1
 Darspider/crawl
   rotate: false
-  xy: 550, 764
+  xy: 200, 414
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 Darspider/frozen
   rotate: false
-  xy: 570, 36
+  xy: 1855, 2
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Darspider/jump
   rotate: false
-  xy: 604, 36
+  xy: 1889, 2
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Darspider/still
   rotate: false
-  xy: 638, 36
+  xy: 1923, 2
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 DeathBat/fly_attack
   rotate: false
-  xy: 616, 764
+  xy: 266, 414
   size: 48, 64
   orig: 48, 64
   offset: 0, 0
   index: -1
 DeathBat/fly_retreat
   rotate: false
-  xy: 666, 764
+  xy: 316, 414
   size: 48, 64
   orig: 48, 64
   offset: 0, 0
   index: -1
 DeathBat/hang
   rotate: false
-  xy: 672, 36
+  xy: 2, 36
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 DeathBat/open
   rotate: false
-  xy: 336, 1044
+  xy: 972, 554
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 DragonFly
   rotate: false
-  xy: 722, 36
+  xy: 52, 36
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 DragonFly/DragonFly
   rotate: false
-  xy: 788, 36
+  xy: 118, 36
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 DragonFly/frozen
   rotate: false
-  xy: 854, 36
+  xy: 184, 36
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 DragonFly/wily/DragonFly
   rotate: false
-  xy: 888, 36
+  xy: 218, 36
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 DrillHead/drill
   rotate: false
-  xy: 386, 1044
+  xy: 1022, 554
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 DrillHead/fly
   rotate: false
-  xy: 716, 764
+  xy: 366, 414
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 DrillHead/frozen
   rotate: false
-  xy: 954, 36
+  xy: 284, 36
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 DrillHead/hover
   rotate: false
-  xy: 750, 764
+  xy: 400, 414
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 DrillHead/idle
   rotate: false
-  xy: 2, 70
+  xy: 318, 36
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 DrillTankXT/die
   rotate: false
-  xy: 36, 70
+  xy: 352, 36
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 DrillTankXT/drill
   rotate: false
-  xy: 420, 1044
+  xy: 1056, 554
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 DrillTankXT/move
   rotate: false
-  xy: 470, 1044
+  xy: 1106, 554
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 DrillTankXT/sleep
   rotate: false
-  xy: 86, 70
+  xy: 402, 36
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 DrillTankXT/surprised
   rotate: false
-  xy: 136, 70
+  xy: 452, 36
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 DuoBallCanon/frozen
   rotate: false
-  xy: 186, 70
+  xy: 502, 36
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 DuoBallCanon/straight
   rotate: false
-  xy: 236, 70
+  xy: 552, 36
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 DuoBallCanon/straight_shoot
   rotate: false
-  xy: 784, 764
+  xy: 434, 414
   size: 48, 64
   orig: 48, 64
   offset: 0, 0
   index: -1
 DuoBallCanon/up
   rotate: false
-  xy: 286, 70
+  xy: 602, 36
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 DuoBallCanon/up_shoot
   rotate: false
-  xy: 834, 764
+  xy: 484, 414
   size: 48, 64
   orig: 48, 64
   offset: 0, 0
   index: -1
 DuoBallCanon/wily/straight
   rotate: false
-  xy: 336, 70
+  xy: 652, 36
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 DuoBallCanon/wily/straight_shoot
   rotate: false
-  xy: 884, 764
+  xy: 534, 414
   size: 48, 64
   orig: 48, 64
   offset: 0, 0
   index: -1
 DuoBallCanon/wily/up
   rotate: false
-  xy: 386, 70
+  xy: 702, 36
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 DuoBallCanon/wily/up_shoot
   rotate: false
-  xy: 934, 764
+  xy: 584, 414
   size: 48, 64
   orig: 48, 64
   offset: 0, 0
   index: -1
 FireMet/Jump
   rotate: false
-  xy: 248, 702
+  xy: 834, 348
   size: 100, 50
   orig: 100, 50
   offset: 0, 0
   index: -1
 FireMet/Shoot
   rotate: false
-  xy: 350, 702
+  xy: 936, 348
   size: 100, 50
   orig: 100, 50
   offset: 0, 0
   index: -1
 FireMet/Walk
   rotate: false
-  xy: 2, 1338
+  xy: 1882, 652
   size: 100, 100
   orig: 100, 100
   offset: 0, 0
   index: -1
 FireMetSpawner/Closed
   rotate: false
-  xy: 452, 702
+  xy: 1038, 348
   size: 50, 50
   orig: 50, 50
   offset: 0, 0
   index: -1
 FireMetSpawner/Open
   rotate: false
-  xy: 504, 702
+  xy: 1090, 348
   size: 50, 50
   orig: 50, 50
   offset: 0, 0
   index: -1
 FireMetSpawner/Opening
   rotate: false
-  xy: 104, 1338
+  xy: 2, 754
   size: 100, 100
   orig: 100, 100
   offset: 0, 0
   index: -1
 FlameHeadThrower/Stand
   rotate: false
-  xy: 206, 1338
+  xy: 104, 754
   size: 100, 100
   orig: 100, 100
   offset: 0, 0
   index: -1
 FlameHeadThrower/Throw
   rotate: false
-  xy: 308, 1338
+  xy: 206, 754
   size: 300, 100
   orig: 300, 100
   offset: 0, 0
   index: -1
 FloatingCan
   rotate: false
-  xy: 436, 70
+  xy: 752, 36
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: -1
 FloatingCan/frozen
   rotate: false
-  xy: 566, 70
+  xy: 882, 36
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 FloatingCan/spin
   rotate: false
-  xy: 2, 830
+  xy: 634, 414
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 FlyBoy/Fly
   rotate: false
-  xy: 2, 452
+  xy: 1600, 206
   size: 160, 40
   orig: 160, 40
   offset: 0, 0
   index: -1
 FlyBoy/Stand
   rotate: false
-  xy: 164, 452
+  xy: 1762, 206
   size: 40, 40
   orig: 40, 40
   offset: 0, 0
   index: -1
 FlyPincher/Open
   rotate: false
-  xy: 600, 70
+  xy: 916, 36
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 FlyPincher/Pinch
   rotate: false
-  xy: 666, 70
+  xy: 982, 36
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 GapingFish/Chomping
   rotate: false
-  xy: 732, 70
+  xy: 1048, 36
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 GapingFish/Gaping
   rotate: false
-  xy: 798, 70
+  xy: 1114, 36
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 GapingFish/Swimming
   rotate: false
-  xy: 864, 70
+  xy: 1180, 36
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
+Gator/bite
+  rotate: false
+  xy: 800, 754
+  size: 48, 128
+  orig: 48, 128
+  offset: 0, 0
+  index: -1
+Gator/bite_burst
+  rotate: false
+  xy: 850, 754
+  size: 32, 128
+  orig: 32, 128
+  offset: 0, 0
+  index: -1
+Gator/bite_glow
+  rotate: false
+  xy: 884, 754
+  size: 48, 128
+  orig: 48, 128
+  offset: 0, 0
+  index: -1
+Gator/bite_surge
+  rotate: false
+  xy: 1290, 900
+  size: 128, 256
+  orig: 128, 256
+  offset: 0, 0
+  index: -1
+Gator/body_to_surface_bubbles
+  rotate: false
+  xy: 472, 900
+  size: 64, 160
+  orig: 64, 160
+  offset: 0, 0
+  index: -1
+Gator/climb_out
+  rotate: false
+  xy: 1246, 36
+  size: 48, 32
+  orig: 48, 32
+  offset: 0, 0
+  index: -1
+Gator/climb_start
+  rotate: false
+  xy: 700, 414
+  size: 48, 64
+  orig: 48, 64
+  offset: 0, 0
+  index: -1
+Gator/crawl
+  rotate: false
+  xy: 572, 900
+  size: 48, 192
+  orig: 48, 192
+  offset: 0, 0
+  index: -1
+Gator/curl
+  rotate: false
+  xy: 934, 754
+  size: 48, 128
+  orig: 48, 128
+  offset: 0, 0
+  index: -1
+Gator/debris1
+  rotate: false
+  xy: 222, 2
+  size: 15, 13
+  orig: 15, 13
+  offset: 0, 0
+  index: -1
+Gator/debris2
+  rotate: false
+  xy: 206, 2
+  size: 14, 11
+  orig: 14, 11
+  offset: 0, 0
+  index: -1
+Gator/debris3
+  rotate: false
+  xy: 239, 2
+  size: 14, 14
+  orig: 14, 14
+  offset: 0, 0
+  index: -1
+Gator/debris4
+  rotate: false
+  xy: 194, 2
+  size: 10, 10
+  orig: 10, 10
+  offset: 0, 0
+  index: -1
+Gator/dive
+  rotate: false
+  xy: 984, 754
+  size: 48, 128
+  orig: 48, 128
+  offset: 0, 0
+  index: -1
+Gator/dive_glow
+  rotate: false
+  xy: 1034, 754
+  size: 48, 128
+  orig: 48, 128
+  offset: 0, 0
+  index: -1
+Gator/dive_gust
+  rotate: false
+  xy: 1084, 754
+  size: 80, 128
+  orig: 80, 128
+  offset: 0, 0
+  index: -1
+Gator/dive_splash
+  rotate: false
+  xy: 1420, 900
+  size: 384, 256
+  orig: 384, 256
+  offset: 0, 0
+  index: -1
+Gator/dizzy
+  rotate: false
+  xy: 750, 414
+  size: 48, 64
+  orig: 48, 64
+  offset: 0, 0
+  index: -1
+Gator/dizzy_in
+  rotate: false
+  xy: 1156, 554
+  size: 48, 96
+  orig: 48, 96
+  offset: 0, 0
+  index: -1
+Gator/dizzy_out
+  rotate: false
+  xy: 1166, 754
+  size: 48, 128
+  orig: 48, 128
+  offset: 0, 0
+  index: -1
+Gator/frozen
+  rotate: false
+  xy: 1296, 36
+  size: 48, 32
+  orig: 48, 32
+  offset: 0, 0
+  index: -1
+Gator/frozen_dizzy
+  rotate: false
+  xy: 1346, 36
+  size: 48, 32
+  orig: 48, 32
+  offset: 0, 0
+  index: -1
+Gator/frozen_lurk
+  rotate: false
+  xy: 1396, 36
+  size: 48, 32
+  orig: 48, 32
+  offset: 0, 0
+  index: -1
+Gator/frozen_sleep
+  rotate: false
+  xy: 1446, 36
+  size: 48, 32
+  orig: 48, 32
+  offset: 0, 0
+  index: -1
+Gator/land
+  rotate: false
+  xy: 800, 414
+  size: 48, 64
+  orig: 48, 64
+  offset: 0, 0
+  index: -1
+Gator/leap
+  rotate: false
+  xy: 1206, 554
+  size: 48, 96
+  orig: 48, 96
+  offset: 0, 0
+  index: -1
+Gator/leap_glow
+  rotate: false
+  xy: 1256, 554
+  size: 48, 96
+  orig: 48, 96
+  offset: 0, 0
+  index: -1
+Gator/lurk
+  rotate: false
+  xy: 850, 414
+  size: 48, 64
+  orig: 48, 64
+  offset: 0, 0
+  index: -1
+Gator/lurk_sleep
+  rotate: false
+  xy: 900, 414
+  size: 48, 64
+  orig: 48, 64
+  offset: 0, 0
+  index: -1
+Gator/lurk_turn
+  rotate: false
+  xy: 950, 414
+  size: 48, 64
+  orig: 48, 64
+  offset: 0, 0
+  index: -1
+Gator/mud_in
+  rotate: false
+  xy: 1000, 414
+  size: 48, 64
+  orig: 48, 64
+  offset: 0, 0
+  index: -1
+Gator/open_jaws
+  rotate: false
+  xy: 1050, 414
+  size: 48, 64
+  orig: 48, 64
+  offset: 0, 0
+  index: -1
+Gator/overhead_alert
+  rotate: false
+  xy: 277, 2
+  size: 16, 16
+  orig: 16, 16
+  offset: 0, 0
+  index: -1
+Gator/overhead_stars
+  rotate: false
+  xy: 1496, 36
+  size: 16, 32
+  orig: 16, 32
+  offset: 0, 0
+  index: -1
+Gator/overhead_zzz
+  rotate: false
+  xy: 1910, 248
+  size: 16, 48
+  orig: 16, 48
+  offset: 0, 0
+  index: -1
+Gator/recover
+  rotate: false
+  xy: 1100, 414
+  size: 48, 64
+  orig: 48, 64
+  offset: 0, 0
+  index: -1
+Gator/sleep
+  rotate: false
+  xy: 1150, 414
+  size: 48, 64
+  orig: 48, 64
+  offset: 0, 0
+  index: -1
+Gator/snap
+  rotate: false
+  xy: 1200, 414
+  size: 48, 64
+  orig: 48, 64
+  offset: 0, 0
+  index: -1
+Gator/spin
+  rotate: false
+  xy: 1216, 754
+  size: 48, 128
+  orig: 48, 128
+  offset: 0, 0
+  index: -1
+Gator/spin_bump
+  rotate: false
+  xy: 1250, 414
+  size: 48, 64
+  orig: 48, 64
+  offset: 0, 0
+  index: -1
+Gator/spin_stop
+  rotate: false
+  xy: 1306, 554
+  size: 48, 96
+  orig: 48, 96
+  offset: 0, 0
+  index: -1
+Gator/spin_turn
+  rotate: false
+  xy: 1266, 754
+  size: 48, 128
+  orig: 48, 128
+  offset: 0, 0
+  index: -1
+Gator/startle
+  rotate: false
+  xy: 1356, 554
+  size: 48, 96
+  orig: 48, 96
+  offset: 0, 0
+  index: -1
+Gator/submerge
+  rotate: false
+  xy: 1300, 414
+  size: 48, 64
+  orig: 48, 64
+  offset: 0, 0
+  index: -1
+Gator/submerge_glow
+  rotate: false
+  xy: 1350, 414
+  size: 48, 64
+  orig: 48, 64
+  offset: 0, 0
+  index: -1
+Gator/swim
+  rotate: false
+  xy: 622, 900
+  size: 48, 192
+  orig: 48, 192
+  offset: 0, 0
+  index: -1
+Gator/swim_bulge
+  rotate: false
+  xy: 1400, 414
+  size: 40, 64
+  orig: 40, 64
+  offset: 0, 0
+  index: -1
+Gator/swim_glow
+  rotate: false
+  xy: 672, 900
+  size: 48, 192
+  orig: 48, 192
+  offset: 0, 0
+  index: -1
+Gator/swim_streaks
+  rotate: false
+  xy: 1406, 554
+  size: 40, 96
+  orig: 40, 96
+  offset: 0, 0
+  index: -1
+Gator/swim_wake
+  rotate: false
+  xy: 1442, 414
+  size: 128, 64
+  orig: 128, 64
+  offset: 0, 0
+  index: -1
+Gator/turn
+  rotate: false
+  xy: 1572, 414
+  size: 48, 64
+  orig: 48, 64
+  offset: 0, 0
+  index: -1
+Gator/uncurl_mud
+  rotate: false
+  xy: 1448, 554
+  size: 48, 96
+  orig: 48, 96
+  offset: 0, 0
+  index: -1
 HeliMet/fly
   rotate: false
-  xy: 930, 70
+  xy: 1514, 36
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 HeliMet/frozen
   rotate: false
-  xy: 2, 104
+  xy: 1580, 36
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 HeliMet/pop_up
   rotate: false
-  xy: 36, 104
+  xy: 1614, 36
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 HeliMet/shield
   rotate: false
-  xy: 68, 830
+  xy: 1622, 414
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 IceFox/lab/shoot
   rotate: false
-  xy: 134, 104
+  xy: 1712, 36
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 IceFox/lab/stand
   rotate: false
-  xy: 134, 830
+  xy: 1688, 414
   size: 48, 64
   orig: 48, 64
   offset: 0, 0
   index: -1
 IceFox/shoot
   rotate: false
-  xy: 184, 104
+  xy: 1762, 36
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 IceFox/stand
   rotate: false
-  xy: 184, 830
+  xy: 1738, 414
   size: 48, 64
   orig: 48, 64
   offset: 0, 0
   index: -1
 IcicleTelly/drop_icicle
   rotate: false
-  xy: 364, 552
+  xy: 2, 298
   size: 96, 48
   orig: 96, 48
   offset: 0, 0
   index: -1
 IcicleTelly/spawn_icicle
   rotate: false
-  xy: 462, 552
+  xy: 100, 298
   size: 96, 48
   orig: 96, 48
   offset: 0, 0
   index: -1
 IcicleTelly/spin
   rotate: false
-  xy: 520, 1044
+  xy: 1498, 554
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
   index: -1
 Jetto/bomb_drop
   rotate: false
-  xy: 902, 1338
+  xy: 1316, 754
   size: 16, 128
   orig: 16, 128
   offset: 0, 0
   index: -1
 Jetto/bronze/fall
   rotate: false
-  xy: 234, 104
+  xy: 1812, 36
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 Jetto/bronze/fly
   rotate: false
-  xy: 586, 1044
+  xy: 1564, 554
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
   index: -1
 Jetto/bronze/fly_open
   rotate: false
-  xy: 652, 1044
+  xy: 1630, 554
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
   index: -1
 Jetto/bronze/fly_squint
   rotate: false
-  xy: 718, 1044
+  xy: 1696, 554
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
   index: -1
 Jetto/bronze/fly_squint_open
   rotate: false
-  xy: 784, 1044
+  xy: 1762, 554
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
   index: -1
 Jetto/bronze/frozen
   rotate: false
-  xy: 300, 104
+  xy: 1878, 36
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 Jetto/gray/fall
   rotate: false
-  xy: 366, 104
+  xy: 2, 70
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 Jetto/gray/fly
   rotate: false
-  xy: 850, 1044
+  xy: 1828, 554
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
   index: -1
 Jetto/gray/fly_open
   rotate: false
-  xy: 916, 1044
+  xy: 1894, 554
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
   index: -1
 Jetto/gray/fly_squint
   rotate: false
-  xy: 2, 1142
+  xy: 2, 652
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
   index: -1
 Jetto/gray/fly_squint_open
   rotate: false
-  xy: 68, 1142
+  xy: 68, 652
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
   index: -1
 Jetto/gray/frozen
   rotate: false
-  xy: 432, 104
+  xy: 68, 70
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 LampeonBandito/frozen
   rotate: false
-  xy: 560, 552
+  xy: 198, 298
   size: 64, 48
   orig: 64, 48
   offset: 0, 0
   index: -1
 LampeonBandito/jump
   rotate: false
-  xy: 626, 552
+  xy: 264, 298
   size: 64, 48
   orig: 64, 48
   offset: 0, 0
   index: -1
 LampeonBandito/jump_shoot
   rotate: false
-  xy: 134, 1142
+  xy: 134, 652
   size: 128, 96
   orig: 128, 96
   offset: 0, 0
   index: -1
 LampeonBandito/stand
   rotate: false
-  xy: 264, 1142
+  xy: 264, 652
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
   index: -1
 LampeonBandito/stand_shoot
   rotate: false
-  xy: 330, 1142
+  xy: 330, 652
   size: 128, 96
   orig: 128, 96
   offset: 0, 0
   index: -1
 LaserBeamer
   rotate: false
-  xy: 498, 104
+  xy: 134, 70
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 LumberJoe/burn
   rotate: false
-  xy: 488, 962
+  xy: 134, 554
   size: 40, 80
   orig: 40, 80
   offset: 0, 0
   index: -1
 LumberJoe/burn_jump
   rotate: false
-  xy: 530, 962
+  xy: 176, 554
   size: 40, 80
   orig: 40, 80
   offset: 0, 0
   index: -1
 LumberJoe/burn_jump_shielded
   rotate: false
-  xy: 572, 962
+  xy: 218, 554
   size: 40, 80
   orig: 40, 80
   offset: 0, 0
   index: -1
 LumberJoe/burn_shielded
   rotate: false
-  xy: 614, 962
+  xy: 260, 554
   size: 40, 80
   orig: 40, 80
   offset: 0, 0
   index: -1
 LumberJoe/cooldown
   rotate: false
-  xy: 656, 962
+  xy: 302, 554
   size: 40, 80
   orig: 40, 80
   offset: 0, 0
   index: -1
 LumberJoe/cooldown_shielded
   rotate: false
-  xy: 698, 962
+  xy: 344, 554
   size: 40, 80
   orig: 40, 80
   offset: 0, 0
   index: -1
 LumberJoe/frozen
   rotate: false
-  xy: 206, 452
+  xy: 1804, 206
   size: 40, 40
   orig: 40, 40
   offset: 0, 0
   index: -1
 LumberJoe/frozen_shielded
   rotate: false
-  xy: 248, 452
+  xy: 1846, 206
   size: 40, 40
   orig: 40, 40
   offset: 0, 0
   index: -1
 LumberJoe/jump
   rotate: false
-  xy: 290, 452
+  xy: 1888, 206
   size: 40, 40
   orig: 40, 40
   offset: 0, 0
   index: -1
 LumberJoe/jump_shielded
   rotate: false
-  xy: 332, 452
+  xy: 1930, 206
   size: 40, 40
   orig: 40, 40
   offset: 0, 0
   index: -1
 LumberJoe/stand
   rotate: false
-  xy: 740, 962
+  xy: 386, 554
   size: 40, 80
   orig: 40, 80
   offset: 0, 0
   index: -1
 LumberJoe/stand_shielded
   rotate: false
-  xy: 782, 962
+  xy: 428, 554
   size: 40, 80
   orig: 40, 80
   offset: 0, 0
   index: -1
 LumberJoe/throw
   rotate: false
-  xy: 644, 1338
+  xy: 542, 754
   size: 40, 120
   orig: 40, 120
   offset: 0, 0
   index: -1
 LumberJoe/throw_shielded
   rotate: false
-  xy: 686, 1338
+  xy: 584, 754
   size: 40, 120
   orig: 40, 120
   offset: 0, 0
   index: -1
 MagFly
   rotate: false
-  xy: 532, 104
+  xy: 168, 70
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 Matasaburo
   rotate: false
-  xy: 568, 410
+  xy: 1316, 206
   size: 216, 36
   orig: 216, 36
   offset: 0, 0
   index: -1
 Merserker/chop_down
   rotate: false
-  xy: 460, 1142
+  xy: 460, 652
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 Merserker/fly
   rotate: false
-  xy: 510, 1142
+  xy: 510, 652
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 Merserker/on_ground
   rotate: false
-  xy: 692, 552
+  xy: 330, 298
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
 Merserker/pre_chop_down
   rotate: false
-  xy: 560, 1142
+  xy: 560, 652
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 Merserker/return_up
   rotate: false
-  xy: 610, 1142
+  xy: 610, 652
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 Met/Blown
   rotate: false
-  xy: 598, 104
+  xy: 234, 70
   size: 256, 32
   orig: 256, 32
   offset: 0, 0
   index: -1
 Met/BlownCry
   rotate: false
-  xy: 856, 104
+  xy: 492, 70
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 Met/Cry
   rotate: false
-  xy: 922, 104
+  xy: 558, 70
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 Met/frozen
   rotate: false
-  xy: 2, 138
+  xy: 624, 70
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Met/GetUp
   rotate: false
-  xy: 36, 138
+  xy: 658, 70
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Met/Helmet
   rotate: false
-  xy: 116, 2
+  xy: 295, 2
   size: 32, 16
   orig: 32, 16
   offset: 0, 0
   index: -1
 Met/helmet_piece1
   rotate: false
-  xy: 68, 2
+  xy: 168, 2
   size: 11, 6
   orig: 11, 6
   offset: 0, 0
   index: -1
 Met/helmet_piece2
   rotate: false
-  xy: 2, 2
+  xy: 102, 2
   size: 7, 5
   orig: 7, 5
   offset: 0, 0
   index: -1
 Met/helmet_piece3
   rotate: false
-  xy: 11, 2
+  xy: 111, 2
   size: 10, 5
   orig: 10, 5
   offset: 0, 0
   index: -1
 Met/helmet_piece4
   rotate: false
-  xy: 23, 2
+  xy: 123, 2
   size: 10, 5
   orig: 10, 5
   offset: 0, 0
   index: -1
 Met/HelmetLand
   rotate: false
-  xy: 70, 138
+  xy: 692, 70
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 Met/Jump
   rotate: false
-  xy: 168, 138
+  xy: 790, 70
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 Met/JumpCrouch
   rotate: false
-  xy: 234, 138
+  xy: 856, 70
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 Met/LayDown
   rotate: false
-  xy: 332, 138
+  xy: 954, 70
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Met/NoHelmetJump
   rotate: false
-  xy: 366, 138
+  xy: 988, 70
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Met/NoHelmetRun
   rotate: false
-  xy: 400, 138
+  xy: 1022, 70
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 Met/NoHelmetStand
   rotate: false
-  xy: 466, 138
+  xy: 1088, 70
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Met/NoHelmetWindUp
   rotate: false
-  xy: 500, 138
+  xy: 1122, 70
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 Met/Pickup
   rotate: false
-  xy: 598, 138
+  xy: 1220, 70
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 Met/PopUp
   rotate: false
-  xy: 696, 138
+  xy: 1318, 70
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Met/Run
   rotate: false
-  xy: 730, 138
+  xy: 1352, 70
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 Met/Stunned
   rotate: false
-  xy: 796, 138
+  xy: 1418, 70
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: -1
 Met/WorriedRun
   rotate: false
-  xy: 926, 138
+  xy: 1548, 70
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 MockingBit/frozen
   rotate: false
-  xy: 220, 2
+  xy: 399, 2
   size: 24, 24
   orig: 24, 24
   offset: 0, 0
   index: -1
 MockingBit/spin
   rotate: false
-  xy: 742, 552
+  xy: 380, 298
   size: 24, 48
   orig: 24, 48
   offset: 0, 0
   index: -1
 MockingByte/awaken
   rotate: false
-  xy: 768, 552
+  xy: 406, 298
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
 MockingByte/dive1
   rotate: false
-  xy: 246, 2
+  xy: 425, 2
   size: 24, 24
   orig: 24, 24
   offset: 0, 0
   index: -1
 MockingByte/dive2
   rotate: false
-  xy: 272, 2
+  xy: 451, 2
   size: 24, 24
   orig: 24, 24
   offset: 0, 0
   index: -1
 MockingByte/enter_nest
   rotate: false
-  xy: 818, 552
+  xy: 456, 298
   size: 24, 48
   orig: 24, 48
   offset: 0, 0
   index: -1
 MockingByte/fall_asleep
   rotate: false
-  xy: 304, 962
+  xy: 1876, 480
   size: 24, 72
   orig: 24, 72
   offset: 0, 0
   index: -1
 MockingByte/frozen
   rotate: false
-  xy: 298, 2
+  xy: 477, 2
   size: 24, 24
   orig: 24, 24
   offset: 0, 0
   index: -1
 MockingByte/hover
   rotate: false
-  xy: 844, 552
+  xy: 482, 298
   size: 24, 48
   orig: 24, 48
   offset: 0, 0
   index: -1
 MockingByte/leave_nest
   rotate: false
-  xy: 870, 552
+  xy: 508, 298
   size: 24, 48
   orig: 24, 48
   offset: 0, 0
   index: -1
 MockingByte/nest
   rotate: false
-  xy: 324, 2
+  xy: 503, 2
   size: 24, 24
   orig: 24, 24
   offset: 0, 0
   index: -1
 MockingByte/return_to_nest
   rotate: false
-  xy: 896, 552
+  xy: 534, 298
   size: 24, 48
   orig: 24, 48
   offset: 0, 0
   index: -1
 MockingByte/rise
   rotate: false
-  xy: 922, 552
+  xy: 560, 298
   size: 24, 48
   orig: 24, 48
   offset: 0, 0
   index: -1
 MockingByte/sleep
   rotate: false
-  xy: 350, 2
+  xy: 529, 2
   size: 24, 24
   orig: 24, 24
   offset: 0, 0
   index: -1
 MoonEyeStone/awaken
   rotate: false
-  xy: 330, 962
+  xy: 1902, 480
   size: 24, 72
   orig: 24, 72
   offset: 0, 0
   index: -1
 MoonEyeStone/expand
   rotate: false
-  xy: 948, 552
+  xy: 586, 298
   size: 24, 48
   orig: 24, 48
   offset: 0, 0
   index: -1
 MoonEyeStone/frozen
   rotate: false
-  xy: 376, 2
+  xy: 555, 2
   size: 24, 24
   orig: 24, 24
   offset: 0, 0
   index: -1
 MoonEyeStone/idle
   rotate: false
-  xy: 2, 602
+  xy: 612, 298
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
 MoonEyeStone/nude
   rotate: false
-  xy: 52, 602
+  xy: 662, 298
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
 MoonEyeStone/piece
   rotate: false
-  xy: 402, 2
+  xy: 581, 2
   size: 24, 24
   orig: 24, 24
   offset: 0, 0
   index: -1
 MoonEyeStone/seek
   rotate: false
-  xy: 102, 602
+  xy: 712, 298
   size: 24, 48
   orig: 24, 48
   offset: 0, 0
   index: -1
 MoonEyeStone/sleep
   rotate: false
-  xy: 428, 2
+  xy: 607, 2
   size: 24, 24
   orig: 24, 24
   offset: 0, 0
   index: -1
 MoonEyeStone/throw
   rotate: false
-  xy: 128, 602
+  xy: 738, 298
   size: 24, 48
   orig: 24, 48
   offset: 0, 0
   index: -1
 NuttGlider/frozen
   rotate: false
-  xy: 154, 602
+  xy: 764, 298
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
 NuttGlider/frozen_nutt
   rotate: false
-  xy: 204, 602
+  xy: 814, 298
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
 NuttGlider/glide
   rotate: false
-  xy: 660, 1142
+  xy: 660, 652
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 NuttGlider/glide_nutt
   rotate: false
-  xy: 710, 1142
+  xy: 710, 652
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 NuttGlider/jump
   rotate: false
-  xy: 760, 1142
+  xy: 760, 652
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 NuttGlider/jump_nutt
   rotate: false
-  xy: 810, 1142
+  xy: 810, 652
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 NuttGlider/stand
   rotate: false
-  xy: 254, 602
+  xy: 864, 298
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
 NuttGlider/stand_nutt
   rotate: false
-  xy: 304, 602
+  xy: 914, 298
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
 Penguin/Jump
   rotate: false
-  xy: 2, 172
+  xy: 1614, 70
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Penguin/Slide
   rotate: false
-  xy: 36, 172
+  xy: 1648, 70
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Penguin/Slippin
   rotate: false
-  xy: 70, 172
+  xy: 1682, 70
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Penguin/Stand
   rotate: false
-  xy: 104, 172
+  xy: 1716, 70
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 Petaspark/move
   rotate: false
-  xy: 2, 1468
+  xy: 1334, 754
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: -1
 Petaspark/shock
   rotate: false
-  xy: 132, 1468
+  xy: 1464, 754
   size: 64, 128
   orig: 64, 128
   offset: 0, 0
   index: -1
 PetitDevil/LargeGreen
   rotate: false
-  xy: 170, 172
+  xy: 1782, 70
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: -1
 PetitDevil/LargeOrange
   rotate: false
-  xy: 300, 172
+  xy: 2, 104
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: -1
 PetitDevil/SmallGreen
   rotate: false
-  xy: 430, 172
+  xy: 132, 104
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: -1
 PetitDevil/SmallOrange
   rotate: false
-  xy: 560, 172
+  xy: 262, 104
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: -1
 PicketJoe/stand
   rotate: false
-  xy: 690, 172
+  xy: 392, 104
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 PicketJoe/throw
   rotate: false
-  xy: 198, 1468
+  xy: 1530, 754
   size: 384, 128
   orig: 384, 128
   offset: 0, 0
   index: -1
 Pipi/Copipi
   rotate: false
-  xy: 150, 2
+  xy: 329, 2
   size: 8, 16
   orig: 8, 16
   offset: 0, 0
   index: -1
 Pipi/Egg
   rotate: false
-  xy: 724, 172
+  xy: 426, 104
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Pipi/EggShatter
   rotate: false
-  xy: 758, 172
+  xy: 460, 104
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Pipi/Pipi
   rotate: false
-  xy: 860, 1142
+  xy: 860, 652
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 Pipi/PipiWithEgg
   rotate: false
-  xy: 910, 1142
+  xy: 910, 652
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 Popoheli/fly
   rotate: false
-  xy: 792, 172
+  xy: 494, 104
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 Popoheli/frozen
   rotate: false
-  xy: 858, 172
+  xy: 560, 104
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 PopupCanon/Down
   rotate: false
-  xy: 892, 172
+  xy: 594, 104
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 PopupCanon/Rise
   rotate: false
-  xy: 234, 830
+  xy: 1788, 414
   size: 96, 64
   orig: 96, 64
   offset: 0, 0
   index: -1
 PopupCanon/Up
   rotate: false
-  xy: 926, 172
+  xy: 628, 104
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 PreciousCube/blink_in_blue
   rotate: false
-  xy: 332, 830
+  xy: 1886, 414
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 PreciousCube/blink_in_green
   rotate: false
-  xy: 398, 830
+  xy: 2, 480
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 PreciousCube/blink_in_pink
   rotate: false
-  xy: 464, 830
+  xy: 68, 480
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 PreciousCube/blink_in_purple
   rotate: false
-  xy: 530, 830
+  xy: 134, 480
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 PreciousCube/blink_out_blue
   rotate: false
-  xy: 596, 830
+  xy: 200, 480
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 PreciousCube/blink_out_green
   rotate: false
-  xy: 662, 830
+  xy: 266, 480
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 PreciousCube/blink_out_pink
   rotate: false
-  xy: 728, 830
+  xy: 332, 480
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 PreciousCube/blink_out_purple
   rotate: false
-  xy: 794, 830
+  xy: 398, 480
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 PreciousCube/float_blue
   rotate: false
-  xy: 860, 830
+  xy: 464, 480
   size: 128, 64
   orig: 128, 64
   offset: 0, 0
   index: -1
 PreciousCube/float_green
   rotate: false
-  xy: 2, 896
+  xy: 594, 480
   size: 128, 64
   orig: 128, 64
   offset: 0, 0
   index: -1
 PreciousCube/float_pink
   rotate: false
-  xy: 132, 896
+  xy: 724, 480
   size: 128, 64
   orig: 128, 64
   offset: 0, 0
   index: -1
 PreciousCube/float_purple
   rotate: false
-  xy: 262, 896
+  xy: 854, 480
   size: 128, 64
   orig: 128, 64
   offset: 0, 0
   index: -1
 PreciousGemCanon/frozen
   rotate: false
-  xy: 2, 206
+  xy: 662, 104
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 PreciousGemCanon/straight
   rotate: false
-  xy: 52, 206
+  xy: 712, 104
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 PreciousGemCanon/straight_shoot
   rotate: false
-  xy: 392, 896
+  xy: 984, 480
   size: 48, 64
   orig: 48, 64
   offset: 0, 0
   index: -1
 PreciousGemCanon/up
   rotate: false
-  xy: 102, 206
+  xy: 762, 104
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 PreciousGemCanon/up_shoot
   rotate: false
-  xy: 442, 896
+  xy: 1034, 480
   size: 48, 64
   orig: 48, 64
   offset: 0, 0
   index: -1
 PreciousJoe/Charge
   rotate: false
-  xy: 354, 602
+  xy: 964, 298
   size: 96, 48
   orig: 96, 48
   offset: 0, 0
   index: -1
 PreciousJoe/Shoot
   rotate: false
-  xy: 452, 602
+  xy: 1062, 298
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
 PreciousJoe/Stand
   rotate: false
-  xy: 502, 602
+  xy: 1112, 298
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
 PreciousTron/appear
   rotate: false
-  xy: 2, 1240
+  xy: 960, 652
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
   index: -1
 PreciousTron/disappear
   rotate: false
-  xy: 100, 1240
+  xy: 1058, 652
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
   index: -1
 PreciousTron/fall
   rotate: false
-  xy: 552, 602
+  xy: 1162, 298
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
 PreciousTron/frozen
   rotate: false
-  xy: 602, 602
+  xy: 1212, 298
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
 PreciousTron/shoot
   rotate: false
-  xy: 2, 1614
+  xy: 274, 900
   size: 96, 144
   orig: 96, 144
   offset: 0, 0
   index: -1
 PreciousTron/stand
   rotate: false
-  xy: 652, 602
+  xy: 1262, 298
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
 Ratton/frozen
   rotate: false
-  xy: 702, 602
+  xy: 1312, 298
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
 Ratton/jump
   rotate: false
-  xy: 752, 602
+  xy: 1362, 298
   size: 96, 48
   orig: 96, 48
   offset: 0, 0
   index: -1
 Ratton/stand
   rotate: false
-  xy: 850, 602
+  xy: 1460, 298
   size: 96, 48
   orig: 96, 48
   offset: 0, 0
   index: -1
 RedScrewie/Down
   rotate: false
-  xy: 152, 206
+  xy: 812, 104
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 RedScrewie/Drop
   rotate: false
-  xy: 186, 206
+  xy: 846, 104
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 RedScrewie/Rise
   rotate: false
-  xy: 284, 206
+  xy: 944, 104
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 RedScrewie/Shoot
   rotate: false
-  xy: 382, 206
+  xy: 1042, 104
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 RollingBot/close
   rotate: false
-  xy: 100, 1614
+  xy: 372, 900
   size: 48, 144
   orig: 48, 144
   offset: 0, 0
   index: -1
 RollingBot/frozen
   rotate: false
-  xy: 2, 652
+  xy: 1558, 298
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
 RollingBot/open
   rotate: false
-  xy: 150, 1614
+  xy: 422, 900
   size: 48, 144
   orig: 48, 144
   offset: 0, 0
   index: -1
 RollingBot/roll
   rotate: false
-  xy: 198, 1240
+  xy: 1156, 652
   size: 192, 96
   orig: 192, 96
   offset: 0, 0
   index: -1
 RollingBot/shoot
   rotate: false
-  xy: 52, 652
+  xy: 1608, 298
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
 ScooperPete/dig
   rotate: false
-  xy: 492, 896
+  xy: 1084, 480
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 ScooperPete/frozen
   rotate: false
-  xy: 480, 206
+  xy: 1140, 104
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 ScooperPete/idle
   rotate: false
-  xy: 558, 896
+  xy: 1150, 480
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 Screwie/frozen_down
   rotate: false
-  xy: 514, 206
+  xy: 1174, 104
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Screwie/frozen_drop
   rotate: false
-  xy: 548, 206
+  xy: 1208, 104
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Screwie/frozen_rise
   rotate: false
-  xy: 582, 206
+  xy: 1242, 104
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Screwie/frozen_shoot
   rotate: false
-  xy: 616, 206
+  xy: 1276, 104
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Sealion/after_throw_ball
   rotate: false
-  xy: 590, 702
+  xy: 1176, 348
   size: 48, 60
   orig: 48, 60
   offset: 0, 0
   index: -1
 Sealion/before_throw_ball
   rotate: false
-  xy: 640, 702
+  xy: 1226, 348
   size: 48, 60
   orig: 48, 60
   offset: 0, 0
   index: -1
 Sealion/frozen
   rotate: false
-  xy: 488, 2
+  xy: 667, 2
   size: 48, 30
   orig: 48, 30
   offset: 0, 0
   index: -1
 Sealion/pout
   rotate: false
-  xy: 690, 702
+  xy: 1276, 348
   size: 96, 60
   orig: 96, 60
   offset: 0, 0
   index: -1
 Sealion/taunt_no_ball
   rotate: false
-  xy: 788, 702
+  xy: 1374, 348
   size: 96, 60
   orig: 96, 60
   offset: 0, 0
   index: -1
 Sealion/taunt_with_ball
   rotate: false
-  xy: 886, 702
+  xy: 1472, 348
   size: 48, 60
   orig: 48, 60
   offset: 0, 0
   index: -1
 Sealion/wait_no_ball
   rotate: false
-  xy: 936, 702
+  xy: 1522, 348
   size: 48, 60
   orig: 48, 60
   offset: 0, 0
   index: -1
 Sealion/wait_with_ball
   rotate: false
-  xy: 2, 764
+  xy: 1572, 348
   size: 48, 60
   orig: 48, 60
   offset: 0, 0
   index: -1
 ShieldAttacker/attack
   rotate: false
-  xy: 650, 206
+  xy: 1310, 104
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 ShieldAttacker/frozen
   rotate: false
-  xy: 716, 206
+  xy: 1376, 104
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 ShieldAttacker/lab/attack
   rotate: false
-  xy: 750, 206
+  xy: 1410, 104
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 ShieldAttacker/lab/turn
   rotate: false
-  xy: 816, 206
+  xy: 1476, 104
   size: 160, 32
   orig: 160, 32
   offset: 0, 0
   index: -1
 ShieldAttacker/turn
   rotate: false
-  xy: 2, 240
+  xy: 1638, 104
   size: 160, 32
   orig: 160, 32
   offset: 0, 0
   index: -1
 ShieldAttacker/wily/attack
   rotate: false
-  xy: 164, 240
+  xy: 1800, 104
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 ShieldAttacker/wily/turn
   rotate: false
-  xy: 230, 240
+  xy: 2, 138
   size: 160, 32
   orig: 160, 32
   offset: 0, 0
   index: -1
 ShieldGuardBot/attack
   rotate: false
-  xy: 102, 652
+  xy: 1658, 298
   size: 32, 48
   orig: 32, 48
   offset: 0, 0
   index: -1
 ShieldGuardBot/frozen
   rotate: false
-  xy: 454, 2
+  xy: 633, 2
   size: 32, 24
   orig: 32, 24
   offset: 0, 0
   index: -1
 ShieldGuardBot/turn
   rotate: false
-  xy: 356, 962
+  xy: 2, 554
   size: 64, 72
   orig: 64, 72
   offset: 0, 0
   index: -1
 SniperJoe/fire/frozen
   rotate: false
-  xy: 392, 240
+  xy: 164, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SniperJoe/fire/idle
   rotate: false
-  xy: 592, 896
+  xy: 1184, 480
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 SniperJoe/fire/jump
   rotate: false
-  xy: 626, 896
+  xy: 1218, 480
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 SniperJoe/fire/shoot
   rotate: false
-  xy: 392, 1240
+  xy: 1350, 652
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 SniperJoe/fire/turn
   rotate: false
-  xy: 426, 240
+  xy: 198, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SniperJoe/orange/frozen
   rotate: false
-  xy: 460, 240
+  xy: 232, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SniperJoe/orange/idle
   rotate: false
-  xy: 660, 896
+  xy: 1252, 480
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 SniperJoe/orange/jump
   rotate: false
-  xy: 494, 240
+  xy: 266, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SniperJoe/orange/shoot
   rotate: false
-  xy: 426, 1240
+  xy: 1384, 652
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 SniperJoe/orange/turn
   rotate: false
-  xy: 694, 896
+  xy: 1286, 480
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 SniperJoe/snow/frozen
   rotate: false
-  xy: 528, 240
+  xy: 300, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SniperJoe/snow/idle
   rotate: false
-  xy: 728, 896
+  xy: 1320, 480
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 SniperJoe/snow/jump
   rotate: false
-  xy: 562, 240
+  xy: 334, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SniperJoe/snow/shoot
   rotate: false
-  xy: 460, 1240
+  xy: 1418, 652
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 SniperJoe/snow/turn
   rotate: false
-  xy: 762, 896
+  xy: 1354, 480
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 SniperJoe_OLD/Lava/JumpNoShield
   rotate: false
-  xy: 596, 240
+  xy: 368, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SniperJoe_OLD/Lava/JumpWithShield
   rotate: false
-  xy: 630, 240
+  xy: 402, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SniperJoe_OLD/Lava/ShootingNoShield
   rotate: false
-  xy: 664, 240
+  xy: 436, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SniperJoe_OLD/Lava/ShootingWithShield
   rotate: false
-  xy: 698, 240
+  xy: 470, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SniperJoe_OLD/Lava/StandNoShield
   rotate: false
-  xy: 732, 240
+  xy: 504, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SniperJoe_OLD/Lava/StandShielded
   rotate: false
-  xy: 766, 240
+  xy: 538, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SniperJoe_OLD/Lava/ThrowShield
   rotate: false
-  xy: 800, 240
+  xy: 572, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SniperJoe_OLD/Orange/JumpNoShield
   rotate: false
-  xy: 834, 240
+  xy: 606, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SniperJoe_OLD/Orange/JumpWithShield
   rotate: false
-  xy: 868, 240
+  xy: 640, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SniperJoe_OLD/Orange/ShootingNoShield
   rotate: false
-  xy: 902, 240
+  xy: 674, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SniperJoe_OLD/Orange/ShootingWithShield
   rotate: false
-  xy: 936, 240
+  xy: 708, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SniperJoe_OLD/Orange/StandNoShield
   rotate: false
-  xy: 2, 274
+  xy: 742, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SniperJoe_OLD/Orange/StandShielded
   rotate: false
-  xy: 36, 274
+  xy: 776, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SniperJoe_OLD/Orange/ThrowShield
   rotate: false
-  xy: 70, 274
+  xy: 810, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SniperJoe_OLD/Snow/JumpNoShield
   rotate: false
-  xy: 104, 274
+  xy: 844, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SniperJoe_OLD/Snow/JumpWithShield
   rotate: false
-  xy: 138, 274
+  xy: 878, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SniperJoe_OLD/Snow/ShootingNoShield
   rotate: false
-  xy: 172, 274
+  xy: 912, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SniperJoe_OLD/Snow/ShootingWithShield
   rotate: false
-  xy: 206, 274
+  xy: 946, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SniperJoe_OLD/Snow/StandNoShield
   rotate: false
-  xy: 240, 274
+  xy: 980, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SniperJoe_OLD/Snow/StandShielded
   rotate: false
-  xy: 274, 274
+  xy: 1014, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SniperJoe_OLD/Snow/ThrowShield
   rotate: false
-  xy: 308, 274
+  xy: 1048, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SnowBat/Fly
   rotate: false
-  xy: 342, 274
+  xy: 1082, 138
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 SnowBat/Hang
   rotate: false
-  xy: 408, 274
+  xy: 1148, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SnowBat/OpenEyes
   rotate: false
-  xy: 442, 274
+  xy: 1182, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SnowBat/OpenWings
   rotate: false
-  xy: 476, 274
+  xy: 1216, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SnowMet/Cry
   rotate: false
-  xy: 510, 274
+  xy: 1250, 138
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 SnowMet/GetUp
   rotate: false
-  xy: 576, 274
+  xy: 1316, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SnowMet/Helmet
   rotate: false
-  xy: 160, 2
+  xy: 339, 2
   size: 32, 16
   orig: 32, 16
   offset: 0, 0
   index: -1
 SnowMet/helmet_piece1
   rotate: false
-  xy: 81, 2
+  xy: 181, 2
   size: 11, 6
   orig: 11, 6
   offset: 0, 0
   index: -1
 SnowMet/helmet_piece2
   rotate: false
-  xy: 35, 2
+  xy: 135, 2
   size: 7, 5
   orig: 7, 5
   offset: 0, 0
   index: -1
 SnowMet/helmet_piece3
   rotate: false
-  xy: 44, 2
+  xy: 144, 2
   size: 10, 5
   orig: 10, 5
   offset: 0, 0
   index: -1
 SnowMet/helmet_piece4
   rotate: false
-  xy: 56, 2
+  xy: 156, 2
   size: 10, 5
   orig: 10, 5
   offset: 0, 0
   index: -1
 SnowMet/HelmetLand
   rotate: false
-  xy: 610, 274
+  xy: 1350, 138
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 SnowMet/Jump
   rotate: false
-  xy: 708, 274
+  xy: 1448, 138
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 SnowMet/JumpCrouch
   rotate: false
-  xy: 774, 274
+  xy: 1514, 138
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 SnowMet/LayDown
   rotate: false
-  xy: 872, 274
+  xy: 1612, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SnowMet/NoHelmetJump
   rotate: false
-  xy: 906, 274
+  xy: 1646, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SnowMet/NoHelmetRun
   rotate: false
-  xy: 2, 308
+  xy: 1680, 138
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 SnowMet/NoHelmetStand
   rotate: false
-  xy: 68, 308
+  xy: 1746, 138
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SnowMet/NoHelmetWindUp
   rotate: false
-  xy: 102, 308
+  xy: 1780, 138
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 SnowMet/Pickup
   rotate: false
-  xy: 200, 308
+  xy: 1878, 138
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 SnowMet/PopUp
   rotate: false
-  xy: 298, 308
+  xy: 2, 172
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SnowMet/Run
   rotate: false
-  xy: 332, 308
+  xy: 36, 172
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 SnowMet/Stunned
   rotate: false
-  xy: 398, 308
+  xy: 102, 172
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: -1
 SnowMet/WorriedRun
   rotate: false
-  xy: 528, 308
+  xy: 232, 172
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 SnowSeal/FormSnowball
   rotate: false
-  xy: 136, 652
+  xy: 1692, 298
   size: 96, 48
   orig: 96, 48
   offset: 0, 0
   index: -1
 SnowSeal/SlapTail
   rotate: false
-  xy: 234, 652
+  xy: 1790, 298
   size: 144, 48
   orig: 144, 48
   offset: 0, 0
   index: -1
 SnowSeal/Stand
   rotate: false
-  xy: 380, 652
+  xy: 2, 348
   size: 96, 48
   orig: 96, 48
   offset: 0, 0
   index: -1
 SpikeCopter/drop
   rotate: false
-  xy: 594, 308
+  xy: 298, 172
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SpikeCopter/drop_teeth
   rotate: false
-  xy: 494, 1240
+  xy: 1452, 652
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 SpikeCopter/fly
   rotate: false
-  xy: 796, 896
+  xy: 1388, 480
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 SpikeCopter/frozen
   rotate: false
-  xy: 628, 308
+  xy: 332, 172
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SpikeCopter/wily/drop
   rotate: false
-  xy: 662, 308
+  xy: 366, 172
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SpikeCopter/wily/drop_teeth
   rotate: false
-  xy: 528, 1240
+  xy: 1486, 652
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 SpikeCopter/wily/fly
   rotate: false
-  xy: 830, 896
+  xy: 1422, 480
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 Spiky
   rotate: false
-  xy: 864, 896
+  xy: 1456, 480
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 SpringHead/compressed
   rotate: false
-  xy: 696, 308
+  xy: 400, 172
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SpringHead/unleashed
   rotate: false
-  xy: 730, 308
+  xy: 434, 172
   size: 192, 32
   orig: 192, 32
   offset: 0, 0
   index: -1
 Starkner/blackhole
   rotate: false
-  xy: 824, 962
+  xy: 470, 554
   size: 40, 80
   orig: 40, 80
   offset: 0, 0
   index: -1
 Starkner/blackhole_appear
   rotate: false
-  xy: 866, 962
+  xy: 512, 554
   size: 40, 80
   orig: 40, 80
   offset: 0, 0
   index: -1
 Starkner/blackhole_disappear
   rotate: false
-  xy: 908, 962
+  xy: 554, 554
   size: 40, 80
   orig: 40, 80
   offset: 0, 0
   index: -1
 Starkner/blue
   rotate: false
-  xy: 374, 452
+  xy: 2, 248
   size: 40, 40
   orig: 40, 40
   offset: 0, 0
   index: -1
 Starkner/red
   rotate: false
-  xy: 728, 1338
+  xy: 626, 754
   size: 40, 120
   orig: 40, 120
   offset: 0, 0
   index: -1
 Starkner/sleep
   rotate: false
-  xy: 416, 452
+  xy: 44, 248
   size: 40, 40
   orig: 40, 40
   offset: 0, 0
   index: -1
 Starkner/yellow
   rotate: false
-  xy: 950, 962
+  xy: 596, 554
   size: 40, 80
   orig: 40, 80
   offset: 0, 0
   index: -1
 SteamRollerMan/idle
   rotate: false
-  xy: 234, 1614
+  xy: 722, 900
   size: 112, 192
   orig: 112, 192
   offset: 0, 0
   index: -1
 SteamRollerMan/reverse
   rotate: false
-  xy: 348, 1614
+  xy: 836, 900
   size: 112, 192
   orig: 112, 192
   offset: 0, 0
   index: -1
 SteamRollerMan/roll
   rotate: false
-  xy: 462, 1614
+  xy: 950, 900
   size: 112, 192
   orig: 112, 192
   offset: 0, 0
   index: -1
 SteamRollerMan/smash
   rotate: false
-  xy: 576, 1614
+  xy: 1064, 900
   size: 224, 192
   orig: 224, 192
   offset: 0, 0
   index: -1
 SubmarineJoe/frozen
   rotate: false
-  xy: 478, 652
+  xy: 100, 348
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
 SubmarineJoe/idle
   rotate: false
-  xy: 562, 1240
+  xy: 1520, 652
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 SubmarineJoe/move
   rotate: false
-  xy: 612, 1240
+  xy: 1570, 652
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 SubmarineJoe/shoot
   rotate: false
-  xy: 528, 652
+  xy: 150, 348
   size: 336, 48
   orig: 336, 48
   offset: 0, 0
   index: -1
 SuctionRoller/frozen
   rotate: false
-  xy: 924, 308
+  xy: 628, 172
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SuctionRoller/plant_cup_back
   rotate: false
-  xy: 2, 342
+  xy: 662, 172
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 SuctionRoller/plant_cup_front
   rotate: false
-  xy: 100, 342
+  xy: 760, 172
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 SuctionRoller/plant_cup_top
   rotate: false
-  xy: 198, 342
+  xy: 858, 172
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: -1
 SuctionRoller/stare
   rotate: false
-  xy: 328, 342
+  xy: 988, 172
   size: 160, 32
   orig: 160, 32
   offset: 0, 0
   index: -1
 SuctionRoller/stare_blink
   rotate: false
-  xy: 490, 342
+  xy: 1150, 172
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 SuctionRoller/stare_blink_flat
   rotate: false
-  xy: 556, 342
+  xy: 1216, 172
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 SuctionRoller/stare_blink_left
   rotate: false
-  xy: 622, 342
+  xy: 1282, 172
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 SuctionRoller/stare_left
   rotate: false
-  xy: 688, 342
+  xy: 1348, 172
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 SuctionRoller/walk
   rotate: false
-  xy: 786, 342
+  xy: 1446, 172
   size: 160, 32
   orig: 160, 32
   offset: 0, 0
   index: -1
 SuicideBummer/Jump
   rotate: false
-  xy: 2, 376
+  xy: 1608, 172
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 SuicideBummer/Run
   rotate: false
-  xy: 68, 376
+  xy: 1674, 172
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: -1
 SwimmingMet/LayDown
   rotate: false
-  xy: 198, 376
+  xy: 1804, 172
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SwimmingMet/Swim
   rotate: false
-  xy: 232, 376
+  xy: 2, 206
   size: 160, 32
   orig: 160, 32
   offset: 0, 0
   index: -1
 SwinginJoe/frozen
   rotate: false
-  xy: 866, 652
+  xy: 488, 348
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
 SwinginJoe/swing1
   rotate: false
-  xy: 662, 1240
+  xy: 1620, 652
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
   index: -1
 SwinginJoe/swing2
   rotate: false
-  xy: 760, 1240
+  xy: 1718, 652
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
   index: -1
 SwinginJoe/throw
   rotate: false
-  xy: 916, 652
+  xy: 538, 348
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
 TellySaucer/collapsed
   rotate: false
-  xy: 394, 376
+  xy: 164, 206
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 TellySaucer/flash
   rotate: false
-  xy: 898, 896
+  xy: 1490, 480
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 TellySaucer/spin
   rotate: false
-  xy: 858, 1240
+  xy: 1816, 652
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
   index: -1
 TurnBlaster/base
   rotate: false
-  xy: 428, 376
+  xy: 198, 206
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 TurnBlaster/dial
   rotate: false
-  xy: 462, 376
+  xy: 232, 206
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 TurnBlaster/tube
   rotate: false
-  xy: 496, 376
+  xy: 266, 206
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 UFOhNoBot/no_bomb
   rotate: false
-  xy: 2, 1044
+  xy: 638, 554
   size: 80, 80
   orig: 80, 80
   offset: 0, 0
   index: -1
 UFOhNoBot/no_bomb_frozen
   rotate: false
-  xy: 458, 452
+  xy: 86, 248
   size: 40, 40
   orig: 40, 40
   offset: 0, 0
   index: -1
 UFOhNoBot/with_bomb
   rotate: false
-  xy: 84, 1044
+  xy: 720, 554
   size: 80, 80
   orig: 80, 80
   offset: 0, 0
   index: -1
 UFOhNoBot/with_bomb_frozen
   rotate: false
-  xy: 500, 452
+  xy: 128, 248
   size: 40, 40
   orig: 40, 40
   offset: 0, 0
   index: -1
 UziJoe/frozen
   rotate: false
-  xy: 530, 376
+  xy: 300, 206
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 UziJoe/jump
   rotate: false
-  xy: 580, 376
+  xy: 350, 206
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 UziJoe/jump_shoot
   rotate: false
-  xy: 630, 376
+  xy: 400, 206
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 UziJoe/jump_shoot_blast
   rotate: false
-  xy: 932, 896
+  xy: 1524, 480
   size: 48, 64
   orig: 48, 64
   offset: 0, 0
   index: -1
 UziJoe/jump_shoot_start
   rotate: false
-  xy: 680, 376
+  xy: 450, 206
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 UziJoe/lab/jump
   rotate: false
-  xy: 730, 376
+  xy: 500, 206
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 UziJoe/lab/jump_shoot
   rotate: false
-  xy: 780, 376
+  xy: 550, 206
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 UziJoe/lab/jump_shoot_blast
   rotate: false
-  xy: 2, 962
+  xy: 1574, 480
   size: 48, 64
   orig: 48, 64
   offset: 0, 0
   index: -1
 UziJoe/lab/jump_shoot_start
   rotate: false
-  xy: 830, 376
+  xy: 600, 206
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 UziJoe/lab/stand
   rotate: false
-  xy: 880, 376
+  xy: 650, 206
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 UziJoe/lab/stand_shoot
   rotate: false
-  xy: 930, 376
+  xy: 700, 206
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 UziJoe/lab/stand_shoot_blast
   rotate: false
-  xy: 52, 962
+  xy: 1624, 480
   size: 48, 64
   orig: 48, 64
   offset: 0, 0
   index: -1
 UziJoe/lab/stand_shoot_start
   rotate: false
-  xy: 2, 410
+  xy: 750, 206
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 UziJoe/stand
   rotate: false
-  xy: 52, 410
+  xy: 800, 206
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 UziJoe/stand_shoot
   rotate: false
-  xy: 102, 410
+  xy: 850, 206
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 UziJoe/stand_shoot_blast
   rotate: false
-  xy: 102, 962
+  xy: 1674, 480
   size: 48, 64
   orig: 48, 64
   offset: 0, 0
   index: -1
 UziJoe/stand_shoot_start
   rotate: false
-  xy: 152, 410
+  xy: 900, 206
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 UziJoe/wily/jump
   rotate: false
-  xy: 202, 410
+  xy: 950, 206
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 UziJoe/wily/jump_shoot
   rotate: false
-  xy: 252, 410
+  xy: 1000, 206
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 UziJoe/wily/jump_shoot_blast
   rotate: false
-  xy: 152, 962
+  xy: 1724, 480
   size: 48, 64
   orig: 48, 64
   offset: 0, 0
   index: -1
 UziJoe/wily/jump_shoot_start
   rotate: false
-  xy: 302, 410
+  xy: 1050, 206
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 UziJoe/wily/stand
   rotate: false
-  xy: 352, 410
+  xy: 1100, 206
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 UziJoe/wily/stand_shoot
   rotate: false
-  xy: 402, 410
+  xy: 1150, 206
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 UziJoe/wily/stand_shoot_blast
   rotate: false
-  xy: 202, 962
+  xy: 1774, 480
   size: 48, 64
   orig: 48, 64
   offset: 0, 0
   index: -1
 UziJoe/wily/stand_shoot_start
   rotate: false
-  xy: 452, 410
+  xy: 1200, 206
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 WispyWasp/BabyWasp
   rotate: false
-  xy: 502, 410
+  xy: 1250, 206
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 WispyWasp/Fly
   rotate: false
-  xy: 2, 702
+  xy: 588, 348
   size: 96, 48
   orig: 96, 48
   offset: 0, 0
   index: -1
 WispyWasp/FlyWithNest
   rotate: false
-  xy: 100, 702
+  xy: 686, 348
   size: 96, 48
   orig: 96, 48
   offset: 0, 0
   index: -1
 WispyWasp/Nest
   rotate: false
-  xy: 198, 702
+  xy: 784, 348
   size: 48, 48
   orig: 48, 48
   offset: 0, 0

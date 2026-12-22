@@ -1,7 +1,6 @@
 package com.megaman.maverick.game.entities.decorations
 
 import com.badlogic.gdx.graphics.OrthographicCamera
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
@@ -31,6 +30,7 @@ import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.TestAtlas
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
@@ -40,6 +40,7 @@ import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.testTexture
 import com.megaman.maverick.game.utils.OwnedArray
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
@@ -67,21 +68,17 @@ private val STRIPS = mapOf(
 )
 
 private fun stubSupportAtlas(services: MegaServices) {
-    val texture = mockk<Texture>(relaxed = true)
-    every { texture.width } returns 4096
-    every { texture.height } returns 4096
-    val atlas = mockk<TextureAtlas>()
+    val texture = testTexture()
+    val regions = mutableMapOf<String, AtlasRegion>()
     var row = 0
     STRIPS.forEach { (name, size) ->
         val (wide, high) = size
-        every { atlas.findRegion("Supports/$name") } returns
-            AtlasRegion(texture, 0, row, 3 * wide * TILE_PX, high * TILE_PX)
+        regions["Supports/$name"] = AtlasRegion(texture, 0, row, 3 * wide * TILE_PX, high * TILE_PX)
         row += high * TILE_PX
     }
-    every { atlas.findRegion("Supports/dust") } returns AtlasRegion(texture, 0, row, 64, 16)
-    every { atlas.findRegion("Supports/splinter") } returns AtlasRegion(texture, 0, row + 16, 64, 16)
-    every { atlas.regions } returns Array()
-    every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
+    regions["Supports/dust"] = AtlasRegion(texture, 0, row, 64, 16)
+    regions["Supports/splinter"] = AtlasRegion(texture, 0, row + 16, 64, 16)
+    every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns TestAtlas { regions[it] }
 }
 
 private class SupportTestFeet(services: MegaServices) : MegaGameEntity(services), IBodyEntity, IPlayer {

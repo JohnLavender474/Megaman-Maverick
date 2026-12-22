@@ -1,8 +1,6 @@
 package com.megaman.maverick.game.entities.sensors
 
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.common.objects.Properties
@@ -26,6 +24,7 @@ import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.setPlayPhase
 import com.megaman.maverick.game.events.RoomTransitionEventKeys
+import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.TestHealthPlayer
 import com.megaman.maverick.game.state.GameMode
@@ -36,7 +35,6 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every
-import io.mockk.mockk
 
 private class EventRecorder(vararg keys: Any) : IEventListener {
     override val eventKeyMask = objectSetOf(*keys)
@@ -68,8 +66,7 @@ class GateTest : DescribeSpec({
         second = TestHealthPlayer(services)
         recorder = EventRecorder(EventType.GATE_INIT_OPENING, EventType.NEXT_ROOM_REQ)
         services.events.addListener(recorder)
-        val atlas = mockk<TextureAtlas>()
-        every { atlas.findRegion(any()) } returns AtlasRegion(mockk<Texture>(relaxed = true), 0, 0, 64, 64)
+        val atlas = oneRegionAtlas()
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
     }
 
@@ -278,8 +275,7 @@ class GateTest : DescribeSpec({
         fun gateFixtureWidthInTiles(rules: SessionRules): Float {
             val ruleEngine = GameEngine(Array<GameSystem>())
             val ruleServices = testServices(engine = ruleEngine, players = MegaPlayers(2), rules = rules)
-            val atlas = mockk<TextureAtlas>()
-            every { atlas.findRegion(any()) } returns AtlasRegion(mockk<Texture>(relaxed = true), 0, 0, 64, 64)
+            val atlas = oneRegionAtlas()
             every { ruleServices.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
             val gate = Gate(ruleServices)
             gate.spawn(

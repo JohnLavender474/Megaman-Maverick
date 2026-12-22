@@ -1,10 +1,8 @@
 package com.megaman.maverick.game.entities.decorations
 
 import com.badlogic.gdx.graphics.OrthographicCamera
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.maps.objects.PolylineMapObject
 import com.badlogic.gdx.maps.objects.RectangleMapObject
@@ -29,6 +27,7 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.special.SandstormZone
+import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
@@ -55,12 +54,10 @@ private const val RIFT_WIDTH = 3f * PPM
 private const val RIFT_HEIGHT = 2f * PPM
 
 private fun stubSandstormAtlas(services: MegaServices) {
-    val texture = mockk<Texture>(relaxed = true)
-    every { texture.width } returns 256
-    every { texture.height } returns 16
-    val atlas = mockk<TextureAtlas>()
-    every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, 240, 16)
-    every { atlas.regions } returns Array()
+    val atlas = oneRegionAtlas(
+        width = 240,
+        height = 16
+    )
     every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
 }
 

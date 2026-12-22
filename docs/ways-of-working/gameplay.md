@@ -13,9 +13,9 @@ or before you write play checks or hand over a play test.
 - **Review before the play test** (owner, 2026-11-06: the owner often runs only some checks, and a skipped check must
   still be correct). Before you ask the owner to play:
   1. The automated checks pass.
-  2. Dispatch one code-review subagent on Sonnet (Agent `model: "sonnet"`; owner accepted the recommendation,
-     2026-11-19) with the branch diff, the ticket goal, the play checks, `docs/CODE_STYLE.md` and the rule "do not
-     launch the game". Use a second agent only when one cannot hold the diff and the checks.
+  2. Dispatch one code-review subagent with the branch diff, the ticket goal, the play checks, `docs/CODE_STYLE.md`
+     and the rule "do not launch the game". Use an available model from any provider that can review the Kotlin code
+     and validate the play checks. Use a second agent only when one cannot hold the diff and the checks.
   3. It reviews the diff (bugs, behavior changes that the ticket does not name, the code style) and makes sure that
      **every** play check compiles, launches and runs as written:
      - the command is valid: the `--level` is the `name` of a `MaverickLevels` level, the `--room` is a room of the live TMX with a player spawn in it, and
