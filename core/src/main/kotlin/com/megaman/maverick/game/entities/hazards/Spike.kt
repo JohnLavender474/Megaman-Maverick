@@ -16,6 +16,7 @@ import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.cullables.CullableOnEvent
 import com.maverick.game.engine.cullables.CullablesComponent
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
 import com.maverick.game.engine.drawables.shapes.IDrawableShape
@@ -43,7 +44,7 @@ import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
-import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
+import com.megaman.maverick.game.entities.utils.standardCullEvents
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.events.readEventTypes
 import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
@@ -93,6 +94,10 @@ open class Spike(services: MegaServices) : MegaGameEntity(services), IChildEntit
     private var destroyOnBossDefeated = true
 
     private val cullOnOutOfBounds = getGameCameraCullingLogic(this)
+
+    private val defaultCullEvents = standardCullEvents()
+    private val cullEvents = ObjectSet<Any>()
+    private val cullOnEvents = CullableOnEvent({ cullEvents.contains(it.key) }, cullEvents)
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -158,16 +163,15 @@ open class Spike(services: MegaServices) : MegaGameEntity(services), IChildEntit
 
         when {
             !cullOutOfBounds && spawnProps.containsKey(ConstKeys.CULL_EVENTS) -> {
-                val cullEvents = ObjectSet<Any>()
+                cullEvents.clear()
                 readEventTypes(
                     spawnProps.get(ConstKeys.CULL_EVENTS, String::class)!!,
                     "$TAG (id=${spawnProps.get(ConstKeys.ID)}, ${ConstKeys.CULL_EVENTS})",
                     cullEvents
                 )
-                val cullOnEvents = when {
-                    cullEvents.isEmpty -> getStandardEventCullingLogic(this)
-                    else -> getStandardEventCullingLogic(this, cullEvents)
-                }
+                if (cullEvents.isEmpty) defaultCullEvents.forEach { cullEvents.add(it) }
+                cullOnEvents.reset()
+                services.events.addListener(cullOnEvents)
                 putCullable(ConstKeys.CULL_EVENTS, cullOnEvents)
             }
             else -> removeCullable(ConstKeys.CULL_EVENTS)
@@ -200,6 +204,7 @@ open class Spike(services: MegaServices) : MegaGameEntity(services), IChildEntit
         super.onDestroy()
 
         services.events.removeListener(this)
+        services.events.removeListener(cullOnEvents)
 
         block?.destroy()
         block = null

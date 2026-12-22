@@ -98,6 +98,7 @@ class HeartTank(services: MegaServices) : AbstractItem(services), ISpritesEntity
         body.setSize(BODY_SIZE * ConstVals.PPM)
         super.onSpawn(spawnProps)
 
+        spawnOnContact.clear()
         spawnProps.forEach { key, value ->
             if (key.toString().contains(ConstKeys.SPAWN) && value is RectangleMapObject) spawnOnContact.add(value)
         }
