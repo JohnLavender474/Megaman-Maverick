@@ -1183,6 +1183,70 @@ class SandstormZoneTest : DescribeSpec({
         }
     }
 
+    describe("the calm dust") {
+
+        fun SandstormZone.drawsCalmDust(): Boolean {
+            val batch = mockk<Batch>(relaxed = true)
+            var draws = 0
+            every {
+                batch.draw(any<TextureRegion>(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+            } answers { draws++ }
+            drawLayer(
+                priority = SandstormZone.CALM_DUST_PRIORITY,
+                batch = batch
+            )
+            return draws > 0
+        }
+
+        fun SandstormZone.drawsCalmDustAfter(type: EventType, room: String): Boolean {
+            sendRoomEvent(
+                services = services,
+                type = type,
+                room = stormTestRoom(room)
+            )
+            step(0.1f)
+            return drawsCalmDust()
+        }
+
+        it("blows in every phase in the rooms of the zone, also before the first storm") {
+            listOf(0f, CALM + 0.5f, GUST_START + 1f).forEach { offset ->
+                val zone = zone(offset = offset)
+                step(0.1f)
+                withClue("offset $offset") { zone.drawsCalmDust() shouldBe true }
+                engine.reset()
+            }
+        }
+
+        it("starts with the transition into its rooms and stops at the end of the transition out of them") {
+            val zone = sleepingZone(
+                offset = 0f,
+                rooms = "a,b"
+            )
+            wakeStormZones(
+                services = services,
+                room = stormTestRoom("other")
+            )
+            step(0.1f)
+            zone.drawsCalmDust() shouldBe false
+
+            zone.drawsCalmDustAfter(EventType.BEGIN_ROOM_TRANS, "a") shouldBe true
+            zone.drawsCalmDustAfter(EventType.END_ROOM_TRANS, "a") shouldBe true
+            zone.drawsCalmDustAfter(EventType.BEGIN_ROOM_TRANS, "b") shouldBe true
+            zone.drawsCalmDustAfter(EventType.END_ROOM_TRANS, "b") shouldBe true
+            zone.drawsCalmDustAfter(EventType.BEGIN_ROOM_TRANS, "other") shouldBe true
+            zone.drawsCalmDustAfter(EventType.END_ROOM_TRANS, "other") shouldBe false
+        }
+
+        it("starts and stops at once at a room change with no transition") {
+            val zone = sleepingZone(
+                offset = 0f,
+                rooms = "a"
+            )
+            zone.drawsCalmDustAfter(EventType.SET_TO_ROOM_NO_TRANS, "a") shouldBe true
+            zone.drawsCalmDustAfter(EventType.SET_TO_ROOM_NO_TRANS, "other") shouldBe false
+        }
+    }
+
     describe("the draw order") {
 
         it("draws far and mid, the shine, the actors, near to grit, the debris and the front dust in this order") {

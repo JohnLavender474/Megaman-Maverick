@@ -213,6 +213,7 @@ class SandFieldTest : DescribeSpec({
     lateinit var engine: GameEngine
     lateinit var services: MegaServices
     lateinit var players: MegaPlayers
+    lateinit var camera: OrthographicCamera
 
     beforeEach {
         players = MegaPlayers(2)
@@ -232,7 +233,7 @@ class SandFieldTest : DescribeSpec({
             add(worldSystem)
             add(UpdatablesSystem())
         })
-        val camera = OrthographicCamera()
+        camera = OrthographicCamera()
         camera.viewportWidth = 16f * PPM
         camera.viewportHeight = 14f * PPM
         camera.position.set(8f * PPM, 7f * PPM, 0f)
@@ -329,6 +330,19 @@ class SandFieldTest : DescribeSpec({
             field.drawnGrains() shouldBe full
             step(1f)
             field.drawnGrains() shouldBe full
+        }
+
+        it("draws only the grains near the camera view") {
+            val field = spawnField()
+            val left = field.drawnGrains(toX = PILE_LEFT + PPM)
+            val right = field.drawnGrains(fromX = PILE_LEFT + PPM)
+            camera.position.x = PILE_LEFT + PPM - 0.5f + camera.viewportWidth / 2f + GrainGrid.CHUNK * GRAIN
+            field.drawnGrains(toX = PILE_LEFT + PPM) shouldBe 0
+            field.drawnGrains(fromX = PILE_LEFT + PPM) shouldBeGreaterThan 0
+            camera.position.x = PILE_LEFT + PPM - 0.5f - camera.viewportWidth / 2f
+            field.drawnGrains(fromX = PILE_LEFT + PPM) shouldBe 0
+            field.drawnGrains() shouldBe left
+            right shouldBeGreaterThan 0
         }
 
         it("scatters where a player runs through, keeps every kicked grain on the blocks it touches, and is whole again at its next spawn") {
@@ -459,6 +473,20 @@ class SandFieldTest : DescribeSpec({
 
         it("refuses a ground block whose top is not the bottom edge of its pile") {
             refuses(fieldProps(pileObject(RectangleMapObject(5f * PPM, 2f * PPM, 4f * PPM, PPM))))
+        }
+
+        it("refuses a pile with no ground block") {
+            val pile = pileObject()
+            pile.properties.remove(ConstKeys.GROUND)
+            refuses(fieldProps(pile))
+        }
+
+        it("refuses a pile that reaches out of the field") {
+            refuses(
+                fieldProps(
+                    bounds = GameRectangle(FIELD_LEFT, FIELD_BOTTOM, 5f * PPM, 8f * PPM)
+                )
+            )
         }
 
         it("refuses a field with no pile") {

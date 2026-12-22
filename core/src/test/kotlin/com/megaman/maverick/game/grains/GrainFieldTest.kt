@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.grains
 
 import com.maverick.game.engine.common.random.SeededRandom
+import com.megaman.maverick.game.allocatedBytes
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.shouldBeGreaterThan
@@ -78,6 +79,36 @@ private fun GrainField.grainAt(x: Int, y: Int) = GrainGrid.isGrain(
         y = y
     )
 )
+
+/** A toucher runs to and fro through the grains in the wind and lands on them, frame by frame. */
+internal class KickedGrainFrames : Runnable {
+
+    private val field = boxedBlock()
+    private val kickDef = kickDef(vibrationChance = 0.15f)
+
+    override fun run() {
+        var kicked = 0
+        for (frame in 0 until 240) {
+            val runsRight = frame / 60 % 2 == 0
+            val x = if (runsRight) 1f + frame % 60 else 60f - frame % 60
+            kicked += field.kick(
+                left = x,
+                bottom = 1f,
+                right = x + 4f,
+                top = 8f,
+                velocityX = if (runsRight) 60f else -60f,
+                velocityY = if (frame % 20 == 0) -100f else 0f,
+                def = kickDef
+            )
+            field.update(
+                delta = STEP,
+                windVelocityX = 30f,
+                def = FLIGHT
+            )
+        }
+        check(kicked > 0 && field.grid.grainCount > 0) { "The frames kick no grain, or no grain settles" }
+    }
+}
 
 class GrainFieldTest : DescribeSpec({
 
@@ -226,6 +257,10 @@ class GrainFieldTest : DescribeSpec({
             }
             field.particles.count shouldBe 0
             field.grid.grainCount shouldBe total
+        }
+
+        it("makes no new objects while grains are kicked, fly and settle") {
+            allocatedBytes(KickedGrainFrames::class) shouldBe 0L
         }
     }
 })
