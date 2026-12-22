@@ -1,39 +1,39 @@
 Backgrounds15.png
-size: 1024, 3944
+size: 3688, 864
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
 OceanBubbles
   rotate: false
   xy: 0, 0
-  size: 512, 512
-  orig: 512, 512
+  size: 96, 64
+  orig: 96, 64
   offset: 0, 0
   index: -1
 OceanDepth
   rotate: false
-  xy: 0, 514
+  xy: 98, 0
   size: 512, 864
   orig: 512, 864
   offset: 0, 0
   index: -1
 OceanFarReef
   rotate: false
-  xy: 0, 1380
+  xy: 612, 0
   size: 1024, 864
   orig: 1024, 864
   offset: 0, 0
   index: -1
 OceanMidReef
   rotate: false
-  xy: 0, 2246
+  xy: 1638, 0
   size: 1024, 864
   orig: 1024, 864
   offset: 0, 0
   index: -1
 OceanShafts
   rotate: false
-  xy: 0, 3112
+  xy: 2664, 0
   size: 1024, 832
   orig: 1024, 832
   offset: 0, 0
