@@ -71,7 +71,10 @@ class StormFillAheadTest : DescribeSpec({
 
     /** A gust that the test steps by hand, as the zone does: [shownTimes] holds the time of each uploaded picture. */
     class Storm(executor: ExecutorService) {
-        val fillAhead = StormFillAhead(executor, StormLayerPixels())
+        val fillAhead = StormFillAhead(
+            executor = executor,
+            inlinePixels = StormLayerPixels()
+        )
         val time = StormLookTime()
         val actors = StormActorCaps(1)
         val shownTimes = mutableListOf<Float>()
@@ -95,7 +98,11 @@ class StormFillAheadTest : DescribeSpec({
                     if (givesArt) frame.art = art
                     frame.actors.clear()
                     for (i in 0 until actors.size) frame.actors.add(
-                        actors.x(i), actors.y(i), actors.innerRadius(i), actors.outerRadius(i), actors.cap(i)
+                        x = actors.x(i),
+                        y = actors.y(i),
+                        innerRadius = actors.innerRadius(i),
+                        outerRadius = actors.outerRadius(i),
+                        cap = actors.cap(i)
                     )
                 },
                 upload = { frame ->
@@ -114,7 +121,16 @@ class StormFillAheadTest : DescribeSpec({
             val pixels = StormLayerPixels()
             val plainTime = StormLookTime()
             plainTime.update(StormPhase.GUST, gustTime, StormLookTime.ART_TELEGRAPH, StormLookTime.ART_GUST)
-            StormLayerFill().fill(plainTime, map, viewLeft, viewTop, actors, StormColumns(1), art, pixels)
+            StormLayerFill().fill(
+                time = plainTime,
+                map = map,
+                viewLeft = viewLeft,
+                viewTop = viewTop,
+                actors = actors,
+                columns = StormColumns(1),
+                art = art,
+                pixels = pixels
+            )
             veil.contentEquals(pixels.veil).shouldBeTrue()
             front.contentEquals(pixels.front).shouldBeTrue()
         }
@@ -176,7 +192,10 @@ class StormFillAheadTest : DescribeSpec({
 
         it("makes no new objects") {
             val threads = ManagementFactory.getThreadMXBean() as com.sun.management.ThreadMXBean
-            val fillAhead = StormFillAhead(TestFillExecutor(), StormLayerPixels())
+            val fillAhead = StormFillAhead(
+                executor = TestFillExecutor(),
+                inlinePixels = StormLayerPixels()
+            )
             val map = roomMap()
             val time = StormLookTime()
             val takeSnapshot: (StormFrame) -> Unit = { frame ->
@@ -187,7 +206,15 @@ class StormFillAheadTest : DescribeSpec({
             fun run(frames: Int) {
                 for (frame in 0 until frames) {
                     time.update(StormPhase.GUST, frame * STEP, StormLookTime.ART_TELEGRAPH, StormLookTime.ART_GUST)
-                    fillAhead.refresh(map, VIEW_LEFT + frame, VIEW_TOP, true, null, takeSnapshot, upload)
+                    fillAhead.refresh(
+                        map = map,
+                        viewLeft = VIEW_LEFT + frame,
+                        viewTop = VIEW_TOP,
+                        due = true,
+                        diagnostics = null,
+                        takeSnapshot = takeSnapshot,
+                        upload = upload
+                    )
                 }
             }
             run(200)

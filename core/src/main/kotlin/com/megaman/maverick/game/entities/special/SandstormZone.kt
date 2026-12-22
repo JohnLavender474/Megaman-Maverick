@@ -172,11 +172,28 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
             val scaleX = drawView.getWidth() / StormLayerFill.WIDTH
             val scaleY = drawView.getHeight() / StormLayerFill.HEIGHT
             when (layer) {
-                StormLayer.VEIL -> drawWholeView(drawer, services.stormLayers.veil)
-                StormLayer.SHINE -> drawShine(drawer, services.stormLayers.shine, scaleX, scaleY)
-                StormLayer.FRONT -> drawWholeView(drawer, services.stormLayers.front)
-                StormLayer.BACK_STRIPS -> drawWholeView(drawer, services.stormLayers.backStrips)
-                StormLayer.FRONT_STRIPS -> drawWholeView(drawer, services.stormLayers.frontStrips)
+                StormLayer.VEIL -> drawWholeView(
+                    drawer = drawer,
+                    buffer = services.stormLayers.veil
+                )
+                StormLayer.SHINE -> drawShine(
+                    drawer = drawer,
+                    buffer = services.stormLayers.shine,
+                    scaleX = scaleX,
+                    scaleY = scaleY
+                )
+                StormLayer.FRONT -> drawWholeView(
+                    drawer = drawer,
+                    buffer = services.stormLayers.front
+                )
+                StormLayer.BACK_STRIPS -> drawWholeView(
+                    drawer = drawer,
+                    buffer = services.stormLayers.backStrips
+                )
+                StormLayer.FRONT_STRIPS -> drawWholeView(
+                    drawer = drawer,
+                    buffer = services.stormLayers.frontStrips
+                )
                 StormLayer.DEBRIS, StormLayer.CALM_DUST -> Unit
             }
         }
@@ -838,12 +855,20 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         val players = services.players
         players.forEach { player ->
             if (players.isLive(player)) addDustCappedActor(
-                frame, player.body.getCenter(), PLAYER_DUST_INNER, PLAYER_DUST_OUTER, PLAYER_DUST_CAP
+                frame = frame,
+                center = player.body.getCenter(),
+                inner = PLAYER_DUST_INNER,
+                outer = PLAYER_DUST_OUTER,
+                cap = PLAYER_DUST_CAP
             )
         }
         val mets = MegaGameEntities.getOfTag(Met.TAG).orderedItems()
         for (i in 0 until mets.size) addDustCappedActor(
-            frame, (mets[i] as IBodyEntity).body.getCenter(), MET_DUST_INNER, MET_DUST_OUTER, MET_DUST_CAP
+            frame = frame,
+            center = (mets[i] as IBodyEntity).body.getCenter(),
+            inner = MET_DUST_INNER,
+            outer = MET_DUST_OUTER,
+            cap = MET_DUST_CAP
         )
     }
 
@@ -870,7 +895,13 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     ) {
         val x = center.x / StormRoomMap.GAME_PX_PER_NES_PX - frame.viewLeft
         val y = frame.viewTop - center.y / StormRoomMap.GAME_PX_PER_NES_PX
-        frame.actors.add(x, y, inner, outer, cap)
+        frame.actors.add(
+            x = x,
+            y = y,
+            innerRadius = inner,
+            outerRadius = outer,
+            cap = cap
+        )
     }
 
     override fun getType() = EntityType.SPECIAL
