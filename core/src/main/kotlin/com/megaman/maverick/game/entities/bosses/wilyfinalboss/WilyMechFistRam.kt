@@ -9,8 +9,8 @@ enum class WilyMechRamKind { LEVEL, DIVE }
 
 /**
  * The course of one ram of a phase 3 fist, in art px ([WilyMechFistMotion]): where the fist lines up, and after [lock]
- * the points that it flies through. No course flies higher than the bottom of a fist that moved away, so the far fist
- * is always out of the way; no course flies lower than the low punch lane, whose fist clears the floor bumps.
+ * the points that it flies through. No course flies higher than [MIN_CENTER_Y], well under a fist that moved away, so the
+ * far fist is always out of the way; no course flies lower than the low punch lane, whose fist clears the floor bumps.
  */
 class WilyMechFistRam {
 
@@ -28,7 +28,7 @@ class WilyMechFistRam {
         const val STUCK_DUR_BETWEEN_RAMS = 0.4f
         const val STUCK_DUR = 1f
 
-        private const val MIN_CENTER_Y = WilyMechFistMotion.MOVE_AWAY_Y + WilyMechFistMotion.FIST_SHORT
+        private const val MIN_CENTER_Y = 112.5f
 
         /** The least art px that a dive goes sideways, so that it never falls straight down as a slam does. */
         private const val MIN_DIVE_X = 64f

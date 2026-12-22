@@ -8,12 +8,10 @@ import com.maverick.game.engine.common.extensions.gdxArrayOf
  * ([WilyMechFistRam]); a stage can chain more rams to both. [PUNCH_PLATE] is a punch on the high lane chained into the
  * plate; [PUNCH_SORTIE] the same punch chained into the head's sortie (stage 3); [DOUBLE_PUNCH] both fists punch, low
  * lane then high lane. [CUBES] are cubes that form and hurl themselves at Mega Man, [CUBES_SLAM] fewer of them behind a
- * slam, and [MOUTH_ORBS] the plate opened for a pattern of [WilyMechMouthOrbs]. [PUNCH_OVER_RIDDEN_FIST] is in no
- * round: the other fist punches along the top of the fist that Mega Man rides.
+ * slam, and [MOUTH_ORBS] the plate opened for a pattern of [WilyMechMouthOrbs].
  */
 enum class WilyMechCard {
-    PUNCH, DIVE_PUNCH, SLAM, SLAM_PUNCH, PUNCH_PLATE, DOUBLE_PUNCH, PUNCH_SORTIE, CUBES, CUBES_SLAM, MOUTH_ORBS,
-    PUNCH_OVER_RIDDEN_FIST
+    PUNCH, DIVE_PUNCH, SLAM, SLAM_PUNCH, PUNCH_PLATE, DOUBLE_PUNCH, PUNCH_SORTIE, CUBES, CUBES_SLAM, MOUTH_ORBS
 }
 
 /**
