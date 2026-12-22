@@ -9,6 +9,8 @@ import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
 import io.mockk.mockk
+import java.lang.ref.WeakReference
+import kotlin.random.Random
 
 class SimpleGridWorldContainerTest : DescribeSpec({
     describe("SimpleGridWorldContainer") {
@@ -18,6 +20,7 @@ class SimpleGridWorldContainerTest : DescribeSpec({
         val outBodies1 = MutableOrderedSet<IBody>()
         val outBodies2 = MutableOrderedSet<IBody>()
         val outFixtures = MutableOrderedSet<IFixture>()
+        val fixtureBody = mockk<Body>()
 
         beforeEach {
             grid = SimpleGridWorldContainer(ppm)
@@ -502,7 +505,7 @@ class SimpleGridWorldContainerTest : DescribeSpec({
             visited shouldContain fresh
         }
 
-        it("clear should drop cells rather than retain them, so occupancy tracks live contents") {
+        it("occupancy tracks live contents, not the kept cells") {
             // given - a body far from the origin, as the world system sees once the camera has moved on
             grid.addBody(Body(BodyType.DYNAMIC, 1000f, 1000f, 10f, 10f))
             grid.getOccupiedBodyCellCount() shouldBe 4
@@ -513,33 +516,8 @@ class SimpleGridWorldContainerTest : DescribeSpec({
                 grid.addBody(Body(BodyType.DYNAMIC, i * 100f, i * 100f, 10f, 10f))
             }
 
-            // then - occupancy reflects only what is currently in the grid. retaining emptied entries
-            // instead would let this grow without bound as the player travels, which is what made
-            // `clear` and `copy` get slower the further into a level you were
+            // then
             grid.getOccupiedBodyCellCount() shouldBe 4
-        }
-
-        it("clear should recycle cells so rebuilding does not reallocate them") {
-            // given - a populated grid whose cells are about to be released
-            grid.addBody(Body(BodyType.DYNAMIC, 0f, 0f, 10f, 10f))
-            grid.addFixture(Fixture(mockk<Body>(), TestFixtureType.F1, GameRectangle(0f, 0f, 10f, 10f), attachedToBody = false))
-
-            val bodyCells = grid.getOccupiedBodyCellCount()
-            val fixtureCells = grid.getOccupiedFixtureCellCount()
-            grid.getPooledBodyCellCount() shouldBe 0
-            grid.getPooledFixtureCellCount() shouldBe 0
-
-            // when
-            grid.clear()
-
-            // then - every cell is parked for reuse rather than left to be collected
-            grid.getPooledBodyCellCount() shouldBe bodyCells
-            grid.getPooledFixtureCellCount() shouldBe fixtureCells
-
-            // and - refilling draws them back out of the pool instead of allocating
-            grid.addBody(Body(BodyType.DYNAMIC, 0f, 0f, 10f, 10f))
-            grid.getPooledBodyCellCount() shouldBe 0
-            grid.getOccupiedBodyCellCount() shouldBe bodyCells
         }
 
         fun gridBody(x: Float, y: Float, width: Float, height: Float) = Body(
@@ -627,6 +605,150 @@ class SimpleGridWorldContainerTest : DescribeSpec({
             val visitedFixtures = mutableListOf<IFixture>()
             grid.forEachFixture(1, 1) { f, _ -> visitedFixtures.add(f); true }
             visitedFixtures shouldBe listOf(secondFixture, firstFixture)
+        }
+
+        it("clear keeps the cells for the next fill of the same place") {
+            // given
+            fun fill() {
+                grid.addBody(gridBody(0f, 0f, 25f, 25f))
+                grid.addFixture(gridFixture(TestFixtureType.F1, 0f, 0f, 25f, 25f))
+            }
+            fill()
+            val cells = grid.getOccupiedBodyCellCount()
+
+            // when
+            grid.clear()
+
+            // then
+            grid.getOccupiedBodyCellCount() shouldBe 0
+            grid.getOccupiedFixtureCellCount() shouldBe 0
+            grid.getKeptBodyCellCount() shouldBe cells
+            grid.getKeptFixtureCellCount() shouldBe cells
+
+            // and
+            fill()
+            grid.getOccupiedBodyCellCount() shouldBe cells
+            grid.getKeptBodyCellCount() shouldBe cells
+            grid.getKeptFixtureCellCount() shouldBe cells
+        }
+
+        it("clear drops the kept cells past the limit while a view crosses a 750x125 level") {
+            // given - a full view of 16x14 cells
+            val viewCells = 16 * 14
+            var mostKept = 0
+            var mostCells = 0
+            var drops = 0
+
+            // when
+            for (row in 0 until 125 step 14) for (column in 0 until 750) {
+                val keptBefore = grid.getKeptBodyCellCount()
+                grid.clear()
+                if (grid.getKeptBodyCellCount() < keptBefore) {
+                    drops++
+                    grid.getKeptBodyCellCount() shouldBe 0
+                }
+                mostKept = maxOf(mostKept, grid.getKeptBodyCellCount(), grid.getKeptFixtureCellCount())
+                grid.addBody(gridBody(column * 10f + 1f, row * 10f + 1f, 158f, 138f))
+                grid.addFixture(Fixture(fixtureBody, TestFixtureType.F, GameRectangle(column * 10f + 1f, row * 10f + 1f, 158f, 138f), attachedToBody = false))
+                grid.getOccupiedBodyCellCount() shouldBe viewCells
+                mostCells = maxOf(
+                    mostCells,
+                    grid.getKeptBodyCellCount() + grid.getPooledBodyCellCount(),
+                    grid.getKeptFixtureCellCount() + grid.getPooledFixtureCellCount()
+                )
+            }
+
+            // then - the drops are rare, and the kept and pooled cells together stay near the limit of 1024
+            (mostKept <= 1024) shouldBe true
+            (mostCells <= 1024 + viewCells) shouldBe true
+            (drops in 1..200) shouldBe true
+        }
+
+        it("clear keeps no reference to a body or a fixture") {
+            // given - the references are made in a function, so that no local holds the objects
+            fun fillAndQuery(): kotlin.Array<WeakReference<Any>> {
+                val body = gridBody(10f, 10f, 10f, 10f)
+                val fixture = Fixture(body, TestFixtureType.F, GameRectangle(10f, 10f, 10f, 10f), attachedToBody = false)
+                grid.addBody(body)
+                grid.addFixture(fixture)
+                grid.forEachBody(0, 0, 2, 2) { _, _ -> true }
+                grid.forEachFixture(0, 0, 2, 2) { _, _ -> true }
+                return arrayOf(WeakReference(body), WeakReference(fixture))
+            }
+            val references = fillAndQuery()
+
+            // when
+            grid.clear()
+            var tries = 0
+            while (references.any { it.get() != null } && tries++ < 50) {
+                System.gc()
+                Thread.sleep(10)
+            }
+
+            // then
+            grid.getKeptBodyCellCount() shouldBe 1
+            references.all { it.get() == null } shouldBe true
+        }
+
+        it("gives the same results in the same order as a new container over many clears, moves and queries") {
+            // given
+            val random = Random(780)
+            val bodies = (0 until 60).map { gridBody(0f, 0f, 1f + random.nextInt(45), 1f + random.nextInt(45)) }
+            val fixtures = (0 until 60).map {
+                val shape = GameRectangle(0f, 0f, 1f + random.nextInt(45), 1f + random.nextInt(45))
+                shape to Fixture(fixtureBody, TestFixtureType.F, shape, attachedToBody = false)
+            }
+            var originX = -2000f
+            var drops = 0
+            var results = 0
+
+            repeat(3000) { step ->
+                // when - all of them move with a slow origin that goes from negative to positive cells and back
+                originX += if (step < 1500) 5f else -5f
+                val keptBefore = grid.getKeptBodyCellCount()
+                grid.clear()
+                if (grid.getKeptBodyCellCount() < keptBefore) drops++
+                val fresh = SimpleGridWorldContainer(ppm)
+                bodies.shuffled(random).take(random.nextInt(61)).forEach {
+                    it.setPosition(originX + random.nextInt(200), random.nextInt(200) - 100f)
+                    grid.addBody(it)
+                    fresh.addBody(it)
+                }
+                fixtures.shuffled(random).take(random.nextInt(61)).forEach { (shape, fixture) ->
+                    shape.setPosition(originX + random.nextInt(200), random.nextInt(200) - 100f)
+                    grid.addFixture(fixture)
+                    fresh.addFixture(fixture)
+                }
+
+                // then
+                repeat(6) { query ->
+                    val minX = (originX / ppm).toInt() + random.nextInt(26) - 3
+                    val minY = random.nextInt(26) - 13
+                    val maxX = minX + random.nextInt(6)
+                    val maxY = minY + random.nextInt(6)
+                    val limit = if (query % 2 == 0) Int.MAX_VALUE else 1 + random.nextInt(4)
+                    fun visits(container: IWorldContainer): List<Any> {
+                        val visited = mutableListOf<Any>()
+                        fun visit(value: Any): Boolean {
+                            visited.add(value)
+                            return visited.size % limit != 0
+                        }
+                        visited.add(container.forEachBody(minX, minY, maxX, maxY) { body, _ -> visit(body) })
+                        visited.add(container.forEachFixture(minX, minY, maxX, maxY) { fixture, _ -> visit(fixture) })
+                        visited.add(container.forEachBody(minX, minY) { body, _ -> visit(body) })
+                        visited.add(container.forEachFixture(minX, minY) { fixture, _ -> visit(fixture) })
+                        return visited
+                    }
+                    val expected = visits(fresh)
+                    val actual = visits(grid)
+                    results += expected.size - 4
+                    (actual == expected) shouldBe true
+                }
+            }
+
+            // then - the run crossed the limit, and the queries found things
+            (drops > 0) shouldBe true
+            (results > 10_000) shouldBe true
         }
 
         it("forEachFixture stops early when action returns false") {
