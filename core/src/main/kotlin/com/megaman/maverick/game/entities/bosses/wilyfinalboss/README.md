@@ -225,11 +225,17 @@ stateDiagram-v2
   above the barrels, and its body damagers follow the art down to the skirt's bottom corners
   (`WilyCapsuleHitShapes.placeHullDamager`). The bottom barrel stays out in a dive and a slingshot, and overlaps the
   floor for the moment of a slam (owner, 2026-12-21). The boss places the barrels each time it moves the body. A level
-  reset or a respawn brings them back whole. Phase 3 keeps them as phase 2 left them, drawn on the docked head between
-  the head damage and the jaw plate, which draws over every barrel in every plate state (owner, 2026-12-21); there a
-  whole barrel's shields still bounce shots (the axe and the moon scythe cut through, a charged shot bursts, as in phase
-  2; the stand-up has no shields) but it takes no hit, a broken barrel's stub has no shield, a broken barrel's hole fires
-  no orb, and once docked their damagers, whole or stub, are the head's cannon damagers (the stand-up is harmless).
+  reset or a respawn brings them back whole. Phase 3 keeps them as phase 2 left them (a start at phase 3 has them
+  whole), drawn on the docked head between the head damage and the jaw plate, which draws over every barrel in every
+  plate state (owner, 2026-12-21). There a whole barrel takes hits as in phase 2 (owner, 2026-12-22: "the barrel on each
+  side of the capsule doesn't appear to be damageable like in the phase 2 fight"): docked, in the sortie, with the plate
+  open or closed, at the same costs, hit pause, blink, sound, `damaged` look, break and debris; its shields bounce shots
+  (the axe and the moon scythe cut through, a charged shot bursts); the stand-up has no shields and takes no hit, and a
+  defeated boss takes none. A broken barrel's stub has no shield and its hole fires no orb, and once docked their
+  damagers, whole or stub, are the head's cannon damagers (the stand-up is harmless). A break in phase 3 costs the boss
+  no health and changes only Wily's face (scared 0.4 s, then angry, 1 s in all; `Phase3Handler.startBreakFace`): the
+  state machine, the fists, the cubes and the jaw plate run on. A volley that charges when a barrel breaks fires from
+  the barrels that are whole when it flies out; with every barrel broken by then the aimed fan comes from the mouth.
 - A launched phase 2 orb steers (owner, 2026-12-19): each frame it tests its swept path (its body width, so a graze
   counts) to Mega Man against the live `WilyArenaPlatform`s. A clear path aims at him; a blocked one aims at the
   corner of the first platform in the way that gives the shortest way round. The heading turns at most

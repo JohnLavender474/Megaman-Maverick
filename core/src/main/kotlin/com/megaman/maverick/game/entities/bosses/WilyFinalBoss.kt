@@ -2025,8 +2025,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     fun capsuleBarrelHidden() = currentPhase == WilyFinalBossPhase.PHASE_1 || shipHidden()
 
     /**
-     * A whole barrel's shields work in phase 2 and on the docked phase 3 capsule, not in the stand-up. In phase 3 they
-     * only bounce shots: the barrels take no hits ([capsuleBarrelsTakeHits]).
+     * A whole barrel's shields work in phase 2 and on the docked phase 3 capsule, not in the stand-up. They bounce
+     * shots, and a shot of Mega Man that touches one costs the barrel health ([capsuleBarrelsTakeHits]).
      */
     fun capsuleBarrelShieldsOn() = currentPhase == WilyFinalBossPhase.PHASE_2 ||
         (currentPhase == WilyFinalBossPhase.PHASE_3 && !phaseTransitionHandler.active)
@@ -2052,9 +2052,13 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         out.value = WilyMechPose.BARREL_DRAW_VALUE
     }
 
-    /** A barrel takes hits only in the phase 2 fight: not in a transition, nor after the defeat. */
+    /**
+     * A barrel takes hits in the phase 2 and phase 3 fights (owner, 2026-12-22): in phase 3 docked, in the sortie, and
+     * with the jaw plate open or closed; not in a transition (the stand-up too), nor after the defeat.
+     */
     fun capsuleBarrelsTakeHits() =
-        currentPhase == WilyFinalBossPhase.PHASE_2 && !phaseTransitionHandler.active && !defeated
+        (currentPhase == WilyFinalBossPhase.PHASE_2 || currentPhase == WilyFinalBossPhase.PHASE_3) &&
+            !phaseTransitionHandler.active && !defeated
 
     /** True when [shape] touches a shield box of a barrel that is on ([WilyCapsuleBarrel.cutsThrough]). */
     fun capsuleBarrelTouches(shape: IGameShape2D) =
@@ -2065,14 +2069,19 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     fun capsuleCollapsed() = currentPhase == WilyFinalBossPhase.PHASE_2 && phase2Handler.collapsed()
 
     /**
-     * A barrel broke: it costs the boss no health; the break reaction starts, or starts again
-     * ([Phase2ConstVals.BREAK_REACTION_DURATION]); a freeze ends it. A defeated boss, or one in a transition, does not
-     * react.
+     * A barrel broke: it costs the boss no health. In phase 2 the break reaction starts, or starts again
+     * ([Phase2ConstVals.BREAK_REACTION_DURATION]); a freeze ends it. In phase 3 only Wily's face reacts for as long
+     * ([Phase3Handler.startBreakFace]): the state machine, the fists, the cubes and the jaw plate run on. A defeated
+     * boss, or one in a transition, does not react.
      */
     fun onCapsuleBarrelBroken() {
         GameLogger.debug(TAG, "onCapsuleBarrelBroken(): frozen=$frozen")
         if (!capsuleBarrelsTakeHits()) return
-        phase2Handler.startBreakReaction()
+        when (currentPhase) {
+            WilyFinalBossPhase.PHASE_2 -> phase2Handler.startBreakReaction()
+            WilyFinalBossPhase.PHASE_3 -> phase3Handler.startBreakFace()
+            else -> {}
+        }
     }
 
     private fun flyByPullBack(): Float {
@@ -2443,6 +2452,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                                 else -> "angry"
                             }
 
+                            phase3Handler.breakFacing() -> phase3Handler.breakFace()
                             targetPlayer.damaged -> "laugh"
                             else -> "hover"
                         }
@@ -6380,6 +6390,19 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         private var orbLaunchSpeed = 0f
 
+        /**
+         * The face of a barrel break, as in phase 2 (scared, then angry) but only the face: nothing else of phase 3
+         * waits for it.
+         */
+        private val breakFaceTimer = Timer(Phase2ConstVals.BREAK_REACTION_DURATION).setToEnd()
+
+        fun startBreakFace() = breakFaceTimer.reset()
+
+        fun breakFacing() = !breakFaceTimer.isFinished()
+
+        fun breakFace() =
+            if (breakFaceTimer.time < Phase2ConstVals.BREAK_REACTION_SCARED_DURATION) "scared" else "angry"
+
         // The ram cards: the ramming fist, the rams still to come after it, and whether the next one dives
         private var ramFist: WilyMechFist? = null
         private var ramsLeft = 0
@@ -6657,6 +6680,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         fun update(delta: Float) {
             clock += delta
             timeSinceVolley += delta
+            breakFaceTimer.update(delta)
             if (!leftOrb.waitsToLaunch()) leftOrb = null
             if (!rightOrb.waitsToLaunch()) rightOrb = null
             if (!bottomOrb.waitsToLaunch()) bottomOrb = null
@@ -7241,7 +7265,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (!volleyFired && jawPlate.phase == WilyMechJawPlatePhase.OPEN &&
                 jawPlate.time >= Phase3ConstVals.VOLLEY_DELAY
             ) {
-                spawnCannonOrbs()
+                // A barrel that broke while the volley charged fires no orb; with every barrel gone the fan comes.
+                if (firesFromBarrel()) spawnCannonOrbs() else startMouthOrbs(WilyMechMouthPattern.AIMED_FAN)
                 volleyFired = true
             }
         }
@@ -7385,6 +7410,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             bottomOrb?.destroy()
             bottomOrb = null
             timeSinceVolley = WilyCapsuleCannons.LAUNCH_MUZZLE_DURATION
+            breakFaceTimer.setToEnd()
         }
     }
 
