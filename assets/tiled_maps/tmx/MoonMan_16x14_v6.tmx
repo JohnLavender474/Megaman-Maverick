@@ -1596,6 +1596,7 @@
   <object id="793" name="Screwie" x="19304" y="3136" width="16" height="16">
    <properties>
     <property name="down" type="bool" value="true"/>
+    <property name="hard_mode_only" type="bool" value="true"/>
     <property name="movement_scalar" type="float" value="0.65"/>
     <property name="spawn_blink" type="float" value="1"/>
    </properties>
@@ -1613,6 +1614,7 @@
   </object>
   <object id="796" name="AstroAssAssaulter" x="19080" y="3312" width="16" height="16">
    <properties>
+    <property name="hard_mode_only" type="bool" value="true"/>
     <property name="spawn_blink" type="float" value="1"/>
    </properties>
   </object>
@@ -1637,6 +1639,7 @@
   <object id="809" name="Screwie" x="19816" y="3136" width="16" height="16">
    <properties>
     <property name="down" type="bool" value="true"/>
+    <property name="hard_mode_only" type="bool" value="true"/>
     <property name="movement_scalar" type="float" value="0.65"/>
     <property name="spawn_blink" type="float" value="1"/>
    </properties>
@@ -1663,6 +1666,7 @@
   <object id="813" name="PopupCanon" x="19592" y="3280" width="16" height="16">
    <properties>
     <property name="gravity_scalar" type="float" value="0.25"/>
+    <property name="hard_mode_only" type="bool" value="true"/>
     <property name="spawn_blink" type="float" value="1"/>
    </properties>
   </object>
@@ -1680,6 +1684,7 @@
   </object>
   <object id="816" name="AstroAssAssaulter" x="19816" y="3280" width="16" height="16">
    <properties>
+    <property name="hard_mode_only" type="bool" value="true"/>
     <property name="spawn_blink" type="float" value="1"/>
    </properties>
   </object>
@@ -1700,6 +1705,7 @@
   </object>
   <object id="826" name="AstroAssAssaulter" x="20232" y="3312" width="16" height="16">
    <properties>
+    <property name="hard_mode_only" type="bool" value="true"/>
     <property name="spawn_blink" type="float" value="1"/>
    </properties>
   </object>
@@ -1731,6 +1737,7 @@
   <object id="831" name="PopupCanon" x="20360" y="3440" width="16" height="16">
    <properties>
     <property name="gravity_scalar" type="float" value="0.25"/>
+    <property name="hard_mode_only" type="bool" value="true"/>
     <property name="spawn_blink" type="float" value="1"/>
    </properties>
   </object>
@@ -1760,6 +1767,7 @@
   </object>
   <object id="836" name="BunbyTank" x="20392" y="3440" width="16" height="16">
    <properties>
+    <property name="hard_mode_only" type="bool" value="true"/>
     <property name="movement_scalar" type="float" value="0.5"/>
     <property name="roll_frame" type="float" value="0.25"/>
     <property name="shoot_frame" type="float" value="0.3"/>
