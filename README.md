@@ -211,7 +211,7 @@ comprehensive listing of the credits for the artwork used in this game.
 #### Other Bosses
 
 - Final Boss (Wily) - [kwad_rat](https://www.fiverr.com/kwad_rat)
-- Wily Capsule (barrels, enclosure recolor, thrusters, glass and effects)
+- Wily Capsule
   - Original by [kwad_rat](https://www.fiverr.com/kwad_rat) (Final Boss (Wily))
   - Updated by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
   - Glass, thrusters and damage effects inspired by Claude Fable 5.2's Wily Ship Thruster Flames and the existing claw
