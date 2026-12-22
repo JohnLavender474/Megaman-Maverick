@@ -5,63 +5,63 @@ filter: Nearest, Nearest
 repeat: none
 BugZapper/lying
   rotate: false
-  xy: 169, 1
+  xy: 143, 1
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 BugZapper/lying_zap
   rotate: false
-  xy: 529, 1
+  xy: 609, 1
   size: 192, 32
   orig: 192, 32
   offset: 0, 0
   index: -1
 BugZapper/upright
   rotate: false
-  xy: 51, 1
+  xy: 59, 1
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 BugZapper/upright_zap
   rotate: false
-  xy: 301, 1
+  xy: 283, 1
   size: 96, 64
   orig: 96, 64
   offset: 0, 0
   index: -1
 Decor/belt
   rotate: false
-  xy: 399, 1
+  xy: 479, 1
   size: 128, 8
   orig: 128, 8
   offset: 0, 0
   index: -1
 Decor/cup0
   rotate: false
-  xy: 981, 1
+  xy: 1061, 1
   size: 638, 72
   orig: 638, 72
   offset: 0, 0
   index: -1
 Decor/cup1
   rotate: false
-  xy: 1621, 1
+  xy: 1701, 1
   size: 638, 72
   orig: 638, 72
   offset: 0, 0
   index: -1
 Decor/cup2
   rotate: false
-  xy: 2261, 1
+  xy: 2341, 1
   size: 638, 72
   orig: 638, 72
   offset: 0, 0
   index: -1
 Decor/daisy0
   rotate: false
-  xy: 2901, 1
+  xy: 2981, 1
   size: 638, 72
   orig: 638, 72
   offset: 0, 0
@@ -82,7 +82,7 @@ Decor/daisy2
   index: -1
 Decor/lamp
   rotate: false
-  xy: 29, 1
+  xy: 11, 1
   size: 20, 10
   orig: 20, 10
   offset: 0, 0
@@ -138,36 +138,36 @@ Decor/wheel_small
   index: -1
 Decor/window
   rotate: false
-  xy: 723, 1
+  xy: 803, 1
   size: 256, 64
   orig: 256, 64
   offset: 0, 0
   index: -1
 Mosquito/burnt
   rotate: false
-  xy: 11, 1
-  size: 16, 16
-  orig: 16, 16
+  xy: 33, 1
+  size: 24, 24
+  orig: 24, 24
   offset: 0, 0
   index: -1
 Mosquito/fly
   rotate: false
-  xy: 85, 1
-  size: 32, 16
-  orig: 32, 16
+  xy: 93, 1
+  size: 48, 24
+  orig: 48, 24
   offset: 0, 0
   index: -1
 Mosquito/pop
   rotate: false
-  xy: 119, 1
-  size: 48, 16
-  orig: 48, 16
+  xy: 209, 1
+  size: 72, 24
+  orig: 72, 24
   offset: 0, 0
   index: -1
 Mosquito/zapped
   rotate: false
-  xy: 235, 1
-  size: 64, 16
-  orig: 64, 16
+  xy: 381, 1
+  size: 96, 24
+  orig: 96, 24
   offset: 0, 0
   index: -1
