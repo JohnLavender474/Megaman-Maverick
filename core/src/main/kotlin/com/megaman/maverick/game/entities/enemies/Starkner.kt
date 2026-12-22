@@ -802,10 +802,6 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         entityBody.translate(step)
     }
 
-    /**
-     * Puts in [out] the move of one frame from [from] toward the core, in game px, at the pull speed of [pullDistance]
-     * tiles; it never passes the center.
-     */
     /** Puts in [out] the move from [from] toward the center at [speed] px/s for [delta] seconds, never past it. */
     private fun setBlackHolePull(from: Vector2, speed: Float, delta: Float, out: Vector2) {
         out.set(body.getCenter()).sub(from)
