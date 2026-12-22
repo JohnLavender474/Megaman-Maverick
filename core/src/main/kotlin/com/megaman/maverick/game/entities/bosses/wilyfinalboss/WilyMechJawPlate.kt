@@ -86,9 +86,12 @@ class WilyMechJawPlate {
     var time = 0f
         private set
 
+    /** The frame of the closed plate: the cube printer ([WilyMechCubePrinter]) parts it, and the head stays covered. */
+    var partedFrame = CLOSED_FRAME
+
     val frame: Int
         get() = when (phase) {
-            WilyMechJawPlatePhase.CLOSED -> CLOSED_FRAME
+            WilyMechJawPlatePhase.CLOSED -> partedFrame
             WilyMechJawPlatePhase.TELL -> TELL_FRAME
             WilyMechJawPlatePhase.DROP -> FIRST_DROP_FRAME + (time / DROP_FRAME_DUR).toInt()
             WilyMechJawPlatePhase.OPEN -> OPEN_FRAME
@@ -124,6 +127,7 @@ class WilyMechJawPlate {
 
     fun reset() {
         phase = WilyMechJawPlatePhase.CLOSED
+        partedFrame = CLOSED_FRAME
         time = 0f
     }
 

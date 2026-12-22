@@ -122,6 +122,8 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusters
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechAttackPattern
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCard
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCubeFormation
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCubePrinter
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCubePrinterPhase
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistLane
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistMotion
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistPose
@@ -133,6 +135,7 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechJawPlateP
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechMouthOrbs
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechMouthPattern
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechPose
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechPrinterGlowSprite
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechRamKind
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechSide
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechSortie
@@ -162,6 +165,7 @@ import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.HomingMissile
 import com.megaman.maverick.game.entities.projectiles.WilyPlaneBomb
 import com.megaman.maverick.game.entities.projectiles.WilyMechCube
+import com.megaman.maverick.game.entities.projectiles.WilyMechCubeState
 import com.megaman.maverick.game.entities.projectiles.WilyPlasmaPellet
 import com.megaman.maverick.game.entities.special.DrWily
 import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
@@ -208,6 +212,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /** The warm-up glow in the mouth before a pellet volley ([WilyVolleyWarmUp]). */
         const val MOUTH_GLOW = "mouth_glow"
         private const val MOUTH_GLOW_REGION = "phase_1/mouth_glow"
+        private const val PRINTER_GLOW = "printer_glow"
         private const val VOLLEY_MOUTH = "volley_mouth"
         private val mouthGlowFrames = Array<TextureRegion>()
         private val flightFxFrames = ObjectMap<WilyShipFxStrip, Array<TextureRegion>>()
@@ -1021,7 +1026,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                         phase2Handler.endBreakReaction()
                     }
 
-                    else -> {}
+                    WilyFinalBossPhase.PHASE_3 -> phase3Handler.stopCubeTellSound()
                 }
 
                 return@add
@@ -1264,6 +1269,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         .sprite(MECH_SPIKE_RIGHT, mechHangarSprite(value = WilyMechPose.SPIKE_DRAW_VALUE, frames = mechSpikeLightFrames))
         .preProcess { _, sprite -> placeMechSpike(sprite, right = true) }
         .also { builder -> addMechVeinSprites(builder) }
+        .sprite(PRINTER_GLOW, printerGlowSprite())
+        .preProcess { _, sprite -> placePrinterGlow(sprite as WilyMechPrinterGlowSprite) }
         .sprite(JAW_PLATE, mechPartSprite(WilyMechPose.JAW_PLATE_DRAW_VALUE))
         .preProcess { _, sprite -> placeJawPlate(sprite) }
         .sprite(JAW_SPARK, mechPartSprite(WilyMechPose.JAW_SPARK_DRAW_VALUE))
@@ -1448,6 +1455,22 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         if (currentPhase != WilyFinalBossPhase.PHASE_3 || phaseTransitionHandler.active) return out
         val dock = phase3Handler.dockedBodyCenter(GameObjectPools.fetch(Vector2::class))
         return body.getCenter(out).sub(dock)
+    }
+
+    private fun printerGlowSprite() = WilyMechPrinterGlowSprite(
+        priority = DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.PRINTER_GLOW_DRAW_VALUE),
+        white = regions[SCREEN_FLASH_REGION]
+    ).apply { usesBodyDrawOffset = false }
+
+    /** The light in the slit of the parted jaw plate before and while the mouth prints cubes. */
+    private fun placePrinterGlow(sprite: WilyMechPrinterGlowSprite) {
+        val glow = phase3Handler.cubePrinter.glow
+        sprite.hidden = glow <= 0f || defeated || frozen
+        if (sprite.hidden) return
+        val mouth = phase3Handler.printerMouth(GameObjectPools.fetch(Vector2::class))
+        sprite.setPosition(mouth.x, mouth.y)
+        sprite.glow = glow
+        sprite.time = phase3Handler.clock
     }
 
     /** The sparks at the plate's crack, at damage level 1 and 2; they ride down with the plate's drop. */
@@ -6302,7 +6325,13 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val MOUTH_X = 128f
         const val MOUTH_Y = 98f
 
-        /** Seconds a formed cube hangs before the first one aims, and from one cube's aim to the next. */
+        /** Seconds the mouth prints one cube, and from one print to the next: the last ends before a cube flies. */
+        const val CUBE_PRINT_DUR = 0.6f
+        const val CUBE_PRINT_DUR_HARD = 0.4f
+        const val CUBE_PRINT_INTERVAL = 0.25f
+        const val CUBE_PRINT_INTERVAL_HARD = 0.15f
+
+        /** Seconds the first cube hangs before it aims, and from one cube's aim to the next. */
         const val CUBE_HOLD_DUR = 0.5f
         const val CUBE_INTERVAL = 0.55f
         const val CUBE_INTERVAL_HARD = 0.4f
@@ -6410,6 +6439,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         private val cubes = Array<WilyMechCube>()
         private val cubePlaces = Array<Vector2>()
+        val cubePrinter = WilyMechCubePrinter()
+
+        /** The card that would be dealt now, in the vein tell: the mouth shows a cube card before it is dealt. */
+        private var expectedCard: WilyMechCard? = null
         private var cubeFormation = 0
 
         /** The mouth orbs run on their own card, and in the plate card when phase 2 broke every barrel. */
@@ -6424,6 +6457,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private val startDealtCard: (WilyMechCard) -> Boolean = {
             card = it
             startCard()
+        }
+
+        /** Starts nothing, so [WilyMechAttackPattern.deal] only names the card and the round stays. */
+        private val expectCard: (WilyMechCard) -> Boolean = {
+            expectedCard = it
+            false
         }
 
         fun buildStateMachine() = EnumStateMachineBuilder
@@ -6690,6 +6729,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             updateFistReplacements(delta)
             forgetGoneCubes()
+            updateCubePrinter(delta)
 
             when (phase3StateMachine.getCurrentElement()) {
                 WilyPhase3State.IDLE -> {
@@ -6703,8 +6743,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
                 WilyPhase3State.VEIN_TELL -> {
                     veinTellTimer.update(delta)
+                    updateCubeTell()
                     if (veinTellTimer.isFinished()) {
-                        dealCard()
+                        dealCard(startDealtCard)
+                        if (!cardStarted) stopCubePrinter()
                         phase3StateMachine.next()
                     }
                 }
@@ -6724,14 +6766,14 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
          * Deals the card at the end of the vein tell, so that a fist lost in the tell counts. A card that no fist can
          * start goes back to the idle and stays the round's next card.
          */
-        private fun dealCard() {
+        private fun dealCard(start: (WilyMechCard) -> Boolean) {
             val ridden = riddenRestingFist()
             if (ridden != null) riddenSide = ridden.side
             cardStarted = pattern.deal(
                 bothFistsPresent = leftFist.present() && rightFist.present(),
                 riderOnRestingFist = ridden != null,
                 anyFistPresent = leftFist.present() || rightFist.present(),
-                start = startDealtCard
+                start = start
             ) != null
         }
 
@@ -6963,16 +7005,56 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             return true
         }
 
+        /**
+         * The mouth shows its tell in the vein pulse while the next card is a cube card. When a fist lost in the pulse
+         * makes the card a cube card late, the cubes wait for the rest of the tell ([WilyMechCubePrinter.startPrint]).
+         */
+        private fun updateCubeTell() {
+            expectedCard = null
+            dealCard(expectCard)
+            if (expectedCard != WilyMechCard.CUBES && expectedCard != WilyMechCard.CUBES_SLAM) stopCubePrinter()
+            else if (cubePrinter.startTell()) requestToPlaySound(SoundAsset.CAPSULE_CHARGE_TELL_SOUND, false)
+        }
+
+        private fun updateCubePrinter(delta: Float) {
+            val ticks = cubePrinter.update(
+                delta = delta,
+                cubesPrinting = cubesPrinting()
+            )
+            if (ticks) requestToPlaySound(SoundAsset.REACTOR_ORBIT_FIRE_SOUND, false)
+            jawPlate.partedFrame = cubePrinter.plateFrame
+        }
+
+        private fun stopCubePrinter() {
+            stopCubeTellSound()
+            cubePrinter.close()
+        }
+
+        /** The charge sound is as long as the tell, so only a tell that is cut short needs this. */
+        fun stopCubeTellSound() {
+            if (cubePrinter.phase == WilyMechCubePrinterPhase.TELL)
+                services.audio.stopSound(SoundAsset.CAPSULE_CHARGE_TELL_SOUND)
+        }
+
+        /** The mouth as the cubes' printer, in game px. */
+        fun printerMouth(out: Vector2) = WilyMechFistMotion.toGame(
+            room = room,
+            artX = WilyMechCubePrinter.MOUTH_X.toFloat(),
+            artY = WilyMechCubePrinter.MOUTH_Y.toFloat(),
+            out = out
+        )
+
         private fun startCubesCard(): Boolean {
             val hardMode = services.gameState.hardMode
+            val printDuration = if (hardMode) Phase3ConstVals.CUBE_PRINT_DUR_HARD else Phase3ConstVals.CUBE_PRINT_DUR
             spawnCubes(
                 count = pattern.stage.cubes + if (hardMode) 1 else 0,
-                firstDelay = WilyMechCube.APPEAR_DUR + Phase3ConstVals.CUBE_HOLD_DUR
+                firstDelay = printDuration + Phase3ConstVals.CUBE_HOLD_DUR
             )
             return true
         }
 
-        /** The cubes form as the fist rises, and hang there until it has landed: then they fly one by one. */
+        /** The mouth prints the cubes as the fist rises; they hang until it has landed, then fly one by one. */
         private fun startCubesSlamCard(): Boolean {
             if (!startSlamCard(withPunch = false)) return false
             spawnCubes(
@@ -6987,6 +7069,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             return updateSlamCard()
         }
 
+        /** @param firstDelay seconds from the start of the print to the first cube's aim. */
         private fun spawnCubes(count: Int, firstDelay: Float) {
             val playerCenter = targetPlayer.body.getCenter()
             val places = WilyMechCubeFormation.places(
@@ -7007,6 +7090,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             val hardMode = services.gameState.hardMode
             val interval = if (hardMode) Phase3ConstVals.CUBE_INTERVAL_HARD else Phase3ConstVals.CUBE_INTERVAL
             val speed = if (hardMode) Phase3ConstVals.CUBE_SPEED_HARD else Phase3ConstVals.CUBE_SPEED
+            val printDuration = if (hardMode) Phase3ConstVals.CUBE_PRINT_DUR_HARD else Phase3ConstVals.CUBE_PRINT_DUR
+            val printInterval =
+                if (hardMode) Phase3ConstVals.CUBE_PRINT_INTERVAL_HARD else Phase3ConstVals.CUBE_PRINT_INTERVAL
+            val printStart = cubePrinter.startPrint()
+            val mouth = printerMouth(GameObjectPools.fetch(Vector2::class))
             for (i in 0 until places.size) {
                 val cube = MegaEntityFactory.fetch(WilyMechCube::class)!!
                 cube.spawn(
@@ -7018,7 +7106,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                             artY = places[i].y,
                             out = GameObjectPools.fetch(Vector2::class)
                         ),
-                        ConstKeys.DELAY pairTo firstDelay + i * interval,
+                        ConstKeys.ORIGIN pairTo mouth,
+                        ConstKeys.START pairTo printStart + i * printInterval,
+                        ConstKeys.DURATION pairTo printDuration,
+                        ConstKeys.DELAY pairTo printStart + firstDelay + i * interval,
                         ConstKeys.PLAYER pairTo targetPlayer,
                         ConstKeys.SPEED pairTo speed * ConstVals.PPM,
                         ConstKeys.ROOM pairTo room,
@@ -7027,7 +7118,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 )
                 cubes.add(cube)
             }
-            requestToPlaySound(SoundAsset.DISAPPEARING_BLOCK_SOUND, false)
         }
 
         private fun forgetGoneCubes() {
@@ -7038,6 +7128,13 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private fun cubesLaunched(): Boolean {
             for (i in 0 until cubes.size) if (!cubes[i].existenceState.liveNow || cubes[i].launchPending) return false
             return true
+        }
+
+        /** As [cubesLaunched], a cube whose spawn is still queued counts as not finished. */
+        private fun cubesPrinting(): Boolean {
+            for (i in 0 until cubes.size)
+                if (!cubes[i].existenceState.liveNow || cubes[i].state == WilyMechCubeState.PRINTING) return true
+            return false
         }
 
         /** The plate opens with no punch, for one mouth pattern; the stage's patterns take turns. */
@@ -7107,7 +7204,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             )
         }
 
-        /** The cubes break where they are (one whose spawn is still queued goes at once), and the mouth stops. */
+        /** The cubes break where they are (one still queued or in print goes at once), and the mouth stops. */
         private fun clearAirAttacks() {
             for (i in 0 until cubes.size) {
                 val cube = cubes[i]
@@ -7116,6 +7213,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
             cubes.clear()
             cubeFormation = 0
+            stopCubeTellSound()
+            cubePrinter.reset()
+            jawPlate.partedFrame = cubePrinter.plateFrame
             mouthOrbs.stop()
             mouthCards = 0
         }

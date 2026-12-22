@@ -67,7 +67,10 @@ object WilyMechPose {
      * plate state (owner, 2026-12-21), the bottom barrel included.
      */
     const val BARREL_DRAW_VALUE = 8
-    const val JAW_PLATE_DRAW_VALUE = 9
+
+    /** The light of the cube printer in the mouth: just under the jaw plate, so that it shows between its teeth. */
+    const val PRINTER_GLOW_DRAW_VALUE = 9
+    const val JAW_PLATE_DRAW_VALUE = 10
     const val JAW_SPARK_DRAW_VALUE = 11
 
     /** A fist's glow and flame: over the head and the jaw plate, under the fist (owner, 2026-12-20). */

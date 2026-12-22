@@ -33,6 +33,7 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCubePrintSprite
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.contracts.IProjectileEntity
@@ -43,14 +44,15 @@ import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 
-/** The steps of a cube, in order; a shot can take it from any step after [APPEARING] to [BREAKING]. */
-enum class WilyMechCubeState { APPEARING, HOLDING, AIMING, FLYING, BREAKING }
+/** The steps of a cube, in order; a shot can take it from any step after [PRINTING] to [BREAKING]. */
+enum class WilyMechCubeState { PRINTING, HOLDING, AIMING, FLYING, BREAKING }
 
 /**
- * A cube of the phase 3 mech, on its own clock from its spawn, so no card that ends leaves it hanging. It forms in the
- * air (harmless), holds until [ConstKeys.DELAY] after its spawn, locks its aim on the [ConstKeys.PLAYER]'s center and
- * flashes for [AIM_DUR], then flies straight there. It breaks on a player, on a block, when it leaves the room
- * ([ConstKeys.ROOM]; the walls let boss shots pass), and when Mega Man's shots take its [MAX_HEALTH].
+ * A cube of the phase 3 mech, on its own clock from its spawn, so no card that ends leaves it hanging. The mech's mouth
+ * prints it in the air ([WilyMechCubePrintSprite]; harmless, and no shot hits it). It holds until [ConstKeys.DELAY]
+ * after its spawn, locks its aim on the [ConstKeys.PLAYER]'s center and flashes for [AIM_DUR], then flies straight
+ * there. It breaks on a player, on a block, when it leaves the room ([ConstKeys.ROOM]; the walls let boss shots pass),
+ * and when Mega Man's shots take its [MAX_HEALTH].
  */
 class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size = Size.MEDIUM), IDamageableEntity {
 
@@ -60,26 +62,32 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
         /** Buster shots; any other shot of Mega Man breaks a cube at once. */
         const val MAX_HEALTH = 3
 
-        const val APPEAR_DUR = 0.6f
         const val AIM_DUR = 0.3f
         const val BREAK_DUR = 0.24f
 
         private const val CELL_SIZE = 24
         private const val BODY_SIZE = 1.25f
         private const val DRAW_VALUE = 9
+
+        /** The beam and the unfinished cube: over the mech and the tiles, under Mega Man. */
+        private const val PRINT_DRAW_VALUE = -2
+        private const val PRINT_KEY = "print"
         private const val HIT_BLINK_DUR = 0.1f
+        private const val FINISHED_FLASH_DUR = 0.06f
         private const val IDLE_FRAME_DUR = 0.15f
         private const val LAUNCH_FRAME_DUR = 0.05f
 
         private const val REGION_PREFIX = "phase_3/cube/"
+        private const val WHITE_REGION = "white"
 
         private val appearFrames = Array<TextureRegion>()
         private val idleFrames = Array<TextureRegion>()
         private val launchFrames = Array<TextureRegion>()
         private val breakFrames = Array<TextureRegion>()
+        private var white: TextureRegion? = null
     }
 
-    var state = WilyMechCubeState.APPEARING
+    var state = WilyMechCubeState.PRINTING
         private set
     var health = MAX_HEALTH
         private set
@@ -89,7 +97,7 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
         get() = state < WilyMechCubeState.FLYING
 
     private val solid: Boolean
-        get() = state != WilyMechCubeState.APPEARING && state != WilyMechCubeState.BREAKING
+        get() = state != WilyMechCubeState.PRINTING && state != WilyMechCubeState.BREAKING
 
     override val invincible: Boolean
         get() = !solid
@@ -97,9 +105,12 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
     private val damagersHit = ObjectSet<IDamagerEntity>()
     private val room = GameRectangle()
     private val course = Vector2()
+    private val mouth = Vector2()
     private var target: IBodyEntity? = null
     private var speed = 0f
     private var launchDelay = 0f
+    private var printStart = 0f
+    private var printDuration = 0f
     private var age = 0f
     private var stateTime = 0f
     private var timeSinceHit = Float.MAX_VALUE
@@ -111,6 +122,7 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
             loadStrip(name = "idle", frames = 2, out = idleFrames)
             loadStrip(name = "launch", frames = 2, out = launchFrames)
             loadStrip(name = "break", frames = 4, out = breakFrames)
+            white = services.assets.getTextureAtlas(TextureAsset.COLORS.source).findRegion(WHITE_REGION)!!
         }
         super.init()
         addComponent(UpdatablesComponent({ delta -> update(delta) }))
@@ -125,7 +137,9 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
 
     /**
      * @param spawnProps [ConstKeys.OWNER] the boss, [ConstKeys.POSITION] the center, [ConstKeys.DELAY] seconds from the
-     * spawn to the aim, [ConstKeys.PLAYER] the target, [ConstKeys.SPEED] in game px per second, [ConstKeys.ROOM].
+     * spawn to the aim, [ConstKeys.PLAYER] the target, [ConstKeys.SPEED] in game px per second, [ConstKeys.ROOM],
+     * [ConstKeys.ORIGIN] the mouth, [ConstKeys.START] seconds from the spawn to the print, [ConstKeys.DURATION] the
+     * print's seconds.
      */
     override fun onSpawn(spawnProps: Properties) {
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
@@ -135,12 +149,15 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
         launchDelay = spawnProps.get(ConstKeys.DELAY, Float::class)!!
         target = spawnProps.get(ConstKeys.PLAYER, IBodyEntity::class)!!
         speed = spawnProps.get(ConstKeys.SPEED, Float::class)!!
+        mouth.set(spawnProps.get(ConstKeys.ORIGIN, Vector2::class)!!)
+        printStart = spawnProps.get(ConstKeys.START, Float::class)!!
+        printDuration = spawnProps.get(ConstKeys.DURATION, Float::class)!!
         room.set(spawnProps.get(ConstKeys.ROOM, GameRectangle::class)!!)
         damagersHit.clear()
         health = MAX_HEALTH
         age = 0f
         timeSinceHit = Float.MAX_VALUE
-        enterState(WilyMechCubeState.APPEARING)
+        enterState(WilyMechCubeState.PRINTING)
     }
 
     override fun onDestroy() {
@@ -174,8 +191,13 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
 
     override fun onBossDefeated(boss: AbstractBoss) = breakApart()
 
+    /** An unfinished cube has nothing to break: it goes at once, with its beam. */
     fun breakApart() {
         if (state == WilyMechCubeState.BREAKING) return
+        if (state == WilyMechCubeState.PRINTING) {
+            destroy()
+            return
+        }
         GameLogger.debug(TAG, "breakApart(): state=$state")
         enterState(WilyMechCubeState.BREAKING)
         body.physics.velocity.setZero()
@@ -193,7 +215,9 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
         age += delta
         stateTime += delta
         when (state) {
-            WilyMechCubeState.APPEARING -> if (stateTime >= APPEAR_DUR) enterState(WilyMechCubeState.HOLDING)
+            WilyMechCubeState.PRINTING ->
+                if (stateTime >= printStart + printDuration) enterState(WilyMechCubeState.HOLDING)
+
             WilyMechCubeState.HOLDING -> if (age >= launchDelay) lockAim()
             WilyMechCubeState.AIMING -> if (stateTime >= AIM_DUR) launch()
             WilyMechCubeState.FLYING -> if (!room.contains(body.getCenter())) breakApart()
@@ -245,9 +269,38 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
     override fun defineSpritesComponent() = SpritesComponentBuilder()
         .sprite(TAG, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, DRAW_VALUE)))
         .preProcess { _, sprite -> placeCube(sprite) }
+        .sprite(
+            PRINT_KEY,
+            WilyMechCubePrintSprite(
+                priority = DrawingPriority(DrawingSection.PLAYGROUND, PRINT_DRAW_VALUE),
+                white = white!!,
+                corners = appearFrames[0],
+                grid = appearFrames[1],
+                hotCube = appearFrames[3],
+                cube = idleFrames[0]
+            ).apply { usesBodyDrawOffset = false }
+        )
+        .preProcess { _, sprite -> placePrint(sprite as WilyMechCubePrintSprite) }
         .build()
 
+    private fun placePrint(sprite: WilyMechCubePrintSprite) {
+        sprite.hidden = state != WilyMechCubeState.PRINTING
+        if (sprite.hidden) return
+        val size = CELL_SIZE * ConstVals.GAME_PX_PER_NES_PX
+        val center = body.getCenter(GameObjectPools.fetch(Vector2::class))
+        sprite.setSize(size, size)
+        sprite.setCenter(center)
+        sprite.mouth.set(mouth)
+        sprite.time = stateTime
+        sprite.progress = if (stateTime < printStart) -1f else (stateTime - printStart) / printDuration
+        sprite.beamOn = (owner as? WilyFinalBoss)?.frozen != true
+    }
+
     private fun placeCube(sprite: GameSprite) {
+        if (state == WilyMechCubeState.PRINTING) {
+            sprite.hidden = true
+            return
+        }
         val region = frame()
         sprite.setRegion(region)
         sprite.setSize(
@@ -260,8 +313,11 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
     }
 
     private fun frame() = when (state) {
-        WilyMechCubeState.APPEARING -> held(frames = appearFrames, frameDur = APPEAR_DUR / 4f)
-        WilyMechCubeState.HOLDING -> looped(frames = idleFrames, frameDur = IDLE_FRAME_DUR)
+        WilyMechCubeState.PRINTING -> appearFrames[0]
+        WilyMechCubeState.HOLDING ->
+            if (stateTime < FINISHED_FLASH_DUR) appearFrames[3]
+            else looped(frames = idleFrames, frameDur = IDLE_FRAME_DUR)
+
         WilyMechCubeState.AIMING, WilyMechCubeState.FLYING -> looped(frames = launchFrames, frameDur = LAUNCH_FRAME_DUR)
         WilyMechCubeState.BREAKING -> held(frames = breakFrames, frameDur = BREAK_DUR / 4f)
     }
