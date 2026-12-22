@@ -66,8 +66,10 @@ import com.megaman.maverick.game.world.body.setReceiver
  * shields go, the damagers shrink to the stub, the debris strip plays once over the stub, and the boss reacts
  * ([WilyFinalBoss.onCapsuleBarrelBroken]). The stub stays on the mount until the barrel is destroyed.
  *
- * In phase 3 the barrels draw on the docked capsule with their phase 2 state: they take no hits (no shields), and
- * their damagers, whole or stub, still hurt on contact ([WilyFinalBoss.capsuleBarrelDamagersOn]).
+ * In phase 3 the barrels draw on the docked capsule with their phase 2 state: a whole barrel's shields still bounce
+ * shots (an axe and a moon scythe cut through, a charged shot bursts) but it takes no hits, a broken stub has no
+ * shield, and the damagers, whole or stub, still hurt on contact ([WilyFinalBoss.capsuleBarrelDamagersOn]). The
+ * stand-up has neither shields nor damagers.
  */
 class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, IHazard,
     IDamagerEntity, IOwnable<WilyFinalBoss> {
@@ -251,8 +253,8 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
 
     /**
      * Fits the shields and the damagers to the whole barrel, or the damagers to the stub once it is broken. The shields
-     * work only in the phase 2 fight ([WilyFinalBoss.capsuleBarrelShieldsOn]), the damagers also on the docked phase 3
-     * capsule ([WilyFinalBoss.capsuleBarrelDamagersOn]).
+     * work in phase 2 and on the docked phase 3 capsule ([WilyFinalBoss.capsuleBarrelShieldsOn]), the damagers too
+     * ([WilyFinalBoss.capsuleBarrelDamagersOn]).
      */
     private fun placeFixtures() {
         val owner = owner

@@ -69,10 +69,6 @@ object WilyMechFistMotion {
     const val SLAM_MIN_X = 4f + FIST_SHORT / 2f
     const val SLAM_MAX_X = FAR_WALL_X - FIST_SHORT / 2f
 
-    /** The wrist joint, where the tether starts: over the body, under the resting fist. */
-    const val WRIST_X = 32f
-    const val WRIST_Y = 124f
-
     fun mirrorX(x: Float, side: WilyMechSide) =
         if (side == WilyMechSide.LEFT) x else WilyMechPose.BODY_CELL_WIDTH - x
 

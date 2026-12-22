@@ -39,8 +39,11 @@ class WilyMechJawPlate {
         const val FIRST_DROP_FRAME = 2
         const val OPEN_FRAME = 6
 
-        /** The head is open to shots from this frame of the drop until the close starts. */
-        const val FIRST_OPEN_TO_SHOTS_FRAME = 4
+        /**
+         * The head is open to shots while the drawn plate is at this frame or lower: from this frame of the drop, and
+         * until the close brings the plate back above it. Frame 4 still hides the head's lower 9 art px.
+         */
+        const val FIRST_OPEN_TO_SHOTS_FRAME = 5
 
         /** The sparks at the plate's crack, at damage level 1 and 2 (`jaw_plate/seam_spark`). */
         const val SPARK_REGION = "phase_3/mech/jaw_plate/seam_spark"
@@ -94,7 +97,8 @@ class WilyMechJawPlate {
 
     val openToShots: Boolean
         get() = phase == WilyMechJawPlatePhase.OPEN ||
-            (phase == WilyMechJawPlatePhase.DROP && frame >= FIRST_OPEN_TO_SHOTS_FRAME)
+            ((phase == WilyMechJawPlatePhase.DROP || phase == WilyMechJawPlatePhase.CLOSE) &&
+                frame >= FIRST_OPEN_TO_SHOTS_FRAME)
 
     /** Starts the tell; the plate then drops, stays open [OPEN_DUR] seconds and closes by itself. */
     fun open() {
