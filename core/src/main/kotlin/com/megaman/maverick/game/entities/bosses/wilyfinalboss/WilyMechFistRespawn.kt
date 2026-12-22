@@ -2,63 +2,154 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.math.MathUtils
 
+private const val PIECE_PUSH_DUR = 0.07f
+private const val PIECE_CLAMP_TIME = 1.1f
+private const val PIECE_CLAMP_DUR = 0.03f
+private const val PIECE_MOVE_STRIDE = 4
+
 /**
- * The timeline of a replacement fist, in seconds from its spawn: the socket under the shoulder pod sparks and steams with
- * its lamp blinking and its hatch rolls up (the cue), the folded fist (a cube, frame 0 of `fist/unfold`) is pushed down
- * out of the hole in [NOTCHES] notches, it unfolds into the fist under the socket, its rocket catches and it drops past
- * its rest place, then it recoils up and settles at [END]. Places are art px of the left fist ([WilyMechFistMotion]).
- * Nothing in it hurts.
+ * A piece of a replacement fist (the design's "block"): the lit fist cut on its own seams, columns 17 and 42 and row 20
+ * of the fist cell, so no piece changes size and the 4 pieces in their places are the fist, pixel for pixel. Only the
+ * lower cube's top row is closed with outline; the skull cube draws over it with the fist's own row.
+ *
+ * [moves] are the piece's pushes as (start, duration, x, y) in seconds and art px of the left fist's room
+ * ([WilyMechFistMotion]): the top left that the piece is pushed to, at a constant speed and with a hard stop. The first
+ * entry is where it waits in the pod. A piece moves sideways only once it is under the socket; a bar ends 2 art px
+ * outside its place, and the clamp at [WilyMechFistRespawn.CLAMP_TIME] brings it to [seatedX].
+ */
+enum class WilyMechFistPiece(
+    val region: String,
+    val width: Int,
+    val height: Int,
+    val seatedX: Float,
+    private val moves: FloatArray
+) {
+    ROCKET_BAR(
+        region = "phase_3/mech/fist_piece/rocket_bar",
+        width = 14,
+        height = 32,
+        seatedX = 6f,
+        moves = floatArrayOf(
+            0f, 0f, 19f, 89f,
+            0.36f, PIECE_PUSH_DUR, 19f, 132f,
+            0.47f, PIECE_PUSH_DUR, 4f, 132f
+        )
+    ),
+    FINGER_BAR(
+        region = "phase_3/mech/fist_piece/finger_bar",
+        width = 18,
+        height = 43,
+        seatedX = 44f,
+        moves = floatArrayOf(
+            0f, 0f, 27f, 64f,
+            0.47f, PIECE_PUSH_DUR, 27f, 78f,
+            0.56f, PIECE_PUSH_DUR, 27f, 129f,
+            0.67f, PIECE_PUSH_DUR, 46f, 129f
+        )
+    ),
+    LOWER_CUBE(
+        region = "phase_3/mech/fist_piece/lower_cube",
+        width = 26,
+        height = 25,
+        seatedX = 19f,
+        moves = floatArrayOf(
+            0f, 0f, 19f, 82f,
+            0.67f, PIECE_PUSH_DUR, 19f, 96f,
+            0.76f, PIECE_PUSH_DUR, 19f, 147f
+        )
+    ),
+    SKULL_CUBE(
+        region = "phase_3/mech/fist_piece/skull_cube",
+        width = 26,
+        height = 19,
+        seatedX = 19f,
+        moves = floatArrayOf(
+            0f, 0f, 19f, 88f,
+            0.85f, PIECE_PUSH_DUR, 19f, 102f,
+            0.94f, PIECE_PUSH_DUR, 19f, 129f
+        )
+    );
+
+    /** The time at which the piece stops at its place under the socket. */
+    val arrivalTime = moves[moves.size - PIECE_MOVE_STRIDE] + moves[moves.size - PIECE_MOVE_STRIDE + 1]
+
+    fun x(time: Float): Float {
+        if (time < PIECE_CLAMP_TIME) return place(
+            time = time,
+            offset = 2
+        )
+        val p = ((time - PIECE_CLAMP_TIME) / PIECE_CLAMP_DUR).coerceAtMost(1f)
+        return MathUtils.round(MathUtils.lerp(moves[moves.size - 2], seatedX, p)).toFloat()
+    }
+
+    fun y(time: Float) = place(
+        time = time,
+        offset = 3
+    )
+
+    private fun place(time: Float, offset: Int): Float {
+        var move = 0
+        while (move + PIECE_MOVE_STRIDE < moves.size && moves[move + PIECE_MOVE_STRIDE] <= time) move += PIECE_MOVE_STRIDE
+        val to = moves[move + offset]
+        if (move == 0) return to
+        val p = ((time - moves[move]) / moves[move + 1]).coerceAtMost(1f)
+        return MathUtils.round(MathUtils.lerp(moves[move - PIECE_MOVE_STRIDE + offset], to, p)).toFloat()
+    }
+}
+
+/**
+ * The timeline of a replacement fist, in seconds from its spawn. The socket under the shoulder pod sparks and steams
+ * with its lamp blinking and its hatch rolls up over the waiting rocket bar (the cue). The pod then pushes out the 4
+ * pieces of the fist ([WilyMechFistPiece]): the rocket bar, which slides to the wall side, the finger bar, which slides
+ * to the other side, the lower cube between them, and the skull cube on top. The bars clamp in and the seams flash
+ * ([CLAMP_TIME]); the rocket catches ([IGNITE_TIME]) and the whole fist drops past its rest place, then recoils up and
+ * settles at [END]. Places are art px of the left fist ([WilyMechFistMotion]). Nothing in it hurts.
  */
 object WilyMechFistRespawn {
 
-    const val CUE_DUR = 0.45f
-    const val NOTCHES = 3
-    const val NOTCH_DUR = 0.12f
-
-    /** A notch moves the cube half of its way at once, and the rest after this time. */
-    private const val NOTCH_HALF_DUR = 0.04f
-    const val PUSH_END = CUE_DUR + NOTCHES * NOTCH_DUR
-
-    /** `fist/unfold`: frame 0 is the cube; the others play once it is free, and the lit fist follows the last one. */
-    const val UNFOLD_REGION = "phase_3/mech/fist/unfold"
-    const val UNFOLD_FRAMES = 6
-    private const val UNFOLD_FRAME_DUR = 0.07f
-    const val IGNITE_TIME = PUSH_END + (UNFOLD_FRAMES - 1) * UNFOLD_FRAME_DUR
+    const val CUE_DUR = 0.36f
+    const val CLAMP_TIME = PIECE_CLAMP_TIME
+    const val IGNITE_TIME = 1.2f
     const val DROP_DUR = 0.1f
     const val DROP_END = IGNITE_TIME + DROP_DUR
     const val RECOIL_DUR = 0.22f
     const val END = DROP_END + RECOIL_DUR
 
+    /** The pieces in the order that the pod pushes them out. */
+    val PIECES = WilyMechFistPiece.entries.toTypedArray()
+
     /**
      * The socket: a housing of 38 x 23 art px at (13, 103) of the body cell, drawn into `body/light`, `body/wreck` and
-     * `body/reactor_glow`. Its hole is 30 x 14 at (17, 107); the cube is 26 x 21, at (17, 2) of its fist cell.
+     * `body/reactor_glow`. Its hole is 30 x 14 at (17, 107), wider than each piece. A piece shows in the open part of
+     * the hole and under the socket, never over the housing: its lower lip (rows [HOLE_BOTTOM_Y] until
+     * [SOCKET_BOTTOM_Y]) covers it.
      */
     const val SOCKET_CENTER_X = 32f
     const val SOCKET_BOTTOM_Y = 126f
+    const val HOLE_BOTTOM_Y = 121f
 
     /**
-     * `socket/hatch`, the lit housing with its hatch open, drawn over the body: the hatch rolls up over the waiting
-     * cube (frames 0 to 2), a frame per half notch shows the part of the cube in the hole and the push rod (3 to 7),
-     * then the empty hole (8) and the hatch rolling down (9, 10). The cube itself draws under the body, so only its
-     * part under the housing shows; [CUBE_TOPS] and the frames must agree.
+     * `socket/hatch`, the lit housing with its hatch open over the empty hole, drawn over the body: 5, 10 and 14 rows
+     * open from the bottom ([HATCH_OPEN_ROWS]). The hatch rolls up in the cue and down once the rocket has caught.
      */
     const val HATCH_REGION = "phase_3/mech/socket/hatch"
-    const val HATCH_FRAMES = 11
+    const val HATCH_FRAMES = 3
     const val HATCH_CELL_WIDTH = 38
     const val HATCH_CELL_HEIGHT = 23
     const val HATCH_X = 13f
     const val HATCH_Y = 103f
-    private const val HATCH_OPEN_FRAMES = 3
-    private const val HATCH_CLOSE_FRAMES = 2
     private const val HATCH_FRAME_DUR = 0.06f
-    private const val HATCH_OPEN_TIME = CUE_DUR - HATCH_OPEN_FRAMES * HATCH_FRAME_DUR
-    private const val HATCH_EMPTY_FRAME = 8
+    private const val HATCH_OPEN_TIME = CUE_DUR - HATCH_FRAMES * HATCH_FRAME_DUR
+    private val HATCH_OPEN_ROWS = intArrayOf(5, 10, 14)
 
-    /** The cube's top per half notch, from its place in the hole to its free place under the socket. */
-    private val CUBE_TOPS = floatArrayOf(100f, 105f, 110f, 115f, 120f, 125f, 129f)
+    /**
+     * The seams of the whole fist at rest, as (x, y, width, height): they flash white from the end of the clamp until
+     * the rocket catches.
+     */
+    const val SEAMS = 3
+    private val SEAM_LINES = floatArrayOf(19f, 130f, 1f, 36f, 44f, 130f, 1f, 41f, 20f, 147f, 24f, 1f)
+    private const val SEAM_STRIDE = 4
 
-    /** The fist's top row in its cell. */
-    private const val FIST_TOP_IN_CELL = 2f
     private const val REST_CELL_Y = WilyMechFistMotion.REST_Y - WilyMechFistMotion.SIDE_CENTER_IN_CELL_Y
     private const val DROP_CELL_Y = REST_CELL_Y + 6f
 
@@ -86,19 +177,9 @@ object WilyMechFistRespawn {
 
     private const val SPUTTER_INTERVAL = 0.04f
 
-    /** The half notches done at [time]: 0 in the cue, 2 per notch, the first of each at the notch's start. */
-    private fun halfNotches(time: Float): Int {
-        if (time < CUE_DUR) return 0
-        if (time >= PUSH_END) return NOTCHES * 2
-        val notch = ((time - CUE_DUR) / NOTCH_DUR).toInt()
-        val inNotch = time - CUE_DUR - notch * NOTCH_DUR
-        return notch * 2 + if (inNotch < NOTCH_HALF_DUR) 1 else 2
-    }
-
-    /** The top of the fist's cell, on a whole art px. */
+    /** The top of the whole fist's cell, on a whole art px: the pieces lock at its rest place. */
     fun cellY(time: Float): Float {
         val y = when {
-            time < PUSH_END -> CUBE_TOPS[halfNotches(time)] - FIST_TOP_IN_CELL
             time < IGNITE_TIME -> REST_CELL_Y
             time < DROP_END -> {
                 val p = (time - IGNITE_TIME) / DROP_DUR
@@ -116,33 +197,50 @@ object WilyMechFistRespawn {
         return MathUtils.round(y).toFloat()
     }
 
-    /** The frame of `fist/unfold`, or -1 once the fist is whole. */
-    fun unfoldFrame(time: Float) = when {
-        time < PUSH_END -> 0
-        time < IGNITE_TIME -> (1 + ((time - PUSH_END) / UNFOLD_FRAME_DUR).toInt()).coerceAtMost(UNFOLD_FRAMES - 1)
-        else -> -1
-    }
-
     /** The frame of `socket/hatch`, or -1 while the body's closed hatch shows. */
     fun hatchFrame(time: Float): Int = when {
         time < HATCH_OPEN_TIME -> -1
-        time < CUE_DUR -> ((time - HATCH_OPEN_TIME) / HATCH_FRAME_DUR).toInt().coerceAtMost(HATCH_OPEN_FRAMES - 1)
-        time < PUSH_END -> (HATCH_OPEN_FRAMES - 1 + halfNotches(time)).coerceAtMost(HATCH_EMPTY_FRAME)
-        time < IGNITE_TIME -> HATCH_EMPTY_FRAME
+        time < IGNITE_TIME -> ((time - HATCH_OPEN_TIME) / HATCH_FRAME_DUR).toInt().coerceAtMost(HATCH_FRAMES - 1)
         else -> {
             val frame = ((time - IGNITE_TIME) / HATCH_FRAME_DUR).toInt()
-            if (frame < HATCH_CLOSE_FRAMES) HATCH_EMPTY_FRAME + 1 + frame else -1
+            if (frame < HATCH_FRAMES - 1) HATCH_FRAMES - 2 - frame else -1
         }
     }
 
-    /** True at the start of a notch between the times [from] and [to]. */
-    fun notchIn(from: Float, to: Float): Boolean {
-        for (i in 0 until NOTCHES) if (WilyMechStandUp.beatIn(CUE_DUR + i * NOTCH_DUR, from, to)) return true
+    /** The top row of the hole that the hatch leaves open; [HOLE_BOTTOM_Y] while it is closed. */
+    fun holeOpenTopY(time: Float): Float {
+        val frame = hatchFrame(time)
+        return if (frame < 0) HOLE_BOTTOM_Y else HOLE_BOTTOM_Y - HATCH_OPEN_ROWS[frame]
+    }
+
+    /** The piece with rows in the hole, or null: the pod holds one piece in the hole at a time. */
+    fun pieceInHole(time: Float): WilyMechFistPiece? {
+        for (i in 0 until PIECES.size) {
+            val y = PIECES[i].y(time)
+            if (y < HOLE_BOTTOM_Y && y + PIECES[i].height > HOLE_BOTTOM_Y - HATCH_OPEN_ROWS[HATCH_FRAMES - 1])
+                return PIECES[i]
+        }
+        return null
+    }
+
+    /** True when a piece stops at its place under the socket between the times [from] and [to]. */
+    fun pieceArrivesIn(from: Float, to: Float): Boolean {
+        for (i in 0 until PIECES.size) if (WilyMechStandUp.beatIn(PIECES[i].arrivalTime, from, to)) return true
         return false
     }
 
-    /** True while the mech's body covers the cube; from the last notch it is free under the socket. */
-    fun behindMech(time: Float) = time < PUSH_END
+    /** The separate pieces show until the rocket catches; from then the whole fist does. */
+    fun piecesShown(time: Float) = time < IGNITE_TIME
+
+    fun seamsFlash(time: Float) = time >= CLAMP_TIME + PIECE_CLAMP_DUR && time < IGNITE_TIME
+
+    fun seamX(index: Int) = SEAM_LINES[index * SEAM_STRIDE]
+
+    fun seamY(index: Int) = SEAM_LINES[index * SEAM_STRIDE + 1]
+
+    fun seamWidth(index: Int) = SEAM_LINES[index * SEAM_STRIDE + 2].toInt()
+
+    fun seamHeight(index: Int) = SEAM_LINES[index * SEAM_STRIDE + 3].toInt()
 
     fun ignited(time: Float) = time >= IGNITE_TIME
 
@@ -151,10 +249,10 @@ object WilyMechFistRespawn {
 
     fun lampBright(time: Float) = (time / LAMP_BLINK_INTERVAL).toInt() % 2 == 0
 
-    /** The frame of spark [index] of [SPARKS], or -1; the second one joins halfway through the cue. */
+    /** The frame of spark [index] of [SPARKS], or -1; the second one joins halfway through the cue, which ends both. */
     fun sparkFrame(index: Int, time: Float): Int {
         val t = sparkTime(index, time)
-        if (t < 0f || time >= PUSH_END) return -1
+        if (t < 0f || time >= CUE_DUR) return -1
         return (t % SPARK_DUR / WilyMechStandUp.LINK_SPARK_FRAME_DUR).toInt()
             .coerceAtMost(WilyMechStandUp.LINK_SPARK_FRAMES - 1)
     }
@@ -163,14 +261,15 @@ object WilyMechFistRespawn {
 
     fun sparkY(index: Int, time: Float) = SPARK_POINTS[sparkPoint(index, time) + 1]
 
-    /** The frame of the steam on side [index] of the socket, or -1: puffs in turn, then both burst as the cube comes free. */
+    /**
+     * The frame of the steam on side [index] of the socket, or -1: a puff per side in the cue, the second one late so
+     * that it ends with the cue, then both burst as the bars clamp.
+     */
     fun steamFrame(index: Int, time: Float): Int {
-        if (time >= PUSH_END) {
-            val frame = ((time - PUSH_END) / STEAM_FRAME_DUR).toInt()
-            return if (frame < STEAM_FRAMES) frame else -1
-        }
-        val t = time - index * STEAM_DUR / STEAMS
-        return if (t < 0f) -1 else (t % STEAM_DUR / STEAM_FRAME_DUR).toInt().coerceAtMost(STEAM_FRAMES - 1)
+        val t = if (time >= CLAMP_TIME) time - CLAMP_TIME else time - index * (CUE_DUR - STEAM_DUR)
+        if (t < 0f) return -1
+        val frame = (t / STEAM_FRAME_DUR).toInt()
+        return if (frame < STEAM_FRAMES) frame else -1
     }
 
     private fun sparkTime(index: Int, time: Float) = time - index * CUE_DUR / 2f

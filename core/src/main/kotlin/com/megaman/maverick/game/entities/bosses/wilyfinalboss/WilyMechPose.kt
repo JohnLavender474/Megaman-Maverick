@@ -52,9 +52,6 @@ object WilyMechPose {
      * must show over the orbs or the room.
      */
     const val BODY_DRAW_VALUE = 0
-
-    /** A replacement fist, folded, inside the shoulder socket, which covers it until it is out ([WilyMechFistRespawn]). */
-    const val FIST_IN_POD_DRAW_VALUE = -1
     const val REACTOR_GLOW_DRAW_VALUE = 1
     const val BODY_DAMAGE_DRAW_VALUE = 2
     const val SPIKE_DRAW_VALUE = 3
@@ -85,9 +82,19 @@ object WilyMechPose {
      */
     const val FIST_DRAW_VALUE = 13
 
-    /** The open hatch of the socket that a replacement fist comes out of; then its lamp, sparks and steam. */
-    const val SOCKET_HATCH_DRAW_VALUE = 14
-    const val SOCKET_FX_DRAW_VALUE = 15
+    /**
+     * The skull cube of a replacement fist ([WilyMechFistPiece]): over the lower cube, whose closed top row it covers
+     * with the fist's own row. The other pieces draw as the fist.
+     */
+    const val FIST_SKULL_CUBE_DRAW_VALUE = 14
+
+    /**
+     * The open hatch of the socket that a replacement fist comes out of; then the part of a piece that is in its hole;
+     * then its lamp, sparks and steam, and the seam flash of the fist.
+     */
+    const val SOCKET_HATCH_DRAW_VALUE = 15
+    const val SOCKET_PIECE_DRAW_VALUE = 16
+    const val SOCKET_FX_DRAW_VALUE = 17
 
     /**
      * The bottom left in game px of a part's cell whose top left is at art px ([x], [y]) of the standing mech and whose
