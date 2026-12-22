@@ -136,7 +136,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private const val DUST_CELL_SIZE = 32
 
         /** The plate on the top: [BLOCK_HEIGHT] tiles (8 art px), the band of the fist where the damager does not reach. */
-        private const val BLOCK_HEIGHT = 0.25f
+        private const val BLOCK_HEIGHT = 0.5f
 
         /**
          * Art px of each side of the fist where the damager does not reach: the feet (half a tile) leave the plate while
