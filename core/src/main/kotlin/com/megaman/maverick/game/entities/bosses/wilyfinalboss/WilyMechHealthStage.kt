@@ -4,31 +4,82 @@ import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 
 /**
- * The attack cards of phase 3. [PUNCH_PLATE] is a punch on the high lane chained into the plate; [PUNCH_SORTIE] the
- * same punch chained into the head's sortie (stage 3); [DOUBLE_PUNCH] both fists punch, low lane then high lane.
- * [PUNCH_OVER_RIDDEN_FIST] is in no round: the other fist punches along the top of the fist that Mega Man rides.
+ * The attack cards of phase 3. [PUNCH] is a ram at Mega Man's height, [DIVE_PUNCH] a diagonal one from the upper corner
+ * ([WilyMechFistRam]); a stage can chain more rams to both. [PUNCH_PLATE] is a punch on the high lane chained into the
+ * plate; [PUNCH_SORTIE] the same punch chained into the head's sortie (stage 3); [DOUBLE_PUNCH] both fists punch, low
+ * lane then high lane. [CUBES] are cubes that form and hurl themselves at Mega Man, [CUBES_SLAM] fewer of them behind a
+ * slam, and [MOUTH_ORBS] the plate opened for a pattern of [WilyMechMouthOrbs]. [PUNCH_OVER_RIDDEN_FIST] is in no
+ * round: the other fist punches along the top of the fist that Mega Man rides.
  */
-enum class WilyMechCard { PUNCH, SLAM, SLAM_PUNCH, PUNCH_PLATE, DOUBLE_PUNCH, PUNCH_SORTIE, PUNCH_OVER_RIDDEN_FIST }
+enum class WilyMechCard {
+    PUNCH, DIVE_PUNCH, SLAM, SLAM_PUNCH, PUNCH_PLATE, DOUBLE_PUNCH, PUNCH_SORTIE, CUBES, CUBES_SLAM, MOUTH_ORBS,
+    PUNCH_OVER_RIDDEN_FIST
+}
 
 /**
  * The stages of phase 3 by health (30 HP, one bar): each deals its [round] in order, and shows its [damageLevel] of the
  * damage art (0 clean, 1 and 2). A stage starts at the next idle, never inside a card ([WilyMechAttackPattern]).
+ * [rams] and [cubes] are the counts of normal mode; hard mode adds one to each. [mouthPatterns] take turns.
  */
-enum class WilyMechHealthStage(val minHealth: Int, val damageLevel: Int, val round: Array<WilyMechCard>) {
+enum class WilyMechHealthStage(
+    val minHealth: Int,
+    val damageLevel: Int,
+    val idleDuration: Float,
+    val idleDurationHard: Float,
+    val rams: Int,
+    val cubes: Int,
+    val mouthPatterns: Array<WilyMechMouthPattern>,
+    val round: Array<WilyMechCard>
+) {
     STAGE_1(
         minHealth = 21,
         damageLevel = 0,
-        round = gdxArrayOf(WilyMechCard.PUNCH, WilyMechCard.SLAM, WilyMechCard.PUNCH_PLATE)
+        idleDuration = 0.8f,
+        idleDurationHard = 0.5f,
+        rams = 1,
+        cubes = 3,
+        mouthPatterns = gdxArrayOf(WilyMechMouthPattern.AIMED_FAN),
+        round = gdxArrayOf(
+            WilyMechCard.PUNCH,
+            WilyMechCard.CUBES,
+            WilyMechCard.PUNCH_PLATE,
+            WilyMechCard.SLAM,
+            WilyMechCard.MOUTH_ORBS
+        )
     ),
     STAGE_2(
         minHealth = 11,
         damageLevel = 1,
-        round = gdxArrayOf(WilyMechCard.PUNCH, WilyMechCard.SLAM, WilyMechCard.SLAM_PUNCH, WilyMechCard.PUNCH_PLATE)
+        idleDuration = 0.6f,
+        idleDurationHard = 0.4f,
+        rams = 2,
+        cubes = 4,
+        mouthPatterns = gdxArrayOf(WilyMechMouthPattern.ALTERNATING_GAPS, WilyMechMouthPattern.AIMED_FAN),
+        round = gdxArrayOf(
+            WilyMechCard.DIVE_PUNCH,
+            WilyMechCard.CUBES,
+            WilyMechCard.MOUTH_ORBS,
+            WilyMechCard.SLAM_PUNCH,
+            WilyMechCard.PUNCH,
+            WilyMechCard.PUNCH_PLATE
+        )
     ),
     STAGE_3(
         minHealth = 0,
         damageLevel = 2,
-        round = gdxArrayOf(WilyMechCard.DOUBLE_PUNCH, WilyMechCard.SLAM, WilyMechCard.PUNCH_SORTIE)
+        idleDuration = 0.45f,
+        idleDurationHard = 0.3f,
+        rams = 2,
+        cubes = 4,
+        mouthPatterns = gdxArrayOf(WilyMechMouthPattern.SWEEP, WilyMechMouthPattern.ALTERNATING_GAPS),
+        round = gdxArrayOf(
+            WilyMechCard.DOUBLE_PUNCH,
+            WilyMechCard.CUBES,
+            WilyMechCard.MOUTH_ORBS,
+            WilyMechCard.DIVE_PUNCH,
+            WilyMechCard.PUNCH_SORTIE,
+            WilyMechCard.CUBES_SLAM
+        )
     );
 
     companion object {
