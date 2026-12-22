@@ -68,6 +68,7 @@ class OceanBubbles(game: MegamanMaverickGame, it: RectangleMapObject) : Backgrou
         var popTime = 0f
     }
 
+    private val random = game.services.random
     private val bottom = it.rectangle.y
     private val top = it.rectangle.y + it.rectangle.height
 
@@ -77,7 +78,7 @@ class OceanBubbles(game: MegamanMaverickGame, it: RectangleMapObject) : Backgrou
     private val bubbles = Array(COUNT) { index ->
         Bubble(sizeAt((index + 0.5f) / COUNT)).also { bubble ->
             start(bubble)
-            bubble.y = MathUtils.random(bubble.y, bubble.popY)
+            bubble.y = random.nextFloat(bubble.y, bubble.popY)
         }
     }
 
@@ -94,11 +95,11 @@ class OceanBubbles(game: MegamanMaverickGame, it: RectangleMapObject) : Backgrou
     }
 
     private fun start(bubble: Bubble) {
-        bubble.x = MathUtils.random(FIELD_WIDTH)
-        bubble.y = MathUtils.random(bottom, top - MIN_RISE * ConstVals.PPM)
-        bubble.popY = min(top, bubble.y + MathUtils.random(MIN_RISE, MAX_RISE) * ConstVals.PPM)
-        bubble.speed = bubble.size.speed * MathUtils.random(0.8f, 1.2f) * ConstVals.PPM
-        bubble.time = MathUtils.random(bubble.size.swayDur)
+        bubble.x = random.nextFloat(0f, FIELD_WIDTH)
+        bubble.y = random.nextFloat(bottom, top - MIN_RISE * ConstVals.PPM)
+        bubble.popY = min(top, bubble.y + random.nextFloat(MIN_RISE, MAX_RISE) * ConstVals.PPM)
+        bubble.speed = bubble.size.speed * random.nextFloat(0.8f, 1.2f) * ConstVals.PPM
+        bubble.time = random.nextFloat(0f, bubble.size.swayDur)
         bubble.popTime = 0f
     }
 
