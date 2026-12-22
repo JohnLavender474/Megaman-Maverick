@@ -5,13 +5,13 @@ import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
+import com.megaman.maverick.game.allocatedBytes
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
-import java.lang.management.ManagementFactory
 
 private const val PPM = ConstVals.PPM.toFloat()
 private const val TILE = StormRoomMap.NES_PX_PER_TILE
@@ -63,115 +63,161 @@ private class LayerPixels {
     fun isOn(x: Int, y: Int) = sheets[y * W + x] != null
 }
 
+private val zone = GameRectangle(
+    x = 0f,
+    y = 0f,
+    width = 30f * PPM,
+    height = 14f * PPM
+)
+private val floor = tileRect(
+    x = 0f,
+    y = 0f,
+    width = 30f,
+    height = 1f
+)
+private val rock = tileRect(
+    x = 14f,
+    y = 1f,
+    width = 2f,
+    height = 3f
+)
+
+private class TestStormRoom(val map: StormRoomMap, val rects: StormRoomRects)
+
+private fun room(vararg blocks: MapObject, area: GameRectangle = zone, wind: Facing = Facing.LEFT): TestStormRoom {
+    val field = ShelterField()
+    field.load(
+        map = tiledMap(mapLayer(ConstKeys.BLOCKS, floor, *blocks)),
+        zone = area,
+        wind = wind
+    )
+    val map = StormRoomMap().apply {
+        build(
+            field = field,
+            zone = area,
+            wind = wind
+        )
+    }
+    val rects = StormRoomRects().apply {
+        build(
+            map = map,
+            field = field
+        )
+    }
+    return TestStormRoom(
+        map = map,
+        rects = rects
+    )
+}
+
+private fun look(phase: StormPhase, time: Float) = StormLookTime().apply {
+    if (phase == StormPhase.CALM) startTail()
+    update(
+        phase = phase,
+        timeInPhase = time,
+        telegraph = TELEGRAPH,
+        gust = GUST
+    )
+}
+
+private fun gust(time: Float) = look(
+    phase = StormPhase.GUST,
+    time = time
+)
+
+private fun stormTimes(): List<StormLookTime> {
+    val times = ArrayList<StormLookTime>()
+    fun add(phase: StormPhase, duration: Float) {
+        for (i in 0 until (duration / STEP).toInt()) {
+            val look = look(
+                phase = phase,
+                time = i * STEP + 0.01f
+            )
+            times.add(look)
+        }
+    }
+    add(
+        phase = StormPhase.TELEGRAPH,
+        duration = TELEGRAPH
+    )
+    add(
+        phase = StormPhase.GUST,
+        duration = GUST
+    )
+    add(
+        phase = StormPhase.CALM,
+        duration = StormLookTime.TAIL_DURATION
+    )
+    return times
+}
+
+private fun StormSheetLayout.layOut(
+    time: StormLookTime,
+    room: TestStormRoom,
+    quads: StormQuads,
+    viewLeft: Int = VIEW_LEFT,
+    sunlight: Boolean = true
+) = layOut(
+    time = time,
+    room = room.rects,
+    wind = room.map.wind,
+    viewLeft = StormRoomRects.windLeft(
+        worldLeft = viewLeft,
+        worldRight = viewLeft + W,
+        wind = room.map.wind
+    ),
+    viewTop = VIEW_TOP,
+    sunlightEnabled = sunlight,
+    quads = quads
+)
+
+/** Each frame of one storm, with a player and a Met in it. */
+internal class StormFrames : Runnable {
+
+    private val layout = StormSheetLayout()
+    private val quads = StormQuads()
+    private val room = room(rock)
+    private val times = stormTimes()
+
+    override fun run() {
+        for (i in 0 until times.size) {
+            layout.actorGaps.clear()
+            layout.actorGaps.addPlayer(
+                x = 150f,
+                y = -40f,
+                radius = 22f
+            )
+            layout.actorGaps.addMet(
+                x = 260f,
+                y = -100f,
+                radius = 19f
+            )
+            layout.layOut(
+                time = times[i],
+                room = room,
+                quads = quads
+            )
+        }
+    }
+}
+
 class StormSheetLayoutTest : DescribeSpec({
 
-    val zone = GameRectangle(
-        x = 0f,
-        y = 0f,
-        width = 30f * PPM,
-        height = 14f * PPM
-    )
-    val floor = tileRect(
-        x = 0f,
-        y = 0f,
-        width = 30f,
-        height = 1f
-    )
-    val rock = tileRect(
-        x = 14f,
-        y = 1f,
-        width = 2f,
-        height = 3f
-    )
     val layout = StormSheetLayout()
     val quads = StormQuads()
     val pixels = LayerPixels()
 
-    class Room(val map: StormRoomMap, val rects: StormRoomRects)
-
-    fun room(vararg blocks: MapObject, area: GameRectangle = zone, wind: Facing = Facing.LEFT): Room {
-        val field = ShelterField()
-        field.load(
-            map = tiledMap(mapLayer(ConstKeys.BLOCKS, floor, *blocks)),
-            zone = area,
-            wind = wind
+    fun layOut(time: StormLookTime, room: TestStormRoom, viewLeft: Int = VIEW_LEFT, sunlight: Boolean = true) =
+        layout.layOut(
+            time = time,
+            room = room,
+            quads = quads,
+            viewLeft = viewLeft,
+            sunlight = sunlight
         )
-        val map = StormRoomMap().apply {
-            build(
-                field = field,
-                zone = area,
-                wind = wind
-            )
-        }
-        val rects = StormRoomRects().apply {
-            build(
-                map = map,
-                field = field
-            )
-        }
-        return Room(
-            map = map,
-            rects = rects
-        )
-    }
-
-    fun look(phase: StormPhase, time: Float) = StormLookTime().apply {
-        if (phase == StormPhase.CALM) startTail()
-        update(
-            phase = phase,
-            timeInPhase = time,
-            telegraph = TELEGRAPH,
-            gust = GUST
-        )
-    }
-
-    fun gust(time: Float) = look(
-        phase = StormPhase.GUST,
-        time = time
-    )
-
-    fun layOut(time: StormLookTime, room: Room, viewLeft: Int = VIEW_LEFT, sunlight: Boolean = true) = layout.layOut(
-        time = time,
-        room = room.rects,
-        wind = room.map.wind,
-        viewLeft = StormRoomRects.windLeft(
-            worldLeft = viewLeft,
-            worldRight = viewLeft + W,
-            wind = room.map.wind
-        ),
-        viewTop = VIEW_TOP,
-        sunlightEnabled = sunlight,
-        quads = quads
-    )
 
     fun kindAt(map: StormRoomMap, x: Int, y: Int, viewLeft: Int = VIEW_LEFT) =
         map.kinds[(map.top + VIEW_TOP + y) * map.width + viewLeft + x - map.left]
-
-    fun stormTimes(): List<StormLookTime> {
-        val times = ArrayList<StormLookTime>()
-        fun add(phase: StormPhase, duration: Float) {
-            for (i in 0 until (duration / STEP).toInt()) {
-                val look = look(
-                    phase = phase,
-                    time = i * STEP + 0.01f
-                )
-                times.add(look)
-            }
-        }
-        add(
-            phase = StormPhase.TELEGRAPH,
-            duration = TELEGRAPH
-        )
-        add(
-            phase = StormPhase.GUST,
-            duration = GUST
-        )
-        add(
-            phase = StormPhase.CALM,
-            duration = StormLookTime.TAIL_DURATION
-        )
-        return times
-    }
 
     fun sheetsOf(layer: StormSheetLayer) =
         (quads.start(layer) until quads.end(layer)).map { StormSheet.entries[quads.sheetOrdinal(it)] }.toSet()
@@ -672,7 +718,7 @@ class StormSheetLayoutTest : DescribeSpec({
 
     describe("the cost") {
 
-        it("stays under 500 quads in the full gust and under 1000 at the joins, and makes no new objects") {
+        it("stays under 500 quads in the full gust and under 1000 at the joins") {
             val room = room(rock)
             val times = stormTimes()
             layout.actorGaps.addPlayer(
@@ -694,17 +740,10 @@ class StormSheetLayoutTest : DescribeSpec({
                 most = maxOf(most, quads.size)
             }
             most shouldBeLessThan 1000
+        }
 
-            val threads = ManagementFactory.getThreadMXBean() as com.sun.management.ThreadMXBean
-            val windows = LongArray(10) {
-                val before = threads.getThreadAllocatedBytes(Thread.currentThread().id)
-                for (i in 0 until times.size) layOut(
-                    time = times[i],
-                    room = room
-                )
-                threads.getThreadAllocatedBytes(Thread.currentThread().id) - before
-            }
-            withClue("bytes per storm: ${windows.toList()}") { windows.min() shouldBe 0L }
+        it("makes no new objects in a storm") {
+            allocatedBytes(StormFrames::class) shouldBe 0L
         }
     }
 })
