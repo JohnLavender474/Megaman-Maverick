@@ -2,12 +2,16 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
+import com.maverick.game.engine.common.shapes.GameCircle
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase2ConstVals
+import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
+import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.world.body.FixtureType
+import com.megaman.maverick.game.world.body.getBounds
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -25,10 +29,11 @@ import kotlin.math.roundToInt
 
 private const val LINE_Y = 3.7f
 
-/** Mega Man's reaction to a claw that has planted, and his moves (tiles, seconds). */
-private const val REACTION = 0.2f
-private const val RUN_SPEED = 6f
-private const val FALL_GRAVITY = 75f
+/** Mega Man's reaction to a claw that has planted, his moves and the space he must get (tiles, seconds). */
+private const val REACTION = 0.5f
+private const val REACTION_HARD = 0.4f
+private const val ESCAPE_GAP = 0.25f
+private const val FALL_GRAVITY = -MegamanValues.FALL_GRAVITY
 private const val FALL_SPEED_MAX = 20f
 private const val DUCK_HEIGHT = 0.9f
 private const val STAND_HEIGHT = 1.5f
@@ -54,9 +59,9 @@ private val SPOTS = listOf(
     Spot("wall", 0.75f, 6f, 0.75f),
     Spot("high wall", 0.75f, 8.5f, 0.75f),
     Spot("wall under the ceiling", 0.75f, 11f, 0.75f),
-    Spot("platform's wall side", 1.6f, 7f, 1.2f),
-    Spot("platform", 3f, 7f, 1.2f),
-    Spot("platform's room side", 4.3f, 7f, 1.2f)
+    Spot("platform's wall side", 1.6f, 7f, 1f),
+    Spot("platform", 3f, 7f, 1f),
+    Spot("platform's room side", 4.3f, 7f, 1f)
 )
 
 private fun slingshotRig(hardMode: Boolean = false, seed: Long = 1L) = WilyFinalBossRig(
@@ -132,33 +137,69 @@ private fun WilyFinalBossRig.touching(margin: Float = 0f): List<String> {
     return out
 }
 
+/** The space (tiles) between Mega Man and the nearest contact damager; 0 when one overlaps him. */
+private fun WilyFinalBossRig.damagerGap(): Float {
+    val megaman = players[0].body.getBounds()
+    var gap = Float.MAX_VALUE
+    for (entity in listOf(boss) + clawHitParts() + barrels()) {
+        val damagers = (entity as IBodyEntity).body.fixtures[FixtureType.DAMAGER] ?: continue
+        for (damager in damagers) {
+            val shape = damager.getShape()
+            val radius = if (shape is GameCircle) shape.getRadius() else 0f
+            val box = shape.getBoundingRectangle(GameRectangle())
+            val dx = maxOf(box.getX() + radius - megaman.getMaxX(), megaman.getX() - box.getMaxX() + radius, 0f)
+            val dy = maxOf(box.getY() + radius - megaman.getMaxY(), megaman.getY() - box.getMaxY() + radius, 0f)
+            gap = minOf(gap, (Vector2.len(dx, dy) - radius) / T)
+        }
+    }
+    return maxOf(0f, gap)
+}
+
+/** Mega Man's run speed [time] seconds into a run: his real ramp. */
+private fun runSpeed(time: Float) = minOf(
+    MegamanValues.RUN_IMPULSE * time,
+    MegamanValues.RUN_MAX_SPEED * when {
+        time < MegamanValues.RUN_1_TIME -> MegamanValues.RUN_1_SCALAR
+        time < MegamanValues.RUN_2_TIME -> MegamanValues.RUN_2_SCALAR
+        else -> MegamanValues.RUN_3_SCALAR
+    }
+)
+
+/** Each touch of a snap, and the least space Mega Man had from the end of his reaction to the end of its settle. */
+private class SnapRun(val touches: List<String>, val gap: Float)
+
 /**
- * Runs one snap at Mega Man at ([x], [feet]), from its aim to the end of its settle, and returns each touch. With
- * [escapes] he moves [REACTION] after the claw plants: he runs to [escapeX], or ducks when it is null, and falls.
- * Null when that place is already in the capsule, or against it, as the snap begins.
+ * Runs one snap at Mega Man at ([x], [feet]), from its aim to the end of its settle. With [escapes] he moves the
+ * reaction time after the claw plants: he runs to [escapeX], or ducks when it is null, and falls. Null when that place
+ * is already in the capsule, or against it, as the snap begins.
  */
-private fun runSnap(rig: WilyFinalBossRig, x: Float, feet: Float, escapeX: Float?, escapes: Boolean): List<String>? {
+private fun runSnap(rig: WilyFinalBossRig, x: Float, feet: Float, escapeX: Float?, escapes: Boolean): SnapRun? {
+    val reaction = if (rig.services.gameState.hardMode) REACTION_HARD else REACTION
     rig.putMegaman(x, feet)
     rig.toBeat("SHOOT")
+    // With no good start where it is, the hull first goes to one (RECENTER, DESCEND).
+    withClue("the claw shoots") { rig.ticksUntil(10f) { read(rig, "slingshotShot") as Boolean } shouldBe true }
     if (rig.touching(margin = 0.1f).isNotEmpty()) return null
     val touches = ArrayList<String>()
+    var gap = Float.MAX_VALUE
     var nowX = x
     var nowFeet = feet
     var fall = 0f
     var sinceLock = -1f
     var settled = false
     var ticks = 0
-    while (ticks++ < 240) {
+    while (ticks++ < 300) {
         val beat = rig.beat()
-        if (settled && beat != "SETTLE") return touches
+        if (settled && beat != "SETTLE") return SnapRun(touches, gap)
         if (beat == "SETTLE") settled = true
         if (beat == "STRAIN" && sinceLock < 0f && !rig.faking()) sinceLock = 0f
         if (sinceLock >= 0f) sinceLock += STEP
-        if (escapes && sinceLock > REACTION) {
+        if (escapes && sinceLock > reaction) {
             if (escapeX == null) rig.putMegaman(nowX, nowFeet, DUCK_HEIGHT)
             else {
                 val left = escapeX - nowX
-                nowX += left.coerceIn(-RUN_SPEED * STEP, RUN_SPEED * STEP)
+                val step = runSpeed(sinceLock - reaction) * STEP
+                nowX += left.coerceIn(-step, step)
                 val floor = floorUnder(nowX, nowFeet)
                 fall = minOf(FALL_SPEED_MAX, fall + FALL_GRAVITY * STEP)
                 nowFeet = maxOf(floor, nowFeet - fall * STEP)
@@ -166,6 +207,7 @@ private fun runSnap(rig: WilyFinalBossRig, x: Float, feet: Float, escapeX: Float
                 rig.putMegaman(nowX, nowFeet)
             }
         }
+        if (sinceLock > reaction) gap = minOf(gap, rig.damagerGap())
         val touching = rig.touching()
         for (part in touching) touches.add("$part in $beat, hull ${rig.hull()}, Mega Man $nowX, $nowFeet")
         rig.tick()
@@ -273,7 +315,7 @@ class WilyFinalBossPhase2SlingshotTest : DescribeSpec({
                 }
         }
 
-        it("keeps its beats: the claw flies 0.2 s, the hull strains and holds 0.55 s or more, then snaps (hard=$hardMode)") {
+        it("keeps its beats: the claw flies 0.2 s, the hull strains and holds 0.55 s or more, then flies 0.5 s or more (hard=$hardMode)") {
             start(hardMode)
             rig.toBeat("SHOOT")
             val ticks = HashMap<String, Int>()
@@ -284,12 +326,12 @@ class WilyFinalBossPhase2SlingshotTest : DescribeSpec({
             fun ticksOf(seconds: Float) = (seconds / STEP).roundToInt()
             ticks["SHOOT"]!! shouldBeInRange ticksOf(0.2f)..ticksOf(0.2f) + 3
             ticks["STRAIN"]!! + ticks["COIL"]!! shouldBeInRange ticksOf(0.55f)..ticksOf(0.6f) + 3
-            ticks["SNAP"]!! shouldBeInRange ticksOf(0.3f)..ticksOf(0.33f) + 1
+            ticks["SNAP"]!! shouldBeInRange ticksOf(0.5f)..ticksOf(0.6f)
         }
 
         for (stays in listOf(true, false)) it(
             (if (stays) "reaches a Mega Man who stays put at every spot of each zone, on both sides"
-            else "never touches a Mega Man who takes the open way 0.2 s after the claw plants, at any spot, on both sides") +
+            else "leaves 0.25 tiles or more to a Mega Man who takes the open way 0.5 s (hard 0.4 s) after the claw plants, at any spot, on both sides") +
                 " (hard=$hardMode)"
         ) {
             val runs = ArrayList<Pair<Spot, Boolean>>()
@@ -309,7 +351,7 @@ class WilyFinalBossPhase2SlingshotTest : DescribeSpec({
                     val x = if (right) opposite.x else 16f - opposite.x
                     runSnap(rig, x = x, feet = opposite.feet, escapeX = null, escapes = false)
                 }
-                val touches = runSnap(
+                val run = runSnap(
                     rig = rig,
                     x = mirror(spot.x),
                     feet = spot.feet,
@@ -317,15 +359,113 @@ class WilyFinalBossPhase2SlingshotTest : DescribeSpec({
                     escapes = !stays
                 )!!
                 checked++
+                val touches = run.touches
                 val where = "${spot.name}, right=$right, first=$first"
                 if (stays && touches.none { "SNAP" in it || "SETTLE" in it }) faults.add("$where: not reached")
                 val early = touches.filter { "SHOOT" in it || "STRAIN" in it || "COIL" in it }
                 if (stays && early.isNotEmpty()) faults.add("$where: hit before the snap: ${early.first()}")
-                if (!stays && touches.isNotEmpty()) faults.add("$where: ${touches.size} touches, first ${touches.first()}")
+                if (!stays && run.gap < ESCAPE_GAP) faults.add("$where: ${run.gap} tiles, touches ${touches.firstOrNull()}")
             }
             checked shouldBe SPOTS.size * 4
             faults.joinToString("\n") shouldBe ""
         }
+    }
+
+    for (hardMode in listOf(false, true)) {
+        it("strains and flies on one straight line, and stops at the claw, at every spot, on both sides (hard=$hardMode)") {
+            start(hardMode)
+            val faults = ArrayList<String>()
+            var checked = 0
+            for (from in listOf(null, SPOTS[0], SPOTS[7], SPOTS[11])) for (spot in SPOTS) for (right in listOf(false, true)) {
+                if (rig.phase2State == "SLINGSHOT") rig.ticksUntil(20f) { rig.phase2State != "SLINGSHOT" }
+                rig.putMegaman(3.5f, 1f)
+                rig.toSlingshot()
+                rig.toBeat("DESCEND")
+                from?.let { runSnap(rig, x = 16f - it.x, feet = it.feet, escapeX = null, escapes = false) }
+                rig.putMegaman(if (right) 16f - spot.x else spot.x, spot.feet)
+                rig.toBeat("SHOOT")
+                rig.ticksUntil(10f) { rig.beat() == "STRAIN" && !rig.faking() } shouldBe true
+                val path = ArrayList<Vector2>()
+                var claw = Vector2()
+                while (rig.beat() != "SETTLE") {
+                    rig.claws().firstOrNull { it.planted }?.let { claw = it.getTarget(Vector2())!!.scl(1f / T) }
+                    path.add(rig.hull())
+                    rig.tick()
+                }
+                val stop = rig.hull()
+                path.add(stop)
+                checked++
+                val where = "${spot.name} from ${from?.name}, right=$right, claw $claw, stop $stop"
+                val start = path.maxBy { it.dst(stop) }
+                val way = Vector2(stop).sub(start).nor()
+                fun offLine(point: Vector2) = abs(way.crs(Vector2(point).sub(start)))
+                val bend = path.maxOf { offLine(it) }
+                if (bend > 0.02f) faults.add("$where: bends $bend")
+                // On the ground and at a platform the hull stops over the claw; at the wall the line goes on to the claw.
+                if ("wall" in spot.name && "step" !in spot.name && "platform" !in spot.name) {
+                    if (offLine(claw) > 0.05f) faults.add("$where: the claw is ${offLine(claw)} off the line")
+                    if (Vector2(claw).sub(stop).dot(way) < 0f) faults.add("$where: flies past the claw")
+                } else if (abs(claw.x - stop.x) > 0.05f || claw.y > stop.y) faults.add("$where: stops off the claw")
+                val along = path.map { Vector2(it).sub(start).dot(way) }
+                if (along.max() > along.last() + 0.001f) faults.add("$where: overshoots")
+            }
+            checked shouldBe SPOTS.size * 8
+            faults.joinToString("\n") shouldBe ""
+        }
+
+        it("flies no faster than its top speed, and short and long flights alike (hard=$hardMode)") {
+            start(hardMode)
+            val limit = if (hardMode) 13f else 11f
+            for ((x, feet) in listOf(3.5f to 1f, 14.5f to 1f, 0.75f to 11f, 3f to 7f, 13f to 7f)) {
+                rig.ticksUntil(20f) { rig.beat() == "SHOOT" || rig.phase2State != "SLINGSHOT" }
+                if (rig.phase2State != "SLINGSHOT") rig.toSlingshot()
+                rig.putMegaman(x, feet)
+                rig.toBeat("SNAP")
+                var before = rig.hull()
+                var top = 0f
+                var ticks = 0
+                while (rig.beat() == "SNAP") {
+                    rig.tick()
+                    ticks++
+                    top = maxOf(top, rig.hull().dst(before) / STEP)
+                    before = rig.hull()
+                }
+                withClue("Mega Man at $x, $feet, $ticks ticks") {
+                    top shouldBeLessThanOrEqual limit + 0.05f
+                    top shouldBeGreaterThan 6f
+                    ticks * STEP shouldBeGreaterThan 0.49f
+                }
+                rig.toBeat("SETTLE")
+            }
+        }
+    }
+
+    it("goes back to its start before a snap at the wall or a platform, and snaps from where it is at the floor") {
+        for ((place, start) in listOf((0.75f to 6f) to Vector2(8f, 4.4f), (3f to 7f) to Vector2(9f, 6.5f), (4.2f to 2f) to null)) {
+            start()
+            rig.putMegaman(12.5f, 1f)
+            rig.toBeat("SETTLE")
+            val from = rig.hull()
+            rig.putMegaman(place.first, place.second)
+            rig.ticksUntil(10f) { rig.beat() == "STRAIN" } shouldBe true
+            withClue("Mega Man at $place, hull ${rig.hull()}") {
+                rig.hull().dst(start ?: from) shouldBeLessThan 0.15f
+            }
+            rig.dispose()
+        }
+        start()
+    }
+
+    it("does not come down on a Mega Man who drops to the floor while the hull goes back to its start") {
+        start()
+        rig.putMegaman(0.75f, 11f)
+        rig.toBeat("SETTLE")
+        rig.putMegaman(3f, 7f)
+        rig.toBeat("RECENTER")
+        rig.putMegaman(7f, 1f)
+        val from = rig.hull().y
+        rig.ticksUntil(1f) { rig.beat() == "STRAIN" } shouldBe true
+        rig.hull().y shouldBe (from plusOrMinus 0.1f)
     }
 
     it("leaves a way out at every place on the ground, from the center and from the end of a floor and a platform snap") {
@@ -346,7 +486,8 @@ class WilyFinalBossPhase2SlingshotTest : DescribeSpec({
             }
             if (ends.any { it == null }) continue
             checked++
-            if (ends.none { it!!.isEmpty() }) faults.add("$x, $feet from ${from?.name}: ${ends.map { it!!.first() }}")
+            if (ends.none { it!!.touches.isEmpty() })
+                faults.add("$x, $feet from ${from?.name}: ${ends.map { it!!.touches.first() }}")
         }
         checked shouldBeGreaterThan 20
         faults.joinToString("\n") shouldBe ""
@@ -362,7 +503,7 @@ class WilyFinalBossPhase2SlingshotTest : DescribeSpec({
             rig.toBeat("DESCEND")
             runSnap(rig, x = 13f, feet = 7f, escapeX = null, escapes = false)!!
             runSnap(rig, x = 9f, feet = 1f, escapeX = null, escapes = false)!!
-            runSnap(rig, x = spot.x, feet = spot.feet, escapeX = spot.escapeX, escapes = true)!!.shouldBeEmpty()
+            runSnap(rig, x = spot.x, feet = spot.feet, escapeX = spot.escapeX, escapes = true)!!.touches.shouldBeEmpty()
             rig.beat() shouldBe "RECENTER"
             while (rig.beat() == "RECENTER" || rig.beat() == "ASCEND") {
                 val touching = rig.touching()
@@ -390,12 +531,12 @@ class WilyFinalBossPhase2SlingshotTest : DescribeSpec({
     it("aims each snap at where Mega Man is then, not at where the attack began") {
         start()
         rig.toBeat("SETTLE")
-        rig.hull().x shouldBeLessThan 5f
+        rig.hull().x shouldBe (5.5f plusOrMinus 0.05f)
         rig.putMegaman(13f, 7f)
         rig.toBeat("SHOOT")
         rig.toBeat("SETTLE")
-        rig.hull().x shouldBeGreaterThan 11.5f
-        rig.hull().y shouldBe (8.5f plusOrMinus 0.05f)
+        rig.hull().x shouldBe (11f plusOrMinus 0.05f)
+        rig.hull().y shouldBe (6.5f plusOrMinus 0.05f)
     }
 
     it("keeps the whole hull under the platforms while it aims at Mega Man on the floor") {
@@ -420,11 +561,10 @@ class WilyFinalBossPhase2SlingshotTest : DescribeSpec({
         checked shouldBeGreaterThan 1000
     }
 
-    it("turns the planted claw to its surface: down on the ground, sideways on a wall, up under a platform") {
-        start()
-        for ((place, rotation) in listOf((3.5f to 1f) to 0f, (15.25f to 5f) to 90f, (3f to 7f) to 180f)) {
+    it("turns the planted claw to its surface: down on the ground, sideways on a wall and a platform's side, up on the ceiling") {
+        for ((place, rotation) in listOf((3.5f to 1f) to 0f, (15.25f to 5f) to 90f, (3f to 7f) to 90f, (0.75f to 11f) to 180f)) {
+            start()
             rig.putMegaman(place.first, place.second)
-            rig.toBeat("SHOOT")
             rig.toBeat("COIL")
             val claw = rig.claws().first { it.planted }
             val scissor = rig.scissors().first { it.owner === claw }
@@ -433,7 +573,9 @@ class WilyFinalBossPhase2SlingshotTest : DescribeSpec({
             withClue("Mega Man at $place") {
                 abs(sprite.sprites.values().first().rotation) shouldBe (rotation plusOrMinus 0.01f)
             }
+            rig.dispose()
         }
+        start()
     }
 
     for (hardMode in listOf(false, true)) {

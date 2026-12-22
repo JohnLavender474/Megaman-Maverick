@@ -22,7 +22,7 @@ flowchart LR
     Boss --> Stations["WilyCapsuleStations<br/>where the capsule parks"]
     Boss --> OrbSpots["WilyCapsuleOrbSpots<br/>where the capsule fires an orb volley"]
     Boss --> Hull["WilyCapsuleHullMotion<br/>hop, bob, pull: the hull center"]
-    Boss --> Slingshot["WilyCapsuleSlingshot<br/>where a slingshot snap plants and lands"]
+    Boss --> Slingshot["WilyCapsuleSlingshot<br/>where a slingshot snap plants and stops"]
     Boss --> Tells["WilyCapsuleTells<br/>pose, face, sound per card"]
     Boss --> Cannons["WilyCapsuleCannons<br/>cannon holes, strip and frame"]
     Boss --> HitShapes["WilyCapsuleHitShapes<br/>phase 2 shields and damageable shapes"]
@@ -321,18 +321,26 @@ stateDiagram-v2
 - Slingshot (owner, 2026-12-21; it replaced the low sway): the tell spreads the claws above the platform heads. The
   hull tucks its claws, drops at the room center to the low line, and makes 3 snaps, 4 in hard mode. Then it goes level
   to the room center and rises to its station.
-  - A snap: one claw shoots out (0.2 s) and plants; the hull strains up to 1.4 tiles away from it, shaking, with its
-    jets (0.5 s, hard 0.45 s), holds (0.1 s), both with the strained face, snaps (0.33 s, hard 0.3 s) with three ghosts behind it, and settles
+  - The claw marks where the hull goes, on one straight line (owner, 2026-12-21: the first version was too fast, and its
+    bent way was hard to predict). A snap: one claw shoots out (0.2 s) and plants; the hull strains up to 1.4 tiles
+    straight back, shaking along the line, with its jets (0.5 s, hard 0.45 s), and holds (0.1 s), both with the strained
+    face. Then it flies along the same line and stops there, with three ghosts behind it and no overshoot, and settles
     (0.45 s, hard 0.35 s) while the claw comes home.
-  - Each snap goes where Mega Man is as the claw shoots, led by 0.2 s of his movement. The landing locks as the claw
-    plants, about 0.6 s before the snap; nothing re-aims after that.
-  - Floor (also the bumps and the wall steps): the claw plants in the ground 2 tiles short of him, and the hull lands
-    1 tile short of him on the low line, under the platforms. The open spot is past the hull, on his far side; from a wall
-    step it is the floor right beside the step; in the corner beside a step the hull stops 0.6 tiles higher, and he ducks.
+  - A snap runs by speed, not by a fixed time: at most 11 tiles per second (hard 13), with a short speed-up and a short
+    stop, and 0.5 s or more. A strain that meets a side of the room or the ceiling is shorter.
+  - Each snap goes where Mega Man is as the claw shoots, led by 0.2 s of his movement. Nothing re-aims after that.
+  - Floor (also the bumps and the wall steps): the claw plants in the ground 2 tiles short of him, and the hull stops
+    over it on the low line, under the platforms. The open spot is past the hull, on his far side; from a wall step it
+    is the floor right beside the step; in the corner beside a step the hull stops 0.7 tiles higher, and he ducks.
+    From the low line the flight is level; from higher up it goes straight down to the stop over the claw.
   - Wall (feet 1 tile or more over the step's top): the claw plants in the wall over him, or in the ceiling when the
-    wall has no room or the arm would pass through him, and the hull goes up against the wall. He drops to the step.
-  - Platform: the claw grabs the underside, or the top when the hull is above and Mega Man is off its other edge, and
-    the hull flies up to over the platform. He drops off on the wall side.
+    wall has no room, and the hull flies up the line to it until it is at the wall. He drops to the step.
+  - Platform: the claw grabs the platform's side toward the room center, and the hull flies level onto it, so that a
+    barrel reaches the far edge. He drops off on the wall side.
+  - A wall snap starts at the room center, 0.7 tiles over the low line, and a platform snap level with the platform, 1
+    tile past the center. A hull that is somewhere else first goes there, level and then up or down, with no ghosts.
+    When Mega Man drops to the floor meanwhile, it snaps from where it is, so it never comes down on him with no claw
+    out.
   - In hard mode one snap after the first starts with a fake: the claw on the side away from him plants and the hull
     strains, then the other claw plants for the real snap, with its own full warning.
   - Sounds: a creak (`CAPSULE_SLINGSHOT_STRAIN_SOUND`) from the start of each strain, a fake's too, cut as the strain
@@ -416,9 +424,10 @@ stateDiagram-v2
 - Every part of the phase 3 mech draws in `BACKGROUND`, behind the tiles; a new part takes a `WilyMechPose`
   `*_DRAW_VALUE` (`WilyFinalBossPhase3FistPlatformTest`). A fist and its glow, flame and tether draw over the head
   and the jaw plate in every state (`WilyFinalBossPhase3FistDrawTest`).
-- A slingshot snap always leaves its open spot to a Mega Man who moves 0.2 s after the claw plants, and reaches one who
-  stays; a change of a hull or claw outline, or of a number in `WilyCapsuleSlingshot`, keeps
-  `WilyFinalBossPhase2SlingshotTest` green. A landing beside the wall has no overshoot, which would close that spot.
+- A slingshot snap leaves its open spot, with 0.25 tiles to spare, to a Mega Man who starts to run 0.5 s (hard 0.4 s)
+  after the claw plants, and reaches one who stays. Its strain and flight are one straight line, which ends at the claw.
+  A change of a hull or claw outline, or of a number in `WilyCapsuleSlingshot`, keeps
+  `WilyFinalBossPhase2SlingshotTest` green.
 - A tether keeps 4 joints, shown, with no jump, in every state; at rest they stay clear of the top plate, the way
   onto it and the floor under the fist; a joint never hurts Mega Man on a fist's top plate; and on a tether stuck in
   the far wall each gap between joints is wider than Mega Man is tall (`WilyFinalBossPhase3TetherTest`).
