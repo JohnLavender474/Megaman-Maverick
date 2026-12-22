@@ -79,9 +79,6 @@ object WilyMechPose {
      */
     const val FIST_DRAW_VALUE = 13
 
-    /** A fist's top plate. */
-    const val FIST_PLATE_DRAW_VALUE = 14
-
     /**
      * The bottom left in game px of a part's cell whose top left is at art px ([x], [y]) of the standing mech and whose
      * height is [height] art px, for the boss [room], with the mech [dropY] art px under its standing place

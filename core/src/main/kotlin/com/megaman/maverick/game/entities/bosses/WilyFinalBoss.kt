@@ -6342,9 +6342,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private var card = WilyMechCard.PUNCH
         private var cardStarted = false
 
-        /** The side of the resting fist that Mega Man rode when [WilyMechCard.PUNCH_OVER_RIDDEN_FIST] was dealt. */
-        private var riddenSide = WilyMechSide.LEFT
-
         // The punch card: the fist that punches, the fist on the wall it hits, and the plate it may chain into
         private var punchFist: WilyMechFist? = null
         private var farFist: WilyMechFist? = null
@@ -6512,7 +6509,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /**
          * A fist rises with the mech at its rest place in the light level of the mech, smashes the arena platform on its
-         * side, if one is there ([WilyMechStandUp.smashFist]), and at rest again slides its top plate out.
+         * side, if one is there ([WilyMechStandUp.smashFist]), and returns to rest.
          */
         private fun placeStandUpFist(fist: WilyMechFist) {
             val time = phaseTransitionHandler.standUpClock
@@ -6538,8 +6535,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 artX = center.x,
                 artY = center.y,
                 pose = pose,
-                lightFrame = mechLightFrame(),
-                plateRatio = WilyMechStandUp.fistPlateRatio(time)
+                lightFrame = mechLightFrame()
             )
         }
 
@@ -6701,11 +6697,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
          * start goes back to the idle and stays the round's next card.
          */
         private fun dealCard() {
-            val ridden = riddenRestingFist()
-            if (ridden != null) riddenSide = ridden.side
             cardStarted = pattern.deal(
                 bothFistsPresent = leftFist.present() && rightFist.present(),
-                riderOnRestingFist = ridden != null,
                 anyFistPresent = leftFist.present() || rightFist.present(),
                 start = startDealtCard
             ) != null
@@ -6724,35 +6717,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             WilyMechCard.DOUBLE_PUNCH -> startDoublePunchCard()
             WilyMechCard.SLAM -> startSlamCard(withPunch = false)
             WilyMechCard.SLAM_PUNCH -> startSlamCard(withPunch = true)
-            WilyMechCard.PUNCH_OVER_RIDDEN_FIST -> startPunchOverRiddenFistCard()
-        }
-
-        /** The resting fist that a player stands on, or null. */
-        private fun riddenRestingFist(): WilyMechFist? = when {
-            leftFist.resting() && leftFist!!.ridden() -> leftFist
-            rightFist.resting() && rightFist!!.ridden() -> rightFist
-            else -> null
-        }
-
-        /**
-         * The ride response: the fist of the other side punches along the top of the ridden fist
-         * ([WilyMechFistLane.OVER_RESTING_FIST]) and sticks in the wall over it. Its tell is the vein tell and the
-         * punch tell, in which the fist rises to the rider's height; the rider jumps it or drops off. The ridden fist
-         * stays at rest; the side and lane of the plain punches do not change. Returns false when the other fist does
-         * not rest.
-         */
-        private fun startPunchOverRiddenFistCard(): Boolean {
-            val sweeper = fistOf(riddenSide.other())
-            if (!sweeper.resting()) return false
-            punchFist = sweeper
-            farFist = null
-            punchChainsHeadCard = false
-            punchChainsSortie = false
-            punchLane = WilyMechFistLane.OVER_RESTING_FIST
-            punchStarted = false
-            headCardStarted = false
-            GameLogger.debug(TAG, "Phase3Handler: startPunchOverRiddenFistCard(): riddenSide=$riddenSide")
-            return true
         }
 
         /**
@@ -6933,8 +6897,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             val fist = ramFist?.takeIf { it.existenceState.liveAfterUpdate }
             if (fist != null && fist.state != WilyMechFistState.REST) return false
             if (ramsLeft > 0 && startRam()) return false
-            leftFist?.takeIf { it.existenceState.liveAfterUpdate }?.returnToRest()
-            rightFist?.takeIf { it.existenceState.liveAfterUpdate }?.returnToRest()
+            returnMovedFists()
             clearPunchCard()
             return true
         }
@@ -7016,8 +6979,13 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             return true
         }
 
-        /** The plate opens with no punch, for one mouth pattern; the stage's patterns take turns. */
+        /**
+         * The plate opens with no punch, for one mouth pattern; the stage's patterns take turns. The resting fists move
+         * away: they cover the walls that Mega Man climbs to shoot at the open head.
+         */
         private fun startMouthCard(): Boolean {
+            if (leftFist.resting()) leftFist!!.moveAway()
+            if (rightFist.resting()) rightFist!!.moveAway()
             jawPlate.open()
             volleyFired = true
             val patterns = pattern.stage.mouthPatterns
@@ -7032,12 +7000,19 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             sweepsFromLeft = targetPlayer.body.getCenter().x > room.getX() + room.getWidth() / 2f
         )
 
-        /** Returns true when the plate has closed again. */
+        /** Returns true when the plate has closed again; the fists then return. */
         private fun updateMouthCard(delta: Float): Boolean {
             jawPlate.update(delta)
             setHeadFixtures()
             updateMouthOrbs(delta)
-            return jawPlate.phase == WilyMechJawPlatePhase.CLOSED
+            if (jawPlate.phase != WilyMechJawPlatePhase.CLOSED) return false
+            returnMovedFists()
+            return true
+        }
+
+        private fun returnMovedFists() {
+            leftFist?.takeIf { it.existenceState.liveAfterUpdate }?.returnToRest()
+            rightFist?.takeIf { it.existenceState.liveAfterUpdate }?.returnToRest()
         }
 
         /** The mouth shoots only while the plate is fully open. */
@@ -7098,7 +7073,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /**
          * The punch card: the fist on the target wall moves away, then the punch tells, flies and sticks. A chained
-         * punch holds stuck while the plate opens and closes; then it returns, and the far fist comes back to rest.
+         * punch holds stuck until the plate closes: it rattles in the close, then returns, and the far fist comes back to rest.
          * Returns true when the card is over.
          */
         private fun updatePunchCard(delta: Float): Boolean {
@@ -7122,7 +7097,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
             if (headCardStarted && jawPlate.phase != WilyMechJawPlatePhase.CLOSED) {
                 if (punchChainsSortie) updateSortie(delta) else updatePlate(delta)
-                if (jawPlate.phase == WilyMechJawPlatePhase.CLOSED) punch?.releaseStuck()
+                if (jawPlate.phase == WilyMechJawPlatePhase.CLOSE || jawPlate.phase == WilyMechJawPlatePhase.CLOSED)
+                    punch?.releaseStuck()
                 return false
             }
 
@@ -7547,8 +7523,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (WilyMechStandUp.beatIn(WilyMechStandUp.SMASH_HIT_TIME, from, to)) smashPlatforms()
             // Not before the rise: the first tick can run before the queued spawn of the fists
             if (to >= WilyMechStandUp.RISE_START) phase3Handler.placeStandUpFists()
-            if (WilyMechStandUp.beatIn(WilyMechStandUp.FIST_PLATE_LOCK_TIME, from, to))
-                requestToPlaySound(SoundAsset.POUND_SOUND, false)
             if (WilyMechStandUp.beatIn(WilyMechStandUp.PLATE_CLOSE_TIME, from, to)) phase3Handler.jawPlate.close()
             if (to > WilyMechStandUp.PLATE_CLOSE_TIME) phase3Handler.jawPlate.update(delta)
 

@@ -6,9 +6,8 @@ import com.badlogic.gdx.math.Vector2
 /**
  * The timeline of the phase 2 to 3 transition, in seconds from its start: the capsule drifts to the dock, the mech
  * rises in 3 heaves (lying silhouette to standing in shadow), the capsule docks, the veins grow out and plug in, the
- * light levels step up to lit with a white screen flash, the fists smash the two arena platforms, and the jaw plate
- * closes while the fists' top plates slide out and lock. Nothing in it hurts: the boss and the fists keep every fixture
- * off until [END].
+ * light levels step up to lit with a white screen flash, the fists smash the two arena platforms and return to rest, and
+ * the jaw plate closes. Nothing in it hurts: the boss and the fists keep every fixture off until [END].
  */
 object WilyMechStandUp {
 
@@ -52,12 +51,7 @@ object WilyMechStandUp {
 
     const val PLATE_CLOSE_TIME = SMASH_END
 
-    /** The fists' top plates slide out once the fists are back at rest; from the lock on they carry a rider. */
-    const val FIST_PLATE_START = SMASH_END
-    const val FIST_PLATE_DUR = 0.25f
-    const val FIST_PLATE_LOCK_TIME = FIST_PLATE_START + FIST_PLATE_DUR
-
-    const val END = PLATE_CLOSE_TIME + 0.6f
+    const val END = PLATE_CLOSE_TIME + 0.5f
 
     /** The capsule's way from where phase 2 ended to the dock, 0 to 1, eased in and out. */
     fun driftRatio(time: Float): Float {
@@ -147,10 +141,6 @@ object WilyMechStandUp {
             }
         }
     }
-
-    /** How far the fists' top plates have slid out: 0 until [FIST_PLATE_START], 1 from [FIST_PLATE_LOCK_TIME]. */
-    fun fistPlateRatio(time: Float) =
-        if (time >= FIST_PLATE_LOCK_TIME) 1f else ((time - FIST_PLATE_START) / FIST_PLATE_DUR).coerceIn(0f, 1f)
 
     /** True when the beat at [time] falls in the tick from [from] (excluded) to [to] (included). */
     fun beatIn(time: Float, from: Float, to: Float) = from < time && time <= to

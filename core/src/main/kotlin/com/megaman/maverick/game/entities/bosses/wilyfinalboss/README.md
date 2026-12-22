@@ -247,15 +247,13 @@ stateDiagram-v2
 - The phase 2 to 3 transition is the stand-up (`WilyMechStandUp`, about 7 s): the capsule drifts to the dock, the mech
   rises in 3 heaves with a shake each, the neck meets the capsule, the veins grow out from the head and plug in with a
   spark, the light steps up (rim, half, lit) with one short white screen flash at lit, the fists smash the two
-  `WilyArenaPlatform`s and return to rest, and the jaw plate closes while the fists' top plates slide out and lock; then
-  the phase 3 bar starts and the fists' rockets light. The boss is in phase 3 from the stand-up's start, with every
+  `WilyArenaPlatform`s and return to rest, and the jaw plate closes; then the phase 3 bar starts and the fists' rockets light. The boss is in phase 3 from the stand-up's start, with every
   fixture off; no lock, no controller change, no music call (owner, 2026-12-18). The flash is a `FOREGROUND` sprite over
   the game camera's view.
-- The fists of the stand-up are the fight's fists (owner, 2026-12-22: no swap, no plate out of nowhere): both
+- The fists of the stand-up are the fight's fists (owner, 2026-12-22: no swap): both
   `WilyMechFist`s spawn hidden at its start, and from the rise on
   the boss places them each tick of `STAND_UP` (`placeStandUpFists`:
-  place, pose, the mech's light level, how far the plate is out). In that state a fist hurts nobody and takes no
-  damage. Its plate `Block` spawns at `FIST_PLATE_LOCK_TIME`, when the drawn plate is full width; `startFight` changes
+  place, pose, the mech's light level). In that state a fist hurts nobody and takes no damage; `startFight` changes
   only the state, which lights the glow and turns the fixtures on.
 - Phase 3: the capsule docks as the head of the mech (`WilyMechPose.dockedHeadCenter`) and stays there. The plate of a
   chained punch drops the jaw plate (`WilyMechJawPlate`): the head takes damage only while `openToShots` (while the
@@ -267,11 +265,10 @@ stateDiagram-v2
 - Draw order (owner, 2026-12-20): every part of the mech draws in `BACKGROUND`, so the tiles (drawn between `BACKGROUND`
   and `PLAYGROUND`) cover it, the ceiling, the walls and the floor included: the body and its overlays, the spikes (clear
   of the ceiling and the walls when the mech stands), the veins, the head (in phase 3 and in the whole stand-up), its damage, the jaw plate
-  and its sparks, and the fists with their glow, flame and top plate. The values are in `WilyMechPose`
+  and its sparks, and the fists with their glow and flame. The values are in `WilyMechPose`
   (`*_DRAW_VALUE`), in the order body, veins, link sparks, head, head damage, the carried-over barrels, jaw plate, then
   the fists (the jaw plate over every barrel in every plate state, `WilyCapsuleBarrelContactTest`): a fist draws over
-  the head and the jaw plate in every state (owner, 2026-12-20), its glow and flame just under it and its top
-  plate just over it, so a punch, a slam's track or a move-away passes in front of the head, and no state change pops a
+  the head and the jaw plate in every state (owner, 2026-12-20), its glow and flame just under it, so a punch, a slam's track or a move-away passes in front of the head, and no state change pops a
   fist from behind the head to in front of it. In front stay the cannons (their launch muzzle covers the orbs, and they
   show only at the docked head, clear of the tiles), a fist's impact dust (an effect on the open side of the surface),
   the orbs and the screen flash. The stand-up's capsule drifts behind the tiles too.
@@ -287,11 +284,17 @@ stateDiagram-v2
   their places in art px.
   The boss commands the fists; each fist runs its motion. The
   punch before a plate moves the resting fist of the target wall up and out first, then tells (the lane locks), flies
-  the high lane across, and holds stuck in the far wall until the plate closes: its top is the step up to the open
-  head. Its side alternates.
+  the high lane across, and holds stuck in the far wall until the plate closes. Its side alternates.
+- The open, docked head is reached from the walls (owner, 2026-12-22: no fist is a platform). The enclosure is art y 54
+  to 94, and whole side barrels cover it down to y 79, so a buster shot from the side needs its center at y 82 to 96
+  (57 to 96 with a broken barrel). From the wall step (y 176) a jump rises 3.5 tiles and the shot is at y 109: too low. One
+  wall jump more (2.5 tiles) and a shot from the wall slide or the air hits. So in each card that opens the plate over
+  the docked head no fist that hurts is on a wall: the punch and plate has one stuck (harmless, no block) and one moved
+  away, and the mouth orbs move both away. The moved-away place leaves 26 art px free at the wall, and its bottom
+  (y 63) is over that line of fire.
 - The rams (`PUNCH`, `DIVE_PUNCH`; owner, 2026-12-22; `WilyMechFistRam`): the fist on the side away from Mega Man (the
   other one if that one is missing) follows him to its line-up place for 0.8 s, holds 0.4 s with its aim locked and its
-  tell blinking, and rams. A level ram flies across at his height, between the bottom of a moved-away fist and the low
+  tell blinking, and rams. A level ram flies across at his height, between a center at art y 112.5 and the low
   lane. A dive goes from the upper corner down to him on a diagonal, then level into the far wall. The other fist moves
   away. A stage chains 1 (stage 1) or 2 rams, hard mode one more; a dive card takes turns with level rams.
 - The cubes (`CUBES`, `CUBES_SLAM`; `WilyMechCube`): they form in the air at places 3.5 tiles or more from Mega Man
@@ -299,48 +302,32 @@ stateDiagram-v2
   break on him, on a block, out of the room, or by 3 buster shots (any other shot at once). Behind a slam, 2 cubes hang
   until the fist has landed. A cube runs on its own clock, so it always ends; a freeze of the boss holds the ones that
   have not flown.
-- The mouth orbs (`MOUTH_ORBS`; `WilyMechMouthOrbs`): the plate opens with no punch, and the mouth shoots phase 1
+- The mouth orbs (`MOUTH_ORBS`; `WilyMechMouthOrbs`): the fists move away, the plate opens with no punch, and the mouth shoots phase 1
   pellets behind the phase 1 mouth glow, 1 s after the plate's tell starts: an aimed fan whose every other volley has
   its gap on Mega Man (stage 1), a fixed curtain with alternating gaps (from stage 2), a stream that sweeps from the
   side away from him (stage 3; in hard mode it comes back between the first orbs). Every pattern ends inside the 3 s
   window. When phase 2 broke every barrel, the punch and plate fires the aimed fan in place of the barrel orbs.
 - The glow rule (owner, 2026-12-18): a fist hurts on touch, and takes damage from Mega Man's shots, exactly while its
   rocket glow or its punch flame shows (the glow is off under the flame). A stuck fist shows neither: no damage either
-  way.
-- The top plate (owner, 2026-12-20, over the glow rule for the top): each fist's top is a platform for the whole fight,
-  also while it glows, punches, slams or flies in: a `Block` owned by the fist (`COLLIDE_DOWN_ONLY`), spawned at the
-  stand-up's plate lock or with a replacement, and destroyed with the fist, so a destroyed fist's plate goes and its
-  replacement brings one. The fist's body pre-process gives the block the size of the top and the velocity that brings
-  it there in one world step, so `FeetBlockRule` carries a rider by the block's position delta. The damager leaves out
-  the top band (half a tile) and 4 art px of each side (the feet leave the plate while the body still overlaps the
-  fist), and a fist never hurts its own rider (`canDamage`: the block trails the fist by one step). The plate art is two
-  rows of 4 pieces of the arena platform (`fx/platform`, rows 0-3 and 12-15) over the top 8 art px of the fist: 56 px
-  wide on a side fist, 44 px on a down fist; it blinks with the fist.
-- The ride response: when an idle ends with Mega Man on a resting fist and both fists there, the card is
-  `PUNCH_OVER_RIDDEN_FIST`, and the round does not move on. The other fist's punch tells as any punch (the vein tell,
-  then the punch tell in which it rises to his height), flies the lane `OVER_RESTING_FIST`, whose bottom is the
-  resting fist's top, and sticks in the wall over the ridden fist. He jumps it or drops off; a rider who stays is hit
-  in its flight. The ridden fist stays at rest. With one fist the round goes on, and that fist carries him along.
-  The second response is the cubes. After these 2 responses in a row
-  (`WilyMechAttackPattern.RIDE_RESPONSES_BEFORE_HEAD_CARD`), the round goes on to its chained
-  head card (the plate, or the sortie in stage 3) with the rider still on, so a rider who jumps each sweep cannot keep
-  the head shut (owner, 2026-12-20). That card keeps its tells and its punish window.
-- The move-away place (cell (20, 44)) keeps the fist's top 29 art px under the ceiling, more than Mega Man is tall,
-  so a rider is not pressed into the ceiling.
+  way; Mega Man passes through it. It rattles for its last 0.4 s, so that the return does not hurt with no warning.
+- No fist is a platform and none has a plate (owner, 2026-12-22): the damager and the damageable cover the whole fist.
+- The way out of a fist: on the floor, the low lane (bottom at art y 190) is ducked with 2 art px to spare, and its top
+  is too high to jump; from a bump (y 192) or the wall step it is jumped, or left for the floor. The high lane passes over
+  Mega Man on the floor. From a wall, he drops off under a ram.
 - A fist has 6 buster shots of health and costs Wily none. A destroyed fist's side is empty for 6 s; its replacement
   then flies in from above its top corner at the next idle, hurting, with the jet sound. A punch chained into the
   plate waits until both fists are present; cubes and plain punches go in turn until then. With no fist, the cubes and
   the mouth orbs take turns, so the boss never waits for a fist.
 - Phase 3 cards: an idle, then the vein tell (0.6 s: the vein joints light from the head out, the reactor glow), then
   the card that `WilyMechAttackPattern` deals from the round of the `WilyMechHealthStage`. The tell starts only when
-  every fist there rests. The card is dealt at the end of the tell, for the fists and the rider as they are then
+  every fist there rests. The card is dealt at the end of the tell, for the fists as they are then
   (owner, 2026-12-20), so a fist lost in the tell turns the plate card into a filler and the plate stays next. A
   card that cannot start goes back to the idle and stays the round's next card. No card comes twice in a row. The idle
   is 0.8, 0.6 and 0.45 s by stage (hard 0.5, 0.4 and 0.3 s).
   The stage, and with it the damage art level (the body and head overlays, the plate strip and
   its seam sparks), changes only at an idle start.
 - A slam: the fist on Mega Man's side turns knuckles down, rises and tracks him, holds (the aim locks), slams into the
-  highest ground under it and sticks there, a platform. The other fist moves away for a plain slam. In a slam + punch
+  highest ground under it and sticks there. The other fist moves away for a plain slam. In a slam + punch
   the other fist punches the emptied wall 0.5 s after the slam starts, and the slam fist stays stuck until that punch
   has returned.
 - Rounds: stage 1 ram, cubes, punch and plate, slam, mouth orbs; stage 2 dive, cubes, mouth orbs, slam + punch, ram,
@@ -472,15 +459,14 @@ stateDiagram-v2
 
 - Every offset and anchor is a whole NES px (2 game px); 1 art px of the ship is 1 NES px.
 - Every part of the phase 3 mech draws in `BACKGROUND`, behind the tiles; a new part takes a `WilyMechPose`
-  `*_DRAW_VALUE` (`WilyFinalBossPhase3FistPlatformTest`). A fist and its glow and flame draw over the head
+  `*_DRAW_VALUE`. A fist and its glow and flame draw over the head
   and the jaw plate in every state (`WilyFinalBossPhase3FistDrawTest`).
 - A slingshot snap and a charge leave a way out, with 0.25 tiles to spare and no slide, to a Mega Man who starts to
   move 0.5 s (hard 0.4 s) after the claw plants or the aim locks; for each place in the room some slingshot line hits
   who stays there, and a charge hits who stays. A slingshot's grab points never move, and its strain and flight are one
   straight line toward the claw. A change of a hull or claw outline, or of a number in `WilyCapsuleSlingshot` or of the
   jaws in `WilyCapsuleTells`, keeps `WilyFinalBossPhase2SlingshotTest` and `WilyFinalBossPhase2LungeTest` green.
-- A fist's top never hurts and is a platform in every state; a place where a fist moves keeps Mega Man's height
-  between the fist's top and the ceiling. A new card keeps the tells of the punch it uses (hard mode too).
+- While the plate is open over the docked head, no fist that hurts covers a wall or the line of fire from it. A new card keeps the tells of the punch it uses (hard mode too).
 - A phase 3 card ends by itself and has a tell of 0.6 s or more and a way out from every place, and normal mode has at
   most two threats at once. Hard mode is faster and adds one more ram, cube or volley, but keeps the tells and the 3 s
   head window. A mouth pattern ends within `WilyMechJawPlate.OPEN_DUR`.
