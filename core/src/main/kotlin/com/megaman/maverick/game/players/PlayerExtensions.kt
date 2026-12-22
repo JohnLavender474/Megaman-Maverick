@@ -25,7 +25,10 @@ val IGameEntity.rootPlayer: IPlayer?
 fun Event.isDeathOf(player: IPlayer): Boolean =
     getProperty(PlayerEventKeys.SLOT, PlayerSlot::class) == player.slot
 
-/** Keep it equal to the rule by which `MegaLevelScreen` and `SlotRespawn.onDeath` start the level's respawn routine. */
+/**
+ * For a death in play. Keep it equal to the rule by which `MegaLevelScreen` and `SlotRespawn.onDeath` start the respawn
+ * routine. It does not read the routine, so it can differ from them for a death while the routine runs.
+ */
 fun MegaServices.deathResetsLevel(slot: PlayerSlot) = when (rules.slotRespawn) {
     SlotRespawnRule.OFF -> slot == PlayerSlot(0)
     SlotRespawnRule.NEAR_PARTNER -> !players.anyOtherPresent(slot)
