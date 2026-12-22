@@ -61,9 +61,6 @@ object WilyMechFistMotion {
     const val FAR_WALL_X = 252f
     const val FAR_WALL_STEP_X = 240f
 
-    /** A replacement fist enters from above the top corner of its side. */
-    const val ENTRY_Y = -40f
-
     /** A slamming fist tracks Mega Man with its bottom 7 tiles over the room's bottom, between the walls. */
     const val SLAM_TRACK_BOTTOM_Y = 112f
     const val SLAM_MIN_X = 4f + FIST_SHORT / 2f

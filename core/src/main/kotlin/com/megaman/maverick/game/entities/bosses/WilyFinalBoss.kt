@@ -6675,7 +6675,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
                 WilyPhase3State.VEIN_TELL -> {
                     veinTellTimer.update(delta)
-                    if (veinTellTimer.isFinished()) {
+                    if (veinTellTimer.isFinished() && !leftFist.entering() && !rightFist.entering()) {
                         dealCard()
                         phase3StateMachine.next()
                     }
@@ -6704,9 +6704,14 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             ) != null
         }
 
-        /** The vein tell starts only when each fist that is there rests; with none, the cubes and the mouth attack. */
-        private fun fistsReady() =
-            (leftFist == null || leftFist.resting()) && (rightFist == null || rightFist.resting())
+        /**
+         * The vein tell starts only when each fist that is there rests, or comes out of its socket and settles within the
+         * tell; with none, the cubes and the mouth attack.
+         */
+        private fun fistsReady() = leftFist.restsAfterTell() && rightFist.restsAfterTell()
+
+        private fun WilyMechFist?.restsAfterTell() = this == null || resting() ||
+            (entering() && timeToSettle() <= WilyMechVeins.PULSE_DUR)
 
         private fun startCard() = when (card) {
             WilyMechCard.PUNCH, WilyMechCard.DIVE_PUNCH -> startRamCard()
@@ -6814,7 +6819,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (rightFist == null) rightFistReplaceTimer.update(delta)
         }
 
-        /** A replacement enters only in an idle, so that it never flies into a punch at its wall. */
+        /** A replacement comes out only in an idle, so that it never settles in the way of a punch at its wall. */
         private fun spawnDueFists() {
             if (leftFist == null && leftFistReplaceTimer.isFinished())
                 leftFist = spawnFist(side = WilyMechSide.LEFT, enters = true)
@@ -6826,8 +6831,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         private fun WilyMechFist?.resting() = this != null && state == WilyMechFistState.REST
 
-        /** True when the fist is there and docked: not missing and not still flying in. */
-        private fun WilyMechFist?.present() = this != null && state != WilyMechFistState.ENTERING
+        private fun WilyMechFist?.entering() = this != null && state == WilyMechFistState.ENTERING
+
+        /** True when the fist is there: not missing and not still coming out of its socket. */
+        private fun WilyMechFist?.present() = this != null && !entering()
 
         private fun WilyMechSide.other() = if (this == WilyMechSide.LEFT) WilyMechSide.RIGHT else WilyMechSide.LEFT
 

@@ -52,6 +52,9 @@ object WilyMechPose {
      * must show over the orbs or the room.
      */
     const val BODY_DRAW_VALUE = 0
+
+    /** A replacement fist inside the shoulder pod, which covers it until it comes out ([WilyMechFistRespawn]). */
+    const val FIST_IN_POD_DRAW_VALUE = -1
     const val REACTOR_GLOW_DRAW_VALUE = 1
     const val BODY_DAMAGE_DRAW_VALUE = 2
     const val SPIKE_DRAW_VALUE = 3
@@ -78,6 +81,9 @@ object WilyMechPose {
      * a slam's track or a move-away that crosses the head passes in front of it (owner, 2026-12-20).
      */
     const val FIST_DRAW_VALUE = 13
+
+    /** The lamp, the sparks and the steam of the socket that a replacement fist comes out of. */
+    const val SOCKET_FX_DRAW_VALUE = 14
 
     /**
      * The bottom left in game px of a part's cell whose top left is at art px ([x], [y]) of the standing mech and whose

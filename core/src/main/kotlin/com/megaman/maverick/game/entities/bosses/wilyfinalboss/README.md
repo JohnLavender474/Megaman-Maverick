@@ -30,6 +30,7 @@ flowchart LR
     Boss --> CapsuleFx["WilyCapsuleFx<br/>capsule jets, hit spark, smoke, backfire"]
     Boss --> MechPattern["WilyMechAttackPattern<br/>next card of phase 3"]
     Boss --> MechStage["WilyMechHealthStage<br/>round, idles, counts, mouth patterns per stage"]
+    Boss --> Respawn["WilyMechFistRespawn<br/>timeline of a new fist out of its socket"]
     Boss --> Ram["WilyMechFistRam<br/>line-up and course of a fist's ram"]
     Boss --> MouthOrbs["WilyMechMouthOrbs<br/>clock and angles of the mouth patterns"]
     Boss --> Cubes["WilyMechCube (projectiles), WilyMechCubeFormation<br/>cubes and where they form"]
@@ -266,7 +267,7 @@ stateDiagram-v2
   and `PLAYGROUND`) cover it, the ceiling, the walls and the floor included: the body and its overlays, the spikes (clear
   of the ceiling and the walls when the mech stands), the veins, the head (in phase 3 and in the whole stand-up), its damage, the jaw plate
   and its sparks, and the fists with their glow and flame. The values are in `WilyMechPose`
-  (`*_DRAW_VALUE`), in the order body, veins, link sparks, head, head damage, the carried-over barrels, jaw plate, then
+  (`*_DRAW_VALUE`), in the order a new fist in its pod, body, veins, link sparks, head, head damage, the carried-over barrels, jaw plate, then
   the fists (the jaw plate over every barrel in every plate state, `WilyCapsuleBarrelContactTest`): a fist draws over
   the head and the jaw plate in every state (owner, 2026-12-20), its glow and flame just under it, so a punch, a slam's track or a move-away passes in front of the head, and no state change pops a
   fist from behind the head to in front of it. In front stay the cannons (their launch muzzle covers the orbs, and they
@@ -315,7 +316,12 @@ stateDiagram-v2
   is too high to jump; from a bump (y 192) or the wall step it is jumped, or left for the floor. The high lane passes over
   Mega Man on the floor. From a wall, he drops off under a ram.
 - A fist has 6 buster shots of health and costs Wily none. A destroyed fist's side is empty for 6 s; its replacement
-  then flies in from above its top corner at the next idle, hurting, with the jet sound. A punch chained into the
+  then comes out of the mech at the next idle (`WilyMechFistRespawn`, 1.35 s): the socket under the shoulder pod sparks,
+  steams and rumbles with its lamp lit (0.5 s), the fist is driven down out of the pod in 3 notches, a light level each
+  (0.45 s), its rocket catches and it drops past its rest place (0.12 s), then it recoils and settles with a thud and a
+  short shake (0.28 s). It draws under the body until it is clear of the socket, so the pod's art hides it: its start
+  place (cell y 60) is the one where no pixel shows beside the pod. It hurts nobody and takes no damage until it rests
+  and glows. The vein tell can start while it comes out, but the card is dealt only once it rests. A punch chained into the
   plate waits until both fists are present; cubes and plain punches go in turn until then. With no fist, the cubes and
   the mouth orbs take turns, so the boss never waits for a fist.
 - Phase 3 cards: an idle, then the vein tell (0.6 s: the vein joints light from the head out, the reactor glow), then
