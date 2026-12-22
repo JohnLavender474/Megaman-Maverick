@@ -5,12 +5,15 @@ import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.components.require
 import com.maverick.game.engine.controller.buttons.ButtonStatus
+import com.maverick.game.engine.locks.lock
 import com.maverick.game.engine.players.PlayerSlot
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.controllers.SelectButtonAction
 import com.megaman.maverick.game.entities.megaman.behaviors.airDashBehavior
+import com.megaman.maverick.game.locks.MegaLockGroup
+import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.players.AButtonTask
 import com.megaman.maverick.game.players.aButtonTask
 import com.megaman.maverick.game.players.PlayerAButtonComponent
@@ -105,6 +108,45 @@ class MegamanAirDashTest : DescribeSpec({
         it("does not start during a needle spin") {
             rig.megaman.currentWeapon = MegamanWeapons.NEEDLE_SPIN
             rig.megaman.shooting = true
+            pressA()
+            dash.evaluate(0f) shouldBe false
+        }
+    }
+
+    describe("the start under the lock of a sand tornado") {
+
+        fun lockMovement(reason: MegaLockReason) = rig.megaman.lock(
+            group = MegaLockGroup.MOVEMENT,
+            reason = reason
+        )
+
+        fun pressDashAnd(side: MegaControllerButton) = rig.press(
+            MegaControllerButton.A to ButtonStatus.JUST_PRESSED,
+            side to ButtonStatus.PRESSED
+        )
+
+        it("dashes to the held side, away from a wall in front") {
+            lockMovement(MegaLockReason.SAND_TORNADO)
+            rig.body.setBodySense(BodySense.SIDE_TOUCHING_BLOCK_RIGHT, true)
+            pressA()
+            dash.evaluate(0f) shouldBe false
+
+            pressDashAnd(MegaControllerButton.LEFT)
+            dash.update(0f)
+            dash.isActive() shouldBe true
+            rig.megaman.facing shouldBe Facing.LEFT
+        }
+
+        it("does not dash to a held side with a wall") {
+            lockMovement(MegaLockReason.SAND_TORNADO)
+            rig.body.setBodySense(BodySense.SIDE_TOUCHING_BLOCK_LEFT, true)
+            pressDashAnd(MegaControllerButton.LEFT)
+            dash.evaluate(0f) shouldBe false
+        }
+
+        it("does not dash under another movement lock as well") {
+            lockMovement(MegaLockReason.SAND_TORNADO)
+            lockMovement(MegaLockReason.CAMERA_ROTATION)
             pressA()
             dash.evaluate(0f) shouldBe false
         }

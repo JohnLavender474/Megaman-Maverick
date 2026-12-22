@@ -5,6 +5,8 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import terrain
+
 TILE = 32
 
 # Object layers a fresh level always has (order preserved in the file)
@@ -733,6 +735,76 @@ def cmd_insert_rows(args):
     _report_splits(splits, args.at_row, 'row')
 
 
+def cmd_paint_terrain(args):
+    text = Path(args.file).read_text(encoding='utf-8')
+    root = ET.fromstring(text)
+    width, height = int(root.get('width')), _height_tiles(root)
+    wangset, firstgid, _ = terrain.find_map_wangset(args.file, root, args.wangset)
+    if wangset is None:
+        _fail(f'no Wang set named "{args.wangset}" in the tilesets of {args.file}')
+    for colour in (args.solid, args.open):
+        if colour not in wangset.colours:
+            _fail(f'Wang set "{wangset.name}" has no colour "{colour}" '
+                  f'(colours: {", ".join(wangset.colours)})')
+
+    if args.room:
+        room = _find_room(root, args.room)
+        if room is None:
+            _fail(f'no room named "{args.room}" in game_rooms')
+        x, y, w, h = (int(float(room.get(k, 0)) // TILE) for k in ('x', 'y', 'width', 'height'))
+    elif None not in (args.col, args.row, args.w, args.h):
+        x, w, h = args.col, args.w, args.h
+        y = height - args.row - args.h
+    else:
+        _fail('give --room, or all of --col --row --w --h')
+    x0, y0 = max(0, x), max(0, y)
+    rect = (x0, y0, min(width, x + w) - x0, min(height, y + h) - y0)
+
+    rows = terrain.read_layer(text, args.layer)
+    blocks = terrain.block_cells(root, width, height, args.blocks_layer, args.include_name)
+    ids = wangset.tile_ids
+    original = [row[:] for row in rows]
+
+    def in_rect(c, r):
+        return rect[0] <= c < rect[0] + rect[2] and rect[1] <= r < rect[1] + rect[3]
+
+    def is_solid(c, r):
+        if not (0 <= c < width and 0 <= r < height):
+            return True  # past the map edge: no face is drawn there
+        if (c, r) in blocks:
+            return True
+        if args.tile_context and not in_rect(c, r):
+            raw = original[r][c]
+            return raw != 0 and (raw & terrain.GID_MASK) - firstgid in ids
+        return False
+
+    report = terrain.paint(rows, wangset, firstgid, rect, is_solid, args.solid, args.open, args.seed)
+
+    def where(c, r):
+        return f'col {c} row {height - 1 - r} (Tiled x {c}, y {r})'
+
+    print(f'Wang set "{wangset.name}" ({wangset.type}), layer "{args.layer}", '
+          f'Tiled x {rect[0]}-{rect[0] + rect[2] - 1}, y {rect[1]}-{rect[1] + rect[3] - 1}: '
+          f'{len(report.changed)} cell(s) changed')
+    if args.verbose:
+        for c, r, old, new in report.changed:
+            print(f'  {where(c, r)}: {old} -> {new} {terrain.role_of(wangset, firstgid, new)}')
+    for c, r, raw in report.foreign:
+        print(f'  kept {where(c, r)}: solid, but holds tile {raw} that is not in the set (or flipped)')
+    for c, r, wangid in report.unmatched:
+        print(f'  NO TILE {where(c, r)}: wangid {",".join(map(str, wangid))}; left as it is')
+    if report.unmatched:
+        print(f'{len(report.unmatched)} cell(s) have no matching tile: change the blocks or paint '
+              f'them by hand.')
+
+    if args.dry_run:
+        print('[dry-run] no changes written')
+        return
+    out = args.out or args.file
+    Path(out).write_text(terrain.write_layer(text, args.layer, rows), encoding='utf-8')
+    print(f'Wrote {out}')
+
+
 def _add_rect_args(p, name=False):
     if name:
         p.add_argument('name')
@@ -953,6 +1025,41 @@ def build_parser():
     p.add_argument('--count', type=int, required=True, help='rows to insert')
     _add_dry_run_arg(p)
     p.set_defaults(func=cmd_insert_rows)
+
+    p = sub.add_parser(
+        'paint-terrain',
+        help='paint a tile layer from a Wang set (for example cave rock) over the blocks',
+        description='Paint the tiles of a rectangle from a Wang set of the map\'s tileset. A cell is '
+                    'solid when an unnamed block (or a block named by --include-name) covers more '
+                    'than half of it; the map edge counts as solid. Each solid cell gets the Wang '
+                    'tile whose wangid matches its neighbours (solid or open); among tiles with the '
+                    'same wangid, a tile whose role ends in <even|odd>_row_<even|odd>_col fits only '
+                    'cells of that parity (Tiled x and y, y from the top of the map), then the '
+                    'existing tile is kept, then one is picked by tile probability (repeatable with '
+                    '--seed). Open cells that hold a tile of the set are cleared. A solid cell with a '
+                    'tile of another set is kept, and a cell with no matching tile is reported and '
+                    'left as it is. Only the <data> of the layer changes in the file.')
+    p.add_argument('file')
+    p.add_argument('--layer', required=True, help='CSV tile layer to paint, for example tiles1')
+    p.add_argument('--wangset', default=None,
+                   help='Wang set name (default: the first Wang set in the map\'s tilesets)')
+    p.add_argument('--room', help='paint the rectangle of this game_rooms object')
+    p.add_argument('--col', type=int)
+    p.add_argument('--row', type=int, help='bottom row of the rectangle (row 0 = map bottom)')
+    p.add_argument('--w', type=int)
+    p.add_argument('--h', type=int)
+    p.add_argument('--solid', default='rock', help='Wang colour of solid cells (default: rock)')
+    p.add_argument('--open', default='air', help='Wang colour of open cells (default: air)')
+    p.add_argument('--blocks-layer', default='blocks', help='object layer of the blocks')
+    p.add_argument('--include-name', action='append', default=[],
+                   help='also count blocks with this name as solid (repeatable)')
+    p.add_argument('--tile-context', action='store_true',
+                   help='outside the rectangle, also count cells that hold a tile of the set as solid')
+    p.add_argument('--seed', type=int, default=0, help='seed of the pick among equal tiles')
+    p.add_argument('--out', help='write the result to this file instead of the input')
+    p.add_argument('--verbose', action='store_true', help='list each changed cell')
+    _add_dry_run_arg(p)
+    p.set_defaults(func=cmd_paint_terrain)
 
     return parser
 
