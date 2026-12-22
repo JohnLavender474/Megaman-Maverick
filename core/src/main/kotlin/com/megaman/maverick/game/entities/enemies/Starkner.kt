@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.entities.enemies
 
 import com.badlogic.gdx.graphics.Color
+import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.MathUtils
@@ -105,6 +106,7 @@ import com.megaman.maverick.game.entities.invincible
 import com.megaman.maverick.game.entities.projectiles.Asteroid
 import com.megaman.maverick.game.entities.projectiles.StarknerFlare
 import com.megaman.maverick.game.entities.projectiles.StarknerShard
+import com.megaman.maverick.game.entities.special.FlatSpriteClipper
 import com.megaman.maverick.game.entities.special.GauntletMaster
 import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.entities.utils.GroundProbe
@@ -289,12 +291,12 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         internal const val METEOR_GROUND_PROBE_HALVINGS = 6
         internal const val METEOR_HIDE_HEIGHT = 1.875f
         internal const val METEOR_MARKER_DELAY = 8f / 30f
-        /** The star waits above the view for this long after the marker: keep the whole hide under [CULL_TIME]. */
+        /** The star waits hidden at its landing spot for this long after the marker. */
         internal const val METEOR_FALL_DELAY = 1f
         internal const val METEOR_FALL_TIME = 10f / 30f
         internal const val METEOR_FALL_SLOPE = 0.3f
         internal const val METEOR_BURY_DEPTH = 0.125f
-        /** Half the drawn red star's height in NES px: it draws behind the terrain until it clears the floor. */
+        /** Half the drawn red star's height in NES px: what is under the floor top is cut off until it clears it. */
         internal const val METEOR_STAR_HALF_HEIGHT = 8
         internal const val METEOR_BURIED_TIME = 38f / 30f
         internal const val METEOR_WIGGLE_START = 28f / 30f
@@ -388,6 +390,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         /** Below Mega Man's sprites (body at 1, jetpack flame and damage burst at 0), so the hole is behind him. */
         private const val BLACKHOLE_PRIORITY = -1
         private const val STAR_PRIORITY = 5
+        /** Under the crater ([StarknerMeteorHole]), so that its rim covers the star's foot. */
+        private const val STAR_IN_GROUND_PRIORITY = -4
         private val animDefs = orderedMapOf(
             "sleep" pairTo AnimationDef(),
             "blue" pairTo AnimationDef(),
@@ -526,7 +530,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         }
         super.init()
         addComponent(defineAnimationsComponent())
-        canDamagePredicates.add { !isTwinkleGone() }
+        canDamagePredicates.add { !isGone() }
     }
 
     private fun blackHoleDuration(spawnProps: Properties): Float {
@@ -641,7 +645,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     override fun canBeDamagedBy(damager: IDamagerEntity): Boolean {
         val result = when {
             !super.canBeDamagedBy(damager) -> false
-            isTwinkleGone() -> false
+            isGone() -> false
             // The star smashes the asteroid instead (see the asteroid smasher fixture).
             damager is Asteroid -> false
             damager is IOwnable<*> -> {
@@ -1291,7 +1295,11 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         }
     }
 
-    private fun isTwinkleGone() = phase == StarknerPhase.MOVE && move == StarknerMove.TWINKLE && twinkle.intangible
+    /** True while the star is gone in its twinkle or hidden in its meteor: it hurts nothing and nothing hurts it. */
+    private fun isGone() = isMoving(StarknerMove.TWINKLE) && twinkle.intangible || isMeteorHidden()
+
+    private fun isMeteorHidden() =
+        isMoving(StarknerMove.METEOR) && meteor.stage == StarknerMeteor.StarknerMeteorStage.HIDDEN
 
     /**
      * Puts in [out] the spot [TWINKLE_SIDE_OFFSET] tiles beside the player, on the side away from the star, or on the
@@ -1349,7 +1357,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     }
 
     private fun canSmashAsteroids() =
-        state != StarknerState.SLEEP && state != StarknerState.BLACKHOLE && !isTwinkleGone()
+        state != StarknerState.SLEEP && state != StarknerState.BLACKHOLE && !isGone()
 
     /**
      * Puts in [out] the meteor's landing spot: the ground top under the target, else the nearest ground top in view,
@@ -1682,7 +1690,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         debugShapes.add { if (pullFixture.isActive()) pullFixture else null }
 
         // A star smashes each asteroid it touches; the asteroid's own explosion is the bang. The hole and a star that
-        // is gone in its twinkle do not.
+        // is gone (in its twinkle, or hidden in its meteor) do not.
         val asteroidSmasher = Fixture(body, FixtureType.CONSUMER, damageableCircle)
         asteroidSmasher.setReceiver(Receivers.FILTER) { fixture ->
             fixture.getType() == FixtureType.PROJECTILE && fixture.getEntity() is Asteroid
@@ -1712,7 +1720,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         val builder = SpritesComponentBuilder()
             .sprite(RING_KEY, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 4)))
             .preProcess { _, sprite -> drawRing(sprite) }
-            .sprite(TAG, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, STAR_PRIORITY)))
+            .sprite(TAG, StarSprite())
             .preProcess { _, sprite -> drawStar(sprite) }
         for (i in 0 until GLINT_DIAGONALS_X.size) builder
             .sprite("$GLINT_KEY_PREFIX$i", GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 6)))
@@ -1731,6 +1739,25 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         return builder.build()
     }
 
+    /** The star's sprite. While the meteor star is in the ground, it draws only the part above the floor top. */
+    private inner class StarSprite : GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, STAR_PRIORITY)) {
+
+        private val clipper = FlatSpriteClipper()
+
+        override fun draw(drawer: Batch) {
+            if (!isMeteorInGround()) super.draw(drawer)
+            else if (!hidden && texture != null) clipper.draw(
+                drawer = drawer,
+                sprite = this,
+                color = color.toFloatBits(),
+                minX = -Float.MAX_VALUE,
+                maxX = Float.MAX_VALUE,
+                minY = NesPixelGrid.snap(meteor.marker.y),
+                maxY = Float.MAX_VALUE
+            )
+        }
+    }
+
     private fun drawStar(sprite: GameSprite) {
         val size = when {
             state == StarknerState.BLACKHOLE -> BLACKHOLE_SPRITE_SIZE
@@ -1738,14 +1765,17 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             else -> 2.5f
         }
         sprite.setSize(size * ConstVals.PPM)
-        sprite.priority.section = if (isMeteorInGround()) DrawingSection.BACKGROUND else DrawingSection.PLAYGROUND
-        sprite.priority.value = if (state == StarknerState.BLACKHOLE) BLACKHOLE_PRIORITY else STAR_PRIORITY
+        sprite.priority.value = when {
+            state == StarknerState.BLACKHOLE -> BLACKHOLE_PRIORITY
+            isMeteorInGround() -> STAR_IN_GROUND_PRIORITY
+            else -> STAR_PRIORITY
+        }
         sprite.setCenter(NesPixelGrid.snap(drawCenter()))
         sprite.setOriginCenter()
         if (!services.clock.paused) updateDrawnTurn()
         sprite.rotation = drawnRotation
         sprite.setFlip(drawnFlipX, false)
-        sprite.hidden = damageBlink || twinkleStarLevel() == TWINKLE_HIDDEN_LEVEL
+        sprite.hidden = damageBlink || twinkleStarLevel() == TWINKLE_HIDDEN_LEVEL || isMeteorHidden()
     }
 
     private fun updateDrawnTurn() {

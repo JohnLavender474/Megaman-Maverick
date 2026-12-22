@@ -21,8 +21,8 @@ import com.megaman.maverick.game.utils.misc.NesPixelGrid
 
 /**
  * The crater that the red Starkner's meteor leaves in the floor. It stays until the level clears its entities. The
- * star in the ground draws behind the terrain, so its part under the floor top is hidden, and this crater, in front
- * of the terrain, shows the pit around it. It is cut off where the floor ends and at the face of a higher block.
+ * star in the ground draws behind this crater and only above the floor top, so the crater shows the pit around it.
+ * The crater is cut off where the floor ends and at the face of a higher block.
  */
 class StarknerMeteorHole(services: MegaServices) : MegaGameEntity(services), ISpritesEntity {
 

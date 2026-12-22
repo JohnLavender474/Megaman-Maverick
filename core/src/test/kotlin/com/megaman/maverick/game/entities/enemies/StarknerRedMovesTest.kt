@@ -1,6 +1,8 @@
 package com.megaman.maverick.game.entities.enemies
 
 import com.badlogic.gdx.graphics.OrthographicCamera
+import com.badlogic.gdx.graphics.Texture
+import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.Intersector
@@ -17,6 +19,7 @@ import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.damage.IDamageableEntity
+import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.players.IPlayer
@@ -219,7 +222,7 @@ class StarknerRedMovesTest : DescribeSpec({
             lowest.y shouldBe (-Starkner.METEOR_BURY_DEPTH * PPM plusOrMinus 0.01f)
         }
 
-        it("leaves a crater that stays, and draws behind the terrain until it has risen out of it") {
+        it("leaves a crater that stays, and is in the ground until it has risen out of it") {
             room()
             playerBody.setCenter(5f * PPM, 0.75f * PPM)
             val starkner = spawn(
@@ -256,13 +259,12 @@ class StarknerRedMovesTest : DescribeSpec({
             )
             runUntil(starkner, StarknerPhase.MOVE)
             var steps = 0
-            while (center(starkner).y > 0f) {
+            while (holes().isEmpty()) {
                 flares().size shouldBe 0
                 engine.update(FRAME)
                 steps++
                 (steps < 1000) shouldBe true
             }
-            engine.update(FRAME)
 
             val arcs = flares().filter { it.mode == StarknerFlareMode.ARC }
             val skids = flares().filter { it.mode == StarknerFlareMode.SKID }
@@ -274,6 +276,72 @@ class StarknerRedMovesTest : DescribeSpec({
             skids.map { Math.signum(it.body.physics.velocity.x) }.toSet() shouldBe setOf(-1f, 1f)
             skids.all { it.body.physics.velocity.y == 0f } shouldBe true
             skids.forEach { it.body.getY() shouldBe (0f plusOrMinus 0.01f) }
+        }
+
+        it("waits for its fall at the landing spot, not drawn, and hurts nothing and is not hurt there") {
+            room()
+            playerBody.setCenter(5f * PPM, 0.75f * PPM)
+            val starkner = spawn(
+                position = Vector2(10f * PPM, 6f * PPM),
+                extra = props(ConstKeys.MOVES pairTo "meteor")
+            )
+            runUntil(starkner, StarknerPhase.MOVE)
+            val damageable = mockk<IDamageableEntity>()
+            starkner.canDamage(damageable) shouldBe true
+            runFor(Starkner.METEOR_RISE_TIME + Starkner.METEOR_MARKER_DELAY + 3f * FRAME)
+
+            val sprites = starkner.getComponent(SpritesComponent::class)!!
+            val view = GameRectangle(0f, -PPM, ROOM_WIDTH * PPM, 14f * PPM)
+            repeat(MathUtils.round(Starkner.METEOR_FALL_DELAY / FRAME) - 6) {
+                engine.update(FRAME)
+                sprites.preProcess(FRAME)
+                center(starkner).x shouldBe (5f * PPM plusOrMinus 0.01f)
+                starkner.body.getBounds().overlaps(view) shouldBe true
+                sprites.sprites[Starkner.TAG].hidden shouldBe true
+                starkner.canDamage(damageable) shouldBe false
+            }
+            runFor(9f * FRAME)
+
+            sprites.preProcess(FRAME)
+            (center(starkner).y > view.getMaxY()) shouldBe true
+            sprites.sprites[Starkner.TAG].hidden shouldBe false
+            starkner.canDamage(damageable) shouldBe true
+        }
+
+        it("draws in front of the terrain with nothing under the floor top while it is in the ground") {
+            room()
+            playerBody.setCenter(5f * PPM, 0.75f * PPM)
+            val starkner = spawn(
+                position = Vector2(10f * PPM, 6f * PPM),
+                extra = props(ConstKeys.MOVES pairTo "meteor")
+            )
+            runUntil(starkner, StarknerPhase.MOVE)
+            var steps = 0
+            while (holes().isEmpty()) {
+                engine.update(FRAME)
+                steps++
+                (steps < 1000) shouldBe true
+            }
+            val sprites = starkner.getComponent(SpritesComponent::class)!!
+            val star = sprites.sprites[Starkner.TAG]
+            star.setRegion(TextureRegion(testTexture(), 0, 0, 64, 64))
+            sprites.preProcess(FRAME)
+            var lowest = Float.MAX_VALUE
+            var highest = -Float.MAX_VALUE
+            val batch = mockk<Batch>(relaxed = true)
+            every { batch.draw(any<Texture>(), any<FloatArray>(), any(), any()) } answers {
+                val vertices = secondArg<FloatArray>()
+                for (i in 1 until vertices.size step 5) {
+                    lowest = minOf(lowest, vertices[i])
+                    highest = maxOf(highest, vertices[i])
+                }
+            }
+            star.draw(batch)
+
+            (star.y < 0f) shouldBe true
+            lowest shouldBe (0f plusOrMinus 0.01f)
+            highest shouldBe (star.y + star.height plusOrMinus 0.01f)
+            star.priority.section shouldBe DrawingSection.PLAYGROUND
         }
 
         it("over a pit, lands on the nearest ground ahead of the player's run") {

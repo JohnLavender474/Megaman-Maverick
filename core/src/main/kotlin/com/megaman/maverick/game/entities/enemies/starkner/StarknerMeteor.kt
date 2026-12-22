@@ -14,11 +14,12 @@ import com.megaman.maverick.game.entities.enemies.Starkner.Companion.METEOR_PULL
 import com.megaman.maverick.game.entities.enemies.Starkner.Companion.METEOR_RISE_TIME
 
 /**
- * The red meteor dive: the star rises out of the top of the view ([METEOR_RISE_TIME]) and hides there. After
- * [METEOR_MARKER_DELAY] it marks the landing spot that its caller chooses (a ground top), and after
- * [METEOR_FALL_DELAY] more it falls on a slanted line onto the mark ([METEOR_FALL_TIME]), sinks [METEOR_BURY_DEPTH]
- * tiles into the ground, stays buried for [METEOR_BURIED_TIME], and pulls itself out back to the height where the move
- * started ([METEOR_PULL_OUT_TIME]).
+ * The red meteor dive: the star rises out of the top of the view ([METEOR_RISE_TIME]) and hides. After
+ * [METEOR_MARKER_DELAY] it marks the landing spot that its caller chooses (a ground top) and waits there, still
+ * hidden, so that it is not culled while its mark is in view. After [METEOR_FALL_DELAY] more it falls from above the
+ * view on a slanted line onto the mark ([METEOR_FALL_TIME]), sinks [METEOR_BURY_DEPTH] tiles into the ground, stays
+ * buried for [METEOR_BURIED_TIME], and pulls itself out back to the height where the move started
+ * ([METEOR_PULL_OUT_TIME]).
  *
  * @param onImpact runs once, in the frame of the impact, after [position] is set to the impact point.
  */
@@ -84,7 +85,10 @@ class StarknerMeteor(private val onImpact: () -> Unit) {
             }
             StarknerMeteorStage.HIDDEN -> {
                 if (!markerSet && time >= METEOR_MARKER_DELAY) setMarker(chooseMarker)
-                if (markerSet && time >= METEOR_MARKER_DELAY + METEOR_FALL_DELAY) enter(StarknerMeteorStage.FALL)
+                if (markerSet && time >= METEOR_MARKER_DELAY + METEOR_FALL_DELAY) {
+                    position.set(fallFrom)
+                    enter(StarknerMeteorStage.FALL)
+                }
             }
             StarknerMeteorStage.FALL -> {
                 val progress = Interpolation.pow2In.apply(MathUtils.clamp(time / METEOR_FALL_TIME, 0f, 1f))
@@ -120,7 +124,7 @@ class StarknerMeteor(private val onImpact: () -> Unit) {
         val fromX = impact.x + side * offset
         if (fromX < viewMinX || fromX > viewMaxX) side = -side
         fallFrom.set(impact.x + side * offset, riseTo.y)
-        position.set(fallFrom)
+        position.set(impact)
         fallHeading = MathUtils.atan2(impact.y - fallFrom.y, impact.x - fallFrom.x) * MathUtils.radiansToDegrees
     }
 }

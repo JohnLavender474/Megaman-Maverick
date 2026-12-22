@@ -3,7 +3,7 @@ package com.megaman.maverick.game.entities.special
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.maverick.game.engine.drawables.sprites.GameSprite
 
-/** Draws the part of a sprite that is in a rectangle in one flat color, at any rotation, scale or flip. */
+/** Draws the part of a sprite that is in a rectangle, tinted in one color, at any rotation, scale or flip. */
 internal class FlatSpriteClipper {
 
     companion object {
