@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.entities.special
 
 import com.badlogic.gdx.graphics.OrthographicCamera
+import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.maps.tiled.TiledMap
@@ -1109,6 +1110,59 @@ class SandstormZoneTest : DescribeSpec({
 
         it("plays the hit louder than the loop") {
             (SoundAsset.STORM_GUST_HIT_SOUND.volume > SoundAsset.STORM_GUST_LOOP_SOUND.volume) shouldBe true
+        }
+    }
+
+    describe("the sheets on the screen") {
+
+        val sheetPriorities = listOf(
+            SandstormZone.VEIL_PRIORITY, SandstormZone.BACK_STRIPS_PRIORITY, SandstormZone.SHINE_PRIORITY,
+            SandstormZone.FRONT_STRIPS_PRIORITY, SandstormZone.FRONT_PRIORITY
+        )
+
+        fun drawnQuads(zone: SandstormZone): List<GameRectangle> {
+            val batch = mockk<Batch>(relaxed = true)
+            val quads = mutableListOf<GameRectangle>()
+            every {
+                batch.draw(
+                    any<Texture>(), any(), any(), any(), any(), any<Int>(), any<Int>(), any<Int>(), any<Int>(), any(), any()
+                )
+            } answers { quads.add(GameRectangle(arg(1), arg(2), arg(3), arg(4))) }
+            sheetPriorities.forEach { zone.drawLayer(it, batch) }
+            return quads
+        }
+
+        it("shows no quad in the calm, in a dormant zone and after the fade out of the rooms") {
+            drawnQuads(sleepingZone(offset = GUST_START + 0.5f)).size shouldBe 0
+            engine.reset()
+            val calmZone = zone(offset = 0f)
+            step(0.1f)
+            drawnQuads(calmZone).size shouldBe 0
+            engine.reset()
+
+            val zone = zone(offset = GUST_START + 0.5f)
+            step(0.1f)
+            drawnQuads(zone).isNotEmpty() shouldBe true
+            sendRoomEvent(services, EventType.BEGIN_ROOM_TRANS, stormTestRoom("other"))
+            step(StormLookTime.TAIL_DURATION + 0.1f)
+            drawnQuads(zone).size shouldBe 0
+        }
+
+        it("puts each quad on the NES pixel grid, also from a camera that is off it") {
+            camera.viewportWidth = 16f * PPM
+            camera.position.set(10f * PPM + 0.7f, 7f * PPM + 1.3f, 0f)
+            val zone = zone(offset = GUST_START + 0.5f)
+            step(0.1f)
+
+            val quads = drawnQuads(zone)
+
+            quads.isNotEmpty() shouldBe true
+            quads.forEach { quad ->
+                withClue("$quad") {
+                    quad.getX() % 2f shouldBe 0f
+                    quad.getY() % 2f shouldBe 0f
+                }
+            }
         }
     }
 
