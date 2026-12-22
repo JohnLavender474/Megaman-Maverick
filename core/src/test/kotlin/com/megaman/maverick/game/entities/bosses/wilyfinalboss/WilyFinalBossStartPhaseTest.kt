@@ -74,6 +74,21 @@ class WilyFinalBossStartPhaseTest : DescribeSpec({
             rig.ticksUntil(15f) { rig.phase2Changes.size > 0 } shouldBe true
         }
 
+        it("is ready when a player rests on a ledge with only his body over it, not while he falls past the ledge") {
+            rig = rigStartingAt(2)
+            rig.spawnBoss()
+            val body = rig.players[0].body
+            rig.playersOverGround = true
+            body.beginStep(1)
+            body.translate(0f, -0.1f * T)
+            body.endStep()
+            rig.ticks(1f)
+            rig.boss.bossComponent.phase shouldBe BossPhase.ENTRANCE
+            body.beginStep(2)
+            body.endStep()
+            rig.ticksUntil(0.1f) { rig.boss.bossComponent.phase == BossPhase.INTRO } shouldBe true
+        }
+
         it("goes on to phase 3 at its defeat") {
             rig = rigStartingAt(2)
             rig.spawnBoss()

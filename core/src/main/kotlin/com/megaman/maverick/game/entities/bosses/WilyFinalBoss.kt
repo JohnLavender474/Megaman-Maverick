@@ -157,6 +157,7 @@ import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.lights.LightSourceUtils
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.locks.MegaLockReason
+import com.megaman.maverick.game.players.bodyOverGround
 import com.megaman.maverick.game.updatables.VisualUpdatesComponent
 import com.megaman.maverick.game.utils.AnimationUtils
 import com.megaman.maverick.game.utils.GameObjectPools
@@ -177,6 +178,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /** The spawn prop of the phase that the fight starts at: 1 (the default), 2 or 3, for a phase's test room. */
         const val START_PHASE = "${ConstKeys.START}_${ConstKeys.PHASE}"
+
+        private const val REST_MAX_STEP_MOVE = 0.01f * ConstVals.PPM
 
         private const val LAZOR_MUZZLE_LEFT = "lazor_muzzle_left"
         private const val LAZOR_MUZZLE_RIGHT = "lazor_muzzle_right"
@@ -936,6 +939,16 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     override fun isReady(delta: Float) = !initSequence
 
     /**
+     * The feet fixture is narrower than the body, so a player who rests on the edge of a ledge has no feet on the ground.
+     * `bodyOverGround` alone is also true for a step while he falls past a ledge that his body clips.
+     */
+    private fun playersLanded() = players.all { player ->
+        if (player.body.isSensing(BodySense.FEET_ON_GROUND)) return@all true
+        val stepMove = player.body.getStepMove(GameObjectPools.fetch(Vector2::class))
+        (player as IBodyEntity).bodyOverGround && abs(stepMove.y) < REST_MAX_STEP_MOVE
+    }
+
+    /**
      * The ship visuals ([updateShipVisuals] and the hover bob) in a frame whose logic did not run: the boss health fill
      * holds the logic (`updatables/README.md`). In every other frame the logic updatable runs them at their place in
      * the frame, so outside the fill they look as before (run after the logic, a fly-by start would flash the arc
@@ -988,7 +1001,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             if (currentPhase != WilyFinalBossPhase.PHASE_1 && initSequence) {
                 // TODO: players.all also visits a player who is dead or waits to respawn, as in the first swoop
-                if (players.all { it.body.isSensing(BodySense.FEET_ON_GROUND) }) initSequence = false
+                if (playersLanded()) initSequence = false
                 return@add
             }
 
@@ -1051,7 +1064,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                             // TODO: players.all also visits a player who is dead or waits to respawn; such a
                             //  player never lands, so the boss would never start; skipping players who are not
                             //  present is a co-op rule for item 047
-                            if (initSequence && !players.all { it.body.isSensing(BodySense.FEET_ON_GROUND) }) return@add
+                            if (initSequence && !playersLanded()) return@add
 
                             if (phase1Handler.swoopIn(delta)) {
                                 GameLogger.debug(TAG, "update(): phase 1 - swoop: go to next state")

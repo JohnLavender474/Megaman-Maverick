@@ -165,6 +165,8 @@ internal class WilyFinalBossRig(
      */
     var bossHeld = false
 
+    var playersOverGround = false
+
     private val queued = Array<Pair<IGameEntity, Properties>>()
     private val destroyed = Array<IGameEntity>()
     private val animations = AnimationsSystem()
@@ -252,6 +254,7 @@ internal class WilyFinalBossRig(
             player.addComponent(PostActionMomentumComponent(0.1f, 1f, { 1f }, { true }, { false }, { false }))
             player.existenceState = EntityExistenceState.LIVE
             player.body.setCenter((3f + 2f * slot) * T, 2f * T)
+            player.body.putProperty(ConstKeys.BODY_OVER_GROUND, { playersOverGround })
             services.players.register(PlayerSlot(slot), player)
             players.add(player)
         }
