@@ -135,12 +135,17 @@ class StormFillAhead(
         shiftUp = shownViewTop - viewTop
     }
 
-    /** Forgets the shown picture and the one that is being filled. Does not wait for the fill. */
-    fun reset() {
+    /**
+     * Forgets the shown picture and the one that is being filled, if they are of [map]. Does not wait for the fill.
+     * Each zone that shows no storm calls this in each frame, so it must keep the pictures of another zone.
+     */
+    fun reset(map: StormRoomMap) {
         throwFailure()
-        shownMap = null
-        lateFrames = 0
-        aheadDropped = progress != Progress.FREE
+        if (shownMap === map) {
+            shownMap = null
+            lateFrames = 0
+        }
+        if (progress != Progress.FREE && ahead.map === map) aheadDropped = true
     }
 
     /** Waits until no fill reads a [StormRoomMap]. */

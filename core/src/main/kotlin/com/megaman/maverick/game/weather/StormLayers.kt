@@ -66,13 +66,13 @@ class StormLayers(private val fillExecutor: ExecutorService = StormFillAhead.dae
         backStrips.upload()
         front.upload()
         frontStrips.upload()
-        fillAhead.reset()
+        fillAheadLazy.value
         warmedUp = true
         GameLogger.log(TAG, "warmUp(): ${(System.nanoTime() - start) / 1_000_000} ms")
     }
 
-    fun resetFillAhead() {
-        if (fillAheadLazy.isInitialized()) fillAhead.reset()
+    fun resetFillAhead(map: StormRoomMap) {
+        if (fillAheadLazy.isInitialized()) fillAhead.reset(map)
     }
 
     fun awaitFill() {

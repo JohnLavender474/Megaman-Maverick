@@ -312,7 +312,7 @@ class StormFillAheadTest : DescribeSpec({
             storm.frame(1.0f)
             storm.frame(1.1f)
 
-            storm.fillAhead.reset()
+            storm.fillAhead.reset(storm.map)
             executor.runHeld()
             storm.frame(0.2f)
 
@@ -325,13 +325,34 @@ class StormFillAheadTest : DescribeSpec({
             storm.frame(1.0f)
             storm.frame(1.1f)
 
-            storm.fillAhead.reset()
+            storm.fillAhead.reset(storm.map)
             storm.frame(0.2f)
             storm.shouldShow(1.0f, 0.2f)
             executor.runHeld()
             storm.frame(0.3f)
 
             storm.shouldShow(1.0f, 0.2f)
+        }
+    }
+
+    describe("a reset by another zone, which shows no storm") {
+
+        it("in each frame keeps the shown picture and the one that is being filled") {
+            val executor = TestFillExecutor(holds = true)
+            val storm = Storm(executor)
+            val otherMap = roomMap()
+            storm.frame(1.0f)
+            storm.fillAhead.reset(otherMap)
+            storm.frame(1.1f)
+            storm.shouldShow(1.0f)
+
+            storm.fillAhead.reset(otherMap)
+            executor.runHeld()
+            storm.fillAhead.reset(otherMap)
+            storm.frame(1.2f)
+
+            storm.shouldShow(1.0f, 1.1f)
+            executor.executed shouldBe 2
         }
     }
 
@@ -352,7 +373,8 @@ class StormFillAheadTest : DescribeSpec({
         }
 
         it("throws at a reset, also when no later frame draws the storm") {
-            shouldThrow<IllegalStateException> { failedStorm().fillAhead.reset() }
+            val storm = failedStorm()
+            shouldThrow<IllegalStateException> { storm.fillAhead.reset(storm.map) }
         }
     }
 

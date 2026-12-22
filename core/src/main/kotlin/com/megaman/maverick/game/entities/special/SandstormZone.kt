@@ -817,7 +817,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         shineSprite.hidden = true
         frontStripsSprite.hidden = true
         frontSprite.hidden = true
-        services.stormLayers.resetFillAhead()
+        services.stormLayers.resetFillAhead(roomMap)
     }
 
     // TODO: the layers are fixed to an upright view, so a turned camera shows them unturned; no storm room turns the
