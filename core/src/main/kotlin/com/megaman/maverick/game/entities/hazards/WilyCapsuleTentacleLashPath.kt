@@ -37,6 +37,7 @@ import kotlin.math.tan
  *
  * A stab so close to the anchor that the windup has no room for the full turn gets no lash (owner, 2026-12-21).
  */
+// TODO: delete with its test when the owner accepts WilyCapsuleTentacleRecoilPath, which replaces it (077j)
 class WilyCapsuleTentacleLashPath {
 
     companion object {

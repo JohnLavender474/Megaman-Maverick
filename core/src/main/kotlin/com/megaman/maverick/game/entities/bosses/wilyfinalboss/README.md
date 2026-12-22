@@ -372,39 +372,31 @@ stateDiagram-v2
   charging hull) go to the
   locked aim, while a dive's grab spots come from Mega Man's place at the dive start. The lunges of phase 2 are simple stabs (`CLAW_LUNGE_SPEED`, 11 / 13 tiles per second). A charge's tell also leans the
   hull toward the aim.
-- The claw that lunges or pins lashes when its stab ends (after its pause, its pin hold or its stick). A lash is a
-  swing on `WilyCapsuleTentacleLashPath` that never turns tighter than 1.5 tiles (owner, 2026-12-20, the snake
-  rebuild): the tip backs up its straight body (the line from the anchor to the stab) at least 1 tile and as far as
-  its turn needs, up to 5 tiles and 1 tile short of the anchor (0.4 s in both modes: the cue); then one ease (slow
-  start, fast middle, peak twice `CLAW_LASH_SPEED`) brings it back down that line, turns it on a 1.5-tile circle into
-  the sweep at the stab's height, carries it forward 6 tiles past the stab, up a quarter ellipse (2.5 tiles wide, up
-  to 4 tall, no tighter than 1.5) and straight on to the anchor's height, 0.75 tiles past it, and it settles back in
-  0.25 s before it returns. A sweep with no room for its turns before `lashBounds` (clear of the wall steps) goes the
-  other way. The tip of a floor stab sweeps the floor at shin height. The arc's place comes from Mega Man's place at
-  the swing's start: it rises 2 tiles or more from him (past him or short of him), so it does not come up under him;
-  a swing whose turns would leave the rise near him goes the other way when that way rises clear with a full turn.
-  The curl goes up or down (owner, 2026-12-21), picked once, at the swing's start: down when Mega Man's center is more
-  than 0.5 tiles under the stab, else up. A downward curl is the mirror of the upward one, at the same x: the quarter
-  ellipse, then straight down. Its overshoot ends 0.75 tiles (a floor stab's tip height) over the highest ground under
-  the arc and the claw (`lashGrounds`: the floor, the bumps, the wall steps), and it settles back up 0.75 tiles. It
-  needs 1.5 tiles of drop, so a stab 3 tiles or more over that ground; a lower stab, a floor stab included, curls up,
-  and so does a swing whose arc would come down within 2 tiles of Mega Man on both sides.
-  A stab that ends too close to the anchor for the windup to back up as far as the full 1.5-tile turn needs gets no
-  lash: the claw returns (owner, 2026-12-21). A stab straight down needs 2.5 tiles of line; a floor stab always has room.
-  The pin's follow-up claw (the brawl) and the dive's claws do not lash.
+- A lunge or a pin is one motion: stab, bite, recoil (owner, 2026-12-22: "think of a snake"). The stab springs to its
+  speed, goes straight to the locked aim and eases to 3 tiles per second over its last 1.5 tiles. In the air the claw
+  flows on into the recoil in the same frame; in the floor it sticks first, its body slack and waving.
+- The recoil (`WilyCapsuleTentacleRecoilPath`) is one B-spline from the bite, at the tip's velocity there, to the live
+  idle point: the tip draws back up its body, sweeps up to 6 tiles sideways just over the bite's height, curls up, or
+  down when Mega Man's center is more than 0.5 tiles under the bite, and goes home on an S, slowing into the idle
+  drift (about 2.25 s; a pin in the air loads its sweep 0.28 s longer). It peaks at no more than twice
+  `CLAW_LASH_SPEED`. The curl keeps 2 tiles from Mega Man's x at the bite, inside `lashBounds`, or the sweep goes the
+  other way; a downward curl stays a floor stab's height over `lashGrounds` and needs 1.5 tiles of drop. A stab
+  shorter than 2.5 tiles, the pin's follow-up claw (the brawl) and a called-off lash recoil with no sweep. The dive's
+  claws do not lash.
 - The claw body is a snake (`WilyCapsuleTentacleChain`, owner 2026-12-20, the snake rebuild,
   `temp/.../snake-reference/model.md`): the claw (the head) leads and the body is the trail it drew, 64 stored points
   from the head to the anchor. The arm draws the anchor joint, 3 joints and the claw
   (`WilyCapsuleTentacle.SEGMENT_COUNT` 4 links), evenly spaced by arc length along the drawn body in every move. A slither wave travels from the head to
   the anchor (`WAVE_AMPLITUDE` 0.35 tiles while the claw travels, `WAVE_AMPLITUDE_IDLE` 0.25 while it hangs,
-  `WAVE_LENGTH` 5 tiles, `WAVE_PERIOD` 1.6 s), zero at the head and at the anchor, so no joint is more than 0.35
-  tiles off the head's path. A stab, a stick or a lash snaps the body straight in 0.15 s (`STRAIGHTEN_TIME`); after
-  it the slither melts back in over 0.45 s (`MELT_TIME`). A head that moves back against its body (a return, a
-  lash's windup, a lifted foot) cuts the body where it is, so the arm backs along its body with no fold; a hanging or
+  `WAVE_LENGTH` 5 tiles, `WAVE_PERIOD` 1.6 s), zero at the head and at the anchor, so no joint of a
+  held move is more than 0.35 tiles off the head's path. A stab blends the body straight between 35% and 85% of its
+  way; after it the slither melts back in over 0.45 s (`MELT_TIME`). In a stab and a recoil the body bends between its
+  ends; a recoil's wave is wider (0.5 tiles) and its middle sways up to 1.1 tiles behind the head and swings past
+  (`SWAY_LAG`). A head that moves back against its body (a held move's return, a lifted foot) cuts the body where it is, so the arm backs along its body with no fold; a hanging or
   holding head bends the body between its ends and relaxes it straight in 0.8 s; the body is at most 10 tiles long
   and reels in at up to 12 tiles per second when it is much longer than the anchor-to-head distance (a walking foot
   that comes back near the capsule). The joints hurt and bounce Mega Man's shots off, so the whole body is a hazard.
-- A return backs the claw along its body at 18 tiles per second until the body is 1 tile longer than the hang
+- The return of a held move backs the claw along its body at 18 tiles per second until the body is 1 tile longer than the hang
   distance; then the idle follow takes the head home from where it is, at the speed it had.
 - An idle claw's head follows its pose plus its drift (`WilyCapsuleClawDrift`: three sines per axis, 0.6, 0.35 and
   0.2 tiles in x over 11.3, 6.7 and 3.9 s, and 0.45, 0.25 and 0.15 tiles in y over 9.1, 5.3 and 3.1 s, phases and
@@ -418,7 +410,7 @@ stateDiagram-v2
   directly; the boss sets the body center to its hull center each frame, so the fixtures move with the hull.
 - A downward SIMPLE stab at a grounded Mega Man goes on to the floor; a claw that reaches it sticks there
   (`WilyCapsuleTentacle.STICK_DURATION`), and the hull is pulled down toward it: the punish window of a dodge. A
-  lunge's or a pin's claw then lashes along the floor.
+  lunge's or a pin's claw then sweeps along the floor.
 - A new hit on Mega Man starts the gloat: the capsule holds still and laughs, the state timers and the cannon clock
   stop, and no claw stays stuck or lashes (`WilyCapsuleTentacle.retract`). Orbs that are out keep their own clock.
 
@@ -445,9 +437,9 @@ stateDiagram-v2
   warm-up.
 - Flames are decorative: no fixtures, no damage. So are the break-up's pieces, chunks, junk and effects.
 - An arm keeps the anchor joint, 3 joints and the claw, evenly spaced along the drawn body in every move; the body
-  follows the head's trail and no joint leaves it by more than the slither (0.35 tiles); a strike's body is straight
-  within 0.15 s; a return backs along its body; the scripted head paths (the lash, the dive reach, the walk steps, the
-  tells, the return) turn no tighter than 1.5 tiles; the idle head never lunges (at most 10 tiles per second from its
+  of a held move follows the head's trail and no joint leaves it by more than the slither (0.35 tiles); a stab's body is
+  straight near full stretch; the head's velocity never jumps from a stab to its idle drift, but at a floor stick; a
+  held move's return backs along its body; the paths of the held moves and the tells turn no tighter than 1.5 tiles; the idle head never lunges (at most 10 tiles per second from its
   anchor) and its drift stays bounded and out of sync between the claws; a claw draws no path line
   (`WilyFinalBossPhase2ClawBodyTest`, `WilyCapsuleTentacleChainTest`, `WilyCapsuleTentacleLashPathTest`,
   `WilyCapsuleClawDriftTest`).
@@ -475,14 +467,14 @@ stateDiagram-v2
 - Flame animation defs stay out of the boss's `animDefs`: its `init()` adds a `_frozen` def for each key there.
 - Phase 2 keeps rest windows in both modes: hard mode shortens the hops, the settles, the rests and the walk's descent,
   lifts and shifts, never the tells (1.5 s, 1.4 s for a lunge and a pin) or the aim locks (0.5 s) (also a step's hang
-  and chops and a lash's windup), the stamp speed or the punish windows (the stuck
+  and chops), the stamp speed or the punish windows (the stuck
   claw, the collapse). The delays between attacks (hops, settles, tells, aim locks, the pin follow, rests) keep their
   values when the attacks change speed (`WilyFinalBossPhase2WhipTest` pins them). The cadence stays lively (owner,
   2026-12-20, round 5: the gaps felt very long): the mean time from an attack's end to the next attack's start, tell
   included, stays at or under the cadence of `9a3e03a45` in each health stage and mode, and hard mode's gaps are
   clearly shorter than normal's through the hops, the settles and the rests (`WilyFinalBossPhase2CadenceTest`).
 - A dodge of a lash must stay possible with a reaction of 0.4 s (normal) or 0.3 s
-  (hard) after a cue (the stab, the stick or the windup); the lash's tip is 1.5 tiles past its stab no sooner than
+  (hard) after a cue (the stab or the stick); the lash's tip is 1.5 tiles past its stab no sooner than
   0.2 s after that reaction, it never dips under its stab before a downward curl, and its curl, up or
   down, keeps 2 tiles from Mega Man (`WilyFinalBossPhase2WhipTest`, `WilyFinalBossPhase2LashCurlTest`,
   `WilyCapsuleTentacleLashPathTest`).

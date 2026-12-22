@@ -14,7 +14,8 @@ import kotlin.math.sqrt
  * the anchor (index 0) to the head (the last index), evenly spaced along the drawn body.
  *
  * Each frame:
- * - in [BodyMode.CARRIED] and [BodyMode.HELD] (the head hangs or holds, so it lays no trail) the body bends between
+ * - in [BodyMode.CARRIED], [BodyMode.HELD], [BodyMode.STRIKE] and [BodyMode.RECOIL] the head lays no trail (a strike
+ *   and its recoil turn back on themselves, and a trail would fold and kink there): the body bends between
  *   its ends: each point moves by the head's move and the anchor's move, weighted by its place along the body; else
  *   the anchor's move carries the body, weighted from 0 at the head to 1 at the anchor (the head is set in the room);
  * - the head grows the trail at its front; a head that moves backward (against the body's direction half a tile to a
@@ -29,12 +30,15 @@ import kotlin.math.sqrt
  *   into the capsule, so the body never folds up between them;
  * - a body whose head hangs or holds still relaxes toward the straight anchor-to-head line ([RELAX_TIME]), and so
  *   does a body whose head is near the anchor ([NEAR_LENGTH]);
- * - [BodyMode.STRAIGHT] (a stab, a stick, a lash) snaps the body straight in [STRAIGHTEN_TIME] and resets the trail;
- *   after it the slither melts back in over [MELT_TIME].
+ * - [BodyMode.STRIKE] (a stab) blends the body toward the straight line by [straightGoal], and [BodyMode.STRAIGHT]
+ *   fully, in [STRAIGHTEN_TIME] at the fastest; a body that got fully straight resets the trail. After it the slither
+ *   melts back in over [MELT_TIME];
+ * - in [BodyMode.RECOIL] the middle of the body also lags the head's sideways move on a loose spring ([SWAY_RATE],
+ *   [SWAY_DAMPING]), so it swings past when the head slows.
  *
  * The slither is a wave that travels from the head to the anchor, added only to the drawn body: zero at the head
  * (the claw stays on its path) and at the anchor, and never more than the amplitude off the stored body, because
- * each sample moves at most the amplitude along its normal.
+ * each sample moves at most the amplitude along its normal. The sway of a recoil adds to it, up to [SWAY_MAX].
  */
 class WilyCapsuleTentacleChain(val pointCount: Int) {
 
@@ -70,6 +74,9 @@ class WilyCapsuleTentacleChain(val pointCount: Int) {
         const val WAVE_AMPLITUDE = 0.35f
         const val WAVE_AMPLITUDE_IDLE = 0.25f
 
+        /** The same for a recoil: the wave of a snake that draws back. */
+        const val WAVE_AMPLITUDE_RECOIL = 0.5f
+
         /** Tiles of body per wave, and seconds for a wave to pass a point: it runs about 3 tiles per second. */
         const val WAVE_LENGTH = 5f
         const val WAVE_PERIOD = 1.6f
@@ -85,6 +92,17 @@ class WilyCapsuleTentacleChain(val pointCount: Int) {
 
         /** The same for a body whose head backs off it ([BACK_RADIUS]). */
         const val BACK_OFF_RELAX_TIME = 0.05f
+
+        /** The same for a recoiling body: it keeps the bends of its strike for a moment. */
+        const val RECOIL_RELAX_TIME = 0.35f
+
+        /** A recoil's sway: seconds of the head's sideways move that the middle lags, at most [SWAY_MAX] tiles. */
+        const val SWAY_LAG = 0.12f
+        const val SWAY_MAX = 1.1f
+
+        /** The sway's spring: radians per second, and the damping ratio (under 1: it swings past). */
+        const val SWAY_RATE = 9f
+        const val SWAY_DAMPING = 0.35f
 
         /** Seconds for the body to snap straight in a strike, and to melt back into the slither after it. */
         const val STRAIGHTEN_TIME = 0.15f
@@ -108,6 +126,12 @@ class WilyCapsuleTentacleChain(val pointCount: Int) {
         /** The head returns: as [TRAVEL], and the body straightens fast ([RETURN_RELAX_TIME]). */
         RETURN,
 
+        /** The head draws back from a strike: the body bends, waves wide and sways behind the head. */
+        RECOIL,
+
+        /** A strike that stretches out: the body bends between its ends and straightens by [straightGoal]. */
+        STRIKE,
+
         /** A strike: the body snaps straight from the anchor to the head. */
         STRAIGHT
     }
@@ -125,6 +149,11 @@ class WilyCapsuleTentacleChain(val pointCount: Int) {
     private var waveScale = WAVE_AMPLITUDE_IDLE / WAVE_AMPLITUDE
     private var straightness = 0f
     private var backsOff = false
+    private var sway = 0f
+    private var swayVelocity = 0f
+
+    /** How straight a [BodyMode.STRIKE] wants the body, from 0 (its trail with the slither) to 1 (a line). */
+    var straightGoal = 0f
 
     /** The length of the stored body (game px), along it. */
     var bodyLength = 0f
@@ -146,6 +175,9 @@ class WilyCapsuleTentacleChain(val pointCount: Int) {
         time = 0f
         waveScale = WAVE_AMPLITUDE_IDLE / WAVE_AMPLITUDE
         straightness = 0f
+        straightGoal = 0f
+        sway = 0f
+        swayVelocity = 0f
         lastAnchor.set(anchor)
         lastHead.set(head)
         for (i in 0 until DENSE) body[i].set(head).lerp(anchor, i.toFloat() / (DENSE - 1))
@@ -196,14 +228,21 @@ class WilyCapsuleTentacleChain(val pointCount: Int) {
 
     fun update(delta: Float, anchor: Vector2, head: Vector2, mode: BodyMode) {
         time = (time + delta) % WAVE_PERIOD
+        updateSway(
+            delta = delta,
+            anchor = anchor,
+            head = head,
+            driven = mode == BodyMode.RECOIL
+        )
         carry(
             anchor = anchor,
             head = head,
-            bends = mode == BodyMode.CARRIED || mode == BodyMode.HELD
+            bends = mode != BodyMode.TRAVEL && mode != BodyMode.RETURN && mode != BodyMode.STRAIGHT
         )
         growTrail(anchor = anchor, head = head)
         fitLength(delta = delta, anchor = anchor, head = head)
         val relaxTime = when {
+            mode == BodyMode.RECOIL -> RECOIL_RELAX_TIME
             backsOff -> BACK_OFF_RELAX_TIME
             mode == BodyMode.RETURN -> RETURN_RELAX_TIME
             mode == BodyMode.CARRIED || mode == BodyMode.HELD -> RELAX_TIME
@@ -212,15 +251,35 @@ class WilyCapsuleTentacleChain(val pointCount: Int) {
         if (relaxTime > 0f) relax(anchor = anchor, head = head, ratio = 1f - exp(-delta / relaxTime))
         val near = 1f - head.dst(anchor) / (NEAR_LENGTH * ConstVals.PPM)
         if (near > 0f) relax(anchor = anchor, head = head, ratio = near)
-        val wantsStraight = mode == BodyMode.STRAIGHT
-        straightness = if (wantsStraight) minOf(1f, straightness + delta / STRAIGHTEN_TIME)
-        else maxOf(0f, straightness - delta / MELT_TIME)
+        val wantStraight = when (mode) {
+            BodyMode.STRAIGHT -> 1f
+            BodyMode.STRIKE -> straightGoal
+            else -> 0f
+        }
+        straightness += (wantStraight - straightness).coerceIn(-delta / MELT_TIME, delta / STRAIGHTEN_TIME)
         if (straightness >= 0.999f) relax(anchor = anchor, head = head, ratio = 1f)
-        val wantScale = if (mode == BodyMode.CARRIED) WAVE_AMPLITUDE_IDLE / WAVE_AMPLITUDE else 1f
+        val wantScale = when (mode) {
+            BodyMode.CARRIED -> WAVE_AMPLITUDE_IDLE / WAVE_AMPLITUDE
+            BodyMode.RECOIL -> WAVE_AMPLITUDE_RECOIL / WAVE_AMPLITUDE
+            else -> 1f
+        }
         val step = delta / WAVE_EASE_TIME
         waveScale += (wantScale - waveScale).coerceIn(-step, step)
         bodyLength = polylineLength(pts = body, size = DENSE)
         render(anchor = anchor, head = head)
+    }
+
+    private fun updateSway(delta: Float, anchor: Vector2, head: Vector2, driven: Boolean) {
+        if (delta <= 0f) return
+        val length = head.dst(anchor)
+        var goal = 0f
+        if (driven && length > 0.001f) {
+            val sideSpeed = ((head.y - lastHead.y) * (head.x - anchor.x) - (head.x - lastHead.x) * (head.y - anchor.y)) /
+                (length * delta)
+            goal = (-sideSpeed * SWAY_LAG).coerceIn(-SWAY_MAX * ConstVals.PPM, SWAY_MAX * ConstVals.PPM)
+        }
+        swayVelocity += (SWAY_RATE * SWAY_RATE * (goal - sway) - 2f * SWAY_DAMPING * SWAY_RATE * swayVelocity) * delta
+        sway += swayVelocity * delta
     }
 
     private fun carry(anchor: Vector2, head: Vector2, bends: Boolean) {
@@ -323,6 +382,9 @@ class WilyCapsuleTentacleChain(val pointCount: Int) {
         val straight = smoothstep(straightness)
         val amplitude = WAVE_AMPLITUDE * ConstVals.PPM * waveScale * (1f - straight)
         val wavePhase = MathUtils.PI2 * time / WAVE_PERIOD
+        val chord = maxOf(head.dst(anchor), 0.001f)
+        val swayX = -(head.y - anchor.y) / chord * sway
+        val swayY = (head.x - anchor.x) / chord * sway
         for (i in 0 until DENSE) {
             val along = i.toFloat() / (DENSE - 1)
             val before = body[maxOf(0, i - NORMAL_REACH)]
@@ -342,8 +404,9 @@ class WilyCapsuleTentacleChain(val pointCount: Int) {
                 MathUtils.sin(MathUtils.PI2 * arc / WAVE_LENGTH - wavePhase)
             val lineX = head.x + (anchor.x - head.x) * along
             val lineY = head.y + (anchor.y - head.y) * along
-            val x = body[i].x - ty * side
-            val y = body[i].y + tx * side
+            val swayShare = MathUtils.sin(MathUtils.PI * along)
+            val x = body[i].x - ty * side + swayX * swayShare
+            val y = body[i].y + tx * side + swayY * swayShare
             drawn[i].set(x + (lineX - x) * straight, y + (lineY - y) * straight)
         }
         drawn[0].set(head)

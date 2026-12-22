@@ -62,8 +62,23 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         private const val LUNGE_PAUSE_DURATION = 0.15f
         private const val RETURN_SPEED = 18f
 
-        // Pin hold
-        private const val PIN_DURATION = 0.35f
+        /**
+         * A SIMPLE stab springs from rest to its speed at [STAB_ACCELERATION] (tiles per second squared), and eases to
+         * [BITE_SPEED] over its last [BITE_EASE_DISTANCE] (tiles).
+         */
+        private const val STAB_ACCELERATION = 150f
+        private const val BITE_SPEED = 3f
+        private const val BITE_EASE_DISTANCE = 1.5f
+
+        /** The body blends straight between these shares of the stab's way. */
+        private const val STRETCH_START = 0.35f
+        private const val STRETCH_END = 0.85f
+
+        /** A stab shorter than this (tiles, from the anchor) recoils with no sweep. */
+        private const val MIN_LASH_LINE = 2.5f
+
+        /** A recoil's sweep peaks at no more than this many times the lash speed. */
+        private const val LASH_PEAK_SCALE = 2f
 
         // Floor stab: the tip stops this far above the floor, so the blade bites into it
         const val FLOOR_TIP_HEIGHT = 0.75f
@@ -213,19 +228,24 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     private val coilBackTarget = Vector2()
 
     private var pinned = false
-    private var pinTimer = 0f
 
     private var stabsFloor = false
 
     private var lashSpeed = 0f
     private var lashPending = false
-    private var lashDirection = 1f
-    private val lashPath = WilyCapsuleTentacleLashPath()
+    private var stabSpeed = 0f
+    private var stabLength = 0f
+    private val tipVelocity = Vector2()
+    private val lastTip = Vector2()
+
+    /** The claw draws back from a stab on [recoilPath]; a held move returns on its own ([updateReturn]). */
+    private var recoiling = false
+    private val recoilPath = WilyCapsuleTentacleRecoilPath()
+    private val recoilBody = Vector2()
 
     /**
-     * The claw lashes: it winds up, sweeps sideways at the height of its stab and curls up over its anchor's height,
-     * or down toward the floor when Mega Man is below the stab ([WilyCapsuleTentacleLashPath]), before it returns, so
-     * the return never cuts back through the floor it swept.
+     * The recoil sweeps sideways at the height of its stab and curls up, or down toward the floor when Mega Man is
+     * below the stab ([WilyCapsuleTentacleRecoilPath]); false once it only goes home.
      */
     var lashing = false
         private set
@@ -298,13 +318,16 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         pauseTimer = 0f
 
         pinned = false
-        pinTimer = 0f
 
         stabsFloor = false
         stuckInFloor = false
         lashSpeed = 0f
         lashPending = false
         lashing = false
+        recoiling = false
+        stabSpeed = 0f
+        stabLength = 0f
+        tipVelocity.setZero()
         holding = false
         plantsOnArrival = false
         holdSpeed = 0f
@@ -331,6 +354,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
         currentIdleTarget.set(anchor).add(idleOffsetGoal)
         currentTipTarget.set(currentIdleTarget)
+        lastTip.set(currentTipTarget)
         lastIdleHead.set(currentIdleTarget)
         idleFollowOffset.set(idleOffsetGoal)
         idleFollowVelocity.setZero()
@@ -400,8 +424,8 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
      * @param floorY the floor under the target. A SIMPLE stab that points down then goes on to the floor at the
      * target's x and sticks there for [STICK_DURATION]; other lunge types ignore it.
      * @param speed the speed of the lunge toward its target, in tiles per second.
-     * @param lashSpeed above 0, the claw lashes at this speed (tiles per second) when the stab ends (after its pause,
-     * its pin or its stick), inside [lashBounds]; 0 for a plain return.
+     * @param lashSpeed above 0, the recoil of the stab sweeps sideways at about this speed (tiles per second), inside
+     * [lashBounds]; 0 for a recoil straight home.
      */
     fun lunge(
         target: Vector2 = targetPlayer.body.getCenter(),
@@ -419,6 +443,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         this.lashSpeed = lashSpeed
         lashPending = lashSpeed > 0f
         lashing = false
+        stabSpeed = 0f
         lungePhase = 0
         coilingBack = false
         currentLungeType = lungeType
@@ -453,11 +478,14 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
             }
         }
 
+        stabLength = lungeTarget.dst(currentTipTarget)
         tentacle!!.setState(TentacleState.LUNGING)
     }
 
     /**
-     * @param floorY as in [lunge]; a pin that sticks in the floor holds for [STICK_DURATION], not the pin time.
+     * A lunge whose recoil loads its sweep a moment longer.
+     *
+     * @param floorY as in [lunge]; a pin that sticks in the floor holds for [STICK_DURATION], with no longer load.
      * @param speed as in [lunge].
      * @param lashSpeed as in [lunge].
      */
@@ -473,7 +501,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         }
 
         pinned = true
-        pinTimer = 0f
 
         lunge(
             target = target,
@@ -639,8 +666,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         stuckInFloor = false
         pinned = false
         lashPending = false
-        lashing = false
-        startReturn()
+        startRecoil(velocity = tipVelocity)
     }
 
     /** The return backs the head along its body first ([updateReturn]). */
@@ -649,28 +675,37 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         tentacle!!.setState(TentacleState.RETURNING)
     }
 
-    /** Ends a stab: the claw lashes when its lunge asked for it and the lash has room to turn, else it returns. */
-    private fun endStab() {
-        if (!lashPending) {
-            startReturn()
-            return
-        }
-        lashPending = false
-        lashDirection = lashDirectionFrom(currentTipTarget.x)
-        val lineX = currentTipTarget.x - anchor.x
-        val lineY = currentTipTarget.y - anchor.y
-        val lineLength = sqrt(lineX * lineX + lineY * lineY)
-        lashing = lashPath.beginWindup(
-            fromX = currentTipTarget.x,
-            fromY = currentTipTarget.y,
-            lineX = if (lineLength < 0.001f) 0f else lineX / lineLength,
-            lineY = if (lineLength < 0.001f) -1f else lineY / lineLength,
-            lineLength = lineLength,
-            sweepDirection = lashDirection,
-            boundsMinX = lashBounds.getX(),
-            boundsMaxX = lashBounds.getMaxX()
+    /**
+     * The tip flows from its bite, or from where it is, back home, from [velocity] (game px per second): with a sweep
+     * when the lunge asked for one and the stab is long enough.
+     */
+    private fun startRecoil(velocity: Vector2) {
+        recoilBody.set(currentTipTarget).sub(anchor)
+        val lineLength = recoilBody.len()
+        if (lineLength < 0.001f) recoilBody.set(0f, -1f) else recoilBody.scl(1f / lineLength)
+        lashing = lashPending && lineLength >= MIN_LASH_LINE * ConstVals.PPM
+        if (lashing) recoilPath.beginSweep(
+            from = currentTipTarget,
+            velocity = velocity,
+            body = recoilBody,
+            home = currentIdleTarget,
+            megaman = targetPlayer.body.getCenter(),
+            sweepDirection = lashDirectionFrom(currentTipTarget.x),
+            lingers = pinned,
+            bounds = lashBounds,
+            grounds = lashGrounds,
+            peakSpeed = LASH_PEAK_SCALE * lashSpeed
+        ) else recoilPath.beginPlain(
+            from = currentTipTarget,
+            velocity = velocity,
+            body = recoilBody,
+            home = currentIdleTarget,
+            peakSpeed = RETURN_SPEED
         )
-        if (lashing) tentacle!!.setState(TentacleState.LUNGING) else startReturn()
+        lashPending = false
+        pinned = false
+        recoiling = true
+        tentacle!!.setState(if (lashing) TentacleState.LUNGING else TentacleState.RETURNING)
     }
 
     /** The lash sweeps toward Mega Man, or toward the anchor's side when he is in line with the stab at [stabX]. */
@@ -771,14 +806,16 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
             }
 
             TentacleState.LUNGING -> when {
-                lashing -> updateLash(delta)
+                recoiling -> updateRecoil(delta)
                 holding -> updateHeldMove(delta)
                 else -> updateStab(delta)
             }
 
             TentacleState.PAUSING -> updatePause(delta)
-            TentacleState.RETURNING -> updateReturn(delta)
+            TentacleState.RETURNING -> if (recoiling) updateRecoil(delta) else updateReturn(delta)
         }
+        if (delta > 0f) tipVelocity.set(currentTipTarget).sub(lastTip).scl(1f / delta)
+        lastTip.set(currentTipTarget)
 
         logTimer += delta
         if (logTimer >= LOG_INTERVAL) {
@@ -853,21 +890,47 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         lastIdleHead.set(currentIdleTarget)
     }
 
-    /** A stab (or a coil): the tip moves straight to its target at [lungingTipSpeed]. */
+    /**
+     * A stab (or a coil): the tip moves straight to its target. A SIMPLE stab eases in and out ([easedStabSpeed]), and
+     * one that bites in the air flows into its recoil in the same frame.
+     */
     private fun updateStab(delta: Float) {
+        val simple = currentLungeType == LungeType.SIMPLE
         val target = if (coilingBack) coilBackTarget else lungeTarget
         val dx = target.x - currentTipTarget.x
         val dy = target.y - currentTipTarget.y
         val dist = sqrt((dx * dx + dy * dy).toDouble()).toFloat()
-        val step = lungingTipSpeed() * delta * ConstVals.PPM
-        if (dist <= step) {
-            currentTipTarget.set(target)
-            if (coilingBack) coilingBack = false else arrive()
-        } else {
+        if (simple) stabSpeed = easedStabSpeed(distance = dist / ConstVals.PPM, delta = delta)
+        val speed = if (simple) stabSpeed else lungingTipSpeed()
+        val step = speed * delta * ConstVals.PPM
+        if (dist > step) {
             currentTipTarget.x += dx / dist * step
             currentTipTarget.y += dy / dist * step
+        } else {
+            currentTipTarget.set(target)
+            if (coilingBack) coilingBack = false
+            else if (simple && !stabsFloor) {
+                val velocity = GameObjectPools.fetch(Vector2::class)
+                if (dist > 0.001f) velocity.set(dx, dy).scl(speed * ConstVals.PPM / dist) else velocity.setZero()
+                startRecoil(velocity)
+                updateRecoil(if (step > 0f) delta * (1f - dist / step) else 0f)
+            } else arrive()
+        }
+        if (simple && stabLength > 0f) {
+            val done = 1f - currentTipTarget.dst(target) / stabLength
+            chain.straightGoal = ((done - STRETCH_START) / (STRETCH_END - STRETCH_START)).coerceIn(0f, 1f)
         }
         tentacle!!.setTarget(currentTipTarget)
+    }
+
+    /** The speed (tiles per second) of a SIMPLE stab with [distance] (tiles) to go. */
+    private fun easedStabSpeed(distance: Float, delta: Float): Float {
+        val braking = (lungeSpeed * lungeSpeed - BITE_SPEED * BITE_SPEED) / BITE_EASE_DISTANCE
+        return minOf(
+            stabSpeed + STAB_ACCELERATION * delta,
+            lungeSpeed,
+            sqrt(BITE_SPEED * BITE_SPEED + braking * distance)
+        )
     }
 
     /** A held move: the head backs along its body, then follows its planned path ([planHeldMove]) at the hold speed. */
@@ -925,15 +988,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
             if (floorContactTime >= STICK_DURATION) {
                 stuckInFloor = false
                 pinned = false
-                endStab()
-            }
-            return
-        }
-        if (pinned) {
-            pinTimer += delta
-            if (pinTimer >= PIN_DURATION) {
-                pinned = false
-                endStab()
+                startRecoil(velocity = GameObjectPools.fetch(Vector2::class).setZero())
             }
             return
         }
@@ -941,7 +996,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         if (pauseTimer < LUNGE_PAUSE_DURATION) return
         pauseTimer = 0f
         when (currentLungeType) {
-            LungeType.SIMPLE -> endStab()
+            LungeType.SIMPLE -> error("A SIMPLE stab recoils from its bite or its stick, with no pause")
 
             LungeType.MULTI_STEP -> {
                 if (lungePhase == 0) {
@@ -988,7 +1043,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     }
 
     /**
-     * The return: the head backs along its body at [RETURN_SPEED] until the body is [HOME_LEAD] longer than the rest
+     * The return of a held move, or of a stab that is not SIMPLE: the head backs along its body at [RETURN_SPEED] until the body is [HOME_LEAD] longer than the rest
      * distance. After a short stab at a platform rider it backs on until it is out of the keep-out box, at most to the
      * anchor, where it waits while a pulled hull holds the anchor in the box. Then the claw is idle, and the idle head's
      * follow ([IDLE_FOLLOW_RATE]) takes the head home from where it is, at the speed and in the direction it backed, so
@@ -1017,45 +1072,44 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     /** The speed (tiles per second) of the tip in a lunge or a coil. */
     private fun lungingTipSpeed() = if (coilingBack) COIL_BACK_SPEED else lungeSpeed
 
-    /**
-     * Moves the tip along its lash: at the windup's end the swing starts, aimed from Mega Man's place then; at the
-     * settle's end the claw returns.
-     */
-    private fun updateLash(delta: Float) {
-        lashPath.update(delta)
-        if (lashPath.windupDone) {
-            val megamanCenter = targetPlayer.body.getCenter()
-            lashPath.beginSwing(
-                anchorY = anchor.y,
-                megamanX = megamanCenter.x,
-                megamanY = megamanCenter.y,
-                lashSpeed = lashSpeed,
-                grounds = lashGrounds
-            )
-        }
-        lashPath.tip(currentTipTarget)
+    /** Moves the tip along its recoil; at its end the tip is on the idle head, and the claw is idle. */
+    private fun updateRecoil(delta: Float) {
+        recoilPath.update(
+            delta = delta,
+            home = currentIdleTarget,
+            out = currentTipTarget
+        )
         tentacle!!.setTarget(currentTipTarget)
-        if (lashPath.phase == WilyCapsuleTentacleLashPath.LashPathPhase.DONE) {
+        if (lashing && !recoilPath.sweeping) {
             lashing = false
-            startReturn()
+            tentacle!!.setState(TentacleState.RETURNING)
         }
+        if (!recoilPath.done) return
+        lashing = false
+        recoiling = false
+        tentacle!!.setState(TentacleState.IDLE)
     }
 
     /**
-     * Moves the body after the head (the snake, [WilyCapsuleTentacleChain]): a stab, a stick and a lash snap it
-     * straight; a held move or a return lets it follow the head's trail with the slither; an idle claw hangs. The
-     * joints, the scissor and the debug lines follow the chain's points, evenly spaced along the body.
+     * Moves the body after the head (the snake, [WilyCapsuleTentacleChain]): a stab stretches it
+     * straight; a recoil bends it with a wide wave and a sway behind the head; a held move or a return lets it follow
+     * the head's trail with the slither; an idle claw hangs, and the body of a stuck one is slack. The joints, the scissor and the debug lines follow the chain's points, evenly spaced along the body.
      */
     private fun updateChain(delta: Float) {
         val mode = when (tentacle!!.getState()) {
             TentacleState.IDLE -> WilyCapsuleTentacleChain.BodyMode.CARRIED
-            TentacleState.LUNGING -> if (holding) WilyCapsuleTentacleChain.BodyMode.TRAVEL
+            TentacleState.LUNGING -> when {
+                holding -> WilyCapsuleTentacleChain.BodyMode.TRAVEL
+                recoiling -> WilyCapsuleTentacleChain.BodyMode.RECOIL
+                currentLungeType == LungeType.SIMPLE -> WilyCapsuleTentacleChain.BodyMode.STRIKE
+                else -> WilyCapsuleTentacleChain.BodyMode.STRAIGHT
+            }
+
+            TentacleState.PAUSING -> if (holding || stuckInFloor) WilyCapsuleTentacleChain.BodyMode.HELD
             else WilyCapsuleTentacleChain.BodyMode.STRAIGHT
 
-            TentacleState.PAUSING -> if (holding) WilyCapsuleTentacleChain.BodyMode.HELD
-            else WilyCapsuleTentacleChain.BodyMode.STRAIGHT
-
-            TentacleState.RETURNING -> WilyCapsuleTentacleChain.BodyMode.RETURN
+            TentacleState.RETURNING -> if (recoiling) WilyCapsuleTentacleChain.BodyMode.RECOIL
+            else WilyCapsuleTentacleChain.BodyMode.RETURN
         }
         chain.update(delta = delta, anchor = anchor, head = currentTipTarget, mode = mode)
 
