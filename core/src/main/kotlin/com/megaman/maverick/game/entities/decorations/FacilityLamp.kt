@@ -32,6 +32,8 @@ import com.maverick.game.engine.entities.contracts.IAudioEntity
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.entities.contracts.ICullableEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
+import com.maverick.game.engine.events.Event
+import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
@@ -48,14 +50,16 @@ import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
+import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.Receivers
+import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getEntity
 import com.megaman.maverick.game.world.body.setReceiver
 
 class FacilityLamp(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, IAnimatedEntity,
-    IAudioEntity, ICullableEntity {
+    IAudioEntity, ICullableEntity, IEventListener {
 
     companion object {
         const val TAG = "FacilityLamp"
@@ -87,6 +91,8 @@ class FacilityLamp(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     internal enum class LampSize(val sensorWidth: Float) { SMALL(SMALL_SENSOR_WIDTH), STRIP(STRIP_SENSOR_WIDTH) }
 
     internal enum class LampState { LIT, FLICKER, CRACK_HIT, CRACKED, BREAK_HIT, OUT }
+
+    override val eventKeyMask = objectSetOf<Any>(EventType.LEVEL_RESET)
 
     internal var state = LampState.LIT
         private set
@@ -131,11 +137,18 @@ class FacilityLamp(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         (sensor.rawShape as GameRectangle).set(body.getBounds())
 
         setState(LampState.LIT)
+        services.events.addListener(this)
     }
 
     override fun onDestroy() {
         GameLogger.debug(TAG, "onDestroy()")
         super.onDestroy()
+        services.events.removeListener(this)
+    }
+
+    override fun onEvent(event: Event) {
+        GameLogger.debug(TAG, "onEvent(): event=$event")
+        if (event.key == EventType.LEVEL_RESET) setState(LampState.LIT)
     }
 
     private fun setState(state: LampState) {
@@ -198,10 +211,13 @@ class FacilityLamp(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         objectMapOf(
             ConstKeys.CULL_EVENTS pairTo getStandardEventCullingLogic(
                 this,
-                objectSetOf(EventType.LEVEL_RESET, EventType.END_ROOM_TRANS, EventType.SET_TO_ROOM_NO_TRANS),
+                objectSetOf(EventType.PLAYER_READY, EventType.END_ROOM_TRANS, EventType.SET_TO_ROOM_NO_TRANS),
                 cull@{ event ->
-                    if (event.key == EventType.LEVEL_RESET) return@cull true
-                    return@cull event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)!!.name != spawnRoom
+                    val room = when (event.key) {
+                        EventType.PLAYER_READY -> services.levelState.currentRoom?.name
+                        else -> event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)!!.name
+                    }
+                    return@cull room != spawnRoom
                 }
             )
         )

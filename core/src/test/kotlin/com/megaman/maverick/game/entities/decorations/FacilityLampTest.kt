@@ -24,6 +24,7 @@ import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.Receivers
+import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.receiver
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
@@ -166,8 +167,18 @@ class FacilityLampTest : DescribeSpec({
             FacilityLamp(services).spawnLamp().culledOn(EventType.SET_TO_ROOM_NO_TRANS, "other") shouldBe true
         }
 
-        it("leaves on a level reset") {
-            FacilityLamp(services).spawnLamp().culledOn(EventType.LEVEL_RESET) shouldBe true
+        it("is whole again after a level reset, and stays") {
+            val lamp = FacilityLamp(services).spawnLamp()
+            repeat(2) { lamp.contact(ProcessState.BEGIN) }
+            lamp.culledOn(EventType.LEVEL_RESET) shouldBe false
+            lamp.state shouldBe LampState.LIT
+        }
+
+        it("leaves when the player is ready in another room") {
+            services.levelState.currentRoomSupplier = { RectangleMapObject().apply { name = SPAWN_ROOM } }
+            FacilityLamp(services).spawnLamp().culledOn(EventType.PLAYER_READY) shouldBe false
+            services.levelState.currentRoomSupplier = { RectangleMapObject().apply { name = "other" } }
+            FacilityLamp(services).spawnLamp().culledOn(EventType.PLAYER_READY) shouldBe true
         }
     }
 })

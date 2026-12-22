@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.11" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="912" height="125" tilewidth="32" tileheight="32" infinite="0" nextlayerid="15" nextobjectid="1135">
+<map version="1.11" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="912" height="125" tilewidth="32" tileheight="32" infinite="0" nextlayerid="16" nextobjectid="1137">
  <tileset firstgid="1" source="../tsx/MoonManTiles.tsx"/>
  <tileset firstgid="65" source="../tsx/StarknerTestTiles.tsx"/>
  <tileset firstgid="129" source="../tsx/MoonFacilityTiles.tsx"/>
@@ -142,6 +142,16 @@
   <object id="569" name="MoonComets" x="0" y="3968" width="32" height="32"/>
   <object id="570" name="MoonRidge" x="0" y="3968" width="32" height="32"/>
   <object id="1130" name="LunarMeteorShower" x="0" y="3968" width="32" height="32"/>
+ </objectgroup>
+ <objectgroup id="15" name="camera_sections">
+  <object id="1131" name="lift_shaft_top_limit" x="22016" y="1792" width="512" height="448"/>
+  <object id="1132" name="lift_shaft_top" x="22304" y="1792" width="224" height="448">
+   <properties>
+    <property name="min_y" type="object" value="1131"/>
+    <property name="speed" type="float" value="8"/>
+    <property name="type" value="zone"/>
+   </properties>
+  </object>
  </objectgroup>
  <objectgroup id="4" name="game_rooms">
   <object id="45" name="room1" x="32" y="3424" width="2816" height="448"/>
@@ -2308,6 +2318,7 @@
   <object id="806" name="Gate" x="22496" y="2080" width="64" height="96">
    <properties>
     <property name="room" value="facility_2"/>
+    <property name="trans_direction" value="right"/>
    </properties>
   </object>
   <object id="932" name="Gate" x="23008" y="2080" width="64" height="96">
@@ -2702,34 +2713,38 @@
   </object>
  </objectgroup>
  <objectgroup id="14" name="specials_backgrounds">
-  <object id="1131" name="EventTrigger" x="18464" y="3584" width="32" height="32">
+  <object id="1133" name="EventTrigger" x="18464" y="3584" width="32" height="32">
    <properties>
     <property name="backgrounds" value="LunarMeteorShower"/>
     <property name="event_type" value="show_backgrounds"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="facility_1,intake_hall,lift_shaft,facility_2,cargo_bay,view_deck,facility_3"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
-  <object id="1132" name="EventTrigger" x="18464" y="3648" width="32" height="32">
+  <object id="1134" name="EventTrigger" x="18464" y="3648" width="32" height="32">
    <properties>
     <property name="backgrounds" value="Space,MoonNebula,MoonSky,MoonComets,MoonRidge"/>
     <property name="event_type" value="hide_backgrounds"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="facility_1,intake_hall,lift_shaft,facility_2,cargo_bay,view_deck,facility_3"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
-  <object id="1133" name="EventTrigger" x="18528" y="3584" width="32" height="32">
+  <object id="1135" name="EventTrigger" x="18528" y="3584" width="32" height="32">
    <properties>
     <property name="backgrounds" value="Space,MoonNebula,MoonSky,MoonComets,MoonRidge"/>
     <property name="event_type" value="show_backgrounds"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="room1,room2,room4,room3,room5,room6,room8,room7,room9,room10,room11,mini_boss_room,rest_room_1,room14,boss_room,star_corridor,asteroid_field,star_shaft,gravity_run,drop_shaft,black_hole_run"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
-  <object id="1134" name="EventTrigger" x="18528" y="3648" width="32" height="32">
+  <object id="1136" name="EventTrigger" x="18528" y="3648" width="32" height="32">
    <properties>
     <property name="backgrounds" value="LunarMeteorShower"/>
     <property name="event_type" value="hide_backgrounds"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="room1,room2,room4,room3,room5,room6,room8,room7,room9,room10,room11,mini_boss_room,rest_room_1,room14,boss_room,star_corridor,asteroid_field,star_shaft,gravity_run,drop_shaft,black_hole_run"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
@@ -4046,11 +4061,13 @@
     <property name="movement_scalar" type="float" value="0.65"/>
    </properties>
   </object>
-  <object id="894" name="PopupCanon" x="20520" y="3136" width="16" height="16">
+  <object id="894" name="BunbyTank" x="20520" y="3168" width="16" height="16">
    <properties>
     <property name="direction" value="down"/>
-    <property name="gravity_scalar" type="float" value="0.25"/>
     <property name="hard_mode_only" type="bool" value="true"/>
+    <property name="movement_scalar" type="float" value="0.5"/>
+    <property name="roll_frame" type="float" value="0.25"/>
+    <property name="shoot_frame" type="float" value="0.3"/>
    </properties>
   </object>
   <object id="895" name="AstroAssAssaulter" x="21096" y="3312" width="16" height="16"/>
@@ -4122,10 +4139,12 @@
     <property name="movement_scalar" type="float" value="0.65"/>
    </properties>
   </object>
-  <object id="990" name="PopupCanon" x="23720" y="1856" width="16" height="16">
+  <object id="990" name="BunbyTank" x="23752" y="1888" width="16" height="16">
    <properties>
     <property name="direction" value="down"/>
-    <property name="gravity_scalar" type="float" value="0.25"/>
+    <property name="movement_scalar" type="float" value="0.5"/>
+    <property name="roll_frame" type="float" value="0.25"/>
+    <property name="shoot_frame" type="float" value="0.3"/>
    </properties>
   </object>
   <object id="991" name="Eyee" x="23744" y="1952" width="24" height="24">
@@ -4149,10 +4168,12 @@
     <property name="hard_mode_only" type="bool" value="true"/>
    </properties>
   </object>
-  <object id="995" name="PopupCanon" x="24552" y="1856" width="16" height="16">
+  <object id="995" name="BunbyTank" x="24552" y="1888" width="16" height="16">
    <properties>
     <property name="direction" value="down"/>
-    <property name="gravity_scalar" type="float" value="0.25"/>
+    <property name="movement_scalar" type="float" value="0.5"/>
+    <property name="roll_frame" type="float" value="0.25"/>
+    <property name="shoot_frame" type="float" value="0.3"/>
    </properties>
   </object>
   <object id="996" name="Screwie" x="24872" y="1856" width="16" height="16">
@@ -4183,11 +4204,13 @@
     <property name="shoot_frame" type="float" value="0.3"/>
    </properties>
   </object>
-  <object id="1000" name="PopupCanon" x="25512" y="1856" width="16" height="16">
+  <object id="1000" name="BunbyTank" x="25800" y="1888" width="16" height="16">
    <properties>
     <property name="direction" value="down"/>
-    <property name="gravity_scalar" type="float" value="0.25"/>
     <property name="hard_mode_only" type="bool" value="true"/>
+    <property name="movement_scalar" type="float" value="0.5"/>
+    <property name="roll_frame" type="float" value="0.25"/>
+    <property name="shoot_frame" type="float" value="0.3"/>
    </properties>
   </object>
   <object id="1001" name="TellySaucer" x="25696" y="1952" width="16" height="16">

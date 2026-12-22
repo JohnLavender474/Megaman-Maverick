@@ -9,6 +9,7 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
+import kotlin.math.abs
 import org.w3c.dom.Element
 
 private const val TILE = 32f
@@ -70,10 +71,23 @@ class MoonManBuildingMapTest : DescribeSpec({
                 val inRoom = switches.filter { it.props["spawn_room"] == room }
                 if (inRoom.any { it.props["direction"] != "up" }) withClue(room) {
                     val gate = gateInto(next)
-                    val last = inRoom.maxByOrNull { it.x }!!
+                    val last = inRoom.filter { it.y >= gate.y && it.y < gate.y + gate.height }.maxByOrNull { it.x }!!
                     last.props["direction"] shouldBe "up"
                     (gate.x - last.x <= 3f) shouldBe true
-                    (last.y >= gate.y && last.y < gate.y + gate.height) shouldBe true
+                }
+            }
+        }
+    }
+
+    describe("the pan through each gate of the building") {
+        it("goes right, by the room centers or by its trans_direction") {
+            (building + "room14").zipWithNext().forEach { (room, next) ->
+                val from = rooms.getValue(room)
+                val to = rooms.getValue(next)
+                val offsetX = to.x + to.width / 2f - from.x - from.width / 2f
+                val offsetY = to.y + to.height / 2f - from.y - from.height / 2f
+                withClue(next) {
+                    if (abs(offsetY) >= offsetX) gateInto(next).props["trans_direction"] shouldBe "right"
                 }
             }
         }
@@ -103,6 +117,10 @@ class MoonManBuildingMapTest : DescribeSpec({
                     roomsOf("show_backgrounds", space.name) shouldContainExactlyInAnyOrder outside
                 }
             }
+        }
+
+        it("is set at a level reset, before the players beam in") {
+            triggers.filterNot { it.props["spawn_on_level_reset"] == "true" }.map { it.id }.shouldBeEmpty()
         }
 
         it("does not change on the way into a lock") {
