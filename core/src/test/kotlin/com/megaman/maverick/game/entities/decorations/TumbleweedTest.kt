@@ -21,6 +21,8 @@ import com.maverick.game.engine.updatables.UpdatablesSystem
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.special.QuickSand
 import com.megaman.maverick.game.entities.special.stubStormAtlas
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.testServices
@@ -45,9 +47,7 @@ import kotlin.math.abs
 private const val PPM = ConstVals.PPM.toFloat()
 private const val STEP = 1f / 60f
 
-private class TestStorm : PushHazard {
-
-    override val pushKind = PushKind.STORM
+private class TestStorm(override val pushKind: PushKind = PushKind.STORM) : PushHazard {
 
     override fun covers(point: Vector2) = true
 
@@ -81,10 +81,12 @@ class TumbleweedTest : DescribeSpec({
             gameCamera = CameraView(camera)
         )
         stubStormAtlas(services)
+        MegaEntityFactory.init(services)
     }
 
     afterEach {
         engine.reset()
+        MegaEntityFactory.reset()
     }
 
     fun roomMap(vararg rocks: MapObject): StormRoomMap {
@@ -107,12 +109,12 @@ class TumbleweedTest : DescribeSpec({
         return weed
     }
 
-    fun sendPhase(phase: PushHazardPhase) {
+    fun sendPhase(phase: PushHazardPhase, source: PushHazard = storm) {
         services.events.submitEvent(
             Event(
                 EventType.PUSH_HAZARD_PHASE,
                 props(
-                    ConstKeys.SOURCE pairTo storm,
+                    ConstKeys.SOURCE pairTo source,
                     ConstKeys.PHASE pairTo phase,
                     ConstKeys.DIRECTION pairTo Facing.LEFT
                 )
@@ -253,5 +255,39 @@ class TumbleweedTest : DescribeSpec({
         step(0.1f)
         weed.existenceState.liveNow shouldBe true
         weed.drawn().left shouldBeLessThan before - PPM
+    }
+
+    it("does not roll again for a hazard of another push kind") {
+        val weed = tumbleweed(roomMap(), x = 14f)
+        sendPhase(PushHazardPhase.CLEAR)
+        step(Tumbleweed.SETTLE_DURATION + 0.5f)
+        val rest = weed.drawn().left
+
+        sendPhase(
+            phase = PushHazardPhase.ACTIVE,
+            source = TestStorm(PushKind.FAN)
+        )
+        step(0.2f)
+
+        weed.drawn().left shouldBe rest
+    }
+
+    it("breaks apart when it lands on quicksand") {
+        val weed = tumbleweed(roomMap(), x = 14f)
+        val sand = QuickSand(services)
+        sand.spawn(
+            props(
+                ConstKeys.BOUNDS pairTo GameRectangle(9f * PPM, 0f, 2f * PPM, PPM),
+                ConstKeys.MIN pairTo 0.5f,
+                ConstKeys.FALL pairTo -1f,
+                ConstKeys.RISE pairTo 1f
+            )
+        ) shouldBe true
+        weed.rollIntoWall()
+
+        weed.draws().size shouldBe 1 + Tumbleweed.BREAK_PIECES
+        val puff = weed.draws().first()
+        puff.left + puff.width / 2f shouldBeGreaterThan 9f * PPM - 2f
+        puff.left + puff.width / 2f shouldBeLessThan 11f * PPM + 2f
     }
 })

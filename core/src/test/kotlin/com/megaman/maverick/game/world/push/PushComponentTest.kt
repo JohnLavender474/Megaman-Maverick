@@ -62,4 +62,28 @@ class PushComponentTest : DescribeSpec({
             push.sourceVelocityX(PushKind.STORM) shouldBe 0f
         }
     }
+
+    describe("pushVelocityXOfAllKinds") {
+
+        it("sums the pushes of all kinds in the step, each by its own scale") {
+            val body = Body(BodyType.DYNAMIC)
+            val push = PushComponent(
+                body = body,
+                scales = objectMapOf(PushKind.STORM pairTo 0.5f)
+            )
+            body.beginStep(1)
+            listOf(PushKind.STORM to -8f, PushKind.FAN to 3f, PushKind.CONVEYOR to 2f).forEach { (kind, velocityX) ->
+                push.record(
+                    kind = kind,
+                    sourceVelocityX = velocityX,
+                    full = false,
+                    active = true
+                )
+            }
+
+            push.pushVelocityXOfAllKinds() shouldBe 1f
+            body.beginStep(2)
+            push.pushVelocityXOfAllKinds() shouldBe 0f
+        }
+    }
 })

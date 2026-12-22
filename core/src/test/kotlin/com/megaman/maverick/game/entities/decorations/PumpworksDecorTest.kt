@@ -375,6 +375,24 @@ class PumpworksDecorTest : DescribeSpec({
             stepTo(7)
             culled shouldBe listOf(wheel)
         }
+
+        it("is culled at a room set with no transition out of its list, and at each level reset") {
+            val wheel = spawn("wheel")
+            sendRoomEvent(services, EventType.SET_TO_ROOM_NO_TRANS, stormTestRoom("b"))
+            engine.update(0f)
+            culled.shouldBeEmpty()
+
+            sendRoomEvent(services, EventType.SET_TO_ROOM_NO_TRANS, stormTestRoom("c"))
+            engine.update(0f)
+            culled shouldBe listOf(wheel)
+
+            culled.clear()
+            engine.reset()
+            val next = spawn("wheel")
+            sendRoomEvent(services, EventType.LEVEL_RESET, stormTestRoom("b"))
+            engine.update(0f)
+            culled shouldBe listOf(next)
+        }
     }
 
     describe("a bad map object") {

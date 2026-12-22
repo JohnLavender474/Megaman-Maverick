@@ -813,6 +813,59 @@ class SandTornadoTest : DescribeSpec({
             pushed.columnX() shouldBe (5f plusOrMinus 0.0001f)
             pushed.columnX() shouldBeLessThanOrEqual 9f
         }
+
+        it("holds still while it is not active, and starts again from its spawn place at its next rise") {
+            spawnZone(
+                offset = GUST_START + 2f,
+                ConstKeys.PUSH to 0f
+            )
+            val tornado = spawnTornado(
+                mode = ConstKeys.GUST,
+                x = 6f,
+                extra = patrolRefs()
+            )
+            frame()
+            step(0.4f)
+            tornado.activeColumn!!.getX() / PPM shouldBeGreaterThan 6.5f
+
+            step(1f)
+            tornado.activeColumn shouldBe null
+            repeat(Math.round((GUST_START - 0.9f - 0.2f) / STEP)) {
+                frame()
+                tornado.activeColumn shouldBe null
+            }
+            var waited = 0
+            while (tornado.activeColumn == null && waited++ < 60) frame()
+            tornado.activeColumn!!.getX() / PPM shouldBe (6f plusOrMinus 0.1f)
+        }
+
+        it("sways about its spawn place for its delay, ends the sway there, and then patrols") {
+            stillGust()
+            val tornado = spawnTornado(
+                mode = ConstKeys.GUST,
+                x = 7f,
+                extra = arrayOf(
+                    *patrolRefs(),
+                    ConstKeys.DELAY to 2f,
+                    "sine_amplitude" to 1f,
+                    "sine_frequency" to 0.6f
+                )
+            )
+            frame()
+            var min = Float.MAX_VALUE
+            var max = -Float.MAX_VALUE
+            repeat(Math.round(2f / STEP)) {
+                frame()
+                min = minOf(min, tornado.columnX())
+                max = maxOf(max, tornado.columnX())
+            }
+            min shouldBe (6f plusOrMinus 0.01f)
+            max shouldBe (8f plusOrMinus 0.01f)
+            tornado.columnX() shouldBe (7f plusOrMinus 0.1f)
+
+            step(0.5f)
+            tornado.columnX() shouldBe (8f plusOrMinus 0.1f)
+        }
     }
 
     describe("the ground follow") {
