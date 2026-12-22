@@ -194,7 +194,7 @@ class AbstractEnemyBlockDropTest : DescribeSpec({
         }
 
         it("takes the side against the gravity as the way out of the floor") {
-            services.gravity.direction = Direction.LEFT
+            services.gravity.set(Direction.LEFT)
             spawnBlock(
                 block = Block(services),
                 x = -0.25f,
