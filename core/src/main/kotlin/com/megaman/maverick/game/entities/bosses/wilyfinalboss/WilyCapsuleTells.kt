@@ -40,9 +40,10 @@ object WilyCapsuleTells {
     private const val RAISE_Y = 3.5f
     private const val TUCK_X = 1f
     private const val TUCK_Y = -1f
-    private const val JAW_BACK_X = -1f
-    private const val JAW_BACK_Y = 2.5f
-    private const val JAW_BACK_INNER_X = 1.5f
+    private const val JAW_BACK_X = -2.5f
+    private const val JAW_BACK_Y = 1.5f
+    private const val JAW_BACK_HIGH_X = -0.5f
+    private const val JAW_BACK_HIGH_Y = 2.75f
     private const val SPREAD_X = -3.5f
     private const val SPREAD_Y = 1f
     private const val REACH_DOWN_X = -0.5f
@@ -51,8 +52,8 @@ object WilyCapsuleTells {
     private const val FOLD_Y = 1.25f
 
     /** The open jaws of a charge: how far the tips are ahead of the hull center, and to each side of the aim. */
-    private const val JAW_REACH = 2.5f
-    private const val JAW_HALF_WIDTH = 1f
+    private const val JAW_REACH = 6f
+    private const val JAW_HALF_WIDTH = 1.25f
 
     /** The closed jaws: each tip this far to its side of the aimed place. */
     private const val JAW_CLOSED_HALF_WIDTH = 0.4f
@@ -153,8 +154,8 @@ object WilyCapsuleTells {
      * The tell pose of one claw ([pose]) for the claw at ([anchorX], [anchorY]) (tiles from the room's bottom left)
      * that now holds the offset ([fromX], [fromY]) (tiles). The attacking claw of a lunge or a pin moves straight to
      * its pose; when that path passes a platform's space, it coils toward the room center instead (the pose mirrored),
-     * so the tell itself never sweeps a Mega Man on a platform. A claw of a charge then goes up over the hull instead
-     * of wide. The other claw of a lunge or a pin keeps its [restPose], since the plain hang can be in a platform's
+     * so the tell itself never sweeps a Mega Man on a platform. A claw of a charge then goes high over the hull
+     * instead of wide. The other claw of a lunge or a pin keeps its [restPose], since the plain hang can be in a platform's
      * space.
      */
     fun tellPose(
@@ -187,7 +188,10 @@ object WilyCapsuleTells {
                 toY = anchorY + out.y,
                 margin = TELL_PATH_CLEARANCE
             )
-        ) out.x = if (clawAttack) -out.x else if (leftClaw) JAW_BACK_INNER_X else -JAW_BACK_INNER_X
+        ) {
+            if (clawAttack) out.x = -out.x
+            else out.set(if (leftClaw) JAW_BACK_HIGH_X else -JAW_BACK_HIGH_X, JAW_BACK_HIGH_Y)
+        }
         return out
     }
 }

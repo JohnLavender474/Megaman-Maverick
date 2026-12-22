@@ -10,7 +10,10 @@ import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt
 
-/** Clips the player's live sprite to the alpha of the current, axis-aligned Wily hull frame. */
+/**
+ * Clips a live sprite (the player's, an arena platform's) to the alpha of a boss sprite over it: an axis-aligned frame
+ * of the Wily atlas page, such as the hull or a barrel.
+ */
 internal class WilyPlayerSilhouette(private val mask: () -> WilyHullAlpha) {
     private val clipper = FlatSpriteClipper()
 

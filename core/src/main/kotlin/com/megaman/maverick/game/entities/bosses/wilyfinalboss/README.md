@@ -321,6 +321,8 @@ stateDiagram-v2
 - Slingshot (owner, 2026-12-21; it replaced the low sway): the tell spreads the claws above the platform heads. The
   hull folds its claws up over its barrels, drops beside the wall away from Mega Man, and makes 3 snaps from side to
   side, 4 in hard mode. Then it goes level to the room center and rises to its station, its claws hanging again.
+  - The warning (owner, 2026-12-22): a `WarningSign` with a ping sits on the grab point for 0.6 s (hard 0.45 s) before
+    the claw shoots out there, and until it plants; the point is fixed from the sign on. A fake shows it too.
   - The claw marks where the hull goes, on one straight line (owner, 2026-12-21: the first version was too fast, and its
     bent way was hard to predict). A snap: one claw shoots out (0.2 s) and plants; the hull strains up to 1.4 tiles
     straight back, shaking along the line, with its jets (0.5 s, hard 0.45 s), and holds (0.1 s), both with the strained
@@ -363,10 +365,11 @@ stateDiagram-v2
   tiles in x of the dive station (`DIVE_CHECK_X_OFFSET`), a walk only while he is below the platforms, a charge only
   from a station far enough from him. The hull of a charge never goes lower than over the head of Mega Man standing
   on the floor; its claws do.
-- A charge bites (owner, 2026-12-22: tucked claws made it harmless). In the tell both claws swing up and back over the
-  hull. In the lunge they reach 2.5 tiles ahead of the hull, 1 tile to each side of the aim (`WilyCapsuleTells.openJaw`),
-  held off the walls, and when the hull arrives they close on the aimed place (`closedJaw`), 0.7 s; then they hang again
-  as the hull goes back. The claws do not drift, and their keep-out boxes are off, from the lunge to the way back.
+- A charge bites (owner, 2026-12-22: tucked claws made it harmless). In the tell both claws spread wide, or high
+  beside a platform. In the lunge they first shoot out 6 tiles ahead of the still hull (0.6 s), 1.25 tiles to each side of
+  its way (`WilyCapsuleTells.openJaw`), held off the walls; the hull flies after them and stops 4 tiles short of the aim,
+  so the claws stay stretched out, and they close on the aimed place (`closedJaw`), 0.7 s; then they hang again as the
+  hull goes back. The claws do not drift, and their keep-out boxes are off, from the lunge to the way back.
 - An aimed attack (a lunge, a pin, a dive, a charge) aims at Mega Man during its tell and locks the aim a fixed time
   before the attack (0.5 s in both modes), with a ping and chomping claws; the claws of a lunge and a pin (and the
   charging hull) go to the
@@ -451,6 +454,8 @@ stateDiagram-v2
   anchor) and its drift stays bounded and out of sync between the claws; a claw draws no path line
   (`WilyFinalBossPhase2ClawBodyTest`, `WilyCapsuleTentacleChainTest`, `WilyCapsuleTentacleLashPathTest`,
   `WilyCapsuleClawDriftTest`).
+- An arena platform under the hull or a barrel shows as a flat silhouette, in every phase, as Mega Man does
+  (`WilyPlayerSilhouette`; owner, 2026-12-22).
 - Phase 2 draws, back to front: the ghosts of a slingshot snap (`PLAYGROUND` 0),
   the capsule's jets (`PLAYGROUND` 2), the capsule with its glass (3), its barrels and
   their debris and its steam (4), an orb that flies out of its hole (5), the cannon glow and the hit spark, smoke and

@@ -294,10 +294,14 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         val mount = Sprite()
         var barrelShown = true
         var mountShown = false
+        var owner: WilyFinalBoss? = null
 
         override fun draw(drawer: Batch) {
             if (hidden) return
-            if (barrelShown) super.draw(drawer)
+            if (barrelShown) {
+                super.draw(drawer)
+                owner?.drawPlatformSilhouettes(drawer = drawer, cover = this)
+            }
             if (mountShown && mount.texture != null) mount.draw(drawer)
         }
     }
@@ -324,6 +328,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
             return
         }
         sprite.hidden = false
+        sprite.owner = owner
         owner.capsuleBarrelPriority(sprite.priority)
         sprite.barrelShown = broken || hitPauseTimer.isFinished() ||
             (hitPauseTimer.time / HIT_BLINK_DUR).toInt() % 2 == 1
