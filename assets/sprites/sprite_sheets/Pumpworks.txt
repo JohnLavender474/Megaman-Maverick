@@ -1,0 +1,131 @@
+Pumpworks.png
+size: 3940, 334
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+Decor/belt
+  rotate: false
+  xy: 33, 1
+  size: 128, 8
+  orig: 128, 8
+  offset: 0, 0
+  index: -1
+Decor/cup0
+  rotate: false
+  xy: 1065, 1
+  size: 638, 72
+  orig: 638, 72
+  offset: 0, 0
+  index: -1
+Decor/cup1
+  rotate: false
+  xy: 1705, 1
+  size: 638, 72
+  orig: 638, 72
+  offset: 0, 0
+  index: -1
+Decor/cup2
+  rotate: false
+  xy: 2345, 1
+  size: 638, 72
+  orig: 638, 72
+  offset: 0, 0
+  index: -1
+Decor/daisy0
+  rotate: false
+  xy: 2985, 1
+  size: 638, 72
+  orig: 638, 72
+  offset: 0, 0
+  index: -1
+Decor/daisy1
+  rotate: false
+  xy: 1, 75
+  size: 638, 72
+  orig: 638, 72
+  offset: 0, 0
+  index: -1
+Decor/daisy2
+  rotate: false
+  xy: 641, 75
+  size: 638, 72
+  orig: 638, 72
+  offset: 0, 0
+  index: -1
+Decor/lamp
+  rotate: false
+  xy: 11, 1
+  size: 20, 10
+  orig: 20, 10
+  offset: 0, 0
+  index: -1
+Decor/spray0
+  rotate: false
+  xy: 2051, 75
+  size: 1776, 82
+  orig: 1776, 82
+  offset: 0, 0
+  index: -1
+Decor/spray1
+  rotate: false
+  xy: 1, 159
+  size: 1776, 82
+  orig: 1776, 82
+  offset: 0, 0
+  index: -1
+Decor/spray2
+  rotate: false
+  xy: 1779, 159
+  size: 1776, 82
+  orig: 1776, 82
+  offset: 0, 0
+  index: -1
+Decor/spray3
+  rotate: false
+  xy: 1, 243
+  size: 1776, 82
+  orig: 1776, 82
+  offset: 0, 0
+  index: -1
+Decor/water
+  rotate: false
+  xy: 1, 1
+  size: 8, 2
+  orig: 8, 2
+  offset: 0, 0
+  index: -1
+Decor/wheel
+  rotate: false
+  xy: 1779, 243
+  size: 2160, 90
+  orig: 2160, 90
+  offset: 0, 0
+  index: -1
+Decor/wheel_small
+  rotate: false
+  xy: 1281, 75
+  size: 768, 64
+  orig: 768, 64
+  offset: 0, 0
+  index: -1
+Decor/window
+  rotate: false
+  xy: 163, 1
+  size: 256, 64
+  orig: 256, 64
+  offset: 0, 0
+  index: -1
+TubeLight/flicker
+  rotate: false
+  xy: 679, 1
+  size: 384, 32
+  orig: 384, 32
+  offset: 0, 0
+  index: -1
+TubeLight/hum
+  rotate: false
+  xy: 421, 1
+  size: 256, 32
+  orig: 256, 32
+  offset: 0, 0
+  index: -1

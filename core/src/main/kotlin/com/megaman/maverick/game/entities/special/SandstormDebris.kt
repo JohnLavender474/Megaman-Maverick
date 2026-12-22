@@ -7,6 +7,7 @@ import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.random.GameRandom
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.megaman.maverick.game.ConstVals
+import com.megaman.maverick.game.entities.decorations.Tumbleweed
 import com.megaman.maverick.game.weather.DebrisPieces
 import com.megaman.maverick.game.weather.StormDebrisDef
 import com.megaman.maverick.game.weather.StormRoomMap
@@ -14,17 +15,21 @@ import com.megaman.maverick.game.weather.bounceOnceOffFloorTop
 import com.megaman.maverick.game.weather.drawDebrisPiece
 import com.megaman.maverick.game.weather.fly
 import com.megaman.maverick.game.weather.hasClearRun
-import com.megaman.maverick.game.weather.hop
 import com.megaman.maverick.game.weather.isPastDownwindEdge
 import com.megaman.maverick.game.weather.upwindEdgeX
 import kotlin.math.max
-import kotlin.math.min
 
+/**
+ * The chips of a sandstorm, and the spawn timing of its [Tumbleweed]s, which live as their own entities.
+ *
+ * @param tumbleweedCount the tumbleweeds alive now, read against the cap ([Tumbleweed.DEF] capacity)
+ * @param spawnTumbleweed spawns a tumbleweed whose bottom center is at `x`, `floorY`
+ */
 class SandstormDebris(
     private val random: GameRandom,
     private val chipFrames: Array<TextureRegion>,
-    private val tumbleweedFrames: Array<TextureRegion>,
-    private val puffFrames: Array<TextureRegion>
+    private val tumbleweedCount: () -> Int,
+    private val spawnTumbleweed: (x: Float, floorY: Float) -> Unit
 ) {
 
     companion object {
@@ -38,19 +43,6 @@ class SandstormDebris(
             minFall = 40f,
             maxFall = 120f
         )
-        val TUMBLEWEED = StormDebrisDef(
-            capacity = 4,
-            size = 48f,
-            frameTime = 0.07f,
-            frames = 8,
-            minSpeed = 380f,
-            maxSpeed = 440f,
-            hopHeight = 44f,
-            hopTime = 0.3125f,
-            reach = 20f,
-            stepUp = 16f
-        )
-        val PUFF = StormDebrisDef(capacity = 4, size = 32f, frameTime = 0.06f, frames = 4)
         const val CHIP_MIN_INTERVAL = 0.07f
         const val CHIP_MAX_INTERVAL = 0.16f
         const val CHIP_SPAWN_TOP_PART = 0.15f
@@ -59,20 +51,13 @@ class SandstormDebris(
         const val TUMBLEWEED_WINDOW_START = 0.2f
         const val TUMBLEWEED_WINDOW_END = 0.85f
         const val TUMBLEWEED_CLEAR_RUN_TILES = 6f
-        const val QUARTER_TURN = 90f
         private const val GROUND_SEARCH_TILES = 4f
     }
 
     val chipCount: Int
         get() = chips.count
-    val tumbleweedCount: Int
-        get() = tumbleweeds.count
-    val puffCount: Int
-        get() = puffs.count
 
     private val chips = DebrisPieces(CHIP.capacity)
-    private val tumbleweeds = DebrisPieces(TUMBLEWEED.capacity)
-    private val puffs = DebrisPieces(PUFF.capacity)
 
     private var weedsPerGust = 0
     private var weedsStarted = 0
@@ -90,8 +75,6 @@ class SandstormDebris(
         this.zone.set(zone)
         this.wind = wind
         chips.clear()
-        tumbleweeds.clear()
-        puffs.clear()
         gusting = false
         weedsPerGust = 0
         weedsStarted = 0
@@ -125,14 +108,12 @@ class SandstormDebris(
                 nextChipTime += random.nextFloat(CHIP_MIN_INTERVAL, CHIP_MAX_INTERVAL)
             }
             while (weedsStarted < weedsPerGust && gustTime >= nextWeedTime) {
-                spawnTumbleweed(view, groundHintY)
+                tryToSpawnTumbleweed(view, groundHintY)
                 weedsStarted++
                 if (weedsStarted < weedsPerGust) nextWeedTime = weedStartTime(weedsStarted)
             }
         }
         updateChips(delta, view)
-        updateTumbleweeds(delta, view)
-        updatePuffs(delta)
     }
 
     fun draw(batch: Batch) {
@@ -140,17 +121,6 @@ class SandstormDebris(
         for (i in 0 until chips.count) {
             val frame = chipFrames[(chips.time[i] / CHIP.frameTime).toInt() % CHIP.frames]
             drawDebrisPiece(batch, frame, chips.x[i], chips.y[i], CHIP.size, flip, rotation = 0f)
-        }
-        for (i in 0 until tumbleweeds.count) {
-            val pose = (tumbleweeds.time[i] / TUMBLEWEED.frameTime).toInt() % TUMBLEWEED.frames
-            val frame = tumbleweedFrames[pose % 2]
-            val rotation = flip * QUARTER_TURN * (pose / 2)
-            val centerY = tumbleweeds.y[i] + TUMBLEWEED.size / 2f
-            drawDebrisPiece(batch, frame, tumbleweeds.x[i], centerY, TUMBLEWEED.size, flip, rotation)
-        }
-        for (i in 0 until puffs.count) {
-            val frame = puffFrames[min((puffs.time[i] / PUFF.frameTime).toInt(), PUFF.frames - 1)]
-            drawDebrisPiece(batch, frame, puffs.x[i], puffs.y[i] + PUFF.size / 2f, PUFF.size, flip, rotation = 0f)
         }
     }
 
@@ -168,20 +138,22 @@ class SandstormDebris(
         )
     }
 
-    private fun spawnTumbleweed(view: GameRectangle, groundHintY: Float) {
-        if (tumbleweeds.count == tumbleweeds.capacity || groundHintY.isNaN()) return
+    private fun tryToSpawnTumbleweed(view: GameRectangle, groundHintY: Float) {
+        if (tumbleweedCount() >= Tumbleweed.DEF.capacity || groundHintY.isNaN()) return
         val edge = upwindEdgeX(view, zone, wind)
         val depth = GROUND_SEARCH_TILES * 2f * ConstVals.PPM
         val ground = map.floorTopBelow(edge, groundHintY + GROUND_SEARCH_TILES * ConstVals.PPM, depth)
         if (ground.isNaN() || map.kindAtWorld(edge, ground + 1f) != StormRoomMap.OPEN) return
-        val x = edge - wind.value * TUMBLEWEED.size / 2f
-        if (!hasClearRun(map, x, ground, wind, TUMBLEWEED_CLEAR_RUN_TILES * ConstVals.PPM, TUMBLEWEED)) return
-        tumbleweeds.add(
+        val x = edge - wind.value * Tumbleweed.DEF.size / 2f
+        val clearRun = hasClearRun(
+            map = map,
             x = x,
-            y = ground,
-            velocityX = wind.value * random.nextFloat(TUMBLEWEED.minSpeed, TUMBLEWEED.maxSpeed),
-            velocityY = TUMBLEWEED.hopSpeed
+            floorY = ground,
+            wind = wind,
+            run = TUMBLEWEED_CLEAR_RUN_TILES * ConstVals.PPM,
+            def = Tumbleweed.DEF
         )
+        if (clearRun) spawnTumbleweed(x, ground)
     }
 
     private fun updateChips(delta: Float, view: GameRectangle) {
@@ -197,27 +169,5 @@ class SandstormDebris(
                 alive = chips.bounceOnceOffFloorTop(i, lastY, map)
             if (alive) i++ else chips.remove(i)
         }
-    }
-
-    private fun updateTumbleweeds(delta: Float, view: GameRectangle) {
-        tumbleweeds.advanceTime(delta)
-        var i = 0
-        while (i < tumbleweeds.count) {
-            val hitFace = tumbleweeds.hop(i, delta, map, wind, TUMBLEWEED, groundSearchDepth = view.getHeight())
-            val x = tumbleweeds.x[i]
-            val y = tumbleweeds.y[i]
-            val inPocket = map.kindAtWorld(x, y + TUMBLEWEED.size / 2f) == StormRoomMap.POCKET
-            val gone = isPastDownwindEdge(x, TUMBLEWEED.size / 2f, view, wind) || y < view.getY()
-            // TODO: a puff past the capacity is not shown; a gust makes at most one puff per tumbleweed
-            //  (item 078i, #480)
-            if (inPocket || hitFace) puffs.add(x = x, y = y, velocityX = 0f, velocityY = 0f)
-            if (inPocket || hitFace || gone) tumbleweeds.remove(i) else i++
-        }
-    }
-
-    private fun updatePuffs(delta: Float) {
-        puffs.advanceTime(delta)
-        var i = 0
-        while (i < puffs.count) if (puffs.time[i] < PUFF.frames * PUFF.frameTime) i++ else puffs.remove(i)
     }
 }

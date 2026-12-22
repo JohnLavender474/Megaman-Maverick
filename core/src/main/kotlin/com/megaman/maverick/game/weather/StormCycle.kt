@@ -27,7 +27,10 @@ class StormCycle {
         this.gust = gust
         phase = StormPhase.CALM
         timeInPhase = offset % length
-        advance(onPhaseChange = null)
+        advance(
+            holdAtCalmEnd = false,
+            onPhaseChange = null
+        )
     }
 
     /** Sets the length of the next gust. Call it before the gust starts: a blowing gust would jump to its new end. */
@@ -40,13 +43,24 @@ class StormCycle {
         this.gust = gust
     }
 
-    fun update(delta: Float, onPhaseChange: (StormPhase) -> Unit) {
+    /**
+     * @param holdAtCalmEnd when true, a calm that runs out stays at its end and does not start the telegraph; the first
+     * update with false starts it. A telegraph or a gust runs on as usual.
+     */
+    fun update(delta: Float, holdAtCalmEnd: Boolean, onPhaseChange: (StormPhase) -> Unit) {
         timeInPhase += delta
-        advance(onPhaseChange)
+        advance(
+            holdAtCalmEnd = holdAtCalmEnd,
+            onPhaseChange = onPhaseChange
+        )
     }
 
-    private fun advance(onPhaseChange: ((StormPhase) -> Unit)?) {
+    private fun advance(holdAtCalmEnd: Boolean, onPhaseChange: ((StormPhase) -> Unit)?) {
         while (timeInPhase >= durationOf(phase)) {
+            if (holdAtCalmEnd && phase == StormPhase.CALM) {
+                timeInPhase = calm
+                return
+            }
             timeInPhase -= durationOf(phase)
             phase = when (phase) {
                 StormPhase.CALM -> StormPhase.TELEGRAPH

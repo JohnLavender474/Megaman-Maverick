@@ -27,7 +27,6 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
-import com.megaman.maverick.game.entities.special.SandstormZone
 import com.megaman.maverick.game.world.body.*
 import com.megaman.maverick.game.world.push.PushComponent
 import com.megaman.maverick.game.world.push.PushKind
@@ -44,12 +43,14 @@ class DeathBomb(services: MegaServices) : AbstractProjectile(services) {
     }
 
     private val drawingPriority = DrawingPriority(DrawingSection.PLAYGROUND, DEFAULT_DRAW_PRIORITY)
+    private lateinit var pushComponent: PushComponent
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (region == null) region = services.assets.getTextureRegion(TextureAsset.PROJECTILES_1.source, TAG)
         super.init()
-        addComponent(PushComponent(body, objectMapOf(PushKind.STORM pairTo STORM_PUSH_SCALE)))
+        pushComponent = PushComponent(body, objectMapOf(PushKind.STORM pairTo STORM_PUSH_SCALE))
+        addComponent(pushComponent)
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -63,6 +64,7 @@ class DeathBomb(services: MegaServices) : AbstractProjectile(services) {
 
         val impulse = spawnProps.get(ConstKeys.IMPULSE, Vector2::class)!!
         body.physics.velocity.set(impulse)
+        body.physics.gravity.y = GRAVITY * ConstVals.PPM
     }
 
     override fun onDestroy() {
@@ -81,8 +83,8 @@ class DeathBomb(services: MegaServices) : AbstractProjectile(services) {
         body.setSize(ConstVals.PPM.toFloat())
         body.physics.applyFrictionX = false
         body.physics.applyFrictionY = false
-        body.preProcess.put(ConstKeys.DEFAULT) {
-            val inGust = SandstormZone.pushVelocityXInAnyZone(body.getBounds()) != 0f
+        body.postProcess.put(ConstKeys.DEFAULT) {
+            val inGust = pushComponent.isPushedBy(PushKind.STORM)
             body.physics.gravity.y = (if (inGust) GUST_GRAVITY else GRAVITY) * ConstVals.PPM
         }
 
