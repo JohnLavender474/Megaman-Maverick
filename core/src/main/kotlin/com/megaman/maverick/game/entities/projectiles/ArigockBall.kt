@@ -23,6 +23,7 @@ import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.drawables.sprites.setCenter
 import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
+import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.*
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
@@ -34,6 +35,7 @@ import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.utils.extensions.getBoundingRectangle
 import com.megaman.maverick.game.utils.extensions.getCenter
+import com.megaman.maverick.game.weather.STORM_PUSH_SPEED
 import com.megaman.maverick.game.weather.STORM_SHOT_PUSH_SCALE
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
@@ -44,17 +46,28 @@ import com.megaman.maverick.game.world.push.PushKind
 
 class ArigockBall(services: MegaServices) : AbstractProjectile(services), IAnimatedEntity {
 
+    private enum class WindFlight { NONE, RISING, FALLING }
+
     companion object {
         const val TAG = "ArigockBall"
         private const val GRAVITY = -22.5f
+        private const val WIND_RISE_SPEED = STORM_PUSH_SPEED
+        private const val WIND_PUSH_SCALE = 1f
         private var region: TextureRegion? = null
     }
+
+    private lateinit var pushComponent: PushComponent
+    private var windFlight = WindFlight.NONE
+    private var windFallSpeedX = 0f
+    private var gravityOnAtSpawn = true
 
     override fun init(vararg params: Any) {
         if (region == null) region = services.assets.getTextureRegion(TextureAsset.PROJECTILES_2.source, TAG)
         super.init()
         addComponent(defineAnimationsComponent())
-        addComponent(PushComponent(body, objectMapOf(PushKind.STORM pairTo STORM_SHOT_PUSH_SCALE)))
+        pushComponent = PushComponent(body, objectMapOf(PushKind.STORM pairTo STORM_SHOT_PUSH_SCALE))
+        addComponent(pushComponent)
+        addComponent(UpdatablesComponent({ updateWindFlight() }))
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -68,6 +81,36 @@ class ArigockBall(services: MegaServices) : AbstractProjectile(services), IAnima
 
         val gravityOn = spawnProps.getOrDefault(ConstKeys.GRAVITY_ON, true, Boolean::class)
         body.physics.gravityOn = gravityOn
+        gravityOnAtSpawn = gravityOn
+
+        pushComponent.setScale(PushKind.STORM, STORM_SHOT_PUSH_SCALE)
+        windFlight = WindFlight.NONE
+        windFallSpeedX = 0f
+    }
+
+    private fun updateWindFlight() {
+        val pushX = pushComponent.pushVelocityX(PushKind.STORM)
+        when (windFlight) {
+            WindFlight.NONE -> if (pushComponent.isFullPush(PushKind.STORM)) startWindRise(pushX)
+            WindFlight.RISING ->
+                if (pushComponent.isActivePush(PushKind.STORM)) windFallSpeedX = pushX else startWindFall()
+            WindFlight.FALLING -> {}
+        }
+    }
+
+    private fun startWindRise(pushX: Float) {
+        windFallSpeedX = pushX
+        pushComponent.setScale(PushKind.STORM, WIND_PUSH_SCALE)
+        body.physics.gravityOn = false
+        body.physics.velocity.set(0f, WIND_RISE_SPEED * ConstVals.PPM)
+        windFlight = WindFlight.RISING
+    }
+
+    private fun startWindFall() {
+        windFlight = WindFlight.FALLING
+        pushComponent.setScale(PushKind.STORM, 0f)
+        body.physics.gravityOn = gravityOnAtSpawn
+        body.physics.velocity.x = windFallSpeedX
     }
 
     override fun hitShield(shieldFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {

@@ -19,10 +19,14 @@ class SimpleGridWorldContainer(
 
     private companion object {
         const val INITIAL_CELL_CAPACITY = 4
+        const val MIN_KEPT_CELLS = 1024
+        const val MAX_KEPT_CELLS_PER_FILLED_CELL = 4
     }
 
     private val bodyMap = LongMap<Array<IBody>>()
     private val fixtureMap = LongMap<Array<IFixture>>()
+    private val filledBodyCells = Array<Array<IBody>>()
+    private val filledFixtureCells = Array<Array<IFixture>>()
 
     private val reusableGameRect = GameRectangle()
     private val reusableMnMs = MinsAndMaxes()
@@ -69,6 +73,7 @@ class SimpleGridWorldContainer(
                 cell = if (bodyCellPool.isEmpty) Array<IBody>(INITIAL_CELL_CAPACITY) else bodyCellPool.pop()
                 bodyMap.put(key, cell)
             }
+            if (cell.isEmpty) filledBodyCells.add(cell)
             cell.add(body)
         }
         return true
@@ -84,6 +89,7 @@ class SimpleGridWorldContainer(
                 cell = if (fixtureCellPool.isEmpty) Array<IFixture>(INITIAL_CELL_CAPACITY) else fixtureCellPool.pop()
                 fixtureMap.put(key, cell)
             }
+            if (cell.isEmpty) filledFixtureCells.add(cell)
             cell.add(fixture)
         }
         return true
@@ -147,17 +153,29 @@ class SimpleGridWorldContainer(
         bodyStamp = 0
         fixtureStamp = 0
 
-        bodyMap.forEach {
-            it.value.clear()
-            bodyCellPool.add(it.value)
-        }
-        bodyMap.clear()
+        clearCells(
+            map = bodyMap,
+            filledCells = filledBodyCells,
+            cellPool = bodyCellPool
+        )
+        clearCells(
+            map = fixtureMap,
+            filledCells = filledFixtureCells,
+            cellPool = fixtureCellPool
+        )
+    }
 
-        fixtureMap.forEach {
-            it.value.clear()
-            fixtureCellPool.add(it.value)
-        }
-        fixtureMap.clear()
+    /**
+     * An emptied cell stays in [map] for the next fill. The cells of places that the player left pile up there, so
+     * past the limit all of them go back to [cellPool].
+     */
+    private fun <T> clearCells(map: LongMap<Array<T>>, filledCells: Array<Array<T>>, cellPool: Array<Array<T>>) {
+        val maxKeptCells = maxOf(MIN_KEPT_CELLS, filledCells.size * MAX_KEPT_CELLS_PER_FILLED_CELL)
+        for (i in 0 until filledCells.size) filledCells[i].clear()
+        filledCells.clear()
+        if (map.size <= maxKeptCells) return
+        map.forEach { cellPool.add(it.value) }
+        map.clear()
     }
 
     override fun getBodies(
@@ -174,12 +192,15 @@ class SimpleGridWorldContainer(
         return true
     }
 
-    // exposed for tests: the guarantee that occupied-cell count tracks live contents rather than
-    // everything ever inserted is the whole point of pooling, and it is invisible from the outside
+    // exposed for tests: the limit on the kept cells is invisible from the outside
 
-    internal fun getOccupiedBodyCellCount() = bodyMap.size
+    internal fun getOccupiedBodyCellCount() = filledBodyCells.size
 
-    internal fun getOccupiedFixtureCellCount() = fixtureMap.size
+    internal fun getOccupiedFixtureCellCount() = filledFixtureCells.size
+
+    internal fun getKeptBodyCellCount() = bodyMap.size
+
+    internal fun getKeptFixtureCellCount() = fixtureMap.size
 
     internal fun getPooledBodyCellCount() = bodyCellPool.size
 
