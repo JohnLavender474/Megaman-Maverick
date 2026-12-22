@@ -66,10 +66,11 @@ import com.megaman.maverick.game.world.body.setReceiver
  * shields go, the damagers shrink to the stub, the debris strip plays once over the stub, and the boss reacts
  * ([WilyFinalBoss.onCapsuleBarrelBroken]). The stub stays on the mount until the barrel is destroyed.
  *
- * In phase 3 the barrels draw on the docked capsule with their phase 2 state: a whole barrel's shields still bounce
- * shots (an axe and a moon scythe cut through, a charged shot bursts) but it takes no hits, a broken stub has no
- * shield, and the damagers, whole or stub, still hurt on contact ([WilyFinalBoss.capsuleBarrelDamagersOn]). The
- * stand-up has neither shields nor damagers.
+ * In phase 3 the barrels draw on the docked capsule with their phase 2 state and take hits as in phase 2 (owner,
+ * 2026-12-22): a whole barrel's shields bounce shots (an axe and a moon scythe cut through, a charged shot bursts) and
+ * cost it health, docked or in the sortie, with the jaw plate open or closed. A broken stub has no shield, and the
+ * damagers, whole or stub, hurt on contact ([WilyFinalBoss.capsuleBarrelDamagersOn]). The stand-up has neither shields
+ * nor damagers. A break in phase 3 only changes Wily's face ([WilyFinalBoss.onCapsuleBarrelBroken]).
  */
 class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, IHazard,
     IDamagerEntity, IOwnable<WilyFinalBoss> {
