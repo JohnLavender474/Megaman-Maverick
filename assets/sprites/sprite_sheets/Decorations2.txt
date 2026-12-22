@@ -1,32 +1,116 @@
 Decorations2.png
-size: 1442, 1154
+size: 2018, 916
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
-WilyGenerator/off
+FacilityLamp/small_break_hit
   rotate: false
   xy: 0, 0
+  size: 192, 48
+  orig: 192, 48
+  offset: 0, 0
+  index: -1
+FacilityLamp/small_crack_hit
+  rotate: false
+  xy: 194, 0
+  size: 144, 48
+  orig: 144, 48
+  offset: 0, 0
+  index: -1
+FacilityLamp/small_cracked
+  rotate: false
+  xy: 340, 0
+  size: 192, 48
+  orig: 192, 48
+  offset: 0, 0
+  index: -1
+FacilityLamp/small_flicker
+  rotate: false
+  xy: 534, 0
+  size: 192, 48
+  orig: 192, 48
+  offset: 0, 0
+  index: -1
+FacilityLamp/small_lit
+  rotate: false
+  xy: 728, 0
+  size: 192, 48
+  orig: 192, 48
+  offset: 0, 0
+  index: -1
+FacilityLamp/small_out
+  rotate: false
+  xy: 922, 0
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: -1
+FacilityLamp/strip_break_hit
+  rotate: false
+  xy: 972, 0
+  size: 256, 48
+  orig: 256, 48
+  offset: 0, 0
+  index: -1
+FacilityLamp/strip_crack_hit
+  rotate: false
+  xy: 1230, 0
+  size: 192, 48
+  orig: 192, 48
+  offset: 0, 0
+  index: -1
+FacilityLamp/strip_cracked
+  rotate: false
+  xy: 1424, 0
+  size: 256, 48
+  orig: 256, 48
+  offset: 0, 0
+  index: -1
+FacilityLamp/strip_flicker
+  rotate: false
+  xy: 1682, 0
+  size: 256, 48
+  orig: 256, 48
+  offset: 0, 0
+  index: -1
+FacilityLamp/strip_lit
+  rotate: false
+  xy: 0, 50
+  size: 256, 48
+  orig: 256, 48
+  offset: 0, 0
+  index: -1
+FacilityLamp/strip_out
+  rotate: false
+  xy: 258, 50
+  size: 64, 48
+  orig: 64, 48
+  offset: 0, 0
+  index: -1
+WilyGenerator/off
+  rotate: false
+  xy: 838, 50
   size: 288, 288
   orig: 288, 288
   offset: 0, 0
   index: -1
 WilyGenerator/on
   rotate: false
-  xy: 290, 0
+  xy: 0, 340
   size: 1152, 576
   orig: 1152, 576
   offset: 0, 0
   index: -1
 WilyGenerator/power_down
   rotate: false
-  xy: 0, 578
+  xy: 1154, 340
   size: 864, 576
   orig: 864, 576
   offset: 0, 0
   index: -1
 WilyGenerator/sparks
   rotate: false
-  xy: 866, 578
+  xy: 324, 50
   size: 512, 64
   orig: 512, 64
   offset: 0, 0

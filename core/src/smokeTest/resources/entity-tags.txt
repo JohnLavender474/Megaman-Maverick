@@ -84,6 +84,7 @@ decorations.D1000RubblePile: D1000RubblePile
 decorations.DecorLaserTube: DecorLaserTube
 decorations.DefeatBlast: DefeatBlast
 decorations.DustPuff: DustPuff
+decorations.FacilityLamp: FacilityLamp
 decorations.FallingLeaf: FallingLeaf
 decorations.FallingLeaves: FallingLeaves
 decorations.FallingPiece: FallingPiece
