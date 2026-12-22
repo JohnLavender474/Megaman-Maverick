@@ -3,6 +3,7 @@ package com.megaman.maverick.game.players
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Rectangle
 import com.badlogic.gdx.math.Vector2
+import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SliceAxis
 import com.maverick.game.engine.drawables.sprites.SpriteSliceOffsets
 import com.maverick.game.engine.world.body.Body
@@ -10,6 +11,7 @@ import com.maverick.game.engine.world.body.BodyType
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.utils.misc.NesPixelGrid
 import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
 import kotlin.math.abs
 
@@ -112,6 +114,136 @@ class BlackHolePullLookComponentTest : DescribeSpec({
         )
         slices.axis shouldBe SliceAxis.COLUMNS
         (slices.offsets[slices.offsets.size / 2] < 0f) shouldBe true
+    }
+
+    it("slides the slices diagonally toward a hole off the axes, along and across, by whole NES pixels") {
+        fun layOut(center: Vector2): SpriteSliceOffsets {
+            repeat(20) { frame(record = true, center = center) }
+            val slices = SpriteSliceOffsets()
+            look.layOutSlices(
+                box = box,
+                slices = slices
+            )
+            slices.acrossOffsets.size shouldBe slices.offsets.size
+            return slices
+        }
+
+        fun checkDiagonal(slices: SpriteSliceOffsets, alongSign: Float, acrossSign: Float) {
+            var moved = false
+            for (i in 0 until slices.offsets.size) {
+                val along = slices.offsets[i] * alongSign
+                val across = slices.acrossOffsets[i] * acrossSign
+                (along >= 0f) shouldBe true
+                (across >= 0f) shouldBe true
+                abs(along % NesPixelGrid.PIXEL) shouldBe 0f
+                abs(across % NesPixelGrid.PIXEL) shouldBe 0f
+                // The hole is 3 tiles away along the slices and 2 across them.
+                (abs(across - along * 2f / 3f) <= NesPixelGrid.PIXEL) shouldBe true
+                moved = moved || (along > 0f && across > 0f)
+            }
+            moved shouldBe true
+        }
+
+        val rows = layOut(Vector2(4.5f * PPM, 3.5f * PPM))
+        rows.axis shouldBe SliceAxis.ROWS
+        checkDiagonal(rows, alongSign = 1f, acrossSign = 1f)
+
+        val columns = layOut(Vector2(-0.5f * PPM, -1.5f * PPM))
+        columns.axis shouldBe SliceAxis.COLUMNS
+        checkDiagonal(columns, alongSign = -1f, acrossSign = -1f)
+    }
+
+    it("shifts by the square of the strength and tugs by the strength") {
+        fun levelPixels(strength: Float): List<Int> {
+            look.reset()
+            repeat(20) { frame(record = true, center = Vector2(10f * PPM, 1.5f * PPM), strength = strength) }
+            val slices = SpriteSliceOffsets()
+            look.layOutSlices(
+                box = box,
+                slices = slices
+            )
+            // The two rows next to the hole's level are in neighbouring tug bands, so one of them has the tug.
+            val middle = slices.offsets.size / 2
+            return listOf(slices.offsets[middle - 1], slices.offsets[middle])
+                .map { MathUtils.round(it / NesPixelGrid.PIXEL) }
+                .sorted()
+        }
+
+        val shift = BlackHolePullLookComponent.MAX_SHIFT
+        val tug = BlackHolePullLookComponent.MAX_TUG
+        levelPixels(1f) shouldBe listOf(shift, shift + tug)
+        levelPixels(0.5f) shouldBe listOf(shift / 4, shift / 4 + tug / 2)
+    }
+
+    describe("a soul copy") {
+        val hole = Vector2(10f * PPM, 1.5f * PPM)
+        lateinit var player: GameSprite
+        lateinit var copy: GameSprite
+
+        beforeEach {
+            player = GameSprite()
+            player.setBounds(0f, 0f, 3f * PPM, 3f * PPM)
+            player.setOriginCenter()
+            copy = GameSprite()
+        }
+
+        fun place() = look.placeSoulCopy(
+            index = 0,
+            player = player,
+            copy = copy
+        )
+
+        it("is hidden with no pull and with a hidden player") {
+            place()
+            copy.hidden shouldBe true
+
+            repeat(20) { frame(record = true, center = hole) }
+            place()
+            copy.hidden shouldBe false
+
+            player.hidden = true
+            place()
+            copy.hidden shouldBe true
+        }
+
+        it("moves toward the hole by whole NES pixels while it shrinks and fades, faster with the strength") {
+            fun loopTime(strength: Float): Float {
+                look.reset()
+                repeat(20) { frame(record = true, center = hole, strength = strength) }
+                place()
+                var x = copy.x
+                var scale = copy.scaleX
+                var alpha = copy.color.a
+                var sinceStart = 0
+                var starts = 0
+                while (starts < 2) {
+                    frame(record = true, center = hole, strength = strength)
+                    place()
+                    if (copy.x < x) {
+                        (scale < BlackHolePullLookComponent.SOUL_END_SCALE + 0.1f) shouldBe true
+                        (alpha < 0.1f) shouldBe true
+                        starts++
+                        if (starts < 2) sinceStart = 0
+                    } else {
+                        (copy.scaleX < scale) shouldBe true
+                        (copy.color.a <= alpha) shouldBe true
+                    }
+                    if (starts < 2) sinceStart++
+                    (copy.x % NesPixelGrid.PIXEL) shouldBe 0f
+                    copy.y shouldBe 0f
+                    (copy.x <= 8.5f * PPM * BlackHolePullLookComponent.SOUL_REACH + 1f) shouldBe true
+                    x = copy.x
+                    scale = copy.scaleX
+                    alpha = copy.color.a
+                }
+                return sinceStart * FRAME
+            }
+
+            val slow = BlackHolePullLookComponent.SOUL_SLOW_CYCLE_TIME
+            val fast = BlackHolePullLookComponent.SOUL_FAST_CYCLE_TIME
+            loopTime(1f) shouldBe (fast plusOrMinus 2f * FRAME)
+            loopTime(0.5f) shouldBe ((slow + fast) / 2f plusOrMinus 2f * FRAME)
+        }
     }
 
     it("at full tear, tears the rows back and forth around the body and does not slide them toward a hole below") {

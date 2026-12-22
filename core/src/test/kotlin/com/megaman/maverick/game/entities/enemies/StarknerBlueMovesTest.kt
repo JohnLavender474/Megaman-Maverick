@@ -45,6 +45,7 @@ class StarknerBlueMovesTest : DescribeSpec({
     lateinit var engine: GameEngine
     lateinit var services: MegaServices
     lateinit var playerBody: Body
+    lateinit var camera: OrthographicCamera
 
     beforeEach {
         engine = GameEngine(Array<GameSystem>().apply {
@@ -52,7 +53,7 @@ class StarknerBlueMovesTest : DescribeSpec({
             add(UpdatablesSystem())
         })
         // The swim and the orbit keep the star in the camera view; this view holds every path of these tests.
-        val camera = OrthographicCamera().apply {
+        camera = OrthographicCamera().apply {
             viewportWidth = 400f * PPM
             viewportHeight = 400f * PPM
         }
@@ -102,6 +103,38 @@ class StarknerBlueMovesTest : DescribeSpec({
     }
 
     fun center(starkner: Starkner) = Vector2(starkner.body.getCenter())
+
+    /** Runs the current move in a view of 12 x 8 tiles around (0, 0), and returns whether the star met its edge. */
+    fun staysInSmallView(starkner: Starkner): Boolean {
+        val maxX = 6f * PPM - starkner.body.getWidth() / 2f
+        val maxY = 4f * PPM - starkner.body.getHeight() / 2f
+        var metEdge = false
+        while (starkner.phase == StarknerPhase.MOVE) {
+            engine.update(FRAME)
+            val now = center(starkner)
+            (abs(now.x) <= maxX + 0.01f) shouldBe true
+            (abs(now.y) <= maxY + 0.01f) shouldBe true
+            metEdge = metEdge || abs(now.x) >= maxX - 0.01f || abs(now.y) >= maxY - 0.01f
+        }
+        return metEdge
+    }
+
+    describe("a move near the camera edge") {
+        listOf("swim", "orbit").forEach { move ->
+            it("keeps the star in the view in the $move") {
+                camera.viewportWidth = 12f * PPM
+                camera.viewportHeight = 8f * PPM
+                playerBody.setCenter(4.5f * PPM, 3.5f * PPM)
+                val starkner = spawn(
+                    moves = move,
+                    position = Vector2(-4f * PPM, 3.5f * PPM)
+                )
+                runUntil(starkner, StarknerPhase.MOVE)
+
+                staysInSmallView(starkner) shouldBe true
+            }
+        }
+    }
 
     describe("the swim") {
         it("waves around the line to the player within the amplitude, and ends about 2.5 tiles from the player") {

@@ -39,6 +39,7 @@ import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.enemies.Starkner.StarknerPhase
 import com.megaman.maverick.game.entities.enemies.Starkner.StarknerState
+import com.megaman.maverick.game.entities.enemies.starkner.starknerRicochetLaunch
 import com.megaman.maverick.game.entities.hazards.StarknerGlitter
 import com.megaman.maverick.game.entities.projectiles.Asteroid
 import com.megaman.maverick.game.entities.projectiles.Bullet
@@ -159,7 +160,76 @@ class StarknerYellowMovesTest : DescribeSpec({
 
     fun glitterCount() = MegaGameEntities.getOfTag(StarknerGlitter.TAG).size
 
+    /** Shows a view of [width] x [height] tiles with its bottom left at (0, 0). */
+    fun view(width: Float, height: Float) {
+        camera.viewportWidth = width * PPM
+        camera.viewportHeight = height * PPM
+        camera.position.set(width * PPM / 2f, height * PPM / 2f, 0f)
+    }
+
+    /** The centers of the dash tell's dots that are drawn this frame, from the star outward. */
+    fun dashTell(starkner: Starkner): List<Vector2> {
+        val sprites = starkner.getComponent(SpritesComponent::class)!!
+        sprites.preProcess(FRAME)
+        return (0 until Starkner.DASH_TELL_DOTS)
+            .map { sprites.sprites["dash_tell_$it"] }
+            .filter { !it.hidden }
+            .map { Vector2(it.x + it.width / 2f, it.y + it.height / 2f) }
+    }
+
     describe("the ricochet") {
+        it("launches 40 degrees off the horizontal, toward the player's side") {
+            val from = Vector2(3f, 4f)
+            val out = Vector2()
+            listOf(
+                Vector2(9f, 9f) to 40f,
+                Vector2(-9f, 9f) to 140f,
+                Vector2(-9f, -9f) to 220f,
+                Vector2(9f, -9f) to 320f
+            ).forEach { (target, degrees) ->
+                starknerRicochetLaunch(
+                    from = from,
+                    target = target,
+                    out = out
+                )
+                out.len() shouldBe (1f plusOrMinus 0.001f)
+                out.angleDeg() shouldBe (degrees plusOrMinus 0.01f)
+            }
+        }
+
+        it("shows its launch line only in the last 0.3 s of the wind-up, up to the camera edge") {
+            view(12f, 8f)
+            playerBody.setCenter(9f * PPM, 6f * PPM)
+            val starkner = spawn(
+                moves = "ricochet",
+                position = Vector2(3f * PPM, 4f * PPM)
+            )
+            runUntil(starkner, StarknerPhase.TELEGRAPH)
+            var steps = 0
+            var tell = dashTell(starkner)
+            while (tell.isEmpty()) {
+                engine.update(FRAME)
+                (steps++ < 100) shouldBe true
+                tell = dashTell(starkner)
+            }
+
+            steps * FRAME shouldBe (Starkner.YELLOW_TELEGRAPH_DUR - Starkner.RICOCHET_TELL_TIME plusOrMinus 3f * FRAME)
+            val spacing = Starkner.DASH_TELL_SPACING * 2f
+            val direction = Vector2(1f, 0f).setAngleDeg(Starkner.RICOCHET_LAUNCH_DEGREES)
+            (tell.size > 1) shouldBe true
+            tell.forEach { dot ->
+                abs(Vector2(dot).sub(center(starkner)).crs(direction)) shouldBe (0f plusOrMinus 2f)
+                (dot.y <= 8f * PPM + 1f) shouldBe true
+            }
+            (tell.last().y + spacing * direction.y > 8f * PPM - 2f) shouldBe true
+
+            runUntil(starkner, StarknerPhase.MOVE)
+            repeat(10) {
+                engine.update(FRAME)
+                dashTell(starkner).size shouldBe 0
+            }
+        }
+
         it("flies through blocks, reflects only on the camera edges, stays in view, and brakes after 5 bounces") {
             val width = 12f
             val height = 8f
@@ -379,6 +449,85 @@ class StarknerYellowMovesTest : DescribeSpec({
 
             (closest < 0.25f * PPM) shouldBe true
             (last.x > 8f * PPM + Starkner.TWINKLE_DASH_OVERSHOOT * PPM * 0.9f) shouldBe true
+        }
+    }
+
+    describe("a move near the camera edge") {
+        it("reappears in view in the twinkle, and ends the dash at the edge") {
+            view(12f, 8f)
+            playerBody.setCenter(1.5f * PPM, 1.5f * PPM)
+            val starkner = spawn(
+                moves = "twinkle",
+                position = Vector2(8f * PPM, 5f * PPM)
+            )
+            runUntil(starkner, StarknerPhase.MOVE)
+            val radius = starkner.body.getWidth() / 2f
+            var last = center(starkner)
+            var rightmostAfterJump = 0f
+            while (starkner.phase == StarknerPhase.MOVE) {
+                engine.update(FRAME)
+                val now = center(starkner)
+                (now.x >= radius - 0.01f) shouldBe true
+                if (now.dst(last) > PPM) rightmostAfterJump = now.x
+                last = now
+            }
+
+            rightmostAfterJump shouldBe ((1.5f + Starkner.TWINKLE_SIDE_OFFSET) * PPM plusOrMinus 0.01f)
+            last.x shouldBe (radius plusOrMinus 0.01f)
+        }
+
+        it("keeps the star in the view in the homing, also when the player is out of it") {
+            view(12f, 8f)
+            playerBody.setCenter(16f * PPM, 4f * PPM)
+            val starkner = spawn(
+                moves = "homing",
+                position = Vector2(6f * PPM, 4f * PPM)
+            )
+            runUntil(starkner, StarknerPhase.MOVE)
+            val maxX = 12f * PPM - starkner.body.getWidth() / 2f
+            var metEdge = false
+            while (starkner.phase == StarknerPhase.MOVE) {
+                engine.update(FRAME)
+                val x = center(starkner).x
+                (x <= maxX + 0.01f) shouldBe true
+                metEdge = metEdge || x >= maxX - 0.01f
+            }
+
+            metEdge shouldBe true
+        }
+    }
+
+    describe("the twinkle's tell") {
+        it("runs through the player to the end of the dash, in the hold only") {
+            playerBody.setCenter(6f * PPM, 1.5f * PPM)
+            val starkner = spawn(
+                moves = "twinkle",
+                position = Vector2(9f * PPM, 5f * PPM)
+            )
+            runUntil(starkner, StarknerPhase.MOVE)
+            val holdStart = Starkner.TWINKLE_SPARK_TIME + Starkner.TWINKLE_SHRINK_TIME +
+                Starkner.TWINKLE_GONE_TIME + Starkner.TWINKLE_APPEAR_TIME
+            var time = 0f
+            var firstShown: Float? = null
+            var lastShown = 0f
+            while (starkner.phase == StarknerPhase.MOVE) {
+                engine.update(FRAME)
+                time += FRAME
+                val tell = dashTell(starkner)
+                if (tell.isEmpty()) continue
+                if (firstShown == null) firstShown = time
+                lastShown = time
+                val start = center(starkner)
+                tell.forEach { it.y shouldBe (start.y plusOrMinus 2f) }
+                val length = (Starkner.TWINKLE_SIDE_OFFSET + Starkner.TWINKLE_DASH_OVERSHOOT) * PPM
+                val end = tell.last().x - start.x
+                (end <= length + 2f) shouldBe true
+                (end > length - Starkner.DASH_TELL_SPACING * 2f - 2f) shouldBe true
+            }
+
+            firstShown!! shouldBe (holdStart plusOrMinus 5f * FRAME)
+            (lastShown > holdStart + Starkner.TWINKLE_HOLD_TIME / 2f) shouldBe true
+            (lastShown <= holdStart + Starkner.TWINKLE_HOLD_TIME + 5f * FRAME) shouldBe true
         }
     }
 

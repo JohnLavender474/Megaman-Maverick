@@ -48,6 +48,7 @@ import com.megaman.maverick.game.entities.enemies.Starkner.StarknerPhase
 import com.megaman.maverick.game.entities.enemies.Starkner.StarknerState
 import com.megaman.maverick.game.entities.enemies.starkner.StarknerMove
 import com.megaman.maverick.game.entities.decorations.StarknerMeteorHole
+import com.megaman.maverick.game.entities.decorations.BulletResidual
 import com.megaman.maverick.game.entities.projectiles.StarknerFlare
 import com.megaman.maverick.game.entities.projectiles.StarknerFlare.StarknerFlareMode
 import com.megaman.maverick.game.entities.projectiles.StarknerShard
@@ -430,7 +431,9 @@ class StarknerRedMovesTest : DescribeSpec({
             starkner.move shouldBe StarknerMove.SUPERNOVA
             runFor(Starkner.SUPERNOVA_SWELL_TIME - 3f * FRAME)
             shards().size shouldBe 0
+            verify(exactly = 0) { services.audio.playSound(SoundAsset.STARKNER_SUPERNOVA_SHOT_SOUND, any()) }
             runFor(5f * FRAME)
+            verify(exactly = 1) { services.audio.playSound(SoundAsset.STARKNER_SUPERNOVA_SHOT_SOUND, false) }
 
             val fired = shards()
             fired.size shouldBe Starkner.SUPERNOVA_SHARDS
@@ -677,7 +680,7 @@ class StarknerRedMovesTest : DescribeSpec({
             (flare.body.getCenter().x < ROOM_WIDTH * PPM) shouldBe true
         }
 
-        it("a shard dies on a block contact") {
+        it("a shard dies on a block contact and leaves a residual") {
             room()
             val shard = MegaEntityFactory.fetch(StarknerShard::class)!!
             shard.spawn(
@@ -689,8 +692,15 @@ class StarknerRedMovesTest : DescribeSpec({
             engine.update(0f)
             runFor(0.1f)
             shard.existenceState.liveNow shouldBe true
-            runFor(0.5f)
+            MegaGameEntities.getOfTag(BulletResidual.TAG).size shouldBe 0
+            var steps = 0
+            while (shard.existenceState.liveAfterUpdate) {
+                engine.update(FRAME)
+                (steps++ < 60) shouldBe true
+            }
+            engine.update(0f)
             shard.existenceState.liveNow shouldBe false
+            MegaGameEntities.getOfTag(BulletResidual.TAG).size shouldBe 1
         }
     }
 })

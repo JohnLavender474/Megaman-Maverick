@@ -13,6 +13,7 @@ import com.maverick.game.engine.common.interfaces.IDirectional
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameCircle
+import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.players.IPlayer
@@ -274,6 +275,29 @@ class StarknerBlackHoleTest : DescribeSpec({
             }
 
             (player.body.getCenter().dst(holeCenter()) < Starkner.BLACKHOLE_CORE_RADIUS * PPM) shouldBe true
+        }
+
+        it("shows the ring at its pull range only while it is open") {
+            val hole = spawnBlackHole()
+            val sprites = hole.getComponent(SpritesComponent::class)!!
+            fun ring() = (0 until Starkner.AURA_DOTS).map { sprites.sprites["aura_$it"] }
+
+            runFor(Starkner.BLACKHOLE_FADE_DUR / 2f)
+            sprites.preProcess(FRAME)
+            ring().all { it.hidden } shouldBe true
+
+            runFor(Starkner.BLACKHOLE_FADE_DUR)
+            sprites.preProcess(FRAME)
+            ring().forEach { dot ->
+                dot.hidden shouldBe false
+                holeCenter().dst(dot.x + dot.width / 2f, dot.y + dot.height / 2f) shouldBe
+                    (Starkner.BLACKHOLE_PULL_RANGE * PPM plusOrMinus 2f)
+            }
+
+            runFor(Starkner.BLACKHOLE_DUR - 2f * Starkner.BLACKHOLE_FADE_DUR)
+            hole.existenceState shouldBe EntityExistenceState.LIVE
+            sprites.preProcess(FRAME)
+            ring().all { it.hidden } shouldBe true
         }
 
         it("turns its look into a tear in place within the tear range, fully in the core") {

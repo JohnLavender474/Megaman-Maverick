@@ -91,6 +91,29 @@ class SpriteSliceOffsetsTest : DescribeSpec({
         draws[3].minOf(U) shouldBe (0.75f plusOrMinus 0.0001f)
     }
 
+    it("moves each slice across itself by its across offset, rows along y and columns along x") {
+        slices.offsets.addAll(2f, 0f, 0f, 0f)
+        slices.acrossOffsets.addAll(4f, 0f, -6f)
+        val shifts = floatArrayOf(4f, 0f, -6f, 0f)
+        sprite.draw(batch)
+        draws.size shouldBe 4
+        for (i in 0 until 4) {
+            draws[i].minOf(Y) shouldBe 20f + i * 2f + shifts[i]
+            draws[i].maxOf(Y) shouldBe 22f + i * 2f + shifts[i]
+            draws[i].minOf(X) shouldBe if (i == 0) 12f else 10f
+        }
+
+        draws.clear()
+        slices.axis = SliceAxis.COLUMNS
+        sprite.draw(batch)
+        draws.size shouldBe 4
+        for (i in 0 until 4) {
+            draws[i].minOf(X) shouldBe 10f + i * 2f + shifts[i]
+            draws[i].maxOf(X) shouldBe 12f + i * 2f + shifts[i]
+            draws[i].minOf(Y) shouldBe if (i == 0) 22f else 20f
+        }
+    }
+
     it("maps the texture through a flip") {
         sprite.setFlip(true, false)
         slices.axis = SliceAxis.COLUMNS
