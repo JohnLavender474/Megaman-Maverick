@@ -68,6 +68,7 @@ class GauntletMaster(services: MegaServices) : MegaGameEntity(services), IEventL
 
     override val eventKeyMask = objectSetOf<Any>(
         EventType.PLAYER_JUST_DIED,
+        EventType.PLAYER_READY,
         EventType.BEGIN_ROOM_TRANS,
         EventType.END_ROOM_TRANS,
         EventType.SET_TO_ROOM_NO_TRANS
@@ -182,16 +183,21 @@ class GauntletMaster(services: MegaServices) : MegaGameEntity(services), IEventL
                 resetGauntlet()
             }
 
-            EventType.END_ROOM_TRANS, EventType.SET_TO_ROOM_NO_TRANS -> {
-                val roomObject = event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)!!
-                if (roomObject.name == room && state == GauntletState.INACTIVE) {
-                    GameLogger.debug(TAG, "onEvent(): key=$key, entered room $room: start gauntlet")
-                    roomBounds.set(roomObject.rectangle)
-                    startTimer.reset()
-                    state = GauntletState.STARTING
-                }
-            }
+            EventType.END_ROOM_TRANS, EventType.SET_TO_ROOM_NO_TRANS ->
+                startIfInRoom(event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)!!)
+
+            // At a level start or a respawn, the room bounds set the current room with no room event
+            EventType.PLAYER_READY -> services.levelState.currentRoom?.let { startIfInRoom(it) }
         }
+    }
+
+    private fun startIfInRoom(roomObject: RectangleMapObject) {
+        if (roomObject.name != room || state != GauntletState.INACTIVE) return
+
+        GameLogger.debug(TAG, "startIfInRoom(): key=$key, entered room $room: start gauntlet")
+        roomBounds.set(roomObject.rectangle)
+        startTimer.reset()
+        state = GauntletState.STARTING
     }
 
     private fun resetGauntlet() {
