@@ -21,8 +21,8 @@ sequenceDiagram
     end
 ```
 
-`take` refuses during a fight, the level end, the respawn, a room transition, a gate and a camera turn, and for a
-player whom the edge of the view holds. The core then only hurts, as it does without this package.
+`take` refuses during a fight, the level end, the respawn, a room transition, a gate and a camera turn, while the edge
+of the view holds a player, for a frozen player, and in PvP. The core then only hurts.
 
 ## The two forms of the fall
 
@@ -46,4 +46,6 @@ Both take `FALL_TIME`. When the partner of an away player dies or falls too, the
 - The return sends no `LEVEL_RESET`. A part of the level that must follow the player to another room listens to
   `PLAYER_RETURNED_TO_CHECKPOINT`, as `Gate` does: a passed gate opens again, or the player could not go back through it.
 - The hole that took a player closes, so it does not take the same player again at the return.
+- `BlackHoleShaftView` covers the world for one more frame than the shaft lasts, because the camera reaches the
+  checkpoint only at the end of the frame of the return.
 - A map needs no property for this. Each Starkner black hole can take a player.

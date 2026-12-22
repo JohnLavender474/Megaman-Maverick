@@ -407,7 +407,10 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
             partnerSpot = partnerSpot,
             dropSpots = warpSpots,
             held = ::playerMovesHeld,
-            refused = { fights.active || !endLevelEventHandler.finished || viewEdges?.isHeld(it) == true },
+            refused = {
+                fights.active || !endLevelEventHandler.finished || slotRespawnRule == SlotRespawnRule.AT_SPAWN ||
+                    (viewEdges != null && game.players.any { viewEdges.isHeld(it) })
+            },
             returnToCheckpoint = ::returnToCheckpoint,
             checkpointProps = ::slotRespawnProps
         )
@@ -959,7 +962,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
 
         playerStatsHandler.update(delta)
 
-        if (!game.clock.paused) blackHoleFall.update(delta)
+        if (!game.clock.paused && (blackHoleFall.inShaft || endLevelEventHandler.finished)) blackHoleFall.update(delta)
         val worldRuns = !blackHoleFall.inShaft
 
         if (!game.clock.paused && worldRuns) {
@@ -1053,9 +1056,9 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         game.viewports.get(ConstKeys.UI).apply()
         drawer.projectionMatrix = uiCamera.combined
 
-        if (blackHoleFall.inShaft) blackHoleShaftView.draw(
+        if (blackHoleFall.coversWorld) blackHoleShaftView.draw(
             drawer = drawer,
-            time = blackHoleFall.shaftTime,
+            fall = blackHoleFall,
             players = game.players
         )
 

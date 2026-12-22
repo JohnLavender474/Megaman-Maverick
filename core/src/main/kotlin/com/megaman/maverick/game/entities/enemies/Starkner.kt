@@ -926,8 +926,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     }
 
     /**
-     * Flashes torn copies of each player in the core, and asks the level to take each one who stayed for
-     * [BLACKHOLE_TAKE_TIME]; drops the ones that are no longer live or no longer pulled.
+     * Flashes torn copies of each player in the core; drops the ones that are no longer live or no longer pulled. When
+     * one stayed for [BLACKHOLE_TAKE_TIME], asks the level to take all of them, because the hole then closes.
      */
     private fun updatePlayersInCore(delta: Float) {
         if (playersInCore.isEmpty) return
@@ -937,9 +937,12 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         }
         for (i in playersInCore.size - 1 downTo 0)
             if (!playersInCore[i].existenceState.liveAfterUpdate) leaveCore(playersInCore[i])
+        var takes = false
         for (i in 0 until playersInCore.size) {
             timesInCore.incr(i, delta)
-            if (timesInCore[i] < BLACKHOLE_TAKE_TIME) continue
+            takes = takes || timesInCore[i] >= BLACKHOLE_TAKE_TIME
+        }
+        if (takes) for (i in 0 until playersInCore.size) {
             timesInCore[i] = 0f
             requestToTake(playersInCore[i])
         }

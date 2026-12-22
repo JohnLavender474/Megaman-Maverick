@@ -172,6 +172,8 @@ class StarknerBlackHoleTest : DescribeSpec({
         services.events.run()
     }
 
+    fun livePlayer() = registeredPlayer().also { it.existenceState = EntityExistenceState.LIVE }
+
     fun takeRequests(): Array<Event> {
         val requests = Array<Event>()
         services.events.addListener(object : IEventListener {
@@ -306,7 +308,7 @@ class StarknerBlackHoleTest : DescribeSpec({
         it("asks the level to take a player who stays in its core, after the take time and again until taken") {
             val hole = openBlackHole()
             val requests = takeRequests()
-            val player = registeredPlayer()
+            val player = livePlayer()
             val bodyFixture = bodyFixtureAt(player, HOLE_X, HOLE_Y)
 
             pullFor(hole, bodyFixture, Starkner.BLACKHOLE_TAKE_TIME - 2f * FRAME)
@@ -323,7 +325,7 @@ class StarknerBlackHoleTest : DescribeSpec({
         it("counts the time in the core from zero again for a player who left it") {
             val hole = openBlackHole()
             val requests = takeRequests()
-            val player = registeredPlayer()
+            val player = livePlayer()
             val bodyFixture = bodyFixtureAt(player, HOLE_X, HOLE_Y)
             pullFor(hole, bodyFixture, Starkner.BLACKHOLE_TAKE_TIME - 3f * FRAME)
             player.body.setCenter((HOLE_X + 3f) * PPM, HOLE_Y * PPM)
@@ -333,13 +335,28 @@ class StarknerBlackHoleTest : DescribeSpec({
             pullFor(hole, bodyFixture, Starkner.BLACKHOLE_TAKE_TIME - 3f * FRAME)
 
             requests.size shouldBe 0
+            pullFor(hole, bodyFixture, 5f * FRAME)
+            requests.size shouldBe 1
+        }
+
+        it("asks for every player in its core at once, also for one who came in later") {
+            val hole = openBlackHole()
+            val requests = takeRequests()
+            val firstFixture = bodyFixtureAt(livePlayer(), HOLE_X, HOLE_Y)
+            pullFor(hole, firstFixture, Starkner.BLACKHOLE_TAKE_TIME / 2f)
+            val secondFixture = bodyFixtureAt(livePlayer(), HOLE_X, HOLE_Y)
+            pullOf(hole).invoke(secondFixture, FRAME, ProcessState.CONTINUE)
+
+            pullFor(hole, firstFixture, Starkner.BLACKHOLE_TAKE_TIME / 2f + 2f * FRAME)
+
+            requests.size shouldBe 2
         }
 
         it("fades out when the level took the player, and then pulls no more") {
             val hole = spawnBlackHole(Starkner.BLACKHOLE_DURATION_KEY to 100f)
             runFor(Starkner.BLACKHOLE_FADE_DUR + FRAME)
             val requests = takeRequests()
-            val player = registeredPlayer()
+            val player = livePlayer()
             val bodyFixture = bodyFixtureAt(player, HOLE_X, HOLE_Y)
             pullFor(hole, bodyFixture, Starkner.BLACKHOLE_TAKE_TIME + 2f * FRAME)
 

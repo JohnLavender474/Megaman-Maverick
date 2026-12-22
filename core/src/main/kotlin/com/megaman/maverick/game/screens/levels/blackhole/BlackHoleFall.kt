@@ -10,6 +10,8 @@ import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.components.require
+import com.maverick.game.engine.drawables.sprites.GameSprite
+import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.locks.lock
 import com.maverick.game.engine.locks.unlock
@@ -24,6 +26,7 @@ import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.decorations.BlackHoleTear
 import com.megaman.maverick.game.entities.state.DamageRecoveryComponent
+import com.megaman.maverick.game.entities.state.FreezeComponent
 import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.WeaponWindupComponent
 import com.megaman.maverick.game.entities.state.playPhase
@@ -43,7 +46,7 @@ class BlackHoleFall(
     private val partnerSpot: PartnerSpot,
     private val dropSpots: WarpSpotTest,
     private val held: () -> Boolean,
-    private val refused: (IPlayer) -> Boolean,
+    private val refused: () -> Boolean,
     private val returnToCheckpoint: () -> Unit,
     private val checkpointProps: (PlayerSlot) -> Properties
 ) : Updatable, Resettable {
@@ -54,6 +57,7 @@ class BlackHoleFall(
         const val PARTNER_SPOT_CAP = 3f
         const val MAX_DROP_HEIGHT = 3f
         const val DROP_HEIGHT_STEP = 0.5f
+        private val HELD_GROUPS = arrayOf(MegaLockGroup.MOVEMENT, MegaLockGroup.BEHAVIORS, MegaLockGroup.DAMAGE)
     }
 
     private enum class Stage { NONE, AWAY, SHAFT, ARRIVING }
@@ -64,32 +68,44 @@ class BlackHoleFall(
     var inShaft = false
         private set
 
+    /** Also true in the frame in which the shaft ends: the camera reaches the checkpoint only at the end of it. */
+    var coversWorld = false
+        private set
+
     val active: Boolean
         get() = players.any { stageOf(it) != Stage.NONE }
 
     private val players = services.players
     private val stages = Array(players.capacity) { Stage.NONE }
     private val times = FloatArray(players.capacity)
+    private val looks = Array(players.capacity) { GameSprite() }
     private val best = Vector2()
     private val fallback = Vector2()
     private val tearCenters = Array(players.capacity) { Vector2() }
 
     fun isAway(player: IPlayer) = stageOf(player) == Stage.AWAY
 
-    /** Starts the fall of [player]. Returns false, and changes nothing, when he cannot leave the stage now. */
+    /** The sprite of a [player] in the shaft as it was when the hole took the player, or null outside the shaft. */
+    fun lookOf(player: IPlayer) = if (stageOf(player) == Stage.SHAFT) looks[player.slot.index] else null
+
+    /** Returns false, and changes nothing, when [player] cannot leave the stage now. */
     fun take(player: IPlayer): Boolean {
         if (stageOf(player) != Stage.NONE || !players.isLive(player) || !player.existenceState.liveAfterUpdate)
             return false
-        if (held() || refused(player)) return false
+        if (held() || refused() || player.getComponent(FreezeComponent::class)?.frozen == true) return false
 
         GameLogger.debug(TAG, "take(): player=$player")
         leaveStage(player)
-        services.audio.playSound(SoundAsset.STARKNER_TWINKLE_VANISH_SOUND, false)
+        services.audio.playSound(
+            key = SoundAsset.STARKNER_TWINKLE_VANISH_SOUND,
+            loop = false
+        )
         if (!anyHumanStays()) beginShaft()
         return true
     }
 
     override fun update(delta: Float) {
+        coversWorld = inShaft
         if (inShaft) {
             shaftTime += delta
             if (shaftTime >= FALL_TIME) endShaft()
@@ -116,6 +132,7 @@ class BlackHoleFall(
     override fun reset() {
         players.forEach { if (stageOf(it) != Stage.NONE) release(it) }
         inShaft = false
+        coversWorld = false
         shaftTime = 0f
     }
 
@@ -139,10 +156,16 @@ class BlackHoleFall(
             player = player,
             stage = Stage.AWAY
         )
+        player.getComponent(SpritesComponent::class)?.sprites?.let {
+            looks[player.slot.index].set(it[it.orderedKeys().first()])
+        }
         player.require(WeaponWindupComponent::class).stop()
-        player.lock(MegaLockGroup.MOVEMENT, MegaLockReason.BLACK_HOLE)
-        player.lock(MegaLockGroup.BEHAVIORS, MegaLockReason.BLACK_HOLE)
-        player.lock(MegaLockGroup.DAMAGE, MegaLockReason.BLACK_HOLE)
+        HELD_GROUPS.forEach {
+            player.lock(
+                group = it,
+                reason = MegaLockReason.BLACK_HOLE
+            )
+        }
         player.setPlayPhase(PlayPhase.PRE_PLAY)
         holdBody(player)
     }
@@ -159,9 +182,12 @@ class BlackHoleFall(
             player = player,
             stage = Stage.NONE
         )
-        player.unlock(MegaLockGroup.MOVEMENT, MegaLockReason.BLACK_HOLE)
-        player.unlock(MegaLockGroup.BEHAVIORS, MegaLockReason.BLACK_HOLE)
-        player.unlock(MegaLockGroup.DAMAGE, MegaLockReason.BLACK_HOLE)
+        HELD_GROUPS.forEach {
+            player.unlock(
+                group = it,
+                reason = MegaLockReason.BLACK_HOLE
+            )
+        }
         val physics = player.body.physics
         physics.velocity.setZero()
         physics.gravityOn = true
@@ -178,6 +204,7 @@ class BlackHoleFall(
             )
         }
         inShaft = true
+        coversWorld = true
         shaftTime = 0f
         services.audio.stopSound(SoundAsset.STARKNER_BLACKHOLE_LOOP_SOUND)
     }
@@ -192,7 +219,8 @@ class BlackHoleFall(
             arrive(
                 player = it,
                 x = spawn.getX() + spawn.getWidth() / 2f,
-                y = spawn.getY() + it.body.getHeight() / 2f
+                y = spawn.getY() + it.body.getHeight() / 2f,
+                staysInView = false
             )
         }
     }
@@ -222,7 +250,8 @@ class BlackHoleFall(
         arrive(
             player = player,
             x = spot.x,
-            y = spot.y
+            y = spot.y,
+            staysInView = true
         )
     }
 
@@ -235,17 +264,23 @@ class BlackHoleFall(
      * Opens the tear above the body center ([x], [y]), as high as the free space goes, and puts [player] in it. The
      * tear reads its place at the next engine update, so each player has an own center.
      */
-    private fun arrive(player: IPlayer, x: Float, y: Float) {
+    private fun arrive(player: IPlayer, x: Float, y: Float, staysInView: Boolean) {
         val up = upOf(services.gravity.direction)
         var height = 0f
         while (height < MAX_DROP_HEIGHT) {
             val next = (height + DROP_HEIGHT_STEP) * ConstVals.PPM
+            val nextX = x + up.x * next
+            val nextY = y + up.y * next
             val isFree = dropSpots.isFree(
                 player = player,
-                centerX = x + up.x * next,
-                centerY = y + up.y * next
+                centerX = nextX,
+                centerY = nextY
             )
-            if (!isFree) break
+            val isOut = staysInView && !partnerSpot.isInView(
+                x = nextX,
+                y = nextY
+            )
+            if (!isFree || isOut) break
             height += DROP_HEIGHT_STEP
         }
         val tearCenter = tearCenters[player.slot.index].set(x, y).mulAdd(up, height * ConstVals.PPM)
@@ -258,7 +293,10 @@ class BlackHoleFall(
             stage = Stage.ARRIVING
         )
         MegaEntityFactory.fetch(BlackHoleTear::class)!!.spawn(props(ConstKeys.POSITION pairTo tearCenter))
-        services.audio.playSound(SoundAsset.STARKNER_TWINKLE_APPEAR_SOUND, false)
+        services.audio.playSound(
+            key = SoundAsset.STARKNER_TWINKLE_APPEAR_SOUND,
+            loop = false
+        )
     }
 
     private fun upOf(gravity: Direction): Vector2 {
@@ -272,7 +310,7 @@ class BlackHoleFall(
     }
 
     private fun updateArrival(player: IPlayer) {
-        if (times[player.slot.index] < BlackHoleTear.OPEN_TIME) return
+        if (times[player.slot.index] < BlackHoleTear.OPEN_TIME || held()) return
         release(player)
         player.setPlayPhase(PlayPhase.IN_PLAY)
         player.require(DamageRecoveryComponent::class).start()

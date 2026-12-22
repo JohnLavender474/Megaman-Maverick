@@ -11,12 +11,11 @@ import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.splitAndFlatten
-import com.maverick.game.engine.players.IPlayer
+import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.players.forEach
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.players.BlackHolePullLookComponent
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.utils.misc.NesPixelGrid
 
@@ -93,8 +92,9 @@ class BlackHoleShaftView(private val assets: AssetManager) {
     private val playerSprite = GameSprite()
     private var loaded = false
 
-    fun draw(drawer: Batch, time: Float, players: MegaPlayers) {
+    fun draw(drawer: Batch, fall: BlackHoleFall, players: MegaPlayers) {
         load()
+        val time = fall.shaftTime
         if (isBlack(time)) {
             drawer.draw(black, 0f, 0f, VIEW_WIDTH, VIEW_HEIGHT)
             return
@@ -140,7 +140,8 @@ class BlackHoleShaftView(private val assets: AssetManager) {
         players.forEach {
             drawPlayer(
                 drawer = drawer,
-                player = it,
+                slot = it.slot,
+                look = fall.lookOf(it),
                 time = time
             )
         }
@@ -162,15 +163,14 @@ class BlackHoleShaftView(private val assets: AssetManager) {
         drawer.draw(books[book.row * BOOK_FRAMES + frame], book.x * NesPixelGrid.PIXEL, y, size, size)
     }
 
-    private fun drawPlayer(drawer: Batch, player: IPlayer, time: Float) {
-        if (!player.existenceState.liveNow) return
-        val source = player.getComponent(BlackHolePullLookComponent::class)?.drawnSprite ?: return
-        playerSprite.set(source)
+    private fun drawPlayer(drawer: Batch, slot: PlayerSlot, look: GameSprite?, time: Float) {
+        if (look == null) return
+        playerSprite.set(look)
         playerSprite.setAlpha(1f)
         playerSprite.setOriginCenter()
         playerSprite.rotation = playerDegrees(time)
         playerSprite.setCenter(
-            NesPixelGrid.snap(VIEW_WIDTH / 2f + player.slot.index * PLAYER_GAP * ConstVals.PPM),
+            NesPixelGrid.snap(VIEW_WIDTH / 2f + slot.index * PLAYER_GAP * ConstVals.PPM),
             NesPixelGrid.snap(playerHeight(time) * ConstVals.PPM)
         )
         playerSprite.draw(drawer)
@@ -182,8 +182,16 @@ class BlackHoleShaftView(private val assets: AssetManager) {
         val atlas = assets.getTextureAtlas(TextureAsset.BLACK_HOLE_LIBRARY.source)
         back = atlas.findRegion("Back")
         shelf = atlas.findRegion("Shelf")
-        atlas.findRegion("Beam").splitAndFlatten(1, BEAM_VARIANTS, beams)
-        atlas.findRegion("Book").splitAndFlatten(BOOK_ROWS, BOOK_FRAMES, books)
+        atlas.findRegion("Beam").splitAndFlatten(
+            rows = 1,
+            columns = BEAM_VARIANTS,
+            out = beams
+        )
+        atlas.findRegion("Book").splitAndFlatten(
+            rows = BOOK_ROWS,
+            columns = BOOK_FRAMES,
+            out = books
+        )
         loaded = true
     }
 }

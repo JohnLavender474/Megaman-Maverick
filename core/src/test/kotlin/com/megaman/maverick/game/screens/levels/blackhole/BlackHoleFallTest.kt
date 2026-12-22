@@ -12,6 +12,8 @@ import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.drawables.sprites.GameSprite
+import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.locks.isLocked
@@ -63,6 +65,7 @@ private class FallRig(playerCount: Int = 1) {
     var held = false
     var refused = false
     var returns = 0
+    val viewCenter = Vector3(200f, 40f, 0f)
     val fall: BlackHoleFall
     val first = player(0, 200f)
     val second = if (playerCount > 1) player(1, 230f) else null
@@ -79,7 +82,7 @@ private class FallRig(playerCount: Int = 1) {
         val spots = WarpSpotTest(PPM, services.rules) { world }
         fall = BlackHoleFall(
             services = services,
-            partnerSpot = PartnerSpot(spots, CameraView(camera, CameraRotation()), Vector3(200f, 40f, 0f)),
+            partnerSpot = PartnerSpot(spots, CameraView(camera, CameraRotation()), viewCenter),
             dropSpots = spots,
             held = { held },
             refused = { refused },
@@ -152,6 +155,13 @@ class BlackHoleFallTest : DescribeSpec({
             rig.first.playPhase shouldBe PlayPhase.IN_PLAY
         }
 
+        it("refuses a frozen player") {
+            val rig = FallRig()
+            rig.first.freeze.freeze()
+
+            rig.fall.take(rig.first) shouldBe false
+        }
+
         it("refuses a dead player and a player who falls already") {
             val rig = FallRig()
             rig.first.existenceState = EntityExistenceState.UNSPAWNED
@@ -195,6 +205,44 @@ class BlackHoleFallTest : DescribeSpec({
             rig.first.playPhase shouldBe PlayPhase.IN_PLAY
             rig.first.recovery.recovering shouldBe true
             rig.fall.active shouldBe false
+        }
+
+        it("covers the world until the frame after the return") {
+            val rig = FallRig()
+            rig.fall.coversWorld shouldBe false
+            rig.fall.take(rig.first)
+            rig.fall.coversWorld shouldBe true
+
+            while (rig.fall.inShaft) rig.fall.update(STEP)
+            rig.fall.coversWorld shouldBe true
+            rig.fall.update(STEP)
+            rig.fall.coversWorld shouldBe false
+        }
+
+        it("shows a player as the hole took the player, also when the shaft starts later") {
+            val rig = FallRig(playerCount = 2)
+            val sprite = GameSprite().also { it.setSize(3f, 4f) }
+            rig.second!!.addComponent(SpritesComponent("main" pairTo sprite))
+            rig.fall.take(rig.second)
+            rig.fall.lookOf(rig.second) shouldBe null
+            sprite.setSize(7f, 7f)
+            rig.fall.take(rig.first)
+
+            rig.fall.lookOf(rig.second)!!.width shouldBe 3f
+            rig.fall.lookOf(rig.second)!!.height shouldBe 4f
+        }
+
+        it("waits at the open tear while the player moves are held") {
+            val rig = FallRig()
+            rig.fall.take(rig.first)
+            while (rig.fall.inShaft) rig.fall.update(STEP)
+            rig.held = true
+            rig.run(1f)
+            rig.first.isHeld() shouldBe true
+
+            rig.held = false
+            rig.run(STEP)
+            rig.first.isFree() shouldBe true
         }
 
         it("costs no life") {
@@ -259,6 +307,17 @@ class BlackHoleFallTest : DescribeSpec({
             rig.run(1f)
             rig.second.isFree() shouldBe true
             rig.second.playPhase shouldBe PlayPhase.IN_PLAY
+        }
+
+        it("keeps the tear in the view over a partner near the top of it") {
+            val rig = FallRig(playerCount = 2)
+            // The view goes up to y 65, and the player stands with the center at y 40.
+            rig.viewCenter.y = -15f
+            rig.first.body.setBodySense(BodySense.FEET_ON_GROUND, false)
+            rig.fall.take(rig.second!!)
+            rig.run(BlackHoleFall.FALL_TIME + BlackHoleFall.PARTNER_SPOT_CAP + 2f * STEP)
+
+            rig.tears().single().y shouldBe (FLOOR_TOP + SIZE / 2f + 0.5f * PPM plusOrMinus 0.01f)
         }
 
         it("waits while the player moves are held") {

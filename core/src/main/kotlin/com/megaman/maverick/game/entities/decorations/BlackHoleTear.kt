@@ -61,7 +61,11 @@ class BlackHoleTear(services: MegaServices) : MegaGameEntity(services), ISprites
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) services.assets.getTextureAtlas(TextureAsset.BLACK_HOLE_LIBRARY.source)
             .findRegion("Tear")
-            .splitAndFlatten(1, FRAMES, regions)
+            .splitAndFlatten(
+                rows = 1,
+                columns = FRAMES,
+                out = regions
+            )
         super.init()
         addComponent(defineSpritesComponent())
         addComponent(UpdatablesComponent({ delta ->
@@ -82,11 +86,13 @@ class BlackHoleTear(services: MegaServices) : MegaGameEntity(services), ISprites
             TAG,
             GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, PRIORITY)).also {
                 it.setSize(WIDTH * NesPixelGrid.PIXEL, HEIGHT * NesPixelGrid.PIXEL)
+                it.setOriginCenter()
             }
         )
         .preProcess { _, sprite ->
             sprite.setRegion(regions[frameAt(timer.time)])
             sprite.setCenter(center)
+            sprite.rotation = services.gravity.direction.rotation
         }
         .build()
 
