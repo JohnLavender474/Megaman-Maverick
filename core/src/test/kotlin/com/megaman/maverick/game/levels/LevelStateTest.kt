@@ -5,6 +5,7 @@ import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.MegamanMaverickGameParams
+import com.megaman.maverick.game.entities.decorations.FloatingPoints.FloatingPointsType
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.nulls.shouldBeNull
@@ -88,6 +89,19 @@ class LevelStateTest : DescribeSpec({
             state.currentLevel shouldBe MaverickLevels.GAUNTLET_1
             state.isInExtraLevel shouldBe true
             state.getRooms(Array()).size shouldBe 1
+        }
+    }
+
+    describe("the floating points combo") {
+        it("starts again at the first type after a reset, also within the combo time") {
+            val state = LevelState()
+            state.timeSinceLastFloatingPoints = 0.5f
+            state.lastFloatingPointsType = FloatingPointsType.POINTS400
+
+            state.resetFloatingPointsCombo()
+
+            state.timeSinceLastFloatingPoints shouldBe 0f
+            state.lastFloatingPointsType.shouldBeNull()
         }
     }
 
