@@ -58,13 +58,7 @@ fun playerJumpBehavior(player: MegaPlayer, params: JumpParams): IBehavior {
             ) return@FunctionalBehaviorImpl false
 
             if (player.isBehaviorActive(BehaviorType.JUMPING)) {
-                val velocity = player.body.physics.velocity
-                return@FunctionalBehaviorImpl when (player.direction) {
-                    Direction.UP -> velocity.y > 0f
-                    Direction.DOWN -> velocity.y < 0f
-                    Direction.LEFT -> velocity.x < 0f
-                    Direction.RIGHT -> velocity.x > 0f
-                }
+                return@FunctionalBehaviorImpl player.body.physics.velocity.movesAwayFromGround(player.direction)
             }
 
             return@FunctionalBehaviorImpl params.canStart() &&

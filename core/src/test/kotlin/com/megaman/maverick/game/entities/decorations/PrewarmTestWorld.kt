@@ -1,7 +1,6 @@
 package com.megaman.maverick.game.entities.decorations
 
 import com.badlogic.gdx.graphics.OrthographicCamera
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
@@ -26,6 +25,7 @@ import com.maverick.game.engine.world.contacts.ContactRuleDispatcher
 import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.TestAtlas
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
@@ -36,11 +36,11 @@ import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.testTexture
 import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
 import com.megaman.maverick.game.world.contacts.MegaContactFilter
 import com.megaman.maverick.game.world.contacts.megaContactRules
 import io.mockk.every
-import io.mockk.mockk
 
 internal const val PREWARM_PPM = ConstVals.PPM.toFloat()
 internal const val PREWARM_DT = 1f / 60f
@@ -110,11 +110,8 @@ internal class PrewarmTestWorld(
         player.addComponent(PlayPhaseComponent(PlayPhase.PRE_PLAY))
         players.register(PlayerSlot(0), player)
 
-        val texture = mockk<Texture>(relaxed = true)
-        every { texture.width } returns 1024
-        every { texture.height } returns 1024
-        val atlas = mockk<TextureAtlas>()
-        every { atlas.findRegion(any()) } answers { AtlasRegion(texture, 0, 0, 10, 10) }
+        val texture = testTexture()
+        val atlas = TestAtlas { AtlasRegion(texture, 0, 0, 10, 10) }
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         MegaEntityFactory.init(services)
     }

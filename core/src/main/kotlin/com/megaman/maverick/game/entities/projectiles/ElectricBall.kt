@@ -53,6 +53,9 @@ class ElectricBall(services: MegaServices) : AbstractProjectile(services) {
         addComponent(defineAnimationsComponent())
     }
 
+    override val straightCourse: Vector2?
+        get() = trajectory
+
     override fun onSpawn(spawnProps: Properties) {
         super.onSpawn(spawnProps)
         val spawn = spawnProps.get(ConstKeys.POSITION, Vector2::class)!!

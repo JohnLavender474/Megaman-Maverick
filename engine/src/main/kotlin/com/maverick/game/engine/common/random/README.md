@@ -18,6 +18,8 @@ flowchart LR
 - `SeededRandom`: the one implementation, on `java.util.Random`. A test that must change the seed in the middle of a
   run keeps its own `java.util.Random` and calls `setSeed` on it.
 - The session holds one source, `MegaServices.random`. The launcher prints the seed at start.
+- `LayoutRandom`: a stream that a map object reseeds from its own seed, for a layout that must repeat on each visit
+  (a sand pile shape, a rift's gust rhythm). It is not for gameplay draws.
 
 ## Rules for a change
 

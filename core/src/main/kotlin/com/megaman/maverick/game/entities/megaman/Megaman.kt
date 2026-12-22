@@ -54,6 +54,7 @@ import com.megaman.maverick.game.entities.megaman.constants.MegaChargeStatus
 import com.megaman.maverick.game.entities.megaman.constants.MegaEnhancement
 import com.megaman.maverick.game.entities.megaman.constants.MegamanPushPose
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
+import com.megaman.maverick.game.entities.megaman.constants.MegamanWallClimb
 import com.megaman.maverick.game.entities.megaman.weapons.AxeThrowPreview
 import com.megaman.maverick.game.entities.megaman.weapons.AxeThrowWindup
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
@@ -62,6 +63,7 @@ import com.megaman.maverick.game.weapons.WeaponDef
 import com.megaman.maverick.game.weapons.WeaponWindup
 import com.megaman.maverick.game.entities.megaman.handlers.MegamanJetpackHandler
 import com.megaman.maverick.game.entities.megaman.handlers.MegamanWeaponsHandler
+import com.megaman.maverick.game.entities.megaman.sprites.MegamanAnimationDefs
 import com.megaman.maverick.game.entities.megaman.sprites.MegamanAnimations
 import com.megaman.maverick.game.entities.megaman.sprites.getAnimationKey
 import com.megaman.maverick.game.entities.state.*
@@ -98,6 +100,9 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
     internal val wallJumpTimer = Timer(MegamanValues.WALL_JUMP_IMPETUS_TIME).setToEnd()
 
     internal var airDashDirection: Direction? = null
+    internal var wallClimb = MegamanWallClimb.NONE
+    internal var wallClimbBlocked = false
+    internal val wallClimbStartTimer = Timer(MegamanAnimationDefs.WALL_CLIMB_START_DUR)
 
     var currentAnimKey: String? = null
         internal set
@@ -124,7 +129,6 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
             val sign = value.upSign()
             jumpVel = MegamanValues.JUMP_VEL * sign
             wallJumpVel = MegamanValues.WALL_JUMP_VEL * sign
-            swimVel = MegamanValues.SWIM_VEL_Y * sign
         }
 
     private var weapon: WeaponDef<Megaman>? = null
@@ -213,7 +217,6 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
             waterIce = MegamanValues.WATER_ICE_GRAVITY
         )
     )
-    internal var swimVel = 0f
 
     internal var canMakeLandSound = false
     internal var applyMovementScalarToBullet = false
@@ -226,6 +229,7 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
         super.init()
 
         addComponent(PushComponent(body, objectMapOf(PushKind.STORM pairTo 1f)))
+        addComponent(BlackHolePullLookComponent(body))
         addComponent(SandReactionComponent(SandReaction.SINK))
         addComponent(playerGravity)
         addComponent(defineBubbleEmitterComponent())
@@ -352,6 +356,8 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
             require(TrailSpriteComponent::class).update(delta)
 
             require(FreezeComponent::class).update(delta)
+
+            require(BlackHolePullLookComponent::class).update(delta)
 
             wallSlideNotAllowedTimer.update(delta)
 
@@ -612,7 +618,13 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
             keySupplier = megamanAnimKeySupplier,
             animations = animations,
             onChangeKey = { _, currentKey, nextKey -> onChangeAnimationKey(currentKey, nextKey, animations) },
-            shouldUpdateAnimationPredicate = { key, animation, _ -> shouldUpdateAnimation(key, animation) },
+            shouldUpdateAnimationPredicate = { key, animation, delta ->
+                shouldUpdateAnimation(
+                    key = key,
+                    animation = animation,
+                    delta = delta
+                )
+            },
             postProcessKey = { _, currentKey, nextKey -> postProcessAnimationKey(currentKey, nextKey) },
             shouldEqualKeysTriggerChange = this::shouldEqualAnimKeysTriggerChange
         )

@@ -1,0 +1,68 @@
+== 1. 2 px grid (files at 2x: 1 NES px = 2x2 px)
+  pipe_forest_expansion.png    2px-grid=True
+  1_edge.png                   2px-grid=True
+  2_stilts.png                 2px-grid=True
+  3_village.png                2px-grid=True
+  4_mill.png                   2px-grid=True
+  room13_after.png             2px-grid=True outside the live sprites (2289 blocks skipped: the render script scales enemy sprites to odd sizes; room13_before.png has the same)
+  tile size of pipe_forest_expansion.png: (224, 288) = 7 x 9 tiles of 32 px; mode P
+== 2. palette of the expansion pieces (allowed = the stage palette: Ansimuz + the Anokolisa colors of px.HEX)
+  deck_l          16x16  new        colors= 7  cells>3+black: 1/1 (worst 6)  
+  deck_m          16x16  new        colors= 7  cells>3+black: 1/1 (worst 6)  
+  deck_pier       16x16  transition colors= 7  cells>3+black: 1/1 (worst 6)  
+  deck_r          16x16  new        colors= 7  cells>3+black: 1/1 (worst 6)  
+  deck_m_lit      16x16  new        colors= 8  cells>3+black: 1/1 (worst 7)  
+  rail_lit        16x16  new        colors= 5  cells>3+black: 1/1 (worst 4)  
+  rail_dark       16x16  new        colors= 5  cells>3+black: 1/1 (worst 4)  
+  pier_cap        16x16  transition colors= 7  cells>3+black: 1/1 (worst 6)  
+  pier_post       16x16  new        colors= 4  cells>3+black: 0/1 (worst 3)  
+  pier_strap      16x16  new        colors= 7  cells>3+black: 1/1 (worst 6)  
+  pier_boot       16x16  new        colors= 7  cells>3+black: 1/1 (worst 6)  
+  boot_in_grass   16x16  transition colors= 8  cells>3+black: 1/1 (worst 7)  
+  grass_on_rail   16x16  transition colors= 8  cells>3+black: 1/1 (worst 7)  
+  pipe_flange     16x16  transition colors= 6  cells>3+black: 1/1 (worst 5)  
+  collar          32x16  transition colors= 6  cells>3+black: 2/2 (worst 5)  
+  collar_port_r   32x16  transition colors= 6  cells>3+black: 2/2 (worst 5)  
+  collar_port_l   32x16  transition colors= 6  cells>3+black: 2/2 (worst 5)  
+  pipe_h          16x16  new        colors= 3  cells>3+black: 0/1 (worst 2)  
+  pipe_v          16x16  new        colors= 3  cells>3+black: 0/1 (worst 2)  
+  pipe_elbow      16x16  new        colors= 2  cells>3+black: 0/1 (worst 2)  
+  panel           16x32  new        colors= 6  cells>3+black: 1/2 (worst 5)  
+  nest_pod        32x32  new        colors= 9  cells>3+black: 4/4 (worst 6)  
+  flume_m         16x16  new        colors= 9  cells>3+black: 1/1 (worst 8)  
+  flume_end       16x16  new        colors= 9  cells>3+black: 1/1 (worst 8)  
+  belt_l          16x16  new        colors= 6  cells>3+black: 1/1 (worst 6)  
+  belt_m          16x16  new        colors= 6  cells>3+black: 1/1 (worst 6)  
+  belt_r          16x16  new        colors= 6  cells>3+black: 1/1 (worst 6)  
+  gauge           16x16  new        colors= 6  cells>3+black: 1/1 (worst 5)  
+  screen_bars     16x16  new        colors= 6  cells>3+black: 1/1 (worst 5)  
+  screen_tree     16x16  new        colors= 7  cells>3+black: 1/1 (worst 6)  
+  boom            16x16  new        colors= 3  cells>3+black: 0/1 (worst 3)  
+  mast            16x16  new        colors= 3  cells>3+black: 0/1 (worst 3)  
+  hook            16x32  new        colors= 6  cells>3+black: 0/2 (worst 3)  
+  vine_top        16x16  new        colors=11  cells>3+black: 1/1 (worst 10)  outside the stage palette: ['0000BC', '005800', '0058F8', '00A800', 'B8F8B8'] = vine_r4 colors (kept art)
+  plank_cap_l     16x16  transition colors= 8  cells>3+black: 1/1 (worst 7)  outside the stage palette: ['080808', 'E45C10', 'FCA044', 'FCE0A8'] = Tileset1 plank colors (reused tile)
+  plank_cap_r     16x16  transition colors= 8  cells>3+black: 1/1 (worst 7)  outside the stage palette: ['080808', 'E45C10', 'FCA044', 'FCE0A8'] = Tileset1 plank colors (reused tile)
+  saw             64x64  new        colors=12  cells>3+black: 10/16 (worst 7)  
+  colors drawn by the expansion (20): 000000 1F2000 306141 3C3C3C 49A269 515200 71E392 794100 8A8A00 A0A0A0 A23000 A6A725 C37100 C8913E D9DA9D E35100 EBD320 FEFFFF FF7930 FFF392
+  of these in the NES master palette: 000000
+  NOT in the NES master palette (exception 1: the stage palette of Ansimuz / Anokolisa is not NES-exact): 1F2000 306141 3C3C3C 49A269 515200 71E392 794100 8A8A00 A0A0A0 A23000 A6A725 C37100 C8913E D9DA9D E35100 EBD320 FEFFFF FF7930 FFF392
+== 3. screens
+  1_edge     without sprites / kept drafts: colors=16, outside stage tiles + expansion: none; cells>3+black 31/155 (worst 9)
+  2_stilts   without sprites / kept drafts: colors=15, outside stage tiles + expansion: none; cells>3+black 29/182 (worst 7)
+  3_village  without sprites / kept drafts: colors=18, outside stage tiles + expansion: none; cells>3+black 68/191 (worst 9)
+  4_mill     without sprites / kept drafts: colors=21, outside stage tiles + expansion: none; cells>3+black 96/205 (worst 10)
+  1_edge     with sprites: colors=22, from sprites / kept drafts: 0070EC 00E8D8 707070 B8B8B8 FCD8A8
+  2_stilts   with sprites: colors=40, from sprites / kept drafts: 0000BC 005800 0058F8 006800 0070EC 00A800 00E8D8 43DB28 7C7C7C B8F8B8 C3C3C3 CEF3B6 DA0707 F8B800 F8F8F8 FCD8A8 FFC90E FFF200 FFFFFF
+  3_village  with sprites: colors=38, from sprites / kept drafts: 0067DA 0070EC 00E8D8 707070 7C7C7C 881400 93948E B8B8B8 BE653A DA0707 E04080 F89838 F8B800 F8D878 FAEE0C FCD8A8
+  4_mill     with sprites: colors=25, from sprites / kept drafts: 0070EC 00E8D8 FCD8A8
+  for comparison, live room1 window (tx 0): cells>3+black 18/153 (worst 6)
+  for comparison, live room13 window (tx 0): cells>3+black 30/164 (worst 6)
+  for comparison, live room5 window (tx 6): cells>3+black 32/152 (worst 5)
+== 4. gifs: one palette each
+  1_edge_anim.gif        frames=8 size=(512, 448) one palette (frames with a different color table: 0)
+  2_stilts_anim.gif      frames=8 size=(512, 448) one palette (frames with a different color table: 0)
+  3_village_anim.gif     frames=8 size=(512, 448) one palette (frames with a different color table: 0)
+  4_mill_anim.gif        frames=8 size=(512, 448) one palette (frames with a different color table: 0)
+== 5. rotation: only 90-degree turns (pipe_v = pipe_h transposed, mast = boom transposed); nothing else is turned
+ALL OK

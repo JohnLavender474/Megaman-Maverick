@@ -46,6 +46,9 @@ class MagmaOrb(services: MegaServices) : AbstractProjectile(services), IAnimated
         addComponent(defineAnimationsComponent())
     }
 
+    override val straightCourse: Vector2?
+        get() = trajectory
+
     override fun onSpawn(spawnProps: Properties) {
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
         super.onSpawn(spawnProps)

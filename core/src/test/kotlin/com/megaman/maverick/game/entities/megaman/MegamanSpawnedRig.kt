@@ -1,8 +1,6 @@
 package com.megaman.maverick.game.entities.megaman
 
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.behaviors.BehaviorsComponent
@@ -35,6 +33,7 @@ import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.PlayPhaseComponent
 import com.megaman.maverick.game.entities.state.TagsComponent
 import com.megaman.maverick.game.levels.MaverickLevels
+import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.players.updateAButtonTask
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.world.body.BodySense
@@ -49,9 +48,7 @@ import io.mockk.mockk
 const val SPAWNED_RIG_DELTA = 0.05f
 
 fun stubOneRegionAtlas(services: MegaServices) {
-    val atlas = mockk<TextureAtlas>()
-    every { atlas.findRegion(any()) } returns AtlasRegion(mockk<Texture>(relaxed = true), 0, 0, 64, 64)
-    every { atlas.regions } returns Array()
+    val atlas = oneRegionAtlas()
     every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
 }
 

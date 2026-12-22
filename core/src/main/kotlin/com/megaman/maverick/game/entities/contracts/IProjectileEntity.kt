@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.entities.contracts
 
+import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.audio.AudioComponent
 import com.maverick.game.engine.common.extensions.objectMapOf
@@ -36,6 +37,15 @@ interface IProjectileEntity : IMegaGameEntity, IBodyEntity, IAudioEntity, ICulla
 
     val explodesOnDeathFixture: Boolean
         get() = false
+
+    /**
+     * For a shot in straight flight, the vector that it reads its velocity from, so that a change to it turns the shot.
+     * Null for a projectile that nothing turns, such as a lobbed one.
+     */
+    // TODO: only some shots override this, and in play only bullets and charged shots are seen to turn on a `LilyPad`;
+    //  review each projectile (moon scythes, needles, axes and others) for how a bouncer or the lily bloom should treat it
+    val straightCourse: Vector2?
+        get() = null
 
     override fun getType() = EntityType.PROJECTILE
 

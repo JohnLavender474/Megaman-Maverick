@@ -63,6 +63,9 @@ class SlashWave(services: MegaServices) : AbstractProjectile(services), IAnimate
         addComponent(defineUpdatablesComponent())
     }
 
+    override val straightCourse: Vector2?
+        get() = body.physics.velocity
+
     override fun onSpawn(spawnProps: Properties) {
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
         super.onSpawn(spawnProps)

@@ -4,7 +4,6 @@ import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.graphics.g2d.TextureRegion
-import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.animations.Animation
 import com.maverick.game.engine.animations.AnimationsComponent
@@ -16,6 +15,7 @@ import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.TestAtlas
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.contracts.ITeleporterEntity
 import com.megaman.maverick.game.entities.megaman.MegamanSpawnedRig
@@ -24,6 +24,7 @@ import com.megaman.maverick.game.entities.megaman.components.MEGAMAN_SQUINT_SPRI
 import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
 import com.megaman.maverick.game.entities.state.TeleportableComponent
 import com.megaman.maverick.game.entities.state.running
+import com.megaman.maverick.game.testTexture
 import com.megaman.maverick.game.world.push.PushComponent
 import com.megaman.maverick.game.world.push.PushKind
 import io.kotest.assertions.withClue
@@ -31,7 +32,6 @@ import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs
-import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.unmockkAll
@@ -44,39 +44,25 @@ private const val ASSETS = "../assets"
 
 private class SquintAtlases {
 
-    val weaponTexture: Texture = sizedTexture()
-    val squintTexture: Texture = sizedTexture()
+    val weaponTexture: Texture = testTexture()
+    val squintTexture: Texture = testTexture()
     val patches = ObjectMap<String, AtlasRegion>()
-    private val weaponAtlas = mockk<TextureAtlas>()
-    private val squintAtlas = mockk<TextureAtlas>()
+    private val weaponAtlas = TestAtlas(AtlasRegion(weaponTexture, 0, 0, 192, 96))
+    private val squintAtlas = TextureAtlas()
 
     fun patch(regionName: String, index: Int): AtlasRegion = patches.get("$regionName#$index")
 
     fun stub(services: MegaServices) {
-        every { weaponAtlas.findRegion(any()) } returns AtlasRegion(weaponTexture, 0, 0, 192, 96)
-        every { weaponAtlas.regions } returns Array()
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns weaponAtlas
 
-        val squintRegions = Array<AtlasRegion>()
         for (key in PATCHED_FRAMES) {
             val region = AtlasRegion(squintTexture, 0, 0, 48, 48)
             region.name = "$BUSTER_ATLAS/${key.first}"
             region.index = key.second
-            squintRegions.add(region)
+            squintAtlas.regions.add(region)
             patches.put("${key.first}#${key.second}", region)
         }
-        every { squintAtlas.regions } returns squintRegions
         every { services.assets.get(TextureAsset.MEGAMAN_SQUINT.source, TextureAtlas::class.java) } returns squintAtlas
-    }
-
-    fun clearRecordedCalls() =
-        clearMocks(weaponTexture, squintTexture, weaponAtlas, squintAtlas, answers = false, childMocks = false)
-
-    private fun sizedTexture(): Texture {
-        val texture = mockk<Texture>(relaxed = true)
-        every { texture.width } returns 1024
-        every { texture.height } returns 1024
-        return texture
     }
 
     companion object {
@@ -109,7 +95,12 @@ class MegamanSquintTest : DescribeSpec({
         rig.megaman.require(SpritesComponent::class).preProcess(FRAME_DELTA)
     }
 
-    fun push(kind: PushKind, velocityX: Float) = rig.megaman.require(PushComponent::class).record(kind, velocityX)
+    fun push(kind: PushKind, velocityX: Float) = rig.megaman.require(PushComponent::class).record(
+        kind = kind,
+        sourceVelocityX = velocityX,
+        full = false,
+        active = true
+    )
 
     beforeEach {
         atlases = SquintAtlases()
@@ -118,7 +109,6 @@ class MegamanSquintTest : DescribeSpec({
     }
 
     afterEach {
-        atlases.clearRecordedCalls()
         unmockkAll()
     }
 

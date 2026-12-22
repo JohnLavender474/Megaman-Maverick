@@ -1,6 +1,5 @@
 package com.megaman.maverick.game.entities.decorations
 
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.utils.Array
@@ -14,15 +13,16 @@ import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.systems.GameSystem
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.TestAtlas
 import com.megaman.maverick.game.assets.TEXTURE_ASSET_PREFIX
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.testTexture
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.mockk.every
-import io.mockk.mockk
 
 private const val ATLAS = "Enemies2.txt"
 private const val REGION_A = "Wreck/wreck_a"
@@ -51,16 +51,18 @@ class MapSpriteTest : DescribeSpec({
     beforeEach {
         engine = GameEngine(Array<GameSystem>())
         services = testServices(engine = engine)
-        val texture = mockk<Texture>(relaxed = true)
-        every { texture.width } returns 1024
-        every { texture.height } returns 1024
+        val texture = testTexture()
         regionA = AtlasRegion(texture, 758, 104, 48, 36)
         regionB = AtlasRegion(texture, 173, 2, 18, 14)
-        val atlas = mockk<TextureAtlas>()
-        every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, 64, 64)
-        every { atlas.findRegion("Wreck/missing") } returns null
-        every { atlas.findRegion(REGION_A) } returns regionA
-        every { atlas.findRegion(REGION_B) } returns regionB
+        val other = AtlasRegion(texture, 0, 0, 64, 64)
+        val atlas = TestAtlas {
+            when (it) {
+                "Wreck/missing" -> null
+                REGION_A -> regionA
+                REGION_B -> regionB
+                else -> other
+            }
+        }
         val source = TEXTURE_ASSET_PREFIX + ATLAS
         every { services.assets.isLoaded(source, TextureAtlas::class.java) } returns true
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas

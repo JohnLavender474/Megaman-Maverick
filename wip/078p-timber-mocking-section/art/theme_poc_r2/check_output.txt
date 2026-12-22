@@ -1,0 +1,58 @@
+1_edge     2px-grid=True colors=25 non-NES=['0070EC', '707070', 'B8B8B8', 'FCD8A8'] cells>3+backdrop=77/224 worst=13
+2_stilts   2px-grid=True colors=35 non-NES=['0070EC', '43DB28', 'C3C3C3', 'CEF3B6', 'DA0707', 'FCD8A8', 'FFC90E', 'FFF200', 'FFFFFF'] cells>3+backdrop=86/224 worst=16
+3_village  2px-grid=True colors=33 non-NES=['0067DA', '0070EC', '707070', '93948E', 'B8B8B8', 'BE653A', 'DA0707', 'E04080', 'F89838', 'FAEE0C', 'FCD8A8', 'FFF300'] cells>3+backdrop=109/224 worst=13
+4_mill     2px-grid=True colors=23 non-NES=['0070EC', 'FCD8A8'] cells>3+backdrop=137/224 worst=12
+non-NES colors on the screens (all from reused game sprites: Mega Man, MockingByte, CanonHopper, LumberJoe): ['0067DA', '0070EC', '43DB28', '707070', '93948E', 'B8B8B8', 'BE653A', 'C3C3C3', 'CEF3B6', 'DA0707', 'E04080', 'F89838', 'FAEE0C', 'FCD8A8', 'FFC90E', 'FFF200', 'FFF300', 'FFFFFF']
+1_edge     without game sprites: non-NES=none
+2_stilts   without game sprites: non-NES=none
+3_village  without game sprites: non-NES=none
+4_mill     without game sprites: non-NES=none
+--- pieces (new art only)
+01_deck_tile.png                          16x16  colors= 7 
+01_girder_deck_48.png                     48x16  colors= 9 
+02_light_tile.png                         16x8   colors= 5 
+02_wall_light_strip.png                   48x48  colors= 9 
+02_wall_tile.png                          16x16  colors= 7 
+03_tree_collar_pod__04_access_panel.png   56x64  colors=15 
+04_access_panel.png                       16x24  colors=10 
+04_access_panel_b.png                     16x24  colors=12 
+05_cable_tray_h.png                       48x8   colors= 6 
+05_cable_tray_v.png                        8x32  colors= 6 
+05_tray_box.png                            8x8   colors= 4 
+06_nest_pod.png                           32x30  colors=14 
+06_nest_pod_bird.png                      32x30  colors=16 NON-NES [(184, 184, 184), (112, 112, 112)]
+07_pier_tile.png                          16x16  colors= 4 
+07_stilt_pier.png                         48x64  colors=12 
+08_flume.png                              64x48  colors=11 
+08_flume_tile.png                         16x16  colors=10 
+09_conveyor_log.png                       60x36  colors= 9 
+09_conveyor_tile.png                      16x12  colors= 4 
+10_saw_housing.png                        48x54  colors=13 
+11_gauge.png                              16x16  colors= 8 
+11_screen_bars.png                        16x16  colors=10 
+11_screen_tree.png                        16x16  colors=12 
+11_screen_wave.png                        16x16  colors=10 
+11_vent.png                               16x16  colors= 4 
+12_boom_tile.png                          16x10  colors= 4 
+12_crane.png                              80x80  colors= 9 
+12_mast_tile.png                          16x16  colors= 4 
+13_vine_bracket.png                       16x16  colors=11 
+13_vine_bracket_on_limb.png               32x72  colors=17 
+14_stump_planter.png                      24x26  colors=14 
+15_bridge.png                             64x24  colors= 8 
+15_sensor_post.png                        16x48  colors= 9 
+15_trail_beacon.png                       16x32  colors= 9 
+16_hydraulic_press.png                    48x64  colors=13 
+16_laser_cutter.png                       16x24  colors= 9 
+16_lumber_rack.png                        36x36  colors= 8 
+16_robot_arm.png                          48x48  colors=10 
+16_turbine.png                            40x40  colors= 9 
+17_log.png                                32x10  colors= 5 
+17_plank_bundle.png                       24x13  colors= 6 
+17_raft.png                               48x8   colors= 7 
+18_grass.png                              16x8   colors= 4 
+18_soil.png                               16x16  colors= 3 
+18_trunk_tile.png                         32x32  colors= 5 
+19_far_tower.png                          72x96  colors= 3 
+20_gator_painted.png                      48x32  colors=10 
+ALL OK

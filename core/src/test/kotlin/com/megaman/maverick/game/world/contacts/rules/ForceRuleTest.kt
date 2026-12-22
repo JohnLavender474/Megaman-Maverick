@@ -26,9 +26,13 @@ import com.megaman.maverick.game.world.body.Receivers
 import com.megaman.maverick.game.world.body.isSensing
 import com.megaman.maverick.game.world.body.setReceiver
 import com.megaman.maverick.game.world.push.PushComponent
+import com.megaman.maverick.game.world.push.PushHazardPhase
 import com.megaman.maverick.game.world.push.PushKind
+import com.megaman.maverick.game.world.push.setFullPushSpeedX
+import com.megaman.maverick.game.world.push.setPushHazardPhase
 import com.megaman.maverick.game.world.push.setPushKind
 import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
@@ -110,14 +114,32 @@ class ForceRuleTest : DescribeSpec({
             entity.body.isSensing(BodySense.FORCE_APPLIED) shouldBe false
         }
 
-        it("does not call a source whose kind the receiver scales by 0") {
-            val entity = pushed(objectMapOf(PushKind.FAN pairTo 0f))
-            val source = PushSource(PushKind.FAN) { translate(2f * PPM) }
+        it("does not call a source of a kind that the push component does not list, for the projectile rule") {
+            val shot = pushed(objectMapOf(PushKind.FAN pairTo 1f), fixtureType = FixtureType.PROJECTILE)
+            val source = PushSource(PushKind.STORM) { translate(2f * PPM) }
 
-            bodyRule.onBegin(entity.fixture(), source.fixture, DELTA)
+            projectileRule.onContinue(shot.fixture(), source.fixture, DELTA)
 
             source.calls shouldBe 0
+        }
+
+        it("records the source push of a listed kind at scale 0, during contact only, and moves nothing") {
+            val entity = pushed(objectMapOf(PushKind.FAN pairTo 0f))
+            val component = entity.getComponent(PushComponent::class)!!
+            val source = PushSource(PushKind.FAN) { translate(-2f * DELTA, 3f * DELTA) }
+
+            bodyRule.onBegin(entity.fixture(), source.fixture, DELTA)
+            component.isPushedBy(PushKind.FAN) shouldBe true
+            component.pushVelocityX(PushKind.FAN) shouldBe 0f
+
+            entity.body.beginStep(2)
+            bodyRule.onEnd(entity.fixture(), source.fixture, DELTA)
+            component.isPushedBy(PushKind.FAN) shouldBe false
+
+            source.calls shouldBe 1
             entity.body.getX() shouldBe 0f
+            entity.body.getY() shouldBe 0f
+            entity.body.isSensing(BodySense.FORCE_APPLIED) shouldBe false
         }
 
         it("multiplies the translate by the receiver scale of the kind") {
@@ -202,6 +224,73 @@ class ForceRuleTest : DescribeSpec({
             bodyRule.onContinue(entity.fixture(), PushSource(PushKind.STORM) { translate(0f) }.fixture, DELTA)
 
             component.pushVelocityX(PushKind.STORM) shouldBe 0f
+            component.isPushedBy(PushKind.STORM) shouldBe false
+        }
+
+        it("marks a full push at 0.99 or more of the source's full speed, at any receiver scale") {
+            val entity = pushed(objectMapOf(PushKind.STORM pairTo 0.5f))
+            val component = entity.getComponent(PushComponent::class)!!
+
+            fun fullAt(sourceSpeed: Float): Boolean {
+                entity.body.beginStep(entity.body.stepSerial + 1)
+                val source = PushSource(PushKind.STORM) { translate(-sourceSpeed * DELTA) }
+                source.fixture.setFullPushSpeedX(5f * PPM)
+                bodyRule.onContinue(entity.fixture(), source.fixture, DELTA)
+                return component.isFullPush(PushKind.STORM)
+            }
+
+            fullAt(5f * PPM) shouldBe true
+            fullAt(0.995f * 5f * PPM) shouldBe true
+            fullAt(0.98f * 5f * PPM) shouldBe false
+            fullAt(2.5f * PPM) shouldBe false
+        }
+
+        it("never marks a full push for a source with no full speed") {
+            val entity = pushed(objectMapOf(PushKind.FAN pairTo 1f))
+
+            bodyRule.onContinue(entity.fixture(), PushSource(PushKind.FAN) { translate(50f * PPM) }.fixture, DELTA)
+
+            entity.getComponent(PushComponent::class)!!.isFullPush(PushKind.FAN) shouldBe false
+        }
+
+        it("sums two sources of a kind in a step, and marks a full push if either is full") {
+            val entity = pushed(objectMapOf(PushKind.STORM pairTo 1f))
+            val component = entity.getComponent(PushComponent::class)!!
+            val full = PushSource(PushKind.STORM) { translate(-5f * PPM * DELTA) }
+            full.fixture.setFullPushSpeedX(5f * PPM)
+            val partial = PushSource(PushKind.STORM) { translate(-2.5f * PPM * DELTA) }
+            partial.fixture.setFullPushSpeedX(5f * PPM)
+
+            bodyRule.onContinue(entity.fixture(), full.fixture, DELTA)
+            bodyRule.onContinue(entity.fixture(), partial.fixture, DELTA)
+
+            component.pushVelocityX(PushKind.STORM) shouldBe (-7.5f * PPM plusOrMinus 0.01f)
+            component.isFullPush(PushKind.STORM) shouldBe true
+
+            entity.body.beginStep(entity.body.stepSerial + 1)
+            bodyRule.onContinue(entity.fixture(), partial.fixture, DELTA)
+            component.isFullPush(PushKind.STORM) shouldBe false
+        }
+
+        it("marks an active push only for a source in its active hazard phase, or with no hazard phase") {
+            val entity = pushed(objectMapOf(PushKind.STORM pairTo 1f))
+            val component = entity.getComponent(PushComponent::class)!!
+            val source = PushSource(PushKind.STORM) { translate(-2.5f * PPM * DELTA) }
+
+            fun activeIn(phase: PushHazardPhase?): Boolean {
+                entity.body.beginStep(entity.body.stepSerial + 1)
+                if (phase != null) source.fixture.setPushHazardPhase(phase)
+                bodyRule.onContinue(entity.fixture(), source.fixture, DELTA)
+                return component.isActivePush(PushKind.STORM)
+            }
+
+            withClue("no hazard phase") { activeIn(null) shouldBe true }
+            withClue("active") { activeIn(PushHazardPhase.ACTIVE) shouldBe true }
+            withClue("clear, as in the gust tail") {
+                activeIn(PushHazardPhase.CLEAR) shouldBe false
+                component.isPushedBy(PushKind.STORM) shouldBe true
+            }
+            withClue("warning") { activeIn(PushHazardPhase.WARNING) shouldBe false }
         }
     }
 

@@ -41,9 +41,13 @@ import com.maverick.game.engine.players.PlayerSlot
  * - `room`: the name of the room that this master controls
  * - `key`: the gauntlet key; must match the `gauntlet_key` of the room's exit gate
  * - `wave_<w>_<n>`: object ref to enemy `n` of wave `w` (both start at 1); the referenced object must be in a layer
- *   that is not built (e.g. `children`), its name is the enemy class name, and its custom props go to the enemy
+ *   that is not built (e.g. `children`), its name is the enemy class name, and its custom props go to the enemy; an
+ *   enemy with `hard_mode_only` or `normal_mode_only` is skipped in the other mode, and the wave ends without it
  * - `start_delay` (optional): seconds before wave 1 after the player enters the room
  * - `wave_delay` (optional): seconds between waves
+ *
+ * Each enemy gets this master in its spawn props as [ConstKeys.GAUNTLET]. An enemy that replaces itself with a new
+ * entity (for example the next stage of a [com.megaman.maverick.game.entities.enemies.Starkner]) calls [handOff].
  */
 class GauntletMaster(services: MegaServices) : MegaGameEntity(services), IEventListener, IAudioEntity {
 
@@ -65,6 +69,7 @@ class GauntletMaster(services: MegaServices) : MegaGameEntity(services), IEventL
 
     override val eventKeyMask = objectSetOf<Any>(
         EventType.PLAYER_JUST_DIED,
+        EventType.PLAYER_READY,
         EventType.BEGIN_ROOM_TRANS,
         EventType.END_ROOM_TRANS,
         EventType.SET_TO_ROOM_NO_TRANS
@@ -179,16 +184,21 @@ class GauntletMaster(services: MegaServices) : MegaGameEntity(services), IEventL
                 resetGauntlet()
             }
 
-            EventType.END_ROOM_TRANS, EventType.SET_TO_ROOM_NO_TRANS -> {
-                val roomObject = event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)!!
-                if (roomObject.name == room && state == GauntletState.INACTIVE) {
-                    GameLogger.debug(TAG, "onEvent(): key=$key, entered room $room: start gauntlet")
-                    roomBounds.set(roomObject.rectangle)
-                    startTimer.reset()
-                    state = GauntletState.STARTING
-                }
-            }
+            EventType.END_ROOM_TRANS, EventType.SET_TO_ROOM_NO_TRANS ->
+                startIfInRoom(event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)!!)
+
+            // At a level start or a respawn, the room bounds set the current room with no room event
+            EventType.PLAYER_READY -> services.levelState.currentRoom?.let { startIfInRoom(it) }
         }
+    }
+
+    private fun startIfInRoom(roomObject: RectangleMapObject) {
+        if (roomObject.name != room || state != GauntletState.INACTIVE) return
+
+        GameLogger.debug(TAG, "startIfInRoom(): key=$key, entered room $room: start gauntlet")
+        roomBounds.set(roomObject.rectangle)
+        startTimer.reset()
+        state = GauntletState.STARTING
     }
 
     private fun resetGauntlet() {
@@ -219,22 +229,41 @@ class GauntletMaster(services: MegaServices) : MegaGameEntity(services), IEventL
             enemyProps.putAll(
                 props(
                     ConstKeys.CULL_OUT_OF_BOUNDS pairTo false,
-                    ConstKeys.CULL_EVENTS pairTo false
+                    ConstKeys.CULL_EVENTS pairTo false,
+                    ConstKeys.GAUNTLET pairTo this
                 )
             )
 
             if (!enemy.spawn(enemyProps)) {
-                GameLogger.error(TAG, "spawnWave(): key=$key, spawn refused: ${mapObject.name}")
+                if (enemy.isExcludedByDifficulty(enemyProps))
+                    GameLogger.log(TAG, "spawnWave(): key=$key, not in this difficulty mode: ${mapObject.name}")
+                else GameLogger.error(TAG, "spawnWave(): key=$key, spawn refused: ${mapObject.name}")
                 return@forEach
             }
 
-            enemy.runnablesOnDestroy.put(childRunnableKey) {
-                if (children.removeValue(enemy, true)) deadChildren.add(enemy)
-            }
-            children.add(enemy)
+            watch(enemy)
         }
 
         state = GauntletState.WAVE_ACTIVE
+    }
+
+    /**
+     * Moves the wave slot of [from] to [to], so that the wave does not end on the death of [from]. Call it before this
+     * master's next update after [from] dies. [to] may still be queued to spawn. Does nothing when [from] is not
+     * watched.
+     */
+    fun handOff(from: MegaGameEntity, to: MegaGameEntity) {
+        from.runnablesOnDestroy.remove(childRunnableKey)
+        val watched = children.removeValue(from, true) || deadChildren.removeValue(from, true)
+        GameLogger.debug(TAG, "handOff(): key=$key, from=$from, to=$to, watched=$watched")
+        if (watched) watch(to)
+    }
+
+    private fun watch(child: MegaGameEntity) {
+        child.runnablesOnDestroy.put(childRunnableKey) {
+            if (children.removeValue(child, true)) deadChildren.add(child)
+        }
+        children.add(child)
     }
 
     private fun removeDeadChildrenRunnables() {
@@ -248,7 +277,7 @@ class GauntletMaster(services: MegaServices) : MegaGameEntity(services), IEventL
         val iter = children.iterator()
         while (iter.hasNext()) {
             val child = iter.next()
-            if (child !is IBodyEntity) continue
+            if (child !is IBodyEntity || !child.existenceState.liveNow) continue
 
             val center = child.body.getCenter()
             val outOfRoom = center.x < roomBounds.getX() - margin ||

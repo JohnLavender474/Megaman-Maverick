@@ -18,9 +18,9 @@ internal fun Megaman.swimBehavior(): IBehavior = playerSwimBehavior(
         speed = {
             when {
                 services.gameState.containsEnhancement(MegaEnhancement.JUMP_BOOST) ->
-                    swimVel * MegaEnhancement.JUMP_BOOST_SCALAR
+                    MegamanValues.SWIM_VEL_Y * MegaEnhancement.JUMP_BOOST_SCALAR
 
-                else -> swimVel
+                else -> MegamanValues.SWIM_VEL_Y
             }
         },
         blocked = { currentWeaponPrevents(BehaviorType.SWIMMING) },

@@ -20,6 +20,9 @@ Read this file before you draw, fix or convert art (sprites, tiles, backgrounds)
     A4E4FC B8B8F8 D8B8F8 F8B8F8 F8A4C0 F0D0B0 FCE0A8 F8D878 D8F878 B8F8B8 B8F8D8 00FCFC F8D8F8
     ```
 
+    `545454` (the darkest gray, $00, of common NES palettes) is allowed too, for a gray darker than `7C7C7C` (owner,
+    2026-12-20, branch `078j`: the Starkner meteor crater's pit).
+
   - **Sprites** (entities): each 8x8 NES-px area of a frame uses one sprite palette of at most 3 colors plus
     transparent. An entity uses at most 2 sprite palettes.
   - **Background tiles:** each 16x16 NES-px area (one 32 px tile) uses one background palette of 3 colors plus the
@@ -108,21 +111,26 @@ Read this file before you draw, fix or convert art (sprites, tiles, backgrounds)
   bosses). When ratio 2 makes a small enemy look squished or too low on detail, propose a smaller ratio (for example
   1.6) for that object only, and scale its body, offsets and shots by the same factor (owner, 2026-11-03, Junkroid and
   Hover Gunner). In the demake tools, record the ratio in the object's `catalog/nessprite-<name>.json`.
-- **Match the model to the art task.** Every art task with an artistic choice goes to Claude Fable 5.2: new art,
-  redraws, and also recolors and reskins (the choice of a palette and how it reads is artistic). A lighter model
-  (Claude Sonnet 5.5) does only purely mechanical steps, for example applying a color map that the Fable agent planned,
-  repeating a fixed edit over many frames, or running checks. The Fable art agent can plan the palette and hand its
-  application to a Sonnet subagent to save Fable tokens, then review the result (owner, 2026-11-18, branch `078a`: the
-  Sonnet-only enemy reskins did not look good). The credit names the model that made the artistic choices.
+- **Match the model to the art task.** Every art task with an artistic choice goes to Claude Fable 5.2 or GPT 6.3
+  Astra (Codex): new art, redraws, and also recolors and reskins (the choice of a palette and how it reads is
+  artistic). When the owner does not name one of the two, ask which one before the agent starts (owner, 2026-12-21,
+  branch `078o`). A lighter model (Claude Sonnet 5.5) does only purely mechanical steps, for example applying a color
+  map that the art agent planned, repeating a fixed edit over many frames, or running checks. The art agent can plan
+  the palette and hand its application to a Sonnet subagent to save tokens, then review the result (owner, 2026-11-18,
+  branch `078a`: the Sonnet-only enemy reskins did not look good). The credit names the model that made the artistic
+  choices.
 - **Art goes to an art agent.** The main session does not draw, recolor or redraw art itself. It writes a brief and
   hands the art to one art subagent, which can delegate parts to other agents (with the model of the rule above).
   The main session keeps the code, the packing, the maps and the checks (owner, 2026-11-18, branch `078a`).
-- **Art work has its own item or branch.** Do art in an item or branch made for it, not as a side task of a code
-  branch (owner, 2026-11-19).
 - **Confirm Fable once per item or branch (temporary).** Before the first Fable agent of an item or branch, warn the
   owner once that the work uses Fable and ask for confirmation with `AskUserQuestion`. Later Fable agents of the same
   item or branch need no new confirmation. This rule holds while the owner is on the $20/month plan, and the owner
   lifts it after the upgrade back to the $100/month plan (owner, 2026-11-19).
+- **A fix brief names what stays.** When the owner names one fault of a frame (for example the proportions), the
+  brief says to keep everything else of the frame (pose, silhouette, placement, movement) and to change only that
+  fault. A reference frame is a measure, not parts to paste in (owner, 2026-12-18, branch `204a`: the brief said
+  "build the body from the `wallslide` parts", and the art agent pasted the `wallslide` torso and limbs over the
+  climb poses that the owner had liked).
 - **A fresh art agent for each round.** Each round of owner feedback goes to a new art subagent, not to the agent of
   the last round. The images of each round stay in the context of an agent and make each later request more costly
   (one agent reached about 727k tokens over many rounds). Give the new agent the paths of the current frames, the

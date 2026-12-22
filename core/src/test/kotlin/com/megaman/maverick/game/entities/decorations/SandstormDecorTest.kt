@@ -1,6 +1,5 @@
 package com.megaman.maverick.game.entities.decorations
 
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.utils.Array
@@ -17,12 +16,14 @@ import com.maverick.game.engine.updatables.UpdatablesSystem
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.TestAtlas
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.special.SandstormZone
 import com.megaman.maverick.game.entities.special.asStormZone
 import com.megaman.maverick.game.entities.special.wakeStormZones
 import com.megaman.maverick.game.state.Performance
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.testTexture
 import com.megaman.maverick.game.weather.StormPhase
 import com.megaman.maverick.game.weather.tiledMap
 import io.kotest.assertions.throwables.shouldThrow
@@ -31,7 +32,6 @@ import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.mockk.every
-import io.mockk.mockk
 
 private const val PPM = ConstVals.PPM.toFloat()
 private val STEP = Performance.MEDIUM.fixedStep
@@ -45,16 +45,14 @@ private val STILL = listOf("drift_1x1", "drift_2x1_a", "drift_2x1_b", "drift_2x2
 private val NAMES = SWAYING + STILL
 
 private fun stubDecorAtlas(services: MegaServices) {
-    val texture = mockk<Texture>(relaxed = true)
-    every { texture.width } returns 1024
-    every { texture.height } returns 1024
-    val atlas = mockk<TextureAtlas>()
-    every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 512, 96, 96)
-    NAMES.forEachIndexed { row, name ->
+    val texture = testTexture()
+    val other = AtlasRegion(texture, 0, 512, 96, 96)
+    val windbreak = "Decor/windbreak_3x3" to AtlasRegion(texture, 0, 0, 768, 288)
+    val regions = NAMES.withIndex().associate { (row, name) ->
         val width = if (name in SWAYING) 3 * TILE_PX else TILE_PX
-        every { atlas.findRegion("Decor/$name") } returns AtlasRegion(texture, 0, row * TILE_PX, width, TILE_PX)
+        "Decor/$name" to AtlasRegion(texture, 0, row * TILE_PX, width, TILE_PX)
     }
-    every { atlas.regions } returns Array()
+    val atlas = TestAtlas { (regions + windbreak)[it] ?: other }
     every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
 }
 
@@ -245,6 +243,29 @@ class SandstormDecorTest : DescribeSpec({
             frame()
             withClue("the zone is live in the gust again") { zone.phase shouldBe StormPhase.GUST }
             decor.swayFrame() shouldBe 0
+        }
+    }
+
+    describe("a windbreak") {
+        it("ruffles in calm, gathers speed in warning, flaps in gust and settles through the tail") {
+            val decor = zoneThenDecor(offset = 0f, region = "windbreak_3x3")
+            val sprite = decor.defaultSprite
+            sprite.width shouldBe 96f
+            sprite.height shouldBe 96f
+            sprite.regionY shouldBe 0
+            step(0.22f)
+            sprite.regionX shouldBe 96
+            step(TELEGRAPH_START)
+            sprite.regionY shouldBe 96
+            step(GUST_START - TELEGRAPH_START)
+            sprite.regionY shouldBe 192
+            val column = sprite.regionX / 96
+            step(0.24f)
+            sprite.regionX / 96 shouldBe (column + 4) % 8
+            step(GUST_END - GUST_START)
+            sprite.regionY shouldBe 96
+            step(1f)
+            sprite.regionY shouldBe 0
         }
     }
 

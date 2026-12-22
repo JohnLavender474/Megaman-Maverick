@@ -3,11 +3,9 @@ package com.megaman.maverick.game.entities.megaman.handlers
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.GameLogger
-import com.maverick.game.engine.common.enums.Direction
-import com.maverick.game.engine.common.enums.Facing
+import com.maverick.game.engine.common.extensions.setTurnedBy
 import com.maverick.game.engine.common.interfaces.Resettable
 import com.maverick.game.engine.common.interfaces.Updatable
-import com.maverick.game.engine.entities.isAnyBehaviorActive
 import com.maverick.game.engine.entities.isBehaviorActive
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
@@ -59,140 +57,33 @@ class MegamanWeaponsHandler(private val megaman: Megaman) : Updatable, Resettabl
     fun stateOf(weapon: WeaponDef<Megaman>): WeaponState = states[weapon]
 
     fun getSpawnPosition(): Vector2 {
-        val out = GameObjectPools.fetch(Vector2::class).set(megaman.body.getCenter())
-
-        when (megaman.direction) {
-            Direction.UP -> {
-                val xOffset = when {
-                    megaman.isBehaviorActive(BehaviorType.AIR_DASHING) -> 1f
-                    megaman.isBehaviorActive(BehaviorType.WALL_SLIDING) -> 0.75f
-                    megaman.isBehaviorActive(BehaviorType.GROUND_SLIDING) -> 0.5f
-                    megaman.isBehaviorActive(BehaviorType.CROUCHING) -> 0.75f
-                    !megaman.body.isSensing(BodySense.FEET_ON_GROUND) -> 1f
-                    megaman.slipSliding -> 0.75f
-                    megaman.running -> 1.75f
-                    else -> 1f
-                }
-
-                val yOffset = when {
-                    megaman.isBehaviorActive(BehaviorType.AIR_DASHING) -> 0f
-                    megaman.isBehaviorActive(BehaviorType.WALL_SLIDING) -> 0.25f
-                    megaman.isBehaviorActive(BehaviorType.JETPACKING) -> 0.1f
-                    megaman.isBehaviorActive(BehaviorType.GROUND_SLIDING) -> 0.15f
-                    megaman.isBehaviorActive(BehaviorType.CROUCHING) -> 0.15f
-                    megaman.isBehaviorActive(BehaviorType.CLIMBING) -> 0.15f
-                    !megaman.body.isSensing(BodySense.FEET_ON_GROUND) -> -0.05f
-                    megaman.pushPose == MegamanPushPose.BRACE && megaman.currentLook.shootKey == null -> -0.0625f
-                    else -> 0f
-                }
-
-                out.x += xOffset * ConstVals.PPM * megaman.facing.value
-                out.y += yOffset * ConstVals.PPM
-
-                if (megaman.isBehaviorActive(BehaviorType.GROUND_SLIDING))
-                    out.y -= GROUND_SLIDE_SPRITE_OFFSET_Y * ConstVals.PPM
-            }
-
-            Direction.DOWN -> {
-                val xOffset = when {
-                    megaman.isBehaviorActive(BehaviorType.AIR_DASHING) -> 1f
-                    megaman.isBehaviorActive(BehaviorType.WALL_SLIDING) -> 0.75f
-                    megaman.isBehaviorActive(BehaviorType.GROUND_SLIDING) -> 0.5f
-                    megaman.isBehaviorActive(BehaviorType.CROUCHING) -> 0.75f
-                    !megaman.body.isSensing(BodySense.FEET_ON_GROUND) -> 1f
-                    megaman.slipSliding -> 0.75f
-                    megaman.running -> 1.75f
-                    else -> 1f
-                }
-
-                val yOffset = when {
-                    megaman.isBehaviorActive(BehaviorType.AIR_DASHING) -> 0f
-                    megaman.isBehaviorActive(BehaviorType.WALL_SLIDING) -> 0.25f
-                    megaman.isBehaviorActive(BehaviorType.JETPACKING) -> 0.35f
-                    megaman.isBehaviorActive(BehaviorType.GROUND_SLIDING) -> 0.15f
-                    megaman.isBehaviorActive(BehaviorType.CROUCHING) -> 0.15f
-                    megaman.isBehaviorActive(BehaviorType.CLIMBING) -> 0.15f
-                    !megaman.body.isSensing(BodySense.FEET_ON_GROUND) -> 0.1f
-                    else -> 0f
-                }
-
-                out.x += xOffset * ConstVals.PPM * -megaman.facing.value
-                out.y -= yOffset * ConstVals.PPM
-
-                if (megaman.isBehaviorActive(BehaviorType.GROUND_SLIDING))
-                    out.y += GROUND_SLIDE_SPRITE_OFFSET_Y * ConstVals.PPM
-            }
-
-            Direction.LEFT -> {
-                val yOffset = when {
-                    megaman.isBehaviorActive(BehaviorType.AIR_DASHING) -> 1f
-                    megaman.isBehaviorActive(BehaviorType.WALL_SLIDING) -> 0.75f
-                    megaman.isBehaviorActive(BehaviorType.GROUND_SLIDING) -> 0.5f
-                    megaman.isBehaviorActive(BehaviorType.CROUCHING) -> 0.75f
-                    !megaman.body.isSensing(BodySense.FEET_ON_GROUND) -> 1f
-                    megaman.slipSliding -> 0.75f
-                    megaman.running -> 1.75f
-                    else -> 1f
-                }
-
-                val xOffset = when {
-                    megaman.isBehaviorActive(BehaviorType.AIR_DASHING) -> 0f
-                    megaman.isBehaviorActive(BehaviorType.WALL_SLIDING) -> -0.25f
-                    megaman.isBehaviorActive(BehaviorType.JETPACKING) -> 0.1f
-                    megaman.isBehaviorActive(BehaviorType.GROUND_SLIDING) -> 0f
-                    megaman.isBehaviorActive(BehaviorType.CROUCHING) -> -0.1f
-                    megaman.isBehaviorActive(BehaviorType.CLIMBING) -> 0.15f
-                    !megaman.body.isSensing(BodySense.FEET_ON_GROUND) ->
-                        if (megaman.body.physics.velocity.x > 0f) -0.2f else -0.3f
-
-                    else -> 0f
-                }
-
-                out.x += xOffset * ConstVals.PPM
-                out.y += yOffset * ConstVals.PPM * megaman.facing.value
-
-                if (megaman.isAnyBehaviorActive(BehaviorType.CROUCHING, BehaviorType.GROUND_SLIDING)) when {
-                    megaman.isFacing(Facing.LEFT) -> out.y += 0.15f * ConstVals.PPM
-                    else -> out.y += 0.2f * ConstVals.PPM
-                }
-            }
-
-            Direction.RIGHT -> {
-                val yOffset = when {
-                    megaman.isBehaviorActive(BehaviorType.AIR_DASHING) -> 1f
-                    megaman.isBehaviorActive(BehaviorType.WALL_SLIDING) -> 0.75f
-                    megaman.isBehaviorActive(BehaviorType.GROUND_SLIDING) -> 0.5f
-                    megaman.isBehaviorActive(BehaviorType.CROUCHING) -> 1f
-                    !megaman.body.isSensing(BodySense.FEET_ON_GROUND) -> 1f
-                    megaman.slipSliding -> 0.75f
-                    megaman.running -> 1.75f
-                    else -> 1f
-                }
-
-                val xOffset = when {
-                    megaman.isBehaviorActive(BehaviorType.AIR_DASHING) -> 0f
-                    megaman.isBehaviorActive(BehaviorType.WALL_SLIDING) -> 0.25f
-                    megaman.isBehaviorActive(BehaviorType.JETPACKING) -> 0.1f
-                    megaman.isBehaviorActive(BehaviorType.GROUND_SLIDING) -> 0f
-                    megaman.isBehaviorActive(BehaviorType.CROUCHING) -> 0.1f
-                    megaman.isBehaviorActive(BehaviorType.CLIMBING) -> 0.15f
-                    !megaman.body.isSensing(BodySense.FEET_ON_GROUND) ->
-                        if (megaman.body.physics.velocity.x < 0f) 0.05f else 0.2f
-
-                    else -> 0f
-                }
-
-                out.x += xOffset * ConstVals.PPM
-                out.y += yOffset * ConstVals.PPM * -megaman.facing.value
-
-                if (megaman.isAnyBehaviorActive(BehaviorType.CROUCHING, BehaviorType.GROUND_SLIDING)) when {
-                    megaman.isFacing(Facing.LEFT) -> out.y += 0.1f * ConstVals.PPM
-                    else -> out.y += 0.25f * ConstVals.PPM
-                }
-            }
+        val forwardOffset = when {
+            megaman.isBehaviorActive(BehaviorType.AIR_DASHING) -> 1f
+            megaman.isBehaviorActive(BehaviorType.WALL_SLIDING) -> 0.75f
+            megaman.isBehaviorActive(BehaviorType.GROUND_SLIDING) -> 0.5f
+            megaman.isBehaviorActive(BehaviorType.CROUCHING) -> 0.75f
+            !megaman.body.isSensing(BodySense.FEET_ON_GROUND) -> 1f
+            megaman.slipSliding -> 0.75f
+            megaman.running -> 1.75f
+            else -> 1f
         }
-
-        return out
+        val upOffset = when {
+            megaman.isBehaviorActive(BehaviorType.AIR_DASHING) -> 0f
+            megaman.isBehaviorActive(BehaviorType.WALL_SLIDING) -> 0.25f
+            megaman.isBehaviorActive(BehaviorType.JETPACKING) -> 0.1f
+            megaman.isBehaviorActive(BehaviorType.GROUND_SLIDING) -> 0.15f - GROUND_SLIDE_SPRITE_OFFSET_Y
+            megaman.isBehaviorActive(BehaviorType.CROUCHING) -> 0.15f
+            megaman.isBehaviorActive(BehaviorType.CLIMBING) -> 0.15f
+            !megaman.body.isSensing(BodySense.FEET_ON_GROUND) -> -0.05f
+            megaman.pushPose == MegamanPushPose.BRACE && megaman.currentLook.shootKey == null -> -0.0625f
+            else -> 0f
+        }
+        val offset = GameObjectPools.fetch(Vector2::class).setTurnedBy(
+            direction = megaman.direction,
+            localX = forwardOffset * megaman.facing.value,
+            localY = upOffset
+        )
+        return megaman.body.getCenter().add(offset.scl(ConstVals.PPM.toFloat()))
     }
 
     fun hasWeapon(weapon: WeaponDef<Megaman>) = services.gameState.ownsWeapon(megaman.character, weapon)
