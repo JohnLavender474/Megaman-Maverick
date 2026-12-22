@@ -20,6 +20,9 @@ Read this file before you draw, fix or convert art (sprites, tiles, backgrounds)
     A4E4FC B8B8F8 D8B8F8 F8B8F8 F8A4C0 F0D0B0 FCE0A8 F8D878 D8F878 B8F8B8 B8F8D8 00FCFC F8D8F8
     ```
 
+    `545454` (the darkest gray, $00, of common NES palettes) is allowed too, for a gray darker than `7C7C7C` (owner,
+    2026-12-20, branch `078j`: the Starkner meteor crater's pit).
+
   - **Sprites** (entities): each 8x8 NES-px area of a frame uses one sprite palette of at most 3 colors plus
     transparent. An entity uses at most 2 sprite palettes.
   - **Background tiles:** each 16x16 NES-px area (one 32 px tile) uses one background palette of 3 colors plus the

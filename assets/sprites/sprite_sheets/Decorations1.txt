@@ -33,7 +33,7 @@ BreathBubbles
   index: -1
 BulletResidual
   rotate: false
-  xy: 416, 16
+  xy: 452, 16
   size: 12, 24
   orig: 12, 24
   offset: 0, 0
@@ -393,6 +393,13 @@ SpaceSatellite
   xy: 64, 494
   size: 400, 200
   orig: 400, 200
+  offset: 0, 0
+  index: -1
+StarknerMeteorHole
+  rotate: false
+  xy: 416, 16
+  size: 36, 16
+  orig: 36, 16
   offset: 0, 0
   index: -1
 StarknerTrailSprite/blue

@@ -445,6 +445,16 @@ List of creators and the stages in which their artwork is used. Some stages cont
 - Precious Woman laser jewel explosion (where a laser beam hits a `PreciousBlock`)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by [oldlavygenes](https://www.deviantart.com/oldlavygenes474): the old asteroid explosion
+- Starkner moves and test map (the turn, telegraph, swell and flash frames, the glow ring, the black hole, the flare,
+  shard, glitter, glint and beam, the meteor crater, the `StarknerTestTiles` tileset and the `StarfieldTest` background)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by [Samuel_X7](https://www.deviantart.com/samuelx4): the Starkner sprite that the new frames build on
+  - Inspired by [SamuelX4](https://www.deviantart.com/samuelx4): the rock of the Moon Man tileset, for the
+    `StarknerTestTiles` rock
+- Moon Man lunar facility (the `MoonFacilityTiles` tileset)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by [SamuelX4](https://www.deviantart.com/samuelx4): the girders, the blue pillars and the palette of the
+    Moon Man tileset
 
 ### Music
 
@@ -491,6 +501,10 @@ List of creators and the stages in which their artwork is used. Some stages cont
 - Megaman 5 sounds: https://www.sounds-resource.com/nes/megaman5/sound/3618/
 - Megaman 6 sounds: https://www.sounds-resource.com/nes/megaman6/sound/3619/
 - Sandstorm sounds (`storm_gust_loop`, `storm_telegraph`, `storm_gust_hit`)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Starkner sounds (`starkner_blackhole_loop`, `starkner_supernova_charge`, `starkner_supernova_shot`,
+  `starkner_meteor_fall`, `starkner_meteor_crash`, `starkner_dash`, `starkner_bounce`, `starkner_twinkle_vanish`,
+  `starkner_twinkle_appear`)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Megaman 9 sounds: https://www.sounds-resource.com/xbox_360/megaman9/sound/33185/
 - Megaman 10 sounds: https://www.sounds-resource.com/xbox_360/megaman10/sound/33186/

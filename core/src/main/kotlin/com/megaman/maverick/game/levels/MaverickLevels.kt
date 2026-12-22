@@ -41,7 +41,7 @@ object MaverickLevels {
         type = LevelType.ROBOT_MASTER_LEVEL,
         mugshotAtlas = "FACES_1",
         mugshotRegion = "Moon Man",
-        tmxMapSource = "MoonMan_16x14_v5.tmx",
+        tmxMapSource = "MoonMan_16x14_v6.tmx",
         music = MusicAsset.MMX5_DARK_DIZZY_MUSIC,
         screenOnCompletion = RobotMasterLevelOnCompletion
     )
@@ -350,6 +350,14 @@ object MaverickLevels {
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
+    val REFACTOR_TEST_078J = LevelDefinition(
+        name = "REFACTOR_TEST_078J",
+        type = LevelType.TEST_LEVEL,
+        tmxMapSource = "RefactorTest078j.tmx",
+        music = MusicAsset.MMX5_DARK_DIZZY_MUSIC,
+        screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
+    )
+
     val FIX_TEST_SPAWNER_REARM = LevelDefinition(
         name = "FIX_TEST_SPAWNER_REARM",
         type = LevelType.TEST_LEVEL,
@@ -498,6 +506,7 @@ object MaverickLevels {
         REFACTOR_TEST_191,
         REFACTOR_TEST_204,
         REFACTOR_TEST_017,
+        REFACTOR_TEST_078J,
         FIX_TEST_SPAWNER_REARM,
         FIX_TEST_LAVA_DROP_CULL,
         FIX_TEST_GRAVITY_OFFSETS,

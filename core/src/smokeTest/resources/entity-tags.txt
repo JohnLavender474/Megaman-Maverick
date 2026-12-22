@@ -74,6 +74,7 @@ bosses.TimberWalker: TimberWalker
 bosses.TimberWoman: TimberWoman
 bosses.WilyFinalBoss: WilyFinalBoss
 decorations.AirConditioner: AirConditioner
+decorations.BlackHoleTornCopy: BlackHoleTornCopy
 decorations.BulletResidual: BulletResidual
 decorations.ChargedShotResidual: ChargedShotResidual
 decorations.CrystalConveyorBKG: CrystalConveyorBKG
@@ -123,6 +124,7 @@ decorations.SnowFluff: SnowFluff
 decorations.Snow: Snow
 decorations.SpaceSatellite: SpaceSatellite
 decorations.Splash: Splash
+decorations.StarknerMeteorHole: StarknerMeteorHole
 decorations.StarknerTrailSprite: StarknerTrailSprite
 decorations.SteamValve: SteamValve
 decorations.SteamVent: SteamVent
@@ -333,6 +335,7 @@ hazards.SmallIceCube: SmallIceCube
 hazards.SpikeBall: SpikeBall
 hazards.Spike: Spike
 hazards.SpikeTeeth: SpikeTeeth
+hazards.StarknerGlitter: StarknerGlitter
 hazards.SwingingAxe: SwingingAxe
 hazards.TubeBeamer: TubeBeamer
 hazards.TubeBeamerV2: TubeBeamerV2
@@ -423,6 +426,8 @@ projectiles.Snowhead: Snowhead
 projectiles.SphinxBall: SphinxBall
 projectiles.SpiderWeb: SpiderWeb
 projectiles.SpitFireball: SpitFireball
+projectiles.StarknerFlare: StarknerFlare
+projectiles.StarknerShard: StarknerShard
 projectiles.SubmarineMissile: SubmarineMissile
 projectiles.SuperCoolActionStarWarsSpaceLazer: SuperCoolActionStarWarsSpaceLazer
 projectiles.TeardropBlast: TeardropBlast

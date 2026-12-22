@@ -5,7 +5,7 @@ filter: Nearest, Nearest
 repeat: none
 Asteroid
   rotate: false
-  xy: 976, 0
+  xy: 984, 0
   size: 24, 24
   orig: 24, 24
   offset: 0, 0
@@ -54,7 +54,7 @@ Asteroid/Blue/chip6
   index: -1
 Asteroid/Blue
   rotate: false
-  xy: 312, 24
+  xy: 336, 24
   size: 384, 32
   orig: 384, 32
   offset: 0, 0
@@ -166,7 +166,7 @@ BigAssMaverickRobotOrb/orange/ball
   index: -1
 BigAssMaverickRobotOrb/orange/hit
   rotate: false
-  xy: 688, 488
+  xy: 704, 488
   size: 192, 192
   orig: 192, 192
   offset: 0, 0
@@ -271,7 +271,7 @@ Cokonut
   index: -1
 CryoPellet
   rotate: false
-  xy: 1000, 0
+  xy: 1008, 0
   size: 8, 24
   orig: 8, 24
   offset: 0, 0
@@ -432,7 +432,7 @@ FireWall/disintegrate
   index: -1
 FireWall/fire
   rotate: false
-  xy: 640, 488
+  xy: 656, 488
   size: 48, 144
   orig: 48, 144
   offset: 0, 0
@@ -929,7 +929,7 @@ RollingBotShot
   index: -1
 SealionBall
   rotate: false
-  xy: 264, 24
+  xy: 288, 24
   size: 48, 30
   orig: 48, 30
   offset: 0, 0
@@ -1004,16 +1004,51 @@ SpiderWeb/White
   orig: 32, 32
   offset: 0, 0
   index: -1
-SubmarineMissile
+StarknerBeam
+  rotate: false
+  xy: 640, 488
+  size: 16, 128
+  orig: 16, 128
+  offset: 0, 0
+  index: -1
+StarknerFlare
+  rotate: false
+  xy: 264, 24
+  size: 8, 24
+  orig: 8, 24
+  offset: 0, 0
+  index: -1
+StarknerGlint
+  rotate: false
+  xy: 272, 24
+  size: 8, 24
+  orig: 8, 24
+  offset: 0, 0
+  index: -1
+StarknerGlitter
+  rotate: false
+  xy: 280, 24
+  size: 8, 24
+  orig: 8, 24
+  offset: 0, 0
+  index: -1
+StarknerShard
   rotate: false
   xy: 784, 0
+  size: 8, 16
+  orig: 8, 16
+  offset: 0, 0
+  index: -1
+SubmarineMissile
+  rotate: false
+  xy: 792, 0
   size: 64, 16
   orig: 64, 16
   offset: 0, 0
   index: -1
 ToxicGoopShot
   rotate: false
-  xy: 848, 0
+  xy: 856, 0
   size: 48, 16
   orig: 48, 16
   offset: 0, 0
@@ -1034,7 +1069,7 @@ TubeBeam_short
   index: -1
 UFOBomb
   rotate: false
-  xy: 896, 0
+  xy: 904, 0
   size: 80, 16
   orig: 80, 16
   offset: 0, 0
