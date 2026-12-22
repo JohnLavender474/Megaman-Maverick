@@ -247,7 +247,7 @@
    </properties>
   </object>
   <object id="132" name="Ladder" x="17056" y="352" width="32" height="128" />
-  <object id="136" name="TestChargedShooter" x="17312" y="448" width="32" height="32">
+  <object id="136" name="TestChargedShooter" x="17134" y="448" width="32" height="32">
    <properties>
     <property name="direction" value="left" />
     <property name="count" value="1" type="int" />
