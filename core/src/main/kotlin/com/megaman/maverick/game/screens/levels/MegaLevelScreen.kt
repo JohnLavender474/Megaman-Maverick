@@ -38,7 +38,6 @@ import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.drawables.shapes.IDrawableShape
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sorting.IComparableDrawable
-import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.direction
 import com.maverick.game.engine.entities.input
 import com.maverick.game.engine.events.Event
@@ -69,7 +68,6 @@ import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
-import com.megaman.maverick.game.entities.depleteHealth
 import com.megaman.maverick.game.entities.factories.EntityFactories
 import com.megaman.maverick.game.entities.hazards.ViewEdgeHazard
 import com.megaman.maverick.game.players.weapons
@@ -101,7 +99,7 @@ import com.megaman.maverick.game.screens.levels.camera.CameraZone
 import com.megaman.maverick.game.screens.levels.camera.CameraZones
 import com.megaman.maverick.game.screens.levels.camera.PlayersCameraSubject
 import com.megaman.maverick.game.screens.levels.camera.PlayersFocus
-import com.megaman.maverick.game.screens.levels.camera.isPastCameraEdge
+import com.megaman.maverick.game.screens.levels.camera.killPlayersPastCameraEdge
 import com.megaman.maverick.game.screens.levels.camera.PartnerSpot
 import com.megaman.maverick.game.screens.levels.camera.WarpSpotTest
 import com.megaman.maverick.game.screens.levels.events.BossSpawnEventHandler
@@ -125,7 +123,6 @@ import com.megaman.maverick.game.state.SlotRespawnRule
 import com.megaman.maverick.game.utils.extensions.getRotatedBounds
 import com.megaman.maverick.game.utils.extensions.toProps
 import com.megaman.maverick.game.utils.interfaces.IShapeDebuggable
-import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 import com.megaman.maverick.game.world.wrap.isWrapRoom
 import com.megaman.maverick.game.entities.megamanx.MegamanX
@@ -355,8 +352,11 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         game.cameraController.addEffect(cameraFollow.stopRule)
         game.cameraController.addEffect(
             CameraEdgeBlocks(limitStage, { anyInPlay && !roomTransition.transitioning }) { direction, edge ->
-                if (player.inPlay && isPastCameraEdge(player.body.getBounds(), direction, edge))
-                    player.depleteHealth()
+                killPlayersPastCameraEdge(
+                    players = game.players,
+                    direction = direction,
+                    edge = edge
+                )
             }
         )
 

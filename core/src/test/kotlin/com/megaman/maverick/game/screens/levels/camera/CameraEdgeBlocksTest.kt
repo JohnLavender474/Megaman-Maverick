@@ -18,9 +18,17 @@ import com.maverick.game.engine.camera.ICameraLimitRule
 import com.maverick.game.engine.camera.IFocusable
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.players.PlayerSlot
+import com.megaman.maverick.game.entities.currentHealth
+import com.megaman.maverick.game.entities.state.PlayPhase
+import com.megaman.maverick.game.entities.state.setPlayPhase
+import com.megaman.maverick.game.players.MegaPlayers
+import com.megaman.maverick.game.players.TestHealthPlayer
+import com.megaman.maverick.game.testServices
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 
 private class EdgeFocus(var x: Float, var y: Float) : IFocusable, IRoomSubject {
     override fun getSubjectBounds() = GameRectangle().setSize(10f, 10f).setCenter(x, y)
@@ -60,6 +68,26 @@ private class EdgeRig(rule: ICameraLimitRule) {
         controller.reset()
         repeat(3) { controller.update(0.1f) }
     }
+}
+
+private class KillRig(firstX: Float, secondX: Float) {
+    val players = MegaPlayers(2)
+    private val services = testServices(players = players)
+    val first = player(0, firstX)
+    val second = player(1, secondX)
+
+    private fun player(slot: Int, x: Float): TestHealthPlayer {
+        val player = TestHealthPlayer(services)
+        player.body.setSize(10f, 10f).setCenter(x, 40f)
+        players.register(PlayerSlot(slot), player)
+        return player
+    }
+
+    fun killPastLeftEdge() = killPlayersPastCameraEdge(
+        players = players,
+        direction = Direction.LEFT,
+        edge = 100f
+    )
 }
 
 class CameraEdgeBlocksTest : DescribeSpec({
@@ -108,6 +136,38 @@ class CameraEdgeBlocksTest : DescribeSpec({
             bounds(Direction.RIGHT).getCenter(Vector2()).y shouldBe 40f
             bounds(Direction.UP).getWidth() shouldBe 120f
             bounds(Direction.UP).getCenter(Vector2()).x shouldBe 100f
+        }
+    }
+
+    describe("killPlayersPastCameraEdge") {
+        it("kills slot 1 past the edge, and not slot 0 in the view") {
+            val rig = KillRig(
+                firstX = 150f,
+                secondX = 50f
+            )
+            rig.killPastLeftEdge()
+            rig.first.currentHealth shouldNotBe 0
+            rig.second.currentHealth shouldBe 0
+        }
+
+        it("kills slot 0 past the edge, and not slot 1 in the view") {
+            val rig = KillRig(
+                firstX = 50f,
+                secondX = 150f
+            )
+            rig.killPastLeftEdge()
+            rig.first.currentHealth shouldBe 0
+            rig.second.currentHealth shouldNotBe 0
+        }
+
+        it("does not kill a player that is not in play, as while it beams in") {
+            val rig = KillRig(
+                firstX = 150f,
+                secondX = 50f
+            )
+            rig.second.setPlayPhase(PlayPhase.PRE_PLAY)
+            rig.killPastLeftEdge()
+            rig.second.currentHealth shouldNotBe 0
         }
     }
 })

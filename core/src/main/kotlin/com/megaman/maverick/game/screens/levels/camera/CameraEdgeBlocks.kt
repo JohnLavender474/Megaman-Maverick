@@ -10,10 +10,16 @@ import com.maverick.game.engine.common.interfaces.Resettable
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.entities.body
+import com.maverick.game.engine.players.forEach
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.blocks.CameraEdgeBlock
+import com.megaman.maverick.game.entities.depleteHealth
+import com.megaman.maverick.game.entities.state.inPlay
+import com.megaman.maverick.game.players.MegaPlayers
+import com.megaman.maverick.game.world.body.getBounds
 
 fun cameraEdgeBlockBounds(
     out: GameRectangle,
@@ -46,6 +52,10 @@ fun isPastCameraEdge(bounds: GameRectangle, direction: Direction, edge: Float) =
     Direction.RIGHT -> bounds.getX() > edge
     Direction.DOWN -> bounds.getMaxY() < edge
     Direction.UP -> bounds.getY() > edge
+}
+
+fun killPlayersPastCameraEdge(players: MegaPlayers, direction: Direction, edge: Float) = players.forEach {
+    if (it.inPlay && isPastCameraEdge(it.body.getBounds(), direction, edge)) it.depleteHealth()
 }
 
 class CameraEdgeBlocks(
