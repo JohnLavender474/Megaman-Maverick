@@ -446,6 +446,71 @@ class StarknerBlackHoleTest : DescribeSpec({
             second.body.getCenter().dst(holeCenter()) shouldBe (0f plusOrMinus 0.01f * PPM)
         }
 
+        it("is the only one that pulls a player when it is the nearest of two open black holes, in either order") {
+            val near = openBlackHole()
+            val far = spawnBlackHole(
+                ConstKeys.ID to 10,
+                ConstKeys.POSITION to Vector2((HOLE_X + 5f) * PPM, HOLE_Y * PPM)
+            )
+            runFor(Starkner.BLACKHOLE_FADE_DUR + FRAME)
+            fixture(near, FixtureType.FORCE).isActive() shouldBe true
+            fixture(far, FixtureType.FORCE).isActive() shouldBe true
+
+            listOf(listOf(near, far), listOf(far, near)).forEach { holes ->
+                val player = registeredPlayer()
+                val bodyFixture = bodyFixtureAt(player, HOLE_X + 2f, HOLE_Y)
+                holes.forEach { hole ->
+                    VelocityAlterator.alterate(
+                        player.body, pullOf(hole).invoke(bodyFixture, FRAME, ProcessState.CONTINUE)
+                    )
+                }
+                // The near side of the body is 1.5 tiles from the near hole, and 2.5 from the far one.
+                player.body.getCenter().x shouldBe ((HOLE_X + 2f) * PPM - pullStep(1.5f) plusOrMinus 0.001f)
+            }
+        }
+
+        it("lets a player run out of two open black holes at once") {
+            val near = openBlackHole()
+            val far = spawnBlackHole(
+                ConstKeys.ID to 10,
+                ConstKeys.POSITION to Vector2((HOLE_X + 2f) * PPM, HOLE_Y * PPM)
+            )
+            runFor(Starkner.BLACKHOLE_FADE_DUR + FRAME)
+            val player = registeredPlayer()
+            val bodyFixture = bodyFixtureAt(player, HOLE_X - 1f, HOLE_Y)
+            player.body.physics.velocity.x = -MegamanValues.RUN_MAX_SPEED * PPM
+
+            repeat(60) {
+                player.body.translate(player.body.physics.velocity.x * FRAME, 0f)
+                VelocityAlterator.alterate(
+                    player.body, pullOf(far).invoke(bodyFixture, FRAME, ProcessState.CONTINUE)
+                )
+                VelocityAlterator.alterate(
+                    player.body, pullOf(near).invoke(bodyFixture, FRAME, ProcessState.CONTINUE)
+                )
+            }
+
+            (player.body.getCenter().x <= (HOLE_X - 1f - Starkner.BLACKHOLE_ESCAPE_SPEED) * PPM + 0.5f) shouldBe true
+        }
+
+        it("takes over a player when a nearer black hole ends") {
+            val near = spawnBlackHole()
+            val far = spawnBlackHole(
+                ConstKeys.ID to 10,
+                ConstKeys.POSITION to Vector2((HOLE_X + 5f) * PPM, HOLE_Y * PPM),
+                Starkner.BLACKHOLE_DURATION_KEY to 10f
+            )
+            runFor(Starkner.BLACKHOLE_FADE_DUR + FRAME)
+            val player = registeredPlayer()
+            val bodyFixture = bodyFixtureAt(player, HOLE_X + 2f, HOLE_Y)
+            pullOf(far).invoke(bodyFixture, FRAME, ProcessState.CONTINUE).forceX shouldBe 0f
+
+            runFor(Starkner.BLACKHOLE_DUR)
+
+            near.existenceState.liveAfterUpdate shouldBe false
+            (pullOf(far).invoke(bodyFixture, FRAME, ProcessState.CONTINUE).forceX > 0f) shouldBe true
+        }
+
         it("bends the look of each of two players in its pull by his own distance") {
             val hole = openBlackHole()
             val pull = pullOf(hole)

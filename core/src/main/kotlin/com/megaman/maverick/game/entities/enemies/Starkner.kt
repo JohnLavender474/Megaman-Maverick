@@ -841,6 +841,24 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     }
 
     /**
+     * Whether no other open black hole pulls [playerBody] harder. Only the strongest one, which is the nearest, pulls a
+     * player: the pulls of two would add up, and he could not run out of them. Of two equally near ones, the older one
+     * pulls.
+     */
+    private fun isStrongestBlackHole(playerBody: IBody): Boolean {
+        val distance = distanceToBounds(playerBody.getBounds())
+        val stars = MegaGameEntities.getOfTag(TAG).orderedItems()
+        for (i in 0 until stars.size) {
+            val other = stars[i]
+            if (other === this || other !is Starkner || !other.existenceState.liveAfterUpdate) continue
+            if (!other.blackHoleOpen) continue
+            val otherDistance = other.distanceToBounds(playerBody.getBounds())
+            if (otherDistance < distance || (otherDistance == distance && other.spawnOrder < spawnOrder)) return false
+        }
+        return true
+    }
+
+    /**
      * Puts in [pullAlteration] the pull on [player]'s body ([playerBody]) for a step of [delta] seconds. Each move away
      * from the core but his own sideways one is cancelled; that one beats the pull, by at least
      * [BLACKHOLE_ESCAPE_SPEED]. A player whose center ends in the core sheds torn copies of his sprite.
@@ -1670,6 +1688,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             pullAlteration.forceY = 0f
             val player = fixture.getEntity().asPlayer
             if (player != null && processState == ProcessState.END) playersInCore.removeValue(player, true)
+            else if (player != null && !isStrongestBlackHole(fixture.getBody())) playersInCore.removeValue(player, true)
             else if (player != null) {
                 val playerBody = fixture.getBody()
                 val distance = playerBody.getCenter().dst(body.getCenter()) / ConstVals.PPM
