@@ -66,6 +66,7 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.drawables.backgrounds.HangarLights
 import com.megaman.maverick.game.drawables.ui.BossBitsBar
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.EntityType
@@ -121,6 +122,7 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCard
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistLane
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistMotion
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistPose
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechHangarSprite
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechHealthStage
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechJawPlate
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechJawPlatePhase
@@ -490,6 +492,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     private val capsuleFx = WilyCapsuleFx()
     private val glassSprite = Sprite()
     private val lightKeys = ObjectSet<Int>()
+    private val mechLights = HangarLights()
 
     private val phase1Handler = Phase1Handler()
     private val phase2Handler = Phase2Handler()
@@ -709,6 +712,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         flightFx.reset()
         capsuleFx.reset()
         lightKeys.clear()
+        mechLights.clear()
         LightSourceUtils.loadLightSourceKeysFromProps(lightKeys, spawnProps)
 
         val startPhase = readStartPhase(spawnProps)
@@ -979,7 +983,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     private fun updateShipVisuals(delta: Float) {
         updateFlightFx(delta)
         updateCapsuleFx(delta)
+        mechLights.begin()
         addShipLights()
+        mechLights.end(delta)
         thrusterFlickerClock = (thrusterFlickerClock + delta) % (2f * WilyShipThrusters.FRAME_DUR)
         capsuleLightClock = (capsuleLightClock + delta) % WilyCapsuleLight.LOOP_DUR
     }
@@ -1259,7 +1265,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 }
             }
         }
-        .sprite(MECH_BODY, mechPartSprite(WilyMechPose.BODY_DRAW_VALUE))
+        .sprite(MECH_BODY, mechHangarSprite(value = WilyMechPose.BODY_DRAW_VALUE, frames = mechBodyLightFrames))
         .preProcess { _, sprite -> placeMechBody(sprite) }
         .sprite(MECH_REACTOR_GLOW, mechPartSprite(WilyMechPose.REACTOR_GLOW_DRAW_VALUE))
         .preProcess { _, sprite -> placeReactorGlow(sprite) }
@@ -1267,9 +1273,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         .preProcess { _, sprite -> placeMechBodyDamage(sprite) }
         .sprite(HEAD_DAMAGE, mechPartSprite(WilyMechPose.HEAD_DAMAGE_DRAW_VALUE, followsHead = true))
         .preProcess { _, sprite -> placeHeadDamage(sprite) }
-        .sprite(MECH_SPIKE_LEFT, mechPartSprite(WilyMechPose.SPIKE_DRAW_VALUE))
+        .sprite(MECH_SPIKE_LEFT, mechHangarSprite(value = WilyMechPose.SPIKE_DRAW_VALUE, frames = mechSpikeLightFrames))
         .preProcess { _, sprite -> placeMechSpike(sprite, right = false) }
-        .sprite(MECH_SPIKE_RIGHT, mechPartSprite(WilyMechPose.SPIKE_DRAW_VALUE))
+        .sprite(MECH_SPIKE_RIGHT, mechHangarSprite(value = WilyMechPose.SPIKE_DRAW_VALUE, frames = mechSpikeLightFrames))
         .preProcess { _, sprite -> placeMechSpike(sprite, right = true) }
         .also { builder -> addMechVeinSprites(builder) }
         .sprite(JAW_PLATE, mechPartSprite(WilyMechPose.JAW_PLATE_DRAW_VALUE))
@@ -1352,6 +1358,15 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
      */
     private fun mechPartSprite(value: Int, followsHead: Boolean = false) =
         GameSprite(DrawingPriority(DrawingSection.BACKGROUND, value)).apply { usesBodyDrawOffset = followsHead }
+
+    /** A part that the ship's and the capsule's light reaches while the mech lies in the hangar. */
+    private fun mechHangarSprite(value: Int, frames: Array<TextureRegion>) = WilyMechHangarSprite(
+        priority = DrawingPriority(DrawingSection.BACKGROUND, value),
+        lights = mechLights,
+        room = room,
+        frames = frames,
+        isLit = { mechLightFrame() == WilyMechPose.LYING_SILHOUETTE_FRAME }
+    ).apply { usesBodyDrawOffset = false }
 
     /** True in the phase 2 to 3 transition: the mech stands up ([WilyMechStandUp]). */
     private fun standUpShown() = phaseTransitionHandler.active && phaseTransitionHandler.standUp
@@ -2181,13 +2196,26 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         addLight(nozzle, WilyShipLight.radius(flame.tier), WilyShipLight.FULL_CAP)
     }
 
-    /** @param radius in NES px. */
-    private fun addLight(center: Vector2, radius: Int, cap: Int) = services.lights.add(
-        keys = lightKeys,
-        center = center,
-        radius = (radius * ConstVals.GAME_PX_PER_NES_PX).toInt(),
-        radiance = cap.toFloat()
-    )
+    /**
+     * Lights the hangar and the lying mech.
+     *
+     * @param radius in NES px.
+     */
+    private fun addLight(center: Vector2, radius: Int, cap: Int) {
+        val worldRadius = (radius * ConstVals.GAME_PX_PER_NES_PX).toInt()
+        services.lights.add(
+            keys = lightKeys,
+            center = center,
+            radius = worldRadius,
+            radiance = cap.toFloat()
+        )
+        mechLights.add(
+            x = center.x,
+            y = center.y,
+            radius = worldRadius.toFloat(),
+            cap = cap
+        )
+    }
 
     /** True while the hull shows its tilt pose in flight: before a fly-by launches and in a fly-in's retro burn. */
     private fun shipTilted(state: WilyPhase1State) = when (state) {

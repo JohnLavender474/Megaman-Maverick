@@ -479,6 +479,8 @@ stateDiagram-v2
 - A break-up hitbox covers only drawn art: a change of a stage or wreck frame updates `STAGE_BOXES` or `WRECK_BOXES`.
 - The capsule light is several overlapping circles, so its count stays within `HangarLights.CAPACITY`. Phase 3 adds no
   light.
+- The same lights brighten the lying mech (`WilyMechHangarSprite`), in the hangar's bands and with its hold and fade:
+  level 1 shows frame 1 of the `light` strips, levels 2 and 3 show frame 3 dimmed. From the rise on, no light reaches it.
 - Flame animation defs stay out of the boss's `animDefs`: its `init()` adds a `_frozen` def for each key there.
 - Phase 2 keeps rest windows in both modes: hard mode shortens the hops, the settles, the rests and the walk's descent,
   lifts and shifts, the tells (1.1 s, hard 0.85 s; 1 s, hard 0.8 s for a lunge and a pin) and the aim locks (0.5 s,
