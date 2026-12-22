@@ -42,7 +42,9 @@ import com.megaman.maverick.game.entities.contracts.IHazard
 import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.contracts.IProjectileEntity
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.projectiles.Axe
 import com.megaman.maverick.game.entities.projectiles.ChargedShot
+import com.megaman.maverick.game.entities.projectiles.MoonScythe
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.BodyComponentCreator
@@ -55,7 +57,8 @@ import com.megaman.maverick.game.world.body.setReceiver
  * hard-mode bottom barrel ([WilyCapsuleBarrelMount.BOTTOM]) on its mount; its own entity on the capsule, as the fists
  * are in phase 3. In phase 2 it bounces shots off with `SHIELD` boxes fitted to its art and hurts Mega Man on contact
  * with `DAMAGER` boxes on the same outline ([WilyCapsuleHitShapes.placeBarrelBox]); a shot of Mega Man that touches a
- * shield also costs it health ([hitBy]): a full charged shot 2, any other shot 1. When its health runs out it breaks: the
+ * shield also costs it health ([hitBy]): an axe 10, a moon scythe 6, a full charged shot 2, any other shot 1. An axe
+ * and a moon scythe do not bounce off it: they cut through, and can go on to hit Wily. When its health runs out it breaks: the
  * shields go, the damagers shrink to the stub, the debris strip plays once over the stub, and the boss reacts
  * ([WilyFinalBoss.onCapsuleBarrelBroken]). The stub stays on the mount until the barrel is destroyed.
  *
@@ -78,6 +81,9 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
          * at once and each box reports it, so without this pause one shot would cost its damage once per box.
          */
         const val HIT_PAUSE_DURATION = 0.75f
+
+        private const val AXE_DAMAGE = 10
+        private const val MOON_SCYTHE_DAMAGE = 6
 
         private const val SIDE_PREFIX = "phase_2/barrel/"
         private const val BOTTOM_PREFIX = "phase_2/barrel/bottom/"
@@ -194,7 +200,12 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         val owner = owner ?: return
         if (broken || !owner.capsuleBarrelsTakeHits() || projectile.owner.asPlayer == null) return
         if (!hitPauseTimer.isFinished()) return
-        health -= if (projectile is ChargedShot && projectile.fullyCharged) 2 else 1
+        health -= when {
+            projectile is Axe -> AXE_DAMAGE
+            projectile is MoonScythe -> MOON_SCYTHE_DAMAGE
+            projectile is ChargedShot && projectile.fullyCharged -> 2
+            else -> 1
+        }
         hitPauseTimer.reset()
         services.audio.playSound(SoundAsset.ENEMY_DAMAGE_SOUND, false)
         if (broken) breakOff()
@@ -300,7 +311,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
             if (hidden) return
             if (barrelShown) {
                 super.draw(drawer)
-                owner?.drawPlatformSilhouettes(drawer = drawer, cover = this)
+                owner?.drawBlockSilhouettes(drawer = drawer, cover = this)
             }
             if (mountShown && mount.texture != null) mount.draw(drawer)
         }

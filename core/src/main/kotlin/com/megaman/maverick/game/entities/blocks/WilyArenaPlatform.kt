@@ -31,7 +31,7 @@ class WilyArenaPlatform(services: MegaServices) : Block(services), ISpritesEntit
         private const val FRAME_HEIGHT = 16
 
         /** Under every other playground sprite, as the tiles that it replaces (they draw before the playground). */
-        private const val DRAW_PRIORITY_VALUE = -30
+        const val DRAW_PRIORITY_VALUE = -30
         private val regions = ObjectMap<String, TextureRegion>()
 
         /** The 4 pieces of the broken platform: one strip, picked by the spawn angle ([FallingPieceDef.WILY_PLATFORM_CHUNK]). */

@@ -192,8 +192,9 @@ stateDiagram-v2
 - The barrels (owner, 2026-12-21) are `WilyCapsuleBarrel` entities on the capsule, as the fists are in phase 3: one on
   each side, and in hard mode a third under the skirt that points down, on its mount (`WilyCapsuleBarrelMount`). The
   capsule frames of phases 2 and 3 no longer draw them. A barrel bounces shots off with `SHIELD` boxes fitted to its
-  art, and a shot of Mega Man on a box also costs it health: 30 health in both modes, a full charged shot costs 2 and any
-  other shot 1, and after a hit no shot costs health for 0.75 s, as `GutsTankFist` (owner, 2026-12-21). The pause also
+  art, and a shot of Mega Man on a box also costs it health: 30 health in both modes, a full
+  charged shot costs 2, a moon scythe 6 and an axe 10 (both cut through it, and can go on to hit Wily; owner,
+  2026-12-22), any other shot 1, and after a hit no shot costs health for 0.75 s, as `GutsTankFist` (owner, 2026-12-21). The pause also
   keeps one shot that touches several boxes to one hit. Below half health it shows `damaged`; a collapse
   shows a whole barrel damaged, and a freeze shows `frozen` (`frozen_damaged` below half). At 0 it breaks: its boxes go,
   the `debris` strip plays once over the `broken` stub, which stays on the mount, and that side is open to shots at Dr.
@@ -446,7 +447,7 @@ stateDiagram-v2
   anchor) and its drift stays bounded and out of sync between the claws; a claw draws no path line
   (`WilyFinalBossPhase2ClawBodyTest`, `WilyCapsuleTentacleChainTest`, `WilyCapsuleTentacleLashPathTest`,
   `WilyCapsuleClawDriftTest`).
-- An arena platform under the hull or a barrel shows as a flat silhouette, in every phase, as Mega Man does
+- A block of the room (floor, wall step, bump, platform) under the hull or a barrel shows as a flat silhouette, in every phase, as Mega Man does
   (`WilyPlayerSilhouette`; owner, 2026-12-22).
 - Phase 2 draws, back to front: the ghosts of a slingshot snap (`PLAYGROUND` 0),
   the capsule's jets (`PLAYGROUND` 2), the capsule with its glass (3), its barrels and
@@ -471,10 +472,11 @@ stateDiagram-v2
   light.
 - Flame animation defs stay out of the boss's `animDefs`: its `init()` adds a `_frozen` def for each key there.
 - Phase 2 keeps rest windows in both modes: hard mode shortens the hops, the settles, the rests and the walk's descent,
-  lifts and shifts, never the tells (1.5 s, 1.4 s for a lunge and a pin) or the aim locks (0.5 s) (also a step's hang
-  and chops), the stamp speed or the punish windows (the stuck
+  lifts and shifts, the tells (1.1 s, hard 0.85 s; 1 s, hard 0.8 s for a lunge and a pin) and the aim locks (0.5 s,
+  hard 0.4 s), never a step's hang and chops, the stamp speed or the punish windows (the stuck
   claw, the collapse). The delays between attacks (hops, settles, tells, aim locks, the pin follow, rests) keep their
-  values when the attacks change speed (`WilyFinalBossPhase2WhipTest` pins them). The cadence stays lively (owner,
+  values when the attacks change speed (`WilyFinalBossPhase2WhipTest` pins them). The gaps were cut by about a third on 2026-12-22 (owner: too
+  slow in normal mode too). The cadence stays lively (owner,
   2026-12-20, round 5: the gaps felt very long): the mean time from an attack's end to the next attack's start, tell
   included, stays at or under the cadence of `9a3e03a45` in each health stage and mode, and hard mode's gaps are
   clearly shorter than normal's through the hops, the settles and the rests (`WilyFinalBossPhase2CadenceTest`).

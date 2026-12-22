@@ -68,6 +68,7 @@ import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.drawables.ui.BossBitsBar
 import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.blocks.WilyArenaPlatform
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.FLY_IN_RETRO_LEAD
@@ -460,6 +461,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
     private val hullAlpha by lazy { WilyHullAlpha.load() }
     private val playerSilhouette = WilyPlayerSilhouette { hullAlpha }
+
+    /** A block that is drawn as map tiles, for its silhouette: under every boss sprite of the playground. */
+    private val blockShape =
+        GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, WilyArenaPlatform.DRAW_PRIORITY_VALUE))
     private val shipThrusters = WilyShipThrusters()
     private var thrusterFlickerClock = 0f
     private var capsuleLightClock = 0f
@@ -1144,7 +1149,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                         glassSprite.setBounds(x, y, width, height)
                         glassSprite.draw(drawer)
                     }
-                    drawPlatformSilhouettes(drawer = drawer, cover = this)
+                    drawBlockSilhouettes(drawer = drawer, cover = this)
                     services.players.forEach { player ->
                         if (!player.existenceState.liveNow || player !is ISpritesEntity) return@forEach
                         for (sprite in player.sprites.values()) playerSilhouette.draw(drawer, this, sprite)
@@ -1294,13 +1299,24 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         .also { builder -> addCapsuleGhostSprites(builder) }
         .build()
 
-    /** Draws the arena platforms as flat silhouettes where [cover], a sprite of the boss, is over them. */
-    fun drawPlatformSilhouettes(drawer: Batch, cover: GameSprite) {
-        val platforms = MegaGameEntities.getOfTag(WilyArenaPlatform.TAG).orderedItems()
-        for (i in 0 until platforms.size) {
-            val platform = platforms[i] as WilyArenaPlatform
-            if (!platform.existenceState.liveNow) continue
-            for (sprite in platform.sprites.values()) playerSilhouette.draw(drawer, cover, sprite)
+    /**
+     * Draws the blocks of the room as flat silhouettes where [cover], a sprite of the boss, is over them: an arena
+     * platform by its own art, any other block (its art is map tiles) by its bounds.
+     */
+    fun drawBlockSilhouettes(drawer: Batch, cover: GameSprite) {
+        val blocks = MegaGameEntities.getOfType(EntityType.BLOCK).orderedItems()
+        for (i in 0 until blocks.size) {
+            val block = blocks[i]
+            if (!block.existenceState.liveNow) continue
+            if (block is WilyArenaPlatform) {
+                for (sprite in block.sprites.values()) playerSilhouette.draw(drawer, cover, sprite)
+                continue
+            }
+            if (block !is IBodyEntity) continue
+            val body = block.body
+            blockShape.setRegion(regions[SCREEN_FLASH_REGION])
+            blockShape.setBounds(body.getX(), body.getY(), body.getWidth(), body.getHeight())
+            playerSilhouette.draw(drawer, cover, blockShape)
         }
     }
 
@@ -4142,20 +4158,23 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         // A hover is a short lean toward the next station (with the whoosh), a hop there, then a short settle there
         // before the tell
-        const val HOP_LEAN_DURATION = 0.2f
+        const val HOP_LEAN_DURATION = 0.15f
         const val HOP_LEAN_DISTANCE = 0.5f
-        const val HOP_DURATION = 0.75f
-        const val HOP_DURATION_HARD = 0.55f
-        const val SETTLE_DURATION = 0.5f
-        const val SETTLE_DURATION_HARD = 0.25f
+        const val HOP_DURATION = 0.5f
+        const val HOP_DURATION_HARD = 0.35f
+        const val SETTLE_DURATION = 0.15f
+        const val SETTLE_DURATION_HARD = 0.05f
 
-        // The tell of the coming attack, the same in both modes; a lunge and a pin tell a little shorter
-        const val PREPARE_DURATION = 1.5f
-        const val CLAW_PREPARE_DURATION = 1.4f
+        // The tell of the coming attack; a lunge and a pin tell a little shorter
+        const val PREPARE_DURATION = 1.1f
+        const val PREPARE_DURATION_HARD = 0.85f
+        const val CLAW_PREPARE_DURATION = 1f
+        const val CLAW_PREPARE_DURATION_HARD = 0.8f
 
         // A lunge, a pin, a dive and a charge aim at Mega Man during the tell and lock the aim this long before the
-        // attack, with a ping and chomping claws; the attack then goes to the locked aim. The same in both modes
+        // attack, with a ping and chomping claws; the attack then goes to the locked aim
         const val AIM_LOCK_TIME = 0.5f
+        const val AIM_LOCK_TIME_HARD = 0.4f
 
         // The claws of a lunge and a pin; in a pin of the brawl, the other claw stabs the same aim this long after
         const val CLAW_LUNGE_SPEED = 11f
@@ -4174,8 +4193,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val CLAW_KEEP_OUT_MARGIN = 0.5f
 
         // The stop and laugh after Mega Man is hit
-        const val GLOAT_DURATION = 1f
-        const val GLOAT_DURATION_HARD = 0.75f
+        const val GLOAT_DURATION = 0.7f
+        const val GLOAT_DURATION_HARD = 0.5f
 
         // The pull of the hull toward a claw stuck in the floor
         const val STUCK_PULL_DOWN = 2f
@@ -4214,8 +4233,14 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         // Cannon orb firing
         const val CANNON_OFFSET_X = 3f
         const val CANNON_OFFSET_Y = 0f
-        const val CANNON_FIRE_INTERVAL = 7f
+        const val CANNON_FIRE_INTERVAL = 5.5f
         const val CANNON_FIRE_INTERVAL_HARD = 5.5f
+
+        /**
+         * The cannon clock runs this much faster up to the charge-up: it runs only between attacks, so short gaps would
+         * make the volleys rare.
+         */
+        const val CANNON_CLOCK_RATE = 1.5f
 
         /** The cannon clock holds at the charge-up start within this (seconds): its float time may stop just short. */
         const val CANNON_CLOCK_EPSILON = 0.0001f
@@ -4748,10 +4773,18 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private fun megamanBelowPlatforms() =
             WilyCapsuleStations.feetBelowPlatforms((targetPlayer.body.getY() - room.getY()) / ConstVals.PPM)
 
-        private fun tellDuration() = when (card) {
-            WilyCapsuleCard.LUNGE, WilyCapsuleCard.PIN -> Phase2ConstVals.CLAW_PREPARE_DURATION
-            else -> Phase2ConstVals.PREPARE_DURATION
+        private fun tellDuration(): Float {
+            val hardMode = services.gameState.hardMode
+            return when (card) {
+                WilyCapsuleCard.LUNGE, WilyCapsuleCard.PIN ->
+                    if (hardMode) Phase2ConstVals.CLAW_PREPARE_DURATION_HARD else Phase2ConstVals.CLAW_PREPARE_DURATION
+
+                else -> if (hardMode) Phase2ConstVals.PREPARE_DURATION_HARD else Phase2ConstVals.PREPARE_DURATION
+            }
         }
+
+        private fun aimLockTime() =
+            if (services.gameState.hardMode) Phase2ConstVals.AIM_LOCK_TIME_HARD else Phase2ConstVals.AIM_LOCK_TIME
 
         private fun beginTell() {
             prepareTimer.resetDuration(tellDuration())
@@ -4771,7 +4804,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /** The aim follows Mega Man until the lock; a charge's target is the aim kept inside its bounds. */
         private fun updateAim() {
             if (!aimsAtMegaman() || aimLocked) return
-            if (prepareTimer.duration - prepareTimer.time > Phase2ConstVals.AIM_LOCK_TIME) followAim() else lockAim()
+            if (prepareTimer.duration - prepareTimer.time > aimLockTime()) followAim() else lockAim()
         }
 
         private fun followAim() {
@@ -6195,7 +6228,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
          */
         private fun runCannonClock(delta: Float) {
             if (volleyPhase != VolleyPhase.CHARGE) {
-                cannonTimer.update(minOf(delta, maxOf(orbClockHold() - cannonTimer.time, 0f)))
+                cannonTimer.update(
+                    minOf(delta * Phase2ConstVals.CANNON_CLOCK_RATE, maxOf(orbClockHold() - cannonTimer.time, 0f))
+                )
                 return
             }
             val fireTime = cannonTimer.duration - Phase2ConstVals.CANNON_CLOCK_EPSILON

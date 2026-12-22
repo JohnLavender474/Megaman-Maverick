@@ -37,6 +37,7 @@ import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.blocks.AbstractBlock
 import com.megaman.maverick.game.entities.blocks.LadderTop
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
+import com.megaman.maverick.game.entities.hazards.WilyCapsuleBarrel
 import com.megaman.maverick.game.entities.state.hasAnyTag
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.*
@@ -105,7 +106,7 @@ class MoonScythe(services: MegaServices) : AbstractProjectile(services), IAnimat
 
     override fun hitShield(shieldFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
         val entity = shieldFixture.getEntity()
-        if (entity.isAny(MoonScythe::class, SharpStar::class, Asteroid::class)) return
+        if (entity.isAny(MoonScythe::class, SharpStar::class, Asteroid::class, WilyCapsuleBarrel::class)) return
         hit(thisShape, otherShape)
     }
 
