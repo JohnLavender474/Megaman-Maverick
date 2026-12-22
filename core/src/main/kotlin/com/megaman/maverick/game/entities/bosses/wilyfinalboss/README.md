@@ -319,30 +319,30 @@ stateDiagram-v2
   move (below).
   Both modes are the same.
 - Slingshot (owner, 2026-12-21; it replaced the low sway): the tell spreads the claws above the platform heads. The
-  hull tucks its claws, drops at the room center to the low line, and makes 3 snaps, 4 in hard mode. Then it goes level
-  to the room center and rises to its station.
+  hull folds its claws up over its barrels, drops beside the wall away from Mega Man, and makes 3 snaps from side to
+  side, 4 in hard mode. Then it goes level to the room center and rises to its station, its claws hanging again.
   - The claw marks where the hull goes, on one straight line (owner, 2026-12-21: the first version was too fast, and its
     bent way was hard to predict). A snap: one claw shoots out (0.2 s) and plants; the hull strains up to 1.4 tiles
     straight back, shaking along the line, with its jets (0.5 s, hard 0.45 s), and holds (0.1 s), both with the strained
-    face. Then it flies along the same line and stops there, with three ghosts behind it and no overshoot, and settles
-    (0.45 s, hard 0.35 s) while the claw comes home.
+    face. Then it flies along the same line until it meets the surface, with three ghosts behind it and no overshoot,
+    and bounces 1 tile back while the claw comes home (0.45 s, hard 0.35 s). The next snap starts there.
   - A snap runs by speed, not by a fixed time: at most 11 tiles per second (hard 13), with a short speed-up and a short
-    stop, and 0.5 s or more. A strain that meets a side of the room or the ceiling is shorter.
-  - Each snap goes where Mega Man is as the claw shoots, led by 0.2 s of his movement. Nothing re-aims after that.
-  - Floor (also the bumps and the wall steps): the claw plants in the ground 2 tiles short of him, and the hull stops
-    over it on the low line, under the platforms. The open spot is past the hull, on his far side; from a wall step it
-    is the floor right beside the step; in the corner beside a step the hull stops 0.7 tiles higher, and he ducks.
-    From the low line the flight is level; from higher up it goes straight down to the stop over the claw.
-  - Wall (feet 1 tile or more over the step's top): the claw plants in the wall over him, or in the ceiling when the
-    wall has no room, and the hull flies up the line to it until it is at the wall. He drops to the step.
-  - Platform: the claw grabs the platform's side toward the room center, and the hull flies level onto it, so that a
-    barrel reaches the far edge. He drops off on the wall side.
-  - A wall snap starts at the room center, 0.7 tiles over the low line, and a platform snap level with the platform, 1
-    tile past the center. A hull that is somewhere else first goes there, level and then up or down, with no ghosts.
-    When Mega Man drops to the floor meanwhile, it snaps from where it is, so it never comes down on him with no claw
-    out.
-  - In hard mode one snap after the first starts with a fake: the claw on the side away from him plants and the hull
-    strains, then the other claw plants for the real snap, with its own full warning.
+    stop. A strain that meets a side of the room, the ceiling or a Mega Man behind the hull is shorter.
+  - The grab points are fixed, and each grab is far-reaching (owner, 2026-12-22: an aim at Mega Man's place made short
+    snaps that inched forward and squeezed him into a corner). `WilyCapsuleSlingshotPoint` holds 7 points per side,
+    mirrored. The claw always grabs on the side opposite the hull, and each flight is 6 tiles or more.
+  - The choice: a point fits when neither the claw's shot nor its arm touches Mega Man, and when the line leaves him a
+    way out: no claw under him in the gap that he drops through, and no whole bottom barrel lower than his duck. Of the
+    points that fit, the snap takes at random one whose line meets him, else the nearest line; once in 4 snaps it takes
+    any that fits, so that he cannot learn one row of lines by standing still. When no point fits, the hull waits for
+    him to move, 1 s at most, and then takes any point.
+  - The ways out: on the floor he ducks under the low crossing (`LOW`, also in the corners), and stands under the
+    others; from a wall or a wall step he drops to the floor; from a platform he drops off it. The skull reaches 3.25
+    tiles over the hull center, so no crossing passes under a platform rider and over a ducking Mega Man at the same
+    time: the low points do not fit while he is on the platform on their side.
+  - With the bottom barrel of hard mode whole, the attack starts 1.3 tiles higher, so that he fits under the barrel.
+  - In hard mode one snap after the first starts with a fake: the far claw plants and the hull strains half as far, then
+    the other claw plants at another point for the real snap, with its own full warning.
   - Sounds: a creak (`CAPSULE_SLINGSHOT_STRAIN_SOUND`) from the start of each strain, a fake's too, cut as the strain
     or its hold ends, and at once in a gloat, a freeze, a break reaction or a defeat; it starts again when the strain goes
     on. It lasts 0.95 s, longer than a strain and its hold, so it never ends before the snap. The crack and whoosh
@@ -361,8 +361,12 @@ stateDiagram-v2
   which starts where the first one ended.
 - A body card is dealt only where it fits Mega Man's place: a dive only while he is below the platforms and within 5
   tiles in x of the dive station (`DIVE_CHECK_X_OFFSET`), a walk only while he is below the platforms, a charge only
-  from a station far enough from him. A charge never goes lower than over the head of Mega Man standing
-  on the floor.
+  from a station far enough from him. The hull of a charge never goes lower than over the head of Mega Man standing
+  on the floor; its claws do.
+- A charge bites (owner, 2026-12-22: tucked claws made it harmless). In the tell both claws swing up and back over the
+  hull. In the lunge they reach 2.5 tiles ahead of the hull, 1 tile to each side of the aim (`WilyCapsuleTells.openJaw`),
+  held off the walls, and when the hull arrives they close on the aimed place (`closedJaw`), 0.7 s; then they hang again
+  as the hull goes back. The claws do not drift, and their keep-out boxes are off, from the lunge to the way back.
 - An aimed attack (a lunge, a pin, a dive, a charge) aims at Mega Man during its tell and locks the aim a fixed time
   before the attack (0.5 s in both modes), with a ping and chomping claws; the claws of a lunge and a pin (and the
   charging hull) go to the
@@ -424,10 +428,11 @@ stateDiagram-v2
 - Every part of the phase 3 mech draws in `BACKGROUND`, behind the tiles; a new part takes a `WilyMechPose`
   `*_DRAW_VALUE` (`WilyFinalBossPhase3FistPlatformTest`). A fist and its glow, flame and tether draw over the head
   and the jaw plate in every state (`WilyFinalBossPhase3FistDrawTest`).
-- A slingshot snap leaves its open spot, with 0.25 tiles to spare, to a Mega Man who starts to run 0.5 s (hard 0.4 s)
-  after the claw plants, and reaches one who stays. Its strain and flight are one straight line, which ends at the claw.
-  A change of a hull or claw outline, or of a number in `WilyCapsuleSlingshot`, keeps
-  `WilyFinalBossPhase2SlingshotTest` green.
+- A slingshot snap and a charge leave a way out, with 0.25 tiles to spare and no slide, to a Mega Man who starts to
+  move 0.5 s (hard 0.4 s) after the claw plants or the aim locks; for each place in the room some slingshot line hits
+  who stays there, and a charge hits who stays. A slingshot's grab points never move, and its strain and flight are one
+  straight line toward the claw. A change of a hull or claw outline, or of a number in `WilyCapsuleSlingshot` or of the
+  jaws in `WilyCapsuleTells`, keeps `WilyFinalBossPhase2SlingshotTest` and `WilyFinalBossPhase2LungeTest` green.
 - A tether keeps 4 joints, shown, with no jump, in every state; at rest they stay clear of the top plate, the way
   onto it and the floor under the fist; a joint never hurts Mega Man on a fist's top plate; and on a tether stuck in
   the far wall each gap between joints is wider than Mega Man is tall (`WilyFinalBossPhase3TetherTest`).

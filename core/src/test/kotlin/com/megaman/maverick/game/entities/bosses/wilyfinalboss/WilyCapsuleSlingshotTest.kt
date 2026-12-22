@@ -1,10 +1,13 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.math.Vector2
-import com.badlogic.gdx.utils.Array
+import com.maverick.game.engine.common.random.GameRandom
+import com.maverick.game.engine.common.random.SeededRandom
 import com.maverick.game.engine.common.shapes.GameRectangle
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.collections.shouldContain
+import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.floats.shouldBeGreaterThanOrEqual
@@ -14,27 +17,10 @@ import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 import kotlin.math.abs
 
-private const val LINE_Y = 3.7f
 private const val ROOM_X = 3f
 private const val ROOM_Y = 5f
+private const val MIN_FLIGHT = 6f
 private val ROOM = GameRectangle(ROOM_X * T, ROOM_Y * T, 16f * T, 14f * T)
-
-/** The grounds of the real room (tiles from its bottom left: left, right, top). */
-private val GROUNDS = arrayOf(
-    floatArrayOf(0f, 16f, 1f),
-    floatArrayOf(4f, 6f, 2f),
-    floatArrayOf(10f, 12f, 2f),
-    floatArrayOf(0f, 1f, 3f),
-    floatArrayOf(15f, 16f, 3f)
-)
-
-private fun grounds() = Array<GameRectangle>().also { out ->
-    for (ground in GROUNDS)
-        out.add(GameRectangle((ROOM_X + ground[0]) * T, ROOM_Y * T, (ground[1] - ground[0]) * T, ground[2] * T))
-}
-
-private fun groundTopAt(x: Float, halfWidth: Float) =
-    GROUNDS.filter { x + halfWidth > it[0] && x - halfWidth < it[1] }.maxOf { it[2] }
 
 private fun world(x: Float, y: Float) = Vector2((ROOM_X + x) * T, (ROOM_Y + y) * T)
 
@@ -42,285 +28,248 @@ private fun inRoom(point: Vector2) = Vector2(point).scl(1f / T).sub(ROOM_X, ROOM
 
 /** Mega Man's bounds with his center at [x] and his feet at [feet] (tiles in the room). */
 private fun megaman(x: Float, feet: Float) =
-    GameRectangle((ROOM_X + x - 0.5f) * T, (ROOM_Y + feet) * T, T, 1.5f * T)
+    GameRectangle((ROOM_X + x - 0.5f) * T, (ROOM_Y + feet) * T, T, STAND_HEIGHT * T)
 
+/** One aim of the hull at ([hullX], [hullY]); null when no point fits. */
 private fun aimed(
     x: Float,
     feet: Float,
-    hullX: Float = 8f,
-    hullY: Float = LINE_Y,
-    velocityX: Float = 0f,
-    velocityY: Float = 0f
-) = WilyCapsuleSlingshot().also {
-    it.aim(
-        hull = world(hullX, hullY),
-        megaman = megaman(x, feet),
-        velocity = Vector2(velocityX * T, velocityY * T),
+    hullX: Float,
+    hullY: Float,
+    random: GameRandom = SeededRandom(1L),
+    bottomBarrel: Boolean = false,
+    fake: Boolean = false,
+    avoid: WilyCapsuleSlingshotPoint? = null,
+    waits: Boolean = true
+): WilyCapsuleSlingshot? {
+    val slingshot = WilyCapsuleSlingshot()
+    val aims = slingshot.aim(
+        hullCenter = world(hullX, hullY),
+        megamanBounds = megaman(x, feet),
         room = ROOM,
-        grounds = grounds(),
-        lineY = (ROOM_Y + LINE_Y) * T
+        bottomBarrel = bottomBarrel,
+        random = random,
+        fake = fake,
+        avoid = avoid,
+        waits = waits
     )
+    return if (aims) slingshot else null
 }
 
-/** Places where a snap can leave the hull, for a floor aim. */
-private val HULLS = listOf(8f to LINE_Y, 4.3f to LINE_Y, 11f to 6.5f, 5f to 6.5f, 12.15f to 5.25f, 4f to 11.25f)
+/** Where Mega Man can stand or hang in the left half of the room: center x and feet. */
+private val PLACES = (3..16).map { it / 2f to floorUnder(it / 2f, 2f) } +
+    (6..22).map { 0.75f to it / 2f } + (3..9).map { it / 2f to 7f }
 
-private fun startOf(x: Float, feet: Float) = inRoom(
-    WilyCapsuleSlingshot().startPoint(
-        megaman = megaman(x, feet),
-        room = ROOM,
-        lineY = (ROOM_Y + LINE_Y) * T,
-        out = Vector2()
-    )
-)
+/** Places of the hull, from the starts and from the ends of a chain of snaps, both sides. */
+private fun hulls(bottomBarrel: Boolean): List<Vector2> {
+    val out = ArrayList<Vector2>()
+    val random = SeededRandom(1L)
+    for (chain in 1..12) {
+        var hull = if (bottomBarrel) Vector2(11.65f, 5.65f) else Vector2(11.65f, 4.35f)
+        for (snap in 0 until 4) {
+            out.add(hull)
+            val aim = aimed(
+                x = PLACES[(chain * 7 + snap * 5) % PLACES.size].first,
+                feet = PLACES[(chain * 7 + snap * 5) % PLACES.size].second,
+                hullX = hull.x,
+                hullY = hull.y,
+                random = random,
+                bottomBarrel = bottomBarrel,
+                waits = false
+            )!!
+            hull = inRoom(aim.rest)
+        }
+    }
+    return out
+}
 
-private fun startsWell(x: Float, feet: Float, hullX: Float, hullY: Float) = WilyCapsuleSlingshot().startsWell(
-    hull = world(hullX, hullY),
-    megaman = megaman(x, feet),
-    room = ROOM,
-    lineY = (ROOM_Y + LINE_Y) * T
-)
-
-/** Every place that a snap at Mega Man at ([x], [feet]) can start from: [HULLS] and the start of his zone. */
-private fun startsFor(x: Float, feet: Float) =
-    (HULLS + startOf(x, feet).let { it.x to it.y }).filter { (hullX, hullY) -> startsWell(x, feet, hullX, hullY) }
-
-private val FEET = listOf(1f, 2f, 3f, 4f, 5.5f, 7f, 8f, 10f, 11.5f)
+/** Whether Mega Man is on the hull or right beside it, where any snap touches him at once. */
+private fun beside(hull: Vector2, x: Float, feet: Float, bottomBarrel: Boolean) =
+    abs(hull.x - x) < 4.2f && feet < hull.y + 3.75f && feet + STAND_HEIGHT > hull.y - (if (bottomBarrel) 3.75f else 2.5f)
 
 class WilyCapsuleSlingshotTest : DescribeSpec({
 
-    describe("zone") {
-        for ((place, expected) in listOf(
-            (6f to 1f) to WilyCapsuleSlingshotZone.FLOOR,
-            (5f to 2f) to WilyCapsuleSlingshotZone.FLOOR,
-            (0.75f to 3f) to WilyCapsuleSlingshotZone.FLOOR,
-            (0.75f to 3.9f) to WilyCapsuleSlingshotZone.FLOOR,
-            (8f to 8f) to WilyCapsuleSlingshotZone.FLOOR,
-            (0.75f to 4f) to WilyCapsuleSlingshotZone.WALL,
-            (0.75f to 11f) to WilyCapsuleSlingshotZone.WALL,
-            (1.9f to 5f) to WilyCapsuleSlingshotZone.WALL,
-            (1.5f to 7f) to WilyCapsuleSlingshotZone.PLATFORM,
-            (4.5f to 7f) to WilyCapsuleSlingshotZone.PLATFORM,
-            (3f to 9.5f) to WilyCapsuleSlingshotZone.PLATFORM,
-            (3f to 4f) to WilyCapsuleSlingshotZone.FLOOR
-        )) for (mirrored in listOf(false, true)) {
-            val x = if (mirrored) 16f - place.first else place.first
-            it("is $expected with Mega Man's feet at $x, ${place.second}") { aimed(x, place.second).zone shouldBe expected }
+    for (bottomBarrel in listOf(false, true)) {
+        it("plants only at its fixed points, across the room from the hull, and flies 6 tiles or more (barrel=$bottomBarrel)") {
+            var checked = 0
+            val random = SeededRandom(2L)
+            for (hull in hulls(bottomBarrel)) for ((x, feet) in PLACES) for (draw in 1..4) for (fake in listOf(false, true)) {
+                val slingshot = aimed(
+                    x = x,
+                    feet = feet,
+                    hullX = hull.x,
+                    hullY = hull.y,
+                    random = random,
+                    bottomBarrel = bottomBarrel,
+                    fake = fake
+                ) ?: continue
+                checked++
+                val plant = inRoom(slingshot.plant)
+                val right = plant.x > 8f
+                val point = slingshot.point
+                withClue("Mega Man $x, $feet, hull $hull: $point at $plant") {
+                    plant.epsilonEquals(if (right) 16f - point.x else point.x, point.y, 0.001f) shouldBe true
+                    slingshot.plantDirection shouldBe
+                        Vector2(if (right) -point.directionX else point.directionX, point.directionY)
+                    right shouldBe (hull.x < 8f)
+                    slingshot.leftClaw shouldBe (right == fake)
+                    val flight = slingshot.strain.dst(slingshot.stop) / T
+                    if (!fake) flight shouldBeGreaterThanOrEqual MIN_FLIGHT
+                }
+            }
+            checked shouldBeGreaterThan 1000
+        }
+
+        it("finds a point for every place of Mega Man that is not at the hull, for a snap and after a fake (barrel=$bottomBarrel)") {
+            val faults = LinkedHashSet<String>()
+            for (hull in hulls(bottomBarrel)) for ((x, feet) in PLACES) for (mirrored in listOf(false, true)) {
+                val placeX = if (mirrored) 16f - x else x
+                if (beside(hull, placeX, feet, bottomBarrel)) continue
+                for (avoid in listOf(null) + WilyCapsuleSlingshotPoint.entries) if (aimed(
+                        x = placeX,
+                        feet = feet,
+                        hullX = hull.x,
+                        hullY = hull.y,
+                        bottomBarrel = bottomBarrel,
+                        avoid = avoid
+                    ) == null
+                ) faults.add("$placeX, $feet from $hull, avoid $avoid")
+            }
+            faults.joinToString("\n") shouldBe ""
+        }
+    }
+
+    it("strains, flies and bounces on one straight line through the hull's place to the claw, inside the room") {
+        for (hull in hulls(false)) for ((x, feet) in PLACES) {
+            val slingshot = aimed(x, feet, hull.x, hull.y) ?: continue
+            val plant = inRoom(slingshot.plant)
+            val stop = inRoom(slingshot.stop)
+            val strain = inRoom(slingshot.strain)
+            val rest = inRoom(slingshot.rest)
+            val way = Vector2(stop).sub(hull).nor()
+            withClue("Mega Man $x, $feet, hull $hull, strain $strain, stop $stop, claw $plant") {
+                for (point in listOf(plant, strain, rest)) abs(way.crs(Vector2(point).sub(hull))) shouldBeLessThan 0.02f
+                way.dot(Vector2(plant).sub(stop)) shouldBeGreaterThanOrEqual -0.001f
+                way.dot(Vector2(strain).sub(hull)) shouldBeLessThanOrEqual 0.001f
+                strain.dst(hull) shouldBeLessThanOrEqual 1.401f
+                way.dot(Vector2(rest).sub(stop)) shouldBe (-1f plusOrMinus 0.001f)
+                for (point in listOf(strain, stop)) {
+                    point.x shouldBeGreaterThanOrEqual 3.349f
+                    point.x shouldBeLessThanOrEqual 12.651f
+                    point.y shouldBeGreaterThanOrEqual 3.749f
+                    point.y shouldBeLessThanOrEqual 11.251f
+                }
+                for (k in 0..20) {
+                    val point = inRoom(slingshot.snapPoint(time = k / 40f, duration = 0.5f, out = Vector2()))
+                    abs(way.crs(Vector2(point).sub(hull))) shouldBeLessThan 0.02f
+                }
+            }
         }
     }
 
     it("mirrors every place over the room's middle") {
-        for (feet in listOf(1f, 3f, 5f, 7f, 10f)) for (x in listOf(0.75f, 1.5f, 3f, 4.5f, 7f)) {
-            val left = aimed(x, feet, hullX = 9.7f, hullY = startOf(x, feet).y, velocityX = -2f)
-            val right = aimed(16f - x, feet, hullX = 6.3f, hullY = startOf(x, feet).y, velocityX = 2f)
-            withClue("$x, $feet") {
-                right.zone shouldBe left.zone
-                right.leftClaw shouldBe !left.leftClaw
-                inRoom(right.plant).x shouldBe (16f - inRoom(left.plant).x plusOrMinus 0.001f)
-                inRoom(right.plant).y shouldBe (inRoom(left.plant).y plusOrMinus 0.001f)
-                inRoom(right.stop).x shouldBe (16f - inRoom(left.stop).x plusOrMinus 0.001f)
-                inRoom(right.stop).y shouldBe (inRoom(left.stop).y plusOrMinus 0.001f)
-                right.plantDirection.x shouldBe -left.plantDirection.x
-            }
+        for ((x, feet) in PLACES) for (seed in listOf(1L, 1000L, 100000L)) withClue("$x, $feet") {
+            val left = aimed(x, feet, hullX = 11.65f, hullY = 4.35f, random = SeededRandom(seed))
+            val right = aimed(16f - x, feet, hullX = 4.35f, hullY = 4.35f, random = SeededRandom(seed))
+            (left == null) shouldBe (right == null)
+            if (left == null || right == null) return@withClue
+            right.point shouldBe left.point
+            right.leftClaw shouldBe !left.leftClaw
+            for ((a, b) in listOf(left.plant to right.plant, left.strain to right.strain, left.stop to right.stop))
+                inRoom(b).epsilonEquals(16f - inRoom(a).x, inRoom(a).y, 0.001f) shouldBe true
         }
     }
 
-    it("plants the sole flat on its surface, clear of Mega Man, for any place and hull") {
-        var checked = 0
-        for (feet in FEET) for (i in 0..58) {
-            val x = 0.75f + 0.25f * i
-            for ((hullX, hullY) in startsFor(x, feet)) {
-                val slingshot = aimed(x, feet, hullX, hullY)
-                val plant = inRoom(slingshot.plant)
-                val direction = slingshot.plantDirection
-                checked++
-                withClue("Mega Man $x, $feet, hull $hullX, $hullY: ${slingshot.zone} $plant toward $direction") {
-                    when {
-                        slingshot.zone == WilyCapsuleSlingshotZone.PLATFORM -> {
-                            abs(plant.x - 8f) shouldBe (3f plusOrMinus 0.001f)
-                            plant.y shouldBe (6.2f plusOrMinus 0.001f)
-                            direction shouldBe Vector2(if (x < 8f) -1f else 1f, 0f)
-                        }
-
-                        direction.x != 0f -> abs(plant.x - 8f) shouldBe (6.75f plusOrMinus 0.001f)
-                        direction.y > 0f -> plant.y shouldBe (12f plusOrMinus 0.001f)
-                        else -> plant.y shouldBe (groundTopAt(plant.x, 1f) + 1f plusOrMinus 0.001f)
-                    }
-                    if (slingshot.zone != WilyCapsuleSlingshotZone.PLATFORM) {
-                        val gapX = abs(plant.x - x) - 0.5f
-                        val gapY = abs(plant.y - feet - 0.75f) - 0.75f
-                        maxOf(gapX, gapY) shouldBeGreaterThanOrEqual 0.7f - 0.001f
-                    }
+    describe("choice") {
+        fun points(x: Float, feet: Float, hullY: Float = 4.35f, bottomBarrel: Boolean = false) =
+            SeededRandom(3L).let { random ->
+                (1..60).map {
+                    aimed(x, feet, hullX = 11.65f, hullY = hullY, random = random, bottomBarrel = bottomBarrel)!!.point
                 }
             }
-        }
-        checked shouldBeGreaterThan 1000
-    }
 
-    it("puts the claw, the stop, the hull and the strain on one line, inside the room, the strain at most 1.4 tiles back") {
-        for (feet in FEET) for (i in 0..58) {
-            val x = 0.75f + 0.25f * i
-            for ((hullX, hullY) in startsFor(x, feet)) {
-                val slingshot = aimed(x, feet, hullX, hullY)
-                val hull = Vector2(hullX, hullY)
-                val stop = inRoom(slingshot.stop)
-                val strain = inRoom(slingshot.strain)
-                val plant = inRoom(slingshot.plant)
-                val way = Vector2(stop).sub(hull).nor()
-                withClue("Mega Man $x, $feet, hull $hull, strain $strain, stop $stop, claw $plant") {
-                    if (slingshot.zone == WilyCapsuleSlingshotZone.WALL) {
-                        abs(way.crs(Vector2(plant).sub(hull))) shouldBeLessThan 0.01f
-                        plant.dst(hull) shouldBeGreaterThan stop.dst(hull)
-                    } else plant.x shouldBe (stop.x plusOrMinus 0.001f)
-                    abs(way.crs(Vector2(strain).sub(hull))) shouldBeLessThan 0.01f
-                    way.dot(Vector2(strain).sub(hull)) shouldBeLessThanOrEqual 0.001f
-                    strain.dst(hull) shouldBeLessThanOrEqual 1.401f
-                    for (point in listOf(strain, stop)) {
-                        point.x shouldBeGreaterThanOrEqual 3.349f
-                        point.x shouldBeLessThanOrEqual 12.651f
-                        point.y shouldBeGreaterThanOrEqual LINE_Y - 0.251f
-                        point.y shouldBeLessThanOrEqual 11.251f
-                    }
-                    for (k in 0..20) {
-                        val point = inRoom(
-                            slingshot.snapPoint(
-                                time = k / 40f,
-                                duration = 0.5f,
-                                out = Vector2()
-                            )
-                        )
-                        abs(way.crs(Vector2(point).sub(hull))) shouldBeLessThan 0.01f
-                    }
-                }
-            }
-        }
-    }
-
-    describe("start") {
-        it("is the room's center, on the low line or a little over it for the wall, or beside the platform he is on, level with it") {
-            startOf(3f, 1f).epsilonEquals(8f, LINE_Y, 0.001f) shouldBe true
-            startOf(0.75f, 6f).epsilonEquals(8f, 4.4f, 0.001f) shouldBe true
-            startOf(3f, 7f).epsilonEquals(9f, 6.5f, 0.001f) shouldBe true
-            startOf(13f, 7f).epsilonEquals(7f, 6.5f, 0.001f) shouldBe true
-        }
-
-        it("is good anywhere for the floor, and only at its own height and away from him for the wall and the platform") {
-            for ((hullX, hullY) in HULLS) startsWell(3f, 1f, hullX, hullY) shouldBe true
-            startsWell(0.75f, 6f, 8f, 4.4f) shouldBe true
-            startsWell(0.75f, 6f, 8f, LINE_Y) shouldBe false
-            startsWell(0.75f, 6f, 4.3f, 4.4f) shouldBe false
-            startsWell(0.75f, 6f, 8f, 6.5f) shouldBe false
-            startsWell(15.25f, 6f, 11.7f, 4.4f) shouldBe false
-            startsWell(3f, 7f, 9f, 6.5f) shouldBe true
-            startsWell(3f, 7f, 5f, 6.5f) shouldBe false
-            startsWell(3f, 7f, 8f, LINE_Y) shouldBe false
-        }
-    }
-
-    describe("floor") {
-        it("plants 2 tiles short of Mega Man and stops over the claw on the low line, so that the way past the hull is open") {
-            for (x in listOf(3.5f, 4f, 11f, 12.5f)) withClue("x $x") {
-                val slingshot = aimed(x, 1f)
-                val side = if (x < 8f) -1f else 1f
-                inRoom(slingshot.plant).x shouldBe (x - 2f * side plusOrMinus 0.001f)
-                inRoom(slingshot.stop).x shouldBe (x - 2f * side plusOrMinus 0.001f)
-                inRoom(slingshot.stop).y shouldBe (LINE_Y plusOrMinus 0.001f)
-                slingshot.leftClaw shouldBe (x < 8f)
+        it("takes the line that meets Mega Man most of the time, and another one now and then while he stays") {
+            for ((place, point) in listOf(
+                (3f to 1f) to WilyCapsuleSlingshotPoint.LOW,
+                (1.5f to 1f) to WilyCapsuleSlingshotPoint.LOW,
+                (0.75f to 11f) to WilyCapsuleSlingshotPoint.CEILING
+            )) withClue("Mega Man at $place") {
+                val points = points(place.first, place.second)
+                points.count { it == point } shouldBeGreaterThan points.size / 2
+                points.toSet().size shouldBeGreaterThan 1
             }
         }
 
-        it("leads Mega Man by 0.2 s of his run, and keeps the claw off the place he is at now") {
-            inRoom(aimed(5f, 2f, velocityX = -5f).plant).x shouldBe (7f plusOrMinus 0.001f)
-            inRoom(aimed(3f, 1f, velocityX = 5f).plant).x shouldBe (6f plusOrMinus 0.001f)
+        it("takes any of the lines that meet him, not always the same one") {
+            val points = points(4.2f, 2f)
+            for (point in listOf(WilyCapsuleSlingshotPoint.LEDGE, WilyCapsuleSlingshotPoint.MID))
+                withClue(point) { points.count { it == point } shouldBeGreaterThan points.size / 4 }
         }
 
-        it("stops short of the floor beside a wall step, and higher in the corner, over a ducking Mega Man") {
-            for ((x, feet) in listOf(0.75f to 3f, 2.35f to 1f)) {
-                val stop = inRoom(aimed(x, feet).stop)
-                stop.x shouldBe (4.35f plusOrMinus 0.051f)
-                stop.y shouldBe (LINE_Y plusOrMinus 0.001f)
-            }
-            inRoom(aimed(1.5f, 1f).stop).epsilonEquals(3.6f, 4.4f, 0.001f) shouldBe true
+        it("never plants on a Mega Man on the wall, nor under him where he has to drop when the hull comes at him") {
+            val high = points(0.75f, 8f)
+            for (point in listOf(WilyCapsuleSlingshotPoint.HIGH, WilyCapsuleSlingshotPoint.MID)) high shouldNotContain point
+            val rider = points(3f, 7f)
+            rider shouldContain WilyCapsuleSlingshotPoint.PLATFORM
+            for (point in listOf(WilyCapsuleSlingshotPoint.LOW, WilyCapsuleSlingshotPoint.LEDGE)) rider shouldNotContain point
         }
 
-        it("comes from the side of the room's center when the hull is over Mega Man, or has no room on the wall's side") {
-            inRoom(aimed(3f, 1f, hullX = 4f, hullY = 8.5f).plant).x shouldBe (5f plusOrMinus 0.001f)
-            inRoom(aimed(5f, 2f, hullX = 4f, hullY = 11.25f).plant).x shouldBe (7f plusOrMinus 0.001f)
+        it("brings the bottom barrel over Mega Man on the floor only high enough to duck under") {
+            points(3f, 1f, hullY = 5.65f, bottomBarrel = true) shouldNotContain WilyCapsuleSlingshotPoint.LOW
+            points(3f, 1f, hullY = 5.65f, bottomBarrel = true) shouldContain WilyCapsuleSlingshotPoint.LEDGE
+            points(3f, 1f, hullY = 5.65f) shouldContain WilyCapsuleSlingshotPoint.LOW
         }
 
-        it("flies 0.5 tiles or more toward Mega Man from right beside him") {
-            inRoom(aimed(6.6f, 1f, hullX = 4.3f).plant).x shouldBe (4.8f plusOrMinus 0.001f)
-        }
-    }
-
-    describe("wall") {
-        it("plants in the wall over him, and stops at the wall with a barrel at his height, never on the step's space") {
-            for (feet in listOf(4f, 5f, 6f, 8f, 9f)) withClue("feet $feet") {
-                val slingshot = aimed(0.75f, feet, hullY = 4.4f)
-                slingshot.plantDirection shouldBe Vector2(-1f, 0f)
-                inRoom(slingshot.plant).y shouldBe (feet + 2.75f plusOrMinus 0.001f)
-                val stop = inRoom(slingshot.stop)
-                stop.x shouldBe (4f plusOrMinus 0.001f)
-                val barrelBottom = stop.y - 0.5625f
-                barrelBottom shouldBeGreaterThan 5.1f
-                barrelBottom shouldBeLessThan feet + 1.5f
-                stop.y + 1.25f shouldBeGreaterThan feet
+        it("takes another point after a fake") {
+            val random = SeededRandom(4L)
+            // On a platform there can be one fair point only; there the snap goes where the fake pulled.
+            for ((x, feet) in PLACES.filter { it.second != 7f }) for (draw in 1..8) {
+                val fake = aimed(x, feet, hullX = 11.65f, hullY = 4.35f, random = random, fake = true) ?: continue
+                val snap = aimed(x, feet, hullX = 11.65f, hullY = 4.35f, random = random, avoid = fake.point) ?: continue
+                withClue("Mega Man at $x, $feet") { (snap.point == fake.point) shouldBe false }
             }
         }
 
-        it("plants in the ceiling when the wall has no room over him") {
-            for (feet in listOf(9.5f, 11f, 11.5f)) withClue("feet $feet") {
-                val slingshot = aimed(0.75f, feet, hullY = 4.4f)
-                slingshot.plantDirection shouldBe Vector2(0f, 1f)
-                inRoom(slingshot.stop).epsilonEquals(4f, 11.25f, 0.001f) shouldBe true
+        it("waits while Mega Man is in the way of every shot, and shoots when it no longer waits") {
+            aimed(9.5f, 1f, hullX = 11.65f, hullY = 4.35f) shouldBe null
+            (aimed(9.5f, 1f, hullX = 11.65f, hullY = 4.35f, waits = false) == null) shouldBe false
+        }
+    }
+
+    it("strains no closer than 0.3 tiles to a Mega Man behind the hull") {
+        val free = aimed(3f, 1f, hullX = 11.65f, hullY = 4.35f, waits = false)!!
+        val blocked = aimed(15.25f, 3f, hullX = 11.65f, hullY = 4.35f, waits = false)!!
+        inRoom(free.strain).x shouldBe (12.65f plusOrMinus 0.001f)
+        inRoom(blocked.strain).x + 2.45f shouldBeLessThan 14.75f
+        inRoom(blocked.strain).x shouldBeLessThan inRoom(free.strain).x
+    }
+
+    it("starts beside the wall away from Mega Man, level with the low crossing, or higher with the bottom barrel on") {
+        for ((x, startX) in listOf(3f to 11.65f, 7.9f to 11.65f, 8.1f to 4.35f, 15f to 4.35f))
+            for ((bottomBarrel, y) in listOf(false to 4.35f, true to 5.65f)) {
+                val start = WilyCapsuleSlingshot().startPoint(
+                    megamanX = world(x, 1f).x,
+                    room = ROOM,
+                    bottomBarrel = bottomBarrel,
+                    out = Vector2()
+                )
+                inRoom(start).epsilonEquals(startX, y, 0.001f) shouldBe true
             }
-        }
     }
 
-    it("grabs the platform's side toward the center, and stops level at the claw wherever he is on the platform") {
-        for (x in listOf(1.5f, 3f, 4.5f)) withClue("x $x") {
-            val slingshot = aimed(x, 7f, hullX = 9f, hullY = 6.5f)
-            slingshot.plantDirection shouldBe Vector2(-1f, 0f)
-            inRoom(slingshot.plant).epsilonEquals(5f, 6.2f, 0.001f) shouldBe true
-            inRoom(slingshot.stop).epsilonEquals(5f, 6.5f, 0.001f) shouldBe true
-            inRoom(slingshot.strain).epsilonEquals(10.4f, 6.5f, 0.001f) shouldBe true
-        }
-    }
-
-    describe("speed") {
-        it("holds the top speed between a short speed-up and a short stop, for a short and a long flight") {
-            for (topSpeed in listOf(11f, 13f)) for (distance in listOf(1f, 3f, 5f, 8f, 12f)) {
-                val duration = WilyCapsuleSlingshot.snapDuration(distance, topSpeed)
-                duration shouldBeGreaterThanOrEqual 0.5f
-                fun at(time: Float) = distance * WilyCapsuleSlingshot.snapProgress(time, duration)
-                withClue("$distance tiles at $topSpeed, $duration s") {
-                    at(0f) shouldBe 0f
-                    at(duration) shouldBe (distance plusOrMinus 0.001f)
-                    val speeds = (1..100).map { (at(duration * it / 100f) - at(duration * (it - 1) / 100f)) * 100f / duration }
-                    speeds.min() shouldBeGreaterThan 0f
-                    speeds.max() shouldBeLessThanOrEqual topSpeed + 0.05f
-                    if (distance >= 5f) speeds.max() shouldBeGreaterThan topSpeed - 0.05f
-                    speeds.first() shouldBeLessThan speeds.max() * 0.1f
-                    speeds.last() shouldBeLessThan speeds.max() * 0.1f
-                }
+    it("holds the top speed between a short speed-up and a short stop") {
+        for (topSpeed in listOf(11f, 13f)) for (distance in listOf(3f, 6f, 9f, 12f)) {
+            val duration = WilyCapsuleSlingshot.snapDuration(distance, topSpeed)
+            fun at(time: Float) = distance * WilyCapsuleSlingshot.snapProgress(time, duration)
+            withClue("$distance tiles at $topSpeed, $duration s") {
+                at(0f) shouldBe 0f
+                at(duration) shouldBe (distance plusOrMinus 0.001f)
+                val speeds = (1..100).map { (at(duration * it / 100f) - at(duration * (it - 1) / 100f)) * 100f / duration }
+                speeds.min() shouldBeGreaterThan 0f
+                speeds.max() shouldBe (topSpeed plusOrMinus 0.05f)
+                speeds.first() shouldBeLessThan speeds.max() * 0.1f
+                speeds.last() shouldBeLessThan speeds.max() * 0.1f
             }
-        }
-    }
-
-    it("plants a fake on the side away from Mega Man, and strains level toward him only to 4 tiles") {
-        for (hullY in listOf(LINE_Y, 6.5f)) for (x in listOf(1.5f, 4f, 12f, 14f)) {
-            val slingshot = WilyCapsuleSlingshot()
-            slingshot.aimFake(
-                hull = world(8f, hullY),
-                megaman = world(x, 1.75f),
-                room = ROOM,
-                grounds = grounds(),
-                lineY = (ROOM_Y + LINE_Y) * T
-            ) shouldBe true
-            slingshot.leftClaw shouldBe (x > 8f)
-            ((inRoom(slingshot.plant).x - 8f) * (x - 8f)) shouldBeLessThan 0f
-            inRoom(slingshot.strain).y shouldBe (hullY plusOrMinus 0.001f)
-            slingshot.strain.dst(world(x, 1.75f)) / T shouldBeGreaterThanOrEqual 3.99f
         }
     }
 })

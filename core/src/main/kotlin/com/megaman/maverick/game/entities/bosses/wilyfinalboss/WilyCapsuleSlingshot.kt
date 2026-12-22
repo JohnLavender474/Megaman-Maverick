@@ -2,25 +2,41 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
+import com.maverick.game.engine.common.random.GameRandom
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.megaman.maverick.game.ConstVals
-import kotlin.math.abs
-
-/** Where Mega Man is when a slingshot snap picks its place. */
-enum class WilyCapsuleSlingshotZone { FLOOR, WALL, PLATFORM }
+import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase2ConstVals
+import com.megaman.maverick.game.utils.GameObjectPools
 
 /**
- * Where one snap of the phase 2 slingshot goes (owner, 2026-12-21), in game px; the sizes here are in tiles, and a place
- * is measured from the room's bottom left. The claw plants at [plant], pointing into the surface along [plantDirection],
- * and marks where the hull goes: the hull strains straight back to [strain], then flies along that one line to [stop].
- * - floor: the stop is over the claw, on the low line. The open spot is past the hull, on Mega Man's far side. On a wall
- *   step it is the floor right beside the step; in the corner beside a step the hull stops higher, and he ducks;
- * - wall: the line ends in the claw, on the wall over Mega Man or on the ceiling, and the hull stops where it meets the
- *   wall or the ceiling. The open spot is the wall step under the hull;
- * - platform: the claw grabs the platform's side toward the room's center, and the hull flies level onto it. The open
- *   spot is off the platform's wall side.
+ * The fixed grab points of the slingshot on the left side of the room, in tiles from its bottom left; the right side
+ * mirrors them. ([x], [y]) is the center of the planted claw, and ([directionX], [directionY]) points into its surface.
+ * Each one has its job: some place of Mega Man that no other point reaches and leaves a way out of.
+ * - [LOW]: the wall just over the wall step, for the level crossing over the floor;
+ * - [LEDGE]: over the head of Mega Man on the wall step; the crossing that the bottom barrel fits over the floor;
+ * - [MID], [HIGH] and [TOP]: the wall over a Mega Man who slides down it, so that the way down stays open;
+ * - [CEILING]: the ceiling in the corner;
+ * - [PLATFORM]: the platform's side toward the room's center, for Mega Man on the platform.
+ */
+enum class WilyCapsuleSlingshotPoint(val x: Float, val y: Float, val directionX: Float, val directionY: Float) {
+    LOW(1.25f, 4.35f, -1f, 0f),
+    LEDGE(1.25f, 5.65f, -1f, 0f),
+    MID(1.25f, 6.3f, -1f, 0f),
+    HIGH(1.25f, 8.7f, -1f, 0f),
+    TOP(1.25f, 10.8f, -1f, 0f),
+    CEILING(2.2f, 12f, 0f, 1f),
+    PLATFORM(5f, 6.1f, -1f, 0f)
+}
+
+/**
+ * Where one snap of the phase 2 slingshot goes (owner, 2026-12-22), in game px; the sizes here are in tiles, and a
+ * place is measured from the room's bottom left. Every snap crosses the room: the claw plants at a fixed
+ * [WilyCapsuleSlingshotPoint] on the side opposite the hull ([plant], pointing into the surface along
+ * [plantDirection]), the hull strains straight back to [strain], flies along that one line to [stop], where it meets
+ * the wall, the ceiling or the platform's side, and bounces back a little on the same line to [rest], which leaves it
+ * room for the next strain.
  *
- * The room is symmetric, so the numbers are those of its left half; the right half mirrors them.
+ * The room is symmetric, so all planning is for a claw on the left side; the other side mirrors Mega Man and the hull.
  */
 class WilyCapsuleSlingshot {
 
@@ -29,97 +45,72 @@ class WilyCapsuleSlingshot {
         const val HULL_WALL_GAP = 3.35f
         const val HULL_MAX_Y = 11.25f
 
-        /** The aim leads Mega Man by this many seconds of his movement, about the flight of the claw. */
-        const val LEAD_TIME = 0.2f
+        /** The hull bounces this far back off the wall. */
+        const val BOUNCE_DISTANCE = 1f
 
-        /** The hull strains back this far, less where it meets a side of the room or the ceiling. */
+        /** The hull strains back this far, less where it meets the room, the floor's space or Mega Man behind it. */
         const val STRAIN_DISTANCE = 1.4f
+        const val STRAIN_MIN_Y = 3.75f
+        private const val STRAIN_STEP = 0.1f
+        private const val STRAIN_CLEARANCE = 0.3f
 
-        /** A strain on a line that rises from the low line may go this far under it. */
-        const val STRAIN_DIP = 0.25f
+        /** The strain of a fake takes this part of the way, so that the real strain after it still shows. */
+        private const val FAKE_STRAIN_RATIO = 0.5f
 
-        /** A fake, which strains toward Mega Man, stops this far from him. */
-        const val STRAIN_CLEARANCE = 4f
+        /** The shortest flight, from the strain to the stop. */
+        const val MIN_FLIGHT = 6f
 
-        /** A snap speeds up in the first time and stops in the second, and takes no less than the third. */
+        /** A snap speeds up in the first time and stops in the second. */
         const val SNAP_SPEED_UP_TIME = 0.15f
         const val SNAP_STOP_TIME = 0.12f
-        const val SNAP_MIN_DURATION = 0.5f
-
-        /** A floor claw plants this far from Mega Man, on the hull's side, and [PLANT_WALL_GAP] from the room's sides. */
-        const val FLOOR_PLANT_CLEARANCE = 2f
-        const val PLANT_WALL_GAP = 2f
-
-        /**
-         * The nearest a floor snap stops to the wall, but for the corner: a barrel reaches Mega Man on the step, and the
-         * arm stays off the floor beside it.
-         */
-        const val FLOOR_HULL_MIN_X = 4.3f
-
-        /**
-         * A hull this near Mega Man (x) has no side to come from: it goes to his side toward the room's center. So does a
-         * hull over the low line when the wall side has no room for the claw.
-         */
-        const val MIN_SIDE_DISTANCE = 1f
-
-        /** A hull on the low line flies at least this far toward Mega Man, if that keeps the claw this far from him. */
-        const val FLOOR_MIN_FLIGHT = 0.5f
-        const val FLOOR_PLANT_MIN_CLEARANCE = 1.5f
-
-        /**
-         * Mega Man on the floor nearer the wall than this is in the corner: a hull on the low line would leave him no way
-         * out. The hull's height there: its arm hits him standing, not ducking.
-         */
-        const val CORNER_X = 2.35f
-        const val CORNER_HULL_Y = 4.4f
-        const val CORNER_PLANT_CLEARANCE = 2.1f
-
-        /** Mega Man is on the wall nearer than [WALL_X] with his feet over [WALL_FEET_Y], 1 tile over the step's top. */
-        const val WALL_X = 2f
-        const val WALL_FEET_Y = 4f
-        private const val WALL_FACE_X = 0.25f
-
-        /** The hull x where a wall snap stops at the wall: a barrel is over the step, and the slack arm stays off it. */
-        const val WALL_HULL_X = 4f
-
-        /** The lowest stop of a wall snap: the barrels and the arm stay off Mega Man standing on the step. */
-        const val WALL_HULL_MIN_Y = 5.7f
-
-        /** A wall claw plants this far over Mega Man's center; with no room for that, it takes the ceiling. */
-        const val WALL_PLANT_ABOVE = 2f
-        const val CEILING_Y = 13f
-
-        /** A wall snap starts this far over the low line, for a strain down, and no farther to Mega Man's side than this. */
-        const val WALL_START_ABOVE_LINE = 0.7f
-        const val WALL_START_MIN_X = 6.5f
-
-        private const val PLATFORM_X = 3f
-        private const val PLATFORM_HALF_WIDTH = 1f
-        private const val STANDING_HALF_WIDTH = 0.5f
-
-        /** The height of a platform snap, level with the platform: a barrel reaches Mega Man at its far edge. */
-        const val PLATFORM_LINE_Y = 6.5f
-
-        /** The claw on the platform's side, a little under the line so that it stays off the feet of Mega Man over it. */
-        const val PLATFORM_PLANT_Y = 6.2f
-        const val PLATFORM_PLANT_X = PLATFORM_X + PLATFORM_HALF_WIDTH + WilyCapsuleWalkGait.PLANT_HEIGHT
-
-        /** A platform snap starts here, where the hull is clear of the platform, or up to [PLATFORM_START_MIN_X]. */
-        const val PLATFORM_START_X = 9f
-        const val PLATFORM_START_MIN_X = 7.5f
-
-        /** The planted claw of a fake is this far from the hull, on the side away from Mega Man. */
-        const val FAKE_PLANT_DISTANCE = 4f
-
-        private const val STEP_REACH_X = 1.5f
-        private const val FEET_ON_STEP_Y = 2.5f
-        private const val ROOM_WIDTH = 16f
-        private const val START_TOLERANCE = 0.05f
         private const val SNAP_RAMPS_TIME = (SNAP_SPEED_UP_TIME + SNAP_STOP_TIME) / 2f
 
+        /** One snap in this many takes any point it may, not one whose line meets Mega Man. */
+        const val ANY_POINT_ODDS = 4
+
+        /** What hurts on the hull, from its center: the body and the claws' first joints, the side barrels, the skull. */
+        private const val BODY_HALF_WIDTH = 2f
+        private const val BODY_HALF_HEIGHT = 2f
+        private const val BARRELS_HALF_WIDTH = 3.125f
+        private const val BARRELS_BOTTOM = -0.5625f
+        private const val BARRELS_TOP = 1.25f
+        private const val SKULL_HALF_WIDTH = 3f
+        private const val SKULL_TOP = 2.5f
+        private const val SKULL_CAP_HALF_WIDTH = 2f
+        private const val SKULL_CAP_TOP = 3.25f
+
+        /** The bottom barrel's tip under the hull center, and half its width. */
+        private const val BOTTOM_BARREL_REACH = 3.4375f
+        private const val BOTTOM_BARREL_HALF_WIDTH = 0.75f
+
+        /** What a claw that shoots out touches: half its box, and the radius of its body's joints. */
+        private const val CLAW_HALF_WIDTH = 0.625f
+        private const val CLAW_HALF_HEIGHT = 0.5f
+        private const val JOINT_RADIUS = 0.5f
+
+        /** The shot leaves this much space to Mega Man, so that he can start late; on the floor he ducks under it. */
+        private const val SHOT_CLEARANCE = 0.25f
+        private const val SHOT_CLEARANCE_ON_FLOOR = 0.1f
+        private const val ON_FLOOR_MAX_Y = 1.1f
+
+        /** Mega Man on the wall or a platform drops between the two, up to this x; a claw on the wall stops him. */
+        private const val DROP_GAP_MAX_X = 2f
+        private const val PLATFORM_RIDER_MAX_X = 4.5f
+        private const val PASSING_GAP = 0.25f
+
+        /** The bottom barrel passes this high over the floor or higher: over a ducking Mega Man, with 0.25 to spare. */
+        private const val DUCKING_SPACE_TOP = 2.15f
+
+        private const val SAMPLES = 32
+        private const val ROOM_WIDTH = 16f
+        private const val NO_POINT = -1
+
+        private val POINTS = Array<WilyCapsuleSlingshotPoint>().also { points ->
+            for (point in WilyCapsuleSlingshotPoint.entries) points.add(point)
+        }
+
         /** The seconds that a snap of [distance] tiles takes at a top speed of [topSpeed] tiles per second. */
-        fun snapDuration(distance: Float, topSpeed: Float) =
-            maxOf(SNAP_MIN_DURATION, distance / topSpeed + SNAP_RAMPS_TIME)
+        fun snapDuration(distance: Float, topSpeed: Float) = distance / topSpeed + SNAP_RAMPS_TIME
 
         /** How far along its way (0 to 1) the hull is [time] seconds into a snap of [duration] seconds. */
         fun snapProgress(time: Float, duration: Float): Float {
@@ -132,10 +123,10 @@ class WilyCapsuleSlingshot {
         }
     }
 
-    var zone = WilyCapsuleSlingshotZone.FLOOR
+    var point = WilyCapsuleSlingshotPoint.LOW
         private set
 
-    /** The claw that plants: the one on the plant's side of the hull. */
+    /** The claw that plants: the one on the plant's side of the hull, for a fake the other one. */
     var leftClaw = true
         private set
 
@@ -143,131 +134,95 @@ class WilyCapsuleSlingshot {
     val plantDirection = Vector2(0f, -1f)
     val strain = Vector2()
     val stop = Vector2()
+    val rest = Vector2()
+
+    /** The hull, Mega Man and a line in tiles from the room's bottom left, mirrored: the claw plants on the left. */
+    private val hull = Vector2()
+    private val megaman = GameRectangle()
+    private val lineStop = Vector2()
+    private val lineStrain = Vector2()
+    private val gaps = FloatArray(POINTS.size)
 
     /**
-     * Sets [out] to where the hull starts a snap at [megaman]: the room's center, on the low line or a little over it for
-     * the wall; or beside the platform he is on, level with it.
+     * Sets [out] to where the attack starts: beside the wall on the side of the room away from [megamanX], level with
+     * [WilyCapsuleSlingshotPoint.LOW]; with the [bottomBarrel] on, level with [WilyCapsuleSlingshotPoint.LEDGE], so
+     * that Mega Man fits under it.
      */
-    fun startPoint(megaman: GameRectangle, room: GameRectangle, lineY: Float, out: Vector2): Vector2 {
-        val tile = ConstVals.PPM.toFloat()
-        val centerX = room.getX() + room.getWidth() / 2f
-        return when (zoneOf(megaman = megaman, room = room)) {
-            WilyCapsuleSlingshotZone.FLOOR -> out.set(centerX, lineY)
-            WilyCapsuleSlingshotZone.WALL -> out.set(centerX, lineY + WALL_START_ABOVE_LINE * tile)
-            WilyCapsuleSlingshotZone.PLATFORM -> {
-                val x = if (isMirrored(megaman = megaman, room = room)) ROOM_WIDTH - PLATFORM_START_X else PLATFORM_START_X
-                out.set(room.getX() + x * tile, room.getY() + PLATFORM_LINE_Y * tile)
-            }
-        }
+    fun startPoint(megamanX: Float, room: GameRectangle, bottomBarrel: Boolean, out: Vector2): Vector2 {
+        val gap = (HULL_WALL_GAP + BOUNCE_DISTANCE) * ConstVals.PPM
+        val x = if (megamanX > room.getX() + room.getWidth() / 2f) room.getX() + gap else room.getMaxX() - gap
+        val level = if (bottomBarrel) WilyCapsuleSlingshotPoint.LEDGE else WilyCapsuleSlingshotPoint.LOW
+        return out.set(x, room.getY() + level.y * ConstVals.PPM)
     }
 
     /**
-     * Whether a snap at [megaman] can start from [hull]. A floor snap starts anywhere; a wall or a platform snap needs its
-     * own height, and its line would close the open spot from right beside him.
-     */
-    fun startsWell(hull: Vector2, megaman: GameRectangle, room: GameRectangle, lineY: Float): Boolean {
-        val tile = ConstVals.PPM.toFloat()
-        val roomX = (hull.x - room.getX()) / tile
-        val x = if (isMirrored(megaman = megaman, room = room)) ROOM_WIDTH - roomX else roomX
-        return when (zoneOf(megaman = megaman, room = room)) {
-            WilyCapsuleSlingshotZone.FLOOR -> true
-            WilyCapsuleSlingshotZone.WALL -> x >= WALL_START_MIN_X &&
-                abs(hull.y - lineY - WALL_START_ABOVE_LINE * tile) <= START_TOLERANCE * tile
-
-            WilyCapsuleSlingshotZone.PLATFORM -> x >= PLATFORM_START_MIN_X &&
-                abs(hull.y - room.getY() - PLATFORM_LINE_Y * tile) <= START_TOLERANCE * tile
-        }
-    }
-
-    /**
-     * Aims a snap of the hull at [hull], a good start ([startsWell]), at Mega Man ([megaman] his bounds, [velocity] in game
-     * px per second), in [room] over [grounds]; the low line is at [lineY]. Nothing moves the aim after that.
+     * Aims a snap of the hull at [hullCenter] at a point on the other side of [room], for Mega Man in [megamanBounds].
+     * It picks among the points whose shot does not touch him and whose line leaves him a way out: at random one of
+     * those whose line meets him, else the one that passes nearest; once in [ANY_POINT_ODDS] any of them, so that one
+     * line does not come again and again while he stays. A [fake] uses the other claw and half the strain; the snap
+     * after it passes the fake's point as [avoid], and takes it only when no other fits. Nothing moves the aim after
+     * that.
+     *
+     * Returns false, and leaves the last aim, when no point fits him where he is now and the hull still [waits] for him
+     * to go; else every point fits.
      */
     fun aim(
-        hull: Vector2,
-        megaman: GameRectangle,
-        velocity: Vector2,
+        hullCenter: Vector2,
+        megamanBounds: GameRectangle,
         room: GameRectangle,
-        grounds: Array<GameRectangle>,
-        lineY: Float
-    ) {
-        val tile = ConstVals.PPM.toFloat()
-        val mirrored = isMirrored(megaman = megaman, room = room)
-        val roomX = (megaman.getX() + megaman.getWidth() / 2f - room.getX()) / tile
-        val x = if (mirrored) ROOM_WIDTH - roomX else roomX
-        val feet = (megaman.getY() - room.getY()) / tile
-        val roomHullX = (hull.x - room.getX()) / tile
-        val hullX = if (mirrored) ROOM_WIDTH - roomHullX else roomHullX
-        val hullY = (hull.y - room.getY()) / tile
-        val leadX = velocity.x * (if (mirrored) -1f else 1f) / tile * LEAD_TIME
-        zone = zoneOf(megaman = megaman, room = room)
-        when (zone) {
-            WilyCapsuleSlingshotZone.PLATFORM -> {
-                plantDirection.set(-1f, 0f)
-                plant.set(PLATFORM_PLANT_X, PLATFORM_PLANT_Y)
-                stop.set(PLATFORM_PLANT_X, PLATFORM_LINE_Y)
-            }
-
-            WilyCapsuleSlingshotZone.WALL -> aimAtWall(
-                centerY = feet + megaman.getHeight() / tile / 2f,
-                leadY = velocity.y / tile * LEAD_TIME,
-                hullX = hullX,
-                hullY = hullY
-            )
-
-            WilyCapsuleSlingshotZone.FLOOR -> aimAtFloor(
-                x = x,
-                leadX = leadX,
-                feet = feet,
-                hullX = hullX,
-                hullY = hullY,
-                lineY = (lineY - room.getY()) / tile
-            )
-        }
-        if (mirrored) {
-            plant.x = ROOM_WIDTH - plant.x
-            stop.x = ROOM_WIDTH - stop.x
-            plantDirection.x = -plantDirection.x
-        }
-        plant.scl(tile).add(room.getX(), room.getY())
-        stop.scl(tile).add(room.getX(), room.getY())
-        if (zone == WilyCapsuleSlingshotZone.FLOOR) plant.y = floorPlantY(x = plant.x, grounds = grounds)
-        leftClaw = plant.x < hull.x
-        planStrain(
-            hull = hull,
-            room = room,
-            lineY = lineY,
-            distance = STRAIN_DISTANCE * tile
-        )
-    }
-
-    /**
-     * Sets a fake: the claw on the side away from Mega Man ([megaman] his center) plants in the ground there, and the hull
-     * only strains, level. Returns false when no spot there is clear of him.
-     */
-    fun aimFake(
-        hull: Vector2,
-        megaman: Vector2,
-        room: GameRectangle,
-        grounds: Array<GameRectangle>,
-        lineY: Float
+        bottomBarrel: Boolean,
+        random: GameRandom,
+        fake: Boolean,
+        avoid: WilyCapsuleSlingshotPoint?,
+        waits: Boolean
     ): Boolean {
         val tile = ConstVals.PPM.toFloat()
-        val side = if (megaman.x < hull.x) 1f else -1f
-        val x = (hull.x + side * FAKE_PLANT_DISTANCE * tile)
-            .coerceIn(room.getX() + PLANT_WALL_GAP * tile, room.getMaxX() - PLANT_WALL_GAP * tile)
-        if (abs(x - megaman.x) < FLOOR_PLANT_CLEARANCE * tile) return false
-        zone = WilyCapsuleSlingshotZone.FLOOR
-        plant.set(x, floorPlantY(x = x, grounds = grounds))
-        plantDirection.set(0f, -1f)
-        stop.set(x, hull.y)
-        leftClaw = side < 0f
-        planStrain(
-            hull = hull,
-            room = room,
-            lineY = lineY,
-            distance = (hull.dst(megaman) - STRAIN_CLEARANCE * tile).coerceIn(0f, STRAIN_DISTANCE * tile)
+        hull.set(hullCenter).sub(room.getX(), room.getY()).scl(1f / tile)
+        megaman.set(
+            (megamanBounds.getX() - room.getX()) / tile,
+            (megamanBounds.getY() - room.getY()) / tile,
+            megamanBounds.getWidth() / tile,
+            megamanBounds.getHeight() / tile
         )
+        val mirrored = hull.x < ROOM_WIDTH / 2f
+        if (mirrored) {
+            hull.x = ROOM_WIDTH - hull.x
+            megaman.setX(ROOM_WIDTH - megaman.getMaxX())
+        }
+        val shotClearance = if (megaman.getY() < ON_FLOOR_MAX_Y) SHOT_CLEARANCE_ON_FLOOR else SHOT_CLEARANCE
+        val anchorX = if (fake) Phase2ConstVals.TENTACLE_OFFSET_X else -Phase2ConstVals.TENTACLE_OFFSET_X
+        for (i in 0 until POINTS.size) {
+            planLine(point = POINTS[i], bottomBarrel = bottomBarrel, strainRatio = 1f)
+            val far = POINTS[i] != avoid && lineStrain.dst(lineStop) >= MIN_FLIGHT
+            val gap = if (far) lineGap(POINTS[i]) else Float.NaN
+            val fair = shotGap(anchorX = anchorX, point = POINTS[i]) >= shotClearance &&
+                (!bottomBarrel || fitsUnderBottomBarrel()) && (gap >= PASSING_GAP || !stopsDrop(POINTS[i]))
+            gaps[i] = if (fair || !waits) gap else Float.NaN
+        }
+        val picked = pick(random)
+        if (picked == NO_POINT) return avoid != null && aim(
+            hullCenter = hullCenter,
+            megamanBounds = megamanBounds,
+            room = room,
+            bottomBarrel = bottomBarrel,
+            random = random,
+            fake = fake,
+            avoid = null,
+            waits = waits
+        )
+
+        point = POINTS[picked]
+        leftClaw = mirrored == fake
+        planLine(
+            point = point,
+            bottomBarrel = bottomBarrel,
+            strainRatio = if (fake) FAKE_STRAIN_RATIO else 1f
+        )
+        plantDirection.set(if (mirrored) -point.directionX else point.directionX, point.directionY)
+        toRoom(x = point.x, y = point.y, mirrored = mirrored, room = room, out = plant)
+        toRoom(x = lineStrain.x, y = lineStrain.y, mirrored = mirrored, room = room, out = strain)
+        toRoom(x = lineStop.x, y = lineStop.y, mirrored = mirrored, room = room, out = stop)
+        rest.set(strain).sub(stop).nor().scl(BOUNCE_DISTANCE * tile).add(stop)
         return true
     }
 
@@ -286,83 +241,56 @@ class WilyCapsuleSlingshot {
         return out.set(strain).lerp(stop, progress)
     }
 
-    private fun zoneOf(megaman: GameRectangle, room: GameRectangle): WilyCapsuleSlingshotZone {
-        val roomX = (megaman.getX() + megaman.getWidth() / 2f - room.getX()) / ConstVals.PPM
-        val x = minOf(roomX, ROOM_WIDTH - roomX)
-        val feet = (megaman.getY() - room.getY()) / ConstVals.PPM
-        val overPlatform = abs(x - PLATFORM_X) <= PLATFORM_HALF_WIDTH + STANDING_HALF_WIDTH
-        return when {
-            overPlatform && !WilyCapsuleStations.feetBelowPlatforms(feet) -> WilyCapsuleSlingshotZone.PLATFORM
-            x <= WALL_X && feet >= WALL_FEET_Y -> WilyCapsuleSlingshotZone.WALL
-            else -> WilyCapsuleSlingshotZone.FLOOR
-        }
+    /** The index of the point to take from [gaps] (NaN: the point does not fit), or [NO_POINT]. */
+    private fun pick(random: GameRandom): Int {
+        var nearest = Float.MAX_VALUE
+        for (gap in gaps) if (!gap.isNaN()) nearest = minOf(nearest, gap)
+        val widest = if (random.nextInt(1, ANY_POINT_ODDS) == 1) Float.MAX_VALUE else nearest
+        var count = 0
+        for (gap in gaps) if (gap <= widest) count++
+        if (count == 0) return NO_POINT
+        var left = random.nextInt(0, count - 1)
+        for (i in gaps.indices) if (gaps[i] <= widest && left-- == 0) return i
+        return NO_POINT
     }
 
-    private fun isMirrored(megaman: GameRectangle, room: GameRectangle) =
-        megaman.getX() + megaman.getWidth() / 2f > room.getX() + room.getWidth() / 2f
+    /**
+     * Sets [lineStop] to where the hull on its way to [point] meets the wall, the ceiling or the claw itself, and
+     * [lineStrain] to where it strains back to.
+     */
+    private fun planLine(point: WilyCapsuleSlingshotPoint, bottomBarrel: Boolean, strainRatio: Float) {
+        val toWall = if (point.x < HULL_WALL_GAP) (hull.x - HULL_WALL_GAP) / (hull.x - point.x) else 1f
+        val toCeiling = if (point.y > HULL_MAX_Y) (HULL_MAX_Y - hull.y) / (point.y - hull.y) else 1f
+        val way = minOf(toWall, toCeiling)
+        lineStop.set(hull.x + (point.x - hull.x) * way, hull.y + (point.y - hull.y) * way)
 
-    private fun floorPlantY(x: Float, grounds: Array<GameRectangle>) = WilyCapsuleWalkGait.floorTopAt(
-        x = x,
-        grounds = grounds
-    ) + WilyCapsuleWalkGait.PLANT_HEIGHT * ConstVals.PPM
-
-    private fun aimAtFloor(x: Float, leadX: Float, feet: Float, hullX: Float, hullY: Float, lineY: Float) {
-        plantDirection.set(0f, -1f)
-        val nearestX = WALL_FACE_X + STANDING_HALF_WIDTH
-        val aimX = (x + leadX).coerceIn(nearestX, ROOM_WIDTH - nearestX)
-        val onStep = x <= STEP_REACH_X && feet >= FEET_ON_STEP_Y
-        if (!onStep && maxOf(x, aimX) < CORNER_X) {
-            plant.x = maxOf(HULL_WALL_GAP, maxOf(x, aimX) + CORNER_PLANT_CLEARANCE)
-            stop.set(plant.x, CORNER_HULL_Y)
-            return
+        val backX = hull.x - lineStop.x
+        val backY = hull.y - lineStop.y
+        val length = Vector2.len(backX, backY)
+        var distance = minOf(
+            STRAIN_DISTANCE,
+            roomAlong(
+                at = hull.x,
+                direction = backX / length,
+                lowest = HULL_WALL_GAP,
+                highest = ROOM_WIDTH - HULL_WALL_GAP
+            ),
+            roomAlong(
+                at = hull.y,
+                direction = backY / length,
+                lowest = STRAIN_MIN_Y,
+                highest = HULL_MAX_Y
+            )
+        ) * strainRatio
+        lineStrain.set(hull)
+        while (distance > 0f) {
+            lineStrain.set(hull.x + backX / length * distance, hull.y + backY / length * distance)
+            if (hullGap(lineStrain) >= STRAIN_CLEARANCE &&
+                (!bottomBarrel || bottomBarrelGap(lineStrain) >= STRAIN_CLEARANCE)
+            ) return
+            distance -= STRAIN_STEP
         }
-        val onLine = hullY <= lineY + START_TOLERANCE
-        val fromWallSide = aimX - hullX >= MIN_SIDE_DISTANCE &&
-            (onLine || minOf(x, aimX) - FLOOR_PLANT_CLEARANCE >= FLOOR_HULL_MIN_X)
-        val side = if (fromWallSide) 1f else -1f
-        val nearer = if (side < 0f) maxOf(x, aimX) else minOf(x, aimX)
-        var short = FLOOR_PLANT_CLEARANCE
-        if (onLine) short = minOf(short, (nearer - hullX) * side - FLOOR_MIN_FLIGHT)
-        short = maxOf(short, FLOOR_PLANT_MIN_CLEARANCE)
-        plant.x = (nearer - side * short).coerceIn(FLOOR_HULL_MIN_X, ROOM_WIDTH - FLOOR_HULL_MIN_X)
-        stop.set(plant.x, lineY)
-    }
-
-    private fun aimAtWall(centerY: Float, leadY: Float, hullX: Float, hullY: Float) {
-        val highest = CEILING_Y - WilyCapsuleWalkGait.SOLE_HALF_WIDTH
-        if (centerY + WALL_PLANT_ABOVE <= highest) {
-            plantDirection.set(-1f, 0f)
-            plant.x = WALL_FACE_X + WilyCapsuleWalkGait.PLANT_HEIGHT
-            val wayToStop = (hullX - WALL_HULL_X) / (hullX - plant.x)
-            val lowest = hullY + (WALL_HULL_MIN_Y - hullY) / wayToStop
-            plant.y = minOf(highest, maxOf(lowest, centerY + maxOf(0f, leadY) + WALL_PLANT_ABOVE))
-            stop.set(plant).sub(hullX, hullY).scl(wayToStop).add(hullX, hullY)
-        } else {
-            plantDirection.set(0f, 1f)
-            stop.set(WALL_HULL_X, HULL_MAX_Y)
-            val plantY = CEILING_Y - WilyCapsuleWalkGait.PLANT_HEIGHT
-            plant.set(stop).sub(hullX, hullY).scl((plantY - hullY) / (HULL_MAX_Y - hullY)).add(hullX, hullY)
-        }
-    }
-
-    /** Sets [strain]: up to [distance] from [hull] straight away from [stop], as far as the room leaves it. */
-    private fun planStrain(hull: Vector2, room: GameRectangle, lineY: Float, distance: Float) {
-        val tile = ConstVals.PPM.toFloat()
-        val gap = HULL_WALL_GAP * tile
-        strain.set(hull).sub(stop).nor()
-        val roomX = roomAlong(
-            at = hull.x,
-            direction = strain.x,
-            lowest = room.getX() + gap,
-            highest = room.getMaxX() - gap
-        )
-        val roomY = roomAlong(
-            at = hull.y,
-            direction = strain.y,
-            lowest = lineY - STRAIN_DIP * tile,
-            highest = room.getY() + HULL_MAX_Y * tile
-        )
-        strain.scl(minOf(distance, roomX, roomY)).add(hull)
+        lineStrain.set(hull)
     }
 
     /** How far a point at [at] goes along [direction] before it leaves [lowest] to [highest]. */
@@ -371,4 +299,115 @@ class WilyCapsuleSlingshot {
         direction < 0f -> maxOf(0f, (lowest - at) / direction)
         else -> Float.MAX_VALUE
     }
+
+    /** The least space (tiles) between Mega Man and the hull on its line, or its arm at the stop; 0 when they meet. */
+    private fun lineGap(point: WilyCapsuleSlingshotPoint): Float {
+        var gap = armGap(from = lineStop, anchorX = -Phase2ConstVals.TENTACLE_OFFSET_X, point = point)
+        val sample = GameObjectPools.fetch(Vector2::class)
+        for (i in 0..SAMPLES) gap = minOf(gap, hullGap(sample.set(hull).lerp(lineStop, i / SAMPLES.toFloat())))
+        return maxOf(0f, gap)
+    }
+
+    /** Whether the bottom barrel passes over a ducking Mega Man, or stops before it reaches him. */
+    private fun fitsUnderBottomBarrel(): Boolean {
+        if (!WilyCapsuleStations.feetBelowPlatforms(megaman.getY())) return true
+        val sample = GameObjectPools.fetch(Vector2::class)
+        for (i in 0..SAMPLES) {
+            sample.set(hull).lerp(lineStop, i / SAMPLES.toFloat())
+            val overMegaman = sample.x + BOTTOM_BARREL_HALF_WIDTH > megaman.getX() &&
+                sample.x - BOTTOM_BARREL_HALF_WIDTH < megaman.getMaxX()
+            if (overMegaman && sample.y - BOTTOM_BARREL_REACH < DUCKING_SPACE_TOP) return false
+        }
+        return true
+    }
+
+    /** The space between Mega Man and what hurts on a hull at [center]. */
+    private fun hullGap(center: Vector2) = minOf(
+        gapToMegaman(
+            left = center.x - BODY_HALF_WIDTH,
+            right = center.x + BODY_HALF_WIDTH,
+            bottom = center.y - BODY_HALF_HEIGHT,
+            top = center.y + BODY_HALF_HEIGHT
+        ),
+        gapToMegaman(
+            left = center.x - BARRELS_HALF_WIDTH,
+            right = center.x + BARRELS_HALF_WIDTH,
+            bottom = center.y + BARRELS_BOTTOM,
+            top = center.y + BARRELS_TOP
+        ),
+        gapToMegaman(
+            left = center.x - SKULL_HALF_WIDTH,
+            right = center.x + SKULL_HALF_WIDTH,
+            bottom = center.y + BARRELS_TOP,
+            top = center.y + SKULL_TOP
+        ),
+        gapToMegaman(
+            left = center.x - SKULL_CAP_HALF_WIDTH,
+            right = center.x + SKULL_CAP_HALF_WIDTH,
+            bottom = center.y + SKULL_TOP,
+            top = center.y + SKULL_CAP_TOP
+        )
+    )
+
+    private fun bottomBarrelGap(center: Vector2) = gapToMegaman(
+        left = center.x - BOTTOM_BARREL_HALF_WIDTH,
+        right = center.x + BOTTOM_BARREL_HALF_WIDTH,
+        bottom = center.y - BOTTOM_BARREL_REACH,
+        top = center.y
+    )
+
+    /** Whether a claw at [point] is under Mega Man in the gap that he drops through from the wall or the platform. */
+    private fun stopsDrop(point: WilyCapsuleSlingshotPoint) = point.x < DROP_GAP_MAX_X &&
+        megaman.getY() >= point.y && megaman.getX() < PLATFORM_RIDER_MAX_X
+
+    /** The space between Mega Man and the way of the claw from its folded place to [point], and its arm there. */
+    private fun shotGap(anchorX: Float, point: WilyCapsuleSlingshotPoint): Float {
+        val tip = WilyCapsuleTells.foldPose(
+            leftClaw = anchorX < 0f,
+            out = GameObjectPools.fetch(Vector2::class)
+        ).add(hull.x + anchorX, hull.y + Phase2ConstVals.TENTACLE_OFFSET_Y)
+        val fromX = tip.x
+        val fromY = tip.y
+        var gap = armGap(from = hull, anchorX = anchorX, point = point)
+        for (i in 0..SAMPLES) {
+            val x = fromX + (point.x - fromX) * i / SAMPLES
+            val y = fromY + (point.y - fromY) * i / SAMPLES
+            gap = minOf(
+                gap,
+                gapToMegaman(
+                    left = x - CLAW_HALF_WIDTH,
+                    right = x + CLAW_HALF_WIDTH,
+                    bottom = y - CLAW_HALF_HEIGHT,
+                    top = y + CLAW_HALF_HEIGHT
+                )
+            )
+        }
+        return gap
+    }
+
+    /** The space between Mega Man and a straight arm from the anchor at [anchorX] of a hull at [from] to its claw. */
+    private fun armGap(from: Vector2, anchorX: Float, point: WilyCapsuleSlingshotPoint): Float {
+        var gap = gapToMegaman(
+            left = point.x - CLAW_HALF_WIDTH,
+            right = point.x + CLAW_HALF_WIDTH,
+            bottom = point.y - CLAW_HALF_HEIGHT,
+            top = point.y + CLAW_HALF_HEIGHT
+        )
+        val startX = from.x + anchorX
+        val startY = from.y + Phase2ConstVals.TENTACLE_OFFSET_Y
+        for (i in 0..SAMPLES) {
+            val x = startX + (point.x - startX) * i / SAMPLES
+            val y = startY + (point.y - startY) * i / SAMPLES
+            gap = minOf(gap, gapToMegaman(left = x, right = x, bottom = y, top = y) - JOINT_RADIUS)
+        }
+        return gap
+    }
+
+    private fun gapToMegaman(left: Float, right: Float, bottom: Float, top: Float) = Vector2.len(
+        maxOf(0f, left - megaman.getMaxX(), megaman.getX() - right),
+        maxOf(0f, bottom - megaman.getMaxY(), megaman.getY() - top)
+    )
+
+    private fun toRoom(x: Float, y: Float, mirrored: Boolean, room: GameRectangle, out: Vector2): Vector2 =
+        out.set(if (mirrored) ROOM_WIDTH - x else x, y).scl(ConstVals.PPM.toFloat()).add(room.getX(), room.getY())
 }
