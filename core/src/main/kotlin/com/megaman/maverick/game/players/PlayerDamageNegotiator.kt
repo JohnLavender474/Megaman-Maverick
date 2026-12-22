@@ -30,7 +30,6 @@ import com.megaman.maverick.game.entities.enemies.HoverGunner
 import com.megaman.maverick.game.entities.enemies.Junkroid
 import com.megaman.maverick.game.entities.enemies.MetaDridler
 import com.megaman.maverick.game.entities.enemies.MetaWheelF
-import com.megaman.maverick.game.entities.enemies.Mosquito
 import com.megaman.maverick.game.entities.explosions.BigAssMaverickRobotOrbExplosion
 import com.megaman.maverick.game.entities.explosions.ElecExplosion
 import com.megaman.maverick.game.entities.hazards.D1000CeilingDebris
@@ -65,7 +64,6 @@ class PlayerDamageNegotiator(private val player: MegaGameEntity) : IDamageNegoti
         HoverGunner.TAG pairTo dmgNeg(3),
         MetaWheelF.TAG pairTo dmgNeg(4),
         MetaDridler.TAG pairTo dmgNeg(8),
-        Mosquito.TAG pairTo dmgNeg { if ((it as Mosquito).isShocked) 3 else 1 },
         D1000Bomb.TAG pairTo dmgNeg(2),
         D1000CeilingDebris.TAG pairTo dmgNeg(D1000CeilingDebris.DAMAGE),
         PropellerPlatform.TAG pairTo dmgNeg(1),
