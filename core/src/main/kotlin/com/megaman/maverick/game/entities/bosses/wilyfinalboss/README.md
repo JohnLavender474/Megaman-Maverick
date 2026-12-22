@@ -193,7 +193,7 @@ stateDiagram-v2
   each side, and in hard mode a third under the skirt that points down, on its mount (`WilyCapsuleBarrelMount`). The
   capsule frames of phases 2 and 3 no longer draw them. A barrel bounces shots off with `SHIELD` boxes fitted to its
   art, and a shot of Mega Man on a box also costs it health: 30 health in both modes, a full
-  charged shot costs 2, a moon scythe 6 and an axe 10 (both cut through it, and can go on to hit Wily; owner,
+  charged shot, a moon scythe and an axe cost 2 (the last two cut through it, and can go on to hit Wily for 1; owner,
   2026-12-22), any other shot 1, and after a hit no shot costs health for 0.75 s, as `GutsTankFist` (owner, 2026-12-21). The pause also
   keeps one shot that touches several boxes to one hit. Below half health it shows `damaged`; a collapse
   shows a whole barrel damaged, and a freeze shows `frozen` (`frozen_damaged` below half). At 0 it breaks: its boxes go,

@@ -57,7 +57,7 @@ import com.megaman.maverick.game.world.body.setReceiver
  * hard-mode bottom barrel ([WilyCapsuleBarrelMount.BOTTOM]) on its mount; its own entity on the capsule, as the fists
  * are in phase 3. In phase 2 it bounces shots off with `SHIELD` boxes fitted to its art and hurts Mega Man on contact
  * with `DAMAGER` boxes on the same outline ([WilyCapsuleHitShapes.placeBarrelBox]); a shot of Mega Man that touches a
- * shield also costs it health ([hitBy]): an axe 10, a moon scythe 6, a full charged shot 2, any other shot 1. An axe
+ * shield also costs it health ([hitBy]): an axe, a moon scythe and a full charged shot 2, any other shot 1. An axe
  * and a moon scythe do not bounce off it: they cut through, and can go on to hit Wily. When its health runs out it breaks: the
  * shields go, the damagers shrink to the stub, the debris strip plays once over the stub, and the boss reacts
  * ([WilyFinalBoss.onCapsuleBarrelBroken]). The stub stays on the mount until the barrel is destroyed.
@@ -81,9 +81,6 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
          * at once and each box reports it, so without this pause one shot would cost its damage once per box.
          */
         const val HIT_PAUSE_DURATION = 0.75f
-
-        private const val AXE_DAMAGE = 10
-        private const val MOON_SCYTHE_DAMAGE = 6
 
         private const val SIDE_PREFIX = "phase_2/barrel/"
         private const val BOTTOM_PREFIX = "phase_2/barrel/bottom/"
@@ -201,8 +198,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         if (broken || !owner.capsuleBarrelsTakeHits() || projectile.owner.asPlayer == null) return
         if (!hitPauseTimer.isFinished()) return
         health -= when {
-            projectile is Axe -> AXE_DAMAGE
-            projectile is MoonScythe -> MOON_SCYTHE_DAMAGE
+            projectile is Axe || projectile is MoonScythe -> 2
             projectile is ChargedShot && projectile.fullyCharged -> 2
             else -> 1
         }
