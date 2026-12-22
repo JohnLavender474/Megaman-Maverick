@@ -509,6 +509,50 @@ class StormLayerFillTest : DescribeSpec({
         }
     }
 
+    describe("a storm that fades out past its zone edges") {
+
+        it("draws its strips and its front dust only inside the zone") {
+            val map = roomMapIn(GameRectangle(6f * PPM, 0f, 12f * PPM, 14f * PPM))
+            val zoneColumns = 6 * StormRoomMap.NES_PX_PER_TILE until 18 * StormRoomMap.NES_PX_PER_TILE
+            val time = StormLookTime().apply { startTail() }
+            var stripsInside = 0
+            var dustInside = 0
+            for (tick in 0 until 12) {
+                time.update(
+                    phase = StormPhase.CALM,
+                    timeInPhase = tick * 0.1f,
+                    telegraph = 1.5f,
+                    gust = 2.5f
+                )
+                fill.fill(
+                    time = time,
+                    map = map,
+                    viewLeft = VIEW_LEFT,
+                    viewTop = VIEW_TOP,
+                    actors = noActors,
+                    columns = noColumns,
+                    art = allArt,
+                    pixels = pixels
+                )
+                fill.frontVisible.shouldBeTrue()
+                for (y in 0 until H) for (x in 0 until W) {
+                    val i = y * W + x
+                    val strip = backStrips[i] != StormLayerFill.CLEAR || frontStrips[i] != StormLayerFill.CLEAR
+                    val dust = front[i] != StormLayerFill.CLEAR
+                    if (!strip && !dust) continue
+                    if (VIEW_LEFT + x !in zoneColumns) withClue("px $x,$y at tick $tick") {
+                        strip.shouldBeFalse()
+                        dust.shouldBeFalse()
+                    }
+                    if (strip) stripsInside++
+                    if (dust) dustInside++
+                }
+            }
+            stripsInside shouldBeGreaterThan 10_000
+            dustInside shouldBeGreaterThan 1_000
+        }
+    }
+
     describe("the veil tail") {
 
         it("starts past the right view edge and crosses the whole view within the dust tail") {

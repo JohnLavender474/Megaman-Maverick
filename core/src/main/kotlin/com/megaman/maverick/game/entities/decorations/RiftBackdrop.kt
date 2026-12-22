@@ -37,6 +37,7 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.special.SandstormCalmDust
+import com.megaman.maverick.game.entities.special.SandstormZone
 import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.entities.utils.getRoomListCullingLogic
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
@@ -76,13 +77,18 @@ class RiftBackdrop(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         const val STORM_LEVEL_KEY = "storm_level"
         const val RIFT_A = "RiftHazeA"
         const val RIFT_B = "RiftHazeB"
+
+        /**
+         * In front of the storm veil, which covers the whole view, also past its zone: a storm that fades out while the
+         * camera pans into the rift's room would otherwise hide the rift.
+         */
         val BACKDROP_PRIORITY = DrawingPriority(
             section = DrawingSection.BACKGROUND,
-            value = -12
+            value = SandstormZone.VEIL_PRIORITY.value + 1
         )
         val DUST_PRIORITY = DrawingPriority(
             section = DrawingSection.BACKGROUND,
-            value = -11
+            value = BACKDROP_PRIORITY.value + 1
         )
         private const val REGION_PREFIX = "Sky"
         private const val HAZE_FRAMES = 8

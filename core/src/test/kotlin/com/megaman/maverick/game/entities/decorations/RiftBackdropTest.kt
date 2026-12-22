@@ -16,6 +16,7 @@ import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.EntityExistenceState
+import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.systems.GameSystem
 import com.maverick.game.engine.updatables.UpdatablesSystem
@@ -27,6 +28,7 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.blocks.Block
+import com.megaman.maverick.game.entities.special.SandstormZone
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
@@ -211,6 +213,29 @@ class RiftBackdropTest : DescribeSpec({
             engine.update(0f)
             engine.update(STEP)
             rift.existenceState shouldBe EntityExistenceState.LIVE
+        }
+    }
+
+    describe("a rift backdrop in the draw order") {
+
+        it("draws its backdrop and then its dust in front of the storm veil, behind the tiles") {
+            val rift = RiftBackdrop(services)
+            rift.spawn(
+                riftProps(
+                    grains = false,
+                    mouth = null
+                )
+            ) shouldBe true
+            engine.update(0f)
+
+            val behindTiles = rift.getComponent(SpritesComponent::class)!!.sprites.values()
+                .map { it.priority }
+                .filter { it.section == DrawingSection.BACKGROUND }
+
+            behindTiles.sorted() shouldBe listOf(RiftBackdrop.BACKDROP_PRIORITY, RiftBackdrop.DUST_PRIORITY)
+            behindTiles.forEach { priority ->
+                withClue("$priority") { (SandstormZone.VEIL_PRIORITY < priority) shouldBe true }
+            }
         }
     }
 
