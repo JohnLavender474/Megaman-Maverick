@@ -265,8 +265,8 @@ stateDiagram-v2
   the docked head for the whole phase, in the sortie too: they end where the damageable box starts, so they never cover
   an open head.
 - Draw order (owner, 2026-12-20): every part of the mech draws in `BACKGROUND`, so the tiles (drawn between `BACKGROUND`
-  and `PLAYGROUND`) cover it, the ceiling, the walls and the floor included: the body and its overlays, the spikes (cut
-  by the ceiling in every pose), the veins, the head (in phase 3 and in the whole stand-up), its damage, the jaw plate
+  and `PLAYGROUND`) cover it, the ceiling, the walls and the floor included: the body and its overlays, the spikes (clear
+  of the ceiling and the walls when the mech stands), the veins, the head (in phase 3 and in the whole stand-up), its damage, the jaw plate
   and its sparks, and the fists with their glow, flame and top plate. The values are in `WilyMechPose`
   (`*_DRAW_VALUE`), in the order body, veins, link sparks, head, head damage, the carried-over barrels, jaw plate, then
   the fists (the jaw plate over every barrel in every plate state, `WilyCapsuleBarrelContactTest`): a fist draws over
@@ -275,6 +275,13 @@ stateDiagram-v2
   fist from behind the head to in front of it. In front stay the cannons (their launch muzzle covers the orbs, and they
   show only at the docked head, clear of the tiles), a fist's impact dust (an effect on the open side of the surface),
   the orbs and the screen flash. The stand-up's capsule drifts behind the tiles too.
+- The mech's body, shoulder spikes and veins are a dark background layer (owner, 2026-12-22): they hurt nobody, so
+  their lit frames use only dark navy and rust colors, and the things that hurt or take shots (head, jaw plate, fists,
+  barrels, orbs, cubes) keep the bright orange and white. The reactor glow and the damage embers stay bright. A spike
+  is 20 x 37 art px in its 32 x 56 cell: the standing mech's spikes keep 5 art px to the ceiling and 18 to the wall
+  (2 to a wall-sliding Mega Man).
+- The cube attack's art is `phase_3/cube/`, strips of 24 x 24 art px cells with a 20 x 20 cube in the center: `appear`
+  (4 frames), `idle` (2), `launch` (2), `break` (4).
 - Phase 3 has two rocket fists (`WilyMechFist`, in `entities/hazards/`), one per side, that float free with no arm
   joints (owner, 2026-12-22, as in MM3 and MMX5: a joint at the wall blocked wall jumps); `WilyMechFistMotion` holds
   their places in art px.
@@ -516,7 +523,7 @@ stateDiagram-v2
 - The capsule light is several overlapping circles, so its count stays within `HangarLights.CAPACITY`. Phase 3 adds no
   light.
 - The same lights brighten the lying mech (`WilyMechHangarSprite`), in the hangar's bands and with its hold and fade:
-  level 1 shows frame 1 of the `light` strips, levels 2 and 3 show frame 3 dimmed. From the rise on, no light reaches it.
+  level 1 shows frame 1 of the `light` strips, levels 2 and 3 show frame 4 (lit) dimmed. From the rise on, no light reaches it.
 - Flame animation defs stay out of the boss's `animDefs`: its `init()` adds a `_frozen` def for each key there.
 - Phase 2 keeps rest windows in both modes: hard mode shortens the hops, the settles, the rests and the walk's descent,
   lifts and shifts, the tells (1.1 s, hard 0.85 s; 1 s, hard 0.8 s for a lunge and a pin) and the aim locks (0.5 s,
