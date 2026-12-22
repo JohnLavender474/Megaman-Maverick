@@ -807,13 +807,11 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
 
             EventType.SHAKE_CAM -> {
                 GameLogger.debug(MEGA_LEVEL_SCREEN_EVENT_LISTENER_TAG, "onEvent(): request to shake game cam")
-                if (cameraShake.isFinished) {
-                    val duration = event.properties.get(ConstKeys.DURATION, Float::class)!!
-                    val interval = event.properties.get(ConstKeys.INTERVAL, Float::class)!!
-                    val shakeX = event.properties.get(ConstKeys.X, Float::class)!!
-                    val shakeY = event.properties.get(ConstKeys.Y, Float::class)!!
-                    cameraShake.startShake(duration, interval, shakeX, shakeY)
-                }
+                val duration = event.properties.get(ConstKeys.DURATION, Float::class)!!
+                val interval = event.properties.get(ConstKeys.INTERVAL, Float::class)!!
+                val shakeX = event.properties.get(ConstKeys.X, Float::class)!!
+                val shakeY = event.properties.get(ConstKeys.Y, Float::class)!!
+                cameraShake.startShake(duration, interval, shakeX, shakeY)
             }
 
             EventType.END_LEVEL -> {
