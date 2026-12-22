@@ -1,0 +1,40 @@
+BlackHoleLibrary.png
+size: 454, 258
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+Back
+  rotate: false
+  xy: 0, 0
+  size: 256, 224
+  orig: 256, 224
+  offset: 0, 0
+  index: -1
+Beam
+  rotate: false
+  xy: 258, 0
+  size: 48, 224
+  orig: 48, 224
+  offset: 0, 0
+  index: -1
+Book
+  rotate: false
+  xy: 308, 0
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: -1
+Shelf
+  rotate: false
+  xy: 406, 0
+  size: 48, 224
+  orig: 48, 224
+  offset: 0, 0
+  index: -1
+Tear
+  rotate: false
+  xy: 0, 226
+  size: 384, 32
+  orig: 384, 32
+  offset: 0, 0
+  index: -1
