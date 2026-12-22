@@ -303,7 +303,6 @@ class CameraPartsTest : DescribeSpec({
             shake.isFinished shouldBe true
         }
 
-        // Each shake here toggles the camera by its offset on each update of one interval.
         fun offsetAfterOneStep(shake: CameraShake): Float {
             val camera = camera()
             shake.update(camera, 0.1f)
