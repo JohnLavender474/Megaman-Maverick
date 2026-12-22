@@ -630,8 +630,9 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 stateTimer.resetDuration(CRY_DURATION)
             }
             MetState.DESPERATE_RUN -> {
-                blockedAhead = false
                 facePlayer()
+                blockedAhead = body.isSensing(BodySense.FEET_ON_GROUND) &&
+                    !canRunOnto(checkAhead(runSpeed * DESPERATE_SPEED_SCALAR, delta = 0f))
                 stateTimer.resetDuration(DESPERATE_RUN_DURATION)
             }
             MetState.DESPERATE_PAUSE -> {
@@ -1019,15 +1020,12 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     }
 
     private fun runOrJumpAhead(speed: Float, delta: Float, target: GameRectangle, mayPlanJumps: Boolean = true): Boolean {
-        val step = maxOf(delta, services.settings.performance.fixedStep)
-        val ahead = groundProbe.checkAhead(
-            facing, direction, lead = speed * step * ConstVals.PPM, maxDrop = MAX_SAFE_DROP * ConstVals.PPM
-        )
+        val ahead = checkAhead(speed, delta)
+        if (canRunOnto(ahead)) {
+            setRunVelocity(speed)
+            return true
+        }
         when (ahead) {
-            GroundAhead.FLOOR, GroundAhead.SAFE_DROP -> {
-                setRunVelocity(speed)
-                return true
-            }
             GroundAhead.PIT -> if (mayPlanJumps && isAhead(target) && planJump(GAP_JUMPS, gapGoal, target)) {
                 requestState(MetState.JUMPING)
                 return true
@@ -1041,6 +1039,15 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         stopRunning()
         return false
     }
+
+    private fun checkAhead(speed: Float, delta: Float): GroundAhead {
+        val step = maxOf(delta, services.settings.performance.fixedStep)
+        return groundProbe.checkAhead(
+            facing, direction, lead = speed * step * ConstVals.PPM, maxDrop = MAX_SAFE_DROP * ConstVals.PPM
+        )
+    }
+
+    private fun canRunOnto(ahead: GroundAhead) = ahead == GroundAhead.FLOOR || ahead == GroundAhead.SAFE_DROP
 
     private fun tryJumpUpTo(target: GameRectangle): Boolean {
         if (!body.isSensing(BodySense.FEET_ON_GROUND)) return false
