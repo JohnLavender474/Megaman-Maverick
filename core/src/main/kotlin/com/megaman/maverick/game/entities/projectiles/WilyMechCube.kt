@@ -72,8 +72,6 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
         private const val LAUNCH_FRAME_DUR = 0.05f
 
         private const val REGION_PREFIX = "phase_3/cube/"
-        private const val FALLBACK_REGION = "phase_3/mech/fx/platform_chunk"
-        private const val FALLBACK_SIZE = 16
 
         private val appearFrames = Array<TextureRegion>()
         private val idleFrames = Array<TextureRegion>()
@@ -118,15 +116,10 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
         addComponent(UpdatablesComponent({ delta -> update(delta) }))
     }
 
-    // TODO: drop the fallback once the phase_3/cube/ strips are in the WilyFinalBoss atlas (077j)
     private fun loadStrip(name: String, frames: Int, out: Array<TextureRegion>) {
         val atlas = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source)
         val strip = atlas.findRegion("$REGION_PREFIX$name")
-        if (strip == null) {
-            GameLogger.error(TAG, "loadStrip(): no region $REGION_PREFIX$name in the atlas, using $FALLBACK_REGION")
-            out.add(TextureRegion(atlas.findRegion(FALLBACK_REGION), 0, 0, FALLBACK_SIZE, FALLBACK_SIZE))
-            return
-        }
+            ?: throw IllegalStateException("$TAG: no region $REGION_PREFIX$name in the WilyFinalBoss atlas; repack it")
         for (i in 0 until frames) out.add(TextureRegion(strip, i * CELL_SIZE, 0, CELL_SIZE, CELL_SIZE))
     }
 

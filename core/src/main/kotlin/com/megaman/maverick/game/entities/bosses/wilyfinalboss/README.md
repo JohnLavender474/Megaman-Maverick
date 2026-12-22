@@ -298,7 +298,7 @@ stateDiagram-v2
   (`WilyMechCubeFormation`; 0.6 s, harmless), hang, then one by one lock on him, flash 0.3 s and fly straight. They
   break on him, on a block, out of the room, or by 3 buster shots (any other shot at once). Behind a slam, 2 cubes hang
   until the fist has landed. A cube runs on its own clock, so it always ends; a freeze of the boss holds the ones that
-  have not flown. Until the `phase_3/cube/` strips are in the atlas, a platform chunk stands in and an error is logged.
+  have not flown.
 - The mouth orbs (`MOUTH_ORBS`; `WilyMechMouthOrbs`): the plate opens with no punch, and the mouth shoots phase 1
   pellets behind the phase 1 mouth glow, 1 s after the plate's tell starts: an aimed fan whose every other volley has
   its gap on Mega Man (stage 1), a fixed curtain with alternating gaps (from stage 2), a stream that sweeps from the
