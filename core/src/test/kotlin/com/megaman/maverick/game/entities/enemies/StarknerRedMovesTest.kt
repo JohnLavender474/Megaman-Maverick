@@ -18,10 +18,13 @@ import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.cullables.CullablesSystem
+import com.maverick.game.engine.cullables.GameEntityCuller
 import com.maverick.game.engine.damage.IDamageableEntity
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.EntityExistenceState
+import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.points.PointsSystem
 import com.maverick.game.engine.systems.GameSystem
@@ -76,6 +79,8 @@ class StarknerRedMovesTest : DescribeSpec({
     lateinit var engine: GameEngine
     lateinit var services: MegaServices
     lateinit var playerBody: Body
+    lateinit var camera: OrthographicCamera
+    lateinit var cullables: CullablesSystem
 
     beforeEach {
         val players = mockk<MegaPlayers>(relaxed = true)
@@ -90,12 +95,19 @@ class StarknerRedMovesTest : DescribeSpec({
             collisionHandler = MegaCollisionHandler(),
             contactFilter = MegaContactFilter()
         )
+        cullables = CullablesSystem(object : GameEntityCuller {
+            override fun cull(entity: IGameEntity) {
+                entity.destroy()
+            }
+        })
+        cullables.on = false
         engine = GameEngine(Array<GameSystem>().apply {
             add(world)
+            add(cullables)
             add(PointsSystem())
             add(UpdatablesSystem())
         })
-        val camera = OrthographicCamera().apply {
+        camera = OrthographicCamera().apply {
             viewportWidth = ROOM_WIDTH * PPM
             viewportHeight = 14f * PPM
             position.set(8f * PPM, 6f * PPM, 0f)
@@ -306,6 +318,38 @@ class StarknerRedMovesTest : DescribeSpec({
             (center(starkner).y > view.getMaxY()) shouldBe true
             sprites.sprites[Starkner.TAG].hidden shouldBe false
             starkner.canDamage(damageable) shouldBe true
+        }
+
+        it("is not culled while the player runs on with the mark in view, and lands on the mark") {
+            block(-1f, -1f, 40f, 1f)
+            playerBody.setCenter(12f * PPM, 0.75f * PPM)
+            val starkner = spawn(
+                position = Vector2(2f * PPM, 6f * PPM),
+                extra = props(ConstKeys.MOVES pairTo "meteor")
+            )
+            cullables.on = true
+            runUntil(starkner, StarknerPhase.TELEGRAPH)
+            // Out of view for less than PANIC_AFTER when the move starts, so it does not panic. With the rise and the
+            // wait for the fall, that is longer than CULL_TIME.
+            val outOfViewBefore = 0.4f
+            runFor(Starkner.RED_TELEGRAPH_DUR - outOfViewBefore)
+            camera.position.x = 13f * PPM
+            playerBody.setCenter(15f * PPM, 0.75f * PPM)
+            runUntil(starkner, StarknerPhase.MOVE)
+            runFor(Starkner.METEOR_RISE_TIME + Starkner.METEOR_MARKER_DELAY + 3f * FRAME)
+            camera.position.x = 17f * PPM
+            playerBody.setCenter(21f * PPM, 0.75f * PPM)
+
+            var steps = 0
+            while (holes().isEmpty()) {
+                engine.update(FRAME)
+                starkner.existenceState.liveAfterUpdate shouldBe true
+                steps++
+                (steps < 1000) shouldBe true
+            }
+
+            center(starkner).x shouldBe (15f * PPM plusOrMinus 0.01f)
+            center(starkner).y shouldBe (-Starkner.METEOR_BURY_DEPTH * PPM plusOrMinus 0.01f)
         }
 
         it("draws in front of the terrain with nothing under the floor top while it is in the ground") {
