@@ -1042,6 +1042,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 jumpUpToLedge(stepJump = true)
                 return true
             }
+            GroundAhead.FLOOR, GroundAhead.SAFE_DROP -> {}
         }
 
         stopRunning()
