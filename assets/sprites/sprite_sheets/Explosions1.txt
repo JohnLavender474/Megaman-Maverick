@@ -1,18 +1,18 @@
 Explosions1.png
-size: 1024, 896
+size: 1024, 1072
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
 AsteroidExplosion
   rotate: false
-  xy: 528, 160
+  xy: 560, 240
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
   index: -1
 BigAssMaverickRobotOrbExplosion/ClapImpact
   rotate: false
-  xy: 0, 160
+  xy: 160, 160
   size: 512, 80
   orig: 512, 80
   offset: 0, 0
@@ -40,7 +40,7 @@ BigAssMaverickRobotOrbExplosion/ElectricPulse
   index: -1
 BigAssMaverickRobotOrbExplosion/SlamGlow
   rotate: false
-  xy: 0, 256
+  xy: 0, 432
   size: 896, 128
   orig: 896, 128
   offset: 0, 0
@@ -54,14 +54,14 @@ BigAssMaverickRobotOrbExplosion/SlamImpact
   index: -1
 ChargedShotExplosion
   rotate: false
-  xy: 592, 160
+  xy: 624, 240
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 ChargedShotExplosion_diagonal
   rotate: false
-  xy: 624, 160
+  xy: 656, 240
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
@@ -82,70 +82,84 @@ Disintegration
   index: -1
 ElecExplosion
   rotate: false
-  xy: 0, 384
+  xy: 0, 560
   size: 192, 192
   orig: 192, 192
   offset: 0, 0
   index: -1
 Explosion
   rotate: false
-  xy: 0, 96
+  xy: 224, 96
   size: 704, 64
   orig: 704, 64
   offset: 0, 0
   index: -1
 ExplosionOrb
   rotate: false
-  xy: 704, 96
+  xy: 0, 160
   size: 128, 64
   orig: 128, 64
   offset: 0, 0
   index: -1
 GroundExplosion
   rotate: false
-  xy: 192, 384
+  xy: 192, 560
   size: 64, 192
   orig: 64, 192
   offset: 0, 0
   index: -1
 HalfChargedShotExplosion
   rotate: false
-  xy: 656, 160
+  xy: 688, 240
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 HalfChargedShotExplosion_diagonal
   rotate: false
-  xy: 688, 160
+  xy: 720, 240
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 IceBombExplosion
   rotate: false
-  xy: 256, 384
+  xy: 256, 560
   size: 192, 192
   orig: 192, 192
   offset: 0, 0
   index: -1
 IcicleShards
   rotate: false
-  xy: 512, 160
+  xy: 672, 160
   size: 16, 80
   orig: 16, 80
   offset: 0, 0
   index: -1
+JellyfishShock/big
+  rotate: false
+  xy: 0, 336
+  size: 384, 96
+  orig: 384, 96
+  offset: 0, 0
+  index: -1
+JellyfishShock/small
+  rotate: false
+  xy: 0, 96
+  size: 224, 56
+  orig: 224, 56
+  offset: 0, 0
+  index: -1
 MagmaExplosion
   rotate: false
-  xy: 448, 384
+  xy: 448, 560
   size: 192, 192
   orig: 192, 192
   offset: 0, 0
   index: -1
 MagmaGoopExplosion
   rotate: false
-  xy: 832, 96
+  xy: 128, 160
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
@@ -166,9 +180,16 @@ PreciousLaserExplosion
   index: -1
 ReactorExplosion
   rotate: false
-  xy: 896, 256
+  xy: 896, 432
   size: 128, 128
   orig: 128, 128
+  offset: 0, 0
+  index: -1
+SeaMineBlast
+  rotate: false
+  xy: 0, 240
+  size: 560, 80
+  orig: 560, 80
   offset: 0, 0
   index: -1
 SmokePuff
@@ -187,21 +208,21 @@ SnowballExplode
   index: -1
 SpreadExplosion/default
   rotate: false
-  xy: 0, 576
+  xy: 0, 752
   size: 384, 288
   orig: 384, 288
   offset: 0, 0
   index: -1
 SpreadExplosion/green
   rotate: false
-  xy: 384, 576
+  xy: 384, 752
   size: 384, 288
   orig: 384, 288
   offset: 0, 0
   index: -1
 StarExplosion
   rotate: false
-  xy: 640, 384
+  xy: 640, 560
   size: 192, 192
   orig: 192, 192
   offset: 0, 0
@@ -215,14 +236,14 @@ ToxicGoopSplash
   index: -1
 TubeBeamExplosion
   rotate: false
-  xy: 832, 384
+  xy: 832, 560
   size: 192, 192
   orig: 192, 192
   offset: 0, 0
   index: -1
 WhiteExplosion
   rotate: false
-  xy: 768, 576
+  xy: 768, 752
   size: 64, 320
   orig: 64, 320
   offset: 0, 0

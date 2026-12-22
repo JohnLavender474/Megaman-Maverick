@@ -1,39 +1,27 @@
 package com.megaman.maverick.game.entities.blocks
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion
-import com.maverick.game.engine.audio.AudioComponent
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.ProcessState
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.objects.Properties
-import com.maverick.game.engine.common.objects.pairTo
-import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.drawables.sprites.setCenter
 import com.maverick.game.engine.drawables.sprites.setSize
-import com.maverick.game.engine.entities.contracts.IAudioEntity
-import com.maverick.game.engine.entities.contracts.ISpritesEntity
-import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.IFireEntity
 import com.megaman.maverick.game.entities.contracts.IProjectileEntity
 import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
-import com.megaman.maverick.game.entities.explosions.IceShard
 import com.megaman.maverick.game.entities.projectiles.*
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.Receivers
 import com.megaman.maverick.game.world.body.getCenter
 import com.megaman.maverick.game.world.body.getEntity
-import com.megaman.maverick.game.world.body.setReceiver
 
-class BreakableIce(services: MegaServices) : IceBlock(services), ISpritesEntity, IAudioEntity {
+class BreakableIce(services: MegaServices) : ShatterableIce(services) {
 
     companion object {
         const val TAG = "BreakableIce"
@@ -56,7 +44,6 @@ class BreakableIce(services: MegaServices) : IceBlock(services), ISpritesEntity,
         }
         super.init()
         addComponent(defineSpritesComponent())
-        addComponent(AudioComponent())
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -68,7 +55,7 @@ class BreakableIce(services: MegaServices) : IceBlock(services), ISpritesEntity,
 
     override fun hitByFeet(processState: ProcessState, feetFixture: IFixture) {
         if (feetFixture.getEntity() is IFireEntity) {
-            explodeAndDie()
+            shatter()
             return
         }
 
@@ -79,47 +66,21 @@ class BreakableIce(services: MegaServices) : IceBlock(services), ISpritesEntity,
         if (processState == ProcessState.BEGIN) hit()
     }
 
-    override fun hitByProjectile(projectileFixture: IFixture) {
-        when (val projectile = projectileFixture.getEntity() as IProjectileEntity) {
+    override fun hitByOtherProjectile(projectile: IProjectileEntity) {
+        when (projectile) {
             is Bullet, is TeardropBlast, is SlashWave -> hit()
-            is MoonScythe, is IFireEntity -> explodeAndDie()
-            is ChargedShot -> if (projectile.fullyCharged) explodeAndDie() else hit(2)
+            is MoonScythe, is IFireEntity -> shatter()
+            is ChargedShot -> if (projectile.fullyCharged) shatter() else hit(2)
         }
-    }
-
-    override fun defineBodyComponent(): BodyComponent {
-        val component = super.defineBodyComponent()
-        val body = component.body
-        body.forEachFixture { fixture ->
-            if (fixture.getType() == FixtureType.SHIELD) {
-                fixture.setReceiver(Receivers.HIT_BY_PROJECTILE) { projectile ->
-                    when (projectile) {
-                        is Bullet, is TeardropBlast, is SlashWave -> hit()
-                        is MoonScythe, is IFireEntity -> explodeAndDie()
-                        is ChargedShot -> if (projectile.fullyCharged) explodeAndDie() else hit(2)
-                    }
-                }
-            }
-        }
-        return component
     }
 
     private fun hit(increment: Int = 1) {
         GameLogger.debug(TAG, "hit(): increment=$increment")
         index += increment
         when {
-            index >= BREAK_INDEX -> explodeAndDie()
+            index >= BREAK_INDEX -> shatter()
             overlapsGameCamera() -> requestToPlaySound(SoundAsset.ICE_SHARD_1_SOUND, false)
         }
-    }
-
-    private fun explodeAndDie() {
-        GameLogger.debug(TAG, "explodeAndDie()")
-        for (i in 0 until 5) {
-            val shard = MegaEntityFactory.fetch(IceShard::class)!!
-            shard.spawn(props(ConstKeys.POSITION pairTo body.getCenter(), ConstKeys.INDEX pairTo i))
-        }
-        destroy()
     }
 
     private fun defineSpritesComponent(): SpritesComponent {

@@ -584,16 +584,23 @@ SwingingPlatform/small_platform
   orig: 80, 5
   offset: 0, 0
   index: -1
-TrackBlock
+ThickIce/block
   rotate: false
   xy: 258, 242
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
-WoodBlock1
+TrackBlock
   rotate: false
   xy: 292, 242
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+WoodBlock1
+  rotate: false
+  xy: 326, 242
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
@@ -621,7 +628,7 @@ WoodPlank/fire
   index: -1
 WoodPlank/still
   rotate: false
-  xy: 358, 242
+  xy: 392, 242
   size: 96, 32
   orig: 96, 32
   offset: 0, 0

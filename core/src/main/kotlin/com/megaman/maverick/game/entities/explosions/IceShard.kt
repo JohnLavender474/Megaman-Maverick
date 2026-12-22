@@ -48,6 +48,7 @@ class IceShard(services: MegaServices) : MegaGameEntity(services), IBodyEntity, 
         const val TAG = "IceShard"
 
         private const val MAX_SHARDS = 5
+        private const val QUIET = "quiet"
         private val SPAWNED_QUEUE = Queue<IceShard>()
 
         private const val FADE_OUT_DUR = 0.25f
@@ -75,6 +76,18 @@ class IceShard(services: MegaServices) : MegaGameEntity(services), IBodyEntity, 
                     )
                 )
             }
+        }
+
+        fun spawnQuietChip(center: Vector2) {
+            val chip = MegaEntityFactory.fetch(IceShard::class)!!
+            chip.spawn(
+                props(
+                    ConstKeys.POSITION pairTo center,
+                    ConstKeys.INDEX pairTo chip.services.random.nextInt(0, TRAJECTORIES.size - 1),
+                    ConstKeys.TAG pairTo SmallIceCube.TAG,
+                    QUIET pairTo true
+                )
+            )
         }
     }
 
@@ -130,7 +143,8 @@ class IceShard(services: MegaServices) : MegaGameEntity(services), IBodyEntity, 
         defaultSprite.setSize(scalar * ConstVals.PPM)
 
         val forceSound = spawnProps.getOrDefault(ConstKeys.SOUND, false, Boolean::class)
-        if (forceSound || overlapsGameCamera())
+        val quiet = spawnProps.getOrDefault(QUIET, false, Boolean::class)
+        if (!quiet && (forceSound || overlapsGameCamera()))
             requestToPlaySound(SoundAsset.ICE_SHARD_2_SOUND, false)
 
         fadeOutTimer.reset()

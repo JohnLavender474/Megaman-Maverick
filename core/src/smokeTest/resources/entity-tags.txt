@@ -43,6 +43,7 @@ blocks.SinkingLog: SinkingLog,Block
 blocks.SteamRoller: SteamRoller
 blocks.SwingingPlatform: SwingingPlatform,Block
 blocks.SwitchGate: SwitchGate,Block
+blocks.ThickIce: ThickIce,Block
 blocks.WoodCrate: WoodCrate,Block
 blocks.WoodPlank: WoodPlank,Block
 bosses.BigAssMaverickRobot: BigAssMaverickRobot
@@ -121,6 +122,8 @@ decorations.Splash: Splash
 decorations.StarknerTrailSprite: StarknerTrailSprite
 decorations.SteamValve: SteamValve
 decorations.SteamVent: SteamVent
+decorations.SubmarineJoePilot: SubmarineJoePilot
+decorations.SubmarineJoeWreck: SubmarineJoeWreck
 decorations.ToxicWaterfall: ToxicWaterfall
 decorations.Tree: Tree
 decorations.UnderWaterBubble: UnderWaterBubble
@@ -192,6 +195,7 @@ enemies.IceFox: IceFox
 enemies.IceSkaterPeng: IceSkaterPeng
 enemies.IcicleTelly: IcicleTelly
 enemies.Imorm: Imorm
+enemies.Jellyfish: Jellyfish
 enemies.JetpackBlaster: JetpackBlaster
 enemies.Jetto: Jetto
 enemies.Junkroid: Junkroid
@@ -274,9 +278,11 @@ explosions.ExplosionOrb: ExplosionOrb
 explosions.GroundExplosion: GroundExplosion
 explosions.IceBombExplosion: IceBombExplosion
 explosions.IceShard: IceShard
+explosions.JellyfishShock: JellyfishShock
 explosions.MagmaExplosion: MagmaExplosion
 explosions.MagmaGoopExplosion: MagmaGoopExplosion
 explosions.ReactorExplosion: ReactorExplosion
+explosions.SeaMineBlast: SeaMineBlast
 explosions.SigmaRatElectricBallExplosion: SigmaRatElectricBallExplosion
 explosions.SmokePuff: SmokePuff
 explosions.SnowballExplosion: SnowballExplosion

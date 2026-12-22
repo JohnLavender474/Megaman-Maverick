@@ -325,6 +325,17 @@ comprehensive listing of the credits for the artwork used in this game.
 - Met and Snow Met: jump crouch and jump; Met blown away by the sandstorm (cry and tumble)
   - Original by Capcom, sourced from https://www.spriters-resource.com/
   - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Submarine Joe: cracked sub and empty wreck
+  - Original: the Submarine Joe sprite above, by [MegaRed225](https://www.deviantart.com/megared225/art/Random-Enemies-Set-6-523218783)
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Submarine Joe: swimming out of his sub
+  - Original: the Submarine Joe sprite above, by [MegaRed225](https://www.deviantart.com/megared225/art/Random-Enemies-Set-6-523218783)
+  - Updated by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+- Yellow Tigger Squirt: alarmed and chase frames
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer, on the original Yellow Tigger Squirt sprite of this game
+- Jellyfish
+  - Original by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Redrawn by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
 - All other enemy sprites made by Capcom and sourced from https://www.spriters-resource.com/
 
 #### Hazards and Effects
@@ -346,12 +357,19 @@ comprehensive listing of the credits for the artwork used in this game.
   - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
   - Inspired by [Ansimuz](https://ansimuz.itch.io/mega-bot) for the Maverick Robot's fists and head
   - Inspired by the varied mechanical debris of this game's Junkroid
+- Sea Mine (sleeping, waking, chasing, flashing and puffed up)
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer, on the original Sea Mine sprites of this game
+- Sea Mine blast and Jellyfish shocks
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by the earlier explosion sprite of this game: the fireballs of the blast
 
 #### Blocks / Platforms
 
 - [Samuel_X7](https://www.deviantart.com/samuelx4):
   - Robot Master Entry Gate
   - Rocket Platform
+- Thick Ice
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer, on the original Breakable Ice sprite of this game
 
 #### Other
 
@@ -369,6 +387,8 @@ List of creators and the stages in which their artwork is used. Some stages cont
     - Original by [Balloon Cart](https://balloon-cart.itch.io) ([Reactor Man](https://balloon-cart.itch.io/reactor-man-asset-pack))
     - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - [Glacier Man](https://balloon-cart.itch.io/glacier-man-asset-pack)
+    - Original by [Balloon Cart](https://balloon-cart.itch.io) ([Glacier Man](https://balloon-cart.itch.io/glacier-man-asset-pack))
+    - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - [Ansimuz](https://ansimuz.itch.io)
   - [Intro Stage](https://ansimuz.itch.io/mega-bot) 
   - [Rodent Man](https://ansimuz.itch.io/mega-bot)
@@ -418,6 +438,9 @@ List of creators and the stages in which their artwork is used. Some stages cont
   - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Moon Man Backgrounds (`Space`, `MoonNebula`, `MoonSky`, `MoonComets`, `MoonRidge`)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Glacier Man Ocean Backgrounds (`OceanDepth`, `OceanShafts`, `OceanFarReef`, `OceanMidReef`, `OceanBubbles`)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by [Balloon Cart](https://balloon-cart.itch.io) ([Glacier Man](https://balloon-cart.itch.io/glacier-man-asset-pack)): the crystals and the greens of the stage tiles
 - Wily Stage 1 (tileset, backgrounds and the generator)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by AxeW1eld3r ([Megaman 10 - Endless Attack](https://www.spriters-resource.com/wii/mm10/sheet/166546/)): the tile layout of the cliffside, the pit, the sand and the corridors

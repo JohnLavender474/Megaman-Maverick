@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
+import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.animations.AnimationsComponentBuilder
 import com.maverick.game.engine.animations.AnimatorBuilder
 import com.maverick.game.engine.common.GameLogger
@@ -51,9 +52,15 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
+import com.megaman.maverick.game.entities.blocks.ShatterableIce
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
+import com.megaman.maverick.game.entities.contracts.EnemyDeathEffect
 import com.megaman.maverick.game.entities.contracts.IFreezableEntity
+import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
 import com.megaman.maverick.game.entities.contracts.targetPlayer
+import com.megaman.maverick.game.entities.decorations.SubmarineJoePilot
+import com.megaman.maverick.game.entities.decorations.SubmarineJoeWreck
+import com.megaman.maverick.game.entities.explosions.SeaMineBlast
 import com.megaman.maverick.game.entities.projectiles.SubmarineMissile
 import com.megaman.maverick.game.entities.utils.DynamicBodyHeuristic
 import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
@@ -88,11 +95,16 @@ class SubmarineJoe(services: MegaServices) : AbstractEnemy(services), IAnimatedE
 
         private const val PATHFINDING_UPDATE_INTERVAL = 0.1f
 
+        private const val COLLISION_SIZE = 1.4f
+
+        private const val CRACK_DUR = 0.3f
+
         private val animDefs = orderedMapOf(
             "move" pairTo AnimationDef(2, 1, 0.1f, true),
             "idle" pairTo AnimationDef(2, 1, 0.1f, true),
             "shoot" pairTo AnimationDef(1, 7, 0.1f, false),
-            "frozen" pairTo AnimationDef()
+            "frozen" pairTo AnimationDef(),
+            "crack" pairTo AnimationDef(1, 3, 0.1f, false)
         )
         private val regions = ObjectMap<String, TextureRegion>()
         private val STATE_KEYS = SubmarineJoeState.entries.map { it.name.lowercase() }.toTypedArray()
@@ -114,6 +126,9 @@ class SubmarineJoe(services: MegaServices) : AbstractEnemy(services), IAnimatedE
         this,
         onFrozen = { stateLoopHandler.reset() }
     )
+
+    private var cracked = false
+    private val crackTimer = Timer(CRACK_DUR)
 
     private val aimLine = GameLine()
     private val missileSpawnBounds = GameRectangle().setSize(2f * ConstVals.PPM, 0.5f * ConstVals.PPM)
@@ -147,7 +162,9 @@ class SubmarineJoe(services: MegaServices) : AbstractEnemy(services), IAnimatedE
 
                 val overlapsBlock = MegaGameEntities
                     .getOfType(EntityType.BLOCK)
-                    .any { (it as IBodyEntity).body.getBounds().overlaps(missileSpawnBounds) }
+                    .any {
+                        it !is ShatterableIce && (it as IBodyEntity).body.getBounds().overlaps(missileSpawnBounds)
+                    }
                 if (overlapsBlock) return false
             }
 
@@ -164,7 +181,7 @@ class SubmarineJoe(services: MegaServices) : AbstractEnemy(services), IAnimatedE
         get() = stateLoopHandler.getCurrentState()
 
     private val canMove: Boolean
-        get() = !services.gameCamera.rotating && !frozen
+        get() = !services.gameCamera.rotating && !frozen && !cracked
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -173,6 +190,7 @@ class SubmarineJoe(services: MegaServices) : AbstractEnemy(services), IAnimatedE
             AnimationUtils.loadRegions(TAG, atlas, animDefs.keys(), regions)
         }
         super.init()
+        canDamagePredicates.add { !cracked }
         addComponent(definePathfindingComponent())
         addComponent(defineAnimationsComponent())
         addDebugShapeSupplier { aimLine }
@@ -192,12 +210,22 @@ class SubmarineJoe(services: MegaServices) : AbstractEnemy(services), IAnimatedE
         updateAimLine()
 
         frozen = false
+
+        cracked = false
+        crackTimer.reset()
     }
 
-    override fun canBeDamagedBy(damager: IDamagerEntity) = !frozen && super.canBeDamagedBy(damager)
+    override fun canBeDamagedBy(damager: IDamagerEntity) = !frozen && !cracked && super.canBeDamagedBy(damager)
 
     override fun onHealthDepleted() {
-        GameLogger.debug(TAG, "onHealthDepleted()")
+        GameLogger.debug(TAG, "onHealthDepleted(): killer=$killer")
+        if (killer is SeaMineBlast) {
+            cracked = true
+            body.physics.velocity.setZero()
+            if (overlapsGameCamera()) requestToPlaySound(SoundAsset.ICE_SHARD_2_SOUND, false)
+            return
+        }
+
         super.onHealthDepleted()
         explode()
     }
@@ -208,9 +236,23 @@ class SubmarineJoe(services: MegaServices) : AbstractEnemy(services), IAnimatedE
         frozen = false
     }
 
+    override fun collectDeathEffects(out: ObjectSet<EnemyDeathEffect>) {
+        super.collectDeathEffects(out)
+        if (!cracked) return
+        out.remove(EnemyDeathEffect.DISINTEGRATE)
+        // removed before the pilot left, for example by a room change: no defeat, so no drop
+        if (!crackTimer.isFinished()) out.remove(EnemyDeathEffect.DROP_ITEM)
+    }
+
     override fun defineUpdatablesComponent(updatablesComponent: UpdatablesComponent) {
         super.defineUpdatablesComponent(updatablesComponent)
         updatablesComponent.add { delta ->
+            if (cracked) {
+                crackTimer.update(delta)
+                if (crackTimer.isFinished()) abandonSub()
+                return@add
+            }
+
             freezeHandler.update(delta)
 
             if (frozen) {
@@ -246,13 +288,38 @@ class SubmarineJoe(services: MegaServices) : AbstractEnemy(services), IAnimatedE
         )
     }
 
+    private fun swimStraightToPlayer() {
+        moveTowards(targetPlayer.body.getCenter(), MOVE_SPEED * ConstVals.PPM)
+
+        val velocity = body.physics.velocity
+        val bounds = GameObjectPools.fetch(GameRectangle::class)
+            .setSize(COLLISION_SIZE * ConstVals.PPM)
+            .setCenter(body.getCenter())
+        if (goesIntoBlock(bounds, velocity.x * PATHFINDING_UPDATE_INTERVAL, 0f)) velocity.x = 0f
+        bounds.translate(velocity.x * PATHFINDING_UPDATE_INTERVAL, 0f)
+        if (goesIntoBlock(bounds, 0f, velocity.y * PATHFINDING_UPDATE_INTERVAL)) velocity.y = 0f
+    }
+
+    /**
+     * True when the move takes [bounds] into a solid block that it does not overlap yet. A path uses single cells, so it
+     * can bring Joe into the edge of a block, and he must still be able to move out of it.
+     */
+    private fun goesIntoBlock(bounds: GameRectangle, moveX: Float, moveY: Float): Boolean {
+        val nextBounds = GameObjectPools.fetch(GameRectangle::class).set(bounds).translate(moveX, moveY)
+        return MegaGameEntities.getOfType(EntityType.BLOCK).any {
+            val block = (it as IBodyEntity).body
+            val blockBounds = block.getBounds()
+            block.physics.collisionOn && blockBounds.overlaps(nextBounds) && !blockBounds.overlaps(bounds)
+        }
+    }
+
     private fun definePathfindingComponent(): PathfindingComponent {
         val params = PathfinderParams(
             startCoordinateSupplier = { body.getCenter().toGridCoordinate() },
             targetCoordinateSupplier = { targetPlayer.body.getPositionPoint(Position.BOTTOM_CENTER).toGridCoordinate() },
             allowDiagonal = { true },
             filter = { x, y, cells ->
-                cells == null || !BlockCells.containsBlock(cells, x, y)
+                cells == null || !BlockCells.containsBlockOverlappingCell(cells, x, y)
             },
             properties = props(ConstKeys.HEURISTIC pairTo DynamicBodyHeuristic())
         )
@@ -265,7 +332,7 @@ class SubmarineJoe(services: MegaServices) : AbstractEnemy(services), IAnimatedE
                     start = body.getCenter(),
                     speed = { MOVE_SPEED * ConstVals.PPM },
                     stopOnTargetReached = false,
-                    onTargetNull = { moveTowards(targetPlayer.body.getCenter(), MOVE_SPEED * ConstVals.PPM) },
+                    onTargetNull = { swimStraightToPlayer() },
                     trajectoryConsumer = { trajectory ->
                         body.physics.velocity.lerp(trajectory, MOVE_LERP_SCALAR * Gdx.graphics.deltaTime)
                     },
@@ -295,13 +362,31 @@ class SubmarineJoe(services: MegaServices) : AbstractEnemy(services), IAnimatedE
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { if (frozen) "frozen" else STATE_KEYS[stateLoopHandler.getCurrentState().ordinal] }
+                .setKeySupplier {
+                    when {
+                        cracked -> "crack"
+                        frozen -> "frozen"
+                        else -> STATE_KEYS[currentState.ordinal]
+                    }
+                }
                 .applyToAnimations { animations ->
                     AnimationUtils.loadAnimationDefs(animDefs, animations, regions)
                 }
                 .build()
         )
         .build()
+
+    private fun abandonSub() {
+        val facingRight = isFacing(Facing.RIGHT)
+
+        val wreck = MegaEntityFactory.fetch(SubmarineJoeWreck::class)!!
+        wreck.spawn(props(ConstKeys.POSITION pairTo body.getCenter(), ConstKeys.FLIP pairTo facingRight))
+
+        val pilot = MegaEntityFactory.fetch(SubmarineJoePilot::class)!!
+        pilot.spawn(props(ConstKeys.POSITION pairTo body.getCenter(), ConstKeys.FLIP pairTo facingRight))
+
+        super.onHealthDepleted()
+    }
 
     private fun shoot() {
         val position = getShootPosition()
