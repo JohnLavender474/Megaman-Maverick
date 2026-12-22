@@ -138,8 +138,8 @@ class WilyShipBreakupEvent private constructor(
 class WilyShipFlameAnchor(val stage: Int, val x: Int, val y: Int)
 
 /**
- * A hitbox of the breaking hull, in art px from the hull frame center: x from [minX] to [maxX], y (up) from [minY] to
- * [maxY]. Each box is a damager; a [shielded] box is a shield too.
+ * A hitbox of the breaking hull or of the whole ship ([WilyShipHitboxes]), in art px from the hull frame center: x from
+ * [minX] to [maxX], y (up) from [minY] to [maxY]. Each box is a damager; a [shielded] box is a shield too.
  */
 class WilyShipBreakupBox(
     val minX: Int,

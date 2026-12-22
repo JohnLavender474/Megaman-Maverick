@@ -100,6 +100,7 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlasmaVolleyD
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlasmaVolleyPattern
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlasmaVolleys
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipBreakup
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipBreakupBox
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipBreakupEffect
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipBreakupEvent
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipBreakupEventType
@@ -109,6 +110,7 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipFlameStri
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipFlameTier
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipFlightFx
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipFxStrip
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipHitboxes
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipLight
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipMotion
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusterCase
@@ -2752,7 +2754,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /**
          * Tilt pose of a fly-in, from [FLY_IN_RETRO_LEAD] before the slow-down to the target: the one answer to "is the
-         * tilt drawn", read by the hull key, the thruster case (retro flame) and the fixtures ([hasHoverFixtures]), so
+         * tilt drawn", read by the hull key, the thruster case (retro flame) and the fixtures ([shipTilted]), so
          * the hitboxes match the drawn hull. Reset when FLY_IN starts: the sprites and the fixtures read it during
          * FLY_IN's hidden delay, before flyInToTarget sets it.
          */
@@ -2902,142 +2904,28 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             val headFrozenShield = Fixture(body, FixtureType.SHIELD, GameCircle())
             body.addFixture(headFrozenShield)
 
-            val flyByUnderbellyDamager =
-                Fixture(body, FixtureType.DAMAGER, GameRectangle().setSize(6f * ConstVals.PPM, 1f * ConstVals.PPM))
-            flyByUnderbellyDamager.attachedToBody = false
-            body.addFixture(flyByUnderbellyDamager)
-            debugShapes.add add@{
-                flyByUnderbellyDamager.drawingColor = if (flyByUnderbellyDamager.isActive()) Color.RED else Color.GRAY
-                return@add flyByUnderbellyDamager
-            }
+            val jawDamageable = Fixture(body, FixtureType.DAMAGEABLE, GameRectangle())
+            body.addFixture(jawDamageable)
+            jawDamageable.drawingColor = Color.PURPLE
+            debugShapes.add { jawDamageable }
 
-            val flyByBodyShield = Fixture(body, FixtureType.SHIELD, GameRectangle().setSize(4f * ConstVals.PPM))
-            flyByBodyShield.attachedToBody = false
-            body.addFixture(flyByBodyShield)
-            debugShapes.add add@{
-                flyByBodyShield.drawingColor = if (flyByBodyShield.isActive()) Color.BLUE else Color.GRAY
-                return@add flyByBodyShield
-            }
+            val jawBody = Fixture(body, FixtureType.BODY, GameRectangle())
+            body.addFixture(jawBody)
 
-            val bodyDamager = Fixture(body, FixtureType.DAMAGER, GameRectangle(body))
-            body.addFixture(bodyDamager)
-            /*
-            debugShapes.add add@{
-                bodyDamager.drawingColor = if (bodyDamager.isActive()) Color.RED else Color.GRAY
-                return@add bodyDamager
-            }
-             */
-
-            val leftThrusterDamager =
-                Fixture(body, FixtureType.DAMAGER, GameRectangle().setSize(2f * ConstVals.PPM, 3f * ConstVals.PPM))
-            leftThrusterDamager.attachedToBody = false
-            body.addFixture(leftThrusterDamager)
-            /*
-            debugShapes.add add@{
-                leftThrusterDamager.drawingColor = if (leftThrusterDamager.isActive()) Color.RED else Color.GRAY
-                return@add leftThrusterDamager
-            }
-             */
-
-            val leftThrusterShield =
-                Fixture(body, FixtureType.SHIELD, GameRectangle().setSize(2f * ConstVals.PPM, 3f * ConstVals.PPM))
-            leftThrusterShield.attachedToBody = false
-            body.addFixture(leftThrusterShield)
-            debugShapes.add add@{
-                leftThrusterShield.drawingColor = if (leftThrusterShield.isActive()) Color.RED else Color.GRAY
-                return@add leftThrusterShield
-            }
-
-            val rightThrusterDamager =
-                Fixture(body, FixtureType.DAMAGER, GameRectangle().setSize(2f * ConstVals.PPM, 3f * ConstVals.PPM))
-            rightThrusterDamager.attachedToBody = false
-            body.addFixture(rightThrusterDamager)
-            /*
-            debugShapes.add add@{
-                rightThrusterDamager.drawingColor = if (rightThrusterDamager.isActive()) Color.RED else Color.GRAY
-                return@add rightThrusterDamager
-            }
-             */
-
-            val rightThrusterShield =
-                Fixture(body, FixtureType.SHIELD, GameRectangle().setSize(2f * ConstVals.PPM, 3f * ConstVals.PPM))
-            rightThrusterShield.attachedToBody = false
-            body.addFixture(rightThrusterShield)
-            debugShapes.add add@{
-                rightThrusterShield.drawingColor = if (rightThrusterShield.isActive()) Color.RED else Color.GRAY
-                return@add rightThrusterShield
-            }
-
-            val flyByTailDamager = Fixture(
-                body,
-                FixtureType.DAMAGER,
-                GameRectangle().setSize(2f * ConstVals.PPM, 4f * ConstVals.PPM)
-            )
-            flyByTailDamager.offsetFromBodyAttachment.y = 2f * ConstVals.PPM
-            body.addFixture(flyByTailDamager)
-            /*
-            debugShapes.add add@{
-                flyByTailDamager.drawingColor = if (flyByTailDamager.isActive()) Color.RED else Color.GRAY
-                return@add flyByTailDamager
-            }
-             */
-
-            val leftWingHoverDamager =
-                Fixture(body, FixtureType.DAMAGER, GameRectangle().setSize(3f * ConstVals.PPM, 1.5f * ConstVals.PPM))
-            leftWingHoverDamager.offsetFromBodyAttachment.set(-6f * ConstVals.PPM, 0f)
-            body.addFixture(leftWingHoverDamager)
-            /*
-            debugShapes.add add@{
-                leftWingHoverDamager.drawingColor = if (leftWingHoverDamager.isActive()) Color.RED else Color.GRAY
-                return@add leftWingHoverDamager
-            }
-             */
-
-            val leftWingHoverShield =
-                Fixture(body, FixtureType.SHIELD, GameRectangle().setSize(3f * ConstVals.PPM, 1.5f * ConstVals.PPM))
-            leftWingHoverShield.offsetFromBodyAttachment.set(-6f * ConstVals.PPM, 0f)
-            body.addFixture(leftWingHoverShield)
-            debugShapes.add add@{
-                leftWingHoverShield.drawingColor = if (leftWingHoverShield.isActive()) Color.BLUE else Color.GRAY
-                return@add leftWingHoverShield
-            }
-
-            val rightWingHoverDamager =
-                Fixture(body, FixtureType.DAMAGER, GameRectangle().setSize(3f * ConstVals.PPM, 1.5f * ConstVals.PPM))
-            rightWingHoverDamager.offsetFromBodyAttachment.set(6f * ConstVals.PPM, 0f)
-            body.addFixture(rightWingHoverDamager)
-            /*
-            debugShapes.add add@{
-                rightWingHoverDamager.drawingColor = if (rightWingHoverDamager.isActive()) Color.RED else Color.GRAY
-                return@add rightWingHoverDamager
-            }
-             */
-
-            val rightWingHoverShield =
-                Fixture(body, FixtureType.SHIELD, GameRectangle().setSize(3f * ConstVals.PPM, 1.5f * ConstVals.PPM))
-            rightWingHoverShield.offsetFromBodyAttachment.set(6f * ConstVals.PPM, 0f)
-            body.addFixture(rightWingHoverShield)
-            debugShapes.add add@{
-                rightWingHoverShield.drawingColor = if (rightWingHoverShield.isActive()) Color.BLUE else Color.GRAY
-                return@add rightWingHoverShield
-            }
-
-            val breakupDamagers = Array<Fixture>()
-            val breakupShields = Array<Fixture>()
-            for (i in 0 until WilyShipBreakup.MAX_BOXES) {
+            val damagers = Array<Fixture>()
+            val shields = Array<Fixture>()
+            for (i in 0 until maxOf(WilyShipHitboxes.MAX_BOXES, WilyShipBreakup.MAX_BOXES)) {
                 val damager = Fixture(body, FixtureType.DAMAGER, GameRectangle())
-                damager.attachedToBody = false
                 body.addFixture(damager)
-                breakupDamagers.add(damager)
+                damagers.add(damager)
                 debugShapes.add add@{
                     damager.drawingColor = if (damager.isActive()) Color.RED else Color.GRAY
                     return@add damager
                 }
 
                 val shield = Fixture(body, FixtureType.SHIELD, GameRectangle())
-                shield.attachedToBody = false
                 body.addFixture(shield)
-                breakupShields.add(shield)
+                shields.add(shield)
                 debugShapes.add add@{
                     shield.drawingColor = if (shield.isActive()) Color.BLUE else Color.GRAY
                     return@add shield
@@ -3045,18 +2933,36 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
 
             body.preProcess.put(ConstKeys.DEFAULT) {
+                body.forEachFixture { it.setActive(false) }
+
                 if (phaseTransitionHandler.active) {
-                    body.forEachFixture { it.setActive(false) }
                     if (!phaseTransitionHandler.breakupHitboxesShown()) return@put
 
-                    headDamageable.setActive(true)
-                    (headDamageable.rawShape as GameCircle).setRadius(2.5f * ConstVals.PPM)
-                    headDamageable.offsetFromBodyAttachment.setZero()
-                    headBody.setActive(true)
-                    (headBody.rawShape as GameCircle).setRadius(2.5f * ConstVals.PPM)
-                    headBody.offsetFromBodyAttachment.setZero()
+                    placeHead(
+                        fixture = headDamageable,
+                        sideFlight = false
+                    )
+                    placeHead(
+                        fixture = headBody,
+                        sideFlight = false
+                    )
 
-                    placeBreakupHitboxes(breakupDamagers, breakupShields)
+                    val boxes = WilyShipBreakup.STAGE_BOXES[phaseTransitionHandler.breakupStage]
+                    val center = shipDrawCenter(GameObjectPools.fetch(Vector2::class))
+                    for (i in 0 until boxes.size) {
+                        placeBox(
+                            fixture = damagers[i],
+                            box = boxes[i],
+                            center = center,
+                            followsBody = false
+                        )
+                        if (boxes[i].shielded) placeBox(
+                            fixture = shields[i],
+                            box = boxes[i],
+                            center = center,
+                            followsBody = false
+                        )
+                    }
                     return@put
                 }
 
@@ -3065,127 +2971,102 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
                 if (state == WilyPhase1State.FLY_OUT ||
                     (state == WilyPhase1State.SWOOP &&
-                        phase1Handler.stateTimers[state].time !in 0.45f..0.65f)
-                ) {
-                    body.forEachFixture { it.setActive(false) }
-                    return@put
-                } else body.forEachFixture { it.setActive(true) }
-                breakupDamagers.forEach { it.setActive(false) }
-                breakupShields.forEach { it.setActive(false) }
+                        phase1Handler.stateTimers[state].time !in 0.55f..0.65f)
+                ) return@put
 
-                if ((state == WilyPhase1State.FLY_BY && delayBetweenStates.isFinished()) ||
-                    (state == WilyPhase1State.FLY_IN && !phase1Handler.flyInRetroBurn) ||
-                    state == WilyPhase1State.DROP_BOMB
-                ) {
-                    bodyDamager.offsetFromBodyAttachment.setZero()
+                val tilted = shipTilted(state)
+                val sideFlight = !tilted && !inHoverState(state)
+                val jawStep = if (tilted || sideFlight) 0 else WilyShipHitboxes.jawStep(
+                    animationKey = shipAnimator.currentKey,
+                    frame = shipAnimator.currentAnimation?.getIndex() ?: 0
+                )
 
-                    flyByTailDamager.setActive(true)
-                    flyByTailDamager.offsetFromBodyAttachment.x = 4f * ConstVals.PPM
-                    if (body.physics.velocity.x >= 0f) flyByTailDamager.offsetFromBodyAttachment.x *= -1f
+                placeHead(
+                    fixture = headDamageable,
+                    sideFlight = sideFlight
+                )
+                placeHead(
+                    fixture = headBody,
+                    sideFlight = sideFlight
+                )
+                if (frozen) placeHead(
+                    fixture = headFrozenShield,
+                    sideFlight = sideFlight
+                )
 
-                    flyByUnderbellyDamager.setActive(true)
-                    (flyByUnderbellyDamager.rawShape as GameRectangle)
-                        .setTopCenterToPoint(body.getPositionPoint(Position.BOTTOM_CENTER))
-                } else {
-                    bodyDamager.offsetFromBodyAttachment.y = -0.25f * ConstVals.PPM
-                    flyByTailDamager.setActive(false)
-                    flyByUnderbellyDamager.setActive(false)
+                val center = body.getCenter().add(0f, SHIP_DRAW_ABOVE_BODY * ConstVals.PPM)
+                if (jawStep > 0) {
+                    placeBox(
+                        fixture = jawDamageable,
+                        box = WilyShipHitboxes.jaw(jawStep),
+                        center = center,
+                        followsBody = true
+                    )
+                    placeBox(
+                        fixture = jawBody,
+                        box = WilyShipHitboxes.jaw(jawStep),
+                        center = center,
+                        followsBody = true
+                    )
                 }
 
-                val hovering = hasHoverFixtures(state)
-
-                if (hovering) {
-                    (headDamageable.rawShape as GameCircle).setRadius(2.5f * ConstVals.PPM)
-                    headDamageable.offsetFromBodyAttachment.setZero()
-
-                    (headBody.rawShape as GameCircle).setRadius(2.5f * ConstVals.PPM)
-                    headBody.offsetFromBodyAttachment.setZero()
-
-                    flyByBodyShield.setActive(false)
-                } else {
-                    (headDamageable.rawShape as GameCircle).setRadius(3f * ConstVals.PPM)
-                    headDamageable.offsetFromBodyAttachment.x = 2f * ConstVals.PPM
-
-                    val left = body.physics.velocity.x < 0f
-                    if (left) headDamageable.offsetFromBodyAttachment.x *= -1f
-                    headDamageable.offsetFromBodyAttachment.y = -0.25f * ConstVals.PPM
-
-                    (headBody.rawShape as GameCircle).setRadius(3f * ConstVals.PPM)
-                    headBody.offsetFromBodyAttachment.set(headDamageable.offsetFromBodyAttachment)
-
-                    flyByBodyShield.setActive(true)
-                    (flyByBodyShield.rawShape as GameRectangle).let {
-                        val position = if (left) Position.CENTER_LEFT else Position.CENTER_RIGHT
-                        val point = (headDamageable.rawShape as GameCircle)
-                            .getBoundingRectangle()
-                            .getPositionPoint(position.opposite())
-                        it.positionOnPoint(point, position)
-                    }
+                val boxes = when {
+                    tilted -> WilyShipHitboxes.TILT
+                    sideFlight -> WilyShipHitboxes.SIDE_FLIGHT
+                    else -> WilyShipHitboxes.hover(jawStep)
                 }
-
-                headFrozenShield.setActive(frozen)
-                if (frozen) (headFrozenShield.rawShape as GameCircle).set(headBody.getShape() as GameCircle)
-
-                leftWingHoverDamager.setActive(hovering)
-                leftWingHoverShield.setActive(hovering)
-                rightWingHoverDamager.setActive(hovering)
-                rightWingHoverShield.setActive(hovering)
-
-                if (hovering) {
-                    leftThrusterDamager.setActive(true)
-                    (leftThrusterDamager.rawShape as GameRectangle)
-                        .setCenterX(body.getX())
-                        .setMaxY(body.getMaxY() - 1f * ConstVals.PPM)
-                    (leftThrusterShield.rawShape as GameRectangle)
-                        .setCenterX(body.getX())
-                        .setMaxY(body.getMaxY() - 1f * ConstVals.PPM)
-
-                    rightThrusterDamager.setActive(true)
-                    (rightThrusterDamager.rawShape as GameRectangle)
-                        .setCenterX(body.getMaxX())
-                        .setMaxY(body.getMaxY() - 1f * ConstVals.PPM)
-                    (rightThrusterShield.rawShape as GameRectangle)
-                        .setCenterX(body.getMaxX())
-                        .setMaxY(body.getMaxY() - 1f * ConstVals.PPM)
-                } else {
-                    leftThrusterDamager.setActive(false)
-                    leftThrusterShield.setActive(false)
-                    rightThrusterDamager.setActive(false)
-                    rightThrusterShield.setActive(false)
+                for (i in 0 until boxes.size) {
+                    placeBox(
+                        fixture = damagers[i],
+                        box = boxes[i],
+                        center = center,
+                        followsBody = true
+                    )
+                    if (boxes[i].shielded) placeBox(
+                        fixture = shields[i],
+                        box = boxes[i],
+                        center = center,
+                        followsBody = true
+                    )
                 }
             }
 
             BodyComponentCreator.amend(this@WilyFinalBoss, bodyComponent)
         }
 
-        /**
-         * Puts a damager on each box of the drawn break-up stage, and a shield on each shielded box, around the ship
-         * draw center; the boxes follow the art, so a part that flew off takes its box with it.
-         */
-        private fun placeBreakupHitboxes(damagers: Array<Fixture>, shields: Array<Fixture>) {
-            val boxes = WilyShipBreakup.STAGE_BOXES[phaseTransitionHandler.breakupStage]
-            val center = shipDrawCenter(GameObjectPools.fetch(Vector2::class))
-            val px = ConstVals.GAME_PX_PER_NES_PX
-            for (i in 0 until boxes.size) {
-                val box = boxes[i]
-                val x = center.x + box.minX * px
-                val y = center.y + box.minY * px
-                val width = (box.maxX - box.minX) * px
-                val height = (box.maxY - box.minY) * px
-                damagers[i].setActive(true)
-                (damagers[i].rawShape as GameRectangle).set(x, y, width, height)
-                if (!box.shielded) continue
-                shields[i].setActive(true)
-                (shields[i].rawShape as GameRectangle).set(x, y, width, height)
+        /** The head circle on the drawn skull: in the middle of a front view, at the nose end in side flight. */
+        private fun placeHead(fixture: Fixture, sideFlight: Boolean) {
+            fixture.setActive(true)
+            val circle = fixture.rawShape as GameCircle
+            if (!sideFlight) {
+                circle.setRadius(2.5f * ConstVals.PPM)
+                fixture.offsetFromBodyAttachment.setZero()
+                return
             }
+            circle.setRadius(3f * ConstVals.PPM)
+            val toNose = if (shipFlipX()) 2f else -2f
+            fixture.offsetFromBodyAttachment.set(toNose, -0.25f).scl(ConstVals.PPM.toFloat())
         }
 
         /**
-         * The hover fixture set (centered head, pod and wing shields and damagers, no fly-by shield, tail or underbelly):
-         * the hover states, and a fly-in from its tilt pose ([flyInRetroBurn], as the hull key).
+         * Puts [fixture] on [box] around the hull frame [center], mirrored with a flipped ship.
+         *
+         * @param followsBody the fixture moves with the body after this pre-process; else it stays until the next one.
          */
-        fun hasHoverFixtures(state: WilyPhase1State) =
-            inHoverState(state) || (state == WilyPhase1State.FLY_IN && flyInRetroBurn)
+        private fun placeBox(fixture: Fixture, box: WilyShipBreakupBox, center: Vector2, followsBody: Boolean) {
+            val px = ConstVals.GAME_PX_PER_NES_PX
+            val minX = if (shipFlipX()) -box.maxX else box.minX
+            val shape = fixture.rawShape as GameRectangle
+            shape.set(
+                center.x + minX * px,
+                center.y + box.minY * px,
+                (box.maxX - box.minX) * px,
+                (box.maxY - box.minY) * px
+            )
+            fixture.setActive(true)
+            fixture.attachedToBody = followsBody
+            if (followsBody) shape.getCenter(fixture.offsetFromBodyAttachment).sub(body.getCenter())
+        }
 
         /**
          * While the beams are on, the room shakes and the beams grind the ground (a looped sound). It reads the lazors'

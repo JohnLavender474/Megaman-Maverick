@@ -61,9 +61,15 @@ flowchart LR
 - A fly-in shows the tilt pose and the retro flame from `FLY_IN_RETRO_LEAD` (0.5 s) before its slow-down: the boss
   compares the distance to the target with the slow-down distance plus the fly-in speed times the lead, so the lead is
   the same time at every fly-in speed (a shorter fly-in starts with the retro). One field, `flyInRetroBurn`, says that
-  the tilt is drawn: the hull key, the thruster case and the fixtures (the hover set, as in the slow-down) all read it,
+  the tilt is drawn: the hull key, the thruster case and the fixtures (the tilt set, as in the slow-down) all read it,
   so the hitboxes match the drawn hull (owner, 2026-12-11). The speed and the bob follow the slow-down itself
   (`flyInDecelerating`).
+- The hitboxes of the whole ship are the tables of `WilyShipHitboxes`: one per drawn pose (front view, tilt, side
+  flight), mirrored with the drawn flip, never by the velocity (a frozen ship has none). Every box hurts; a shielded
+  box also bounces shots. The horns, the chin and the tail fin of a front view hurt but let shots pass, and so do the
+  horns and the front wing in side flight, so that shots still reach the skull; the purple parts behind the head
+  bounce shots (owner, 2026-12-22). The chin box follows the frame of the drawn jaw, and a dropped jaw takes damage
+  as the head does. A change of a phase 1 frame updates the tables.
 - A sprite pre-process and an animator run in no fixed order. So both call the same functions of the boss (ship
   hidden, ship flip, thruster case) on the current state; neither reads another sprite.
 
