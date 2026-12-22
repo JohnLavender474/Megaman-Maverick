@@ -32,6 +32,21 @@ Implementation starts after it merges; merge `master` into this branch first.
 - Two SIDE fixtures; the side senses map to world sides for DOWN and RIGHT gravity.
 - Play checks: new rooms in `RefactorTest079`: `wall_climb`, `shaft`, `no_kick`, and the existing rooms as control.
 
+## Implementation start (2026-12-22)
+
+078o merged as `3ce20336b`; `master` is in this branch. The feet fixture is now 0.5 tile wide, so it does not reach a
+wall face beside the body: the wall-face gravity note is closed unless a test shows otherwise.
+
+Owner said to go with all recommendations and continue until the play checks and the revised draft PR are ready.
+Refinements of the design:
+
+- A kick arc is ballistic, always away from the wall. So one flat wall alone cannot be climbed: a climb needs a second
+  wall, and a single kick can reach a ledge behind the `Met`. The room `wall_climb` becomes `wall_kick` (one kick onto
+  a high ledge behind).
+- No fixed look-ahead of N kicks: a chain taller than N would never start. The planner follows the chain while each
+  kick gains height and the target is still above, within a simulated-time bound.
+- Direct arcs are planned first, and a jump that still reaches its goal without a kick does not cling.
+
 ## Related
 
 - #379: a desperate `Met` at a pit shows `NoHelmetRun` for 1 frame (open).
