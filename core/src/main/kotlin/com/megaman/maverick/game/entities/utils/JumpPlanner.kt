@@ -7,10 +7,21 @@ import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.megaman.maverick.game.ConstVals
+import com.megaman.maverick.game.utils.OwnedArray
+import kotlin.math.abs
 
 class JumpPlan {
     val worldVelocity = Vector2()
+    var facing = Facing.RIGHT
 }
+
+/** A cling to a wall face for [clingDuration] at [clingFallSpeed], then a kick away from the wall. In tiles, seconds. */
+class WallKickDef(
+    val speedAway: Float,
+    val speedUp: Float,
+    val clingDuration: Float,
+    val clingFallSpeed: Float
+)
 
 class JumpPlanner(
     private val owner: IBodyEntity,
@@ -19,12 +30,33 @@ class JumpPlanner(
     private val maxSpeedForward: Float,
     private val maxSpeedUp: Float,
     private val maxFlightTime: Float,
-    private val fixedStep: () -> Float
+    private val fixedStep: () -> Float,
+    private val wallKick: WallKickDef? = null
 ) {
 
     companion object {
         private const val EDGE_TOLERANCE = 0.01f
         private const val FLOOR_TOLERANCE = 0.1f
+        private const val WALL_REACH = 0.05f
+        private const val SAME_CONTACT_TOLERANCE = 0.05f
+        private const val MIN_CLIMB_PER_KICK = 0.25f
+        private const val MAX_CLIMB_TIME = 10f
+        private const val NO_CLIMB = Float.POSITIVE_INFINITY
+    }
+
+    private class WallContact {
+        var x = 0f
+        var y = 0f
+        var side = Facing.RIGHT
+        var flightTime = 0f
+        var takeOffX = 0f
+        var takeOffY = 0f
+        var found = false
+
+        fun isAt(other: WallContact): Boolean {
+            val tolerance = SAME_CONTACT_TOLERANCE * ConstVals.PPM
+            return side == other.side && abs(x - other.x) <= tolerance && abs(y - other.y) <= tolerance
+        }
     }
 
     private val ppm = ConstVals.PPM.toFloat()
@@ -33,6 +65,9 @@ class JumpPlanner(
     private val localArea = GameRectangle()
     private val worldArea = GameRectangle()
     private val worldLanding = GameRectangle()
+    private val takeOffContacts = OwnedArray { WallContact() }
+    private val climbContact = WallContact()
+    private var landingTime = 0f
 
     fun plan(
         facing: Facing,
@@ -45,7 +80,9 @@ class JumpPlanner(
             val candidate = candidates[i]
             val localX = facing.value * candidate.x * ppm
             val localY = candidate.y * ppm
+            startAtOwner(direction)
             if (!flies(direction, localX, localY, goal)) continue
+            out.facing = facing
             GravityFrame.velocityToWorld(direction, localX, localY, out.worldVelocity)
             return true
         }
@@ -53,11 +90,213 @@ class JumpPlanner(
     }
 
     /**
+     * Plans the arcs of [plan] first. When all fail, each arc that touched a wall face goes on with wall kicks, also the
+     * arcs that start away from [facing], and the quickest climb to the [goal] wins. [minLandingY] is the lowest local y
+     * that [goal] accepts: an arc that falls below it with no wall face left to find stops early.
+     */
+    fun planWithKicks(
+        facing: Facing,
+        direction: Direction,
+        candidates: Array<Vector2>,
+        minLandingY: Float,
+        goal: (landing: GameRectangle) -> Boolean,
+        out: JumpPlan
+    ): Boolean {
+        takeOffContacts.clear()
+        val reachesGoalDirectly = fliesFromTakeOff(
+            facing = facing,
+            direction = direction,
+            candidates = candidates,
+            minLandingY = minLandingY,
+            goal = goal,
+            out = out
+        ) || fliesFromTakeOff(
+            facing = facing.opposite(),
+            direction = direction,
+            candidates = candidates,
+            minLandingY = minLandingY,
+            goal = goal,
+            out = out
+        )
+        if (reachesGoalDirectly) return true
+
+        var quickest = NO_CLIMB
+        for (i in 0 until takeOffContacts.size) {
+            val contact = takeOffContacts[i]
+            if (isRepeated(i)) continue
+            val time = climbTime(
+                direction = direction,
+                start = contact,
+                minLandingY = minLandingY,
+                goal = goal
+            )
+            if (time >= quickest) continue
+            quickest = time
+            out.facing = if (contact.takeOffX > 0f) Facing.RIGHT else Facing.LEFT
+            GravityFrame.velocityToWorld(
+                direction = direction,
+                localX = contact.takeOffX,
+                localY = contact.takeOffY,
+                out = out.worldVelocity
+            )
+        }
+        return quickest < NO_CLIMB
+    }
+
+    /**
+     * Plans the kick from the wall on [side] that the owner touches now. False when the arc at ([localVelocityX],
+     * [localVelocityY]) reaches the [goal] without a kick, or when no chain of kicks reaches it.
+     */
+    fun planKick(
+        side: Facing,
+        direction: Direction,
+        localVelocityX: Float,
+        localVelocityY: Float,
+        minLandingY: Float,
+        goal: (landing: GameRectangle) -> Boolean,
+        out: JumpPlan
+    ): Boolean {
+        val kick = wallKick!!
+        startAtOwner(direction)
+        val face = findClingFace(direction, side)
+        if (face == GroundProbe.NO_WALL) return false
+        climbContact.x = if (side == Facing.RIGHT) face - arc.getWidth() else face
+        climbContact.y = arc.getY()
+        climbContact.side = side
+        climbContact.flightTime = 0f
+        val reachesGoalWithoutKick = flies(
+            direction = direction,
+            startX = localVelocityX,
+            startY = localVelocityY,
+            goal = goal,
+            minLandingY = minLandingY
+        )
+        if (reachesGoalWithoutKick) return false
+        val time = climbTime(
+            direction = direction,
+            start = climbContact,
+            minLandingY = minLandingY,
+            goal = goal
+        )
+        if (time == NO_CLIMB) return false
+        out.facing = side.opposite()
+        GravityFrame.velocityToWorld(
+            direction = direction,
+            localX = out.facing.value * kick.speedAway * ppm,
+            localY = kick.speedUp * ppm,
+            out = out.worldVelocity
+        )
+        return true
+    }
+
+    /** True while the owner touches a wall face on [side] that it can cling to. */
+    fun canCling(side: Facing, direction: Direction): Boolean {
+        startAtOwner(direction)
+        return findClingFace(direction, side) != GroundProbe.NO_WALL
+    }
+
+    private fun fliesFromTakeOff(
+        facing: Facing,
+        direction: Direction,
+        candidates: Array<Vector2>,
+        minLandingY: Float,
+        goal: (GameRectangle) -> Boolean,
+        out: JumpPlan
+    ): Boolean {
+        for (i in 0 until candidates.size) {
+            val contact = takeOffContacts.add()
+            contact.takeOffX = facing.value * candidates[i].x * ppm
+            contact.takeOffY = candidates[i].y * ppm
+            startAtOwner(direction)
+            val reachesGoal = flies(
+                direction = direction,
+                startX = contact.takeOffX,
+                startY = contact.takeOffY,
+                goal = goal,
+                minLandingY = minLandingY,
+                contact = contact
+            )
+            if (!reachesGoal) continue
+            out.facing = facing
+            GravityFrame.velocityToWorld(
+                direction = direction,
+                localX = contact.takeOffX,
+                localY = contact.takeOffY,
+                out = out.worldVelocity
+            )
+            return true
+        }
+        return false
+    }
+
+    private fun isRepeated(index: Int): Boolean {
+        val contact = takeOffContacts[index]
+        if (!contact.found) return true
+        for (i in 0 until index) {
+            val earlier = takeOffContacts[i]
+            if (earlier.found && contact.isAt(earlier)) return true
+        }
+        return false
+    }
+
+    /** The time of the chain of clings and kicks from [start] to the [goal], or [NO_CLIMB]. */
+    private fun climbTime(
+        direction: Direction,
+        start: WallContact,
+        minLandingY: Float,
+        goal: (GameRectangle) -> Boolean
+    ): Float {
+        val kick = wallKick!!
+        val slide = kick.clingFallSpeed * kick.clingDuration * ppm
+        var time = start.flightTime
+        var clingX = start.x
+        var clingY = start.y
+        var side = start.side
+        while (time < MAX_CLIMB_TIME) {
+            arc.setX(clingX)
+            arc.setY(clingY - slide)
+            if (hitsSolidOrDeath(direction) || findClingFace(direction, side) == GroundProbe.NO_WALL) return NO_CLIMB
+            time += kick.clingDuration
+
+            val kickX = -side.value * kick.speedAway * ppm
+            val reachesGoal = flies(
+                direction = direction,
+                startX = kickX,
+                startY = kick.speedUp * ppm,
+                goal = goal,
+                minLandingY = minLandingY,
+                contact = climbContact,
+                stopAtContact = true
+            )
+            if (reachesGoal) return time + landingTime
+            if (!climbContact.found || climbContact.y < clingY + MIN_CLIMB_PER_KICK * ppm) return NO_CLIMB
+            time += climbContact.flightTime
+            clingX = climbContact.x
+            clingY = climbContact.y
+            side = climbContact.side
+        }
+        return NO_CLIMB
+    }
+
+    private fun startAtOwner(direction: Direction) {
+        GravityFrame.toLocal(direction, owner.body.getBounds(bodyBounds), arc)
+    }
+
+    /**
      * A step that hits a solid keeps only its vertical part, as `MegaCollisionHandler` slides the body along a wall
      * face with its sideways velocity kept; the arc fails only when that still hits a solid, or when it touches DEATH.
+     * The arc starts at the place of [arc]. [contact] gets the first wall face that it could cling to while it falls.
      */
-    private fun flies(direction: Direction, startX: Float, startY: Float, goal: (GameRectangle) -> Boolean): Boolean {
-        GravityFrame.toLocal(direction, owner.body.getBounds(bodyBounds), arc)
+    private fun flies(
+        direction: Direction,
+        startX: Float,
+        startY: Float,
+        goal: (GameRectangle) -> Boolean,
+        minLandingY: Float = Float.NEGATIVE_INFINITY,
+        contact: WallContact? = null,
+        stopAtContact: Boolean = false
+    ): Boolean {
+        contact?.found = false
         val tolerance = EDGE_TOLERANCE * ppm
         val step = fixedStep()
         val pull = gravity * ppm
@@ -67,6 +306,8 @@ class JumpPlanner(
         var velocityY = startY
         var time = 0f
         while (time < maxFlightTime) {
+            val seeksWall = contact != null && !contact.found
+            if (velocityY <= 0f && !seeksWall && arc.getY() + tolerance < minLandingY) return false
             velocityY = (velocityY - pull * step).coerceIn(-clampY, clampY)
             velocityX = velocityX.coerceIn(-clampX, clampX)
             val oldFoot = arc.getY()
@@ -82,17 +323,50 @@ class JumpPlanner(
                 if (surface != GroundProbe.NO_GROUND) {
                     arc.setY(surface)
                     if (touchesBlockingSolid(direction)) arc.translate(-stepX, 0f)
+                    landingTime = time
                     return lands(direction, goal)
                 }
             }
 
             if (touchesDeath(direction)) return false
-            if (touchesBlockingSolid(direction)) {
-                arc.translate(-stepX, 0f)
-                if (hitsSolidOrDeath(direction)) return false
-            }
+            if (!touchesBlockingSolid(direction)) continue
+            arc.translate(-stepX, 0f)
+            if (hitsSolidOrDeath(direction)) return false
+            if (!seeksWall || velocityY > 0f) continue
+            recordClingFace(
+                direction = direction,
+                side = if (stepX > 0f) Facing.RIGHT else Facing.LEFT,
+                time = time,
+                contact = contact!!
+            )
+            if (stopAtContact && contact.found) return false
         }
         return false
+    }
+
+    private fun recordClingFace(direction: Direction, side: Facing, time: Float, contact: WallContact) {
+        val face = findClingFace(
+            direction = direction,
+            side = side
+        )
+        if (face == GroundProbe.NO_WALL) return
+        contact.found = true
+        contact.x = if (side == Facing.RIGHT) face - arc.getWidth() else face
+        contact.y = arc.getY()
+        contact.side = side
+        contact.flightTime = time
+    }
+
+    private fun findClingFace(direction: Direction, side: Facing): Float {
+        val tolerance = EDGE_TOLERANCE * ppm
+        val reach = WALL_REACH * ppm + maxSpeedForward * ppm * fixedStep()
+        val stripX = if (side == Facing.RIGHT) arc.getMaxX() - tolerance else arc.getX() - reach
+        localArea.set(stripX, arc.getY() + tolerance, reach + tolerance, arc.getHeight() - 2f * tolerance)
+        return probe.findClingFace(
+            area = GravityFrame.toWorld(direction, localArea, worldArea),
+            direction = direction,
+            side = side
+        )
     }
 
     private fun lands(direction: Direction, goal: (GameRectangle) -> Boolean): Boolean {
