@@ -47,6 +47,14 @@ Refinements of the design:
   kick gains height and the target is still above, within a simulated-time bound.
 - Direct arcs are planned first, and a jump that still reaches its goal without a kick does not cling.
 
+## After the review (2026-12-22)
+
+- A jump up to the player plans kicks only when the ground toward the target is a wall or a pit. While the `Met` can
+  walk on, it plans direct jumps only, so `platform_jump` plays as before.
+- So the `Met` of `storm_pump_house` stays below its 1-tile ladder hole, as before the branch (owner accepted the
+  recommendation through "go with recs on all"; open to change after the play test).
+- Kick chains work in shafts up to 4 tiles wide.
+
 ## Related
 
 - #379: a desperate `Met` at a pit shows `NoHelmetRun` for 1 frame (open).
