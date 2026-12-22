@@ -73,7 +73,7 @@ enum class WilyMechFistState {
  * commands it ([punch], [slam], [ram], [moveAway], [returnToRest], [releaseStuck]); the fist runs the motion of each command.
  *
  * The first pair rises with the mech: in [WilyMechFistState.STAND_UP] the boss places the fist ([standUp]), it hurts
- * nobody and takes no damage; [startFight] then lights the rocket. A replacement comes out of the socket under the
+ * nobody and takes no damage; [startFight] then lights the rocket. A replacement comes folded out of the socket under the
  * shoulder pod ([WilyMechFistState.ENTERING], [WilyMechFistRespawn]), as harmless, and rests when it has settled.
  *
  * The glow rule (owner, 2026-12-18): the fist hurts on touch while its rocket glow or its punch flame shows, and in the
@@ -143,6 +143,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private val SOCKET_SPARK_KEYS = kotlin.Array(WilyMechFistRespawn.SPARKS) { "socket_spark_$it" }
         private val SOCKET_STEAM_KEYS = kotlin.Array(WilyMechFistRespawn.STEAMS) { "socket_steam_$it" }
         private const val SOCKET_LAMP = "socket_lamp"
+        private const val SOCKET_HATCH = "socket_hatch"
         private const val WHITE_REGION = "white"
         private val LAMP_COLOR = Color.valueOf("FF3800")
         private val LAMP_BRIGHT_COLOR = Color.valueOf("FFB890")
@@ -166,6 +167,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private val downGlowFrames = Array<TextureRegion>()
         private val dustFrames = Array<TextureRegion>()
         private val socketSparkFrames = Array<TextureRegion>()
+        private val socketHatchFrames = Array<TextureRegion>()
+        private val unfoldFrames = Array<TextureRegion>()
         private val regions = ObjectMap<String, TextureRegion>()
     }
 
@@ -261,6 +264,20 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             val sparkSize = WilyMechStandUp.LINK_SPARK_CELL_SIZE
             for (i in 0 until WilyMechStandUp.LINK_SPARK_FRAMES) socketSparkFrames.add(
                 TextureRegion(spark, i * sparkSize, 0, sparkSize, sparkSize)
+            )
+            val hatch = atlas.findRegion(WilyMechFistRespawn.HATCH_REGION)
+            for (i in 0 until WilyMechFistRespawn.HATCH_FRAMES) socketHatchFrames.add(
+                TextureRegion(
+                    hatch,
+                    i * WilyMechFistRespawn.HATCH_CELL_WIDTH,
+                    0,
+                    WilyMechFistRespawn.HATCH_CELL_WIDTH,
+                    WilyMechFistRespawn.HATCH_CELL_HEIGHT
+                )
+            )
+            val unfold = atlas.findRegion(WilyMechFistRespawn.UNFOLD_REGION)
+            for (i in 0 until WilyMechFistRespawn.UNFOLD_FRAMES) unfoldFrames.add(
+                TextureRegion(unfold, i * sideCellWidth, 0, sideCellWidth, sideCellHeight)
             )
             regions.put(
                 WHITE_REGION,
@@ -507,6 +524,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         val from = respawnTime
         respawnTime += delta
         placeRespawning()
+        if (WilyMechFistRespawn.notchIn(from, respawnTime)) services.audio.playSound(SoundAsset.SMB3_BUMP_SOUND, false)
+        if (WilyMechStandUp.beatIn(WilyMechFistRespawn.PUSH_END, from, respawnTime))
+            services.audio.playSound(SoundAsset.CAPSULE_AIM_LOCK_SOUND, false)
         if (WilyMechStandUp.beatIn(WilyMechFistRespawn.IGNITE_TIME, from, respawnTime))
             services.audio.playSound(SoundAsset.JET_SOUND, false)
         if (respawnTime < WilyMechFistRespawn.END) return
@@ -520,7 +540,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     private fun placeRespawning() {
         center.y = WilyMechFistRespawn.cellY(respawnTime) + WilyMechFistMotion.SIDE_CENTER_IN_CELL_Y
-        lightFrame = WilyMechFistRespawn.lightFrame(respawnTime)
+        lightFrame = LIT_FRAME
     }
 
     private fun mirrorX(x: Float) = WilyMechFistMotion.mirrorX(
@@ -791,6 +811,12 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             .preProcess { _, sprite -> placeFlame(sprite) }
             .sprite(DUST, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 3)))
             .preProcess { _, sprite -> placeDust(sprite) }
+            .sprite(
+                SOCKET_HATCH,
+                GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.SOCKET_HATCH_DRAW_VALUE))
+                    .apply { usesBodyDrawOffset = false }
+            )
+            .preProcess { _, sprite -> placeSocketHatch(sprite) }
             .sprite(SOCKET_LAMP, socketFxSprite())
             .preProcess { _, sprite -> placeSocketLamp(sprite) }
         for (i in 0 until WilyMechFistRespawn.STEAMS) builder
@@ -805,6 +831,23 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private fun socketFxSprite() =
         GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.SOCKET_FX_DRAW_VALUE))
             .apply { usesBodyDrawOffset = false }
+
+    private fun placeSocketHatch(sprite: GameSprite) {
+        val frame = if (state == WilyMechFistState.ENTERING) WilyMechFistRespawn.hatchFrame(respawnTime) else -1
+        sprite.hidden = frame < 0
+        if (sprite.hidden) return
+        sprite.setRegion(socketHatchFrames[frame])
+        val width = WilyMechFistRespawn.HATCH_CELL_WIDTH
+        placeArt(
+            sprite = sprite,
+            artX = if (side == WilyMechSide.LEFT) WilyMechFistRespawn.HATCH_X
+            else mirrorX(WilyMechFistRespawn.HATCH_X) - width,
+            artY = WilyMechFistRespawn.HATCH_Y,
+            width = width,
+            height = WilyMechFistRespawn.HATCH_CELL_HEIGHT
+        )
+        sprite.setFlip(side == WilyMechSide.RIGHT, false)
+    }
 
     private fun placeSocketLamp(sprite: GameSprite) {
         sprite.hidden = state != WilyMechFistState.ENTERING
@@ -896,6 +939,11 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         } else when (state) {
             WilyMechFistState.STUCK -> regions[SIDE_STUCK]
             WilyMechFistState.TELL, WilyMechFistState.RAM_HOLD -> sideTellFrames[blink]
+            WilyMechFistState.ENTERING -> {
+                val frame = WilyMechFistRespawn.unfoldFrame(respawnTime)
+                if (frame < 0) sideLightFrames[LIT_FRAME] else unfoldFrames[frame]
+            }
+
             else -> sideLightFrames[lightFrame]
         }
     }
