@@ -97,7 +97,10 @@ open class Spike(services: MegaServices) : MegaGameEntity(services), IChildEntit
 
     private val defaultCullEvents = standardCullEvents()
     private val cullEvents = ObjectSet<Any>()
-    private val cullOnEvents = CullableOnEvent({ cullEvents.contains(it.key) }, cullEvents)
+    private val cullOnEvents = CullableOnEvent(
+        cullOnEvent = { cullEvents.contains(it.key) },
+        eventKeyMask = cullEvents
+    )
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
