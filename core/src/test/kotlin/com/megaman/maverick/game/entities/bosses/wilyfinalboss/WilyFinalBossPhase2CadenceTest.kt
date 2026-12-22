@@ -41,9 +41,10 @@ private const val SPOT_STILL_MAX = 0.6f
 
 /**
  * The volleys a minute stay at least this many: the clock runs in the tells too, so the shorter hovers keep about the
- * rate of `b686f4dfc` (3.5 normal, 3.9 hard).
+ * rate of `b686f4dfc` (3.5 normal, 3.9 hard). The slower slingshot (owner, 2026-12-21) took the hard frenzy from 3 to
+ * 2.8, as the clock holds in an attack.
  */
-private const val MIN_VOLLEYS_PER_MINUTE = 3f
+private const val MIN_VOLLEYS_PER_MINUTE = 2.75f
 
 private class CadenceRun(val gaps: List<Float>, val spotStills: List<Float>, val seconds: Float)
 

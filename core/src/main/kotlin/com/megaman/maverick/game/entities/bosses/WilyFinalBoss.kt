@@ -4222,7 +4222,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
          */
         const val CHARGE_MIN_TARGET_Y = 6f
 
-        // The slingshot: the hull tucks its claws, drops at the room center to the low line, and snaps; then it goes
+        // The slingshot: the hull tucks its claws, drops at the room center to its start, and snaps; then it goes
         // back to the center and rises. The claw flies out in SHOOT, whatever the distance
         const val SLINGSHOT_GATHER_DURATION = 0.5f
         const val SLINGSHOT_TUCK_Y = -0.5f
@@ -4239,8 +4239,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val SLINGSHOT_STRAIN_DURATION_HARD = 0.45f
         const val SLINGSHOT_SHAKE_STEP = 0.05f
         const val SLINGSHOT_COIL_DURATION = 0.1f
-        const val SLINGSHOT_SNAP_DURATION = 0.33f
-        const val SLINGSHOT_SNAP_DURATION_HARD = 0.3f
+
+        /** The top speed of a snap, in tiles per second: a little over Mega Man's slide. */
+        const val SLINGSHOT_SNAP_SPEED = 11f
+        const val SLINGSHOT_SNAP_SPEED_HARD = 13f
         const val SLINGSHOT_SETTLE_DURATION = 0.45f
         const val SLINGSHOT_SETTLE_DURATION_HARD = 0.35f
 
@@ -5816,10 +5818,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private fun slingshotClaw() = if (slingshotUsesLeft) leftTentacle else rightTentacle
 
         /**
-         * The slingshot ([WilyCapsuleSlingshot] picks the places): the hull tucks its claws and drops to the low line at
-         * the room center, then snaps. In each snap a claw shoots out and plants, the hull strains away from it, holds for
-         * a moment, snaps along, and settles while the claw lets go. A fake only strains; the other claw then plants
-         * for the snap. At the end the hull goes back to the center and rises to its station.
+         * The slingshot ([WilyCapsuleSlingshot] picks the places): the hull tucks its claws and drops to its start at the
+         * room center, then snaps. In each snap a claw shoots out and plants, the hull strains straight back from it, holds
+         * for a moment, flies to it on the same line, and settles while the claw lets go. A fake only strains; the other
+         * claw then plants for the snap. When the next line has no good start here, the hull first goes back to the
+         * center (RECENTER, DESCEND). At the end it goes back to the center and rises to its station.
          */
         private fun updateSlingshot(phase2StateMachine: StateMachine<WilyPhase2State>, delta: Float) {
             val anchor = hullMotion.anchor
@@ -5831,29 +5834,13 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     if (slingshotTimer.isFinished()) slingshotPhase = SlingshotPhase.DESCEND
                 }
 
-                SlingshotPhase.DESCEND -> {
-                    val lowPoint = GameObjectPools.fetch(Vector2::class).set(centerX, slingshotLineY())
-                    if (stepAnchorToward(lowPoint, Phase2ConstVals.SLINGSHOT_DESCEND_SPEED, delta))
-                        slingshotPhase = SlingshotPhase.SHOOT
-                }
+                SlingshotPhase.DESCEND -> if (slingshotRestartsHere() ||
+                    stepAnchorToward(slingshotStart(), Phase2ConstVals.SLINGSHOT_DESCEND_SPEED, delta)
+                ) slingshotPhase = SlingshotPhase.SHOOT
 
                 SlingshotPhase.SHOOT -> if (!slingshotShot) shootSlingshotClaw()
                 else if (slingshotClaw()?.planted == true) {
                     slingshotShot = false
-                    if (!slingshotFaking) slingshot.lockLanding(
-                        hull = anchor,
-                        megaman = targetPlayer.body.getBounds(),
-                        velocity = targetPlayer.body.physics.velocity,
-                        room = room,
-                        grounds = groundBlocks,
-                        lineY = slingshotLineY()
-                    )
-                    slingshot.planStrain(
-                        hull = anchor,
-                        megaman = targetPlayer.body.getCenter(),
-                        room = room,
-                        lineY = slingshotLineY()
-                    )
                     slingshotFrom.set(anchor)
                     slingshotTimer.resetDuration(
                         if (hardMode) Phase2ConstVals.SLINGSHOT_STRAIN_DURATION_HARD
@@ -5868,7 +5855,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     anchor.set(slingshotFrom).lerp(slingshot.strain, 1f - left * left * left)
                     if (!slingshotTimer.isFinished()) {
                         val step = (slingshotTimer.time / Phase2ConstVals.SLINGSHOT_SHAKE_STEP).toInt()
-                        anchor.x += if (step % 2 == 0) ConstVals.GAME_PX_PER_NES_PX else -ConstVals.GAME_PX_PER_NES_PX
+                        val shake = GameObjectPools.fetch(Vector2::class).set(slingshot.stop).sub(slingshotFrom).nor()
+                            .scl(ConstVals.GAME_PX_PER_NES_PX.toFloat())
+                        if (step % 2 == 0) anchor.add(shake) else anchor.sub(shake)
                     } else if (slingshotFaking) slingshotPhase = SlingshotPhase.SHOOT
                     else {
                         slingshotPhase = SlingshotPhase.COIL
@@ -5881,8 +5870,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     if (!slingshotTimer.isFinished()) return
                     slingshotPhase = SlingshotPhase.SNAP
                     slingshotTimer.resetDuration(
-                        if (hardMode) Phase2ConstVals.SLINGSHOT_SNAP_DURATION_HARD
-                        else Phase2ConstVals.SLINGSHOT_SNAP_DURATION
+                        slingshot.snapDuration(
+                            if (hardMode) Phase2ConstVals.SLINGSHOT_SNAP_SPEED_HARD
+                            else Phase2ConstVals.SLINGSHOT_SNAP_SPEED
+                        )
                     )
                     slingshotGhostCount = 0
                     slingshotGhostTime = 0f
@@ -5893,9 +5884,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     slingshotTimer.update(delta)
                     trailSlingshotGhost(delta)
                     slingshot.snapPoint(
-                        ratio = slingshotTimer.getRatio(),
-                        room = room,
-                        lineY = slingshotLineY(),
+                        time = slingshotTimer.time,
+                        duration = slingshotTimer.duration,
                         out = anchor
                     )
                     if (!slingshotTimer.isFinished()) return
@@ -5915,9 +5905,15 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 }
 
                 SlingshotPhase.RECENTER -> {
-                    val center = GameObjectPools.fetch(Vector2::class).set(centerX, anchor.y)
+                    if (slingshotRestartsHere()) {
+                        slingshotPhase = SlingshotPhase.SHOOT
+                        return
+                    }
+                    val snapsLeft = slingshotSnap < slingshotSnapCount
+                    val center = GameObjectPools.fetch(Vector2::class)
+                        .set(if (snapsLeft) slingshotStart().x else centerX, anchor.y)
                     if (stepAnchorToward(center, Phase2ConstVals.SLINGSHOT_RECENTER_SPEED, delta))
-                        slingshotPhase = SlingshotPhase.ASCEND
+                        slingshotPhase = if (snapsLeft) SlingshotPhase.DESCEND else SlingshotPhase.ASCEND
                 }
 
                 SlingshotPhase.ASCEND -> {
@@ -5929,6 +5925,27 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 }
             }
         }
+
+        private fun slingshotStart() = slingshot.startPoint(
+            megaman = targetPlayer.body.getBounds(),
+            room = room,
+            lineY = slingshotLineY(),
+            out = GameObjectPools.fetch(Vector2::class)
+        )
+
+        private fun slingshotStartsWell() = slingshot.startsWell(
+            hull = hullMotion.anchor,
+            megaman = targetPlayer.body.getBounds(),
+            room = room,
+            lineY = slingshotLineY()
+        )
+
+        /**
+         * Whether a hull on its way back to a start between two snaps can snap from where it is: so it never comes down at
+         * the center on a Mega Man who dropped to the floor.
+         */
+        private fun slingshotRestartsHere() =
+            slingshotSnap in 1 until slingshotSnapCount && slingshotStartsWell()
 
         /** Leaves a ghost where the hull is, once per ghost step; the oldest one goes. */
         private fun trailSlingshotGhost(delta: Float) {
@@ -5950,15 +5967,25 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /**
          * Aims at Mega Man and shoots the claw, once that claw is idle. The snap after a fake uses the other claw, and the
-         * fake claw lets go as it shoots.
+         * fake claw lets go as it shoots. With no good start here, the hull goes back to one, and lets go of a fake.
          */
         private fun shootSlingshotClaw() {
             val anchor = hullMotion.anchor
+            if (!slingshotStartsWell()) {
+                if (slingshotFaking) {
+                    slingshotClaw()?.releaseHold()
+                    slingshotFaking = false
+                    slingshotFakeSnap = Phase2ConstVals.SLINGSHOT_NO_FAKE
+                }
+                slingshotPhase = SlingshotPhase.RECENTER
+                return
+            }
             val fakes = slingshotSnap == slingshotFakeSnap && !slingshotFaking && slingshot.aimFake(
                 hull = anchor,
-                megamanX = targetPlayer.body.getCenter().x,
+                megaman = targetPlayer.body.getCenter(),
                 room = room,
-                grounds = groundBlocks
+                grounds = groundBlocks,
+                lineY = slingshotLineY()
             )
             if (!fakes) slingshot.aim(
                 hull = anchor,
