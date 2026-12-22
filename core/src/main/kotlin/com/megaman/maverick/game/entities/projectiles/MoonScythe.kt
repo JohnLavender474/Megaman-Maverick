@@ -106,7 +106,8 @@ class MoonScythe(services: MegaServices) : AbstractProjectile(services), IAnimat
 
     override fun hitShield(shieldFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
         val entity = shieldFixture.getEntity()
-        if (entity.isAny(MoonScythe::class, SharpStar::class, Asteroid::class, WilyCapsuleBarrel::class)) return
+        if (entity.isAny(MoonScythe::class, SharpStar::class, Asteroid::class)) return
+        if (WilyCapsuleBarrel.cutsThrough(shieldFixture, thisShape)) return
         hit(thisShape, otherShape)
     }
 
