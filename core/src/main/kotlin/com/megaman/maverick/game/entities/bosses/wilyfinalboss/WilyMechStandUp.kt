@@ -8,11 +8,10 @@ import kotlin.math.sqrt
 /**
  * The timeline of the phase 2 to 3 transition, in seconds from its start: the capsule drifts to the dock, the mech
  * rises in 3 heaves (lying silhouette to standing in shadow), the capsule docks and its broken barrels blink in whole,
- * the veins grow out and plug in, the light levels step up to lit with a white screen flash, the fists smash the room
- * flat (the two arena platforms, the bumps of the floor and the wall steps) and return to rest, and the jaw plate
- * closes. Nothing in it hurts: the boss
- * and the fists keep every fixture off until [END]. The fists stay dormant in the lit mech, also for the smash, and
- * power on while the plate closes ([FIST_POWER_ON_TIME]).
+ * the light levels step up to lit with the reactor's glow and a white screen flash, the fists smash the room flat (the
+ * two arena platforms, the bumps of the floor and the wall steps) and return to rest, and the jaw plate closes. Nothing
+ * in it hurts: the boss and the fists keep every fixture off until [END]. The fists stay dormant in the lit mech, also
+ * for the smash, and power on while the plate closes ([FIST_POWER_ON_TIME]).
  */
 object WilyMechStandUp {
 
@@ -31,23 +30,13 @@ object WilyMechStandUp {
      * become fixed at the beginning of a phase"): the capsule sits at the dock, still, from [DRIFT_DUR], and no heave
      * shakes the camera any more. The blink is the one of the fight ([WilyCapsuleBarrel.BLINK_IN_DURATION]). At its
      * end, [BARRELS_MENDED_TIME], every barrel is whole with full health, also one that was only damaged, and the
-     * complete sound plays once. It ends at [LINK_END], before the light steps up and the smash draw the eye, and
-     * [END] is 3.3 s later.
+     * complete sound plays once. The mech stands still in its shadow meanwhile; the light steps up and the smash draw
+     * the eye only after it, and [END] is 3.3 s later.
      */
     const val BARRELS_BLINK_TIME = DOCK_TIME
     const val BARRELS_MENDED_TIME = BARRELS_BLINK_TIME + WilyCapsuleBarrel.BLINK_IN_DURATION
 
-    const val LINK_START = DOCK_TIME
-    const val LINK_DUR = 1f
-    const val LINK_END = LINK_START + LINK_DUR
-
-    /** The frames of the link spark at a vein's port end, once, as the vein plugs in. */
-    const val LINK_SPARK_REGION = "phase_3/mech/vein/link_spark"
-    const val LINK_SPARK_CELL_SIZE = 16
-    const val LINK_SPARK_FRAMES = 3
-    const val LINK_SPARK_FRAME_DUR = 0.06f
-
-    const val LEVEL_2_TIME = LINK_END
+    const val LEVEL_2_TIME = BARRELS_MENDED_TIME
     const val LEVEL_3_TIME = LEVEL_2_TIME + 0.4f
 
     /** Light level 4 (lit), the spikes over the ceiling tiles, and the white screen flash. */
@@ -144,16 +133,13 @@ object WilyMechStandUp {
         }
     }
 
-    /** The time when the vein joint of [step] (0 at the head) shows: the veins grow out over the link window. */
-    fun jointLinkTime(step: Int, maxStep: Int) = LINK_START + step * LINK_DUR / (maxStep + 1)
-
     private const val REACTOR_GLOW_DUR = 0.85f
 
     fun reactorLit(glowTime: Float) = glowTime >= 0.3f && glowTime < 0.725f
 
-    /** Time into the reactor glow once the veins have linked, or -1 outside the glow. */
-    fun pulseTime(time: Float): Float {
-        val t = time - LINK_END
+    /** Time into the reactor glow, which starts as the light steps up, or -1 outside the glow. */
+    fun reactorGlowTime(time: Float): Float {
+        val t = time - LEVEL_2_TIME
         return if (t >= 0f && t < REACTOR_GLOW_DUR) t else -1f
     }
 
