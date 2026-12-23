@@ -131,8 +131,11 @@ class GauntletMasterStartTest : DescribeSpec({
     describe("GauntletMaster on a move to a room with no transition") {
         fun stars() = MegaGameEntities.getOfTag(Starkner.TAG).map { it }
 
+        fun sendMoveTo(roomName: String, gauntlet: GauntletMaster = master) =
+            gauntlet.onEvent(Event(EventType.SET_TO_ROOM_NO_TRANS, props(ConstKeys.ROOM pairTo room(roomName))))
+
         fun moveTo(roomName: String) {
-            master.onEvent(Event(EventType.SET_TO_ROOM_NO_TRANS, props(ConstKeys.ROOM pairTo room(roomName))))
+            sendMoveTo(roomName)
             engine.update(0.1f)
             engine.update(0f)
         }
@@ -169,17 +172,57 @@ class GauntletMasterStartTest : DescribeSpec({
         it("keeps the wave when the room is its own") {
             val unlocks = countUnlocks()
             moveTo("gauntlet")
-            val before = stars()
+            val star = stars().first()
 
-            moveTo("gauntlet")
+            sendMoveTo("gauntlet")
 
-            stars() shouldBe before
-            // A star whose map object id is alive does not spawn again, so a restarted wave is empty and unlocks.
+            star.existenceState shouldBe EntityExistenceState.LIVE
+            engine.update(0.1f)
+            engine.update(0f)
             unlocks() shouldBe 0
-            before.first().destroy()
+            star.destroy()
             engine.update(0f)
             engine.update(0f)
             unlocks() shouldBe 1
+        }
+
+        it("starts at wave 1 again after wave 2") {
+            val gauntlet = GauntletMaster(services)
+            gauntlet.spawn(
+                props(
+                    ConstKeys.ROOM pairTo "pair",
+                    ConstKeys.KEY pairTo "pair_key",
+                    "${ConstKeys.START}_${ConstKeys.DELAY}" pairTo 0f,
+                    "${ConstKeys.WAVE}_1_1" pairTo star(id = 8, hardModeOnly = false),
+                    "${ConstKeys.WAVE}_2_1" pairTo star(id = 9, hardModeOnly = false)
+                )
+            ) shouldBe true
+            engine.update(0f)
+            fun ids() = stars().map { it.mapObjectId }
+            fun run() = repeat(15) { engine.update(0.1f) }
+            sendMoveTo(
+                roomName = "pair",
+                gauntlet = gauntlet
+            )
+            run()
+            ids() shouldBe listOf(8)
+            stars().first().destroy()
+            run()
+            ids() shouldBe listOf(9)
+
+            sendMoveTo(
+                roomName = "hall",
+                gauntlet = gauntlet
+            )
+            run()
+            ids() shouldBe emptyList()
+            sendMoveTo(
+                roomName = "pair",
+                gauntlet = gauntlet
+            )
+            run()
+
+            ids() shouldBe listOf(8)
         }
 
         it("stays cleared") {

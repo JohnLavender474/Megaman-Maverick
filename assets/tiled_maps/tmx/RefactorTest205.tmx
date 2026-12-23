@@ -183,7 +183,7 @@
  </objectgroup>
  <objectgroup id="7" name="hazards"/>
  <objectgroup id="8" name="children">
-  <object id="34" name="Starkner" x="1152" y="928" width="32" height="32">
+  <object id="34" name="Starkner" x="864" y="928" width="32" height="32">
    <properties>
     <property name="blackhole_duration" type="float" value="99999"/>
     <property name="floor" type="object" value="30"/>
@@ -191,7 +191,7 @@
     <property name="state" value="blackhole"/>
    </properties>
   </object>
-  <object id="35" name="Screwie" x="1352" y="1072" width="16" height="16">
+  <object id="35" name="Screwie" x="776" y="1072" width="16" height="16">
    <properties>
     <property name="spawn_blink" type="float" value="1"/>
    </properties>

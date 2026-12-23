@@ -191,7 +191,7 @@ class GauntletMaster(services: MegaServices) : MegaGameEntity(services), IEventL
                 val roomObject = event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)!!
                 if (roomObject.name != room && state != GauntletState.CLEARED) {
                     GameLogger.debug(TAG, "onEvent(): key=$key, SET_TO_ROOM_NO_TRANS: room=${roomObject.name}")
-                    destroyChildren()
+                    children.forEach { it.destroy() }
                     resetGauntlet()
                 }
                 startIfInRoom(roomObject)
@@ -209,14 +209,6 @@ class GauntletMaster(services: MegaServices) : MegaGameEntity(services), IEventL
         roomBounds.set(roomObject.rectangle)
         startTimer.reset()
         state = GauntletState.STARTING
-    }
-
-    // A room transition destroys all enemies, but a move to another room without one does not
-    private fun destroyChildren() {
-        children.forEach {
-            it.runnablesOnDestroy.remove(childRunnableKey)
-            it.destroy()
-        }
     }
 
     private fun resetGauntlet() {
