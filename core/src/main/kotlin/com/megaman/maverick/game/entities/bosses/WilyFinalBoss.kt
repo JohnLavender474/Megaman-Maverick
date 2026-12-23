@@ -6385,8 +6385,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val DOUBLE_PUNCH_DELAY = 0.5f
 
         /**
-         * The art px between Mega Man and the rest place of the only fist within which a ram becomes a slam: closer, the
-         * fist would line up on top of him.
+         * The art px between Mega Man and the launch place of the only fist within which a ram becomes a slam:
+         * closer, the fist would line up on top of him.
          */
         const val RAM_MIN_PLAYER_DISTANCE = 44f
 
@@ -7151,7 +7151,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (side == null) return false
             val fist = fistOf(side)?.takeIf { it.existenceState.liveNow && it.canRam() } ?: return false
             val farSide = playerSide().other()
-            if (side != farSide && playerAtRestPlace(side)) return startSlamInPlaceOfRam(fist)
+            if (side != farSide && playerAtLaunchPlace(side)) return startSlamInPlaceOfRam(fist)
             ramsLeft--
             fist.ram(
                 kind = nextRamKind,
@@ -7168,16 +7168,16 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         /** True when Mega Man is where the fist of [side] would line up on top of him. */
-        private fun playerAtRestPlace(side: WilyMechSide): Boolean {
+        private fun playerAtLaunchPlace(side: WilyMechSide): Boolean {
             val playerX = WilyMechFistMotion.toArtX(
                 room = room,
                 gameX = targetPlayer.body.getCenter().x
             )
-            val restX = WilyMechFistMotion.mirrorX(
-                x = WilyMechFistMotion.REST_X,
+            val launchX = WilyMechFistMotion.mirrorX(
+                x = WilyMechFistMotion.LAUNCH_X,
                 side = side
             )
-            return abs(playerX - restX) <= Phase3ConstVals.RAM_MIN_PLAYER_DISTANCE
+            return abs(playerX - launchX) <= Phase3ConstVals.RAM_MIN_PLAYER_DISTANCE
         }
 
         /**
