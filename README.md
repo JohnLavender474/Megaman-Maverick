@@ -337,6 +337,8 @@ comprehensive listing of the credits for the artwork used in this game.
   - Original by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Redrawn by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
   - Redrawn as a robot by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Moray Eel, Viperfish, Sting Coral
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - All other enemy sprites made by Capcom and sourced from https://www.spriters-resource.com/
 
 #### Hazards and Effects
