@@ -17,14 +17,16 @@ enum class WilyMechCard {
 /**
  * The stages of phase 3 by health (30 HP, one bar): each deals its [round] in order, and shows its [damageLevel] of the
  * damage art (0 clean, 1 and 2). A stage starts at the next idle, never inside a card ([WilyMechAttackPattern]).
- * [rams] and [cubes] are the counts of normal mode; hard mode adds one to each. [mouthPatterns] take turns.
+ * [levelRams] (of [WilyMechCard.PUNCH]), [diveRams] (of [WilyMechCard.DIVE_PUNCH]) and [cubes] are the counts of normal
+ * mode; hard mode adds one to each. [mouthPatterns] take turns.
  */
 enum class WilyMechHealthStage(
     val minHealth: Int,
     val damageLevel: Int,
     val idleDuration: Float,
     val idleDurationHard: Float,
-    val rams: Int,
+    val levelRams: Int,
+    val diveRams: Int,
     val cubes: Int,
     val mouthPatterns: Array<WilyMechMouthPattern>,
     val round: Array<WilyMechCard>
@@ -34,7 +36,8 @@ enum class WilyMechHealthStage(
         damageLevel = 0,
         idleDuration = 0.8f,
         idleDurationHard = 0.5f,
-        rams = 1,
+        levelRams = 1,
+        diveRams = 1,
         cubes = 3,
         mouthPatterns = gdxArrayOf(WilyMechMouthPattern.AIMED_FAN),
         round = gdxArrayOf(
@@ -50,7 +53,8 @@ enum class WilyMechHealthStage(
         damageLevel = 1,
         idleDuration = 0.6f,
         idleDurationHard = 0.4f,
-        rams = 2,
+        levelRams = 1,
+        diveRams = 2,
         cubes = 4,
         mouthPatterns = gdxArrayOf(WilyMechMouthPattern.ALTERNATING_GAPS, WilyMechMouthPattern.AIMED_FAN),
         round = gdxArrayOf(
@@ -67,7 +71,8 @@ enum class WilyMechHealthStage(
         damageLevel = 2,
         idleDuration = 0.45f,
         idleDurationHard = 0.3f,
-        rams = 2,
+        levelRams = 2,
+        diveRams = 2,
         cubes = 4,
         mouthPatterns = gdxArrayOf(WilyMechMouthPattern.SWEEP, WilyMechMouthPattern.ALTERNATING_GAPS),
         round = gdxArrayOf(
