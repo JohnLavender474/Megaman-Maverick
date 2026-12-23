@@ -44,7 +44,6 @@ import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs
 import io.mockk.every
 import kotlin.math.abs
@@ -159,13 +158,19 @@ class GravityBlockTest : DescribeSpec({
         )
     }
 
-    fun send(type: EventType) = services.events.submitEvent(Event(type, props(ConstKeys.ROOM pairTo currentRoom)))
+    fun send(type: EventType) = services.events.submitEvent(
+        Event(
+            key = type,
+            properties = props(ConstKeys.ROOM pairTo currentRoom)
+        )
+    )
 
     fun respawnIn(roomName: String) {
         currentRoom = room(roomName)
         gravity.set(Direction.UP)
         services.events.submitEvent(Event(EventType.LEVEL_RESET))
         frames(30)
+        withClue("blocks before the player is ready") { gravityBlocks().size shouldBe 0 }
         services.events.submitEvent(Event(EventType.PLAYER_READY))
         services.events.run()
         frames(1)

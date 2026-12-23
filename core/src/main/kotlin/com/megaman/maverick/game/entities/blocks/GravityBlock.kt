@@ -2,10 +2,10 @@ package com.megaman.maverick.game.entities.blocks
 
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
-import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
+import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.audio.AudioComponent
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Direction
@@ -46,9 +46,8 @@ import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.state.CrusherComponent
+import com.megaman.maverick.game.entities.utils.getRoomListCullingLogic
 import com.megaman.maverick.game.entities.utils.getStandardBodyDoUpdatePredicate
-import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
-import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getCenter
@@ -78,8 +77,8 @@ class GravityBlock(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             body.direction = value
         }
 
+    private val spawnRooms = ObjectSet<String>()
     private var innerBlock: Block? = null
-    private lateinit var spawnRoom: String
     private lateinit var regionKey: String
 
     override fun init(vararg params: Any) {
@@ -123,7 +122,8 @@ class GravityBlock(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             )
         )
 
-        spawnRoom = spawnProps.get(SpawnType.SPAWN_ROOM, String::class)!!
+        spawnRooms.clear()
+        spawnRooms.add(spawnProps.get(SpawnType.SPAWN_ROOM, String::class)!!)
         regionKey = spawnProps.getOrDefault(ConstKeys.REGION, MOON_CRATE, String::class)
     }
 
@@ -142,14 +142,9 @@ class GravityBlock(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     private fun defineCullablesComponent() = CullablesComponent(
         objectMapOf(
-            ConstKeys.CULL_EVENTS pairTo getStandardEventCullingLogic(
-                this,
-                objectSetOf(EventType.LEVEL_RESET, EventType.END_ROOM_TRANS, EventType.SET_TO_ROOM_NO_TRANS),
-                cull@{ event ->
-                    if (event.key == EventType.LEVEL_RESET) return@cull true
-                    val room = event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)!!.name
-                    return@cull room != spawnRoom
-                }
+            ConstKeys.CULL_EVENTS pairTo getRoomListCullingLogic(
+                entity = this,
+                rooms = spawnRooms
             )
         )
     )
