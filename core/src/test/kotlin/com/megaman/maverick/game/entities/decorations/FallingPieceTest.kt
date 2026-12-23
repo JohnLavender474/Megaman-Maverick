@@ -440,7 +440,7 @@ class FallingPieceTest : DescribeSpec({
                 camera.position.set(1000f * PPM, 0f, 0f)
                 services.events.submitEvent(Event(EventType.BEGIN_ROOM_TRANS))
                 services.events.run()
-                repeat((1.5f / DT).roundToInt()) { step(piece) }
+                repeat(((def.life - 0.2f) / DT).roundToInt()) { step(piece) }
                 piece.existenceState.liveAfterUpdate shouldBe true
             }
         }
