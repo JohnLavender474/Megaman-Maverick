@@ -37,7 +37,10 @@ import com.megaman.maverick.game.world.body.removeBodyLabel
 import com.megaman.maverick.game.world.body.removeFixtureLabel
 import kotlin.math.abs
 
-/** What a fist's block is: nothing, the one-way top of a stuck side fist ([WilyMechFistTop]), or the whole fist. */
+/**
+ * What a fist's block is: nothing, the one-way top of a stuck side fist ([WilyMechFistTop]), or the wide body of the
+ * fist ([WilyMechFistHull]).
+ */
 enum class WilyMechFistBlockShape { OFF, TOP, SOLID }
 
 /**

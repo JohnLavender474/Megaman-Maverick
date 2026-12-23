@@ -33,6 +33,7 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
+import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
@@ -43,9 +44,11 @@ import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistBlock
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistBlockShape
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistBox
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistCurves
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistFlame
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistGlowLook
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistHull
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistLane
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistMotion
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistPiece
@@ -76,8 +79,11 @@ import com.megaman.maverick.game.utils.MegaUtilMethods
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
+import com.megaman.maverick.game.world.body.Receivers
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
+import com.megaman.maverick.game.world.body.getEntity
+import com.megaman.maverick.game.world.body.setReceiver
 
 /** The steps of a phase 3 fist ([WilyMechFist]). */
 enum class WilyMechFistState {
@@ -98,18 +104,20 @@ enum class WilyMechFistState {
  * rocket catches [WilyMechFistCurves.IGNITE_LEAD] before the launch, and the fist speeds up and leaves smoke.
  *
  * The rule of the two colors (owner, 2026-12-23): a live fist is [solid] on all sides, in blue and in red, with the
- * same block and the same contact. The body of a blue fist does not hurt. While the fist burns red, from the ignition
- * to the hit, it [hurts] each player who touches it, also one who stands on it. In both colors it takes damage from
- * Mega Man's shots, on its whole art. In both colors, too, the rocket flame hurts on touch, as that of `RocketPlatform`
- * does ([flameFixtures], [WilyMechFistFlame]): a box on the bright core of the drawn glow, and 3 boxes on the drawn red
- * jet, with its red parts, for as long as the flame is drawn, so they are on while the fist is [solid]. A stuck fist, a
- * turn, a dormant fist (also when its rocket coughs in the power-on beat) and a defeated boss's fists show no flame and
- * have no flame damage. A solid fist that squeezes Mega Man hurts him once, and he passes through it
- * ([WilyMechFistBlock]); the flame still reaches him. A stuck fist is neither solid nor harmful, and it takes no
- * damage; it rattles for [PULL_OUT_DUR] before it pulls out. A hit and a pull-out throw dust and chunks, and rubble
+ * same block and the same contact. The block is the wide body of the fist: its cuff and its nozzle are not solid
+ * ([WilyMechFistHull]). The body of a blue fist does not hurt. While the fist burns red, from the ignition to the hit,
+ * it [hurts] each player who touches it, also one who stands on it. In both colors the rocket flame hurts on touch, as
+ * that of `RocketPlatform` does ([flameFixtures], [WilyMechFistFlame]), for as long as it is drawn, so its boxes are on
+ * while the fist is [solid]. A stuck fist, a turn, a dormant fist (also when its rocket coughs in the power-on beat)
+ * and a defeated boss's fists show no flame and have no flame damage. A solid fist that squeezes Mega Man hurts him
+ * once, and he passes through it ([WilyMechFistBlock]); the flame still reaches him. A stuck fist is neither solid nor
+ * harmful; it rattles for [PULL_OUT_DUR] before it pulls out. A hit and a pull-out throw dust and chunks, and rubble
  * lies around the stuck fist ([WilyMechFistRubble], which this fist spawns and tells; [hitSurface]). A fist whose
  * health runs out [explode]s, and so does one that the boss defeats (its own [WilyMechFistExplosion], which outlives
  * it); a plain `destroy()` is silent.
+ *
+ * Mega Man's shots bounce off the metal of a blue, red or stuck fist ([shieldFixtures]; owner, 2026-12-23) and cost it
+ * nothing. The shields meet only his shots, so the boss's own orbs and cubes pass.
  *
  * The top of a stuck side fist stays a platform ([WilyMechFistTop]). No platform is drawn. A down fist is stood on only
  * while it is [solid].
@@ -128,7 +136,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         const val FLAME = "flame"
         const val AURA = "red_aura"
 
-        /** The fist takes this many buster shots; another weapon's shot counts 2. */
+        /** Buster shots on a damageable part; another weapon's shot counts 2. The fist has only shields for now. */
         const val MAX_HEALTH = 6
         private const val DAMAGE_BLINK_DUR = 0.3f
         private const val DAMAGE_BLINK_INTERVAL = 0.05f
@@ -165,14 +173,6 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private const val FLY_SPEED = 15.8f
         private const val FLY_SPEED_HARD = 18.3f
         private const val ART_PX_PER_TILE = ConstVals.PPM / ConstVals.GAME_PX_PER_NES_PX
-
-        /**
-         * How far the red damager reaches past each face of the solid block, in art px. The block keeps a player's body
-         * outside, so a damager of the same bounds would never reach him. His feet and his head touch a block from up
-         * to 2 art px away, his sides from 1.6, so the damager reaches all that touches the fist. A crouch or a slide
-         * under the low lane has 4 art px of room, so 2 are left.
-         */
-        private const val DAMAGER_REACH = 2f
 
         private const val GLOW_CELL_LONG = 64
         private const val GLOW_CELL_SHORT = 32
@@ -293,7 +293,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     val hurts: Boolean
         get() = poweredOn() && flameShown()
 
-    /** Blue or red: the fist is a block on all sides, and it takes damage. */
+    /** Blue or red: the fist is a block on all sides, and its flame hurts. */
     val solid: Boolean
         get() = poweredOn() && (glowShown() || flameShown())
 
@@ -354,9 +354,12 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         fist = this,
         services = services
     )
-    private lateinit var damagerFixture: Fixture
+    private val damagerFixtures = Array<Fixture>()
     private val flameFixtures = Array<Fixture>()
-    private lateinit var damageableFixture: Fixture
+    private val shieldFixtures = Array<Fixture>()
+    private val meetsShield: (IFixture) -> Boolean = { other ->
+        (other.getEntity() as? IOwnable<*>)?.owner.asPlayer != null
+    }
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -558,7 +561,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         rubble!!.impact.pullOut()
     }
 
-    /** The stand-up is over: the fist has powered on and rests with a steady glow, so it is solid and takes damage. */
+    /** The stand-up is over: the fist has powered on and rests with a steady glow, so it is solid. */
     fun startFight() {
         check(state == WilyMechFistState.STAND_UP) { "$TAG: startFight() in state $state" }
         state = WilyMechFistState.REST
@@ -1166,6 +1169,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     private fun piecesShown() = state == WilyMechFistState.ENTERING && WilyMechFistRespawn.piecesShown(respawnTime)
 
+    // TODO: no fixture of the fist takes damage since its shields replaced the damageable (owner, 2026-12-23); the eye
+    //  in the open palm (request 5 of the round) is the caller of the health, the blink and the explosion at 0 health
     override fun canBeDamagedBy(damager: IDamagerEntity) =
         !invincible && damager is IOwnable<*> && damager.owner.asPlayer != null
 
@@ -1251,18 +1256,32 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     }
 
     /**
-     * The place of the fist's block in game px. The solid block is the whole fist, up to the line that Mega Man stands
+     * The place of the fist's block in game px: the wide body ([WilyMechFistHull]), up to the line that Mega Man stands
      * on, so that a change between it and the platform keeps a rider at his height.
      */
     fun blockBounds(out: GameRectangle): GameRectangle {
         if (blockShape() != WilyMechFistBlockShape.SOLID) return topBounds(out)
-        fistBounds(out)
-        if (pose == WilyMechFistPose.SIDE) out.setHeight(out.getHeight() - topLineDepth())
+        val box = WilyMechFistHull.block(
+            pose = pose,
+            side = side
+        )
+        val px = ConstVals.GAME_PX_PER_NES_PX
+        val boxCenter = boxCenter(box)
         return out
+            .setSize((box.right - box.left) * px, (box.bottom - box.top) * px)
+            .setCenter(boxCenter.x, boxCenter.y)
     }
 
-    /** The body's top is 1 art px over the top art row. */
-    private fun topLineDepth() = (WilyMechFistTop.LINE_IN_CELL_Y - 1f) * ConstVals.GAME_PX_PER_NES_PX
+    /** The center of [box] in game px, for the fist's place. */
+    private fun boxCenter(box: WilyMechFistBox): Vector2 {
+        val cell = cellTopLeft(GameObjectPools.fetch(Vector2::class))
+        return WilyMechFistMotion.toGame(
+            room = room,
+            artX = cell.x + (box.left + box.right) / 2f,
+            artY = cell.y + (box.top + box.bottom) / 2f,
+            out = GameObjectPools.fetch(Vector2::class)
+        )
+    }
 
     /** The platform on the flat part of a side fist's top, in game px: its top edge is the top art row. */
     private fun topBounds(out: GameRectangle): GameRectangle {
@@ -1291,67 +1310,92 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     }
 
     /**
-     * The damager is on while the fist [hurts], [DAMAGER_REACH] past each face of the solid block, whose top is under
-     * the body's top. The flame damagers are on while a flame is drawn, which is while the fist is [solid]: the boxes
-     * of [WilyMechFistFlame] for the red jet while the fist [hurts], else the one for the blue glow. The damageable is
-     * on while the fist is [solid], on the whole fist.
+     * The body's damagers are on while the fist [hurts]. The flame's damagers are on while a flame is drawn, which is
+     * while the fist is [solid]: the boxes of the red jet while it [hurts], else those of the blue glow. The shields
+     * are on while the fist is [solid], and on the part of a stuck fist that is out of the wall or the ground.
      */
     private fun applyFixtures() {
-        val boxes = if (solid) WilyMechFistFlame.boxes(pose = pose, red = hurts, side = side) else emptyList()
-        for (i in 0 until flameFixtures.size) {
-            val fixture = flameFixtures[i]
-            val box = boxes.getOrNull(i)
+        placeBoxes(
+            fixtures = damagerFixtures,
+            boxes = if (hurts) WilyMechFistHull.RED_DAMAGERS.of(
+                pose = pose,
+                side = side
+            ) else null
+        )
+        placeBoxes(
+            fixtures = flameFixtures,
+            boxes = if (solid) WilyMechFistFlame.boxes(
+                pose = pose,
+                red = hurts,
+                side = side
+            ) else null
+        )
+        placeBoxes(
+            fixtures = shieldFixtures,
+            boxes = when {
+                solid -> WilyMechFistHull.SHIELDS.of(
+                    pose = pose,
+                    side = side
+                )
+                state == WilyMechFistState.STUCK -> WilyMechFistHull.STUCK_SHIELDS.of(
+                    pose = pose,
+                    side = side
+                )
+                else -> null
+            }
+        )
+    }
+
+    /** Puts one of [fixtures] on each of [boxes] and turns it on; the others go off. */
+    private fun placeBoxes(fixtures: Array<Fixture>, boxes: Array<WilyMechFistBox>?) {
+        val px = ConstVals.GAME_PX_PER_NES_PX
+        for (i in 0 until fixtures.size) {
+            val fixture = fixtures[i]
+            val box = if (boxes != null && i < boxes.size) boxes[i] else null
             fixture.setActive(box != null)
             if (box == null) continue
-            val cell = cellTopLeft(GameObjectPools.fetch(Vector2::class))
-            val px = ConstVals.GAME_PX_PER_NES_PX
-            val boxCenter = WilyMechFistMotion.toGame(
-                room = room,
-                artX = cell.x + (box.left + box.right) / 2f,
-                artY = cell.y + (box.top + box.bottom) / 2f,
-                out = GameObjectPools.fetch(Vector2::class)
-            )
             (fixture.rawShape as GameRectangle)
                 .setSize((box.right - box.left) * px, (box.bottom - box.top) * px)
-            fixture.offsetFromBodyAttachment.set(boxCenter).sub(body.getCenter())
+            fixture.offsetFromBodyAttachment.set(boxCenter(box)).sub(body.getCenter())
         }
-        damagerFixture.setActive(hurts)
-        if (hurts) {
-            val reach = DAMAGER_REACH * ConstVals.GAME_PX_PER_NES_PX
-            val bounds = blockBounds(GameObjectPools.fetch(GameRectangle::class))
-            (damagerFixture.rawShape as GameRectangle)
-                .setSize(bounds.getWidth() + 2f * reach, bounds.getHeight() + 2f * reach)
-            damagerFixture.offsetFromBodyAttachment.set(bounds.getCenter()).sub(body.getCenter())
-        }
-        (damageableFixture.rawShape as GameRectangle).setSize(body.getWidth(), body.getHeight())
-        damageableFixture.setActive(solid)
     }
 
     private fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.ABSTRACT)
+        body.drawingColor = Color.GRAY
         val debugShapes = Array<() -> IDrawableShape?>()
         debugShapes.add { body.getBounds() }
 
-        val damager = Fixture(body, FixtureType.DAMAGER, GameRectangle())
-        damager.drawingColor = Color.RED
-        body.addFixture(damager)
-        debugShapes.add { if (damager.isActive()) damager else null }
-        damagerFixture = damager
-
-        flameFixtures.clear()
-        for (i in 0 until WilyMechFistFlame.MAX_BOXES) {
-            val flame = Fixture(body, FixtureType.DAMAGER, GameRectangle())
-            flame.drawingColor = Color.ORANGE
-            body.addFixture(flame)
-            debugShapes.add { if (flame.isActive()) flame else null }
-            flameFixtures.add(flame)
+        fun addFixtures(out: Array<Fixture>, count: Int, type: FixtureType, color: Color) {
+            out.clear()
+            for (i in 0 until count) {
+                val fixture = Fixture(body, type, GameRectangle())
+                fixture.drawingColor = color
+                body.addFixture(fixture)
+                debugShapes.add { if (fixture.isActive()) fixture else null }
+                out.add(fixture)
+            }
         }
-
-        val damageable = Fixture(body, FixtureType.DAMAGEABLE, GameRectangle())
-        damageable.drawingColor = Color.PURPLE
-        body.addFixture(damageable)
-        debugShapes.add { if (damageable.isActive()) damageable else null }
-        damageableFixture = damageable
+        // The block draws itself in red
+        addFixtures(
+            out = shieldFixtures,
+            count = WilyMechFistHull.MAX_SHIELDS,
+            type = FixtureType.SHIELD,
+            color = Color.CYAN
+        )
+        for (i in 0 until shieldFixtures.size) shieldFixtures[i].setReceiver(Receivers.FILTER, meetsShield)
+        addFixtures(
+            out = damagerFixtures,
+            count = WilyMechFistHull.MAX_RED_DAMAGERS,
+            type = FixtureType.DAMAGER,
+            color = Color.MAGENTA
+        )
+        addFixtures(
+            out = flameFixtures,
+            count = WilyMechFistFlame.MAX_BOXES,
+            type = FixtureType.DAMAGER,
+            color = Color.YELLOW
+        )
 
         body.preProcess.put(ConstKeys.DEFAULT) {
             block.step()

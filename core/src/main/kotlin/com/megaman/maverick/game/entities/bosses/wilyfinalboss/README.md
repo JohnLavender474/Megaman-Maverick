@@ -35,6 +35,7 @@ flowchart LR
     Boss --> Ram["WilyMechFistRam<br/>line-up and course of a fist's ram"]
     Boss --> FistTop["WilyMechFistTop<br/>the top of a stuck fist that is stood on"]
     Boss --> FistBlock["WilyMechFistBlock<br/>a fist's block: push, carry, squeeze, pass-through per player"]
+    Boss --> FistHull["WilyMechFistHull, WilyMechFistFlame<br/>a fist's block, shields and damagers on its art"]
     Boss --> FistLook["WilyMechFistGlowLook<br/>the blue and the red look of a fist"]
     Boss --> Curves["WilyMechFistCurves, WilyMechFistReturn<br/>a fist's hover, wind-up, launch, impact, return"]
     Boss --> Impact["WilyMechFistImpact, WilyMechFistRubble (decorations)<br/>dust, chunks and rubble where a fist hits"]
@@ -315,8 +316,8 @@ stateDiagram-v2
 - A fist with no power looks dormant (owner, 2026-12-23: nothing told that the fists of the stand-up do not hurt;
   `WilyMechFistPowerOn`). Dormant is the lit fist in the dark navy and rust of the mech's background body, with dark
   knuckle gems and no glow (`fist/off`, `fist_down/off`, the `fist_piece` art, all made from the lit art by one
-  palette map). A fist that looks dormant hurts nobody, takes no damage and is no block; the bright fist with a steady
-  glow is solid and takes damage. The fists of the stand-up stay dormant in the lit mech and for the smash: the mech
+  palette map). A fist that looks dormant hurts nobody, bounces no shots and is no block; the bright fist with a steady
+  glow is solid and bounces them. The fists of the stand-up stay dormant in the lit mech and for the smash: the mech
   swings them as dead weights, so nobody is hit in the transition, on a block or under a fist. A replacement's pieces
   are dormant too.
 - The power-on beat is the same for both: the jet sound, and the rocket coughs (the short flame frames, a rattle of
@@ -494,45 +495,62 @@ stateDiagram-v2
   and red hurts. "The collision and contact logic shouldn't change when the fist goes to RED": only the damager comes
   on. The rocket flame hurts in both colors (owner, 2026-12-23, as `RocketPlatform`'s flame does).
 
-  | Fist | Solid (`solid`) | Body hurts (`hurts`) | Flame hurts | Takes shots |
+  | Fist | Solid (`solid`) | Body hurts (`hurts`) | Flame hurts | Bounces shots |
   |---|---|---|---|---|
   | Blue glow: rest, moving away, tells and holds until the ignition, tracking, line-up, return | all sides | no | yes | yes |
   | Red: from the ignition, 0.1 s before the launch, until it sticks | all sides | each touch, its top too | yes | yes |
-  | Stuck | top of a side fist | no | no | no |
+  | Stuck | top of a side fist | no | no | yes |
   | Stand-up, replacement before it rests (its rocket coughs too), 0.08 s turn between the poses | no | no | no | no |
 
   A stuck fist rattles for its last 0.4 s, so that the return does not start with no warning. A stuck punch that holds
   for no head window stays 1.2 s (`STUCK_DUR`); a held one stays until the plate closes. A slam fist (stuck 1 s) turns
   from down to side in place before its return, blinking, and is solid again only once the wider picture shows. The
   aim-lock sound (`CAPSULE_AIM_LOCK_SOUND`, as in a ram) plays at the start of a slam's hold and of a punch's tell.
+- The block of a live fist (owner, 2026-12-23: a player who walked to the flame "would appear to stand on the blue
+  flame itself which is wrong, and it would not damage the player"; `WilyMechFistHull`) is the wide body only, in art
+  px of the cell (left fist; the right fist is mirrored):
+
+  | Fixture | Side (x, y to x, y) | Down |
+  |---|---|---|
+  | Block | 19, 2 to 60, 45 | 2, 18 to 40, 60 |
+  | Shield and red damager: hand | 18, 2 to 60, 40 | 2, 18 to 40, 60 |
+  | Shield and red damager: thumb | 28, 40 to 57, 45 | 40, 28 to 45, 57 |
+  | Shield and red damager: cuff | 10, 5 to 18, 37 | 5, 10 to 37, 18 |
+  | Shield and red damager: nozzle | 4, 11 to 10, 31 | 11, 4 to 31, 10 |
+
+  It is one box, so no edge catches a player's feet, head or side. The cuff and the nozzle are not solid: a player who
+  steps off the block at the rocket end falls past them, through the flame. The side block starts 1 art px inside the
+  hand, so that a resting fist leaves 17 art px to its wall: Mega Man (16) falls through and is not wedged. The thumb
+  of a down fist is under the line of its top, so it is no block, or he would stand on air over it.
+- The shields (owner, 2026-12-23: "get rid of the existing damageable fixtures on the fists and replace them with
+  shield fixtures"; `WilyMechFist.shieldFixtures`) are on all the drawn metal of a blue, red or stuck fist (a stuck one
+  only out to the surface it is in). They bounce Mega Man's shots as the other shields do, and meet no other shot. A
+  charged shot, a moon scythe and an axe bounce too. A shot costs a fist nothing. The health, the hit costs, the blink
+  and the explosion at 0 health stay in `WilyMechFist` for the eye of the open palm.
 - The flame damager (owner, 2026-12-23: "the booster-flame part of each fist should always damage the player", and
   "the red parts of the flame should also be damagers too"; `WilyMechFist.flameFixtures`, `WilyMechFistFlame`) is a set
   of up to 3 `DAMAGER` fixtures that are on exactly while a flame is drawn (`solid`): the blue glow or the red jet.
   They are no block, no push and no target, and they hurt with the fist's normal contact damage and invulnerability, in
-  either color, also while a squeezed player passes through the fist. The glow has one box on its bright core. The jet
-  tapers, so it has 3 boxes that follow it, the nozzle, the body and the tongue, traced from `fist/glow`,
-  `fist_down/glow` and the steady frames of `fist/jet` (art px from the cell's top left, left fist; the right fist is
-  mirrored):
+  either color, also while a squeezed player passes through the fist. The boxes are traced from `fist/glow` (what its
+  calm frames share) and the steady frames of `fist/jet`; a new flame frame needs them traced again:
 
   | Box | Side (x, y to x, y) | Down |
   |---|---|---|
-  | Blue glow | -1, 4 to 4, 36: 5 x 32, behind the rocket face | 6, -1 to 38, 4: 32 x 5, over the top face |
-  | Jet nozzle | -14, 9 to 4, 40: 18 x 31 | 8, -14 to 39, 4: 31 x 18 |
-  | Jet body | -26, 16 to -14, 32: 12 x 16 | 16, -26 to 32, -14: 16 x 12 |
-  | Jet tongue | -38, 22 to -26, 26: 12 x 4 | 22, -38 to 26, -26: 4 x 12 |
+  | Glow, curl over the top | 1, -3 to 16, 8 | 34, 1 to 45, 16 |
+  | Glow, spine | -1, 8 to 6, 34 | 8, -1 to 34, 6 |
+  | Glow, curl under the fist | 1, 34 to 16, 45 | -3, 1 to 8, 16 |
+  | Jet nozzle | -14, 9 to 4, 40 | 8, -14 to 39, 4 |
+  | Jet body | -26, 16 to -14, 32 | 16, -26 to 32, -14 |
+  | Jet tongue | -38, 22 to -26, 26 | 22, -38 to 26, -26 |
 
-  A side fist's boxes stay behind its block and inside the block's height, 2 art px in from the top and the bottom, so
-  a player on the flat top or at the knuckles, top or underside is out of reach: the glow's curl round the rocket end
-  is left out. The jet's boxes end 6 art px over the block's bottom, so the clearance of each lane holds. Only a
-  player behind the rocket end meets the flame, for example in the 26 art px between a moved-away fist and the wall
-  (the jet's boxes reach 42 behind the face, so a player who stands there is in the red). At the rest place the wall
-  is 2 art px behind the rocket face (the boxes reach 4), so nobody is in it. A player who lands on the top of a down
-  fist lands in its flame; the jet's boxes reach 42 art px over its top face (the core box reached 14), so a player
-  above it, in its column, is in the flame too while it is red. The boxes leave out the loose sparks and the single
-  pixel of the tip, the flicker of the glow and the 2 burst frames of the jet's ignition (0.06 s, as high as the
-  block).
-- The damager of a red fist reaches 2 art px past each face of its block (`DAMAGER_REACH`), because the block keeps a
-  player out of the fist itself. That is as far as his feet and his head touch a block, so it hurts who stands on the
+  A player who walks on a blue side fist to the rocket end meets the upper curl with his feet still on the metal: he is
+  safe with his center at x 24 or more. The lower curl ends at the block's bottom and the jet over it, so the clearance
+  of each lane holds. A player who lands on a down fist lands in its flame, also at the edge of its top. The boxes leave
+  out the loose sparks, the single pixels of the tip, the flicker of the glow and the 2 burst frames of the jet's
+  ignition (0.06 s).
+- The damagers of a red fist's body are a box that reaches 2 art px past each face of its block (`DAMAGER_REACH`),
+  because the block keeps a player out of the fist itself, and the metal that is no block. The reach is as far as his
+  feet and his head touch a block, so it hurts who stands on the
   fist, leans on it or bumps it from below. After the hit he has the usual knockback and invulnerability: until that
   ends he lands on a red fist, stands on it and is pushed by it unhurt, and then the next touch hurts.
 - The warning of the red fist (owner, 2026-12-23: no free ride on a red fist, and a blink with "just enough time for the
@@ -562,10 +580,10 @@ stateDiagram-v2
   - A player inside a fist that becomes solid passes through it in the same way, with no squeeze damage.
 - The top of a stuck side fist is stood on too (owner, 2026-12-23, over "no fist is a platform" of 2026-12-22;
   `WilyMechFistTop`, `WilyMechFist.blockShape`), when it is not higher than at rest. No platform is drawn. The line is
-  the fist's top art row, over its flat part (40 art px), and the block is one-way there. A rider stays on it as it
-  turns blue again, and rides it home. A rider of a red fist who is over the flat part stays on it as it sticks, at the
-  same height. When the block goes off under him in a turn, he falls through the blue fist unhurt. The low top is 64 art
-  px over the floor. Its 13 art px catch lets a jump of 56 reach it once stuck.
+  the fist's top art row, over its flat part (39 art px, from the same rocket end as the block), and the
+  block is one-way there. A rider stays on it as it turns blue again, and rides it home. A rider of a red
+  fist stays on it as it sticks, at the same height. When the block goes off under him in a turn, he falls through the
+  blue fist unhurt. The low top is 64 art px over the floor. Its 13 art px catch lets a jump of 56 reach it once stuck.
 - The two looks of a live fist (owner, 2026-12-23: "solid like blocks when glowing blue", "when glowing red, they
   glow violently and read clearly as damagers"; `WilyMechFistGlowLook`, which holds the frames and their clocks):
   - Blue is calm: the plain lit art and the blue rocket glow at 0.2 s per frame (`fist/glow`, `fist_down/glow`,
@@ -582,8 +600,8 @@ stateDiagram-v2
   - A stuck fist shows none of it: the red look ends in the frame of the hit. A turn, the stand-up and a
     replacement show none either (the last two are dormant; their rocket coughs with `fist/flame`).
   - The frames are made from the lit art and the calm glow by a script (`temp/.../fist-red-glow/make_red.py`).
-- The way out of a fist, for a player on the floor: the low lane (bottom at art y 188, its damager at 190) is ducked by
-  a crouch or a slide with 2 art px to spare, and its block hits a standing Mega Man by 4; it is not jumped over.
+- The way out of a fist, for a player on the floor: the low lane (metal to art y 187, its damager to 189) is ducked by
+  a crouch or a slide with 3 art px to spare, and its block hits a standing Mega Man by 3; it is not jumped over.
   The same height clears him under the blue fist of the wind-up, which crushes a standing player under it. A slide
   toward the fist passes under it; one that runs with it ends too early, so he crouches then. A level ram goes no lower
   than the low lane, so a crouch clears it too. The high lane passes over Mega Man on the floor. From a wall, he drops
@@ -613,7 +631,8 @@ stateDiagram-v2
     embers in front of the tiles and under Mega Man, so a player who stood on the fist stays in view. It goes when
     its last frame has ended, or at once on a level reset, a room change and a gate; a piece ends as a cube's junk
     does. A plain `destroy()` (a level reset, the player's death) is silent.
-- A fist has 6 buster shots of health and costs Wily none. A destroyed fist's side is empty for 6 s; its replacement
+- A fist has 6 buster shots of health and costs Wily none; its shields take no hit, so for now only the defeat
+  destroys it. A destroyed fist's side is empty for 6 s; its replacement
   then comes out of the mech at the next idle (`WilyMechFistRespawn`, 1.52 s) as a magazine of 4 pieces that lock
   together (owner, 2026-12-22; no piece changes size). The pieces (`WilyMechFistPiece`, `fist_piece/`) are the dormant fist
   cut on its own seams, columns 17 and 42 and row 20 of its cell: rocket bar 14 x 32, finger bar 18 x 43, lower cube
@@ -801,7 +820,7 @@ stateDiagram-v2
 - A fist's flight never reaches a place sooner than it did at the steady speeds that its dodge windows were set with
   (punch 14, hard 16; ram 14, hard 17; slam 18 tiles per second): a slower start pays for a higher top speed. The
   fist's position never jumps in one frame.
-- The step from blue to red changes the body's damager and the length of the flame box, never the block. A red fist has
+- The step from blue to red changes the body's damagers and the flame's boxes, never the block. A red fist has
   no safe edge. A stuck side fist keeps the one-way top. The block of a fist hurts a player only by a squeeze, once, and then lets him pass until he is
   clear. The red look shows exactly while a fist hurts,
   and no warm color shows on a blue fist. A change of the lit fist art is repeated in `fist/red`, `fist_down/red` and

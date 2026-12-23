@@ -54,10 +54,10 @@ object WilyMechFistMotion {
     const val MOVE_AWAY_Y = 17f + SIDE_CENTER_IN_CELL_Y
 
     /**
-     * The fist's bottom per lane: the high lane 2 tiles over the floor, the low lane 4 art px over the top of a
-     * crouched or sliding Mega Man on the floor (art y 192) and 4 under the top of a standing one (184). The damager of
-     * a red fist reaches 2 art px lower, so it leaves 2 over the crouch. The top line of a low fist is 64 art px over
-     * the floor, out of reach of his jump (56).
+     * The bottom of the fist's body per lane; the drawn metal and the block end 1 art px over it. The high lane is 2
+     * tiles over the floor, the low lane 4 art px over the top of a crouched or sliding Mega Man on the floor (art y
+     * 192) and 4 under the top of a standing one (184). The damager of a red fist reaches 1 art px lower, so it leaves
+     * 3 over the crouch. The top line of a low fist is 64 art px over the floor, out of reach of his jump (56).
      */
     const val HIGH_LANE_BOTTOM_Y = 176f
     const val LOW_LANE_BOTTOM_Y = 188f

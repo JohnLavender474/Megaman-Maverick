@@ -3,8 +3,8 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 /**
  * The look of a phase 3 fist that is harmless because it has no power, and the beat in which it powers on (owner,
  * 2026-12-23: nothing told the player that the fists of the stand-up do not hurt). The rule: a fist in the dark navy
- * and rust of the mech's background body (`fist/off`, `fist_down/off`, the `fist_piece` art) hurts nobody, takes no
- * damage and has no top; the bright orange and white fist with a steady glow does all three.
+ * and rust of the mech's background body (`fist/off`, `fist_down/off`, the `fist_piece` art) hurts nobody, bounces
+ * no shots and has no top; the bright orange and white fist with a steady glow does all three.
  *
  * The beat is the same in the stand-up and for a replacement, in seconds from its start: the rocket coughs (the short
  * flame frames, a rattle) while a white band sweeps from the rocket to the knuckles and leaves the lit art behind it
