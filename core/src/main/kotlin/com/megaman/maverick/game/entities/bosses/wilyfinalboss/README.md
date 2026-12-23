@@ -568,10 +568,26 @@ stateDiagram-v2
   px over the floor. Its 13 art px catch lets a jump of 56 reach it once stuck.
 - The two looks of a live fist (owner, 2026-12-23: "solid like blocks when glowing blue", "when glowing red, they
   glow violently and read clearly as damagers"; `WilyMechFistGlowLook`, which holds the frames and their clocks):
-  - Blue is calm: the plain lit art and the blue rocket glow at 0.2 s per frame (`fist/glow`, `fist_down/glow`,
-    frames 0 to 3), with no warm color. It shows while the fist rests, moves away, lines up, tracks or returns.
-  - The hold is blue too: the body blinks white (the `tell` frames) and the glow flares (frames 4 to 7 of
-    the glow strips, 0.04 s per frame). No red shows before the ignition.
+  - Blue is calm: the plain lit art and the blue rocket flame (`fist/glow`, `fist_down/glow`, frames 0 to 5), with no
+    warm color. It burns fast, as of a rocket that holds itself in the air (owner, 2026-12-23: the glow of 0.2 s per
+    frame was "very slow"): 0.05 s per frame, 3 frames of the game, and the 6 frames are one loop of a stream, with a
+    steady white core at the nozzle and tongues that travel away and break off. It shows while the fist rests, moves
+    away, lines up, tracks or returns.
+  - The hold is blue too: the body blinks white (the `tell` frames) and the flame flares (frames 6 to 11 of the glow
+    strips, 0.04 s per frame, longer and thicker, with sparks). No red shows before the ignition.
+  - The tempo rises with the danger: calm 0.05 s per frame and 11 art px of bright flame behind the nozzle's mouth,
+    the flare 0.04 s and 19, the red jet 0.03 s and 42.
+  - The blue flame leaves the nozzle backward and stays inside the height of the nozzle's mouth (x 4, y 11 to 30 of a
+    left side fist's cell): none of it lies over the fist's top or its underside, where players took the old glow,
+    which curled around the rocket end, for a floor. Its bright part (white and light blue), in art px of the cell:
+
+    | Flame | Left side fist | Down fist |
+    |---|---|---|
+    | Calm | -7, 14 to 4, 28: 11 x 14 | 14, -7 to 28, 4: 14 x 11 |
+    | Flare | -15, 12 to 4, 30: 19 x 18 | 12, -15 to 30, 4: 18 x 19 |
+
+    The dark blue tips reach to x -11 (calm) and -20 (flare). The mech draws behind the tiles, so at the rest place,
+    where the wall is 2 art px behind the mouth, the wall covers the flame but for those 2 art px of its core.
   - Red is violent, from the rocket's ignition (0.1 s before the launch) until the fist sticks
     (`WilyMechFist.hurts`). One step is 0.03 s. The body strobes white-hot, red, hot, red (`fist/red`,
     `fist_down/red`); an aura of 4 shapes burns around it, with heat streaks and embers behind it (`fist/aura`,
@@ -581,7 +597,9 @@ stateDiagram-v2
   - Red covers the whole fist, and the aura burns on every side, over the top too.
   - A stuck fist shows none of it: the red look ends in the frame of the hit. A turn, the stand-up and a
     replacement show none either (the last two are dormant; their rocket coughs with `fist/flame`).
-  - The frames are made from the lit art and the calm glow by a script (`temp/.../fist-red-glow/make_red.py`).
+  - The red frames are made from the lit art by a script (`temp/.../fist-red-glow/make_red.py`), and the blue flame
+    by another (`temp/.../round-weak-spots/flame/make_flame.py`). The first also rewrites the glow strips from
+    their old frames, so run it no more without that step taken out.
 - The way out of a fist, for a player on the floor: the low lane (bottom at art y 188, its damager at 190) is ducked by
   a crouch or a slide with 2 art px to spare, and its block hits a standing Mega Man by 4; it is not jumped over.
   The same height clears him under the blue fist of the wind-up, which crushes a standing player under it. A slide
