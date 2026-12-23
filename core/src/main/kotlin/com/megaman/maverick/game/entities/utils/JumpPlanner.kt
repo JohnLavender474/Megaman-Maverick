@@ -37,6 +37,7 @@ class JumpPlanner(
         private const val EDGE_TOLERANCE = 0.01f
         private const val FLOOR_TOLERANCE = 0.1f
         private const val WALL_REACH = 0.05f
+        private const val FEET_REACH = 0.05f
         private const val SAME_CONTACT_TOLERANCE = 0.05f
         private const val MIN_CLIMB_PER_KICK = 0.25f
         private const val MAX_CLIMB_TIME = 10f
@@ -255,7 +256,11 @@ class JumpPlanner(
         while (time < MAX_CLIMB_TIME) {
             arc.setX(clingX)
             arc.setY(clingY - slide)
-            if (hitsSolidOrDeath(direction)) return NO_CLIMB
+            val slidesOntoGround = slidesOntoGround(
+                direction = direction,
+                slide = slide
+            )
+            if (slidesOntoGround || hitsSolidOrDeath(direction)) return NO_CLIMB
             val face = findClingFace(
                 direction = direction,
                 side = side
@@ -281,6 +286,23 @@ class JumpPlanner(
             side = climbContact.side
         }
         return NO_CLIMB
+    }
+
+    private fun slidesOntoGround(direction: Direction, slide: Float): Boolean {
+        val tolerance = EDGE_TOLERANCE * ppm
+        localArea.set(
+            x = arc.getX() + tolerance,
+            y = arc.getY() - FEET_REACH * ppm,
+            width = arc.getWidth() - 2f * tolerance,
+            height = slide + FEET_REACH * ppm
+        )
+        return probe.overlapsGround(
+            GravityFrame.toWorld(
+                direction = direction,
+                local = localArea,
+                out = worldArea
+            )
+        )
     }
 
     private fun startAtOwner(direction: Direction) {

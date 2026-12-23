@@ -58,6 +58,11 @@ class GroundProbe(private val owner: IBodyEntity, private val levelState: LevelS
         !found
     }
 
+    private val groundAction: (IBody, IWorldContainer) -> Boolean = { body, _ ->
+        if (isGround(body)) found = true
+        !found
+    }
+
     private val deathAction: (IFixture, IWorldContainer) -> Boolean = { fixture, _ ->
         if (isActiveDeath(fixture)) found = true
         !found
@@ -117,6 +122,14 @@ class GroundProbe(private val owner: IBodyEntity, private val levelState: LevelS
         queryArea.set(area)
         found = false
         container().forEachBody(minCellX(), minCellY(), maxCellX(), maxCellY(), blockingAction)
+        return found
+    }
+
+    /** Also true for one-way platforms and for the whole box of a slope, which [overlapsBlockingSolid] lets through. */
+    fun overlapsGround(area: GameRectangle): Boolean {
+        queryArea.set(area)
+        found = false
+        container().forEachBody(minCellX(), minCellY(), maxCellX(), maxCellY(), groundAction)
         return found
     }
 
