@@ -14,8 +14,8 @@ enum class WilyMechSide { LEFT, RIGHT }
 enum class WilyMechFistLane { LOW, HIGH }
 
 /**
- * The fist's art: knuckles inward ([SIDE], `fist/`), knuckles down for a slam ([DOWN], `fist_down/`), or the upright hand
- * of the palm attack ([UPRIGHT], `fist_palm/`, [WilyMechPalmPose]).
+ * The fist's art: knuckles inward ([SIDE], `fist/`), knuckles down for a slam ([DOWN], `fist_down/`), or the upright
+ * hand of the palm attack ([UPRIGHT], `fist_palm/`, [WilyMechPalmPose]).
  */
 enum class WilyMechFistPose { SIDE, DOWN, UPRIGHT }
 

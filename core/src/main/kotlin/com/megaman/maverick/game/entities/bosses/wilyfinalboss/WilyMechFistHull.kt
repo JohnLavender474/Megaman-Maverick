@@ -43,8 +43,8 @@ class WilyMechFistBox(val left: Float, val top: Float, val right: Float, val bot
 }
 
 /**
- * The boxes of one part of a fist for its 3 drawn cells: the left, the right and the down fist. The upright hand has its
- * own ([WilyMechPalmPose]).
+ * The boxes of one part of a fist for its 3 drawn cells: the left, the right and the down fist. The upright hand has
+ * its own ([WilyMechPalmPose]).
  */
 class WilyMechFistBoxes(
     private val left: Array<WilyMechFistBox>,

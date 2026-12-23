@@ -41,6 +41,8 @@ flowchart LR
     Boss --> Curves["WilyMechFistCurves, WilyMechFistReturn<br/>a fist's hover, wind-up, launch, impact, return"]
     Boss --> Impact["WilyMechFistImpact, WilyMechFistRubble (decorations)<br/>dust, chunks and rubble where a fist hits"]
     Boss --> FistBlast["WilyMechFistBlast, WilyMechFistExplosion (decorations)<br/>crack, blast, embers and junk of a destroyed fist"]
+    Boss --> Palm["WilyMechPalm, WilyMechPalmPose<br/>beats, hover and shots of the open palm; its art numbers"]
+    Palm --> PalmOrb["WilyMechPalmOrb (projectiles)<br/>the orb of the eye in the palm"]
     Boss --> MouthOrbs["WilyMechMouthOrbs<br/>clock and angles of the mouth patterns"]
     Boss --> Lobs["WilyMechLobs<br/>landing places and arcs of the lobbed burst orbs"]
     Boss --> MouthBarrel["WilyMechMouthBarrel<br/>the barrel the mouth orbs leave from: rise, lock, recoil, stow"]
@@ -463,8 +465,8 @@ stateDiagram-v2
   the light last until no cube prints; then the plate closes. A freeze holds the print and turns the light and the
   beams off.
 - The sounds of phase 3 (owner, 2026-12-23: "unique sound effects for the SFX in this fight"): no attack plays a stock
-  sound; only the hit on a fist, cube, barrel or orb (`ENEMY_DAMAGE_SOUND`) and the shield ding are shared with the
-  game. Each family has its timbre, so that a player knows the source without a look: fists steel and rocket
+  sound; only the hit on a cube, barrel or orb (`ENEMY_DAMAGE_SOUND`) and the shield ding are shared with the game.
+  Each family has its timbre, so that a player knows the source without a look: fists steel and rocket
   (`WILY_FIST_*`), cubes thin digital steps (`WILY_CUBE_*`), the mouth a low growl (`WILY_MOUTH_*`), the lobbed and the
   skull orbs electric (`WILY_*LOB_*`, `CAPSULE_ORB_*`), the open palm's eye a wobble (`WILY_EYE_*`). Keep it so for a
   new sound. A fist's tell climbs with no low end, its wall hit rings and its floor hit booms with no ring.
@@ -520,6 +522,7 @@ stateDiagram-v2
   | Red: from the ignition, 0.1 s before the launch, until it sticks | all sides | each touch, its top too | yes | yes |
   | Stuck | top of a side fist | no | no | yes |
   | Stand-up, replacement before it rests (its rocket coughs too), 0.08 s turn between the poses | no | no | no | no |
+  | Upright, in the palm attack (blue glow) | no | no | yes | yes, but at the open eye |
 
   A stuck fist rattles for its last 0.4 s, so that the return does not start with no warning. A stuck punch that holds
   for no head window stays 1.2 s (`STUCK_DUR`); a held one stays until the plate closes. A slam fist (stuck 1 s) turns
@@ -544,8 +547,8 @@ stateDiagram-v2
 - The shields (owner, 2026-12-23: "get rid of the existing damageable fixtures on the fists and replace them with
   shield fixtures"; `WilyMechFist.shieldFixtures`) are on all the drawn metal of a blue, red or stuck fist (a stuck one
   only out to the surface it is in). They bounce Mega Man's shots as the other shields do, and meet no other shot. A
-  charged shot, a moon scythe and an axe bounce too. A shot costs a fist nothing. The health, the hit costs, the blink
-  and the explosion at 0 health stay in `WilyMechFist` for the eye of the open palm.
+  charged shot, a moon scythe and an axe bounce too. A shot at the metal costs a fist nothing. The upright hand of
+  the palm attack has its own boxes (`WilyMechPalmPose`), which leave its open eye free.
 - The flame damager (owner, 2026-12-23: "the booster-flame part of each fist should always damage the player", and
   "the red parts of the flame should also be damagers too"; `WilyMechFist.flameFixtures`, `WilyMechFistFlame`) is a set
   of up to 3 `DAMAGER` fixtures that are on exactly while a flame is drawn (`solid`): the blue glow or the red jet.
@@ -657,7 +660,8 @@ stateDiagram-v2
     then its 4 parts stand 2 art px apart, glowing, on the seams that a replacement locks together on.
   - 0.033 to 0.433: the blast (`fx/fist_blast`, 8 frames of 96 x 96 art px, 0.05 s each): a white star, the fireball,
     the largest ball in lobes, rings of fire around a core of smoke, tatters, then smoke that rises and thins. A
-    right fist mirrors it and a down fist turns it a quarter turn.
+    right fist mirrors it, and a down fist or an upright hand turns it a quarter turn. An upright hand (a palm
+    destroyed by its eye) has the crack and the junk places of a down fist turned over, so the wrist stays below.
   - 0.13 to 0.68: 6 embers leave the blast one after another, rise and turn to smoke (`breakup/fx/smoke`).
   - From 0.067: 13 junk pieces show (`WilyMechFistJunkPiece`, `fist_junk/`: 4 fingers, the skull plate, the vent
     plate, the cuff ring, a white and an orange armor plate, the rocket nozzle and 3 bolts), cut from the fist's art
@@ -673,8 +677,9 @@ stateDiagram-v2
     embers in front of the tiles and under Mega Man, so a player who stood on the fist stays in view. It goes when
     its last frame has ended, or at once on a level reset, a room change and a gate; a piece ends as a cube's junk
     does. A plain `destroy()` (a level reset, the player's death) is silent.
-- A fist has 6 buster shots of health and costs Wily none; its shields take no hit, so for now only the defeat
-  destroys it. A destroyed fist's side is empty for 6 s; its replacement
+- A fist has 6 buster shots of health and costs Wily none; only the eye in its open palm takes them (the palm attack,
+  below), and they stay from one opening to the next. The defeat destroys it too. A destroyed
+  fist's side is empty for 6 s; its replacement
   then comes out of the mech at the next idle (`WilyMechFistRespawn`, 1.52 s) as a magazine of 4 pieces that lock
   together (owner, 2026-12-22; no piece changes size). The pieces (`WilyMechFistPiece`, `fist_piece/`) are the dormant fist
   cut on its own seams, columns 17 and 42 and row 20 of its cell: rocket bar 14 x 32, finger bar 18 x 43, lower cube
@@ -714,6 +719,8 @@ stateDiagram-v2
   - Sortie: the plate's tell frame and drop, then the head shakes for 0.3 s.
   - Cubes: the parted plate, the light in the slit and the charge sound (the tell), then the print and a 0.5 s hang.
   - Mouth orbs: the plate's tell frame and drop, the charge-up sound and the mouth glow (0.4 s), 1 s in all.
+  - Palm eye: the fist blinks and flares at rest for 0.5 s more (hard 0.4 s) and stops being a block as it turns
+    upright; the first orb comes over 2 s later, after a charge of 0.6 s (hard 0.5 s).
 
   The card is dealt by `WilyMechAttackPattern` from the round of the
   `WilyMechHealthStage`. The card is dealt at the end of the tell, for
@@ -727,9 +734,33 @@ stateDiagram-v2
   The other fist moves away for a plain slam. In a slam + punch
   the other fist punches the emptied wall 0.5 s after the slam starts, and the slam fist stays stuck until that punch
   has returned.
-- Rounds: stage 1 ram, cubes, punch and plate, slam, mouth orbs; stage 2 dive, cubes, mouth orbs, slam + punch, ram,
-  punch and plate; stage 3 double punch, cubes, mouth orbs, dive, punch and sortie (Q5: only there), cubes + slam. The
-  double punch
+- The palm attack (`PALM_EYE`; `WilyMechPalm` its clock, `WilyMechPalmPose` its art numbers, `WilyMechPalmOrb`; art
+  `fist_palm/`, `palm_orb/`): one fist turns upright at its own wall, flies 0.55 s to its hover place, opens its hand,
+  and an eye pops out of the palm, looks at Mega Man and shoots. The other fist moves away and the head stays closed,
+  so the orbs are the only threat. It needs one resting fist; with none the card waits as the other fist cards do.
+  - Which fist: the one whose eye was hurt more, so that its hits add up; else the one away from Mega Man. The fist
+    that he stands on or beside is not taken while the other one rests.
+  - The hover: the cell's left edge at art x 8 (the thumb 6 px off the wall), the eye's center at y 165 with a slow
+    drift of 5 px up and down (3.2 s) and 1.5 px to the sides. The shot of a jump covers y 141 to 197, so each jump
+    passes the eye's height twice; a shot from the floor (y 197) is too low.
+  - The hand is no block and its metal hurts nobody, so no place under or behind it holds him: he jumps through
+    it to the front, over its calm flame, which hurts and nearly reaches the floor. The palm always faces the room.
+  - The eye: a damageable circle, on from the first look after the pop until the shutter closes: 5.5 s, hard 4.5 s.
+    The shut shutter, in the pop and on the way in, is a shield. The metal boxes leave the ball free, and a shot of
+    Mega Man within 3 art px of the open eye meets no shield (`WilyMechFist.meetsPalmEye`), so the eye wins a tie, also
+    for the wide shots.
+  - The hits: 1 for a bullet, 2 for another weapon, and none for 0.2 s after one (`WilyMechPalm.HIT_DUR`), short enough
+    that both passes of a jump count. The hit shows a white flash and torn lights; at 3 health or less the lens is
+    cracked and sparks. At 0 the fist explodes as it hovers, and its replacement comes as after any other end.
+  - The shots: 3 in stage 1, then 4, one more in hard mode, spread evenly over the time that the eye is out. The aim
+    follows him, one of 5 looks each 28 degrees, and locks 0.12 s before the shot. It goes no steeper than 75 degrees.
+  - The orb flies straight at 6.5 tiles per second (hard 8), through blocks and fists, and ends with a harmless burst
+    on the ground, at a wall or the ceiling, on a hit and at the defeat. No shot destroys it, as with the mouth pellets.
+  - A freeze holds the clock and stops the charge sound; so does every end of the fist.
+  - With `debug` shapes on, the eye is green, its shields are cyan, the flame is yellow and the orb is magenta.
+- Rounds: stage 1 ram, palm, cubes, punch and plate, palm, slam, mouth orbs; stage 2 dive, cubes, palm, mouth orbs,
+  slam + punch, ram, palm, punch and plate; stage 3 double punch, cubes, palm, mouth orbs, dive, punch and sortie (Q5:
+  only there), palm, cubes + slam. The double punch
   sends the fist on the side away from Mega Man along the low lane (its tell goes down to a standing head), and the
   other fist along the high lane 0.5 s later; each leaves its wall in its own tell, before the other's punch arrives.
   With a fist missing, a plain punch goes.

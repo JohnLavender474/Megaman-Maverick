@@ -6,8 +6,8 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
  * With one fist missing, [WilyMechCard.SLAM_PUNCH] deals a slam and [WilyMechCard.DOUBLE_PUNCH] a plain punch, and both
  * move on; [WilyMechCard.PALM_EYE] needs only one fist. A card that the fists there cannot play
  * ([WilyMechCard.PUNCH_PLATE] and [WilyMechCard.PUNCH_SORTIE] with one fist, Q7; every fist card with none) stays next,
- * and a filler goes instead: cubes, in turn with a plain punch or, with no fist, the mouth orbs. So the boss never waits
- * for a new fist.
+ * and a filler goes instead: cubes, in turn with a plain punch or, with no fist, the mouth orbs. So the boss never
+ * waits for a new fist.
  */
 class WilyMechAttackPattern {
 

@@ -6,8 +6,9 @@ import com.badlogic.gdx.math.Vector2
 import com.megaman.maverick.game.assets.SoundAsset
 
 /**
- * The steps of the palm attack: the fist blinks at rest ([TELL]), turns upright, flies out, opens, and its eye comes out
- * ([POP]). In [WATCH] the eye shoots and takes hits. Then it goes in ([RETRACT]), the hand closes and turns back.
+ * The steps of the palm attack: the fist blinks at rest ([TELL]), turns upright, flies out, opens, and its eye comes
+ * out ([POP]). In [WATCH] the eye shoots and takes hits. Then its shutter closes and it goes in ([RETRACT]), and the
+ * hand closes and turns back.
  */
 enum class WilyMechPalmBeat { TELL, TURN, FLY_OUT, OPEN, POP, WATCH, RETRACT, CLOSE, TURN_BACK }
 
@@ -15,8 +16,8 @@ enum class WilyMechPalmBeat { TELL, TURN, FLY_OUT, OPEN, POP, WATCH, RETRACT, CL
  * The clock of the palm attack of a phase 3 fist (`WilyMechFist`): its beats, its hover, and the shots of the eye. The
  * art is in [WilyMechPalmPose]. It runs only while the fist updates, so a freeze holds it.
  *
- * The shots are spread evenly over [WilyMechPalmBeat.WATCH]. Each has a charge of [CHARGE_DUR]; the aim follows Mega Man
- * until [AIM_LOCK_LEAD] before the shot, and again once the eye has shot.
+ * The shots are spread evenly over [WilyMechPalmBeat.WATCH]. Each has a charge of [CHARGE_DUR]; the aim follows
+ * Mega Man until [AIM_LOCK_LEAD] before the shot, and again once the flash of the shot is over.
  *
  * @param shoot Shoots one orb at the aim.
  */
@@ -33,7 +34,8 @@ class WilyMechPalm(
         private const val TURN_DUR = WilyMechPalmPose.TURN_FRAMES * WilyMechPalmPose.TURN_FRAME_DUR
         private const val FLY_OUT_DUR = 0.55f
         private const val OPEN_DUR = WilyMechPalmPose.OPEN_FRAMES * WilyMechPalmPose.OPEN_FRAME_DUR
-        private const val POP_DUR = WilyMechPalmPose.POP_FRAMES * WilyMechPalmPose.POP_FRAME_DUR
+        private val POP_DUR = WilyMechPalmPose.POP_FRAME_DURS.sum()
+        private val RETRACT_DUR = WilyMechPalmPose.SHUTTER_MOVE_DUR + WilyMechPalmPose.RETRACT_FRAME_DURS.sum()
 
         /** The window: the eye takes hits for this long. */
         const val WATCH_DUR = 5.5f
@@ -48,21 +50,15 @@ class WilyMechPalm(
         const val CHARGE_DUR = 0.6f
         const val CHARGE_DUR_HARD = 0.5f
         const val AIM_LOCK_LEAD = 0.12f
-        private const val SHOOT_DUR = 0.15f
 
         /** The last shot comes this long before the eye goes in, and each other one as long before its share ends. */
         private const val SHOT_TAIL = 0.3f
-
-        /** The charge: its first frames once, then the last two in turn, as the sign of the shot. */
-        private const val CHARGE_FRAME_DUR = 0.14f
-        private const val CHARGE_HELD_FRAME = WilyMechPalmPose.CHARGE_FRAMES - 2
-        private const val CHARGE_FLICKER_DUR = 0.05f
 
         /**
          * The fist's center as the left hand hovers, in art px of the room: the thumb is 6 px off the wall, and the
          * eye at y 165, where the shot of a jump (y 141 to 197) and one from a wall reach it.
          */
-        const val HOVER_X = 6f + WilyMechPalmPose.CENTER_IN_CELL_X
+        const val HOVER_X = 8f + WilyMechPalmPose.CENTER_IN_CELL_X
         const val HOVER_EYE_Y = 165f
         const val HOVER_Y = HOVER_EYE_Y + WilyMechPalmPose.CENTER_IN_CELL_Y - WilyMechPalmPose.EYE_Y
 
@@ -91,9 +87,17 @@ class WilyMechPalm(
     val look: WilyMechPalmLook
         get() = WilyMechPalmLook.nearest(aimDegrees)
 
-    /** True from the end of the eye's pop until it goes in: the only time that it takes hits. */
+    /** True from the first look after the pop until the shutter closes: the only time that the eye takes hits. */
     val eyeOut: Boolean
         get() = beat == WilyMechPalmBeat.WATCH
+
+    /** True while the open hand has an empty socket and the eye is drawn over it. */
+    val eyeDrawn: Boolean
+        get() = beat in WilyMechPalmBeat.POP..WilyMechPalmBeat.RETRACT
+
+    val shutterHalfOpen: Boolean
+        get() = (beat == WilyMechPalmBeat.WATCH || beat == WilyMechPalmBeat.RETRACT) &&
+            time < WilyMechPalmPose.SHUTTER_MOVE_DUR
 
     val upright: Boolean
         get() = beat != WilyMechPalmBeat.TELL
@@ -130,8 +134,8 @@ class WilyMechPalm(
     }
 
     /**
-     * Runs the attack for [delta] seconds; [degreesToPlayer] is the line from the eye to Mega Man. Returns true once the
-     * fist has turned back.
+     * Runs the attack for [delta] seconds; [degreesToPlayer] is the line from the eye to Mega Man. Returns true once
+     * the fist has turned back.
      */
     fun update(delta: Float, degreesToPlayer: Float): Boolean {
         time += delta
@@ -151,7 +155,7 @@ class WilyMechPalm(
     }
 
     private fun updateEye(degreesToPlayer: Float) {
-        if (timeToShot() > AIM_LOCK_LEAD && !shooting())
+        if (timeToShot() > AIM_LOCK_LEAD && muzzleFrame() < 0)
             aimDegrees = degreesToPlayer.coerceIn(-MAX_AIM_DEGREES, MAX_AIM_DEGREES)
         if (charging() && !chargeSounds) {
             chargeSounds = true
@@ -170,7 +174,8 @@ class WilyMechPalm(
         WilyMechPalmBeat.TURN, WilyMechPalmBeat.TURN_BACK -> TURN_DUR
         WilyMechPalmBeat.FLY_OUT -> FLY_OUT_DUR
         WilyMechPalmBeat.OPEN, WilyMechPalmBeat.CLOSE -> OPEN_DUR
-        WilyMechPalmBeat.POP, WilyMechPalmBeat.RETRACT -> POP_DUR
+        WilyMechPalmBeat.POP -> POP_DUR
+        WilyMechPalmBeat.RETRACT -> RETRACT_DUR
         WilyMechPalmBeat.WATCH -> watchDuration()
     }
 
@@ -212,7 +217,7 @@ class WilyMechPalm(
         else -> -1
     }
 
-    /** The step of the opening: 0 the closed fist, the last one the open hand with its shutter closed. */
+    /** The step of the opening: 0 the closed fist, the last one the open hand. */
     fun openFrame() = when (beat) {
         WilyMechPalmBeat.OPEN -> step(WilyMechPalmPose.OPEN_FRAME_DUR, WilyMechPalmPose.OPEN_FRAMES)
         WilyMechPalmBeat.CLOSE ->
@@ -222,11 +227,19 @@ class WilyMechPalm(
         else -> 0
     }
 
-    /** The step of the eye's way out, or -1 while it is not on its way. */
+    /** The frame of the pop strip on the eye's way out and in, or -1 while the ball shows a look. */
     fun popFrame() = when (beat) {
-        WilyMechPalmBeat.POP -> step(WilyMechPalmPose.POP_FRAME_DUR, WilyMechPalmPose.POP_FRAMES)
-        WilyMechPalmBeat.RETRACT ->
-            WilyMechPalmPose.POP_FRAMES - 1 - step(WilyMechPalmPose.POP_FRAME_DUR, WilyMechPalmPose.POP_FRAMES)
+        WilyMechPalmBeat.POP -> frameAt(
+            durations = WilyMechPalmPose.POP_FRAME_DURS,
+            at = time
+        )
+
+        WilyMechPalmBeat.RETRACT -> if (shutterHalfOpen) -1 else WilyMechPalmPose.RETRACT_FRAMES[
+            frameAt(
+                durations = WilyMechPalmPose.RETRACT_FRAME_DURS,
+                at = time - WilyMechPalmPose.SHUTTER_MOVE_DUR
+            )
+        ]
 
         else -> -1
     }
@@ -235,18 +248,35 @@ class WilyMechPalm(
     fun chargeFrame(): Int {
         if (!charging()) return -1
         val chargeTime = chargeDuration() - timeToShot()
-        val heldFor = chargeTime - CHARGE_HELD_FRAME * CHARGE_FRAME_DUR
-        return if (heldFor < 0f) (chargeTime / CHARGE_FRAME_DUR).toInt()
-        else CHARGE_HELD_FRAME + (heldFor / CHARGE_FLICKER_DUR).toInt() % 2
+        val heldFor = chargeTime - WilyMechPalmPose.CHARGE_HELD_FRAME * WilyMechPalmPose.CHARGE_FRAME_DUR
+        return if (heldFor < 0f) (chargeTime / WilyMechPalmPose.CHARGE_FRAME_DUR).toInt()
+        else WilyMechPalmPose.CHARGE_HELD_FRAME + (heldFor / WilyMechPalmPose.CHARGE_FLICKER_DUR).toInt() % 2
     }
 
-    fun shooting() = eyeOut && timeSinceShot < SHOOT_DUR
+    fun shooting() = eyeOut && timeSinceShot < WilyMechPalmPose.SHOOT_FRAME_DUR
 
     /** The frame of the muzzle's flash, or -1. */
     fun muzzleFrame(): Int {
         if (!eyeOut || timeSinceShot >= WilyMechPalmPose.MUZZLE_FRAMES * WilyMechPalmPose.MUZZLE_FRAME_DUR) return -1
         return (timeSinceShot / WilyMechPalmPose.MUZZLE_FRAME_DUR).toInt()
             .coerceAtMost(WilyMechPalmPose.MUZZLE_FRAMES - 1)
+    }
+
+    /** The spark at the dent of a cracked eye, or -1. */
+    fun sparkFrame(): Int {
+        val sparkTime = hoverTime % WilyMechPalmPose.SPARK_PERIOD
+        return if (!eyeOut || sparkTime >= WilyMechPalmPose.SPARK_DUR) -1
+        else (sparkTime / WilyMechPalmPose.SPARK_FRAME_DUR).toInt() % WilyMechPalmPose.SPARK_FRAMES
+    }
+
+    /** The frame at [at] seconds of a strip with a duration per frame. */
+    private fun frameAt(durations: FloatArray, at: Float): Int {
+        var end = 0f
+        for (i in durations.indices) {
+            end += durations[i]
+            if (at < end) return i
+        }
+        return durations.lastIndex
     }
 
     private fun step(frameDuration: Float, frames: Int) = (time / frameDuration).toInt().coerceAtMost(frames - 1)

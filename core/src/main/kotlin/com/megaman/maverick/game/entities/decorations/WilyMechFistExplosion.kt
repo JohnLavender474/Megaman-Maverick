@@ -194,8 +194,8 @@ class WilyMechFistExplosion(services: MegaServices) : MegaGameEntity(services), 
     }
 
     /**
-     * The crack takes the place of the fist's picture: its cell lies where the fist's cell lay. An upright hand shows the
-     * crack of a down fist turned over: the closed hand, on the wrist.
+     * The crack takes the place of the fist's picture: its cell lies where the fist's cell lay. An upright hand shows
+     * the crack of a down fist turned over: the closed hand, on the wrist.
      */
     private fun placeCrack(sprite: GameSprite) {
         val frame = WilyMechFistBlast.crackFrame(age)
@@ -217,7 +217,7 @@ class WilyMechFistExplosion(services: MegaServices) : MegaGameEntity(services), 
         )
     }
 
-    /** The blast of a down fist or an upright hand is the side one turned a quarter turn; a right fist's is mirrored. */
+    /** The blast of a down fist or an upright hand is the side one turned a quarter; a right fist's is mirrored. */
     private fun placeBlast(sprite: GameSprite) {
         val frame = WilyMechFistBlast.blastFrame(age)
         sprite.hidden = frame < 0

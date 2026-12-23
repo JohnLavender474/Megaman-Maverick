@@ -8,9 +8,9 @@ import com.maverick.game.engine.common.extensions.gdxArrayOf
  * the ground under him ([WilyMechFistRam]); a stage can chain more rams to both. [PUNCH_PLATE] is a punch on the high
  * lane chained into the plate; [PUNCH_SORTIE] the same punch chained into the head's sortie (stage 3); [DOUBLE_PUNCH]
  * both fists punch, low lane then high lane. [CUBES] are cubes that form and hurl themselves at Mega Man, [CUBES_SLAM]
- * fewer of them behind a slam, and [MOUTH_ORBS] the plate opened for a pattern of [WilyMechMouthOrbs]. [PALM_EYE] is one
- * fist that opens its hand at its wall and shoots orbs from the eye in its palm ([WilyMechPalm]); that eye is the only
- * part of a fist that takes damage, so every round has the card twice.
+ * fewer of them behind a slam, and [MOUTH_ORBS] the plate opened for a pattern of [WilyMechMouthOrbs]. [PALM_EYE] is
+ * one fist that opens its hand at its wall and shoots orbs from the eye in its palm ([WilyMechPalm]); that eye is the
+ * only part of a fist that takes damage, so every round has the card twice.
  */
 enum class WilyMechCard {
     PUNCH, DIVE_PUNCH, SLAM, SLAM_PUNCH, PUNCH_PLATE, DOUBLE_PUNCH, PUNCH_SORTIE, CUBES, CUBES_SLAM, MOUTH_ORBS,
@@ -21,8 +21,9 @@ enum class WilyMechCard {
  * The stages of phase 3 by health (30 HP, one bar): each deals its [round] in order, and shows its [damageLevel] of the
  * damage art (0 clean, 1 and 2). A stage starts at the next idle, never inside a card ([WilyMechAttackPattern]).
  * [levelRams] (of [WilyMechCard.PUNCH]), [diveRams] (of [WilyMechCard.DIVE_PUNCH]), [cubes] and [palmShots] are the
- * counts of normal mode; hard mode adds one to each. [mouthPatterns] take turns; the count of mouth cards runs on over the stages, so in
- * each stage the even places are lobs and the odd ones pellets, and the two alternate through the whole fight.
+ * counts of normal mode; hard mode adds one to each. [mouthPatterns] take turns; the count of mouth cards runs on over
+ * the stages, so in each stage the even places are lobs and the odd ones pellets, and the two alternate through the
+ * whole fight.
  */
 enum class WilyMechHealthStage(
     val minHealth: Int,

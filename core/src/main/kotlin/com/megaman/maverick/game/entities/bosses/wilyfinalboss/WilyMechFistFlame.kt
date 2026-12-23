@@ -89,7 +89,10 @@ object WilyMechFistFlame {
         }
     )
 
-    /** The boxes of a side or down fist in [pose] for the fist of [side]: the red jet ([red]), or the blue glow, which [flares]. */
+    /**
+     * The boxes of a side or down fist in [pose] for the fist of [side]: the red jet ([red]), or the blue glow, which
+     * [flares].
+     */
     fun boxes(pose: WilyMechFistPose, red: Boolean, flares: Boolean, side: WilyMechSide): Array<WilyMechFistBox> {
         val boxes = when {
             red -> RED

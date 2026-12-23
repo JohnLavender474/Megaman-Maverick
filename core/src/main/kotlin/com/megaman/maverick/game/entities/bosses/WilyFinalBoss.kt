@@ -7012,8 +7012,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         /**
-         * The fist that the eye's hits have hurt more, so that they add up; with equal ones the fist away from Mega Man.
-         * Never the one that he stands on or beside while the other one rests.
+         * The fist that the eye's hits have hurt more, so that they add up; with equal ones the fist away from
+         * Mega Man. Never the one that he stands on or beside while the other one rests.
          */
         private fun palmSide(): WilyMechSide? {
             val far = playerSide().other()
