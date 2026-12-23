@@ -8,7 +8,6 @@ import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
-import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.world.body.BodyType
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.entities.blocks.WoodCrate
@@ -45,7 +44,12 @@ class PooledSpawnStateTest : DescribeSpec({
     }
 
     fun tiles(x: Float, y: Float, width: Float, height: Float) =
-        GameRectangle(x * MET_PPM, y * MET_PPM, width * MET_PPM, height * MET_PPM)
+        GameRectangle(
+            x = x * MET_PPM,
+            y = y * MET_PPM,
+            width = width * MET_PPM,
+            height = height * MET_PPM
+        )
 
     fun destroyNow(entity: MegaGameEntity) {
         entity.destroy()
@@ -88,10 +92,18 @@ class PooledSpawnStateTest : DescribeSpec({
 
     describe("a pooled WanaanLauncher") {
         it("does not take over a Wanaan that another owner spawned") {
-            rig.placePlayer(0f, 3f)
+            rig.placePlayer(
+                x = 0f,
+                y = 3f
+            )
             val launcher = WanaanLauncher(rig.services)
             val launcherProps = props(
-                ConstKeys.BOUNDS pairTo tiles(0f, 0f, 2f, 1f),
+                ConstKeys.BOUNDS pairTo tiles(
+                    x = 0f,
+                    y = 0f,
+                    width = 2f,
+                    height = 1f
+                ),
                 ConstKeys.SENSOR pairTo RectangleMapObject(-MET_PPM, 0f, 4f * MET_PPM, 8f * MET_PPM)
             )
             launcher.spawn(launcherProps) shouldBe true
@@ -120,13 +132,19 @@ class PooledSpawnStateTest : DescribeSpec({
     describe("a pooled Sealion") {
         it("holds its ball at the start of its next life") {
             val sealion = Sealion(rig.services)
-            val sealionProps = props(ConstKeys.BOUNDS pairTo tiles(0f, 0f, 1f, 1f))
+            val sealionProps = props(ConstKeys.BOUNDS pairTo tiles(
+                x = 0f,
+                y = 0f,
+                width = 1f,
+                height = 1f
+            ))
             fun animationKey(): String {
                 val component = sealion.getComponent(AnimationsComponent::class)!!
                 val animator = component.getAnimator(AnimationsComponent.DEFAULT_KEY) as Animator
                 return animator.keySupplier(animator.currentKey)!!
             }
             sealion.spawn(sealionProps) shouldBe true
+            rig.tick()
             rig.ticksUntil(2f) { animationKey() == "after_throw_ball" } shouldBe true
             destroyNow(sealion)
 
@@ -140,7 +158,12 @@ class PooledSpawnStateTest : DescribeSpec({
     describe("a pooled Elecn") {
         fun secondLifeVelocityY(firstLife: Float, secondLife: Float): Float {
             val elecn = Elecn(rig.services)
-            val elecnProps = props(ConstKeys.BOUNDS pairTo tiles(0f, 0f, 1f, 1f))
+            val elecnProps = props(ConstKeys.BOUNDS pairTo tiles(
+                x = 0f,
+                y = 0f,
+                width = 1f,
+                height = 1f
+            ))
             elecn.spawn(elecnProps) shouldBe true
             rig.ticks(firstLife)
             destroyNow(elecn)
@@ -168,7 +191,12 @@ class PooledSpawnStateTest : DescribeSpec({
     describe("a WoodCrate near flames") {
         fun crate(): WoodCrate {
             val crate = WoodCrate(rig.services)
-            crate.spawn(props(ConstKeys.BOUNDS pairTo tiles(0f, 0f, 2f, 2f))) shouldBe true
+            crate.spawn(props(ConstKeys.BOUNDS pairTo tiles(
+                x = 0f,
+                y = 0f,
+                width = 2f,
+                height = 2f
+            ))) shouldBe true
             rig.tick()
             return crate
         }
