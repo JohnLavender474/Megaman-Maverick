@@ -106,8 +106,9 @@ enum class WilyMechFistPiece(
  * to the other side, the lower cube between them, and the skull cube on top. The bars clamp in and the seams flash
  * ([CLAMP_TIME]); the whole fist, still dormant, takes over and powers on ([IGNITE_TIME], [WilyMechFistPowerOn]) as it
  * drops past its rest height, then recoils up and settles, live, at [END]. The pieces lock under the socket, at the
- * launch place; the whole fist slides from there to its rest place, off the wall, as it drops and recoils. Places are art
- * px of the left fist ([WilyMechFistMotion]). Nothing in it hurts, and the pieces and the fist show the dormant art until the power-on.
+ * launch place; the whole fist slides from there to its rest place, off the wall, as it drops and recoils. Places are
+ * art px of the left fist ([WilyMechFistMotion]). Nothing in it hurts, and the pieces and the fist show the dormant art
+ * until the power-on.
  */
 object WilyMechFistRespawn {
 
