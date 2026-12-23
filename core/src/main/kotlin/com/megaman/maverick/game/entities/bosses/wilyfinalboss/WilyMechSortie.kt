@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
+import com.badlogic.gdx.math.Interpolation
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.shapes.GameRectangle
@@ -8,7 +9,8 @@ import com.megaman.maverick.game.ConstVals
 /**
  * The head's sortie in stage 3 of phase 3: with the jaw plate open, the head shakes on the dock as its tell
  * ([SHAKE_DUR]), leaves it to one side ([DETACH_DUR]), sweeps a U through the room low enough to hit from the floor
- * ([SWEEP_DUR]), and flies back onto the neck ([REDOCK_DUR]). The veins stretch after it as tethers. Places are the
+ * ([SWEEP_DUR]), and flies back onto the neck ([REDOCK_DUR]). The ways out and back are curves that meet the U at its
+ * speed and in its direction, so the head never stops in the air. The veins stretch after it as tethers. Places are the
  * head's body center, in tiles from the room's bottom left.
  */
 object WilyMechSortie {
@@ -23,6 +25,9 @@ object WilyMechSortie {
     const val SWEEP_HALF_WIDTH = 5f
     const val SWEEP_BOTTOM_Y = 5f
     const val SWEEP_RISE = 3f
+
+    /** Tiles per second at which the head goes down into the U at its start, and up out of it at its end. */
+    private const val SWEEP_END_SPEED = SWEEP_RISE * MathUtils.PI / SWEEP_DUR
 
     private const val SHAKE_ART_PX = 2
     private const val SHAKE_INTERVAL = 0.05f
@@ -45,7 +50,10 @@ object WilyMechSortie {
                 startsLeft = startsLeft,
                 out = out
             )
-            return lerp(from = dock, toX = out.x, toY = out.y, ratio = eased(t / DETACH_DUR), out = out)
+            val p = t / DETACH_DUR
+            val ratio = Interpolation.smooth.apply(p)
+            val pull = -SWEEP_END_SPEED * DETACH_DUR * ConstVals.PPM * p * p * (p - 1f)
+            return out.set(dock.x + (out.x - dock.x) * ratio, dock.y + (out.y - dock.y) * ratio + pull)
         }
         if (t < DETACH_DUR + SWEEP_DUR) return sweepPoint(
             s = (t - DETACH_DUR) / SWEEP_DUR,
@@ -61,8 +69,10 @@ object WilyMechSortie {
         )
         val endX = out.x
         val endY = out.y
-        val ratio = eased((t - DETACH_DUR - SWEEP_DUR) / REDOCK_DUR)
-        return out.set(endX + (dock.x - endX) * ratio, endY + (dock.y - endY) * ratio)
+        val p = (t - DETACH_DUR - SWEEP_DUR) / REDOCK_DUR
+        val ratio = Interpolation.smooth.apply(p)
+        val pull = SWEEP_END_SPEED * REDOCK_DUR * ConstVals.PPM * p * (p - 1f) * (p - 1f)
+        return out.set(endX + (dock.x - endX) * ratio, endY + (dock.y - endY) * ratio + pull)
     }
 
     /** True while the head flies away from the dock or back to it at [time]: its thrusters burn higher then. */
@@ -78,9 +88,4 @@ object WilyMechSortie {
         val y = room.getY() + (SWEEP_BOTTOM_Y + SWEEP_RISE * (1f - MathUtils.sin(MathUtils.PI * s))) * ppm
         return out.set(x, y)
     }
-
-    private fun lerp(from: Vector2, toX: Float, toY: Float, ratio: Float, out: Vector2) =
-        out.set(from.x + (toX - from.x) * ratio, from.y + (toY - from.y) * ratio)
-
-    private fun eased(p: Float) = p * p * (3f - 2f * p)
 }

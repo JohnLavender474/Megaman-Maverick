@@ -20,9 +20,11 @@ class WilyMechFistRam {
         const val HOLD_DUR = 0.4f
 
         /** Tiles per second. */
-        const val LINE_UP_SPEED = 11f
-        const val SPEED = 14f
-        const val SPEED_HARD = 17f
+        const val LINE_UP_SPEED = 14f
+
+        /** At full speed, after the launch: with it no ram reaches a place sooner than at a steady 14 (hard 17). */
+        const val SPEED = 15.4f
+        const val SPEED_HARD = 19f
 
         /** How long a ram sticks in the wall or the ground when another ram follows, and after the last one. */
         const val STUCK_DUR_BETWEEN_RAMS = 0.4f
@@ -40,7 +42,8 @@ class WilyMechFistRam {
     var kind = WilyMechRamKind.LEVEL
         private set
 
-    private val end = Vector2()
+    /** The place in the wall or the ground where the locked course ends. */
+    val end = Vector2()
 
     fun start(kind: WilyMechRamKind) {
         this.kind = kind
@@ -65,16 +68,16 @@ class WilyMechFistRam {
         )
     }
 
-    /** Fixes a level course for the fist of [side] at [from]: straight into the far wall. */
-    fun lockLevel(side: WilyMechSide, from: Vector2) {
-        val lane = if (from.y + WilyMechFistMotion.FIST_SHORT / 2f > WilyMechFistMotion.HIGH_LANE_BOTTOM_Y)
+    /** Fixes a level course for the fist of [side] at the height [centerY]: straight into the far wall. */
+    fun lockLevel(side: WilyMechSide, centerY: Float) {
+        val lane = if (centerY + WilyMechFistMotion.FIST_SHORT / 2f > WilyMechFistMotion.HIGH_LANE_BOTTOM_Y)
             WilyMechFistLane.LOW else WilyMechFistLane.HIGH
         end.set(
             WilyMechFistMotion.mirrorX(
                 x = WilyMechFistMotion.stuckCenterX(lane),
                 side = side
             ),
-            from.y
+            centerY
         )
     }
 
@@ -90,14 +93,6 @@ class WilyMechFistRam {
     fun lockDive(landingX: Float, groundTop: Float) {
         end.set(landingX, WilyMechFistMotion.slamStuckCenterY(groundTop))
     }
-
-    /** Moves [position] along the course by [step] art px; true when it is in the wall or the ground. */
-    fun advance(position: Vector2, step: Float) = WilyMechFistMotion.stepToward(
-        position = position,
-        targetX = end.x,
-        targetY = end.y,
-        step = step
-    )
 
     private fun courseY(playerY: Float) = MathUtils.clamp(
         MathUtils.round(playerY).toFloat(),

@@ -33,6 +33,9 @@ object WilyMechFistMotion {
     const val FIST_LONG = 56
     const val FIST_SHORT = 45
 
+    /** How much lower the center is in the down pose than in the side pose with the fist's top at the same height. */
+    const val DOWN_CENTER_DROP = (FIST_LONG - FIST_SHORT) / 2f
+
     /** The fist's center from its cell's top left, per pose. */
     const val SIDE_CENTER_IN_CELL_X = 32f
     const val SIDE_CENTER_IN_CELL_Y = 23.5f
@@ -110,19 +113,4 @@ object WilyMechFistMotion {
 
     /** The art y (from the room's top) of the game y [gameY], for the boss [room]. */
     fun toArtY(room: GameRectangle, gameY: Float) = (room.getMaxY() - gameY) / ConstVals.GAME_PX_PER_NES_PX
-
-    /**
-     * Moves [position] toward ([targetX], [targetY]) by at most [step] art px. Returns true when it is there.
-     */
-    fun stepToward(position: Vector2, targetX: Float, targetY: Float, step: Float): Boolean {
-        val dx = targetX - position.x
-        val dy = targetY - position.y
-        val distance = Math.sqrt((dx * dx + dy * dy).toDouble()).toFloat()
-        if (distance <= step) {
-            position.set(targetX, targetY)
-            return true
-        }
-        position.add(dx / distance * step, dy / distance * step)
-        return false
-    }
 }

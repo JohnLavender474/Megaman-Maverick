@@ -47,11 +47,14 @@ object WilyMechFistTop {
     fun spanLeft(side: WilyMechSide) = if (side == WilyMechSide.LEFT) SPAN_LEFT_IN_CELL_X
     else WilyMechFistMotion.SIDE_CELL_WIDTH - SPAN_LEFT_IN_CELL_X - SPAN_WIDTH
 
+    /** A fist at rest hovers 1.5 art px ([WilyMechFistCurves.hover]); its top stays on up to this far over rest. */
+    private const val REST_HEIGHT_SLACK = 2f
+
     /**
      * True when a side fist with its center at art y [centerY] is low enough to stand on: never higher than at rest.
      * A rider there passes under the head's barrels (art y 105), and no fist carries him to the ceiling.
      */
-    fun lowEnough(centerY: Float) = centerY >= WilyMechFistMotion.REST_Y - 1f
+    fun lowEnough(centerY: Float) = centerY >= WilyMechFistMotion.REST_Y - REST_HEIGHT_SLACK
 
     /**
      * The warn frame of a fist that has hurt for [hurtTime] seconds and does not attack, or -1 for the plain art: it
