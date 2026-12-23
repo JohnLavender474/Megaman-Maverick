@@ -1588,6 +1588,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             WilyMechFistGlowLook.bodyFrame(redTime)
         ]
         val off = offFrame()
+        if (off < 0 && owner?.veinFistFlashing(side) == true)
+            return (if (pose == WilyMechFistPose.DOWN) downTellFrames else sideTellFrames)[1]
         if (off >= 0) return if (pose == WilyMechFistPose.DOWN) regions[WilyMechFistPowerOn.DOWN_REGION]
         else sideOffFrames[off]
         return if (pose == WilyMechFistPose.DOWN) when (state) {

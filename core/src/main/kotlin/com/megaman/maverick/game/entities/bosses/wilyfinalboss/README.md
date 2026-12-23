@@ -317,9 +317,9 @@ stateDiagram-v2
   fist from behind the head to in front of it. In front stay the cannons (their launch muzzle covers the orbs, and they
   show only at the docked head, clear of the tiles), the rubble of a fist's hit (`WilyMechFistRubble`: in front of the tiles, under Mega Man),
   the orbs and the screen flash. The stand-up's capsule drifts behind the tiles too.
-- The mech's body, shoulder spikes and veins are a dark background layer (owner, 2026-12-22): they hurt nobody, so
-  their lit frames use only dark navy and rust colors, and the things that hurt or take shots (head, jaw plate, fists,
-  barrels, orbs, cubes) keep the bright orange and white. The reactor glow and the damage embers stay bright. A spike
+- The mech's body, shoulder spikes and dark veins are harmless background art. The traveling charge draws its warning
+  and lit joints above the head so the player can see them. Only the fully lit joints deal contact damage and deflect
+  shots. The reactor glow and the damage embers stay bright. A spike
   is 20 x 37 art px in its 32 x 56 cell: the standing mech's spikes keep 5 art px to the ceiling and 18 to the wall
   (2 to a wall-sliding Mega Man).
 - The cube attack's art is `phase_3/cube/`, strips of 24 x 24 art px cells with a 20 x 20 cube in the center: `appear`
@@ -419,11 +419,10 @@ stateDiagram-v2
   last effect has ended, or at once on a level reset, a room change and a gate. A piece ends by its 2 s life, a room
   change, or when it has been out of the camera for 1 s. All of it is drawn only: the cube's body, speeds, health and
   timings do not change with it.
-- The cube print (owner, 2026-12-22: a tell, and a source for the cubes; `WilyMechCubePrinter`): in the vein pulse
-  before a cube card the plate parts to frame 3 and the slit fills with light, with a charge sound (0.6 s). The head
-  stays covered: the plate's phase is still `CLOSED`. The boss reads the next card each tick of the pulse with
-  `WilyMechAttackPattern.deal` and a start that refuses. A card that becomes a cube card late in the pulse (a fist is
-  lost) prints only after a full tell. Then the corners of every place show at once, and the cubes print one after
+- The cube print (`WilyMechCubePrinter`): after the charge reaches the mouth, the plate parts to frame 3 and the slit
+  fills with light and plays the printer charge sound. The head stays covered while the plate is `CLOSED`. The boss
+  previews the card each tick with `WilyMechAttackPattern.deal`. A changed card starts a fresh charge, including when
+  a lost fist makes it a cube card. Then the corners of every place show at once, and the cubes print one after
   another, each in 0.6 s, 0.25 s apart (hard 0.4 s, 0.15 s), so that the last one is done before the first one flies.
   Each cube draws its own print and beam (`WilyMechCubePrintSprite`: 5 layers from the bottom, whole art px, no alpha),
   so a cube that goes takes its beam with it, and an unfinished cube goes at once, with no break. The print tick and
@@ -576,10 +575,11 @@ stateDiagram-v2
   and glows. The vein tell can start while it comes out, but the card is dealt only once it rests. A punch chained into the
   plate waits until both fists are present; cubes and plain punches go in turn until then. With no fist, the cubes and
   the mouth orbs take turns, so the boss never waits for a fist.
-- Phase 3 cards: an idle, then the vein tell (0.6 s: the vein joints light from the head out, the reactor glow, a low
-  hum; the light runs out again, from the head to the ports, in the 0.25 s after it; a cube card has its own charge
-  sound in place of the hum), then the card that `WilyMechAttackPattern` deals from the round of the
-  `WilyMechHealthStage`. The tell starts only when every fist there rests. The card is dealt at the end of the tell, for
+- Phase 3 cards: an idle, then a 0.6 s charge with a warning at its source, a traveling lit joint and a flare at its
+  destination. It runs from the head to the attacking shoulder or from the chest ports to the mouth. The stand-up
+  keeps the joints dark, and the charge clears before the head opens to shots. Chained head attacks and repeat rams
+  get their own charge before starting. The card is dealt by `WilyMechAttackPattern` from the round of the
+  `WilyMechHealthStage`. The card is dealt at the end of the tell, for
   the fists as they are then (owner, 2026-12-20), so a fist lost in the tell turns the plate card into a filler and the
   plate stays next. A card that cannot start goes back to the idle and stays the round's next card. No card comes twice
   in a row. The idle is 0.8, 0.6 and 0.45 s by stage (hard 0.5, 0.4 and 0.3 s). The stage, and with it the damage art

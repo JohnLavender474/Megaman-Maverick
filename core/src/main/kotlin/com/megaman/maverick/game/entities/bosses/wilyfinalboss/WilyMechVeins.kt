@@ -17,12 +17,12 @@ object WilyMechVeins {
     const val MID_FRAME = 1
     const val LIT_FRAME = 2
 
-    /** The vein pulse before each card: the light runs from the head out to the ports in this many seconds. */
+    /** The warning, travel and flare together, before the next attack starts. */
     const val PULSE_DUR = 0.6f
 
-    /** After the pulse the light runs out the same way, from the head to the ports; [PULSE_END] ends both. */
-    private const val FADE_DUR = 0.25f
-    const val PULSE_END = PULSE_DUR + FADE_DUR
+    const val FLARE_START = 0.43f
+    const val CONTACT_RADIUS = 6f
+    const val WARNING_DUR = 0.13f
 
     /** Art px between two joints along a vein. */
     const val JOINT_SPACING = 9f
@@ -52,32 +52,32 @@ object WilyMechVeins {
     /** Joint [index]'s place along its vein: 0 at the head. */
     fun jointStep(index: Int) = JOINT_STEPS[index]
 
+    private fun veinOf(index: Int): Int {
+        var vein = 0
+        while (PORT_JOINTS[vein] < index) vein++
+        return vein
+    }
+
     /** How much of the head's move joint [index] follows when the head leaves the dock: 1 at the head, 0 at a port. */
-    fun stretchWeight(index: Int): Float {
-        var port = 0
-        while (PORT_JOINTS[port] < index) port++
-        return 1f - JOINT_STEPS[index].toFloat() / JOINT_STEPS[PORT_JOINTS[port]]
-    }
+    fun stretchWeight(index: Int) = 1f - jointStep(index).toFloat() / jointStep(PORT_JOINTS[veinOf(index)])
 
-    /**
-     * The frame of joint [index] at [time] seconds into the pulse: the front runs out from the head; a joint goes from
-     * dim to mid as the front reaches it, and lit once the front has passed. The fade is the same front in reverse
-     * order: lit, mid, dim. Before the pulse and after [PULSE_END], dim.
-     */
-    fun pulseFrame(index: Int, time: Float): Int {
-        if (time < 0f || time >= PULSE_END) return DIM_FRAME
-        val fades = time >= PULSE_DUR
-        val front = (if (fades) (time - PULSE_DUR) / FADE_DUR else time / PULSE_DUR) * (MAX_STEP + 2)
-        val step = JOINT_STEPS[index]
-        return when {
-            step < front - 1f -> if (fades) DIM_FRAME else LIT_FRAME
-            step < front -> MID_FRAME
-            else -> if (fades) LIT_FRAME else DIM_FRAME
+    /** One bright joint per selected branch. The mouth takes both chest branches in toward the head. */
+    fun pulseFrame(index: Int, time: Float, target: WilyMechChargeTarget? = null): Int {
+        if (time < 0f || time >= FLARE_START || target == null) return DIM_FRAME
+        val vein = veinOf(index)
+        val routesHere = when (target) {
+            WilyMechChargeTarget.LEFT_FIST -> vein == 1
+            WilyMechChargeTarget.RIGHT_FIST -> vein == 3
+            WilyMechChargeTarget.MOUTH -> vein == 0 || vein == 2
         }
-    }
+        if (!routesHere) return DIM_FRAME
 
-    /** True while the reactor shines at its brightest at [time]: from the middle of the pulse to that of the fade. */
-    fun reactorLit(time: Float) = time >= PULSE_DUR / 2f && time < PULSE_DUR + FADE_DUR / 2f
+        val portStep = jointStep(PORT_JOINTS[vein])
+        val distance = if (target == WilyMechChargeTarget.MOUTH) portStep - jointStep(index) else jointStep(index)
+        if (time < WARNING_DUR) return if (distance == 0) MID_FRAME else DIM_FRAME
+        val progress = (time - WARNING_DUR) / (FLARE_START - WARNING_DUR)
+        return if (distance == (progress * (portStep + 1)).toInt()) LIT_FRAME else DIM_FRAME
+    }
 
     private fun buildJoints(): IntArray {
         val joints = IntArray()
@@ -138,3 +138,5 @@ object WilyMechVeins {
         }
     }
 }
+
+enum class WilyMechChargeTarget { LEFT_FIST, RIGHT_FIST, MOUTH }

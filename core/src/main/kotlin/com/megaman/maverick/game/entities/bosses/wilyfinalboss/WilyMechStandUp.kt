@@ -134,10 +134,14 @@ object WilyMechStandUp {
     /** The time when the vein joint of [step] (0 at the head) shows: the veins grow out over the link window. */
     fun jointLinkTime(step: Int, maxStep: Int) = LINK_START + step * LINK_DUR / (maxStep + 1)
 
-    /** The time into the vein pulse and its fade that run out once the veins are linked, or -1 outside of them. */
+    private const val REACTOR_GLOW_DUR = 0.85f
+
+    fun reactorLit(glowTime: Float) = glowTime >= 0.3f && glowTime < 0.725f
+
+    /** Time into the reactor glow once the veins have linked, or -1 outside the glow. */
     fun pulseTime(time: Float): Float {
         val t = time - LINK_END
-        return if (t >= 0f && t < WilyMechVeins.PULSE_END) t else -1f
+        return if (t >= 0f && t < REACTOR_GLOW_DUR) t else -1f
     }
 
     /**
