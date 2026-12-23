@@ -32,6 +32,7 @@ flowchart LR
     Boss --> MechStage["WilyMechHealthStage<br/>round, idles, counts, mouth patterns per stage"]
     Boss --> Respawn["WilyMechFistRespawn<br/>timeline of a new fist out of its socket"]
     Boss --> Ram["WilyMechFistRam<br/>line-up and course of a fist's ram"]
+    Boss --> FistTop["WilyMechFistTop<br/>the top that is stood on, the warning pulse"]
     Boss --> Curves["WilyMechFistCurves, WilyMechFistReturn<br/>a fist's hover, wind-up, launch, impact, return"]
     Boss --> MouthOrbs["WilyMechMouthOrbs<br/>clock and angles of the mouth patterns"]
     Boss --> Cubes["WilyMechCube (projectiles), WilyMechCubeFormation<br/>cubes and where they form"]
@@ -307,11 +308,13 @@ stateDiagram-v2
   the high lane across, and holds stuck in the far wall until the plate closes. Its side alternates.
   When that fist is destroyed before it sticks, the plate (or the sortie) opens as soon as the other fist is off its
   wall, so good play never costs the head window.
-- The open, docked head is reached from the walls (owner, 2026-12-22: no fist is a platform). The enclosure is art y 54
+- The open, docked head is reached from the walls, or from the top of the stuck fist. The enclosure is art y 54
   to 94, and whole side barrels cover it down to y 79, so a buster shot from the side needs its center at y 82 to 96
   (57 to 96 with a broken barrel). From the wall step (y 176) a jump rises 3.5 tiles and the shot is at y 109: too low. One
-  wall jump more (2.5 tiles) and a shot from the wall slide or the air hits. So in each card that opens the plate over
-  the docked head no fist that hurts is on a wall: the punch and plate has one stuck (harmless, no block) and one moved
+  wall jump more (2.5 tiles) and a shot from the wall slide or the air hits. The top of the fist that sticks in the
+  wall on the high lane is at y 132, one jump over the wall step: a shot from there is too low (y 121), and one in a
+  jump from there hits. So in each card that opens the plate over
+  the docked head no fist that hurts is on a wall: the punch and plate has one stuck (harmless) and one moved
   away, and the mouth orbs move both away. The moved-away place leaves 26 art px free at the wall, and its bottom
   (y 63) is over that line of fire.
 - The rams (`PUNCH`, `DIVE_PUNCH`; owner, 2026-12-22; `WilyMechFistRam`): the fist on the side away from Mega Man (the
@@ -357,10 +360,33 @@ stateDiagram-v2
   fist (stuck 1 s) turns from down to side in place before its return: 0.08 s of the side picture blinking (the tell
   frames), harmless and with no glow, so that its body, 5.5 art px wider per side, hurts only once its picture shows.
   The aim-lock sound (`CAPSULE_AIM_LOCK_SOUND`, as in a ram) plays at the start of a slam's hold and of a punch's tell.
-- No fist is a platform and none has a plate (owner, 2026-12-22): the damager and the damageable cover the whole fist.
-- The way out of a fist: on the floor, the low lane (bottom at art y 190) is ducked with 2 art px to spare, and its top
-  is too high to jump; from a bump (y 192) or the wall step it is jumped, or left for the floor. The high lane passes over
-  Mega Man on the floor. From a wall, he drops off under a level ram. A dive is not ducked: he leaves its landing place,
+- The top of a side fist is stood on (owner, 2026-12-23, over "no fist is a platform" of 2026-12-22;
+  `WilyMechFistTop`, `WilyMechFist.standable`). No platform is drawn. The line is the fist's top art row, over its
+  flat part (40 art px). A one-way `Block` that the fist owns follows it (`moveTop`: the velocity that brings it there
+  in one world step, so `FeetBlockRule` carries a rider); it is off while the top is not stood on. The damageable
+  covers the whole fist; the damager leaves out the top 8 art px (the band) and the lowest 3.
+  - The catch: Mega Man's jump rises 56 art px, and the top of a low fist is 59 over the floor. A player in the air,
+    at or after the top of his jump, with his feet in the band and over the block, is set on the top. From the floor
+    the jump starts 0.24 to 0.44 s before the fist reaches him; from a bump the window is twice as long.
+  - It is stood on while a side fist rests, tells, flies, lines up, rams level, is stuck, and returns, and never
+    higher than at rest: a rider then passes under the head's barrels, and no fist carries him to the ceiling. It is
+    not stood on in the stand-up, as a replacement before it rests, while it moves away or has moved away, in a turn,
+    or knuckles down (the rocket end is up).
+  - A rider is never hurt by his fist, also for the step that the block trails it. When the top goes off under him
+    (the fist moves away, turns down for a slam, or lines up higher than rest) or he walks off its edge, he falls
+    through the fist unhurt until he is out of it (`riders`). He rides a punch and a ram into the wall, stays on the
+    stuck fist, and rides it home.
+  - A stuck fist stays passed through from the sides and from below; only its top holds him.
+- The warning look (owner, 2026-12-23: the top reads as safe because the rest warns; `fist/warn`, `fist_down/warn`,
+  2 frames each: warm, hot): the rows of a side fist under the band turn warm or hot with a red rim, and the band keeps
+  its lit art. It shows exactly while the fist hurts (`WilyMechFist.warnFrame`): a slow pulse of plain and warm (0.3 s
+  each, plain first) while it rests, moves away, lines up, tracks or returns; the hot frame in place of the plain frame
+  of the aim-lock blink, so the bright blink frame stays; hot and warm in turn (0.1 s) in flight. A stuck fist, a
+  turn, the stand-up and a replacement show none. A down fist warns on its whole body. The frames are made from the
+  lit art by a palette map, so the plain fist still equals the locked respawn pieces.
+- The way out of a fist: on the floor, the low lane (bottom at art y 193, its damager at 190) is ducked with 2 art px
+  to spare, or its top is jumped on; from a bump (y 192) or the wall step the top of either lane is jumped on. The high
+  lane passes over Mega Man on the floor. From a wall, he drops off under a level ram. A dive is not ducked: he leaves its landing place,
   best away from the fist's wall. In the far corner he jumps up from the wall step: the fist's top is at art y 148 when
   it reaches the step, so a player higher on that wall is out of its reach too.
 - A destroyed fist (`WilyMechFist.explode()`: no health left, or the boss calls it at the mech's defeat) shakes the
@@ -555,6 +581,9 @@ stateDiagram-v2
 - A fist's flight never reaches a place sooner than it did at the steady speeds that its dodge windows were set with
   (punch 14, hard 16; ram 14, hard 17; slam 18 tiles per second): a slower start pays for a higher top speed. The
   fist's position never jumps in one frame.
+- The top band of a side fist never hurts, a rider is never hurt by his fist, and the top is stood on only where a
+  rider has room: not higher than at rest. The warn frames show exactly while a fist hurts. A change of the lit fist
+  art is repeated in `fist/warn` and `fist_down/warn`.
 - While the plate is open over the docked head, no fist that hurts covers a wall or the line of fire from it. A new card keeps the tells of the punch it uses (hard mode too).
 - A phase 3 card ends by itself and has a tell of 0.6 s or more and a way out from every place, and normal mode has at
   most two threats at once. Hard mode is faster and adds one more ram, cube or volley, but keeps the tells and the 3 s
