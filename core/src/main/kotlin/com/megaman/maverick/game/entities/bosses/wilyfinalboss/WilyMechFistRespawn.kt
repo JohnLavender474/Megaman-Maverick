@@ -223,11 +223,14 @@ object WilyMechFistRespawn {
         return null
     }
 
-    /** True when a piece stops at its place under the socket between the times [from] and [to]. */
-    fun pieceArrivesIn(from: Float, to: Float): Boolean {
-        for (i in 0 until PIECES.size) if (WilyMechStandUp.beatIn(PIECES[i].arrivalTime, from, to)) return true
-        return false
-    }
+    /**
+     * True when the first or the last piece of [PIECES] (the order of the pushes, so of the arrivals) stops at its
+     * place under the socket between the times [from] and [to]: the bump sounds twice, not four times (owner,
+     * 2026-12-22: the bumps ran into the clamp and the jet).
+     */
+    fun bumpIn(from: Float, to: Float) =
+        WilyMechStandUp.beatIn(PIECES.first().arrivalTime, from, to) ||
+            WilyMechStandUp.beatIn(PIECES.last().arrivalTime, from, to)
 
     /** The separate pieces show until the rocket catches; from then the whole fist does. */
     fun piecesShown(time: Float) = time < IGNITE_TIME

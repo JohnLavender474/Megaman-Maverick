@@ -66,6 +66,15 @@ object WilyMechFistMotion {
     const val SLAM_MIN_X = 4f + FIST_SHORT / 2f
     const val SLAM_MAX_X = FAR_WALL_X - FIST_SHORT / 2f
 
+    /**
+     * A slam sticks in the highest ground within this many art px of the fist's center, to each side (not under its
+     * whole width, owner, 2026-12-22): Mega Man crouched beside a wall step (x 24 to 38, mirrored on the right) is under
+     * the fist and hit, which is not so if the step set the floor. The center reaches [SLAM_MIN_X] at the least, so the
+     * wall steps never count; a bump counts from 8 px of its edge, and the rest of the fist's width is drawn behind the
+     * tiles.
+     */
+    const val SLAM_GROUND_PROBE = 8f
+
     fun mirrorX(x: Float, side: WilyMechSide) =
         if (side == WilyMechSide.LEFT) x else WilyMechPose.BODY_CELL_WIDTH - x
 

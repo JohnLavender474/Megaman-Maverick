@@ -59,6 +59,7 @@ import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
+import com.megaman.maverick.game.utils.MegaUtilMethods
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
@@ -81,7 +82,7 @@ enum class WilyMechFistState {
  * The glow rule (owner, 2026-12-18): the fist hurts on touch while its rocket glow or its punch flame shows, and in the
  * same states it takes damage from Mega Man's shots, on its whole art. A stuck fist shows neither: it is safe and takes
  * no damage; it rattles for [PULL_OUT_DUR] before it pulls out. No fist is a platform (owner, 2026-12-22). A fist whose
- * health runs out explodes.
+ * health runs out [explode]s, and so does one that the boss defeats; a plain `destroy()` is silent.
  */
 class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, IDamagerEntity,
     IDamageableEntity, IHazard, IOwnable<WilyFinalBoss> {
@@ -100,7 +101,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private const val MOVE_AWAY_DUR = 0.5f
         const val TELL_DUR = 0.4f
         private const val TELL_BLINK_INTERVAL = 0.05f
-        const val STUCK_DUR = 2f
+
+        /** A punch that holds for no head window sticks this long; one that holds ([holdsStuck]) stays until released. */
+        const val STUCK_DUR = 1.2f
 
         /** The end of each stuck time: the fist rattles, still harmless, before it pulls out and hurts again. */
         const val PULL_OUT_DUR = 0.4f
@@ -141,6 +144,34 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private const val IMPACT_SHAKE_INTERVAL = 0.05f
         private const val IMPACT_SHAKE = 0.002f
         private const val SETTLE_SHAKE_DUR = 0.15f
+
+        /**
+         * The turn of a slam fist from down to side, as it pulls out of the floor: 0.08 s of blink in the side pose, which
+         * is 5.5 art px wider per side, and harmless, so that the wider body hurts only once its picture has shown.
+         */
+        private const val TURN_DUR = 0.08f
+        private const val TURN_BLINK_INTERVAL = 0.04f
+
+        /**
+         * A destroyed fist ([explode]): a shake, and [BURST_OFFSETS] small blasts one after another, on top of the
+         * explosion at its center. The blasts never hurt.
+         */
+        private const val EXPLODE_SHAKE_DUR = 0.15f
+        private const val BURST_INTERVAL = 0.06f
+
+        /** Where each burst blast goes, as (x, y) fractions of the fist's width and height from its center. */
+        private val BURST_OFFSETS = floatArrayOf(-0.3f, -0.25f, 0.3f, 0.2f, 0.05f, 0.3f)
+
+        /** A harmless explosion at ([x], [y]) in game px: it needs no fist, so a delayed run can spawn it. */
+        private fun spawnBlast(x: Float, y: Float) {
+            val explosion = MegaEntityFactory.fetch(Explosion::class)!!
+            explosion.spawn(
+                props(
+                    ConstKeys.POSITION pairTo Vector2(x, y),
+                    ConstKeys.DAMAGER pairTo false
+                )
+            )
+        }
 
         private val SOCKET_SPARK_KEYS = kotlin.Array(WilyMechFistRespawn.SPARKS) { "socket_spark_$it" }
         private val SOCKET_STEAM_KEYS = kotlin.Array(WilyMechFistRespawn.STEAMS) { "socket_steam_$it" }
@@ -208,6 +239,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private var holdsStuck = false
     private val ram = WilyMechFistRam()
     private var ramStuckDuration = 0f
+
+    /** Seconds left of the turn from down to side at the start of a slam fist's return ([TURN_DUR]). */
+    private var turnLeft = 0f
 
     /** Seconds into [WilyMechFistState.ENTERING]: the clock of [WilyMechFistRespawn]. */
     private var respawnTime = 0f
@@ -315,6 +349,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         timeSinceImpact = Float.MAX_VALUE
         damageBlinkTimer.setToEnd()
         holdsStuck = false
+        turnLeft = 0f
         clock = 0f
         lane = WilyMechFistLane.HIGH
         val enters = spawnProps.getOrDefault(ConstKeys.ENTER, false, Boolean::class)
@@ -367,6 +402,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             state = WilyMechFistState.TELL,
             duration = TELL_DUR
         )
+        services.audio.playSound(SoundAsset.CAPSULE_AIM_LOCK_SOUND, false)
     }
 
     /**
@@ -438,6 +474,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         if (timeSinceImpact < Float.MAX_VALUE) timeSinceImpact += delta
         damageBlinkTimer.update(delta)
         stateTimer.update(delta)
+        if (turnLeft > 0f) turnLeft = maxOf(0f, turnLeft - delta)
         when (state) {
             WilyMechFistState.ENTERING -> updateRespawn(delta)
 
@@ -480,10 +517,13 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                     tilesPerSecond = TRACK_SPEED,
                     delta = delta
                 )
-                if (stateTimer.isFinished()) goTo(
-                    state = WilyMechFistState.HOLD,
-                    duration = HOLD_DUR
-                )
+                if (stateTimer.isFinished()) {
+                    goTo(
+                        state = WilyMechFistState.HOLD,
+                        duration = HOLD_DUR
+                    )
+                    services.audio.playSound(SoundAsset.CAPSULE_AIM_LOCK_SOUND, false)
+                }
             }
 
             WilyMechFistState.HOLD -> if (stateTimer.isFinished()) {
@@ -521,7 +561,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             WilyMechFistState.STUCK -> if (!holdsStuck && stateTimer.isFinished()) startReturn()
 
             WilyMechFistState.RETURN ->
-                if (stepToRest(tilesPerSecond = RETURN_SPEED, delta = delta)) state = WilyMechFistState.REST
+                if (turnLeft <= 0f && stepToRest(tilesPerSecond = RETURN_SPEED, delta = delta))
+                    state = WilyMechFistState.REST
         }
         placeBody()
         applyFixtures()
@@ -531,10 +572,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         val from = respawnTime
         respawnTime += delta
         placeRespawning()
-        if (WilyMechFistRespawn.pieceArrivesIn(from, respawnTime))
+        if (WilyMechFistRespawn.bumpIn(from, respawnTime))
             services.audio.playSound(SoundAsset.SMB3_BUMP_SOUND, false)
         if (WilyMechStandUp.beatIn(WilyMechFistRespawn.CLAMP_TIME, from, respawnTime))
-            services.audio.playSound(SoundAsset.CAPSULE_AIM_LOCK_SOUND, false)
+            services.audio.playSound(SoundAsset.POUND_SOUND, false)
         if (WilyMechStandUp.beatIn(WilyMechFistRespawn.IGNITE_TIME, from, respawnTime))
             services.audio.playSound(SoundAsset.JET_SOUND, false)
         if (respawnTime < WilyMechFistRespawn.END) return
@@ -628,9 +669,12 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         return playerX.coerceIn(WilyMechFistMotion.SLAM_MIN_X, WilyMechFistMotion.SLAM_MAX_X)
     }
 
-    /** The art y of the highest ground top under the fist: the floor, a bump or a wall step. */
+    /**
+     * The art y of the highest ground top under the fist's center, [WilyMechFistMotion.SLAM_GROUND_PROBE] to each side:
+     * the floor or a bump.
+     */
     private fun floorTopUnder(): Float {
-        val half = WilyMechFistMotion.FIST_SHORT / 2f
+        val half = WilyMechFistMotion.SLAM_GROUND_PROBE
         val grounds = grounds!!
         var top = Float.MAX_VALUE
         for (i in 0 until grounds.size) {
@@ -681,16 +725,21 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         )
     )
 
-    /** The return is in the side pose, from wherever the fist is. */
+    /**
+     * The return is in the side pose, from wherever the fist is. A slam fist first turns from down to side in place
+     * ([TURN_DUR]): the side picture blinks and the wider body is harmless, and no glow shows, until it has turned.
+     */
     private fun startReturn() {
+        if (pose == WilyMechFistPose.DOWN) turnLeft = TURN_DUR
         pose = WilyMechFistPose.SIDE
         state = WilyMechFistState.RETURN
     }
 
     private fun glowShown() = when (state) {
         WilyMechFistState.REST, WilyMechFistState.MOVE_AWAY, WilyMechFistState.AWAY, WilyMechFistState.TELL,
-        WilyMechFistState.RISE_TRACK, WilyMechFistState.HOLD, WilyMechFistState.LINE_UP, WilyMechFistState.RAM_HOLD,
-        WilyMechFistState.RETURN -> true
+        WilyMechFistState.RISE_TRACK, WilyMechFistState.HOLD, WilyMechFistState.LINE_UP, WilyMechFistState.RAM_HOLD -> true
+
+        WilyMechFistState.RETURN -> turnLeft <= 0f
 
         WilyMechFistState.ENTERING -> WilyMechFistRespawn.glowSputters(respawnTime)
         else -> false
@@ -715,16 +764,35 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         return true
     }
 
-    private fun explode() {
+    /**
+     * Destroys the fist with a blast (the boss calls it at the mech's defeat, and the fist itself when its health runs
+     * out): the explosion at its center, a 0.15 s shake, and [BURST_OFFSETS] small blasts over its body, [BURST_INTERVAL]
+     * apart. The blasts are delayed runs of the game, not of this entity, so they go on after it is destroyed, and none
+     * of them hurts. A plain `destroy()` makes none of it.
+     */
+    fun explode() {
+        if (!existenceState.liveAfterUpdate) return
+        if (!existenceState.liveNow) {
+            destroy()
+            return
+        }
         GameLogger.debug(TAG, "explode(): side=$side")
-        val explosion = MegaEntityFactory.fetch(Explosion::class)!!
-        explosion.spawn(
-            props(
-                ConstKeys.POSITION pairTo body.getCenter(),
-                ConstKeys.DAMAGER pairTo false
-            )
-        )
+        val blastCenter = body.getCenter()
+        val centerX = blastCenter.x
+        val centerY = blastCenter.y
+        spawnBlast(centerX, centerY)
         services.audio.playSound(SoundAsset.EXPLOSION_2_SOUND, false)
+        shake(
+            duration = EXPLODE_SHAKE_DUR,
+            vertical = pose == WilyMechFistPose.DOWN
+        )
+        val width = body.getWidth()
+        val height = body.getHeight()
+        for (i in 0 until BURST_OFFSETS.size / 2) {
+            val x = centerX + BURST_OFFSETS[i * 2] * width
+            val y = centerY + BURST_OFFSETS[i * 2 + 1] * height
+            MegaUtilMethods.delayRun(services, BURST_INTERVAL * (i + 1)) { spawnBlast(x, y) }
+        }
         destroy()
     }
 
@@ -1015,6 +1083,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private fun damageBlinkHides() = !damageBlinkTimer.isFinished() &&
         (damageBlinkTimer.time / DAMAGE_BLINK_INTERVAL).toInt() % 2 == 0
 
+    /** The tell frame of the turn: the bright one first, then the plain one. */
+    private fun turnBlink() = 1 - ((TURN_DUR - turnLeft) / TURN_BLINK_INTERVAL).toInt().coerceAtMost(1)
+
     private fun fistRegion(): TextureRegion {
         val blink = (stateTimer.time / TELL_BLINK_INTERVAL).toInt() % 2
         return if (pose == WilyMechFistPose.DOWN) when (state) {
@@ -1024,6 +1095,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         } else when (state) {
             WilyMechFistState.STUCK -> regions[SIDE_STUCK]
             WilyMechFistState.TELL, WilyMechFistState.RAM_HOLD -> sideTellFrames[blink]
+            WilyMechFistState.RETURN -> if (turnLeft > 0f) sideTellFrames[turnBlink()] else sideLightFrames[lightFrame]
             else -> sideLightFrames[lightFrame]
         }
     }
