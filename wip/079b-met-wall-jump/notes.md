@@ -89,6 +89,29 @@ How it works:
 - 2026-12-23, owner: a `Met` skips its shot in the pop-up (same pop-up, no bullet, no sound) when the player is more than 4 tiles above or below the shot line (gap from the line to the nearest edge of his body, along the up axis of the `Met`); `SHOT_MAX_GAP = 4` is above the 3.5-tile peak of a full normal jump.
 - 2026-12-23, owner: in `wall_kick`, the `Met` spawns with no helmet (new `Met` prop `helmet=false`, default true). The shooter and the helmet mover are gone from the room: the shot and its explosion could destroy the `Met`.
 
+## Wait below a player on a wall (2026-12-23)
+
+Play test of `wall_kick`: the helmetless `Met` ran left and right in the pit while the player held the wall out of its
+reach. The owner asked for something that triggers when the same behavior repeats with no success, and accepted:
+"Wait below you. After about 2 s with no hit and no progress toward you, it stops under you, looks at you and keeps
+checking. It attacks the moment you're in reach, and goes back to running once you leave the wall."
+
+- Only in `DESPERATE_RUN` and `DESPERATE_PAUSE`, and only while the player counts as on a wall (0.3 s hold, less than
+  1 s between walls). The wait is `DESPERATE_PAUSE` with no time limit; there is no new state and no new art.
+- The time (`MAX_TIME_WITHOUT_SUCCESS`, 2 s) starts again at a touch, during a jump at the player, and at a new
+  smallest distance to the player (at least 0.5 tile less). A jump to a ledge or over a gap does not start it again.
+- Once the `Met` waits, the distance does not count, so a player who slides down does not make it run again.
+- It goes to the place under the player on its present ground only: it stops at a wall, a pit and also a safe drop.
+  It follows when the player holds a wall more than 0.5 tile to the side.
+- The jump check stays at 0.1 s, so the plan cost per second is the same as in the run (simulated: about 0.9 ms per
+  check for a player out of reach, in the test JVM).
+- Simulated in `wall_kick`: it attacks a sliding player at the same height as before, about 8.7. On the open side of
+  `tall_shaft_no_helmet` it attacks 0.3 to 0.9 s later than the running `Met`: a jump from straight below reaches less
+  high there than one from the side.
+
+Test debt: the start of the wait (time, place, pose), what starts the time again, the attack out of the wait, the
+follow to another wall, the stop at a pit and at a drop, the run when the player leaves the wall, the pooled re-use.
+
 ## Test rooms reworked (2026-12-23)
 
 After the play test of `wall_kick` the owner asked for three rooms in `RefactorTest079.tmx`:

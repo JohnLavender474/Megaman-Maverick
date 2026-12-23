@@ -160,6 +160,10 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         private const val PLAYER_ABOVE_MAX_DX = 6f
         private const val PLAYER_ON_WALL_DELAY = 0.3f
         private const val PLAYER_MAX_TIME_BETWEEN_WALLS = 1f
+        private const val MAX_TIME_WITHOUT_SUCCESS = 2f
+        private const val SUCCESS_MIN_APPROACH = 0.5f
+        private const val WAIT_ARRIVAL_TOLERANCE = 0.1f
+        private const val WAIT_MIN_FOLLOW_DISTANCE = 0.5f
         private const val GAP_MIN_PROGRESS = 1.5f
         private const val STEP_MIN_RISE = 0.5f
         private const val PLATFORM_MIN_RISE = 1f
@@ -329,6 +333,8 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     private var watchedPlayer: IPlayer? = null
     private val playerOnWallTimer = Timer(PLAYER_ON_WALL_DELAY)
     private val playerBetweenWallsTimer = Timer(PLAYER_MAX_TIME_BETWEEN_WALLS)
+    private val withoutSuccessTimer = Timer(MAX_TIME_WITHOUT_SUCCESS)
+    private var nearestDistanceToPlayer = Float.POSITIVE_INFINITY
 
     private val gapGoal: (GameRectangle) -> Boolean = { landing ->
         GravityFrame.toLocal(direction, landing, localLanding)
@@ -386,6 +392,8 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             (state == MetState.STUNNED && stunShotTouchesMe()) || (state == MetState.SHELTERING && !runningToLee)
     private val desperate: Boolean
         get() = state == MetState.DESPERATE_RUN || state == MetState.DESPERATE_PAUSE
+    private val waitsBelowPlayer: Boolean
+        get() = withoutSuccessTimer.isFinished()
     private val hardMode: Boolean
         get() = services.gameState.getDifficultyMode() == DifficultyMode.HARD
 
@@ -475,6 +483,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         watchedPlayer = null
         playerOnWallTimer.reset()
         playerBetweenWallsTimer.reset()
+        forgetLackOfSuccess()
         liftedByPush = false
         runSpeedLostToHeadwind = 0f
         blownCryCarriedVelocityX = 0f
@@ -815,6 +824,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             updateRunSpeedLostToHeadwind(delta)
             if (blowAwayIfFullPush()) return@add
             watchPlayerOnWall(delta)
+            watchLackOfSuccess(delta)
             if (hardMode) dodgeIncomingShots()
             if (shelterHazard != null) updateStormShelter(delta)
 
@@ -855,6 +865,35 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         val leftWall = playerBetweenWallsTimer.isFinished() || player.body.isSensing(BodySense.FEET_ON_GROUND) ||
             player.isBehaviorActive(BehaviorType.CLIMBING)
         if (leftWall) playerOnWallTimer.reset()
+    }
+
+    /**
+     * Success is a touch of the player, a jump at the player, or a new smallest distance to the player. Once the Met
+     * waits, the distance no longer counts: a player who slides down toward it must not make it run again.
+     */
+    private fun watchLackOfSuccess(delta: Float) {
+        val jumping = state == MetState.JUMPING || state == MetState.WALL_CLING
+        if (!playerOnWallTimer.isFinished() || !(desperate || jumping)) {
+            forgetLackOfSuccess()
+            return
+        }
+        if ((jumping && jumpGoal === touchPlayerGoal) || touchesPlayer()) {
+            withoutSuccessTimer.reset()
+            return
+        }
+        if (waitsBelowPlayer) return
+        val distance = body.getCenter().dst(targetPlayer.body.getCenter())
+        if (distance <= nearestDistanceToPlayer - SUCCESS_MIN_APPROACH * ConstVals.PPM) {
+            nearestDistanceToPlayer = distance
+            withoutSuccessTimer.reset()
+            return
+        }
+        withoutSuccessTimer.update(delta)
+    }
+
+    private fun forgetLackOfSuccess() {
+        withoutSuccessTimer.reset()
+        nearestDistanceToPlayer = Float.POSITIVE_INFINITY
     }
 
     private fun blowAwayIfFullPush(): Boolean {
@@ -1234,6 +1273,11 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             }
         }
 
+        if (waitsBelowPlayer) {
+            runBelowPlayer(delta)
+            return
+        }
+
         blockedAhead = !runOrJumpAhead(
             runSpeed * DESPERATE_SPEED_SCALAR, delta, targetPlayer.body.getBounds(playerBounds), mayPlanJumps = planNow
         )
@@ -1246,10 +1290,78 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
     private fun updateDesperatePause(delta: Float) {
         stopRunning()
+        if (waitsBelowPlayer) {
+            updateWaitBelowPlayer(delta)
+            return
+        }
         facePlayer()
         stateTimer.update(delta)
         if (stateTimer.isFinished()) requestState(MetState.DESPERATE_RUN)
     }
+
+    /** The stateTimer goes to its end, so that the Met runs at once when the wait ends. */
+    private fun updateWaitBelowPlayer(delta: Float) {
+        stateTimer.setToEnd()
+        val distance = sidewaysDistanceToPlayer()
+        if (distance > WAIT_ARRIVAL_TOLERANCE * ConstVals.PPM) faceTarget(playerBounds)
+        if (!body.isSensing(BodySense.FEET_ON_GROUND)) return
+
+        jumpCheckTimer.update(delta)
+        if (jumpCheckTimer.isFinished()) {
+            jumpCheckTimer.resetDuration(JUMP_CHECK_DELAY_DESPERATE)
+            if (tryJumpUpToPlayer(runSpeed * DESPERATE_SPEED_SCALAR)) {
+                jumpUpToLedge(stepJump = false)
+                return
+            }
+        }
+
+        val playerMovedAway = distance > WAIT_MIN_FOLLOW_DISTANCE * ConstVals.PPM &&
+            targetPlayer.isBehaviorActive(BehaviorType.WALL_SLIDING)
+        if (!playerMovedAway) return
+        val canFollow = hasFloorAhead(
+            speed = runSpeed * DESPERATE_SPEED_SCALAR,
+            delta = delta
+        )
+        if (canFollow) requestState(MetState.DESPERATE_RUN)
+    }
+
+    /** Stays on the present ground, also at a safe drop, so that the Met does not leave a ledge below the player. */
+    private fun runBelowPlayer(delta: Float) {
+        val distance = sidewaysDistanceToPlayer()
+        val step = maxOf(delta, services.settings.performance.fixedStep)
+        val speed = minOf(runSpeed * DESPERATE_SPEED_SCALAR, distance / (step * ConstVals.PPM))
+        faceTarget(playerBounds)
+        val hasFloorAhead = hasFloorAhead(
+            speed = speed,
+            delta = delta
+        )
+        if (distance <= WAIT_ARRIVAL_TOLERANCE * ConstVals.PPM || !hasFloorAhead) {
+            requestState(MetState.DESPERATE_PAUSE)
+            return
+        }
+        blockedAhead = false
+        setRunVelocity(maxOf(speed - runSpeedLostToHeadwind, 0f))
+    }
+
+    private fun sidewaysDistanceToPlayer(): Float {
+        GravityFrame.toLocal(
+            direction = direction,
+            world = targetPlayer.body.getBounds(playerBounds),
+            out = localTarget
+        )
+        GravityFrame.toLocal(
+            direction = direction,
+            world = body.getBounds(worldBounds),
+            out = planStart
+        )
+        return abs(centerX(localTarget) - centerX(planStart))
+    }
+
+    private fun hasFloorAhead(speed: Float, delta: Float) =
+        groundAhead(
+            speed = speed,
+            delta = delta
+        ) == GroundAhead.FLOOR
 
     private fun groundAhead(speed: Float, delta: Float): GroundAhead {
         val step = maxOf(delta, services.settings.performance.fixedStep)
