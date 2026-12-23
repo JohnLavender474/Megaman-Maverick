@@ -102,6 +102,7 @@ decorations.MapSprite: MapSprite
 decorations.MechaDragonDebris: MechaDragonDebris
 decorations.MechaDragonFx: MechaDragonFx
 decorations.MockingByteNest: MockingByteNest
+decorations.MoonCircuit: MoonCircuit
 decorations.MuzzleFlash: MuzzleFlash
 decorations.PipiEggShatter: PipiEggShatter
 decorations.PunkCityLampPostBlock: PunkCityLampPostBlock,Block
@@ -454,6 +455,7 @@ special.GrowingVine: GrowingVine
 special.Ladder: Ladder
 special.LilyPad: LilyPad
 special.MegaPreciousCluster: PreciousCluster
+special.MoonPowerSocket: MoonPowerSocket
 special.Mud: Mud
 special.PipePortal: PipePortal
 special.PolygonWater: PolygonWater
