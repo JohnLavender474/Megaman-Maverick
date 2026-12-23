@@ -33,10 +33,12 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
+import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.contracts.IFreezableEntity
+import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
 import com.megaman.maverick.game.entities.explosions.JellyfishShock
 import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
 import com.megaman.maverick.game.utils.AnimationUtils
@@ -70,9 +72,9 @@ class Jellyfish(services: MegaServices) : AbstractEnemy(services, size = Size.ME
         private const val PULSE_DRAG = 2.5f
 
         private val animDefs = orderedMapOf(
-            "swim" pairTo AnimationDef(1, 4, PULSE_INTERVAL / 4f, true),
-            "charge" pairTo AnimationDef(1, 2, 0.1f, true),
-            "shock" pairTo AnimationDef(1, 2, 0.05f, true),
+            "swim" pairTo AnimationDef(1, 8, PULSE_INTERVAL / 8f, true),
+            "charge" pairTo AnimationDef(1, 6, CHARGE_DUR / 6f, false),
+            "shock" pairTo AnimationDef(1, 4, 0.05f, true),
             "frozen" pairTo AnimationDef()
         )
         private val regions = ObjectMap<String, TextureRegion>()
@@ -152,6 +154,7 @@ class Jellyfish(services: MegaServices) : AbstractEnemy(services, size = Size.ME
                     if (driftTimer.isFinished()) {
                         state = JellyfishState.CHARGE
                         chargeTimer.reset()
+                        if (overlapsGameCamera()) requestToPlaySound(SoundAsset.JELLYFISH_CHARGE_SOUND, false)
                     }
                 }
 

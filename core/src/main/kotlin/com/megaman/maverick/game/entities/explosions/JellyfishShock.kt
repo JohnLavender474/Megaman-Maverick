@@ -61,10 +61,12 @@ class JellyfishShock(services: MegaServices) : MegaGameEntity(services), IHazard
 
         private const val SMALL_RADIUS = 1.75f
         private const val BIG_RADIUS = 3f
-        private const val FIRST_FRAME_RADIUS_SCALAR = 0.5f
+        private const val START_RADIUS_SCALAR = 0.5f
 
-        private const val FRAMES = 4
-        private const val FRAME_DURATION = 0.125f
+        // The art draws the ring at the start radius in the first START_FRAMES frames and at the full radius after.
+        private const val FRAMES = 8
+        private const val START_FRAMES = 2
+        private const val FRAME_DURATION = 0.0625f
 
         private val animDefs = orderedMapOf(
             "small" pairTo AnimationDef(1, FRAMES, FRAME_DURATION, false),
@@ -82,7 +84,7 @@ class JellyfishShock(services: MegaServices) : MegaGameEntity(services), IHazard
         get() = (if (big) BIG_RADIUS else SMALL_RADIUS) * ConstVals.PPM
 
     private val damageArea = GameCircle()
-    private val firstFrameTimer = Timer(FRAME_DURATION)
+    private val startRadiusTimer = Timer(START_FRAMES * FRAME_DURATION)
     private val durationTimer = Timer(FRAMES * FRAME_DURATION)
     private val alreadyHit = ObjectSet<IDamageableEntity>()
 
@@ -109,15 +111,16 @@ class JellyfishShock(services: MegaServices) : MegaGameEntity(services), IHazard
 
         body.setSize(2f * radius)
         body.setCenter(spawnProps.get(ConstKeys.POSITION, Vector2::class)!!)
-        damageArea.setRadius(FIRST_FRAME_RADIUS_SCALAR * radius)
+        damageArea.setRadius(START_RADIUS_SCALAR * radius)
         defaultSprite.setSize(2f * radius)
 
-        firstFrameTimer.reset()
+        startRadiusTimer.reset()
         durationTimer.reset()
         alreadyHit.clear()
 
-        if (overlapsGameCamera())
-            requestToPlaySound(if (big) SoundAsset.ELECTRIC_2_SOUND else SoundAsset.ELECTRIC_1_SOUND, false)
+        if (overlapsGameCamera()) requestToPlaySound(
+            if (big) SoundAsset.JELLYFISH_SHOCK_BIG_SOUND else SoundAsset.JELLYFISH_SHOCK_SOUND, false
+        )
     }
 
     override fun onDestroy() {
@@ -134,8 +137,8 @@ class JellyfishShock(services: MegaServices) : MegaGameEntity(services), IHazard
     }
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
-        firstFrameTimer.update(delta)
-        if (firstFrameTimer.isFinished()) damageArea.setRadius(radius)
+        startRadiusTimer.update(delta)
+        if (startRadiusTimer.isFinished()) damageArea.setRadius(radius)
 
         durationTimer.update(delta)
         if (durationTimer.isFinished()) destroy()
