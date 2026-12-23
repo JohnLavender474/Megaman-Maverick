@@ -543,9 +543,14 @@ List of creators and the stages in which their artwork is used. Some stages cont
 - Wily roar, phase 1 second health bar (`wily_roar`)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Wily capsule sounds, phases 2 and 3 (`capsule_*`: tells, claw and body attacks, walk, hop, roar, collapse, recovery
-  and the cannon orbs), except the two below
+  and the cannon orbs' charge-up and flight loop), except the ones below
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Wily capsule slingshot sounds (`capsule_slingshot_strain`, `capsule_slingshot_snap`)
+  - Made by Claude Opus 5.6, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Wily final boss phase 3 sounds (`wily_fist_*`, `wily_eye_*`, `wily_cube_*`, `wily_mouth_*`, `wily_lob_*`,
+  `wily_big_lob_*`, `wily_barrel_*`, `wily_jaw_*`, `wily_head_*`, `wily_mech_*`, `wily_platform_smash`,
+  `wily_ground_smash`) and the cannon orbs' launch, strike and explosion (`capsule_orb_launch`, `capsule_orb_strike`,
+  `capsule_orb_explosion`)
   - Made by Claude Opus 5.6, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Megaman 9 sounds: https://www.sounds-resource.com/xbox_360/megaman9/sound/33185/
 - Megaman 10 sounds: https://www.sounds-resource.com/xbox_360/megaman10/sound/33186/

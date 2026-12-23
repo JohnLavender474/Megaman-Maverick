@@ -144,12 +144,53 @@ enum class SoundAsset(
     PINK_BLOCK_EXPLODE_SOUND("pink_block_explode.ogg", 0.75f),
 
     /**
-     * The crash and the lighter break of a cube of the phase 3 mech, each mixed from present sounds: a deep thud under
-     * a metal clank and debris, and the clank and debris alone. They overlap, so cubes that break close together do
-     * not cut each other.
+     * The crash and the lighter break of a cube of the phase 3 mech. They overlap, so cubes that break close together
+     * do not cut each other.
      */
-    WILY_CUBE_CRASH_SOUND("wily_cube_crash.ogg", 0.8f, true),
-    WILY_CUBE_BREAK_SOUND("wily_cube_break.ogg", 0.5f, true),
+    WILY_CUBE_CRASH_SOUND("wily_cube_crash.ogg", 0.6f, true),
+    WILY_CUBE_BREAK_SOUND("wily_cube_break.ogg", 0.34f, true),
+    WILY_FIST_TELL_SOUND("wily_fist_tell.ogg", 0.44f),
+    WILY_FIST_LAUNCH_SOUND("wily_fist_launch.ogg", 0.8f),
+    WILY_FIST_WALL_HIT_SOUND("wily_fist_wall_hit.ogg", 0.57f),
+    WILY_FIST_FLOOR_HIT_SOUND("wily_fist_floor_hit.ogg", 0.6f),
+    WILY_FIST_PULL_OUT_SOUND("wily_fist_pull_out.ogg", 0.35f),
+    WILY_FIST_HOME_SOUND("wily_fist_home.ogg", 0.19f),
+    WILY_FIST_EXPLOSION_SOUND("wily_fist_explosion.ogg", 0.9f),
+    WILY_FIST_SOCKET_SOUND("wily_fist_socket.ogg", 0.44f),
+    WILY_FIST_PART_SOUND("wily_fist_part.ogg", 0.15f),
+    WILY_FIST_CLAMP_SOUND("wily_fist_clamp.ogg", 0.4f),
+    WILY_FIST_POWER_ON_SOUND("wily_fist_power_on.ogg", 0.54f),
+    WILY_FIST_SETTLE_SOUND("wily_fist_settle.ogg", 0.34f),
+    WILY_CUBE_PRINTER_OPEN_SOUND("wily_cube_printer_open.ogg", 0.57f),
+    WILY_CUBE_PRINT_SOUND("wily_cube_print.ogg", 0.14f),
+    WILY_CUBE_AIM_SOUND("wily_cube_aim.ogg", 0.29f),
+    WILY_CUBE_LAUNCH_SOUND("wily_cube_launch.ogg", 0.34f),
+    WILY_MOUTH_WARM_UP_SOUND("wily_mouth_warm_up.ogg", 1f),
+    WILY_MOUTH_SHOT_SOUND("wily_mouth_shot.ogg", 0.19f),
+    WILY_MOUTH_VOLLEY_SOUND("wily_mouth_volley.ogg", 0.42f),
+    WILY_MOUTH_LOB_SOUND("wily_mouth_lob.ogg", 0.47f),
+    WILY_LOB_LAND_SOUND("wily_lob_land.ogg", 0.22f),
+    WILY_LOB_BURST_SOUND("wily_lob_burst.ogg", 0.5f),
+    WILY_BIG_LOB_LAND_SOUND("wily_big_lob_land.ogg", 0.4f),
+    WILY_BIG_LOB_BURST_SOUND("wily_big_lob_burst.ogg", 0.77f),
+    WILY_BARREL_BREAK_SOUND("wily_barrel_break.ogg", 0.64f),
+    WILY_BARREL_MEND_SOUND("wily_barrel_mend.ogg", 0.62f),
+    WILY_JAW_OPEN_SOUND("wily_jaw_open.ogg", 0.3f),
+    WILY_JAW_SHUT_SOUND("wily_jaw_shut.ogg", 0.29f),
+    WILY_HEAD_LAUNCH_SOUND("wily_head_launch.ogg", 0.8f),
+    WILY_HEAD_DOCK_SOUND("wily_head_dock.ogg", 0.49f),
+    WILY_MECH_DAMAGE_SOUND("wily_mech_damage.ogg", 0.39f),
+    WILY_MECH_HEAVE_SOUND("wily_mech_heave.ogg", 0.97f),
+    WILY_MECH_LIT_SOUND("wily_mech_lit.ogg", 0.87f),
+    WILY_PLATFORM_SMASH_SOUND("wily_platform_smash.ogg", 0.45f),
+    WILY_GROUND_SMASH_SOUND("wily_ground_smash.ogg", 0.97f),
+
+    /** The open palm of a phase 3 fist and its eye. */
+    WILY_FIST_PALM_OPEN_SOUND("wily_fist_palm_open.ogg", 0.44f),
+    WILY_FIST_PALM_CLOSE_SOUND("wily_fist_palm_close.ogg", 0.37f),
+    WILY_EYE_CHARGE_SOUND("wily_eye_charge.ogg", 0.67f),
+    WILY_EYE_SHOOT_SOUND("wily_eye_shoot.ogg", 0.35f),
+    WILY_EYE_HIT_SOUND("wily_eye_hit.ogg", 0.44f),
     SMB3_BUMP_SOUND("smb3_bump.ogg", 0.2f),
     SMB3_KICK_SOUND("smb3_kick.ogg", 0.2f),
     SMB3_JUMP_SOUND("smb3_jump.ogg", 0.7f),

@@ -6797,17 +6797,18 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     ConstKeys.DAMAGER pairTo false
                 )
             )
-            requestToPlaySound(SoundAsset.EXPLOSION_2_SOUND, false)
+            requestToPlaySound(SoundAsset.WILY_MECH_DAMAGE_SOUND, false)
         }
 
-        /** The plate moves on; it pounds as it drops to its stop and as it shuts. */
+        /** The plate moves on; it clonks as it drops to its stop and bites as it shuts. */
         fun updateJawPlate(delta: Float) {
             val hung = jawPlate.frame >= WilyMechJawPlate.FIRST_OPEN_TO_SHOTS_FRAME
             val shut = jawPlate.phase == WilyMechJawPlatePhase.CLOSED
             jawPlate.update(delta)
             val drops = !hung && jawPlate.frame >= WilyMechJawPlate.FIRST_OPEN_TO_SHOTS_FRAME
             val shuts = !shut && jawPlate.phase == WilyMechJawPlatePhase.CLOSED
-            if (drops || shuts) requestToPlaySound(SoundAsset.POUND_SOUND, false)
+            if (drops) requestToPlaySound(SoundAsset.WILY_JAW_OPEN_SOUND, false)
+            if (shuts) requestToPlaySound(SoundAsset.WILY_JAW_SHUT_SOUND, false)
         }
 
         /**
@@ -6827,10 +6828,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             jawPlate.open()
             volleyFired = false
             plateClock = 0f
-            requestToPlaySound(SoundAsset.CAPSULE_ORB_CHARGE_UP_SOUND, false)
-            if (!firesFromBarrel()) {
+            if (firesFromBarrel()) requestToPlaySound(SoundAsset.CAPSULE_ORB_CHARGE_UP_SOUND, false)
+            else {
                 volleyFired = true
                 startMouthOrbs(WilyMechMouthPattern.AIMED_FAN)
+                requestToPlaySound(SoundAsset.WILY_MOUTH_WARM_UP_SOUND, false)
             }
         }
 
@@ -7395,7 +7397,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         private fun startCubeTell() {
             if (cubePrinter.startTell(WilyMechVeins.PULSE_DUR - WilyMechVeins.FLARE_START))
-                requestToPlaySound(SoundAsset.CAPSULE_CHARGE_TELL_SOUND, false)
+                requestToPlaySound(SoundAsset.WILY_CUBE_PRINTER_OPEN_SOUND, false)
         }
 
         private fun updateCubePrinter(delta: Float) {
@@ -7403,7 +7405,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 delta = delta,
                 cubesPrinting = cubesPrinting()
             )
-            if (ticks) requestToPlaySound(SoundAsset.REACTOR_ORBIT_FIRE_SOUND, false)
+            if (ticks) requestToPlaySound(SoundAsset.WILY_CUBE_PRINT_SOUND, false)
             jawPlate.partedFrame = cubePrinter.plateFrame
         }
 
@@ -7415,7 +7417,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /** The charge sound is as long as the tell, so only a tell that is cut short needs this. */
         private fun stopCubeTellSound() {
             if (cubePrinter.phase == WilyMechCubePrinterPhase.TELL)
-                services.audio.stopSound(SoundAsset.CAPSULE_CHARGE_TELL_SOUND)
+                services.audio.stopSound(SoundAsset.WILY_CUBE_PRINTER_OPEN_SOUND)
         }
 
         /**
@@ -7567,7 +7569,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             volleyFired = true
             val patterns = pattern.stage.mouthPatterns
             startMouthOrbs(patterns[mouthCards++ % patterns.size])
-            requestToPlaySound(SoundAsset.CAPSULE_ORB_CHARGE_UP_SOUND, false)
+            requestToPlaySound(SoundAsset.WILY_MOUTH_WARM_UP_SOUND, false)
             return true
         }
 
@@ -7610,9 +7612,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             mouthBarrel.fire()
             requestToPlaySound(
                 when {
-                    mouthOrbs.pattern.lobs -> SoundAsset.CAPSULE_ORB_LAUNCH_SOUND
-                    mouthOrbs.pattern == WilyMechMouthPattern.SWEEP -> SoundAsset.ENEMY_BULLET_SOUND
-                    else -> SoundAsset.SOLAR_BLAZE_SOUND
+                    mouthOrbs.pattern.lobs -> SoundAsset.WILY_MOUTH_LOB_SOUND
+                    mouthOrbs.pattern == WilyMechMouthPattern.SWEEP -> SoundAsset.WILY_MOUTH_SHOT_SOUND
+                    else -> SoundAsset.WILY_MOUTH_VOLLEY_SOUND
                 },
                 false
             )
@@ -7848,7 +7850,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 sortieClock += delta
                 if (shook && sortieClock >= WilyMechSortie.SHAKE_DUR) {
                     sortieStartsLeft = playerSide() == WilyMechSide.RIGHT
-                    requestToPlaySound(SoundAsset.JET_SOUND, false)
+                    requestToPlaySound(SoundAsset.WILY_HEAD_LAUNCH_SOUND, false)
                 }
                 val dock = dockedBodyCenter(GameObjectPools.fetch(Vector2::class))
                 body.setCenter(
@@ -7862,7 +7864,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 )
                 if (sortieClock >= WilyMechSortie.DURATION) {
                     body.setCenter(dock)
-                    requestToPlaySound(SoundAsset.POUND_SOUND, false)
+                    requestToPlaySound(SoundAsset.WILY_HEAD_DOCK_SOUND, false)
                     shakeVertically()
                     jawPlate.close()
                 }
@@ -8203,21 +8205,21 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             for (heave in 0 until WilyMechStandUp.HEAVES)
                 if (WilyMechStandUp.beatIn(WilyMechStandUp.heaveStart(heave), from, to)) {
                     shakeVertically()
-                    requestToPlaySound(SoundAsset.QUAKE_SOUND, false)
+                    requestToPlaySound(SoundAsset.WILY_MECH_HEAVE_SOUND, false)
                 }
             if (WilyMechStandUp.beatIn(WilyMechStandUp.DOCK_TIME, from, to))
-                requestToPlaySound(SoundAsset.POUND_SOUND, false)
+                requestToPlaySound(SoundAsset.WILY_HEAD_DOCK_SOUND, false)
             updateBarrels(from, to)
             for (i in 0 until WilyMechVeins.PORT_JOINTS.size)
                 if (WilyMechStandUp.beatIn(veinPlugTime(WilyMechVeins.PORT_JOINTS[i]), from, to))
                     requestToPlaySound(SoundAsset.ELECTRIC_1_SOUND, false)
             if (WilyMechStandUp.beatIn(WilyMechStandUp.LIT_TIME, from, to))
-                requestToPlaySound(SoundAsset.VOLT_SOUND, false)
+                requestToPlaySound(SoundAsset.WILY_MECH_LIT_SOUND, false)
             // Not before the rise: the first tick can run before the queued spawn of the fists
             if (to >= WilyMechStandUp.RISE_START) phase3Handler.placeStandUpFists()
             updateSmash(from, to)
             if (WilyMechStandUp.beatIn(WilyMechStandUp.FIST_POWER_ON_TIME, from, to))
-                requestToPlaySound(SoundAsset.JET_SOUND, false)
+                requestToPlaySound(SoundAsset.WILY_FIST_POWER_ON_SOUND, false)
             if (WilyMechStandUp.beatIn(WilyMechStandUp.PLATE_CLOSE_TIME, from, to)) phase3Handler.jawPlate.close()
             if (to > WilyMechStandUp.PLATE_CLOSE_TIME) phase3Handler.updateJawPlate(delta)
 
@@ -8232,7 +8234,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
          */
         private fun updateBarrels(from: Float, to: Float) {
             if (WilyMechStandUp.beatIn(WilyMechStandUp.BARRELS_MENDED_TIME, from, to)) {
-                if (phase2Handler.mendBarrels()) requestToPlaySound(SoundAsset.CAPSULE_RECOVER_SOUND, false)
+                if (phase2Handler.mendBarrels()) requestToPlaySound(SoundAsset.WILY_BARREL_MEND_SOUND, false)
             } else if (to > WilyMechStandUp.BARRELS_BLINK_TIME && to < WilyMechStandUp.BARRELS_MENDED_TIME)
                 phase2Handler.blinkBarrelsIn(to - WilyMechStandUp.BARRELS_BLINK_TIME)
         }
@@ -8244,7 +8246,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
          */
         private fun updateSmash(from: Float, to: Float) {
             if (WilyMechStandUp.beatIn(WilyMechStandUp.PLATFORM_HIT_TIME, from, to) && breakPlatforms())
-                requestToPlaySound(SoundAsset.SMB3_THWOMP_SOUND, false)
+                requestToPlaySound(SoundAsset.WILY_PLATFORM_SMASH_SOUND, false)
 
             if (WilyMechStandUp.beatIn(WilyMechStandUp.FLOOR_HIT_TIME, from, to)) {
                 breakGrounds(withWallSteps = false)
@@ -8263,8 +8265,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         private fun hitGround(flattened: Boolean) {
             phase3Handler.smashGround(flattened)
-            requestToPlaySound(SoundAsset.SMB3_THWOMP_SOUND, false)
-            requestToPlaySound(SoundAsset.QUAKE_SOUND, false)
+            requestToPlaySound(SoundAsset.WILY_GROUND_SMASH_SOUND, false)
             shakeVertically()
         }
 
