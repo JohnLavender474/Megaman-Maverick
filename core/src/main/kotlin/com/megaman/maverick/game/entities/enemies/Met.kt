@@ -1252,7 +1252,8 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         candidates = STEP_JUMPS,
         goal = stepGoal,
         target = target,
-        minRise = STEP_MIN_RISE
+        minRise = STEP_MIN_RISE,
+        mayKick = isPastFront(target)
     )
 
     /**
