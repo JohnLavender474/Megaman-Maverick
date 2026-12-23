@@ -31,6 +31,8 @@ class SandTornadoLook {
     var columnTiles = MIN_COLUMN_TILES
         private set
 
+    private var homeTiles = MIN_COLUMN_TILES
+
     private var formingTime = 0f
     private var loopTime = 0f
     private var riseTime = RISE_DONE
@@ -40,12 +42,20 @@ class SandTornadoLook {
             "A sand tornado column needs at least $MIN_COLUMN_TILES tiles of height, not $columnTiles"
         }
         this.columnTiles = columnTiles
+        homeTiles = columnTiles
         stage = SandTornadoLookStage.HIDDEN
         frame = 0
         tiles = 0
         formingTime = 0f
         loopTime = 0f
         riseTime = RISE_DONE
+    }
+
+    fun resize(columnTiles: Int) {
+        require(columnTiles >= MIN_COLUMN_TILES) {
+            "A sand tornado column needs at least $MIN_COLUMN_TILES tiles of height, not $columnTiles"
+        }
+        this.columnTiles = columnTiles
     }
 
     fun startRise() {
@@ -85,7 +95,7 @@ class SandTornadoLook {
     fun partAt(row: Int) = when {
         row == 0 -> SandTornadoPart.BASE
         row == tiles - 1 -> SandTornadoPart.TOP
-        row % 2 == 1 -> SandTornadoPart.MID
+        Math.floorMod(row - (columnTiles - homeTiles), 2) == 1 -> SandTornadoPart.MID
         else -> SandTornadoPart.MID_ALT
     }
 

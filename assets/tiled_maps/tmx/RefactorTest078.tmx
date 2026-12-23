@@ -313,7 +313,7 @@
     <property name="spawn_room" value="tornado_modes"/>
     <property name="spawn_type" value="spawn_room"/>
     <property name="storm" type="object" value="61"/>
-    <property name="throw_x" type="float" value="10"/>
+    <property name="throw_y" type="float" value="22"/>
    </properties>
   </object>
   <object id="71" name="SandTornado" x="6176" y="352" width="64" height="192">
