@@ -2,15 +2,23 @@ package com.megaman.maverick.game.entities.blocks
 
 import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
+import com.badlogic.gdx.maps.tiled.TiledMap
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
+import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.camera.CameraView
+import com.maverick.game.engine.common.enums.Direction
+import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.components.require
 import com.maverick.game.engine.entities.contracts.IBodyEntity
+import com.maverick.game.engine.players.PlayerSlot
+import com.maverick.game.engine.points.PointsSystem
+import com.maverick.game.engine.screens.levels.tiledmap.TiledMapLoadResult
 import com.maverick.game.engine.systems.GameSystem
 import com.maverick.game.engine.updatables.UpdatablesSystem
 import com.maverick.game.engine.world.WorldSystem
@@ -25,7 +33,11 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.headFixture
+import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.special.QuickSand
+import com.megaman.maverick.game.entities.state.PlayPhase
+import com.megaman.maverick.game.entities.state.PlayPhaseComponent
 import com.megaman.maverick.game.entities.state.SandReaction
 import com.megaman.maverick.game.entities.state.SandReactionComponent
 import com.megaman.maverick.game.oneRegionAtlas
@@ -38,6 +50,7 @@ import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.FixtureType
+import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.isSensing
 import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
 import com.megaman.maverick.game.world.contacts.MegaContactFilter
@@ -112,6 +125,7 @@ class PushableBlockTest : DescribeSpec({
         )
         engine = GameEngine(Array<GameSystem>().apply {
             add(world)
+            add(PointsSystem())
             add(UpdatablesSystem())
         })
         val camera = OrthographicCamera().apply {
@@ -122,6 +136,11 @@ class PushableBlockTest : DescribeSpec({
         val atlas = oneRegionAtlas()
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         MegaEntityFactory.init(services)
+        val map = TiledMap().apply {
+            properties.put(ConstKeys.WIDTH, 30)
+            properties.put(ConstKeys.HEIGHT, 30)
+        }
+        services.levelState.tiledMapLoadResult = TiledMapLoadResult(map, ObjectMap(), 30, 30, 32, 32)
     }
 
     afterEach {
@@ -137,10 +156,30 @@ class PushableBlockTest : DescribeSpec({
         Block(services).spawn(props(ConstKeys.BOUNDS pairTo GameRectangle(2f * PPM, -PPM, 2f * PPM, 3f * PPM))) shouldBe true
     }
 
-    fun block(x: Float): PushableBlock {
+    fun floor(x: Float, top: Float, width: Float): Block {
+        val floor = Block(services)
+        floor.spawn(
+            props(ConstKeys.BOUNDS pairTo GameRectangle(x * PPM, (top - 1f) * PPM, width * PPM, PPM))
+        ) shouldBe true
+        return floor
+    }
+
+    fun player(x: Float, y: Float, slot: Int = 0): Megaman {
+        val player = Megaman(services)
+        player.init()
+        player.initialized = true
+        services.players.register(PlayerSlot(slot), player)
+        player.spawn(props(ConstKeys.BOUNDS pairTo GameRectangle(x * PPM, y * PPM, PPM, PPM))) shouldBe true
+        step(1)
+        player.body.setPosition(x * PPM, y * PPM)
+        player.require(PlayPhaseComponent::class).phase = PlayPhase.IN_PLAY
+        return player
+    }
+
+    fun block(x: Float, y: Float = 0f): PushableBlock {
         val block = PushableBlock(services)
         val spawnProps = props(
-            ConstKeys.BOUNDS pairTo GameRectangle(x * PPM, 0f, 2f * PPM, 2f * PPM),
+            ConstKeys.BOUNDS pairTo GameRectangle(x * PPM, y * PPM, 2f * PPM, 2f * PPM),
             SpawnType.SPAWN_ROOM pairTo "room"
         )
         block.spawn(spawnProps) shouldBe true
@@ -506,6 +545,206 @@ class PushableBlockTest : DescribeSpec({
 
             longestStop intShouldBeLessThan 3
             rider.body.getY() shouldBeLessThan -0.5f * PPM
+        }
+    }
+
+    describe("the crush of a falling crate") {
+        fun Megaman.lives() = existenceState.liveNow
+
+        fun Megaman.jump() {
+            body.physics.velocity.y = 20f * PPM
+        }
+
+        Performance.entries.forEach { tier ->
+            it("kills a player who stands under it at $tier") {
+                useTier(tier)
+                floor(x = 0f, top = 5f, width = 20f)
+                val player = player(x = 10f, y = 5f)
+                block(x = 9.5f, y = 11f)
+                step(3)
+                player.lives() shouldBe true
+
+                step(ceil(1f / cycleStep).toInt())
+
+                player.lives() shouldBe false
+            }
+        }
+
+        listOf(Direction.LEFT, Direction.DOWN, Direction.RIGHT).forEach { direction ->
+            it("kills a player whose gravity is turned to $direction") {
+                floor(x = 0f, top = 4f, width = 20f)
+                val player = player(x = 10f, y = 5f)
+                player.body.physics.gravityOn = false
+                player.body.direction = direction
+                val block = block(x = 9.5f, y = 11f)
+                step(3)
+                player.lives() shouldBe true
+
+                step(150)
+
+                player.lives() shouldBe false
+                block.body.getY() shouldBeLessThan 5f * PPM
+            }
+        }
+
+        it("kills only the second player when only that one is under it") {
+            floor(x = 0f, top = 5f, width = 20f)
+            val first = player(x = 5f, y = 5f)
+            val second = player(x = 10f, y = 5f, slot = 1)
+            block(x = 9.5f, y = 11f)
+
+            step(150)
+
+            first.lives() shouldBe true
+            second.lives() shouldBe false
+        }
+
+        it("spares a player who jumps up against a crate that rests half over a ledge") {
+            floor(x = 0f, top = 5f, width = 20f)
+            floor(x = 6f, top = 8f, width = 4f)
+            val crate = block(x = 9f, y = 8f)
+            val player = player(x = 10f, y = 5f)
+            var top = 0f
+
+            repeat(3) {
+                player.jump()
+                repeat(75) {
+                    step(1)
+                    top = maxOf(top, player.body.getMaxY())
+                }
+            }
+
+            top shouldBeGreaterThan 7.8f * PPM
+            player.lives() shouldBe true
+            kotlin.math.abs(crate.body.getY() - 8f * PPM) shouldBeLessThan 1f
+        }
+
+        it("spares a player who walks to and fro under a crate that rests over a gap") {
+            floor(x = 0f, top = 5f, width = 20f)
+            floor(x = 6f, top = 8f, width = 3.5f)
+            floor(x = 10.5f, top = 8f, width = 3f)
+            val crate = block(x = 9f, y = 8f)
+            val player = player(x = 7f, y = 5f)
+
+            listOf(5f, -5f).forEach { speed ->
+                repeat(150) {
+                    player.body.physics.velocity.x = speed * PPM
+                    step(1)
+                }
+            }
+
+            player.lives() shouldBe true
+            kotlin.math.abs(crate.body.getY() - 8f * PPM) shouldBeLessThan 1f
+        }
+
+        it("spares a player whose head touches a crate that spawns and rests on a ledge") {
+            floor(x = 0f, top = 5f, width = 20f)
+            floor(x = 6f, top = 6.5f, width = 4f)
+            val player = player(x = 10f, y = 5f)
+            step(3)
+            val crate = block(x = 9f, y = 6.5f)
+
+            step(150)
+
+            player.headFixture.overlaps(crate.body.getBounds()) shouldBe true
+            player.lives() shouldBe true
+        }
+
+        listOf(0f, 5f).forEach { speed ->
+            it("spares a player beside it who moves at $speed tiles per second into its side") {
+                floor(x = 0f, top = 5f, width = 20f)
+                val player = player(x = 10f, y = 5f)
+                val crate = block(x = 11f, y = 6.4f)
+                step(1)
+
+                repeat(90) {
+                    player.body.physics.velocity.x = speed * PPM
+                    step(1)
+                }
+
+                player.lives() shouldBe true
+                crate.body.isSensing(BodySense.FEET_ON_GROUND) shouldBe true
+            }
+        }
+
+        it("spares a player who rides on it while it rests and while it falls") {
+            floor(x = 0f, top = 5f, width = 20f)
+            val support = floor(x = 6f, top = 10f, width = 4f)
+            val crate = block(x = 8f, y = 10f)
+            step(3)
+            val player = player(x = 8.5f, y = 12f)
+            step(30)
+
+            crate.body.getY() shouldBeGreaterThan 9.9f * PPM
+            support.destroy()
+            step(150)
+
+            crate.body.getY() shouldBeLessThan 5.1f * PPM
+            player.body.getY() shouldBeGreaterThan crate.body.getMaxY() - 1f
+            player.lives() shouldBe true
+        }
+
+        it("spares a player who pushes it over a ledge and walks after it") {
+            floor(x = 0f, top = 5f, width = 20f)
+            floor(x = 2f, top = 9f, width = 8f)
+            val crate = block(x = 7f, y = 9f)
+            val player = player(x = 5.5f, y = 9f)
+            player.facing = Facing.RIGHT
+
+            repeat(600) {
+                player.body.physics.velocity.x = 5f * PPM
+                step(1)
+            }
+
+            crate.body.getY() shouldBeLessThan 5.1f * PPM
+            player.body.getX() shouldBeGreaterThan 10f * PPM
+            player.lives() shouldBe true
+        }
+
+        Performance.entries.forEach { tier ->
+            it("spares a player whose head touches a crate all the time that its plate sinks at $tier") {
+                useTier(tier)
+                floor(x = 0f, top = 4f, width = 20f)
+                val plate = FeetRiseSinkBlock(services)
+                plate.spawn(
+                    props(
+                        ConstKeys.BOUNDS pairTo GameRectangle(7f * PPM, 6.5f * PPM, 3f * PPM, 0.5f * PPM),
+                        ConstKeys.FALL pairTo 3f,
+                        ConstKeys.RISE pairTo 3f,
+                        ConstKeys.MIN pairTo 1f
+                    )
+                ) shouldBe true
+                val player = player(x = 10.1f, y = 4f)
+                val crate = block(x = 9f, y = 7f)
+                step(1)
+                player.body.physics.gravityOn = false
+
+                repeat(ceil(1f / cycleStep).toInt()) {
+                    player.body.setMaxY(crate.body.getY())
+                    step(1)
+                    player.headFixture.overlaps(crate.body.getBounds()) shouldBe true
+                }
+
+                plate.body.getMaxY() shouldBeLessThan 6.5f * PPM
+                player.lives() shouldBe true
+            }
+        }
+
+        it("spares a player who touches a crate that a room transition stops in the air") {
+            floor(x = 0f, top = 5f, width = 20f)
+            val player = player(x = 10f, y = 5f)
+            val crate = block(x = 9.5f, y = 8f)
+            step(20)
+            services.levelState.roomTransition = true
+            val y = crate.body.getY()
+            player.body.setMaxY(y - 1f)
+            player.body.physics.gravityOn = false
+
+            step(30)
+
+            crate.body.getY() shouldBe (y plusOrMinus 0.01f)
+            player.headFixture.overlaps(crate.body.getBounds()) shouldBe true
+            player.lives() shouldBe true
         }
     }
 })
