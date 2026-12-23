@@ -263,6 +263,9 @@ comprehensive listing of the credits for the artwork used in this game.
   - Inspired by [kwad_rat](https://www.fiverr.com/kwad_rat) (Final Boss (Wily)): the capsule's colors and shading
   - The vein joints start from the joint frame of the phase 2 capsule claws; the platform chunks are cut from the Wily
     Stage 3 tileset
+- Wily Mech Burst Orbs (the lobbed orbs of phase 3, their bursts and pieces)
+  - Made by Claude Opus 5.6, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by the Wily Capsule Cannon Orbs: the colors; the skulls are taken from their frames
 - Maverick Robot (Intro Boss)
   - Original by [Ansimuz](https://ansimuz.itch.io/mega-bot)
   - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer

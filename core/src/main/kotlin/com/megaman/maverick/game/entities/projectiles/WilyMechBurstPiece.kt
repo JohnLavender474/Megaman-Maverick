@@ -1,0 +1,160 @@
+package com.megaman.maverick.game.entities.projectiles
+
+import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.utils.Array
+import com.maverick.game.engine.common.GameLogger
+import com.maverick.game.engine.common.enums.Size
+import com.maverick.game.engine.common.extensions.gdxArrayOf
+import com.maverick.game.engine.common.extensions.getTextureAtlas
+import com.maverick.game.engine.common.objects.Properties
+import com.maverick.game.engine.common.shapes.GameCircle
+import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.damage.IDamageableEntity
+import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
+import com.maverick.game.engine.drawables.sorting.DrawingPriority
+import com.maverick.game.engine.drawables.sorting.DrawingSection
+import com.maverick.game.engine.drawables.sprites.GameSprite
+import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
+import com.maverick.game.engine.drawables.sprites.setCenter
+import com.maverick.game.engine.updatables.UpdatablesComponent
+import com.maverick.game.engine.world.body.Body
+import com.maverick.game.engine.world.body.BodyComponent
+import com.maverick.game.engine.world.body.BodyType
+import com.maverick.game.engine.world.body.Fixture
+import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.ConstVals
+import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistMotion
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechPose
+import com.megaman.maverick.game.entities.contracts.AbstractBoss
+import com.megaman.maverick.game.entities.contracts.AbstractProjectile
+import com.megaman.maverick.game.world.body.BodyComponentCreator
+import com.megaman.maverick.game.world.body.FixtureType
+import com.megaman.maverick.game.world.body.getBounds
+import com.megaman.maverick.game.world.body.getCenter
+
+/**
+ * A piece of a [WilyMechBurstOrb]. It flies its [ConstKeys.DURATION], straight or, with a [ConstKeys.GRAVITY], in an
+ * arc that ends on the floor, and fizzles out there, on a wall of the [ConstKeys.ROOM] or on a hit. It passes through
+ * blocks, so a fist's top does not stop it.
+ */
+class WilyMechBurstPiece(services: MegaServices) : AbstractProjectile(services, size = Size.SMALL) {
+
+    companion object {
+        const val TAG = "WilyMechBurstPiece"
+
+        /** The drawn radius, in art px. */
+        const val RADIUS = 4f
+        private const val HIT_RADIUS = 3.5f
+
+        private const val REGION = "phase_3/burst_orb/piece"
+        private const val CELL_SIZE = 16
+        private const val FLIGHT_FRAMES = 3
+        private const val FIZZLE_FRAMES = 3
+        private const val FRAME_DUR = 0.05f
+        private const val DRAW_VALUE = 9
+
+        private val frames = Array<TextureRegion>()
+    }
+
+    private val launch = Vector2()
+    private val room = GameRectangle()
+    private var gravity = 0f
+    private var duration = 0f
+    private var fizzling = false
+    private var stateTime = 0f
+
+    override fun init(vararg params: Any) {
+        GameLogger.debug(TAG, "init()")
+        if (frames.isEmpty) {
+            val strip = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source).findRegion(REGION)
+                ?: throw IllegalStateException("$TAG: no region $REGION in the WilyFinalBoss atlas; repack it")
+            for (i in 0 until FLIGHT_FRAMES + FIZZLE_FRAMES)
+                frames.add(TextureRegion(strip, i * CELL_SIZE, 0, CELL_SIZE, CELL_SIZE))
+        }
+        super.init()
+        addComponent(UpdatablesComponent({ delta -> update(delta) }))
+    }
+
+    /**
+     * @param spawnProps [ConstKeys.OWNER] the boss, [ConstKeys.POSITION] the center, [ConstKeys.TRAJECTORY] the launch
+     * velocity and [ConstKeys.GRAVITY] the downward acceleration in game px, [ConstKeys.DURATION], [ConstKeys.ROOM].
+     */
+    override fun onSpawn(spawnProps: Properties) {
+        GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
+        super.onSpawn(spawnProps)
+        body.setCenter(spawnProps.get(ConstKeys.POSITION, Vector2::class)!!)
+        launch.set(spawnProps.get(ConstKeys.TRAJECTORY, Vector2::class)!!)
+        body.physics.velocity.set(launch)
+        gravity = spawnProps.get(ConstKeys.GRAVITY, Float::class)!!
+        duration = spawnProps.get(ConstKeys.DURATION, Float::class)!!
+        room.set(spawnProps.get(ConstKeys.ROOM, GameRectangle::class)!!)
+        fizzling = false
+        stateTime = 0f
+    }
+
+    override fun canDamage(damageable: IDamageableEntity) = !fizzling && super.canDamage(damageable)
+
+    override fun onDamageInflictedTo(damageable: IDamageableEntity) {
+        super.onDamageInflictedTo(damageable)
+        fizzle()
+    }
+
+    override fun onBossDefeated(boss: AbstractBoss) = fizzle()
+
+    private fun fizzle() {
+        if (fizzling) return
+        fizzling = true
+        stateTime = 0f
+        body.physics.velocity.setZero()
+    }
+
+    private fun update(delta: Float) {
+        stateTime += delta
+        if (fizzling) {
+            if (stateTime >= FIZZLE_FRAMES * FRAME_DUR) destroy()
+            return
+        }
+        val x = WilyMechFistMotion.toArtX(
+            room = room,
+            gameX = body.getCenter().x
+        )
+        val atWall = x > WilyMechFistMotion.FAR_WALL_X - RADIUS ||
+            x < WilyMechPose.BODY_CELL_WIDTH - WilyMechFistMotion.FAR_WALL_X + RADIUS
+        if (atWall || stateTime >= duration || (owner as? WilyFinalBoss)?.defeated == true) {
+            fizzle()
+            return
+        }
+        body.physics.velocity.set(launch.x, launch.y - gravity * (stateTime + delta / 2f))
+    }
+
+    override fun defineBodyComponent(): BodyComponent {
+        val body = Body(BodyType.ABSTRACT)
+        body.setSize(2f * HIT_RADIUS * ConstVals.GAME_PX_PER_NES_PX)
+        body.physics.applyFrictionX = false
+        body.physics.applyFrictionY = false
+        val radius = HIT_RADIUS * ConstVals.GAME_PX_PER_NES_PX
+        body.addFixture(Fixture(body, FixtureType.PROJECTILE, GameCircle().setRadius(radius)))
+        body.addFixture(Fixture(body, FixtureType.DAMAGER, GameCircle().setRadius(radius)))
+        addComponent(DrawableShapesComponent(debugShapeSuppliers = gdxArrayOf({ body.getBounds() }), debug = true))
+        return BodyComponentCreator.create(this, body)
+    }
+
+    override fun defineSpritesComponent() = SpritesComponentBuilder()
+        .sprite(TAG, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, DRAW_VALUE)))
+        .preProcess { _, sprite -> placePiece(sprite) }
+        .build()
+
+    private fun placePiece(sprite: GameSprite) {
+        val step = (stateTime / FRAME_DUR).toInt()
+        sprite.setRegion(
+            frames[if (fizzling) FLIGHT_FRAMES + step.coerceAtMost(FIZZLE_FRAMES - 1) else step % FLIGHT_FRAMES]
+        )
+        val size = CELL_SIZE * ConstVals.GAME_PX_PER_NES_PX
+        sprite.setSize(size, size)
+        sprite.setCenter(body.getCenter())
+    }
+}

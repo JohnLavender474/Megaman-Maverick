@@ -4,8 +4,19 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
  * The set patterns of the mouth orbs of phase 3. [AIMED_FAN]: volleys centered on Mega Man, every other one with its gap
  * on him. [ALTERNATING_GAPS]: a fixed curtain whose gaps move by half a step each volley. [SWEEP]: one orb after another
  * from one side to the other, and back between the first ones in hard mode.
+ *
+ * The other patterns lob heavy orbs that land and burst (`WilyMechBurstOrb`, [WilyMechLobs]). [LOB_PAIR]: two at once,
+ * one on Mega Man and one on the other side of the room. [LOB_WALK]: a line of landings from the side away from him to
+ * the other wall. [LOB_SPLITTER]: a big one on him that breaks into two more orbs, and one more aimed orb in hard mode.
  */
-enum class WilyMechMouthPattern { AIMED_FAN, ALTERNATING_GAPS, SWEEP }
+enum class WilyMechMouthPattern(val lobs: Boolean) {
+    AIMED_FAN(lobs = false),
+    ALTERNATING_GAPS(lobs = false),
+    SWEEP(lobs = false),
+    LOB_PAIR(lobs = true),
+    LOB_WALK(lobs = true),
+    LOB_SPLITTER(lobs = true)
+}
 
 /**
  * The clock of a mouth pattern: it runs only while the jaw plate is fully open, and every pattern ends within
@@ -14,8 +25,13 @@ enum class WilyMechMouthPattern { AIMED_FAN, ALTERNATING_GAPS, SWEEP }
  *
  * @param fire Shoots one orb: its angle in degrees to the right of straight down, or of the line to Mega Man when the
  * second value is true.
+ * @param lob Lobs the orbs of one shot of a lob pattern: the shot's index, the count of shots, and true when the
+ * pattern starts at the left wall.
  */
-class WilyMechMouthOrbs(private val fire: (Float, Boolean) -> Unit) {
+class WilyMechMouthOrbs(
+    private val fire: (Float, Boolean) -> Unit,
+    private val lob: (Int, Int, Boolean) -> Unit
+) {
 
     companion object {
         /** Tiles per second; a pellet flies at most 10. */
@@ -39,6 +55,20 @@ class WilyMechMouthOrbs(private val fire: (Float, Boolean) -> Unit) {
         private const val SWEEP_ORBS = 10
         private const val SWEEP_INTERVAL = 0.2f
         private const val SWEEP_INTERVAL_HARD = 0.12f
+
+        private const val PAIRS = 2
+        private const val PAIRS_HARD = 3
+        private const val PAIR_INTERVAL = 1.5f
+        private const val PAIR_INTERVAL_HARD = 1.1f
+
+        private const val WALK_ORBS = 4
+        private const val WALK_ORBS_HARD = 5
+        private const val WALK_INTERVAL = 0.55f
+        private const val WALK_INTERVAL_HARD = 0.45f
+
+        private const val SPLITTER_SHOTS = 1
+        private const val SPLITTER_SHOTS_HARD = 2
+        private const val SPLITTER_INTERVAL = 1.3f
     }
 
     var active = false
@@ -51,7 +81,7 @@ class WilyMechMouthOrbs(private val fire: (Float, Boolean) -> Unit) {
     private var clock = 0f
     private var shotsFired = 0
 
-    /** @param sweepsFromLeft where a sweep starts: on the side away from Mega Man, so that he sees it come. */
+    /** @param sweepsFromLeft where a sweep or a walk starts: away from Mega Man, so that he sees it come. */
     fun start(pattern: WilyMechMouthPattern, hardMode: Boolean, sweepsFromLeft: Boolean) {
         active = true
         this.pattern = pattern
@@ -97,12 +127,18 @@ class WilyMechMouthOrbs(private val fire: (Float, Boolean) -> Unit) {
         WilyMechMouthPattern.AIMED_FAN -> if (firesHardVersion) FAN_VOLLEYS_HARD else FAN_VOLLEYS
         WilyMechMouthPattern.ALTERNATING_GAPS -> if (firesHardVersion) GAPS_VOLLEYS_HARD else GAPS_VOLLEYS
         WilyMechMouthPattern.SWEEP -> if (firesHardVersion) 2 * SWEEP_ORBS else SWEEP_ORBS
+        WilyMechMouthPattern.LOB_PAIR -> if (firesHardVersion) PAIRS_HARD else PAIRS
+        WilyMechMouthPattern.LOB_WALK -> if (firesHardVersion) WALK_ORBS_HARD else WALK_ORBS
+        WilyMechMouthPattern.LOB_SPLITTER -> if (firesHardVersion) SPLITTER_SHOTS_HARD else SPLITTER_SHOTS
     }
 
     private fun shotTime(shot: Int) = WilyVolleyWarmUp.LEAD + shot * when (pattern) {
         WilyMechMouthPattern.AIMED_FAN -> if (firesHardVersion) FAN_INTERVAL_HARD else FAN_INTERVAL
         WilyMechMouthPattern.ALTERNATING_GAPS -> if (firesHardVersion) GAPS_INTERVAL_HARD else GAPS_INTERVAL
         WilyMechMouthPattern.SWEEP -> if (firesHardVersion) SWEEP_INTERVAL_HARD else SWEEP_INTERVAL
+        WilyMechMouthPattern.LOB_PAIR -> if (firesHardVersion) PAIR_INTERVAL_HARD else PAIR_INTERVAL
+        WilyMechMouthPattern.LOB_WALK -> if (firesHardVersion) WALK_INTERVAL_HARD else WALK_INTERVAL
+        WilyMechMouthPattern.LOB_SPLITTER -> SPLITTER_INTERVAL
     }
 
     private fun fireShot(shot: Int) {
@@ -126,6 +162,9 @@ class WilyMechMouthOrbs(private val fire: (Float, Boolean) -> Unit) {
                 else -first - (shot - SWEEP_ORBS + 0.5f) * SWEEP_STEP
                 fire(sweepSign * angle, false)
             }
+
+            WilyMechMouthPattern.LOB_PAIR, WilyMechMouthPattern.LOB_WALK, WilyMechMouthPattern.LOB_SPLITTER ->
+                lob(shot, shotCount(), sweepSign > 0f)
         }
     }
 
