@@ -464,6 +464,7 @@ special.PortalHopper: PortalHopper
 special.QuickSand: QuickSand
 special.RailTrackPlatform: RailTrackPlatform,Block
 special.RailTrack: RailTrack
+special.RoomResetSwitch: RoomResetSwitch
 special.RoomShaker: RoomShaker
 special.RotationAnchor: RotationAnchor
 special.SandstormZone: SandstormZone

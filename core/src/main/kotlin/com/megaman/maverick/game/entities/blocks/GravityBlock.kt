@@ -66,6 +66,8 @@ class GravityBlock(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private const val GRAVITY = 37.5f
         private const val GROUND_GRAVITY = 1.5f
 
+        private const val MOVED_DISTANCE = 0.25f
+
         private const val BODY_WIDTH = 2f
         private const val BODY_HEIGHT = 2f
 
@@ -78,6 +80,10 @@ class GravityBlock(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             body.direction = value
         }
 
+    val movedFromSpawn: Boolean
+        get() = !body.getCenter().epsilonEquals(spawnCenter, MOVED_DISTANCE * ConstVals.PPM)
+
+    private val spawnCenter = Vector2()
     private var innerBlock: Block? = null
     private lateinit var spawnRoom: String
     private lateinit var regionKey: String
@@ -106,6 +112,7 @@ class GravityBlock(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 .setSize(BODY_WIDTH * ConstVals.PPM, BODY_HEIGHT * ConstVals.PPM)
                 .setCenter(center)
         body.set(bounds)
+        spawnCenter.set(center)
 
         bodyComponent.doUpdate = getStandardBodyDoUpdatePredicate(this, spawnProps)
 

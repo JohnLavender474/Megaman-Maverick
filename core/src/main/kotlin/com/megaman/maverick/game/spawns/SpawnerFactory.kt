@@ -62,7 +62,8 @@ object SpawnerFactory {
         eventKeyMask: ObjectSet<Any>,
         spawnSupplier: () -> Spawn,
         respawnable: Boolean = true,
-        shouldTest: UpdatePredicate = UpdatePredicate.ALWAYS_TRUE
+        shouldTest: UpdatePredicate = UpdatePredicate.ALWAYS_TRUE,
+        resetRooms: ObjectSet<String> = ObjectSet()
     ): SpawnerForEvent {
         GameLogger.debug(TAG, "spawnerForOnEvent(): creating spawner for eventKeyMask=$eventKeyMask")
 
@@ -71,7 +72,8 @@ object SpawnerFactory {
             spawnSupplier = spawnSupplier,
             eventKeyMask = eventKeyMask,
             respawnable = respawnable,
-            shouldTestPred = shouldTest
+            shouldTestPred = shouldTest,
+            resetRooms = resetRooms
         )
     }
 }

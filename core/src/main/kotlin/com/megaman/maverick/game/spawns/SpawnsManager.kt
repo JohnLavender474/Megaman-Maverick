@@ -47,6 +47,8 @@ class SpawnsManager(private val spawn: (MegaGameEntity, Properties) -> Boolean) 
 
     fun rearm() = spawners.forEach { it.rearm() }
 
+    fun resetRoom(room: String) = spawners.forEach { it.resetRoom(room) }
+
     override fun reset() {
         spawners.forEach { it.reset() }
         spawners.clear()

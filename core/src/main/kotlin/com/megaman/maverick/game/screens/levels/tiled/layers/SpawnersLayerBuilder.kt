@@ -62,6 +62,20 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
             return events
         }
 
+        /**
+         * The rooms whose reset in place respawns the entity. A plain block is a wall and never changes, and a map
+         * object with its own events list spawns on those events alone.
+         */
+        fun resetRooms(
+            spawnProps: Properties,
+            clazz: KClass<out MegaGameEntity>,
+            roomNames: Iterable<String>
+        ): ObjectSet<String> {
+            val rooms = ObjectSet<String>()
+            if (clazz != Block::class && !spawnProps.containsKey(ConstKeys.EVENTS)) roomNames.forEach { rooms.add(it) }
+            return rooms
+        }
+
         private fun isRoomWeather(clazz: KClass<out MegaGameEntity>) = when (clazz) {
             Snowfall::class, FallingLeaves::class -> true
             else -> false
@@ -186,7 +200,12 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
                         eventKeyMask = eventsToAccept,
                         respawnable = respawnable,
                         spawnSupplier = spawnSupplier,
-                        shouldTest = shouldTestSpawnerPredicate
+                        shouldTest = shouldTestSpawnerPredicate,
+                        resetRooms = resetRooms(
+                            spawnProps = spawnProps,
+                            clazz = clazz,
+                            roomNames = roomNames
+                        )
                     )
                     spawners.add(spawner)
 

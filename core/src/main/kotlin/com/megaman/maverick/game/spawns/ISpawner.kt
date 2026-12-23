@@ -28,5 +28,11 @@ interface ISpawner : Supplier<Spawn?>, UpdatePredicate, ICullable {
      */
     fun rearm() {}
 
+    /**
+     * Called when a room goes back to its start state in place. A spawner of [room] destroys its live entity and spawns
+     * a new one in the next update.
+     */
+    fun resetRoom(room: String) {}
+
     override fun reset() {}
 }
