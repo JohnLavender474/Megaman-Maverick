@@ -1,0 +1,124 @@
+Enemies3.png
+size: 452, 120
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+MorayEel/body
+  rotate: false
+  xy: 2, 2
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+MorayEel/frozen
+  rotate: false
+  xy: 36, 2
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+MorayEel/frozen_body
+  rotate: false
+  xy: 70, 2
+  size: 16, 32
+  orig: 16, 32
+  offset: 0, 0
+  index: -1
+MorayEel/hide
+  rotate: false
+  xy: 88, 2
+  size: 64, 32
+  orig: 64, 32
+  offset: 0, 0
+  index: -1
+MorayEel/peek
+  rotate: false
+  xy: 154, 2
+  size: 64, 32
+  orig: 64, 32
+  offset: 0, 0
+  index: -1
+MorayEel/retract
+  rotate: false
+  xy: 220, 2
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+MorayEel/strike
+  rotate: false
+  xy: 254, 2
+  size: 64, 32
+  orig: 64, 32
+  offset: 0, 0
+  index: -1
+StingCoral/closed
+  rotate: false
+  xy: 320, 2
+  size: 64, 32
+  orig: 64, 32
+  offset: 0, 0
+  index: -1
+StingCoral/glow
+  rotate: false
+  xy: 386, 2
+  size: 64, 32
+  orig: 64, 32
+  offset: 0, 0
+  index: -1
+StingCoral/open
+  rotate: false
+  xy: 2, 36
+  size: 96, 32
+  orig: 96, 32
+  offset: 0, 0
+  index: -1
+Viperfish/alarm
+  rotate: false
+  xy: 100, 36
+  size: 96, 32
+  orig: 96, 32
+  offset: 0, 0
+  index: -1
+Viperfish/dash
+  rotate: false
+  xy: 198, 36
+  size: 96, 32
+  orig: 96, 32
+  offset: 0, 0
+  index: -1
+Viperfish/dash_down
+  rotate: false
+  xy: 196, 70
+  size: 96, 48
+  orig: 96, 48
+  offset: 0, 0
+  index: -1
+Viperfish/dash_up
+  rotate: false
+  xy: 294, 70
+  size: 96, 48
+  orig: 96, 48
+  offset: 0, 0
+  index: -1
+Viperfish/frozen
+  rotate: false
+  xy: 296, 36
+  size: 48, 32
+  orig: 48, 32
+  offset: 0, 0
+  index: -1
+Viperfish/rest
+  rotate: false
+  xy: 346, 36
+  size: 96, 32
+  orig: 96, 32
+  offset: 0, 0
+  index: -1
+Viperfish/swim
+  rotate: false
+  xy: 2, 70
+  size: 192, 32
+  orig: 192, 32
+  offset: 0, 0
+  index: -1

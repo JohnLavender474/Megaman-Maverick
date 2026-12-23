@@ -9,6 +9,7 @@ enum class TextureAsset(src: String) : IAsset {
     COLORS("Colors.txt"),
     ENEMIES_1("Enemies1.txt"),
     ENEMIES_2("Enemies2.txt"),
+    ENEMIES_3("Enemies3.txt"),
     SPECIALS_1("Specials1.txt"),
     HAZARDS_1("Hazards1.txt"),
     HAZARDS_2("Hazards2.txt"),
