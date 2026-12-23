@@ -73,6 +73,7 @@ import com.megaman.maverick.game.drawables.ui.BossBitsBar
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaGameEntities
+import com.megaman.maverick.game.entities.blocks.WilyArenaGround
 import com.megaman.maverick.game.entities.blocks.WilyArenaPlatform
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.FLY_IN_RETRO_LEAD
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.FLY_IN_SLOW_DOWN_DISTANCE
@@ -126,7 +127,6 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCubePrint
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCubePrinterPhase
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistLane
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistMotion
-import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistPose
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistRam
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechHangarSprite
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechHealthStage
@@ -494,7 +494,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     private val hullAlpha by lazy { WilyHullAlpha.load() }
     private val playerSilhouette = WilyPlayerSilhouette { hullAlpha }
 
-    /** A block that is drawn as map tiles, for its silhouette: under every boss sprite of the playground. */
+    /** A block that shows as its bounds in its silhouette: under every boss sprite of the playground. */
     private val blockShape =
         GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, WilyArenaPlatform.DRAW_PRIORITY_VALUE))
     private val shipThrusters = WilyShipThrusters()
@@ -521,7 +521,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     private val spawnCenter = Vector2()
 
     /**
-     * The grounds of the room (`lazor_ground_N`: the floor, its bumps and the wall steps), filled at spawn.
+     * The grounds of the room (`lazor_ground_N`: the floor, its bumps and the wall steps), filled at spawn. Only the
+     * floor is left once the stand-up's fists have smashed the room flat ([keepFloorGround]).
      * Owned rectangles, not pool scratch: the pellets and the phase 2 claw walk read them long after init.
      */
     private val groundBlocks = Array<GameRectangle>()
@@ -831,6 +832,13 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             groundIndex++
         }
         if (groundBlocks.isEmpty) throw IllegalStateException("$TAG: no lazor_ground_1 in the spawn props")
+    }
+
+    /** Takes the bumps and the wall steps out of [groundBlocks]; the next spawn of the boss fills it again. */
+    private fun keepFloorGround() {
+        val floorTop = WilyCapsuleWalkGait.baseFloorY(groundBlocks)
+        for (i in groundBlocks.size - 1 downTo 0)
+            if (groundBlocks[i].getMaxY() > floorTop) groundBlocks.removeIndex(i)
     }
 
     override fun onDefeatEnd() {
@@ -1355,7 +1363,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
     /**
      * Draws the blocks of the room as flat silhouettes where [cover], a sprite of the boss, is over them: an arena
-     * platform by its own art, any other block (its art is map tiles) by its bounds. The ceiling shows none.
+     * platform by its own art, any other block by its bounds. The ceiling shows none.
      */
     fun drawBlockSilhouettes(drawer: Batch, cover: GameSprite) {
         val blocks = MegaGameEntities.getOfType(EntityType.BLOCK).orderedItems()
@@ -1392,7 +1400,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         isLit = { mechLightFrame() == WilyMechPose.LYING_SILHOUETTE_FRAME }
     ).apply { usesBodyDrawOffset = false }
 
-    /** The mech's vertical shake: each heave and the platform smash of the stand-up, a new damage level, a redock. */
+    /** The mech's vertical shake: each heave and each ground smash of the stand-up, a new damage level, a redock. */
     private fun shakeVertically() = services.events.submitEvent(
         Event(
             EventType.SHAKE_CAM, props(
@@ -6737,36 +6745,42 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         /**
-         * A fist rises with the mech at its rest place in the light level of the mech, smashes the arena platform on its
-         * side, if one is there ([WilyMechStandUp.smashFist]), and returns to rest, dormant until its power-on beat.
+         * A fist rises with the mech at its rest place in the light level of the mech, smashes its side of the room
+         * flat ([WilyMechStandUp.smashFist]), and returns to rest, dormant until its power-on beat.
          */
         private fun placeStandUpFist(fist: WilyMechFist) {
             val time = phaseTransitionHandler.standUpClock
-            val restX = WilyMechFistMotion.mirrorX(
-                x = WilyMechFistMotion.REST_X,
-                side = fist.side
-            )
-            val restY = WilyMechFistMotion.REST_Y + mechDropY()
-            val center = GameObjectPools.fetch(Vector2::class).set(restX, restY)
-            val hit = phaseTransitionHandler.smashHit(
-                side = fist.side,
-                out = GameObjectPools.fetch(Vector2::class)
-            )
-            val pose = if (hit == null) WilyMechFistPose.SIDE else WilyMechStandUp.smashFist(
+            val center = GameObjectPools.fetch(Vector2::class)
+            val pose = WilyMechStandUp.smashFist(
                 time = time,
-                restX = restX,
-                restY = restY,
-                hitX = hit.x,
-                hitY = hit.y,
+                restY = WilyMechFistMotion.REST_Y + mechDropY(),
                 out = center
             )
             fist.standUp(
-                artX = center.x,
+                artX = WilyMechFistMotion.mirrorX(
+                    x = center.x,
+                    side = fist.side
+                ),
                 artY = center.y,
                 pose = pose,
                 lightFrame = mechLightFrame(),
                 powerOnTime = time - WilyMechStandUp.FIST_POWER_ON_TIME
             )
+        }
+
+        /** The fists of the stand-up go into the ground at the end of a blow; [flattened]: it took grounds away. */
+        fun smashGround(flattened: Boolean) {
+            if (flattened) {
+                leftFist!!.readGrounds()
+                rightFist!!.readGrounds()
+            }
+            leftFist!!.smashGround()
+            rightFist!!.smashGround()
+        }
+
+        fun liftFistsFromGround() {
+            leftFist!!.liftFromGround()
+            rightFist!!.liftFromGround()
         }
 
         /** The fight starts as the stand-up ends: the fists that rose with the mech have powered on and are live. */
@@ -6967,7 +6981,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /**
          * The slam: the fist on Mega Man's side slams (the other one if that one is missing). In a plain slam the other
-         * fist moves away, out of the slam's path down to the wall step; in a slam + punch the slam holds stuck and the
+         * fist moves away, out of the slam's path; in a slam + punch the slam holds stuck and the
          * other fist punches the wall that the slam fist left.
          */
         private fun startSlamCard(withPunch: Boolean): Boolean {
@@ -7865,14 +7879,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         private val driftFrom = Vector2()
         private val dockCenter = Vector2()
-        private var leftPlatform: WilyArenaPlatform? = null
-        private var rightPlatform: WilyArenaPlatform? = null
-
-        /** Where each side's fist hits its platform, kept from the start: the platform goes at the hit. */
-        private val leftHit = Vector2()
-        private val rightHit = Vector2()
-        private var leftHits = false
-        private var rightHits = false
 
         fun start() {
             GameLogger.debug(TAG, "PhaseTransitionHandler: start()")
@@ -7893,51 +7899,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             startNextPhase()
             phase3Handler.dockedBodyCenter(dockCenter)
             body.setCenter(driftFrom)
-            findPlatforms()
             phase3Handler.spawnStandUpFists()
-        }
-
-        /**
-         * The arena platforms in the room, one per side: the stand-up's fists smash them. Each side keeps its hit point
-         * in art px of the standing mech: the down fist's center on the platform's top.
-         */
-        private fun findPlatforms() {
-            clearPlatforms()
-            val platforms = MegaGameEntities.getOfTag(WilyArenaPlatform.TAG).orderedItems()
-            for (i in 0 until platforms.size) {
-                val platform = platforms[i] as WilyArenaPlatform
-                if (!platform.existenceState.liveAfterUpdate) continue
-                val bounds = platform.body.getBounds()
-                val center = bounds.getCenter()
-                if (!room.contains(center)) continue
-                val left = center.x < room.getCenter().x
-                if (left) leftPlatform = platform else rightPlatform = platform
-                (if (left) leftHit else rightHit).set(
-                    WilyMechFistMotion.toArtX(
-                        room = room,
-                        gameX = center.x
-                    ),
-                    WilyMechFistMotion.toArtY(
-                        room = room,
-                        gameY = bounds.getMaxY()
-                    ) - WilyMechFistMotion.FIST_LONG / 2f
-                )
-                if (left) leftHits = true else rightHits = true
-            }
-        }
-
-        private fun clearPlatforms() {
-            leftPlatform = null
-            rightPlatform = null
-            leftHits = false
-            rightHits = false
-        }
-
-        /** The hit point of the stand-up fist of [side] ([findPlatforms]) in [out], or null with no platform there. */
-        fun smashHit(side: WilyMechSide, out: Vector2): Vector2? = when {
-            side == WilyMechSide.LEFT && leftHits -> out.set(leftHit)
-            side == WilyMechSide.RIGHT && rightHits -> out.set(rightHit)
-            else -> null
         }
 
         private fun updateStandUp(delta: Float) {
@@ -7969,9 +7931,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     requestToPlaySound(SoundAsset.ELECTRIC_1_SOUND, false)
             if (WilyMechStandUp.beatIn(WilyMechStandUp.LIT_TIME, from, to))
                 requestToPlaySound(SoundAsset.VOLT_SOUND, false)
-            if (WilyMechStandUp.beatIn(WilyMechStandUp.SMASH_HIT_TIME, from, to)) smashPlatforms()
             // Not before the rise: the first tick can run before the queued spawn of the fists
             if (to >= WilyMechStandUp.RISE_START) phase3Handler.placeStandUpFists()
+            updateSmash(from, to)
             if (WilyMechStandUp.beatIn(WilyMechStandUp.FIST_POWER_ON_TIME, from, to))
                 requestToPlaySound(SoundAsset.JET_SOUND, false)
             if (WilyMechStandUp.beatIn(WilyMechStandUp.PLATE_CLOSE_TIME, from, to)) phase3Handler.jawPlate.close()
@@ -7980,21 +7942,58 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (to >= WilyMechStandUp.END) state = WilyPhaseTransState.END
         }
 
-        /** The fists hit the platforms: each breaks under whoever stands on it; nothing hurts. */
-        private fun smashPlatforms() {
-            val left = smash(leftPlatform)
-            val right = smash(rightPlatform)
-            leftPlatform = null
-            rightPlatform = null
-            if (!left && !right) return
+        /**
+         * The blows of the fists, after the fists are placed for this tick. Each one breaks what is in the room at that
+         * moment, so a platform that is gone already changes nothing, and nothing has to be kept or reset. What breaks
+         * drops whoever stands on it; nothing hurts.
+         */
+        private fun updateSmash(from: Float, to: Float) {
+            if (WilyMechStandUp.beatIn(WilyMechStandUp.PLATFORM_HIT_TIME, from, to) && breakPlatforms())
+                requestToPlaySound(SoundAsset.SMB3_THWOMP_SOUND, false)
+
+            if (WilyMechStandUp.beatIn(WilyMechStandUp.FLOOR_HIT_TIME, from, to)) {
+                breakGrounds(withWallSteps = false)
+                keepFloorGround()
+                hitGround(flattened = true)
+            }
+            if (WilyMechStandUp.beatIn(WilyMechStandUp.FLOOR_LIFT_TIME, from, to)) phase3Handler.liftFistsFromGround()
+
+            if (WilyMechStandUp.beatIn(WilyMechStandUp.WALL_STEP_HIT_TIME, from, to)) {
+                breakGrounds(withWallSteps = true)
+                hitGround(flattened = false)
+            }
+            if (WilyMechStandUp.beatIn(WilyMechStandUp.WALL_STEP_LIFT_TIME, from, to))
+                phase3Handler.liftFistsFromGround()
+        }
+
+        private fun hitGround(flattened: Boolean) {
+            phase3Handler.smashGround(flattened)
             requestToPlaySound(SoundAsset.SMB3_THWOMP_SOUND, false)
+            requestToPlaySound(SoundAsset.QUAKE_SOUND, false)
             shakeVertically()
         }
 
-        private fun smash(platform: WilyArenaPlatform?): Boolean {
-            if (platform == null || !platform.existenceState.liveAfterUpdate) return false
-            platform.breakApart()
-            return true
+        /** Breaks the arena platforms in the room. Returns false when none was left. */
+        private fun breakPlatforms(): Boolean {
+            var broken = false
+            val platforms = MegaGameEntities.getOfTag(WilyArenaPlatform.TAG).orderedItems()
+            for (i in 0 until platforms.size) {
+                val platform = platforms[i] as WilyArenaPlatform
+                if (!platform.existenceState.liveAfterUpdate || !room.contains(platform.body.getCenter())) continue
+                platform.breakApart()
+                broken = true
+            }
+            return broken
+        }
+
+        private fun breakGrounds(withWallSteps: Boolean) {
+            val grounds = MegaGameEntities.getOfTag(WilyArenaGround.TAG).orderedItems()
+            for (i in 0 until grounds.size) {
+                val ground = grounds[i] as WilyArenaGround
+                if (!ground.existenceState.liveAfterUpdate || !room.contains(ground.body.getCenter())) continue
+                if (ground.isWallStep && !withWallSteps) continue
+                ground.breakApart()
+            }
         }
 
         private fun startShipBreakup() {
@@ -8091,7 +8090,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     }
                     val stoodUp = standUp
                     standUp = false
-                    clearPlatforms()
                     startNextHealthPhaseGroup()
                     if (stoodUp) phase3Handler.startFight()
                 }
@@ -8163,7 +8161,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             destroyBreakupEntities()
             standUp = false
             standUpClock = 0f
-            clearPlatforms()
             shipBreakup = false
             breakupStage = 0
             breakupClock = 0f

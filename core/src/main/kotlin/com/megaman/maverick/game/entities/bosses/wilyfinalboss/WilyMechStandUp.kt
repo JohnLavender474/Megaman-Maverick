@@ -2,13 +2,15 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
+import kotlin.math.sqrt
 
 /**
  * The timeline of the phase 2 to 3 transition, in seconds from its start: the capsule drifts to the dock, the mech
  * rises in 3 heaves (lying silhouette to standing in shadow), the capsule docks, the veins grow out and plug in, the
- * light levels step up to lit with a white screen flash, the fists smash the two arena platforms and return to rest, and
- * the jaw plate closes. Nothing in it hurts: the boss and the fists keep every fixture off until [END]. The fists stay
- * dormant in the lit mech, also for the smash, and power on while the plate closes ([FIST_POWER_ON_TIME]).
+ * light levels step up to lit with a white screen flash, the fists smash the room flat (the two arena platforms, the
+ * bumps of the floor and the wall steps) and return to rest, and the jaw plate closes. Nothing in it hurts: the boss
+ * and the fists keep every fixture off until [END]. The fists stay dormant in the lit mech, also for the smash, and
+ * power on while the plate closes ([FIST_POWER_ON_TIME]).
  */
 object WilyMechStandUp {
 
@@ -40,15 +42,43 @@ object WilyMechStandUp {
     const val FLASH_HOLD = 0.06f
     const val FLASH_FADE = 0.2f
 
+    /**
+     * The smash, both fists in step: a fist rises over its platform, falls through it on down into the floor, where the
+     * bump beside it breaks, hops over to the wall and comes down there, where the wall step breaks, and returns.
+     */
     const val SMASH_START = LIT_TIME + 0.3f
     const val SMASH_RISE_DUR = 0.35f
-    const val SMASH_DROP_DUR = 0.15f
-    const val SMASH_RETURN_DUR = 0.5f
-    const val SMASH_HIT_TIME = SMASH_START + SMASH_RISE_DUR + SMASH_DROP_DUR
-    const val SMASH_END = SMASH_HIT_TIME + SMASH_RETURN_DUR
+    const val SMASH_FALL_DUR = 0.29f
+    const val SMASH_STUCK_DUR = 0.15f
+    const val SMASH_HOP_DUR = 0.22f
+    const val SMASH_WALL_FALL_DUR = 0.2f
+    const val SMASH_RETURN_DUR = 0.35f
 
-    /** The down fist hovers this many art px over its platform before it drops. */
-    const val SMASH_HOVER = 40f
+    const val SMASH_FALL_START = SMASH_START + SMASH_RISE_DUR
+    const val FLOOR_HIT_TIME = SMASH_FALL_START + SMASH_FALL_DUR
+    const val FLOOR_LIFT_TIME = FLOOR_HIT_TIME + SMASH_STUCK_DUR
+    const val SMASH_WALL_FALL_START = FLOOR_LIFT_TIME + SMASH_HOP_DUR
+    const val WALL_STEP_HIT_TIME = SMASH_WALL_FALL_START + SMASH_WALL_FALL_DUR
+    const val WALL_STEP_LIFT_TIME = WALL_STEP_HIT_TIME + SMASH_STUCK_DUR
+    const val SMASH_END = WALL_STEP_LIFT_TIME + SMASH_RETURN_DUR
+
+    /**
+     * The places of the smash, as the center of the left fist in art px of the standing mech. The first blow covers the
+     * platform (x 32 to 64) and the bump (x 64 to 96) by two thirds each; the second one is against the wall, over the
+     * step (x 4 to 16).
+     */
+    const val SMASH_X = 64.5f
+    const val SMASH_WALL_X = WilyMechFistMotion.SLAM_MIN_X
+    const val SMASH_HOVER_Y = 44f
+    const val SMASH_WALL_HOVER_Y = 118f
+    const val SMASH_FLOOR_Y = 208f + WilyMechFistMotion.STUCK_DEPTH - WilyMechFistMotion.FIST_LONG / 2f
+
+    /** The center of a down fist whose knuckles are at the platform's top (art y 112). */
+    private const val SMASH_PLATFORM_Y = 112f - WilyMechFistMotion.FIST_LONG / 2f
+
+    /** The falling fist goes through the platform here: the fall is accelerated from the hover on. */
+    val PLATFORM_HIT_TIME = SMASH_FALL_START +
+        SMASH_FALL_DUR * sqrt((SMASH_PLATFORM_Y - SMASH_HOVER_Y) / (SMASH_FLOOR_Y - SMASH_HOVER_Y))
 
     const val PLATE_CLOSE_TIME = SMASH_END
 
@@ -111,40 +141,63 @@ object WilyMechStandUp {
     }
 
     /**
-     * Puts in [out] the center (art px) of a fist that smashes the platform under the art point ([hitX], [hitY]): the
-     * down fist's center at the hit. From rest at ([restX], [restY]) it turns knuckles down and rises to hover over the
-     * hit point, drops onto it at [SMASH_HIT_TIME], and returns in the side pose. Returns the pose to draw.
+     * Puts in [out] the center (art px) of the left fist that smashes the room flat ([SMASH_START]), from and back to
+     * rest at the height [restY]; the right fist mirrors it. It is knuckles down from the start of the rise to its last
+     * lift, and returns in the side pose. Returns the pose to draw.
      */
-    fun smashFist(time: Float, restX: Float, restY: Float, hitX: Float, hitY: Float, out: Vector2): WilyMechFistPose {
-        val hoverY = hitY - SMASH_HOVER
-        val t = time - SMASH_START
-        return when {
-            t < 0f || time >= SMASH_END -> {
-                out.set(restX, restY)
-                WilyMechFistPose.SIDE
-            }
-
-            t < SMASH_RISE_DUR -> {
-                val p = t / SMASH_RISE_DUR
-                val eased = p * p * (3f - 2f * p)
-                out.set(restX + (hitX - restX) * eased, restY + (hoverY - restY) * eased)
-                WilyMechFistPose.DOWN
-            }
-
-            time < SMASH_HIT_TIME -> {
-                val p = (t - SMASH_RISE_DUR) / SMASH_DROP_DUR
-                out.set(hitX, hoverY + (hitY - hoverY) * p * p)
-                WilyMechFistPose.DOWN
-            }
-
-            else -> {
-                val p = (time - SMASH_HIT_TIME) / SMASH_RETURN_DUR
-                val eased = p * p * (3f - 2f * p)
-                out.set(hitX + (restX - hitX) * eased, hitY + (restY - hitY) * eased)
-                WilyMechFistPose.SIDE
-            }
+    fun smashFist(time: Float, restY: Float, out: Vector2): WilyMechFistPose {
+        val restX = WilyMechFistMotion.REST_X
+        if (time < SMASH_START || time >= SMASH_END) {
+            out.set(restX, restY)
+            return WilyMechFistPose.SIDE
         }
+        when {
+            time < SMASH_FALL_START -> out.set(restX, restY).lerp(
+                SMASH_X,
+                SMASH_HOVER_Y,
+                eased((time - SMASH_START) / SMASH_RISE_DUR)
+            )
+
+            time < FLOOR_HIT_TIME -> out.set(
+                SMASH_X,
+                fallY(
+                    fromY = SMASH_HOVER_Y,
+                    ratio = (time - SMASH_FALL_START) / SMASH_FALL_DUR
+                )
+            )
+
+            time < FLOOR_LIFT_TIME -> out.set(SMASH_X, SMASH_FLOOR_Y)
+
+            time < SMASH_WALL_FALL_START -> out.set(SMASH_X, SMASH_FLOOR_Y).lerp(
+                SMASH_WALL_X,
+                SMASH_WALL_HOVER_Y,
+                eased((time - FLOOR_LIFT_TIME) / SMASH_HOP_DUR)
+            )
+
+            time < WALL_STEP_HIT_TIME -> out.set(
+                SMASH_WALL_X,
+                fallY(
+                    fromY = SMASH_WALL_HOVER_Y,
+                    ratio = (time - SMASH_WALL_FALL_START) / SMASH_WALL_FALL_DUR
+                )
+            )
+
+            time < WALL_STEP_LIFT_TIME -> out.set(SMASH_WALL_X, SMASH_FLOOR_Y)
+
+            else -> out.set(SMASH_WALL_X, SMASH_FLOOR_Y).lerp(
+                restX,
+                restY,
+                eased((time - WALL_STEP_LIFT_TIME) / SMASH_RETURN_DUR)
+            )
+        }
+        return if (time < WALL_STEP_LIFT_TIME) WilyMechFistPose.DOWN else WilyMechFistPose.SIDE
     }
+
+    private fun Vector2.lerp(toX: Float, toY: Float, ratio: Float) = set(x + (toX - x) * ratio, y + (toY - y) * ratio)
+
+    private fun eased(ratio: Float) = ratio * ratio * (3f - 2f * ratio)
+
+    private fun fallY(fromY: Float, ratio: Float) = fromY + (SMASH_FLOOR_Y - fromY) * ratio * ratio
 
     /** True when the beat at [time] falls in the tick from [from] (excluded) to [to] (included). */
     fun beatIn(time: Float, from: Float, to: Float) = from < time && time <= to

@@ -26,7 +26,7 @@ object WilyMechFistTop {
 
     /**
      * The art px that the damager ends over the fist's bottom: on the low lane it ends at art y 190, 2 over a crouched
-     * Mega Man on the floor, while the art's lowest row is flush with him and with the bumps.
+     * Mega Man on the floor, while the art's lowest row is flush with him.
      */
     const val DAMAGER_BOTTOM_TRIM = 3f
 

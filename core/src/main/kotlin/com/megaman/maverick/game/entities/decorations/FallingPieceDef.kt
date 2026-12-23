@@ -104,7 +104,10 @@ enum class FallingPieceDef(
         snapToNesGrid = true
     ),
 
-    /** The 4 pieces of a `WilyArenaPlatform`: one strip, the spawn angle (0, 90, 180, 270) picks the piece. */
+    /**
+     * The 4 pieces of a `WilyArenaPlatform` or a `WilyArenaGround`: one strip, the spawn angle (0, 90, 180, 270) picks
+     * the piece.
+     */
     WILY_PLATFORM_CHUNK(
         gravity = -35f,
         fallClamp = null,

@@ -70,11 +70,9 @@ class WilyMechFistRam {
 
     /** Fixes a level course for the fist of [side] at the height [centerY]: straight into the far wall. */
     fun lockLevel(side: WilyMechSide, centerY: Float) {
-        val lane = if (centerY + WilyMechFistMotion.FIST_SHORT / 2f > WilyMechFistMotion.HIGH_LANE_BOTTOM_Y)
-            WilyMechFistLane.LOW else WilyMechFistLane.HIGH
         end.set(
             WilyMechFistMotion.mirrorX(
-                x = WilyMechFistMotion.stuckCenterX(lane),
+                x = WilyMechFistMotion.STUCK_CENTER_X,
                 side = side
             ),
             centerY
