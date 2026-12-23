@@ -254,7 +254,8 @@ stateDiagram-v2
 - The barrel respawn, in phases 2 and 3 (owner, 2026-12-23: "blink in and respawn after being destroyed"): a barrel
   stays a stub for `WilyCapsuleBarrel.BROKEN_DURATION` (15 s, hard 10 s; a break takes 5 to 7 s of hits), then a new one
   blinks in over the stub for 1 s, faster in the last 0.4 s, and is whole with full health and a power-up sound
-  (`CAPSULE_RECOVER_SOUND`), as often as it breaks. Until then it is `broken` in every way, and the blink is only drawn.
+  (`WILY_BARREL_MEND_SOUND`), as often as it breaks. Until then it is `broken` in every way, and the blink is only
+  drawn.
   The hole, the volley hovers, the spot pick and the slingshot's clearance ask `barrelBroken` each time, so they recover
   with it.
   - The broken time runs through every move, a gloat and a break reaction; it holds in a freeze and in the phase 1 to 2
@@ -320,7 +321,7 @@ stateDiagram-v2
   glow is solid and takes damage. The fists of the stand-up stay dormant in the lit mech and for the smash: the mech
   swings them as dead weights, so nobody is hit in the transition, on a block or under a fist. A replacement's pieces
   are dormant too.
-- The power-on beat is the same for both: the jet sound, and the rocket coughs (the short flame frames, a rattle of
+- The power-on beat is the same for both: the power-on sound, and the rocket coughs (the short flame frames, a rattle of
   1 art px) while a white band sweeps from the rocket to the knuckles in 0.18 s and leaves the lit art behind it;
   then the glow sputters, and at the end of the beat it burns steadily and the fist is live. The fist is harmless for
   the whole beat. In the stand-up it runs for the 0.5 s in which the jaw plate closes (7.31 to 7.81 s, both fists in
@@ -358,7 +359,7 @@ stateDiagram-v2
 - The motion of a fist (`WilyMechFistCurves`; owner, 2026-12-23: the change from idle to flight needed polish) has no
   speed jump but at a hit. A fist that rests or waits hovers 1.5 art px up and down (2.2 s), the two against each
   other; the hover grows from 0. The end of each hold (a punch's tell, a slam's and a ram's hold) is a wind-up: the
-  fist pulls back 8 art px against its course, and 0.1 s before the launch the rocket catches: the jet sound, the red
+  fist pulls back 8 art px against its course, and 0.1 s before the launch the rocket catches: the launch sound, the red
   look in place of the blue one (below), a shake of 1 art px. The launch leaves a burst of smoke, the fist speeds up in
   0.15 s and trails smoke (`WilyMechFistSmoke`). A hit sinks 3 art px deeper and springs back, with a last puff from
   the rocket. The rattle doubles in its second half; the fist pulls out with a scrape, and its return
@@ -375,7 +376,8 @@ stateDiagram-v2
   - At the hit: 13 dust puffs in three sizes (28, 18 and 8 art px across; owner, 2026-12-23: the puffs must be large
     enough to hide the seam) that spread along the surface up to 55 art px to each side. A second wave comes 0.08 to
     0.12 s later, so the seam is covered for 0.75 s; a big puff lasts 0.63 s. 12 chunks in the colours of the room's
-    tiles fly off the surface, fall, bounce twice and go (1.2 s at most), with a rumble under the thwomp, and a shake
+    tiles fly off the surface, fall, bounce twice and go (1.2 s at most), with a clang on a wall or a boom on the
+    ground, and a shake
     along the course: the view jumps each frame by 3, then 2, then 1 art px, 0.28 s in all. The level takes no shake
     while another one runs, so each step ends before the next one starts.
   - While the fist is stuck: a collar of rubble lies on the line where the fist and the surface meet, and a haze
@@ -435,10 +437,10 @@ stateDiagram-v2
   of any kind), flies out, and falls through the floor and off the screen: no bounce, no roll, no rest on the ground,
   no collision. The crash on a block is the heavy one: the most pieces and speed, away from the surface and partly
   along the cube's bounce off it, dust on the surface, a spark, a camera shake shorter than a fist's, and its own
-  sound with a deep thud. The break by a shot goes the way of the shot, the break on Mega Man and out of the room the
+  sound with a thud. The break by a shot goes the way of the shot, the break on Mega Man and out of the room the
   way of the cube, and the break at the mech's defeat upward: fewer pieces, a spark and a lighter sound. A shot that
   does not break a cube flashes it white, nudges its sprite and knocks 2 pieces off. The launch leaves a puff, and a
-  cube at speed has an afterimage. The fists' thwomp stays the biggest hit: keep the cube's shake and sound under it.
+  cube at speed has an afterimage. The fists' hits stay the biggest: keep the cube's shake and sound under it.
 - The junk is only for show, and it outlives its cube: each burst is its own `WilyMechCubeDebris`, which throws the
   pieces as `FallingPiece`s (`FallingPieceDef.WILY_CUBE_JUNK`: a body with no collision, so a piece needs no world
   query) and draws the effects in a fixed pool of `WilyMechCubeJunkField.CAPACITY` sprites. The entity goes when its
@@ -446,7 +448,7 @@ stateDiagram-v2
   change, or when it has been out of the camera for 1 s. All of it is drawn only: the cube's body, speeds, health and
   timings do not change with it.
 - The cube print (`WilyMechCubePrinter`): in the 0.6 s tell of the card, the plate parts to frame 3 and the slit
-  fills with light and plays the printer charge sound. The head stays covered while the plate is `CLOSED`. The boss
+  fills with light and plays the printer sound. The head stays covered while the plate is `CLOSED`. The boss
   previews the card each tick with `WilyMechAttackPattern.deal`. A changed card starts a fresh tell, including when
   a lost fist makes it a cube card. Then the corners of every place show at once, and the cubes print one after
   another, each in 0.6 s, 0.25 s apart (hard 0.4 s, 0.15 s), so that the last one is done before the first one flies.
@@ -454,6 +456,17 @@ stateDiagram-v2
   so a cube that goes takes its beam with it, and an unfinished cube goes at once, with no break. The print tick and
   the light last until no cube prints; then the plate closes. A freeze holds the print and turns the light and the
   beams off.
+- The sounds of phase 3 (owner, 2026-12-23: "unique sound effects for the SFX in this fight"): no attack plays a stock
+  sound; only the hit on a fist, cube, barrel or orb (`ENEMY_DAMAGE_SOUND`) and the shield ding are shared with the
+  game. Each family has its timbre, so that a player knows the source without a look: fists steel and rocket
+  (`WILY_FIST_*`), cubes thin digital steps (`WILY_CUBE_*`), the mouth a low growl (`WILY_MOUTH_*`), the lobbed and the
+  skull orbs electric (`WILY_*LOB_*`, `CAPSULE_ORB_*`), the open palm's eye a wobble (`WILY_EYE_*`). Keep it so for a
+  new sound. A fist's tell climbs with no low end, its wall hit rings and its floor hit booms with no ring.
+  - One sound per volley or per step of both fists: equal requests of one tick play once. A sound that repeats fast (a
+    sweep's pellet, a print tick) is short and quiet. A fist's explosion is the loudest, then its hits, then a cube's
+    crash.
+  - `MegaAudioManager` cuts a sound at the seconds of its `SoundAsset`: keep them at least as long as the file.
+  - The skull orbs and the barrels sound the same in phase 2.
 - The mouth orbs (`MOUTH_ORBS`; `WilyMechMouthOrbs`): the fists move away, the plate opens with no punch, and the mouth shoots phase 1
   pellets behind the phase 1 mouth glow, 1 s after the plate's tell starts: an aimed fan whose every other volley has
   its gap on Mega Man (stage 1), a fixed curtain with alternating gaps (from stage 2), a stream that sweeps from the
@@ -505,7 +518,7 @@ stateDiagram-v2
   A stuck fist rattles for its last 0.4 s, so that the return does not start with no warning. A stuck punch that holds
   for no head window stays 1.2 s (`STUCK_DUR`); a held one stays until the plate closes. A slam fist (stuck 1 s) turns
   from down to side in place before its return, blinking, and is solid again only once the wider picture shows. The
-  aim-lock sound (`CAPSULE_AIM_LOCK_SOUND`, as in a ram) plays at the start of a slam's hold and of a punch's tell.
+  tell sound (`WILY_FIST_TELL_SOUND`, as in a ram) plays at the start of a slam's hold and of a punch's tell.
 - The flame damager (owner, 2026-12-23: "the booster-flame part of each fist should always damage the player", and
   "the red parts of the flame should also be damagers too"; `WilyMechFist.flameFixtures`, `WilyMechFistFlame`) is a set
   of up to 3 `DAMAGER` fixtures that are on exactly while a flame is drawn (`solid`): the blue glow or the red jet.
@@ -624,7 +637,7 @@ stateDiagram-v2
     keeps the look of its fist (left, right or down: the 3 frames of its strip), and falls through the floor and off
     the screen (`FallingPieceDef.WILY_FIST_JUNK`): no spin, no bounce, no rest, no collision. A stuck fist throws no
     piece into the wall or the floor that holds it.
-  - The weight: `WILY_BOMB_BLAST_SOUND` over `EXPLOSION_2_SOUND`, and a shake on both axes of 4, then 2 art px
+  - The weight: `WILY_FIST_EXPLOSION_SOUND`, and a shake on both axes of 4, then 2 art px
     (0.18 s): stronger than a hit's first step and shorter than its 3 steps. Keep it above the fist's wall hit and
     the cube's crash: a destroyed fist is the player's reward.
   - It is only for show and outlives its fist: a `WilyMechFistExplosion` (decorations) with no body draws the crack
@@ -642,9 +655,10 @@ stateDiagram-v2
   the finger bar is fed into the hole, pushed out (0.56 s) and slides to the other side (0.67 s), the lower cube is
   pushed down between them (0.76 s), the skull cube on top of it (0.94 s). The first and the last piece to stop at its
   place bump (the others make no sound). At
-  1.1 s the bars, which wait 2 art px outside their places, clamp in with a pound (`POUND_SOUND`), the seams flash white and the steam bursts; at
+  1.1 s the bars, which wait 2 art px outside their places, clamp in with a double clank (`WILY_FIST_CLAMP_SOUND`),
+  the seams flash white and the steam bursts; at
   1.2 s the whole fist takes over, still dormant, and powers on as it drops past its rest place (0.1 s), then it
-  recoils and settles, live, with a thud and a short shake (0.22 s) while the hatch rolls down.
+  recoils and settles, live, with a ready signal over a thud and a short shake (0.22 s) while the hatch rolls down.
   The socket is a housing of 38 x 23 art px in the body art (all light levels, the wreck and the reactor glow), its
   hole 30 x 14. `socket/hatch` (the open hatch over the empty hole) draws over the body. A piece draws only its rows
   in the open part of the hole (over the hatch) and its rows under the socket, so the lower lip covers it on its way
@@ -690,12 +704,12 @@ stateDiagram-v2
   With a fist missing, a plain punch goes.
 - The sortie: the plate drops with no volley and no charge-up, and holds open; the head shakes 0.3 s on its dock, leaves
   to the side away from Mega Man (chosen at the end of the shake), flies a U over the floor to the other side
-  (`WilyMechSortie`), redocks with a pound and a shake, and the plate closes. Its ways out and back are curves that meet
+  (`WilyMechSortie`), redocks with a clunk and a shake, and the plate closes. Its ways out and back are curves that meet
   the U at its speed, so the head never stops in the air. It burns two phase 1 thruster flames under its chin
   (`WilyShipThrusters`): small in the shake and the sweep, where Mega Man passes under it, medium on the way out and
-  back. The head takes damage the whole time the plate is open. The jaw plate pounds (`POUND_SOUND`) as it drops to its
-  stop and as it shuts, in every card and in the stand-up. The plate, the
-  body and the cannons stay put, and the cannons do not show.
+  back. The head takes damage the whole time the plate is open. The jaw plate clonks
+  (`WILY_JAW_OPEN_SOUND`) as it drops to its stop and bites (`WILY_JAW_SHUT_SOUND`) as it shuts, in every card and in
+  the stand-up. The plate, the body and the cannons stay put, and the cannons do not show.
 - Phase 3 fires the same orbs from the holes of the whole barrels: the side holes, and in hard mode
   the bottom barrel's mouth too (owner, 2026-12-21), one volley per plate, 0.5 s after the plate opens. The side orbs
   pause at art x 64 and 192, clear of the walls that Mega Man climbs to shoot at the head. The bottom hole
