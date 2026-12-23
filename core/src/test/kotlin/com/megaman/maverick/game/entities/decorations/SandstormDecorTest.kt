@@ -108,8 +108,11 @@ class SandstormDecorTest : DescribeSpec({
         return decor
     }
 
-    fun SandstormDecor.swayFrame() = minOf(defaultSprite.regionX, defaultSprite.regionX + defaultSprite.regionWidth) /
-        TILE_PX
+    fun SandstormDecor.swayFrame(): Int {
+        val sprite = defaultSprite
+        val left = if (sprite.isFlipX) sprite.regionX - sprite.regionWidth else sprite.regionX
+        return left / TILE_PX
+    }
 
     fun SandstormDecor.decorRow() = defaultSprite.regionY / TILE_PX
 
