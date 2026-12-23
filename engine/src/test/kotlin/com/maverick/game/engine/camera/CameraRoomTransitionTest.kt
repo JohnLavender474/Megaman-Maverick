@@ -70,4 +70,53 @@ class CameraRoomTransitionTest : DescribeSpec({
             transition.axisOnly shouldBe false
         }
     }
+
+    describe("cancel") {
+        fun updatesOfOnePan(transition: CameraRoomTransition): Int {
+            val camera = camera()
+            transition.start(
+                camera = camera,
+                next = next,
+                direction = Direction.RIGHT,
+                subjectCenter = Vector2(50f, 40f)
+            )
+            var updates = 0
+            while (transition.update(camera, 0.25f)) updates++
+            return updates
+        }
+
+        val fullPan = updatesOfOnePan(
+            CameraRoomTransition(
+                distanceOnTransition = 20f,
+                transDelay = 0.5f,
+                transDuration = 1f
+            )
+        )
+
+        listOf(
+            "the delay" to 1,
+            "the move" to 4
+        ).forEach { (part, updatesBeforeCancel) ->
+            it("in $part leaves the next pan its full delay and move") {
+                val transition = CameraRoomTransition(
+                    distanceOnTransition = 20f,
+                    transDelay = 0.5f,
+                    transDuration = 1f
+                )
+                val camera = camera()
+                transition.start(
+                    camera = camera,
+                    next = next,
+                    direction = Direction.RIGHT,
+                    subjectCenter = Vector2(50f, 40f)
+                )
+                repeat(updatesBeforeCancel) { transition.update(camera, 0.25f) }
+                transition.transitioning shouldBe true
+
+                transition.cancel()
+
+                updatesOfOnePan(transition) shouldBe fullPan
+            }
+        }
+    }
 })
