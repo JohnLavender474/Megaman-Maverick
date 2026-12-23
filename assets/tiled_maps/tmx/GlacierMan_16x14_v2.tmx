@@ -1236,7 +1236,7 @@
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
-  <object id="778" name="SeaMine" x="9800" y="1872" width="16" height="16"/>
+  <object id="778" name="SeaMine" x="9880" y="1848" width="16" height="16"/>
   <object id="779" name="SeaMine" x="11032" y="1784" width="16" height="16"/>
   <object id="806" name="UnderwaterFan" x="10368" y="1872" width="32" height="32">
    <properties>
@@ -1267,7 +1267,7 @@
     <property name="hard_mode_only" type="bool" value="true"/>
    </properties>
   </object>
-  <object id="949" name="SeaMine" x="10064" y="2016" width="16" height="16">
+  <object id="949" name="SeaMine" x="10056" y="1912" width="16" height="16">
    <properties>
     <property name="hard_mode_only" type="bool" value="true"/>
    </properties>
@@ -1379,7 +1379,7 @@
    </properties>
   </object>
  </objectgroup>
- <objectgroup id="15" name="specials">
+ <objectgroup id="15" name="specials" visible="0">
   <object id="101" name="Water" x="1120" y="2304" width="96" height="64"/>
   <object id="102" name="GroundSnow" x="3040" y="2208" width="96" height="32"/>
   <object id="103" name="GroundSnow" x="800" y="2240" width="64" height="32"/>
@@ -1741,7 +1741,7 @@
     <property name="facing" value="left"/>
    </properties>
   </object>
-  <object id="982" name="4" x="10144" y="1888" width="32" height="32">
+  <object id="982" name="4" x="10240" y="1888" width="32" height="32">
    <properties>
     <property name="facing" value="right"/>
    </properties>
