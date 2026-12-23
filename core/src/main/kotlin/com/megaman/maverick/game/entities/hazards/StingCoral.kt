@@ -6,15 +6,12 @@ import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet
-import com.maverick.game.engine.animations.AnimationsComponentBuilder
-import com.maverick.game.engine.animations.AnimatorBuilder
 import com.maverick.game.engine.audio.AudioComponent
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.extensions.objectSetOf
-import com.maverick.game.engine.common.extensions.orderedMapOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.shapes.GameRectangle
@@ -27,7 +24,7 @@ import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.drawables.sprites.setCenter
 import com.maverick.game.engine.drawables.sprites.setSize
-import com.maverick.game.engine.entities.contracts.IAnimatedEntity
+import com.maverick.game.engine.drawables.sprites.splitAndFlatten
 import com.maverick.game.engine.entities.contracts.IAudioEntity
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.entities.contracts.ICullableEntity
@@ -40,7 +37,6 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.animations.AnimationDef
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
@@ -52,15 +48,15 @@ import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
 import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.lights.LightSourceUtils
-import com.megaman.maverick.game.utils.AnimationUtils
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
+import kotlin.math.min
 
-class StingCoral(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, IAnimatedEntity,
-    IAudioEntity, ICullableEntity, IDamagerEntity, IHazard {
+class StingCoral(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, IAudioEntity,
+    ICullableEntity, IDamagerEntity, IHazard {
 
     companion object {
         const val TAG = "StingCoral"
@@ -84,24 +80,33 @@ class StingCoral(services: MegaServices) : MegaGameEntity(services), IBodyEntity
         private const val RADIANCE_GLOW = 1f
         private const val RADIANCE_OPEN = 1.5f
 
-        private val animDefs = orderedMapOf(
-            "closed" pairTo AnimationDef(1, 2, 0.4f, true),
-            "glow" pairTo AnimationDef(1, 2, 0.1f, true),
-            "open" pairTo AnimationDef(1, 3, 0.1f, true)
-        )
-        private val regions = ObjectMap<String, TextureRegion>()
+        private const val REACH_DUR = 0.15f
+        private const val RETRACT_DUR = 0.2f
+
+        private val frames = ObjectMap<Strip, Array<TextureRegion>>()
     }
 
-    private enum class StingCoralState(val animKey: String) {
-        CLOSED("closed"),
-        GLOW("glow"),
-        OPEN("open")
+    private enum class StingCoralState { CLOSED, GLOW, OPEN }
+
+    private enum class Strip(val key: String, val frameCount: Int, val frameDur: Float) {
+        CLOSED(key = "closed", frameCount = 2, frameDur = 0.4f),
+        GLOW(key = "glow", frameCount = 2, frameDur = 0.1f),
+        REACH(key = "reach", frameCount = 3, frameDur = 0.05f),
+        OPEN(key = "open", frameCount = 6, frameDur = 0.1f),
+        RETRACT(key = "retract", frameCount = 4, frameDur = 0.05f)
     }
 
     private var clock: StingCoralClock? = null
     private var delay = 0f
     private var closedDur: Float? = null
     private var state = StingCoralState.CLOSED
+
+    /** The time since [state] began, and the time until it ends. Both come from the shared clock. */
+    private var stateTime = 0f
+    private var stateTimeLeft = 0f
+
+    /** False until this spawn has been open once, so that a coral that spawns closed does not draw a retreat. */
+    private var openedSinceSpawn = false
 
     private var direction = Direction.UP
     private val base = Vector2()
@@ -112,9 +117,16 @@ class StingCoral(services: MegaServices) : MegaGameEntity(services), IBodyEntity
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
-        if (regions.isEmpty) {
+        if (frames.isEmpty) {
             val atlas = services.assets.getTextureAtlas(TextureAsset.ENEMIES_3.source)
-            AnimationUtils.loadRegions(TAG, atlas, animDefs.keys(), regions)
+            for (strip in Strip.entries) frames.put(
+                strip,
+                atlas.findRegion("$TAG/${strip.key}").splitAndFlatten(
+                    rows = 1,
+                    columns = strip.frameCount,
+                    out = Array()
+                )
+            )
         }
         super.init()
         addComponent(AudioComponent())
@@ -122,7 +134,6 @@ class StingCoral(services: MegaServices) : MegaGameEntity(services), IBodyEntity
         addComponent(defineUpdatablesComponent())
         addComponent(defineCullablesComponent())
         addComponent(defineSpritesComponent())
-        addComponent(defineAnimationsComponent())
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -151,7 +162,8 @@ class StingCoral(services: MegaServices) : MegaGameEntity(services), IBodyEntity
         body.set(stingArea)
 
         clock = StingCoralClock.join(services)
-        state = stateNow()
+        readClock()
+        openedSinceSpawn = state == StingCoralState.OPEN
     }
 
     override fun onDestroy() {
@@ -164,31 +176,97 @@ class StingCoral(services: MegaServices) : MegaGameEntity(services), IBodyEntity
 
     override fun canDamage(damageable: IDamageableEntity) = state == StingCoralState.OPEN
 
-    private fun stateNow(): StingCoralState {
+    /** Sets [state], [stateTime] and [stateTimeLeft]. */
+    private fun readClock() {
         val hardMode = services.gameState.hardMode
         val closed = closedDur ?: if (hardMode) CLOSED_DUR_HARD else CLOSED_DUR
         val glow = if (hardMode) GLOW_DUR_HARD else GLOW_DUR
         val open = if (hardMode) OPEN_DUR_HARD else OPEN_DUR
         val time = (clock!!.time - delay).mod(closed + glow + open)
-        return when {
-            time < closed -> StingCoralState.CLOSED
-            time < closed + glow -> StingCoralState.GLOW
-            else -> StingCoralState.OPEN
+        when {
+            time < closed -> enterState(
+                next = StingCoralState.CLOSED,
+                time = time,
+                duration = closed
+            )
+
+            time < closed + glow -> enterState(
+                next = StingCoralState.GLOW,
+                time = time - closed,
+                duration = glow
+            )
+
+            else -> enterState(
+                next = StingCoralState.OPEN,
+                time = time - closed - glow,
+                duration = open
+            )
         }
     }
 
+    private fun enterState(next: StingCoralState, time: Float, duration: Float) {
+        state = next
+        stateTime = time
+        stateTimeLeft = duration - time
+    }
+
     private fun defineUpdatablesComponent() = UpdatablesComponent({
-        val next = stateNow()
-        if (next != state) {
-            state = next
-            if (state == StingCoralState.OPEN && overlapsGameCamera()) requestToPlaySound(
-                source = SoundAsset.BLOOPITY_SOUND,
+        val last = state
+        readClock()
+        if (state == StingCoralState.OPEN && last != state) {
+            openedSinceSpawn = true
+            if (overlapsGameCamera()) requestToPlaySound(
+                source = SoundAsset.STING_CORAL_OPEN_SOUND,
                 loop = false,
                 allowOverlap = false
             )
         }
-        if (state != StingCoralState.CLOSED) shine()
+        if (state != StingCoralState.CLOSED || isRetracting()) shine()
     })
+
+    private fun isRetracting() = state == StingCoralState.CLOSED && openedSinceSpawn && stateTime < RETRACT_DUR
+
+    /**
+     * The frame comes from the shared clock and not from an animator, so that corals in step are drawn in step. The
+     * crown is whole in every frame of [StingCoralState.OPEN], the only state that stings: it rises in the last
+     * [REACH_DUR] of the glow and sinks in the first [RETRACT_DUR] of the closed time.
+     */
+    private fun frameNow(): TextureRegion = when (state) {
+        StingCoralState.OPEN -> loopFrame(
+            strip = Strip.OPEN,
+            time = stateTime
+        )
+
+        StingCoralState.GLOW -> when {
+            stateTimeLeft <= REACH_DUR -> onceFrame(
+                strip = Strip.REACH,
+                time = REACH_DUR - stateTimeLeft
+            )
+
+            else -> loopFrame(
+                strip = Strip.GLOW,
+                time = stateTime
+            )
+        }
+
+        StingCoralState.CLOSED -> when {
+            isRetracting() -> onceFrame(
+                strip = Strip.RETRACT,
+                time = stateTime
+            )
+
+            else -> loopFrame(
+                strip = Strip.CLOSED,
+                time = stateTime
+            )
+        }
+    }
+
+    private fun loopFrame(strip: Strip, time: Float) =
+        frames[strip][(time / strip.frameDur).toInt() % strip.frameCount]
+
+    private fun onceFrame(strip: Strip, time: Float) =
+        frames[strip][min((time / strip.frameDur).toInt(), strip.frameCount - 1)]
 
     private fun shine() {
         val open = state == StingCoralState.OPEN
@@ -240,22 +318,13 @@ class StingCoral(services: MegaServices) : MegaGameEntity(services), IBodyEntity
         sprite.setSize(SPRITE_SIZE * ConstVals.PPM)
         val component = SpritesComponent(TAG pairTo sprite)
         component.putPreProcess(TAG) { _, _ ->
+            sprite.setRegion(frameNow())
             sprite.setOriginCenter()
             sprite.rotation = direction.rotation
             sprite.setCenter(pointAbove(SPRITE_SIZE / 2f))
         }
         return component
     }
-
-    private fun defineAnimationsComponent() = AnimationsComponentBuilder(this)
-        .key(TAG)
-        .animator(
-            AnimatorBuilder()
-                .setKeySupplier { state.animKey }
-                .applyToAnimations { animations -> AnimationUtils.loadAnimationDefs(animDefs, animations, regions) }
-                .build()
-        )
-        .build()
 
     override fun getType() = EntityType.HAZARD
 }

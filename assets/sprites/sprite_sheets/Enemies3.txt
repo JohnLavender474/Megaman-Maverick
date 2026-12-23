@@ -1,123 +1,172 @@
 Enemies3.png
-size: 452, 120
+size: 230, 358
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
+MorayEel/aim
+  rotate: false
+  xy: 68, 104
+  size: 96, 32
+  orig: 96, 32
+  offset: 0, 0
+  index: -1
 MorayEel/body
   rotate: false
-  xy: 2, 2
+  xy: 20, 2
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 MorayEel/frozen
   rotate: false
-  xy: 36, 2
+  xy: 54, 2
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 MorayEel/frozen_body
   rotate: false
-  xy: 70, 2
+  xy: 2, 2
   size: 16, 32
   orig: 16, 32
   offset: 0, 0
   index: -1
 MorayEel/hide
   rotate: false
-  xy: 88, 2
+  xy: 2, 36
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 MorayEel/peek
   rotate: false
-  xy: 154, 2
+  xy: 68, 36
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 MorayEel/retract
   rotate: false
-  xy: 220, 2
+  xy: 88, 2
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
-MorayEel/strike
+MorayEel/spit
   rotate: false
-  xy: 254, 2
+  xy: 134, 36
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
+MorayEel/strike
+  rotate: false
+  xy: 2, 70
+  size: 64, 32
+  orig: 64, 32
+  offset: 0, 0
+  index: -1
+MorayEelGlob/charge
+  rotate: false
+  xy: 122, 2
+  size: 48, 16
+  orig: 48, 16
+  offset: 0, 0
+  index: -1
+MorayEelGlob/fly
+  rotate: false
+  xy: 68, 70
+  size: 64, 16
+  orig: 64, 16
+  offset: 0, 0
+  index: -1
+MorayEelGlob/splat
+  rotate: false
+  xy: 2, 138
+  size: 96, 24
+  orig: 96, 24
+  offset: 0, 0
+  index: -1
 StingCoral/closed
   rotate: false
-  xy: 320, 2
+  xy: 134, 70
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 StingCoral/glow
   rotate: false
-  xy: 386, 2
+  xy: 2, 104
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 StingCoral/open
   rotate: false
-  xy: 2, 36
+  xy: 2, 290
+  size: 192, 32
+  orig: 192, 32
+  offset: 0, 0
+  index: -1
+StingCoral/reach
+  rotate: false
+  xy: 100, 138
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
+StingCoral/retract
+  rotate: false
+  xy: 100, 256
+  size: 128, 32
+  orig: 128, 32
+  offset: 0, 0
+  index: -1
 Viperfish/alarm
   rotate: false
-  xy: 100, 36
+  xy: 2, 172
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 Viperfish/dash
   rotate: false
-  xy: 198, 36
+  xy: 100, 172
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 Viperfish/dash_down
   rotate: false
-  xy: 196, 70
+  xy: 2, 206
   size: 96, 48
   orig: 96, 48
   offset: 0, 0
   index: -1
 Viperfish/dash_up
   rotate: false
-  xy: 294, 70
+  xy: 100, 206
   size: 96, 48
   orig: 96, 48
   offset: 0, 0
   index: -1
 Viperfish/frozen
   rotate: false
-  xy: 296, 36
+  xy: 172, 2
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 Viperfish/rest
   rotate: false
-  xy: 346, 36
+  xy: 2, 256
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 Viperfish/swim
   rotate: false
-  xy: 2, 70
+  xy: 2, 324
   size: 192, 32
   orig: 192, 32
   offset: 0, 0

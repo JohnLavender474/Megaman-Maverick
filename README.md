@@ -339,6 +339,8 @@ comprehensive listing of the credits for the artwork used in this game.
   - Redrawn as a robot by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Moray Eel, Viperfish, Sting Coral
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Moray Eel glob (the spitting head, the glob and its splat)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - All other enemy sprites made by Capcom and sourced from https://www.spriters-resource.com/
 
 #### Hazards and Effects
@@ -514,6 +516,9 @@ List of creators and the stages in which their artwork is used. Some stages cont
 - Sandstorm sounds (`storm_gust_loop`, `storm_telegraph`, `storm_gust_hit`)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Jellyfish sounds (`jellyfish_charge`, `jellyfish_shock`, `jellyfish_shock_big`)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Moray Eel and Sting Coral sounds (`moray_eel_peek`, `moray_eel_strike`, `moray_eel_gurgle`, `moray_eel_spit`,
+  `moray_eel_glob_splat`, `sting_coral_open`)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Megaman 9 sounds: https://www.sounds-resource.com/xbox_360/megaman9/sound/33185/
 - Megaman 10 sounds: https://www.sounds-resource.com/xbox_360/megaman10/sound/33186/

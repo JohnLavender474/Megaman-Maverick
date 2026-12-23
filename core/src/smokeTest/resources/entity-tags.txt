@@ -397,6 +397,7 @@ projectiles.MagmaWave: MagmaWave
 projectiles.MockingByteEgg: MockingByteEgg
 projectiles.MockingByteEggShatter: MockingByteEggShatter
 projectiles.MoonScythe: MoonScythe
+projectiles.MorayEelGlob: MorayEelGlob
 projectiles.Needle: Needle
 projectiles.Nutt: Nutt
 projectiles.Petal: Petal
