@@ -20,6 +20,10 @@ object WilyMechVeins {
     /** The vein pulse before each card: the light runs from the head out to the ports in this many seconds. */
     const val PULSE_DUR = 0.6f
 
+    /** After the pulse the light runs out the same way, from the head to the ports; [PULSE_END] ends both. */
+    private const val FADE_DUR = 0.25f
+    const val PULSE_END = PULSE_DUR + FADE_DUR
+
     /** Art px between two joints along a vein. */
     const val JOINT_SPACING = 9f
 
@@ -57,18 +61,23 @@ object WilyMechVeins {
 
     /**
      * The frame of joint [index] at [time] seconds into the pulse: the front runs out from the head; a joint goes from
-     * dim to mid as the front reaches it, and lit once the front has passed. Before and after the pulse, dim.
+     * dim to mid as the front reaches it, and lit once the front has passed. The fade is the same front in reverse
+     * order: lit, mid, dim. Before the pulse and after [PULSE_END], dim.
      */
     fun pulseFrame(index: Int, time: Float): Int {
-        if (time < 0f || time >= PULSE_DUR) return DIM_FRAME
-        val front = time / PULSE_DUR * (MAX_STEP + 2)
+        if (time < 0f || time >= PULSE_END) return DIM_FRAME
+        val fades = time >= PULSE_DUR
+        val front = (if (fades) (time - PULSE_DUR) / FADE_DUR else time / PULSE_DUR) * (MAX_STEP + 2)
         val step = JOINT_STEPS[index]
         return when {
-            step < front - 1f -> LIT_FRAME
+            step < front - 1f -> if (fades) DIM_FRAME else LIT_FRAME
             step < front -> MID_FRAME
-            else -> DIM_FRAME
+            else -> if (fades) LIT_FRAME else DIM_FRAME
         }
     }
+
+    /** True while the reactor shines at its brightest at [time]: from the middle of the pulse to that of the fade. */
+    fun reactorLit(time: Float) = time >= PULSE_DUR / 2f && time < PULSE_DUR + FADE_DUR / 2f
 
     private fun buildJoints(): IntArray {
         val joints = IntArray()

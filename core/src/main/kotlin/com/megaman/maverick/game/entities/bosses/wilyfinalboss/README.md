@@ -391,14 +391,15 @@ stateDiagram-v2
   and glows. The vein tell can start while it comes out, but the card is dealt only once it rests. A punch chained into the
   plate waits until both fists are present; cubes and plain punches go in turn until then. With no fist, the cubes and
   the mouth orbs take turns, so the boss never waits for a fist.
-- Phase 3 cards: an idle, then the vein tell (0.6 s: the vein joints light from the head out, the reactor glow, a
-  low hum; a cube card has its own charge sound in place of the hum), then the card that `WilyMechAttackPattern` deals
-  from the round of the `WilyMechHealthStage`. The tell starts only when every fist there rests. The card is dealt at
-  the end of the tell, for the fists as they are then (owner, 2026-12-20), so a fist lost in the tell turns the plate
-  card into a filler and the plate stays next. A card that cannot start goes back to the idle and stays the round's
-  next card. No card comes twice in a row. The idle is 0.8, 0.6 and 0.45 s by stage (hard 0.5, 0.4 and 0.3 s). The
-  stage, and with it the damage art level (the body and head overlays, the plate strip and its seam sparks), changes
-  only at an idle start.
+- Phase 3 cards: an idle, then the vein tell (0.6 s: the vein joints light from the head out, the reactor glow, a low
+  hum; the light runs out again, from the head to the ports, in the 0.25 s after it; a cube card has its own charge
+  sound in place of the hum), then the card that `WilyMechAttackPattern` deals from the round of the
+  `WilyMechHealthStage`. The tell starts only when every fist there rests. The card is dealt at the end of the tell, for
+  the fists as they are then (owner, 2026-12-20), so a fist lost in the tell turns the plate card into a filler and the
+  plate stays next. A card that cannot start goes back to the idle and stays the round's next card. No card comes twice
+  in a row. The idle is 0.8, 0.6 and 0.45 s by stage (hard 0.5, 0.4 and 0.3 s). The stage, and with it the damage art
+  level (the body and head overlays, the plate strip and its seam sparks), changes only at an idle start, under 3
+  harmless blasts on the body and a shake.
 - A slam: the fist on Mega Man's side turns knuckles down, rises and tracks him, holds (the aim locks), slams into the
   highest ground within 8 art px of its center (`SLAM_GROUND_PROBE`; not its whole width, so that Mega Man crouched
   beside a wall step is under it: the wall steps never count, a bump counts from 8 px of its edge) and sticks there.
@@ -413,11 +414,12 @@ stateDiagram-v2
   With a fist missing, a plain punch goes.
 - The sortie: the plate drops with no volley and no charge-up, and holds open; the head shakes 0.3 s on its dock, leaves
   to the side away from Mega Man (chosen at the end of the shake), flies a U over the floor to the other side
-  (`WilyMechSortie`), redocks, and the plate closes. It burns two phase 1 thruster flames under its chin
+  (`WilyMechSortie`), redocks with a pound and a shake, and the plate closes. Its ways out and back are curves that meet
+  the U at its speed, so the head never stops in the air. It burns two phase 1 thruster flames under its chin
   (`WilyShipThrusters`): small in the shake and the sweep, where Mega Man passes under it, medium on the way out and
-  back. The head takes damage the whole time the plate is open. The
-  veins stretch after the head (`WilyMechVeins.stretchWeight`); the plate, the body and the cannons stay put, and the
-  cannons do not show.
+  back. The head takes damage the whole time the plate is open. The jaw plate pounds (`POUND_SOUND`) as it drops to its
+  stop and as it shuts, in every card and in the stand-up. The veins stretch after the head
+  (`WilyMechVeins.stretchWeight`); the plate, the body and the cannons stay put, and the cannons do not show.
 - Phase 3 fires the same orbs from the holes of the barrels that phase 2 left whole: the side holes, and in hard mode
   the bottom barrel's mouth too (owner, 2026-12-21), one volley per plate, 0.5 s after the plate opens. The side orbs
   pause at art x 64 and 192, clear of the walls that Mega Man climbs to shoot at the head. The bottom hole
