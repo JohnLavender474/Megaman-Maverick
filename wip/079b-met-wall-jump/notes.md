@@ -89,6 +89,27 @@ How it works:
 - 2026-12-23, owner: a `Met` skips its shot in the pop-up (same pop-up, no bullet, no sound) when the player is more than 4 tiles above or below the shot line (gap from the line to the nearest edge of his body, along the up axis of the `Met`); `SHOT_MAX_GAP = 4` is above the 3.5-tile peak of a full normal jump.
 - 2026-12-23, owner: in `wall_kick`, the `Met` spawns with no helmet (new `Met` prop `helmet=false`, default true). The shooter and the helmet mover are gone from the room: the shot and its explosion could destroy the `Met`.
 
+## Test rooms reworked (2026-12-23)
+
+After the play test of `wall_kick` the owner asked for three rooms in `RefactorTest079.tmx`:
+
+- `wall_kick` is one screen (16x14). The tall shaft is gone: the ledge is 11 wide, the ladder and the 3-wide pocket
+  are at its right end, and the right room wall is the wall for the kick. The helmet-less `Met` clings, kicks onto the
+  ledge, runs past the player, turns at the left wall and comes back, so it never leaves the view.
+- `tall_shaft_helmet` is new: one screen, an open area 7 wide at the left with a `Met` that has its helmet, a hanging
+  wall (2 wide, 2-high passage under it) and the tall shaft (5 wide, 13 high) at the right. The player spawns on the
+  floor of the shaft against the right wall.
+- `tall_shaft_no_helmet` is an exact copy with `helmet=false` on its `Met`. The two rooms compare how a `Met` with and
+  without its helmet pursues a player on the walls of the shaft.
+- The ceiling stays at the top edge of the view: in the simulation no `Met` was culled in either shaft room.
+- Both new rooms are at the end of the map (tiles 630 and 648), the map is 664 wide; the freed part of `wall_kick`
+  is solid art, as the space between rooms.
+
+Simulation findings (not changed here): at the lowest performance step (`VERY_LOW`) the helmet-less `Met` of
+`wall_kick` stands still at the ledge edge (x 12, the seam of the ledge and the `LadderTop`) when it runs left onto the
+ledge: it shows `DESPERATE_RUN` with speed -10 tiles/s and does not move. At the other steps it crosses the seam. Also
+at `VERY_LOW`, a `Met` in a shaft once got 0.3 tile into the ceiling.
+
 ## Related
 
 - #379: a desperate `Met` at a pit shows `NoHelmetRun` for 1 frame (open).
