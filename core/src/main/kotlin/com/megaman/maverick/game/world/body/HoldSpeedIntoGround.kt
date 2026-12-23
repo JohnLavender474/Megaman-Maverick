@@ -24,8 +24,8 @@ internal const val HELD_SPEED_INTO_GROUND = "held_speed_into_ground"
  * The rule, in the gravity frame of `direction` (local y points away from the floor):
  * - on `FEET_ON_GROUND`, local y > 0 (moving away from the floor, for example a jump start): no change;
  * - on `FEET_ON_GROUND`, else, when the body rests on the flat top of a feet block: local y becomes 0;
- * - on `FEET_ON_GROUND`, else: local y becomes `-|local x|`, for example `[3, -2]` becomes `[3, -3]`. The value replaces
- *   the old one, so it never builds up;
+ * - on `FEET_ON_GROUND`, else: local y becomes `-|local x|`, for example `[3, -2]` becomes `[3, -3]`. The value
+ *   replaces the old one, so it never builds up;
  * - the first step off the ground after a hold: a local y <= 0 becomes 0, so a body that walks or rolls off a ledge
  *   starts its fall level, not with a held `-|x|` (a 45-degree dive);
  * - else off the ground: no change, so a fall or a launch keeps its speed.
@@ -35,8 +35,8 @@ internal const val HELD_SPEED_INTO_GROUND = "held_speed_into_ground"
  * it never crosses the seam (#605).
  *
  * Why `-|x|` elsewhere, although the feet touch a block:
- * - on a `GroundSlope`: on a down slope of up to 45 degrees the floor drops at most `|x|` for each `x` of travel, so the
- *   body moves down at least as fast and keeps `FEET_ON_GROUND`;
+ * - on a `GroundSlope`: on a down slope of up to 45 degrees the floor drops at most `|x|` for each `x` of travel, so
+ *   the body moves down at least as fast and keeps `FEET_ON_GROUND`;
  * - in the air just over a floor: the feet sense the floor before the body reaches it, and with 0 the body would hover;
  * - against the side of a wall: feet as wide as the body sense the wall, and with 0 the body would hang on it.
  *
