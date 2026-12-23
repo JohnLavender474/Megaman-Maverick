@@ -237,8 +237,9 @@ stateDiagram-v2
   above the barrels, and its body damagers follow the art down to the skirt's bottom corners
   (`WilyCapsuleHitShapes.placeHullDamager`). The bottom barrel stays out in a dive and a slingshot, and overlaps the
   floor for the moment of a slam (owner, 2026-12-21). The boss places the barrels each time it moves the body. A level
-  reset or a respawn brings them back whole. Phase 3 keeps them as phase 2 left them (a start at phase 3 has them
-  whole), with the broken time that is left, drawn on the docked head between the head damage and the jaw plate, which
+  reset or a respawn brings them back whole. Phase 3 starts with them whole (owner, 2026-12-23: "The barrels should
+  always become fixed at the beginning of a phase"): the stand-up makes them so, see the barrel respawn below. They are
+  drawn on the docked head between the head damage and the jaw plate, which
   draws over every barrel in every plate state (owner, 2026-12-21). There a whole barrel takes hits as in phase 2
   (owner, 2026-12-22: "the barrel on each side of the capsule doesn't appear to be damageable like in the phase 2
   fight"): docked, in the sortie, with the plate open or closed, at the same costs, hit pause, blink, sound, `damaged`
@@ -255,8 +256,16 @@ stateDiagram-v2
   (`CAPSULE_RECOVER_SOUND`), as often as it breaks. Until then it is `broken` in every way, and the blink is only drawn.
   The hole, the volley hovers, the spot pick and the slingshot's clearance ask `barrelBroken` each time, so they recover
   with it.
-  - The broken time runs through every move, a gloat and a break reaction; it holds in a freeze and a transition (the
-    stand-up too). A defeated boss gets no barrel.
+  - The broken time runs through every move, a gloat and a break reaction; it holds in a freeze and in the phase 1 to 2
+    transition. A defeated boss gets no barrel.
+  - The stand-up mends the barrels (`WilyMechStandUp.BARRELS_BLINK_TIME`, 3.5 s, as the neck meets the capsule: the
+    capsule has sat still at the dock since 2 s, the last heave's shake is over, and the lit mech and the smash come
+    later). Each broken barrel blinks in with the blink above (1 s, whatever was left of the broken time, with no wait
+    for a player, since the stand-up has no damagers). At `BARRELS_MENDED_TIME` (4.5 s) every barrel is whole with full
+    health, one that was only damaged too, with one complete sound for all barrels
+    (`PhaseTransitionHandler.updateBarrels`). The fight of phase 3 begins 3.3 s later with whole barrels. A phase 2
+    start, a level reset, a respawn and a direct start (`startPhase` 2 or 3) have whole barrels too:
+    `Phase2Handler.spawnBarrels` spawns them.
   - The blink runs, and the barrel completes, only between moves that it would change
     (`WilyFinalBoss.capsuleBarrelsMayRespawn`). Phase 2: not in a dive, a charge, a slingshot, a walk or a collapse, nor
     from the start of a volley hover to the end of the launch muzzle. Phase 3: only while the jaw plate is closed, so a
@@ -278,7 +287,8 @@ stateDiagram-v2
   first 0.2 s. One looped hum plays while any launched orb flies, in phases 2 and 3; a defeat or a phase change stops
   it.
 - The phase 2 to 3 transition is the stand-up (`WilyMechStandUp`, about 8 s): the capsule drifts to the dock, the mech
-  rises in 3 heaves with a shake each, the neck meets the capsule, the veins grow out from the head and plug in with a
+  rises in 3 heaves with a shake each, the neck meets the capsule and its broken barrels blink in whole (3.5 to
+  4.5 s), the veins grow out from the head and plug in with a
   spark, the light steps up (rim, half, lit) with one short white screen flash at lit, the fists smash the
   room flat and return to rest, and the jaw plate closes while the fists power on; then the phase 3 bar starts and the
   fists are live. The boss is in phase 3 from the stand-up's start, with every fixture off; no lock, no
