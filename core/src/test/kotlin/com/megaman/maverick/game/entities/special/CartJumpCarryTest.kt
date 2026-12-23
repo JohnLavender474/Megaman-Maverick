@@ -3,6 +3,8 @@ package com.megaman.maverick.game.entities.special
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.GameEngine
+import com.maverick.game.engine.behaviors.BehaviorsComponent
+import com.maverick.game.engine.behaviors.IBehavior
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
@@ -17,6 +19,7 @@ import com.maverick.game.engine.world.contacts.ContactRuleDispatcher
 import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
+import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.players.MegaPlayers
@@ -40,6 +43,7 @@ import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.mockk.every
+import io.mockk.mockk
 
 private const val PPM = ConstVals.PPM.toFloat()
 private const val FRAME = 1f / 60f
@@ -48,8 +52,8 @@ private const val RUN_SPEED = 6f * PPM
 private const val CART_SPEED = 6f * PPM
 private const val MAX_FORWARD_SPEED = 10f * PPM
 
-private class CartJumpRig(wallX: Float? = null) {
-    val players = MegaPlayers(1)
+private class CartJumpRig(wallX: Float? = null, playerCount: Int = 1) {
+    val players = MegaPlayers(playerCount)
     val gravity = WorldGravity(players)
     val world = SimpleGridWorldContainer(ConstVals.PPM)
     val engine = GameEngine(Array<GameSystem>().apply {
@@ -69,7 +73,8 @@ private class CartJumpRig(wallX: Float? = null) {
     })
     val services = testServices(engine = engine, players = players, gravity = gravity)
     val cart: Cart
-    val player: TestBodyPlayer
+    val allPlayers: List<TestBodyPlayer>
+    val player get() = allPlayers[0]
     var runVelocityX = 0f
 
     init {
@@ -82,7 +87,12 @@ private class CartJumpRig(wallX: Float? = null) {
         cart = Cart(services)
         spawnCart()
 
-        player = TestBodyPlayer(services)
+        allPlayers = List(playerCount) { slot -> spawnPlayer(PlayerSlot(slot)) }
+        putPlayersOnCart()
+    }
+
+    private fun spawnPlayer(slot: PlayerSlot): TestBodyPlayer {
+        val player = TestBodyPlayer(services)
         player.body.putProperty(ConstKeys.ENTITY, player)
         val feet = Fixture(
             body = player.body,
@@ -93,9 +103,9 @@ private class CartJumpRig(wallX: Float? = null) {
         feet.setEntity(player)
         player.body.addFixture(feet)
         player.body.putProperty(ConstKeys.FEET, feet)
-        players.register(PlayerSlot(0), player)
+        players.register(slot, player)
         engine.spawn(player, props()) shouldBe true
-        putPlayerOnCart()
+        return player
     }
 
     fun spawnCart() {
@@ -108,31 +118,39 @@ private class CartJumpRig(wallX: Float? = null) {
         engine.update(FRAME)
     }
 
-    fun putPlayerOnCart() {
-        player.body.setCenter(cart.body.getBounds().getCenter().x, cart.body.getMaxY() + player.body.getHeight() / 2f)
-        player.body.physics.gravity.y = -30f * PPM
-        player.body.physics.velocity.setZero()
+    fun putPlayersOnCart() {
+        allPlayers.forEach {
+            it.body.setCenter(cart.body.getBounds().getCenter().x, cart.body.getMaxY() + it.body.getHeight() / 2f)
+            it.body.physics.gravity.y = -30f * PPM
+            it.body.physics.velocity.setZero()
+        }
         cart.body.physics.velocity.x = 0f
         repeat(3) { step() }
-        standsOnCart() shouldBe true
+        allPlayers.forEach { standsOnCart(it) shouldBe true }
     }
 
     fun step() {
-        player.body.physics.velocity.x = runVelocityX
+        allPlayers.forEach { it.body.physics.velocity.x = runVelocityX }
         engine.update(FRAME)
     }
 
-    fun jump() {
+    fun jump(vararg jumpers: TestBodyPlayer = arrayOf(player)) {
         cart.body.physics.velocity.x = CART_SPEED
-        player.body.physics.velocity.y = JUMP_SPEED
+        jumpers.forEach { it.body.physics.velocity.y = JUMP_SPEED }
         repeat(3) { step() }
-        onGround() shouldBe false
+        jumpers.forEach { onGround(it) shouldBe false }
     }
 
-    fun onGround() = player.body.isSensing(BodySense.FEET_ON_GROUND)
+    fun startBehavior(type: BehaviorType) {
+        val behavior = mockk<IBehavior>(relaxed = true)
+        every { behavior.isActive() } returns true
+        player.addComponent(BehaviorsComponent(type pairTo behavior))
+    }
 
-    fun standsOnCart() =
-        player.body.getProperty(ConstKeys.FEET, Fixture::class)!!.getShape().overlaps(cart.body.getBounds())
+    fun onGround(of: TestBodyPlayer = player) = of.body.isSensing(BodySense.FEET_ON_GROUND)
+
+    fun standsOnCart(of: TestBodyPlayer = player) =
+        of.body.getProperty(ConstKeys.FEET, Fixture::class)!!.getShape().overlaps(cart.body.getBounds())
 
     fun stepUntilLanded() {
         var frames = 0
@@ -140,10 +158,10 @@ private class CartJumpRig(wallX: Float? = null) {
         onGround() shouldBe true
     }
 
-    fun travelIn(frames: Int): Float {
-        val x = player.body.getX()
+    fun travelIn(frames: Int, of: TestBodyPlayer = player): Float {
+        val x = of.body.getX()
         repeat(frames) { step() }
-        return player.body.getX() - x
+        return of.body.getX() - x
     }
 }
 
@@ -224,6 +242,39 @@ class CartJumpCarryTest : DescribeSpec({
             rig.travelIn(10) shouldBeGreaterThan 0.5f * PPM
         }
 
+        listOf(
+            BehaviorType.CLIMBING,
+            BehaviorType.AIR_DASHING,
+            BehaviorType.WALL_SLIDING,
+            BehaviorType.JETPACKING
+        ).forEach { type ->
+            it("ends on $type") {
+                val rig = CartJumpRig()
+                rig.jump()
+                rig.startBehavior(type)
+                rig.travelIn(10) shouldBe 0f
+            }
+        }
+
+        it("ends in a room transition, and does not come back after it") {
+            val rig = CartJumpRig()
+            rig.jump()
+            rig.services.levelState.roomTransition = true
+            rig.travelIn(10) shouldBe 0f
+            rig.services.levelState.roomTransition = false
+            rig.travelIn(10) shouldBe 0f
+        }
+
+        it("does not start after a room transition that took the player off the cart") {
+            val rig = CartJumpRig()
+            rig.cart.body.physics.velocity.x = CART_SPEED
+            rig.services.levelState.roomTransition = true
+            rig.player.body.setY(20f * PPM)
+            rig.step()
+            rig.services.levelState.roomTransition = false
+            rig.travelIn(10) shouldBe 0f
+        }
+
         it("does not push the player through a wall") {
             val wallX = 8f * PPM
             val rig = CartJumpRig(wallX)
@@ -246,4 +297,25 @@ class CartJumpCarryTest : DescribeSpec({
         }
     }
 
+    describe("the carry of 2 players") {
+        it("ends for one player and goes on for the other") {
+            val rig = CartJumpRig(playerCount = 2)
+            val (first, second) = rig.allPlayers
+            rig.jump(first, second)
+            first.body.setBodySense(BodySense.IN_WATER, true)
+            val secondX = second.body.getX()
+            rig.travelIn(10, of = first) shouldBe 0f
+            second.body.getX() - secondX shouldBeGreaterThan 0.5f * PPM
+        }
+
+        listOf(0, 1).forEach { jumper ->
+            it("keeps the cart at its speed when only the player of slot $jumper is in the air over it") {
+                val rig = CartJumpRig(playerCount = 2)
+                rig.allPlayers[1 - jumper].body.setY(20f * PPM)
+                rig.jump(rig.allPlayers[jumper])
+                rig.travelIn(20, of = rig.allPlayers[jumper])
+                rig.cart.body.physics.velocity.x shouldBe (CART_SPEED plusOrMinus 0.3f * PPM)
+            }
+        }
+    }
 })

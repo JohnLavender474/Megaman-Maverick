@@ -77,7 +77,8 @@ class Cart(services: MegaServices) : Block(services), ISpritesEntity, IAnimatedE
 
     private val jumpCarry = CartJumpCarry(
         cart = this,
-        players = players
+        players = players,
+        levelState = services.levelState
     )
 
     override fun init(vararg params: Any) {

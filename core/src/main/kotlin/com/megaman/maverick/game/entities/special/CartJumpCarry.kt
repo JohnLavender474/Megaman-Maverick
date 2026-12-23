@@ -8,6 +8,7 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.entities.damaged
 import com.megaman.maverick.game.entities.feetFixture
+import com.megaman.maverick.game.levels.LevelState
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.getBounds
@@ -19,7 +20,8 @@ import kotlin.math.sign
 
 class CartJumpCarry(
     private val cart: Cart,
-    private val players: MegaPlayers
+    private val players: MegaPlayers,
+    private val levelState: LevelState
 ) {
 
     companion object {
@@ -41,6 +43,12 @@ class CartJumpCarry(
     }
 
     fun update(delta: Float) {
+        // The room transition moves the players itself. The reset also forgets who stood on the cart before the pan.
+        if (levelState.roomTransition) {
+            reset()
+            return
+        }
+
         for (index in carryVelocitiesX.indices) {
             val player = players.get(PlayerSlot(index))
             if (player == null || !players.isLive(player)) {
