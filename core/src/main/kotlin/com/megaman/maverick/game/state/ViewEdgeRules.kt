@@ -2,7 +2,12 @@ package com.megaman.maverick.game.state
 
 import com.maverick.game.engine.common.enums.Direction
 
-enum class ViewEdgeRule { NONE, WALL, BOUNCE, WARP, KILL }
+enum class ViewEdgeRule {
+    NONE, WALL, BOUNCE, WARP, KILL;
+
+    val playerCanLeave: Boolean
+        get() = this == WARP || this == KILL
+}
 
 data class ViewEdgeRules(
     val left: ViewEdgeRule = ViewEdgeRule.WALL,
@@ -13,6 +18,12 @@ data class ViewEdgeRules(
     val damage: Int = 0,
     val warpCap: Float = 3f
 ) {
+
+    val keepsPlayerInViewX: Boolean
+        get() = left.playerCanLeave || right.playerCanLeave
+
+    val keepsPlayerInViewY: Boolean
+        get() = bottom.playerCanLeave || top.playerCanLeave
 
     fun of(edge: Direction) = when (edge) {
         Direction.LEFT -> left

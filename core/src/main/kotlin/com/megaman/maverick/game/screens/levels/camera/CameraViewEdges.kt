@@ -45,6 +45,10 @@ fun viewEdgeInsideRoom(viewCenter: Vector3, viewWidth: Float, viewHeight: Float,
     }
 }
 
+/**
+ * @param sectionControlsView stops the walls and the checks at the edges, but not a hold that runs: a release would
+ * drop the held player out of the view.
+ */
 class CameraViewEdges(
     private val view: CameraView,
     private val viewCenter: Vector3,
@@ -53,6 +57,7 @@ class CameraViewEdges(
     private val hazard: ViewEdgeHazard,
     private val spots: PartnerSpot,
     private val room: () -> Rectangle?,
+    private val sectionControlsView: () -> Boolean = { false },
     private val enabled: () -> Boolean
 ) : ICameraPart, Resettable {
 
@@ -79,7 +84,7 @@ class CameraViewEdges(
     override fun update(camera: Camera, delta: Float): Boolean {
         val on = enabled()
         if (!on) releaseAll()
-        val room = if (on) room() else null
+        val room = if (on && !sectionControlsView()) room() else null
 
         for (i in directions.indices) {
             val direction = directions[i]

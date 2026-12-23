@@ -41,6 +41,13 @@ class CameraZones(private val follow: CameraFollow) : ICameraLimitRule {
 
     var zones = Array<CameraZone>()
 
+    val focusInZone: Boolean
+        get() {
+            val focus = follow.focus?.getFocusPosition() ?: return false
+            for (i in 0 until zones.size) if (zones[i].bounds.contains(focus.x, focus.y)) return true
+            return false
+        }
+
     override fun apply(target: CameraLimits) {
         val focus = follow.focus?.getFocusPosition() ?: return
 

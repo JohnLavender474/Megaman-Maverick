@@ -94,6 +94,7 @@ import com.megaman.maverick.game.screens.levels.camera.CameraRoomClamp
 import com.megaman.maverick.game.screens.levels.camera.CameraRoomScan
 import com.megaman.maverick.game.screens.levels.camera.CameraScroll
 import com.megaman.maverick.game.screens.levels.camera.CameraScrollSection
+import com.megaman.maverick.game.screens.levels.camera.CameraSectionControl
 import com.megaman.maverick.game.screens.levels.camera.CameraRoomExits
 import com.megaman.maverick.game.screens.levels.camera.CameraViewEdges
 import com.megaman.maverick.game.screens.levels.camera.CameraZone
@@ -349,23 +350,38 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         game.cameraController.addMover(cameraScroll)
         game.cameraController.addMover(limitStage)
         game.cameraController.addMover(CameraRoomClamp(game.cameraView, limitStage))
+        val sectionControl = CameraSectionControl(
+            view = game.cameraView,
+            follow = cameraFollow,
+            roomBounds = roomBounds,
+            transition = roomTransition,
+            zones = cameraZones,
+            scroll = cameraScroll,
+            players = game.players,
+            rules = game.services.rules.viewEdges
+        )
         game.cameraController.addMover(CameraRoomScan(roomBounds))
+        game.cameraController.addEffect(sectionControl)
         game.cameraController.addEffect(game.cameraRotation)
         game.cameraController.addEffect(cameraShake)
         game.cameraController.addEffect(cameraFollow.stopRule)
         game.cameraController.addEffect(
             CameraEdgeBlocks(limitStage, { anyInPlay && !roomTransition.transitioning }) { direction, edge ->
-                if (player.inPlay && isPastCameraEdge(player.body.getBounds(), direction, edge))
-                    player.depleteHealth()
+                if (player.inPlay && viewEdges?.isHeld(player) != true &&
+                    isPastCameraEdge(
+                        bounds = player.body.getBounds(),
+                        direction = direction,
+                        edge = edge
+                    )
+                ) player.depleteHealth()
             }
         )
 
-        // TODO: the view edge rules are off in a turned room and in a room with a camera zone or scroll, because a
-        //  section can move the view into a player; a later phase of the shared screen sets the rule there (item 047,
-        //  ticket #87)
+        // TODO: the view edge rules are off in a turned room; a later phase of the shared screen sets the rule there
+        //  (item 047, ticket #87)
         val viewEdgesOn = {
             anyInPlay && !roomTransition.transitioning && !game.cameraView.rotating &&
-                game.cameraRotation.direction == Direction.UP && !roomHasCameraSection()
+                game.cameraRotation.direction == Direction.UP
         }
         val partnerSpot = PartnerSpot(
             WarpSpotTest(ConstVals.PPM.toFloat(), game.services.rules) { game.levelState.worldContainer },
@@ -384,7 +400,8 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
             },
             partnerSpot,
             { roomBounds.currentGameRoom?.rectangle },
-            viewEdgesOn
+            sectionControlsView = { sectionControl.controlsView },
+            enabled = viewEdgesOn
         ) else null
         this.viewEdges = viewEdges
         val slotRespawnRule = game.services.rules.slotRespawn
@@ -398,7 +415,14 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
             !respawn.finished || game.levelState.roomTransition || game.cameraView.rotating || gateRunning
         } else null
         val playersFocus = viewEdges?.let { edges ->
-            PlayersFocus(game.players, game.cameraView, game.services.rules.viewEdges, viewEdgesOn) { edges.isHeld(it) }
+            PlayersFocus(
+                players = game.players,
+                view = game.cameraView,
+                edges = game.services.rules.viewEdges,
+                keepActive = viewEdgesOn,
+                sectionControlsView = { sectionControl.controlsView },
+                excluded = { edges.isHeld(it) }
+            )
         }
         // TODO: the room exits hold the players only in an upright room; in a turned room a side exit is not a left or
         //  right room edge (item 047, ticket #87)
@@ -611,11 +635,6 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
 
         GameLogger.log(TAG, "startAtLaunchRoom(): room=$roomName, spawn=${spawn.name}")
         playerCheckpointMan.startAt(spawn)
-    }
-
-    private fun roomHasCameraSection(): Boolean {
-        val room = roomBounds.currentGameRoom?.rectangle ?: return false
-        return cameraZones.zones.any { it.bounds.overlaps(room) } || cameraScroll.sections.any { it.bounds.overlaps(room) }
     }
 
     private fun checkpointSpawnProps() =

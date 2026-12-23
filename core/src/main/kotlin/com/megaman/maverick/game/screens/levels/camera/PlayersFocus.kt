@@ -18,7 +18,6 @@ import com.maverick.game.engine.players.forEach
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.entities.focus
 import com.megaman.maverick.game.players.MegaPlayers
-import com.megaman.maverick.game.state.ViewEdgeRule
 import com.megaman.maverick.game.state.ViewEdgeRules
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
@@ -31,6 +30,7 @@ class PlayersFocus(
     private val view: CameraView? = null,
     private val edges: ViewEdgeRules = ViewEdgeRules(),
     private val keepActive: () -> Boolean = { true },
+    private val sectionControlsView: () -> Boolean = { false },
     private val excluded: (IPlayer) -> Boolean = { false }
 ) : IFocusable, IRoomSubject, IDrawOffsetSource, ICameraPart, Resettable {
 
@@ -50,6 +50,7 @@ class PlayersFocus(
     private var groupMask = -1
     private var easeTime = EASE_DURATION
     private var keeperMoved = false
+    private var sectionControlled = false
     private val playerDrawOffset = Vector2()
     private val lastBounds = GameRectangle()
     private var hasGroup = false
@@ -91,6 +92,13 @@ class PlayersFocus(
         groupMask = mask
         lastTarget.set(position)
 
+        val sectionTookView = !sectionControlled && sectionControlsView()
+        sectionControlled = sectionControlsView()
+        if (sectionTookView && keeperMoved) {
+            easeFrom.set(shown)
+            easeTime = 0f
+        }
+
         if (easeTime < EASE_DURATION) {
             val alpha = Interpolation.smooth.apply(easeTime / EASE_DURATION)
             position.set(easeFrom.x + (position.x - easeFrom.x) * alpha, easeFrom.y + (position.y - easeFrom.y) * alpha)
@@ -98,9 +106,9 @@ class PlayersFocus(
 
         keeperMoved = false
         val view = view
-        if (view != null && count > 1 && keepActive()) {
-            keeperX = keeper(keeperX, true, edges.left.leaves(), edges.right.leaves())
-            keeperY = keeper(keeperY, false, edges.bottom.leaves(), edges.top.leaves())
+        if (view != null && count > 1 && keepActive() && !sectionControlsView()) {
+            keeperX = keeper(keeperX, true, edges.left.playerCanLeave, edges.right.playerCanLeave)
+            keeperY = keeper(keeperY, false, edges.bottom.playerCanLeave, edges.top.playerCanLeave)
             val keptX = position.x
             val keptY = position.y
             keeperX?.let { position.x = keepInView(position.x, it, true, view.viewWidth) }
@@ -125,8 +133,6 @@ class PlayersFocus(
         }
         return if (count == 0) offsets.getDrawOffset(lead.body, out) else out.scl(1f / count)
     }
-
-    private fun ViewEdgeRule.leaves() = this == ViewEdgeRule.WARP || this == ViewEdgeRule.KILL
 
     private fun coordinate(player: IPlayer, horizontal: Boolean): Float {
         val center = player.body.getCenter()
@@ -178,6 +184,8 @@ class PlayersFocus(
         keeperY = null
         groupMask = -1
         easeTime = EASE_DURATION
+        keeperMoved = false
+        sectionControlled = false
         hasGroup = false
     }
 }

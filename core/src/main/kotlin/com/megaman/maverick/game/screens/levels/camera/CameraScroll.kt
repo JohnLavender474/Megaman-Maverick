@@ -84,6 +84,9 @@ class CameraScroll(
 
     var sections = Array<CameraScrollSection>()
 
+    val sectionRunning: Boolean
+        get() = section != null
+
     private val done = ObjectSet<CameraScrollSection>()
     private val keptEdges = ObjectMap<Direction, KeptEdge>()
 
