@@ -438,9 +438,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             for (i in 0 until WilyMechFistSmoke.FRAMES) smokeFrames.add(
                 TextureRegion(smokeStrip, i * smokeSize, 0, smokeSize, smokeSize)
             )
-            val spark = atlas.findRegion(WilyMechStandUp.LINK_SPARK_REGION)
-            val sparkSize = WilyMechStandUp.LINK_SPARK_CELL_SIZE
-            for (i in 0 until WilyMechStandUp.LINK_SPARK_FRAMES) socketSparkFrames.add(
+            val spark = atlas.findRegion(WilyMechFistRespawn.SPARK_REGION)
+            val sparkSize = WilyMechFistRespawn.SPARK_CELL_SIZE
+            for (i in 0 until WilyMechFistRespawn.SPARK_FRAMES) socketSparkFrames.add(
                 TextureRegion(spark, i * sparkSize, 0, sparkSize, sparkSize)
             )
             val hatch = atlas.findRegion(WilyMechFistRespawn.HATCH_REGION)
@@ -1612,13 +1612,13 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         sprite.hidden = frame < 0
         if (sprite.hidden) return
         sprite.setRegion(socketSparkFrames[frame])
-        val half = WilyMechStandUp.LINK_SPARK_CELL_SIZE / 2f
+        val half = WilyMechFistRespawn.SPARK_CELL_SIZE / 2f
         placeArt(
             sprite = sprite,
             artX = mirrorX(WilyMechFistRespawn.sparkX(index, respawnTime)) - half,
             artY = WilyMechFistRespawn.sparkY(index, respawnTime) - half,
-            width = WilyMechStandUp.LINK_SPARK_CELL_SIZE,
-            height = WilyMechStandUp.LINK_SPARK_CELL_SIZE
+            width = WilyMechFistRespawn.SPARK_CELL_SIZE,
+            height = WilyMechFistRespawn.SPARK_CELL_SIZE
         )
     }
 
@@ -1685,7 +1685,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             WilyMechFistGlowLook.bodyFrame(redTime)
         ]
         val off = offFrame()
-        if (off < 0 && owner?.veinFistFlashing(side) == true)
+        if (off < 0 && owner?.fistTellBlinks(side) == true)
             return (if (pose == WilyMechFistPose.DOWN) downTellFrames else sideTellFrames)[1]
         if (off >= 0) return if (pose == WilyMechFistPose.DOWN) regions[WilyMechFistPowerOn.DOWN_REGION]
         else sideOffFrames[off]
@@ -1701,7 +1701,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         }
     }
 
-    /** The glow: at (-8, -11) art px from a side fist's cell (right fist: +40), at (-11, -8) from a down fist's. */
+    /**
+     * The glow: at (-20, -11) art px from a side fist's cell (right fist: +52), at (-11, -20) from a down fist's, so
+     * the nozzle's mouth is 24 art px into the glow's cell and the flame has that much room behind the fist.
+     */
     private fun placeGlow(sprite: GameSprite) {
         sprite.hidden = !glowShown()
         if (sprite.hidden) return
@@ -1717,7 +1720,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             placeArt(
                 sprite = sprite,
                 artX = cell.x - 11f,
-                artY = cell.y - 8f,
+                artY = cell.y - 20f,
                 width = GLOW_CELL_LONG,
                 height = GLOW_CELL_SHORT
             )
@@ -1726,7 +1729,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             sprite.setRegion(sideGlowFrames[frame])
             placeArt(
                 sprite = sprite,
-                artX = cell.x + if (side == WilyMechSide.LEFT) -8f else 40f,
+                artX = cell.x + if (side == WilyMechSide.LEFT) -20f else 52f,
                 artY = cell.y - 11f,
                 width = GLOW_CELL_SHORT,
                 height = GLOW_CELL_LONG
