@@ -301,6 +301,30 @@ class SandstormDecorTest : DescribeSpec({
             decor.defaultSprite.isFlipX shouldBe false
         }
 
+        it("draws a decor as drawn after its zone whose wind blows right is destroyed") {
+            val zone = spawnZone(offset = 0f, direction = ConstKeys.RIGHT)
+            frame()
+            val decor = spawnDecor("lee_end")
+            frame()
+            decor.defaultSprite.isFlipX shouldBe true
+            zone.destroy()
+            frame()
+            decor.defaultSprite.isFlipX shouldBe false
+        }
+
+        it("draws a decor as drawn when its pooled zone spawns again in another place, with wind right") {
+            val zone = spawnZone(offset = 0f, direction = ConstKeys.RIGHT)
+            frame()
+            val decor = spawnDecor("drift_2x2_a")
+            frame()
+            zone.destroy()
+            frame()
+            spawnZone(offset = 0f, x = 30f, zone = zone, direction = ConstKeys.RIGHT)
+            frame()
+            frame()
+            decor.defaultSprite.isFlipX shouldBe false
+        }
+
         it("plays the gust sway mirrored, with frames 0, 1, 2, 1 at 0.2 s") {
             val decor = zoneThenDecor(offset = GUST_START, direction = ConstKeys.RIGHT)
             decor.framesAt(listOf(0.1f, 0.3f, 0.5f, 0.7f, 0.9f), startTime = 2f * STEP) shouldBe listOf(0, 1, 2, 1, 0)
