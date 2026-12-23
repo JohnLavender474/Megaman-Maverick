@@ -20,13 +20,13 @@ class WilyMechFistRam {
         const val HOLD_DUR = 0.4f
 
         /** Tiles per second. */
-        const val LINE_UP_SPEED = 8f
+        const val LINE_UP_SPEED = 11f
         const val SPEED = 14f
         const val SPEED_HARD = 17f
 
         /** How long a ram sticks in the wall when another ram follows, and after the last one. */
         const val STUCK_DUR_BETWEEN_RAMS = 0.4f
-        const val STUCK_DUR = 1f
+        const val STUCK_DUR = 0.7f
 
         private const val MIN_CENTER_Y = 112.5f
 

@@ -292,6 +292,8 @@ stateDiagram-v2
   The boss commands the fists; each fist runs its motion. The
   punch before a plate moves the resting fist of the target wall up and out first, then tells (the lane locks), flies
   the high lane across, and holds stuck in the far wall until the plate closes. Its side alternates.
+  When that fist is destroyed before it sticks, the plate (or the sortie) opens as soon as the other fist is off its
+  wall, so good play never costs the head window.
 - The open, docked head is reached from the walls (owner, 2026-12-22: no fist is a platform). The enclosure is art y 54
   to 94, and whole side barrels cover it down to y 79, so a buster shot from the side needs its center at y 82 to 96
   (57 to 96 with a broken barrel). From the wall step (y 176) a jump rises 3.5 tiles and the shot is at y 109: too low. One
@@ -300,10 +302,14 @@ stateDiagram-v2
   away, and the mouth orbs move both away. The moved-away place leaves 26 art px free at the wall, and its bottom
   (y 63) is over that line of fire.
 - The rams (`PUNCH`, `DIVE_PUNCH`; owner, 2026-12-22; `WilyMechFistRam`): the fist on the side away from Mega Man (the
-  other one if that one is missing) follows him to its line-up place for 0.8 s, holds 0.4 s with its aim locked and its
-  tell blinking, and rams. A level ram flies across at his height, between a center at art y 112.5 and the low
-  lane. A dive goes from the upper corner down to him on a diagonal, then level into the far wall. The other fist moves
-  away. A stage chains 1 (stage 1) or 2 rams, hard mode one more; a dive card takes turns with level rams.
+  other one if that one is missing) follows him to its line-up place for 0.8 s at 11 tiles per second, holds 0.4 s
+  with its aim locked and its tell blinking, and rams. A level ram flies across at his height, between a center at art
+  y 112.5 and the low lane. A dive goes from the upper corner down to him on a diagonal, then level into the far wall.
+  The other fist moves away. A level card has 1 ram in stages 1 and 2 and 2 in stage 3; a dive card has 2, a dive and
+  then a level ram. Hard mode adds one to each. A ram sticks 0.4 s when another one follows, the last one 0.7 s.
+- A ram never lines up on top of Mega Man: when only the fist on his side is there and he is within 44 art px of its
+  rest place, it slams in place of the ram, and the card ends with the slam. A fist that had moved away for an earlier
+  ram returns to rest first, and then it rams or slams by where he is.
 - The cubes (`CUBES`, `CUBES_SLAM`; `WilyMechCube`): the mouth prints them in the air at places 3.5 tiles or more
   from Mega Man (`WilyMechCubeFormation`; harmless, and no shot hits an unfinished one), they hang, then one by one lock
   on him, flash 0.3 s and fly straight. They
@@ -354,14 +360,14 @@ stateDiagram-v2
   and glows. The vein tell can start while it comes out, but the card is dealt only once it rests. A punch chained into the
   plate waits until both fists are present; cubes and plain punches go in turn until then. With no fist, the cubes and
   the mouth orbs take turns, so the boss never waits for a fist.
-- Phase 3 cards: an idle, then the vein tell (0.6 s: the vein joints light from the head out, the reactor glow), then
-  the card that `WilyMechAttackPattern` deals from the round of the `WilyMechHealthStage`. The tell starts only when
-  every fist there rests. The card is dealt at the end of the tell, for the fists as they are then
-  (owner, 2026-12-20), so a fist lost in the tell turns the plate card into a filler and the plate stays next. A
-  card that cannot start goes back to the idle and stays the round's next card. No card comes twice in a row. The idle
-  is 0.8, 0.6 and 0.45 s by stage (hard 0.5, 0.4 and 0.3 s).
-  The stage, and with it the damage art level (the body and head overlays, the plate strip and
-  its seam sparks), changes only at an idle start.
+- Phase 3 cards: an idle, then the vein tell (0.6 s: the vein joints light from the head out, the reactor glow, a
+  low hum; a cube card has its own charge sound in place of the hum), then the card that `WilyMechAttackPattern` deals
+  from the round of the `WilyMechHealthStage`. The tell starts only when every fist there rests. The card is dealt at
+  the end of the tell, for the fists as they are then (owner, 2026-12-20), so a fist lost in the tell turns the plate
+  card into a filler and the plate stays next. A card that cannot start goes back to the idle and stays the round's
+  next card. No card comes twice in a row. The idle is 0.8, 0.6 and 0.45 s by stage (hard 0.5, 0.4 and 0.3 s). The
+  stage, and with it the damage art level (the body and head overlays, the plate strip and its seam sparks), changes
+  only at an idle start.
 - A slam: the fist on Mega Man's side turns knuckles down, rises and tracks him, holds (the aim locks), slams into the
   highest ground under it and sticks there. The other fist moves away for a plain slam. In a slam + punch
   the other fist punches the emptied wall 0.5 s after the slam starts, and the slam fist stays stuck until that punch
@@ -369,14 +375,16 @@ stateDiagram-v2
 - Rounds: stage 1 ram, cubes, punch and plate, slam, mouth orbs; stage 2 dive, cubes, mouth orbs, slam + punch, ram,
   punch and plate; stage 3 double punch, cubes, mouth orbs, dive, punch and sortie (Q5: only there), cubes + slam. The
   double punch
-  sends the fist of the next punch side along the low lane, and the other fist along the high lane 0.5 s later; each
-  leaves its wall in its own tell, before the other's punch arrives. With a fist missing, a plain punch goes.
+  sends the fist on the side away from Mega Man along the low lane (its tell goes down to a standing head), and the
+  other fist along the high lane 0.5 s later; each leaves its wall in its own tell, before the other's punch arrives.
+  With a fist missing, a plain punch goes.
 - The sortie: the plate drops with no volley and no charge-up, and holds open; the head detaches, flies a U over the
   floor (`WilyMechSortie`), redocks, and the plate closes. The head takes damage the whole time the plate is open. The
   veins stretch after the head (`WilyMechVeins.stretchWeight`); the plate, the body and the cannons stay put, and the
   cannons do not show.
 - Phase 3 fires the same orbs from the holes of the barrels that phase 2 left whole: the side holes, and in hard mode
-  the bottom barrel's mouth too (owner, 2026-12-21), one volley per plate, 0.5 s after the plate opens. The bottom hole
+  the bottom barrel's mouth too (owner, 2026-12-21), one volley per plate, 0.5 s after the plate opens. The side orbs
+  pause at art x 64 and 192, clear of the walls that Mega Man climbs to shoot at the head. The bottom hole
   has no art of its own: it shows the side charge-up and launch muzzle turned a quarter turn to point down, and no
   idle smolder.
 - Dive (owner, 2026-12-20, round 3: a grab and slam): the tell raises both claws. At the dive start each claw takes
