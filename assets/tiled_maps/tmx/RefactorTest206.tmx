@@ -360,7 +360,7 @@
     <property name="key" type="int" value="1"/>
     <property name="room" value="deep_dark"/>
     <property name="spawn_type" value="spawn_now"/>
-    <property name="max_alpha" type="float" value="0.7"/>
+    <property name="max_alpha" type="float" value="0.55"/>
    </properties>
   </object>
   <object id="198" name="Water" x="24384" y="64" width="1600" height="384"/>
