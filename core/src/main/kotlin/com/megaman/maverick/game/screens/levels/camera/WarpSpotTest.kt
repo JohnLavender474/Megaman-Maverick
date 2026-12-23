@@ -9,7 +9,7 @@ import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.IBody
 import com.maverick.game.engine.world.body.IFixture
 import com.maverick.game.engine.world.container.IWorldContainer
-import com.megaman.maverick.game.players.playerAllowsDamageFrom
+import com.megaman.maverick.game.players.friendlyFireAllowsDamageFrom
 import com.megaman.maverick.game.state.SessionRules
 import com.megaman.maverick.game.world.body.BodyLabel
 import com.megaman.maverick.game.world.body.FixtureType
@@ -140,6 +140,6 @@ class WarpSpotTest(
         val owner = fixture.getEntity()
         if (owner == target || !fixture.getShape().overlaps(area)) return false
         if (type in UNSAFE_FIXTURES) return true
-        return owner is IDamagerEntity && target.playerAllowsDamageFrom(owner, rules)
+        return owner is IDamagerEntity && target.friendlyFireAllowsDamageFrom(owner, rules)
     }
 }

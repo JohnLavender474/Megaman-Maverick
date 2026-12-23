@@ -25,9 +25,12 @@ val MegaPlayer.playerCanAttack: Boolean
     get() = inPlay && !stunned && !damaged && !teleporting && !frozen &&
         !services.gameCamera.rotating && !services.levelState.roomTransition
 
+fun IPlayer.playerAllowsDamageFrom(damager: IDamagerEntity, rules: SessionRules) =
+    existenceState.liveAfterUpdate && friendlyFireAllowsDamageFrom(damager, rules)
+
+/** No liveness check: for a player that is not live, ask this about the player it will be again. */
 // TODO: the owner chain of rootPlayer goes 2 levels deep (item 030)
-fun IPlayer.playerAllowsDamageFrom(damager: IDamagerEntity, rules: SessionRules): Boolean {
-    if (!existenceState.liveAfterUpdate) return false
+fun IPlayer.friendlyFireAllowsDamageFrom(damager: IDamagerEntity, rules: SessionRules): Boolean {
     val source = damager.rootPlayer ?: return true
     return source != this && rules.friendlyFire
 }
