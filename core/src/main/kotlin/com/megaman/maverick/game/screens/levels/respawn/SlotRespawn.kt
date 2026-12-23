@@ -33,6 +33,7 @@ class SlotRespawn(
     private val spots: PartnerSpot,
     private val beams: Array<BeamDown>,
     private val spawnProps: (PlayerSlot) -> Properties,
+    private val showSpawn: (GameRectangle) -> Unit,
     private val hold: () -> Boolean
 ) : Updatable, Resettable {
 
@@ -111,11 +112,7 @@ class SlotRespawn(
         times[slot] += delta
         if (times[slot] < DELAY) return
 
-        if (rule == SlotRespawnRule.AT_SPAWN) {
-            services.engine.spawn(player, spawnProps(player.slot))
-            stages[slot] = Stage.SPAWN
-            return
-        }
+        if (rule == SlotRespawnRule.AT_SPAWN && spawnAtSlotSpawn(player, slot)) return
 
         val partner = partnerOf(player) ?: return
         val ready = spots.find(player, partner, best, fallback)
@@ -130,6 +127,18 @@ class SlotRespawn(
             )
         )
         stages[slot] = Stage.SPAWN
+    }
+
+    private fun spawnAtSlotSpawn(player: IPlayer, slot: Int): Boolean {
+        val props = spawnProps(player.slot)
+        val bounds = props.get(ConstKeys.BOUNDS, GameRectangle::class)!!
+        if (!spots.isFullyInView(bounds)) {
+            if (anyOtherHoldsView(player)) return false
+            showSpawn(bounds)
+        }
+        services.engine.spawn(player, props)
+        stages[slot] = Stage.SPAWN
+        return true
     }
 
     private fun startBeam(player: IPlayer, slot: Int) {
@@ -154,6 +163,11 @@ class SlotRespawn(
         player.setPlayPhase(PlayPhase.IN_PLAY)
         if (rule.spawnProtection) player.require(DamageRecoveryComponent::class).start()
         services.audio.playSound(SoundAsset.BEAM_SOUND)
+    }
+
+    private fun anyOtherHoldsView(player: IPlayer): Boolean {
+        for (i in stages.indices) if (i != player.slot.index && stages[i] == Stage.SPAWN) return true
+        return players.anyOtherPresent(player.slot)
     }
 
     private fun partnerOf(player: IPlayer): IPlayer? {

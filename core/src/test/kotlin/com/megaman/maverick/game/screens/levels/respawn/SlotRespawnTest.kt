@@ -1,7 +1,9 @@
 package com.megaman.maverick.game.screens.levels.respawn
 
 import com.badlogic.gdx.graphics.OrthographicCamera
+import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.math.Vector3
+import com.badlogic.gdx.utils.Array as GdxArray
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.camera.CameraRotation
 import com.maverick.game.engine.camera.CameraView
@@ -21,6 +23,7 @@ import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.audio.MegaAudioManager
+import com.megaman.maverick.game.entities.currentHealth
 import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.playPhase
 import com.megaman.maverick.game.entities.state.setPlayPhase
@@ -31,6 +34,7 @@ import com.megaman.maverick.game.players.TestHealthPlayer
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.screens.levels.camera.PartnerSpot
 import com.megaman.maverick.game.screens.levels.camera.WarpSpotTest
+import com.megaman.maverick.game.screens.levels.camera.killPlayersPastCameraEdge
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.state.SlotRespawnRule
 import com.megaman.maverick.game.testServices
@@ -39,6 +43,7 @@ import com.megaman.maverick.game.world.body.setBodySense
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
@@ -60,16 +65,20 @@ private class RespawnRig(lives: Int = 3, rule: SlotRespawnRule = SlotRespawnRule
     val world = SimpleGridWorldContainer(32)
     val beams = Array(2) { mockk<BeamDown>(relaxed = true) }
     var hold = false
-    val slotSpawns = Array(2) { props(ConstKeys.BOUNDS pairTo GameRectangle(it * 300f, 30f, 10f, 10f)) }
+    val slotSpawns = Array(2) { props(ConstKeys.BOUNDS pairTo GameRectangle(160f + it * 70f, 30f, 10f, 10f)) }
+    val shownSpawns = GdxArray<GameRectangle>()
     val respawn = SlotRespawn(
-        services,
-        rule,
-        PartnerSpot(WarpSpotTest(32f, services.rules) { world }, view, center),
-        beams,
-        { slot -> slotSpawns[slot.index] }
-    ) {
-        hold
-    }
+        services = services,
+        rule = rule,
+        spots = PartnerSpot(WarpSpotTest(32f, services.rules) { world }, view, center),
+        beams = beams,
+        spawnProps = { slot -> slotSpawns[slot.index] },
+        showSpawn = {
+            shownSpawns.add(GameRectangle(it))
+            center.set(it.getCenter(Vector2()), 0f)
+        },
+        hold = { hold }
+    )
     val first = player(0, 200f, 40f)
     val second = player(1, 230f, 40f)
 
@@ -103,6 +112,19 @@ private class RespawnRig(lives: Int = 3, rule: SlotRespawnRule = SlotRespawnRule
         verify(atMost = 1) { engine.spawn(player, capture(props)) }
         return if (props.isCaptured) props.captured else null
     }
+
+    fun spawnCenter(player: TestHealthPlayer): Vector2 =
+        spawnProps(player)!!.get(ConstKeys.BOUNDS, GameRectangle::class)!!.getCenter(Vector2())
+
+    fun moveSpawnsBelowView() {
+        for (i in slotSpawns.indices) slotSpawns[i].get(ConstKeys.BOUNDS, GameRectangle::class)!!.setY(-300f)
+    }
+
+    fun killPastBottomEdge() = killPlayersPastCameraEdge(
+        players = players,
+        direction = Direction.DOWN,
+        edge = center.y - view.viewHeight / 2f
+    )
 
     fun repeatUpdate(times: Int, delta: Float = 0.1f) = repeat(times) { respawn.update(delta) }
 
@@ -283,6 +305,21 @@ class SlotRespawnTest : DescribeSpec({
             verify { rig.beams[1].stop() }
         }
 
+        it("never uses the slot's own spawn or moves the view in co-op") {
+            val rig = RespawnRig()
+            rig.kill(rig.second)
+            rig.repeatUpdate(11)
+            rig.spawnCenter(rig.second) shouldBe Vector2(232f, 40f)
+            rig.shownSpawns.size shouldBe 0
+
+            val outOfView = RespawnRig()
+            outOfView.moveSpawnsBelowView()
+            outOfView.kill(outOfView.second)
+            outOfView.repeatUpdate(11)
+            outOfView.spawnCenter(outOfView.second) shouldBe Vector2(232f, 40f)
+            outOfView.shownSpawns.size shouldBe 0
+        }
+
         it("gives no spawn protection in co-op") {
             val rig = RespawnRig()
             rig.kill(rig.second)
@@ -333,6 +370,7 @@ class SlotRespawnTest : DescribeSpec({
             verify(exactly = 0) { rig.engine.spawn(any(), any()) }
             rig.repeatUpdate(2)
             rig.spawnProps(rig.second) shouldBe rig.slotSpawns[1]
+            rig.shownSpawns.size shouldBe 0
         }
 
         it("starts the damage recovery at the beam end, so the player is invincible for a time") {
@@ -348,6 +386,98 @@ class SlotRespawnTest : DescribeSpec({
             rig.second.playPhase shouldBe PlayPhase.IN_PLAY
             rig.second.recovery.recovering shouldBe true
             rig.second.invincible shouldBe true
+        }
+    }
+
+    describe("the respawn when the slot spawn is not in view (PvP)") {
+        it("spawns next to the other player, for each slot, and keeps the view") {
+            val rig = RespawnRig(rule = SlotRespawnRule.AT_SPAWN)
+            rig.moveSpawnsBelowView()
+            rig.kill(rig.second)
+            rig.repeatUpdate(11)
+            rig.spawnCenter(rig.second) shouldBe Vector2(232f, 40f)
+            rig.shownSpawns.size shouldBe 0
+
+            val lead = RespawnRig(rule = SlotRespawnRule.AT_SPAWN)
+            lead.moveSpawnsBelowView()
+            lead.kill(lead.first)
+            lead.repeatUpdate(11)
+            lead.spawnCenter(lead.first) shouldBe Vector2(198f, 40f)
+            lead.shownSpawns.size shouldBe 0
+        }
+
+        it("does not use a slot spawn that is only partly in view") {
+            val rig = RespawnRig(rule = SlotRespawnRule.AT_SPAWN)
+            rig.slotSpawns[1].get(ConstKeys.BOUNDS, GameRectangle::class)!!.setY(-2f)
+            rig.kill(rig.second)
+            rig.repeatUpdate(11)
+            rig.spawnCenter(rig.second) shouldBe Vector2(232f, 40f)
+        }
+
+        it("does not die again at the kill edge after the beam-in, takes no life, and keeps the spawn protection") {
+            val rig = RespawnRig(lives = 1, rule = SlotRespawnRule.AT_SPAWN)
+            rig.moveSpawnsBelowView()
+            rig.kill(rig.second)
+            rig.repeatUpdate(11)
+            val spawn = rig.spawnCenter(rig.second)
+            rig.second.body.setCenter(spawn.x, spawn.y)
+            rig.beamIn(rig.second)
+            rig.second.playPhase shouldBe PlayPhase.IN_PLAY
+
+            rig.killPastBottomEdge()
+            rig.second.currentHealth shouldNotBe 0
+            rig.second.recovery.recovering shouldBe true
+            rig.gameState.getLives(PlayerSlot(1)) shouldBe 1
+
+            rig.second.body.setCenter(235f, -295f)
+            rig.killPastBottomEdge()
+            rig.second.currentHealth shouldBe 0
+        }
+
+        it("waits while the other player is in the air, and after the cap lands on that player's spot") {
+            val rig = RespawnRig(rule = SlotRespawnRule.AT_SPAWN)
+            rig.moveSpawnsBelowView()
+            rig.first.body.setBodySense(BodySense.FEET_ON_GROUND, false)
+            rig.kill(rig.second)
+            rig.repeatUpdate(39)
+            verify(exactly = 0) { rig.engine.spawn(any(), any()) }
+
+            rig.repeatUpdate(2)
+            rig.spawnCenter(rig.second) shouldBe Vector2(200f, 40f)
+            rig.shownSpawns.size shouldBe 0
+        }
+
+        it("moves the view to the slot spawn when no other player is in the world, once for both deaths") {
+            val rig = RespawnRig(rule = SlotRespawnRule.AT_SPAWN)
+            rig.moveSpawnsBelowView()
+            rig.kill(rig.first)
+            rig.kill(rig.second)
+            rig.repeatUpdate(11)
+            rig.spawnProps(rig.first) shouldBe rig.slotSpawns[0]
+            rig.shownSpawns.size shouldBe 1
+            rig.shownSpawns[0].getCenter(Vector2()) shouldBe Vector2(165f, -295f)
+
+            rig.first.existenceState = EntityExistenceState.LIVE
+            rig.center.x = 200f
+            rig.repeatUpdate(1)
+            rig.spawnProps(rig.second) shouldBe rig.slotSpawns[1]
+            rig.shownSpawns.size shouldBe 1
+        }
+
+        it("waits for the other player while it spawns, and does not move the view a second time") {
+            val rig = RespawnRig(rule = SlotRespawnRule.AT_SPAWN)
+            rig.moveSpawnsBelowView()
+            rig.slotSpawns[1].get(ConstKeys.BOUNDS, GameRectangle::class)!!.setX(900f)
+            rig.kill(rig.first)
+            rig.kill(rig.second)
+            rig.repeatUpdate(12)
+            verify(exactly = 1) { rig.engine.spawn(rig.first, any()) }
+            verify(exactly = 0) { rig.engine.spawn(rig.second, any()) }
+
+            rig.first.existenceState = EntityExistenceState.LIVE
+            rig.repeatUpdate(5)
+            verify(exactly = 0) { rig.engine.spawn(rig.second, any()) }
+            rig.shownSpawns.size shouldBe 1
         }
     }
 
