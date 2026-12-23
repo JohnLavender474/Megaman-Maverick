@@ -25,16 +25,20 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCubeBurst
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCubeJunk
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCubeJunkEffect
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCubeJunkField
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCubeJunkPiece
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.utils.GameObjectPools
 
 /**
- * Draws one burst of junk and effects of a cube of the phase 3 mech ([WilyMechCubeJunkField]). It lives on its own, so
- * the junk still lands after its cube is gone. It goes when its last part has gone, and at once on a level reset (a
- * player death), a room change and a gate that opens.
+ * One burst of a cube of the phase 3 mech. It throws the junk pieces as [FallingPiece]s
+ * ([FallingPieceDef.WILY_CUBE_JUNK]; they blink, keep one look and fall off the screen) and draws the effects
+ * ([WilyMechCubeJunkField]). It lives on its own, so the effects still play after the cube is gone. It goes when its
+ * last effect has ended, and at once on a level reset (a player death), a room change and a gate that opens; the
+ * pieces end on their own life and their culling.
  */
 class WilyMechCubeDebris(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, IEventListener {
 
@@ -42,11 +46,10 @@ class WilyMechCubeDebris(services: MegaServices) : MegaGameEntity(services), ISp
         const val TAG = "WilyMechCubeDebris"
 
         /** Over the cube, which is at 9 in the playground. */
-        private const val PIECE_DRAW_VALUE = 10
         private const val EFFECT_DRAW_VALUE = 11
         private const val PX = ConstVals.GAME_PX_PER_NES_PX
-        private val pieceFrames = ObjectMap<WilyMechCubeJunkPiece, Array<TextureRegion>>()
         private val effectFrames = ObjectMap<WilyMechCubeJunkEffect, Array<TextureRegion>>()
+        private val PIECE_KEYS = WilyMechCubeJunkPiece.entries.map { it.region }.toTypedArray()
         private val SPRITE_KEYS = Array(WilyMechCubeJunkField.CAPACITY) { "junk_$it" }
     }
 
@@ -59,17 +62,12 @@ class WilyMechCubeDebris(services: MegaServices) : MegaGameEntity(services), ISp
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
-        if (pieceFrames.isEmpty) {
+        FallingPiece.load(services, PIECE_KEYS, TextureAsset.WILY_FINAL_BOSS)
+        if (effectFrames.isEmpty) {
             val atlas = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source)
             fun strip(region: String) = atlas.findRegion(region)
                 ?: throw IllegalStateException("$TAG: no region $region in the WilyFinalBoss atlas; repack it")
 
-            WilyMechCubeJunkPiece.entries.forEach { piece ->
-                val strip = strip(piece.region)
-                val frames = Array<TextureRegion>()
-                for (i in 0 until 2) frames.add(TextureRegion(strip, i * piece.size, 0, piece.size, piece.size))
-                pieceFrames.put(piece, frames)
-            }
             WilyMechCubeJunkEffect.entries.forEach { effect ->
                 val strip = strip(effect.region)
                 val frames = Array<TextureRegion>()
@@ -88,37 +86,64 @@ class WilyMechCubeDebris(services: MegaServices) : MegaGameEntity(services), ISp
     /**
      * @param spawnProps [ConstKeys.TYPE] the [WilyMechCubeBurst], [ConstKeys.POSITION] where it starts,
      * [ConstKeys.TRAJECTORY] its unit direction, [ConstKeys.DIRECTION] the side that the surface which was hit faces
-     * (absent in the air), [ConstKeys.SURFACE] the game px from the start to that surface, [ConstKeys.ARRAY] the
-     * `FloatArray` of ground heights ([WilyMechCubeJunkField.floors]; copied), [ConstKeys.LEFT] the world x of its
-     * first column, [ConstKeys.MIN] the world y under which a piece is removed, [ConstKeys.INDEX] the seed.
+     * (absent in the air), [ConstKeys.SURFACE] the game px from the start to that surface, [ConstKeys.INDEX] the seed.
      */
     override fun onSpawn(spawnProps: Properties) {
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
         super.onSpawn(spawnProps)
-        val floors = spawnProps.get(ConstKeys.ARRAY, FloatArray::class)!!
-        System.arraycopy(floors, 0, field.floors, 0, WilyMechCubeJunkField.COLUMNS)
-        field.floorsLeft = spawnProps.get(ConstKeys.LEFT, Float::class)!!
-        field.reset(spawnProps.get(ConstKeys.MIN, Float::class)!!)
+        field.reset()
+        val burst = spawnProps.get(ConstKeys.TYPE, WilyMechCubeBurst::class)!!
         val position = spawnProps.get(ConstKeys.POSITION, Vector2::class)!!
         val direction = spawnProps.get(ConstKeys.TRAJECTORY, Vector2::class)!!
+        val seed = spawnProps.get(ConstKeys.INDEX, Int::class)!!
+        throwPieces(burst, position, direction, seed)
         field.spawnBurst(
-            burst = spawnProps.get(ConstKeys.TYPE, WilyMechCubeBurst::class)!!,
+            burst = burst,
             x = position.x,
             y = position.y,
-            directionX = direction.x,
-            directionY = direction.y,
             surface = spawnProps.get(ConstKeys.DIRECTION, Direction::class),
-            surfaceDistance = spawnProps.getOrDefault(ConstKeys.SURFACE, 0f, Float::class),
-            seed = spawnProps.get(ConstKeys.INDEX, Int::class)!!
+            surfaceDistance = spawnProps.getOrDefault(ConstKeys.SURFACE, 0f, Float::class)
         )
         services.events.addListener(this)
+    }
+
+    /** Throws the pieces of [burst] in a fan around [direction], on a line across it. */
+    private fun throwPieces(burst: WilyMechCubeBurst, position: Vector2, direction: Vector2, seed: Int) {
+        val pieces = burst.pieces
+        val angle = MathUtils.atan2(direction.y, direction.x)
+        for (index in 0 until pieces.size) {
+            val offset = WilyMechCubeJunk.fanOffset(
+                index = index,
+                count = pieces.size,
+                seed = seed
+            )
+            val pieceAngle = angle + offset * burst.fan * MathUtils.degreesToRadians
+            val speed = WilyMechCubeJunk.speed(
+                burst = burst,
+                index = index,
+                seed = seed
+            ) * ConstVals.PPM
+            val spread = offset * WilyMechCubeJunk.START_SPREAD_ART_PX * PX
+            FallingPiece.spawn(
+                def = FallingPieceDef.WILY_CUBE_JUNK,
+                key = pieces[index].region,
+                position = GameObjectPools.fetch(Vector2::class).set(
+                    position.x - direction.y * spread,
+                    position.y + direction.x * spread
+                ),
+                velocity = GameObjectPools.fetch(Vector2::class).set(
+                    MathUtils.cos(pieceAngle) * speed,
+                    MathUtils.sin(pieceAngle) * speed + burst.lift * ConstVals.PPM
+                )
+            )
+        }
     }
 
     override fun onDestroy() {
         GameLogger.debug(TAG, "onDestroy()")
         super.onDestroy()
         services.events.removeListener(this)
-        field.reset(0f)
+        field.reset()
     }
 
     override fun onEvent(event: Event) {
@@ -133,27 +158,25 @@ class WilyMechCubeDebris(services: MegaServices) : MegaGameEntity(services), ISp
     private fun defineSpritesComponent(): SpritesComponent {
         val builder = SpritesComponentBuilder()
         for (i in 0 until WilyMechCubeJunkField.CAPACITY) {
-            builder.sprite(SPRITE_KEYS[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, PIECE_DRAW_VALUE)))
+            builder.sprite(SPRITE_KEYS[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, EFFECT_DRAW_VALUE)))
             builder.preProcess { _, sprite -> placeParticle(sprite, i) }
         }
         return builder.build()
     }
 
     private fun placeParticle(sprite: GameSprite, index: Int) {
-        sprite.hidden = index >= field.count || !field[index].shown
+        sprite.hidden = index >= field.count
         if (sprite.hidden) return
         val particle = field[index]
-        val effect = particle.effect
-        val region =
-            if (effect != null) effectFrames[effect][particle.frame] else pieceFrames[particle.piece][particle.frame]
+        val effect = particle.effect!!
+        val region = effectFrames[effect][particle.frame]
         val width = region.regionWidth * PX
         val height = region.regionHeight * PX
         sprite.setRegion(region)
         sprite.setSize(width, height)
         sprite.setOriginCenter()
-        sprite.rotation = particle.drawRotation
+        sprite.rotation = particle.rotation
         sprite.setPosition(onGrid(particle.x) - width / 2f, onGrid(particle.y) - height / 2f)
-        sprite.priority.value = if (effect != null) EFFECT_DRAW_VALUE else PIECE_DRAW_VALUE
     }
 
     private fun onGrid(value: Float) = MathUtils.round(value / PX) * PX

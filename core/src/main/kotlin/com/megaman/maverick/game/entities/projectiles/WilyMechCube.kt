@@ -41,7 +41,6 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCubeBurst
-import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCubeJunkField
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCubePrintSprite
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
@@ -67,7 +66,7 @@ enum class WilyMechCubeState { PRINTING, HOLDING, AIMING, FLYING, BREAKING }
  * [AIM_DUR], then speeds up and flies straight there. It breaks on a player, on a block, when it leaves the room
  * ([ConstKeys.ROOM]; the walls let boss shots pass), and when Mega Man's shots take its [MAX_HEALTH].
  *
- * Each break throws junk ([WilyMechCubeBurst], drawn by a [WilyMechCubeDebris] that outlives the cube): the crash on a
+ * Each break throws junk ([WilyMechCubeBurst], thrown by a [WilyMechCubeDebris] that outlives the cube): the crash on a
  * block is the heavy one, with dust on the surface, a short camera shake and the deep crash sound; the other breaks
  * are lighter and go the way of the hit. A shot that does not break the cube flashes it white, nudges its sprite and
  * knocks 2 pieces off. The junk, the flash, the nudge, the strain before the launch and the afterimage in flight are
@@ -168,7 +167,6 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
     private val hangPoint = Vector2()
     private val mouth = Vector2()
     private val hitDirection = Vector2()
-    private val floors = FloatArray(WilyMechCubeJunkField.COLUMNS)
     private val probeArea = GameRectangle()
     private lateinit var groundProbe: GroundProbe
     private var target: IBodyEntity? = null
@@ -396,10 +394,7 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
         }
     }
 
-    /**
-     * Spawns the [WilyMechCubeDebris] of [burst]. It reads the ground once here, one tile column at a time around the
-     * cube: the highest ground top at or under the cube's center, or a wall when the column is solid at that height.
-     */
+    /** Spawns the [WilyMechCubeDebris] of [burst], which throws the junk and draws the effects. */
     private fun throwJunk(
         burst: WilyMechCubeBurst,
         from: Vector2,
@@ -407,43 +402,11 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
         surface: Direction?,
         surfaceDistance: Float
     ) {
-        val center = body.getCenter()
-        val ppm = ConstVals.PPM.toFloat()
-        val left = (MathUtils.floor(center.x / ppm) - WilyMechCubeJunkField.COLUMNS / 2) * ppm
-        val bottom = minOf(room.getY(), center.y) - ppm
-        for (column in 0 until WilyMechCubeJunkField.COLUMNS) {
-            val x = left + column * ppm + 1f
-            probeArea.set(
-                x = x,
-                y = bottom,
-                width = ppm - 2f,
-                height = center.y - bottom
-            )
-            var floor = groundProbe.findGroundSurface(
-                area = probeArea,
-                direction = Direction.UP
-            )
-            if (floor == GroundProbe.NO_GROUND) {
-                probeArea.set(
-                    x = x,
-                    y = center.y - 1f,
-                    width = ppm - 2f,
-                    height = 2f
-                )
-                floor =
-                    if (groundProbe.overlapsBlockingSolid(probeArea)) WilyMechCubeJunkField.WALL
-                    else WilyMechCubeJunkField.NO_GROUND
-            }
-            floors[column] = floor
-        }
         val spawnProps = props(
             ConstKeys.TYPE pairTo burst,
             ConstKeys.POSITION pairTo from,
             ConstKeys.TRAJECTORY pairTo direction,
             ConstKeys.SURFACE pairTo surfaceDistance,
-            ConstKeys.ARRAY pairTo floors,
-            ConstKeys.LEFT pairTo left,
-            ConstKeys.MIN pairTo bottom,
             ConstKeys.INDEX pairTo burstCount++
         )
         if (surface != null) spawnProps.put(

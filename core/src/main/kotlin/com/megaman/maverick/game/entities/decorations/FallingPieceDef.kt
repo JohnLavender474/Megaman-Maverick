@@ -117,6 +117,23 @@ enum class FallingPieceDef(
         cullable = true,
         poses = 4,
         snapToNesGrid = true
+    ),
+
+    /**
+     * A junk piece of a broken `WilyMechCube`: it keeps its upright look (frame 0 of its 2-frame strip), blinks from the
+     * first frame like [DEBRIS], and falls through the floor and off the screen.
+     */
+    WILY_CUBE_JUNK(
+        gravity = -35f,
+        fallClamp = 12f,
+        frictionX = false,
+        jitter = 0f,
+        size = FallingPieceSize.RegionScale(TickFrames.SCALE),
+        spin = null,
+        blink = 0.033f,
+        cullable = true,
+        poses = 2,
+        snapToNesGrid = true
     )
 }
 

@@ -142,7 +142,7 @@ class FallingPieceTest : DescribeSpec({
         FallingPieceDef.BLOCK_CHIP, FallingPieceDef.ASTEROID_CHIP -> BlockPieceColor.GOLD.chipKeys[0]
         FallingPieceDef.WOOD_CRATE -> FallingPiece.WOOD_CRATE_REGIONS[3]
         FallingPieceDef.MOON_HEAD_LARGE, FallingPieceDef.MOON_HEAD_SMALL -> DEBRIS_KEY
-        FallingPieceDef.WILY_PLATFORM_CHUNK -> DEBRIS_KEY
+        FallingPieceDef.WILY_PLATFORM_CHUNK, FallingPieceDef.WILY_CUBE_JUNK -> DEBRIS_KEY
     }
 
     fun expectedSize(def: FallingPieceDef) = when (def) {
@@ -151,6 +151,7 @@ class FallingPieceTest : DescribeSpec({
         FallingPieceDef.WOOD_CRATE -> 6f to 6f
         FallingPieceDef.MOON_HEAD_LARGE, FallingPieceDef.MOON_HEAD_SMALL -> REGION_WIDTH * 2f to REGION_HEIGHT * 2f
         FallingPieceDef.WILY_PLATFORM_CHUNK -> REGION_WIDTH / 4 * 2f to REGION_HEIGHT * 2f
+        FallingPieceDef.WILY_CUBE_JUNK -> REGION_WIDTH / 2 * 2f to REGION_HEIGHT * 2f
     }
 
     fun expectStartOf(piece: FallingPiece, def: FallingPieceDef) {
@@ -399,7 +400,8 @@ class FallingPieceTest : DescribeSpec({
         }
 
         val moonDefs = listOf(FallingPieceDef.MOON_HEAD_LARGE, FallingPieceDef.MOON_HEAD_SMALL)
-        val culledDefs = moonDefs + FallingPieceDef.INTRO_BOSS_SHARD + FallingPieceDef.WILY_PLATFORM_CHUNK
+        val culledDefs = moonDefs + FallingPieceDef.INTRO_BOSS_SHARD + FallingPieceDef.WILY_PLATFORM_CHUNK +
+            FallingPieceDef.WILY_CUBE_JUNK
         val otherDefs = FallingPieceDef.entries - culledDefs.toSet()
 
         moonDefs.forEach { def ->
