@@ -61,7 +61,7 @@ class PartnerSpot(private val spots: WarpSpotTest, private val view: CameraView,
             player.isBehaviorActive(BehaviorType.CLIMBING)
     }
 
-    private fun isFullyInView(area: GameRectangle) =
+    fun isFullyInView(area: GameRectangle) =
         area.getX() >= viewCenter.x - view.viewWidth / 2f && area.getMaxX() <= viewCenter.x + view.viewWidth / 2f &&
             area.getY() >= viewCenter.y - view.viewHeight / 2f && area.getMaxY() <= viewCenter.y + view.viewHeight / 2f
 }

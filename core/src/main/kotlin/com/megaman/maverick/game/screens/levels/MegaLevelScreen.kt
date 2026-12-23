@@ -109,6 +109,7 @@ import com.megaman.maverick.game.screens.levels.respawn.DeathFadeOut
 import com.megaman.maverick.game.screens.levels.respawn.RespawnContext
 import com.megaman.maverick.game.screens.levels.respawn.RespawnRoutine
 import com.megaman.maverick.game.screens.levels.respawn.SlotRespawn
+import com.megaman.maverick.game.screens.levels.respawn.SpawnViewReset
 import com.megaman.maverick.game.screens.levels.spawns.PlayerCheckpointManager
 import com.megaman.maverick.game.screens.levels.spawns.slotSpawnProps
 import com.megaman.maverick.game.screens.levels.stats.BossHealthHandler
@@ -229,6 +230,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
     private lateinit var cameraScroll: CameraScroll
     private var viewEdges: CameraViewEdges? = null
     private var slotRespawn: SlotRespawn? = null
+    private lateinit var spawnViewReset: SpawnViewReset
     private var gateRunning = false
     private var playersFocus: PlayersFocus? = null
     private var roomExits: CameraRoomExits? = null
@@ -387,16 +389,24 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
             viewEdgesOn
         ) else null
         this.viewEdges = viewEdges
+        spawnViewReset = SpawnViewReset(
+            controller = game.cameraController,
+            follow = cameraFollow,
+            roomBounds = roomBounds,
+            events = game.events
+        )
         val slotRespawnRule = game.services.rules.slotRespawn
         slotRespawn = if (slotRespawnRule != SlotRespawnRule.OFF && viewEdges != null) SlotRespawn(
-            game.services,
-            slotRespawnRule,
-            partnerSpot,
-            Array(game.players.capacity) { BeamDown(game.assets) { game.addDrawable(it) } },
-            ::slotRespawnProps
-        ) {
-            !respawn.finished || game.levelState.roomTransition || game.cameraView.rotating || gateRunning
-        } else null
+            services = game.services,
+            rule = slotRespawnRule,
+            spots = partnerSpot,
+            beams = Array(game.players.capacity) { BeamDown(game.assets) { game.addDrawable(it) } },
+            spawnProps = ::slotRespawnProps,
+            showSpawn = spawnViewReset::showSpawn,
+            hold = {
+                !respawn.finished || game.levelState.roomTransition || game.cameraView.rotating || gateRunning
+            }
+        ) else null
         val playersFocus = viewEdges?.let { edges ->
             PlayersFocus(game.players, game.cameraView, game.services.rules.viewEdges, viewEdgesOn) { edges.isHeld(it) }
         }
@@ -921,6 +931,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
 
             backgrounds.forEach { it.update(delta) }
             game.cameraController.update(delta)
+            spawnViewReset.settleView()
 
             val timeSinceLastFloatingPoints = game.levelState.timeSinceLastFloatingPoints
             game.levelState.timeSinceLastFloatingPoints = timeSinceLastFloatingPoints + delta
