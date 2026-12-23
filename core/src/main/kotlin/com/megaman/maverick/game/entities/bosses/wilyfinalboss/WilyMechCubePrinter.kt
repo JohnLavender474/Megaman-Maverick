@@ -14,7 +14,7 @@ enum class WilyMechCubePrinterPhase { OFF, TELL, PRINT, CLOSE }
 class WilyMechCubePrinter {
 
     companion object {
-        /** As long as the vein pulse, which it runs with. */
+        /** The standard printer warm-up, before it starts to make a cube. */
         const val TELL_DUR = 0.6f
 
         /** The emitter, in art px of the standing mech: the middle of the slit between the skull and the parted plate. */
@@ -30,6 +30,7 @@ class WilyMechCubePrinter {
     var phase = WilyMechCubePrinterPhase.OFF
         private set
 
+    private var tellDuration = TELL_DUR
     private var time = 0f
     private var nextTickTime = 0f
     private var cubesOrdered = false
@@ -46,14 +47,15 @@ class WilyMechCubePrinter {
     /** The light in the slit, 0 to 1: it grows in the tell and is full while the mouth prints. */
     val glow: Float
         get() = when (phase) {
-            WilyMechCubePrinterPhase.TELL -> (time / TELL_DUR).coerceAtMost(1f)
+            WilyMechCubePrinterPhase.TELL -> (time / tellDuration).coerceAtMost(1f)
             WilyMechCubePrinterPhase.PRINT -> 1f
             else -> 0f
         }
 
     /** Returns true when the tell starts, false when it already runs. */
-    fun startTell(): Boolean {
+    fun startTell(duration: Float = TELL_DUR): Boolean {
         if (phase == WilyMechCubePrinterPhase.TELL) return false
+        tellDuration = duration
         enterPhase(WilyMechCubePrinterPhase.TELL)
         cubesOrdered = false
         return true
@@ -65,7 +67,7 @@ class WilyMechCubePrinter {
      */
     fun startPrint(): Float {
         cubesOrdered = true
-        return max(0f, TELL_DUR - time)
+        return max(0f, tellDuration - time)
     }
 
     /** @param cubesPrinting true while a cube is not finished. Returns true when a print tick sounds. */
@@ -74,7 +76,7 @@ class WilyMechCubePrinter {
         time += delta
         when (phase) {
             WilyMechCubePrinterPhase.TELL ->
-                if (cubesOrdered && time >= TELL_DUR) enterPhase(WilyMechCubePrinterPhase.PRINT)
+                if (cubesOrdered && time >= tellDuration) enterPhase(WilyMechCubePrinterPhase.PRINT)
 
             WilyMechCubePrinterPhase.PRINT -> if (!cubesPrinting) close()
             else -> if (time >= PLATE_FRAME_DUR) enterPhase(WilyMechCubePrinterPhase.OFF)
