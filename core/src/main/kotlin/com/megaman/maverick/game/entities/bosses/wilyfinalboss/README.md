@@ -328,17 +328,25 @@ stateDiagram-v2
   - The old impact did not show: its dust was one 32 px strip, most of it for 0.08 s, drawn in white over the white
     fist on a wall and 16 art px too low, inside the tiles, on the ground; and its shake moved the view by 1 art px
     for one frame, 4 times.
-  - At the hit: 8 dust puffs that spread along the surface up to 55 art px to each side and clear in 0.46 s, 8 chunks
-    in the colours of the room's tiles that fly off the surface, fall, bounce twice and go (1.2 s at most), a rumble
-    under the thwomp, and a shake along the course: the view jumps each frame by 3, then 2, then 1 art px, 0.28 s in
-    all. The level takes no shake while another one runs, so each step ends before the next one starts.
-  - While the fist is stuck: a collar of rubble lies on the line where the fist and the surface meet, and a puff or a
-    crumb trickles from it every 0.3 s (0.1 s in the rattle).
-  - At the pull-out: 4 small puffs, 5 chunks, the 1 art px shake, and the collar breaks up and leaves a crack mark that
-    fades in 3 steps over 1.6 s.
-  - The surface is known per part of the fist's edge. A collar is never wider than the block under it (a bump is
-    narrower than a fist), never lies over a higher block beside it, and a low hit on a wall has two: one on the wall
-    step that stops the fist, one on the wall over the step, where the knuckles end 2 art px short of the wall.
+  - At the hit: 13 dust puffs in three sizes (28, 18 and 8 art px across; owner, 2026-12-23: the puffs must be large
+    enough to hide the seam) that spread along the surface up to 55 art px to each side. A second wave comes 0.08 to
+    0.12 s later, so the seam is covered for 0.75 s; a big puff lasts 0.63 s. 12 chunks in the colours of the room's
+    tiles fly off the surface, fall, bounce twice and go (1.2 s at most), with a rumble under the thwomp, and a shake
+    along the course: the view jumps each frame by 3, then 2, then 1 art px, 0.28 s in all. The level takes no shake
+    while another one runs, so each step ends before the next one starts.
+  - While the fist is stuck: a collar of rubble lies on the line where the fist and the surface meet, and a haze
+    hangs on it: a puff or a crumb trickles from it every 0.1 s (0.05 s in the rattle), 2 puffs of the middle or the
+    small size per crumb. The haze is low (18 art px at most), so the fist over it stays readable.
+  - At the pull-out: 2 big and 4 middle puffs, 5 chunks, the 1 art px shake, and the collar breaks up and leaves a
+    crack mark that fades in 3 steps over 1.6 s.
+  - The surface is known per part of the fist's edge, and each part gets the smashed look at its own height (owner,
+    2026-12-23: on uneven ground only the part that stopped the fist had it). A ground hit cuts the ground within the
+    collar's width (64 art px) where its height changes. The part that stops the fist has the collar. A lower part
+    beside it (the floor beside a bump) has its own collar; under the fist that is a heap (`impact_heap`), at least
+    9 art px high, which fills the 6 art px between the knuckles and the floor, with one more big puff. A higher part
+    that the fist goes behind (a bump or a wall step beside the hit) has a collar on its top, only where the fist
+    overlaps it. A low hit on a wall has two: one on the wall step that stops the fist, one on the wall over the
+    step, where the knuckles end 2 art px short of the wall.
   - Each fist has its own rubble entity, so the hits of two fists never take each other's slots. It runs on its own
     clock, also in a freeze of the boss; it goes on a level reset, and after its fist is gone (destroyed, defeat,
     player death) once its last piece has gone. The art turns only in quarter turns.
