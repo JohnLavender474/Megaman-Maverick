@@ -2,9 +2,13 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 /**
  * The two looks of a live phase 3 fist (owner, 2026-12-23), their frames and their clocks. Blue is calm: the plain lit
- * art and a slow blue rocket glow; the hold before a launch flashes white and flares the blue glow. Red is violent: from the rocket's
- * ignition until the fist sticks, its body strobes white-hot and red, an aura that changes shape each frame burns
- * around it, and the jet takes the place of the glow. Red starts with the white-hot frame and the jet's burst.
+ * art and a blue rocket flame that streams fast from the nozzle, as of a rocket that holds itself in the air; the hold
+ * before a launch flashes white and flares the blue flame. Red is violent: from the rocket's ignition until the fist
+ * sticks, its body strobes white-hot and red, an aura that changes shape each frame burns around it, and the jet takes
+ * the place of the glow. Red starts with the white-hot frame and the jet's burst.
+ *
+ * The tempo rises with the danger: the calm flame steps every 3 frames of the game and is the shortest, the flare is
+ * faster and longer, and the red jet is the fastest and the longest.
  *
  * Red covers the whole fist, and the aura burns on every side of it, over the top too: each side of a red fist hurts.
  */
@@ -35,9 +39,12 @@ object WilyMechFistGlowLook {
     /** One step of the red look: 2 frames of the game. */
     private const val STROBE_FRAME_DUR = 0.03f
 
-    /** The blue glow: [GLOW_FRAMES] calm frames, then as many of the flare of a tell. */
-    const val GLOW_FRAMES = 4
-    private const val CALM_GLOW_FRAME_DUR = 0.2f
+    /**
+     * The blue glow, a flame that leaves the nozzle backward: [GLOW_FRAMES] calm frames, then as many of the flare of
+     * a tell. Each set is one loop of a stream, so the frames show in their order.
+     */
+    const val GLOW_FRAMES = 6
+    private const val CALM_GLOW_FRAME_DUR = 0.05f
     private const val FLARE_GLOW_FRAME_DUR = 0.04f
 
     /** The white flash of a hold: slow at first, then over twice as fast until the fist turns red. */

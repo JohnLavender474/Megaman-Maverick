@@ -1657,7 +1657,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         }
     }
 
-    /** The glow: at (-8, -11) art px from a side fist's cell (right fist: +40), at (-11, -8) from a down fist's. */
+    /**
+     * The glow: at (-20, -11) art px from a side fist's cell (right fist: +52), at (-11, -20) from a down fist's, so
+     * the nozzle's mouth is 24 art px into the glow's cell and the flame has that much room behind the fist.
+     */
     private fun placeGlow(sprite: GameSprite) {
         sprite.hidden = !glowShown()
         if (sprite.hidden) return
@@ -1673,7 +1676,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             placeArt(
                 sprite = sprite,
                 artX = cell.x - 11f,
-                artY = cell.y - 8f,
+                artY = cell.y - 20f,
                 width = GLOW_CELL_LONG,
                 height = GLOW_CELL_SHORT
             )
@@ -1682,7 +1685,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             sprite.setRegion(sideGlowFrames[frame])
             placeArt(
                 sprite = sprite,
-                artX = cell.x + if (side == WilyMechSide.LEFT) -8f else 40f,
+                artX = cell.x + if (side == WilyMechSide.LEFT) -20f else 52f,
                 artY = cell.y - 11f,
                 width = GLOW_CELL_SHORT,
                 height = GLOW_CELL_LONG
