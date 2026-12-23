@@ -9,7 +9,7 @@ enum class WilyMechRamKind { LEVEL, DIVE }
 /**
  * The course of one ram of a phase 3 fist, in art px ([WilyMechFistMotion]): where the fist lines up, and the place
  * that it flies to in a straight line. A level course ([lockLevel]) is never higher than [MIN_CENTER_Y], well under a
- * fist that moved away, and never lower than the low punch lane, whose fist clears the floor bumps. A dive ([lockDive])
+ * fist that moved away, and never lower than the low punch lane. A dive ([lockDive])
  * crosses the room downward, and is under the moved-away fist of the other side before it reaches it.
  */
 class WilyMechFistRam {
