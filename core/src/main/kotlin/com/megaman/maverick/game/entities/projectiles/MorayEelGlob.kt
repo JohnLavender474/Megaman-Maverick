@@ -45,6 +45,7 @@ import com.megaman.maverick.game.world.body.BodyFixtureDef
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
+import com.megaman.maverick.game.world.body.getEntity
 
 class MorayEelGlob(services: MegaServices) : AbstractProjectile(services, size = Size.SMALL), IAnimatedEntity {
 
