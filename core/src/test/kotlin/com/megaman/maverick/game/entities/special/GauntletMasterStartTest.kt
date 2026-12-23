@@ -167,12 +167,19 @@ class GauntletMasterStartTest : DescribeSpec({
         }
 
         it("keeps the wave when the room is its own") {
+            val unlocks = countUnlocks()
             moveTo("gauntlet")
             val before = stars()
 
             moveTo("gauntlet")
 
             stars() shouldBe before
+            // A star whose map object id is alive does not spawn again, so a restarted wave is empty and unlocks.
+            unlocks() shouldBe 0
+            before.first().destroy()
+            engine.update(0f)
+            engine.update(0f)
+            unlocks() shouldBe 1
         }
 
         it("stays cleared") {
