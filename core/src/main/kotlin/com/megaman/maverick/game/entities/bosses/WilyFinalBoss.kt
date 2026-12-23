@@ -4475,7 +4475,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         private val breakReactionTimer = Timer(Phase2ConstVals.BREAK_REACTION_DURATION).setToEnd()
         private var chargingUp = false
-        /** The barrels live from the phase 2 start to a reset, a respawn or the boss's end; phase 3 keeps them. */
+        /**
+         * The barrels live from the phase 2 start to a reset, a respawn or the boss's end; phase 3 keeps them, and the
+         * stand-up makes them whole ([mendBarrels]).
+         */
         // The side barrels: they live from the phase start to the phase 3 start, also through the transition
         var leftBarrel: WilyCapsuleBarrel? = null
             private set
@@ -6371,7 +6374,30 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 else -> false
             }
 
-        /** A level reset, a respawn or the boss's end: the barrels go, whole or broken; phase 3 keeps them. */
+        /**
+         * The stand-up's blink: each broken barrel shows its new one [time] seconds into the blink
+         * ([WilyCapsuleBarrel.mendBlink]).
+         */
+        fun blinkBarrelsIn(time: Float) {
+            leftBarrel?.mendBlink(time)
+            rightBarrel?.mendBlink(time)
+            bottomBarrel?.mendBlink(time)
+        }
+
+        /**
+         * The end of the stand-up's blink: every barrel is whole with full health ([WilyCapsuleBarrel.completeMend]).
+         * Returns true when one was broken or damaged, so that the caller plays the complete sound once.
+         */
+        fun mendBarrels(): Boolean {
+            val mended = leftBarrel?.needsMending() == true || rightBarrel?.needsMending() == true ||
+                bottomBarrel?.needsMending() == true
+            leftBarrel?.completeMend()
+            rightBarrel?.completeMend()
+            bottomBarrel?.completeMend()
+            return mended
+        }
+
+        /** A level reset, a respawn or the boss's end: the barrels go, whole or broken; the stand-up mends them. */
         fun removeBarrels() {
             leftBarrel?.destroy()
             leftBarrel = null
@@ -8181,6 +8207,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 }
             if (WilyMechStandUp.beatIn(WilyMechStandUp.DOCK_TIME, from, to))
                 requestToPlaySound(SoundAsset.POUND_SOUND, false)
+            updateBarrels(from, to)
             for (i in 0 until WilyMechVeins.PORT_JOINTS.size)
                 if (WilyMechStandUp.beatIn(veinPlugTime(WilyMechVeins.PORT_JOINTS[i]), from, to))
                     requestToPlaySound(SoundAsset.ELECTRIC_1_SOUND, false)
@@ -8195,6 +8222,19 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (to > WilyMechStandUp.PLATE_CLOSE_TIME) phase3Handler.updateJawPlate(delta)
 
             if (to >= WilyMechStandUp.END) state = WilyPhaseTransState.END
+        }
+
+        /**
+         * Phase 3 starts with whole barrels: the broken ones blink in from [WilyMechStandUp.BARRELS_BLINK_TIME], as a
+         * respawn does, and at [WilyMechStandUp.BARRELS_MENDED_TIME] every barrel is whole, with one complete sound.
+         * The beat of the end falls in the tick that covers it, so the barrels are whole before the stand-up ends,
+         * however long a tick is.
+         */
+        private fun updateBarrels(from: Float, to: Float) {
+            if (WilyMechStandUp.beatIn(WilyMechStandUp.BARRELS_MENDED_TIME, from, to)) {
+                if (phase2Handler.mendBarrels()) requestToPlaySound(SoundAsset.CAPSULE_RECOVER_SOUND, false)
+            } else if (to > WilyMechStandUp.BARRELS_BLINK_TIME && to < WilyMechStandUp.BARRELS_MENDED_TIME)
+                phase2Handler.blinkBarrelsIn(to - WilyMechStandUp.BARRELS_BLINK_TIME)
         }
 
         /**

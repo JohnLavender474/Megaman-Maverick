@@ -2,13 +2,15 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
+import com.megaman.maverick.game.entities.hazards.WilyCapsuleBarrel
 import kotlin.math.sqrt
 
 /**
  * The timeline of the phase 2 to 3 transition, in seconds from its start: the capsule drifts to the dock, the mech
- * rises in 3 heaves (lying silhouette to standing in shadow), the capsule docks, the veins grow out and plug in, the
- * light levels step up to lit with a white screen flash, the fists smash the room flat (the two arena platforms, the
- * bumps of the floor and the wall steps) and return to rest, and the jaw plate closes. Nothing in it hurts: the boss
+ * rises in 3 heaves (lying silhouette to standing in shadow), the capsule docks and its broken barrels blink in whole,
+ * the veins grow out and plug in, the light levels step up to lit with a white screen flash, the fists smash the room
+ * flat (the two arena platforms, the bumps of the floor and the wall steps) and return to rest, and the jaw plate
+ * closes. Nothing in it hurts: the boss
  * and the fists keep every fixture off until [END]. The fists stay dormant in the lit mech, also for the smash, and
  * power on while the plate closes ([FIST_POWER_ON_TIME]).
  */
@@ -23,6 +25,17 @@ object WilyMechStandUp {
 
     /** The neck meets the capsule as the rise ends. */
     const val DOCK_TIME = RISE_END
+
+    /**
+     * The barrels of the capsule blink in as the neck meets the capsule (owner, 2026-12-23: "The barrels should always
+     * become fixed at the beginning of a phase"): the capsule sits at the dock, still, from [DRIFT_DUR], and no heave
+     * shakes the camera any more. The blink is the one of the fight ([WilyCapsuleBarrel.BLINK_IN_DURATION]). At its
+     * end, [BARRELS_MENDED_TIME], every barrel is whole with full health, also one that was only damaged, and the
+     * complete sound plays once. It ends at [LINK_END], before the light steps up and the smash draw the eye, and
+     * [END] is 3.3 s later.
+     */
+    const val BARRELS_BLINK_TIME = DOCK_TIME
+    const val BARRELS_MENDED_TIME = BARRELS_BLINK_TIME + WilyCapsuleBarrel.BLINK_IN_DURATION
 
     const val LINK_START = DOCK_TIME
     const val LINK_DUR = 1f
