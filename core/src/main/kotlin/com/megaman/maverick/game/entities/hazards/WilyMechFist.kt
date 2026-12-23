@@ -64,8 +64,8 @@ import com.megaman.maverick.game.entities.contracts.IHazard
 import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
+import com.megaman.maverick.game.entities.decorations.WilyMechFistExplosion
 import com.megaman.maverick.game.entities.decorations.WilyMechFistRubble
-import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.events.EventType
@@ -104,7 +104,8 @@ enum class WilyMechFistState {
  * same states it takes damage from Mega Man's shots, on its whole art. A stuck fist shows neither: it is safe and takes
  * no damage; it rattles for [PULL_OUT_DUR] before it pulls out. A hit and a pull-out throw dust and chunks, and rubble
  * lies around the stuck fist ([WilyMechFistRubble], which this fist spawns and tells; [hitSurface]). A fist whose
- * health runs out [explode]s, and so does one that the boss defeats; a plain `destroy()` is silent.
+ * health runs out [explode]s, and so does one that the boss defeats (its own [WilyMechFistExplosion], which outlives
+ * it); a plain `destroy()` is silent.
  *
  * The top of a side fist is stood on (owner, 2026-12-23; [WilyMechFistTop], [standable]): it never hurts, it carries a
  * rider, and it catches Mega Man at the top of his jump. No platform is drawn: the top keeps its lit art, and the rest
@@ -175,7 +176,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private const val DUST_FRAMES = 4
         private const val DUST_CELL_SIZE = 32
 
-        /** The small shake of a settled replacement and of a destroyed fist: a 1 art px step each interval. */
+        /** The small shake of a settled replacement: a 1 art px step each interval. */
         private const val IMPACT_SHAKE_INTERVAL = 0.05f
         private const val IMPACT_SHAKE = 0.002f
         private const val SETTLE_SHAKE_DUR = 0.15f
@@ -199,32 +200,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private const val TURN_BLINK_INTERVAL = 0.04f
 
         /**
-         * A destroyed fist ([explode]): a shake, and [BURST_OFFSETS] small blasts one after another, on top of the
-         * explosion at its center. The blasts never hurt.
+         * The shake of a destroyed fist ([explode]), on both axes: stronger than a hit's first step and shorter than
+         * its 3 steps (4, then 2 art px; 0.18 s in all), since it is the player's reward.
          */
-        private const val EXPLODE_SHAKE_DUR = 0.15f
-        private const val BURST_INTERVAL = 0.06f
-
-        /** Where each burst blast goes, as (x, y) fractions of the fist's width and height from its center. */
-        private val BURST_OFFSETS = floatArrayOf(-0.3f, -0.25f, 0.3f, 0.2f, 0.05f, 0.3f)
-
-        /** The width in tiles of a burst blast: half of the explosion at the fist's center. */
-        private const val BURST_BLAST_SIZE = Explosion.DEFAULT_SIZE / 2f
-
-        /**
-         * A harmless explosion of [size] tiles at ([x], [y]) in game px: it needs no fist, so a delayed run can spawn
-         * it.
-         */
-        private fun spawnBlast(x: Float, y: Float, size: Float) {
-            val explosion = MegaEntityFactory.fetch(Explosion::class)!!
-            explosion.spawn(
-                props(
-                    ConstKeys.POSITION pairTo Vector2(x, y),
-                    ConstKeys.SIZE pairTo size,
-                    ConstKeys.DAMAGER pairTo false
-                )
-            )
-        }
+        private val EXPLODE_SHAKE_STEPS = floatArrayOf(4f, 2f)
 
         private val SOCKET_SPARK_KEYS = kotlin.Array(WilyMechFistRespawn.SPARKS) { "socket_spark_$it" }
         private val SOCKET_STEAM_KEYS = kotlin.Array(WilyMechFistRespawn.STEAMS) { "socket_steam_$it" }
@@ -1032,24 +1011,36 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     }
 
     /**
-     * The steps of [HIT_SHAKE_STEPS] from [firstStep] on. The later steps are delayed runs of the game, as the blasts
-     * of [explode] are.
+     * The steps of [HIT_SHAKE_STEPS] from [firstStep] on, along the fist's course.
      */
-    private fun shakeFromHit(firstStep: Int) {
-        val vertical = pose == WilyMechFistPose.DOWN
-        for (step in firstStep until HIT_SHAKE_STEPS.size) {
-            val amount = HIT_SHAKE_STEPS[step] * ConstVals.GAME_PX_PER_NES_PX / (ConstVals.PPM * ConstVals.PPM)
+    private fun shakeFromHit(firstStep: Int) = shakeInSteps(
+        steps = HIT_SHAKE_STEPS,
+        firstStep = firstStep,
+        vertical = pose == WilyMechFistPose.DOWN,
+        bothAxes = false
+    )
+
+    /**
+     * Shakes the view by each of [steps] (art px) from [firstStep] on, each for [HIT_SHAKE_STEP_DUR],
+     * [HIT_SHAKE_STEP_GAP] apart. The later steps are delayed runs of the game, so they go on after the fist is
+     * destroyed.
+     */
+    private fun shakeInSteps(steps: FloatArray, firstStep: Int, vertical: Boolean, bothAxes: Boolean) {
+        for (step in firstStep until steps.size) {
+            val amount = steps[step] * ConstVals.GAME_PX_PER_NES_PX / (ConstVals.PPM * ConstVals.PPM)
             if (step == firstStep) shake(
                 duration = HIT_SHAKE_STEP_DUR,
                 vertical = vertical,
                 amount = amount,
-                interval = 0f
+                interval = 0f,
+                bothAxes = bothAxes
             ) else MegaUtilMethods.delayRun(services, HIT_SHAKE_STEP_GAP * (step - firstStep)) {
                 shake(
                     duration = HIT_SHAKE_STEP_DUR,
                     vertical = vertical,
                     amount = amount,
-                    interval = 0f
+                    interval = 0f,
+                    bothAxes = bothAxes
                 )
             }
         }
@@ -1057,21 +1048,22 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /**
      * Shakes the view to one side, then the other, each [interval] (0: each frame), by [amount] in the unit of the
-     * game's other shakes: game px / PPM squared. The level moves the view for one frame per step, and takes no shake
-     * while another one runs.
+     * game's other shakes: game px / PPM squared; on the x or the y axis, or on both with [bothAxes]. The level moves
+     * the view for one frame per step, and takes no shake while another one runs.
      */
     private fun shake(
         duration: Float,
         vertical: Boolean,
         amount: Float = IMPACT_SHAKE,
-        interval: Float = IMPACT_SHAKE_INTERVAL
+        interval: Float = IMPACT_SHAKE_INTERVAL,
+        bothAxes: Boolean = false
     ) = services.events.submitEvent(
         Event(
             EventType.SHAKE_CAM, props(
                 ConstKeys.DURATION pairTo duration,
                 ConstKeys.INTERVAL pairTo interval,
-                ConstKeys.X pairTo if (vertical) 0f else amount * ConstVals.PPM,
-                ConstKeys.Y pairTo if (vertical) amount * ConstVals.PPM else 0f
+                ConstKeys.X pairTo if (vertical && !bothAxes) 0f else amount * ConstVals.PPM,
+                ConstKeys.Y pairTo if (vertical || bothAxes) amount * ConstVals.PPM else 0f
             )
         )
     )
@@ -1149,10 +1141,11 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     }
 
     /**
-     * Destroys the fist with a blast (the boss calls it at the mech's defeat, and the fist itself when its health runs
-     * out): the explosion at its center, a 0.15 s shake, and [BURST_OFFSETS] small blasts over its body, [BURST_INTERVAL]
-     * apart. The blasts are delayed runs of the game, not of this entity, so they go on after it is destroyed, and none
-     * of them hurts. A plain `destroy()` makes none of it.
+     * Destroys the fist with its explosion (the boss calls it at the mech's defeat, and the fist itself when its health
+     * runs out): a [WilyMechFistExplosion] where the fist is (the crack, the blast, the embers and the junk pieces),
+     * the blast sounds, and the shake of [EXPLODE_SHAKE_STEPS]. The explosion is its own entity and the later shake
+     * step is a delayed run of the game, so both go on after the fist is destroyed, and none of it hurts. A plain
+     * `destroy()` makes none of it.
      */
     fun explode() {
         if (!existenceState.liveAfterUpdate) return
@@ -1161,32 +1154,28 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             return
         }
         GameLogger.debug(TAG, "explode(): side=$side")
-        val blastCenter = body.getCenter()
-        val centerX = blastCenter.x
-        val centerY = blastCenter.y
-        spawnBlast(
-            x = centerX,
-            y = centerY,
-            size = Explosion.DEFAULT_SIZE
+        val position = WilyMechFistMotion.toGame(
+            room = room,
+            artX = center.x,
+            artY = center.y,
+            out = GameObjectPools.fetch(Vector2::class)
         )
+        MegaEntityFactory.fetch(WilyMechFistExplosion::class)!!.spawn(
+            props(
+                ConstKeys.POSITION pairTo position,
+                ConstKeys.TYPE pairTo pose,
+                ConstKeys.SIDE pairTo side,
+                WilyMechFistExplosion.STUCK pairTo (state == WilyMechFistState.STUCK)
+            )
+        )
+        services.audio.playSound(SoundAsset.WILY_BOMB_BLAST_SOUND, false)
         services.audio.playSound(SoundAsset.EXPLOSION_2_SOUND, false)
-        shake(
-            duration = EXPLODE_SHAKE_DUR,
-            vertical = pose == WilyMechFistPose.DOWN
+        shakeInSteps(
+            steps = EXPLODE_SHAKE_STEPS,
+            firstStep = 0,
+            vertical = false,
+            bothAxes = true
         )
-        val width = body.getWidth()
-        val height = body.getHeight()
-        for (i in 0 until BURST_OFFSETS.size / 2) {
-            val x = centerX + BURST_OFFSETS[i * 2] * width
-            val y = centerY + BURST_OFFSETS[i * 2 + 1] * height
-            MegaUtilMethods.delayRun(services, BURST_INTERVAL * (i + 1)) {
-                spawnBlast(
-                    x = x,
-                    y = y,
-                    size = BURST_BLAST_SIZE
-                )
-            }
-        }
         destroy()
     }
 

@@ -135,6 +135,8 @@ decorations.WhiteBurst: WhiteBurst
 decorations.WilyFlightArrow: WilyFlightArrow
 decorations.WilyGenerator: WilyGenerator
 decorations.WilyMechCubeDebris: WilyMechCubeDebris
+decorations.WilyMechFistExplosion: WilyMechFistExplosion
+decorations.WilyMechFistRubble: WilyMechFistRubble
 decorations.WilyShipDebris: WilyShipDebris
 decorations.WilySkullHead: WilySkullHead
 decorations.WindyGrass: WindyGrass

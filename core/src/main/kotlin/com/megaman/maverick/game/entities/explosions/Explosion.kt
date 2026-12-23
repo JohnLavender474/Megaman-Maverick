@@ -52,19 +52,12 @@ class Explosion(services: MegaServices) : MegaGameEntity(services), IHazard, IOw
         const val TAG = "Explosion"
         private var region: TextureRegion? = null
         private const val DURATION = 0.275f
-
-        /** The width in tiles of the picture; the hit circles are 0.8 of it. */
-        const val DEFAULT_SIZE = 2.5f
-        private const val BODY_SIZE_SCALE = 0.8f
     }
 
     override var owner: IGameEntity? = null
 
     private val durationTimer = Timer(DURATION)
     private var damager = true
-
-    private lateinit var damagerFixture: Fixture
-    private lateinit var explosionFixture: Fixture
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -77,17 +70,9 @@ class Explosion(services: MegaServices) : MegaGameEntity(services), IHazard, IOw
         addComponent(AudioComponent())
     }
 
-    /** @param spawnProps [ConstKeys.SIZE] (optional) the width of the picture in tiles, [DEFAULT_SIZE] without it. */
     override fun onSpawn(spawnProps: Properties) {
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
         super.onSpawn(spawnProps)
-
-        val size = spawnProps.getOrDefault(ConstKeys.SIZE, DEFAULT_SIZE, Float::class) * ConstVals.PPM
-        val bodySize = size * BODY_SIZE_SCALE
-        defaultSprite.setSize(size)
-        body.setSize(bodySize)
-        (damagerFixture.rawShape as GameCircle).setRadius(bodySize / 2f)
-        (explosionFixture.rawShape as GameCircle).setRadius(bodySize / 2f)
 
         val spawn = spawnProps.get(ConstKeys.POSITION, Vector2::class)!!
         body.setCenter(spawn)
@@ -118,6 +103,7 @@ class Explosion(services: MegaServices) : MegaGameEntity(services), IHazard, IOw
 
     private fun defineSpritesCompoent(): SpritesComponent {
         val sprite = GameSprite(DrawingPriority(DrawingSection.FOREGROUND, 10))
+        sprite.setSize(2.5f * ConstVals.PPM)
         val component = SpritesComponent(sprite)
         component.putPreProcess { _, _ -> sprite.setCenter(body.getCenter()) }
         return component
@@ -125,11 +111,12 @@ class Explosion(services: MegaServices) : MegaGameEntity(services), IHazard, IOw
 
     private fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.ABSTRACT)
+        body.setSize(2f * ConstVals.PPM)
 
-        damagerFixture = Fixture(body, FixtureType.DAMAGER, GameCircle())
+        val damagerFixture = Fixture(body, FixtureType.DAMAGER, GameCircle().setRadius(ConstVals.PPM.toFloat()))
         body.addFixture(damagerFixture)
 
-        explosionFixture = Fixture(body, FixtureType.EXPLOSION, GameCircle())
+        val explosionFixture = Fixture(body, FixtureType.EXPLOSION, GameCircle().setRadius(ConstVals.PPM.toFloat()))
         body.addFixture(explosionFixture)
 
         addComponent(
