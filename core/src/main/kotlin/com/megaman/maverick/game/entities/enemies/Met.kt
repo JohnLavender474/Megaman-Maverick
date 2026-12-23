@@ -298,7 +298,6 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     private var jumpGoalFacing = Facing.RIGHT
     private var jumpMinLandingY = 0f
     private var jumpDirection = Direction.UP
-    private var checkedWallContact = false
     private val planStart = GameRectangle()
     private val localLanding = GameRectangle()
     private val localTarget = GameRectangle()
@@ -446,7 +445,6 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         stunShot = null
         leftGround = false
         jumpGoal = null
-        checkedWallContact = false
         liftedByPush = false
         runSpeedLostToHeadwind = 0f
         blownCryCarriedVelocityX = 0f
@@ -650,7 +648,6 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             }
             MetState.JUMPING -> {
                 leftGround = false
-                checkedWallContact = false
                 facing = jumpPlan.facing
                 body.physics.velocity.set(jumpPlan.worldVelocity)
                 cancelPushOnJumpTrack()
@@ -1002,7 +999,8 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     }
 
     /**
-     * Plans once per wall contact, at its highest place: the first frame that does not rise and has a face to cling to.
+     * Plans again in each frame that slides down a wall face, not once per contact: the side fixture touches the wall
+     * before the planned arc does, and from that higher place the last kick can just miss a narrow ledge.
      */
     private fun planKickFromTouchedWall(): Boolean {
         val goal = jumpGoal ?: return false
@@ -1015,17 +1013,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             out = GameObjectPools.fetch(Vector2::class)
         )
         val side = if (local.x > 0f) Facing.RIGHT else Facing.LEFT
-        if (local.x == 0f || !isTouchingWall(side)) {
-            checkedWallContact = false
-            return false
-        }
-        if (local.y > 0f || checkedWallContact) return false
-        val foundFace = jumpPlanner.canCling(
-            side = side,
-            direction = direction
-        )
-        if (!foundFace) return false
-        checkedWallContact = true
+        if (local.x == 0f || local.y > 0f || !isTouchingWall(side)) return false
         return jumpPlanner.planKick(
             side = side,
             direction = direction,
