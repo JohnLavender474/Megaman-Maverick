@@ -678,7 +678,8 @@ stateDiagram-v2
   the U at its speed, so the head never stops in the air. It burns two phase 1 thruster flames under its chin
   (`WilyShipThrusters`): small in the shake and the sweep, where Mega Man passes under it, medium on the way out and
   back. The head takes damage the whole time the plate is open. The jaw plate clonks
-  (`WILY_JAW_OPEN_SOUND`) as it drops to its stop and bites (`WILY_JAW_SHUT_SOUND`) as it shuts, in every card and in the stand-up. The veins stretch after the head
+  (`WILY_JAW_OPEN_SOUND`) as it drops to its stop and bites (`WILY_JAW_SHUT_SOUND`) as it shuts, in every card and
+  in the stand-up. The veins stretch after the head
   (`WilyMechVeins.stretchWeight`); the plate, the body and the cannons stay put, and the cannons do not show.
 - Phase 3 fires the same orbs from the holes of the whole barrels: the side holes, and in hard mode
   the bottom barrel's mouth too (owner, 2026-12-21), one volley per plate, 0.5 s after the plate opens. The side orbs
