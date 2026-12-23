@@ -111,6 +111,12 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         const val RUN_ONLY = "run_only"
         const val RUNNING_ALLOWED = "running_allowed"
 
+        /**
+         * Boolean spawn prop, default true. With false the Met spawns as one whose helmet is broken: no helmet, no
+         * cry, straight to [MetState.DESPERATE_RUN]. It does not combine with [RUN_ONLY], which has a helmet to show.
+         */
+        const val HELMET = "helmet"
+
         private var atlas: TextureAtlas? = null
 
         private const val SHIELDING_DURATION = 1.15f
@@ -433,6 +439,11 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         )
 
         val sheltersFromStorm = spawnProps.getOrDefault(ConstKeys.SHELTER, false, Boolean::class)
+        val spawnsWithHelmet = spawnProps.getOrDefault(HELMET, true, Boolean::class)
+        if (!spawnsWithHelmet && runOnly) throw IllegalArgumentException(
+            "$TAG (id=$mapObjectId) has $HELMET=false and $RUN_ONLY=true. A run-only Met wears its helmet: " +
+                "remove one of the two."
+        )
         if (sheltersFromStorm && runOnly) throw IllegalArgumentException(
             "$TAG (id=$mapObjectId) has ${ConstKeys.SHELTER}=true and $RUN_ONLY=true. A run-only Met does not " +
                 "shelter: remove one of the two."
@@ -451,8 +462,8 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         frozen = false
 
         helmetHits = 0
-        wearingHelmet = true
-        helmetBroken = false
+        wearingHelmet = spawnsWithHelmet
+        helmetBroken = !spawnsWithHelmet
         fetching = false
         stunFull = false
         stunTime = 0f
@@ -472,7 +483,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         judgedShots.clear()
         jumpCheckTimer.resetDuration(JUMP_CHECK_DELAY)
         stateMachine.reset()
-        enterState(MetState.SHIELDING)
+        if (spawnsWithHelmet) enterState(MetState.SHIELDING) else requestState(MetState.DESPERATE_RUN)
     }
 
     override fun onDestroy() {
