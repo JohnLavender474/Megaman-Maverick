@@ -55,6 +55,14 @@ Refinements of the design:
   recommendation through "go with recs on all"; open to change after the play test).
 - Kick chains work in shafts up to 4 tiles wide.
 
+## After the second review (2026-12-23)
+
+- A kick is planned again in each frame that slides down a wall face, not once per contact.
+- No cling whose slide ends on a one-way platform or a slope.
+- Gap jumps, and kicks from a step jump, need a target past the front of the `Met` (more than half a tile ahead).
+  A `Met` beside the player at a ledge edge stops there; a `Met` in the same pit as the player does not kick out of it.
+  Direct step jumps are unchanged.
+
 ## Related
 
 - #379: a desperate `Met` at a pit shows `NoHelmetRun` for 1 frame (open).
