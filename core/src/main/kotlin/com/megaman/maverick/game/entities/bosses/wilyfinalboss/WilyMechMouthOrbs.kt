@@ -78,6 +78,9 @@ class WilyMechMouthOrbs(private val fire: (Float, Boolean) -> Unit) {
         return fired
     }
 
+    /** True with no pattern set, and once the pattern's last orb left [delay] seconds ago. */
+    fun spent(delay: Float) = !active || (shotsFired >= shotCount() && clock - shotTime(shotsFired - 1) >= delay)
+
     /** The time of the mouth glow ([WilyVolleyWarmUp]); it stays bright through a sweep. */
     fun warmUpTime(): Float {
         if (!active) return WilyVolleyWarmUp.NONE
