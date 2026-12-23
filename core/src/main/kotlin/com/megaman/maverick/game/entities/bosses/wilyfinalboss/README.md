@@ -328,10 +328,18 @@ stateDiagram-v2
 - The glow rule (owner, 2026-12-18): a fist hurts on touch, and takes damage from Mega Man's shots, exactly while its
   rocket glow or its punch flame shows (the glow is off under the flame). A stuck fist shows neither: no damage either
   way; Mega Man passes through it. It rattles for its last 0.4 s, so that the return does not hurt with no warning.
+  A stuck punch that holds for no head window stays 1.2 s (`STUCK_DUR`); a held one stays until the plate closes. A slam
+  fist (stuck 1 s) turns from down to side in place before its return: 0.08 s of the side picture blinking (the tell
+  frames), harmless and with no glow, so that its body, 5.5 art px wider per side, hurts only once its picture shows.
+  The aim-lock sound (`CAPSULE_AIM_LOCK_SOUND`, as in a ram) plays at the start of a slam's hold and of a punch's tell.
 - No fist is a platform and none has a plate (owner, 2026-12-22): the damager and the damageable cover the whole fist.
 - The way out of a fist: on the floor, the low lane (bottom at art y 190) is ducked with 2 art px to spare, and its top
   is too high to jump; from a bump (y 192) or the wall step it is jumped, or left for the floor. The high lane passes over
   Mega Man on the floor. From a wall, he drops off under a ram.
+- A destroyed fist (`WilyMechFist.explode()`: no health left, or the boss calls it at the mech's defeat) shakes the
+  screen 0.15 s and blasts: the explosion at its center, then 3 more over its body 0.06 s apart. Every blast is harmless
+  and a delayed run of the game, so it goes on after the fist is gone. A plain `destroy()` (a level reset, the player's
+  death) is silent.
 - A fist has 6 buster shots of health and costs Wily none. A destroyed fist's side is empty for 6 s; its replacement
   then comes out of the mech at the next idle (`WilyMechFistRespawn`, 1.52 s) as a magazine of 4 pieces that lock
   together (owner, 2026-12-22; no piece changes size). The pieces (`WilyMechFistPiece`, `fist_piece/`) are the lit fist
@@ -340,8 +348,9 @@ stateDiagram-v2
   rumbles with its lamp blinking, and its hatch rolls up over the waiting rocket bar (0.36 s). Each push takes 0.07 s
   at a constant speed with a hard stop: the rocket bar is pushed out (0.36 s) and slides to the wall side (0.47 s),
   the finger bar is fed into the hole, pushed out (0.56 s) and slides to the other side (0.67 s), the lower cube is
-  pushed down between them (0.76 s), the skull cube on top of it (0.94 s). A piece that stops at its place bumps. At
-  1.1 s the bars, which wait 2 art px outside their places, clamp in, the seams flash white and the steam bursts; at
+  pushed down between them (0.76 s), the skull cube on top of it (0.94 s). The first and the last piece to stop at its
+  place bump (the others make no sound). At
+  1.1 s the bars, which wait 2 art px outside their places, clamp in with a pound (`POUND_SOUND`), the seams flash white and the steam bursts; at
   1.2 s the whole fist takes over, its rocket catches and it drops past its rest place (0.1 s), then it recoils and
   settles with a thud and a short shake (0.22 s) while the hatch rolls down.
   The socket is a housing of 38 x 23 art px in the body art (all light levels, the wreck and the reactor glow), its
@@ -363,7 +372,9 @@ stateDiagram-v2
   The stage, and with it the damage art level (the body and head overlays, the plate strip and
   its seam sparks), changes only at an idle start.
 - A slam: the fist on Mega Man's side turns knuckles down, rises and tracks him, holds (the aim locks), slams into the
-  highest ground under it and sticks there. The other fist moves away for a plain slam. In a slam + punch
+  highest ground within 8 art px of its center (`SLAM_GROUND_PROBE`; not its whole width, so that Mega Man crouched
+  beside a wall step is under it: the wall steps never count, a bump counts from 8 px of its edge) and sticks there.
+  The other fist moves away for a plain slam. In a slam + punch
   the other fist punches the emptied wall 0.5 s after the slam starts, and the slam fist stays stuck until that punch
   has returned.
 - Rounds: stage 1 ram, cubes, punch and plate, slam, mouth orbs; stage 2 dive, cubes, mouth orbs, slam + punch, ram,
