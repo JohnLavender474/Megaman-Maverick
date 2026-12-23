@@ -720,7 +720,7 @@ stateDiagram-v2
   - Cubes: the parted plate, the light in the slit and the charge sound (the tell), then the print and a 0.5 s hang.
   - Mouth orbs: the plate's tell frame and drop, the charge-up sound and the mouth glow (0.4 s), 1 s in all.
   - Palm eye: the fist blinks and flares at rest for 0.5 s more (hard 0.4 s) and stops being a block as it turns
-    upright; the first orb comes over 2 s later, after a charge of 0.6 s (hard 0.5 s).
+    upright; the first orb comes 1.9 to 2.8 s later, after a charge of 0.6 s (hard 0.5 s).
 
   The card is dealt by `WilyMechAttackPattern` from the round of the
   `WilyMechHealthStage`. The card is dealt at the end of the tell, for
