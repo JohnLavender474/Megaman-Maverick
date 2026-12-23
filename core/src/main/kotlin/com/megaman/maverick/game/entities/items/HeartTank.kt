@@ -34,7 +34,6 @@ import com.megaman.maverick.game.entities.blocks.FeetRiseSinkBlock
 import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.events.PlayerEventKeys
-import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.lights.LightSourceUtils
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.toProps
@@ -159,13 +158,12 @@ class HeartTank(services: MegaServices) : AbstractItem(services), ISpritesEntity
     override fun defineUpdatablesComponent(component: UpdatablesComponent) {
         super.defineUpdatablesComponent(component)
         component.add {
-            if (services.levelState.currentLevel!! == MaverickLevels.DESERT_MAN)
-                services.lights.add(
-                    keys = lightSourceKeys,
-                    center = body.getCenter(),
-                    radius = LIGHT_RADIUS * ConstVals.PPM,
-                    radiance = LIGHT_RADIANCE
-                )
+            services.lights.add(
+                keys = lightSourceKeys,
+                center = body.getCenter(),
+                radius = LIGHT_RADIUS * ConstVals.PPM,
+                radiance = LIGHT_RADIANCE
+            )
         }
     }
 
