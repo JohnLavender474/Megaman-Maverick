@@ -33,6 +33,7 @@ import com.megaman.maverick.game.players.MegaPlayer
 import com.megaman.maverick.game.players.stopWindup
 import com.megaman.maverick.game.players.toCameraDirection
 import com.megaman.maverick.game.screens.levels.LevelStateHandler
+import com.megaman.maverick.game.screens.levels.camera.PlayersFocus
 import com.megaman.maverick.game.screens.utils.Fade
 import com.megaman.maverick.game.screens.utils.Fade.FadeType
 import com.megaman.maverick.game.spawns.SpawnsManager
@@ -196,6 +197,7 @@ class RoomReset(
         backgrounds().forEach { it.immediateRotation(cameraDirection) }
         game.cameraController.stopSmoothFollow()
         game.cameraController.getPart(CameraLimitStage::class)?.reset()
+        game.cameraController.getPart(PlayersFocus::class)?.reset()
         game.events.submitEvent(Event(EventType.END_GAME_CAM_ROTATION))
     }
 }
