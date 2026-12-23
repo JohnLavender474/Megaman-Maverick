@@ -375,11 +375,14 @@ class Darkness(services: MegaServices) : MegaGameEntity(services), ISpritesEntit
                 val cell = layer.getCell(col, row) ?: continue
                 val properties = cell.tile?.properties ?: continue
                 val kind = properties.get(ConstKeys.LIGHT, String::class.java) ?: continue
-                val radius = when (kind) {
+                val kindRadius = when (kind) {
                     TILE_LIGHT_GLOW -> TILE_LIGHT_GLOW_RADIUS
                     TILE_LIGHT_EXPOSED -> TILE_LIGHT_EXPOSED_RADIUS
                     else -> throw IllegalStateException("Unknown tile light \"$kind\" at col=$col, row=$row")
                 }
+                val radius =
+                    properties.get("${ConstKeys.LIGHT}_${ConstKeys.RADIUS}", Float::class.java) ?: kindRadius
+                require(radius > 0f) { "Tile light_radius must be above 0 tiles: $radius at col=$col, row=$row" }
                 var localX = properties.get("${ConstKeys.LIGHT}_${ConstKeys.X}", Float::class.java)!!
                 var localY = ConstVals.PPM - properties.get("${ConstKeys.LIGHT}_${ConstKeys.Y}", Float::class.java)!!
                 if (cell.rotation != TiledMapTileLayer.Cell.ROTATE_0) {
