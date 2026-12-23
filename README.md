@@ -266,6 +266,9 @@ comprehensive listing of the credits for the artwork used in this game.
 - Wily Mech Burst Orbs (the lobbed orbs of phase 3, their bursts and pieces)
   - Made by Claude Opus 5.6, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by the Wily Capsule Cannon Orbs: the colors; the skulls are taken from their frames
+- Wily Mech Palm Eye (the open hand of phase 3, its eye and the eye's orb)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by the Wily Mech rocket fists: the nozzle, the cuff, the knuckles and the colors
 - Maverick Robot (Intro Boss)
   - Original by [Ansimuz](https://ansimuz.itch.io/mega-bot)
   - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
