@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="96" height="60" tilewidth="32" tileheight="32" infinite="0" nextlayerid="11" nextobjectid="64">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="96" height="60" tilewidth="32" tileheight="32" infinite="0" nextlayerid="11" nextobjectid="65">
  <tileset firstgid="1" source="../tsx/StarknerTestTiles.tsx"/>
  <layer id="1" name="tiles" width="96" height="60">
   <data encoding="csv">
@@ -66,16 +66,16 @@
 </data>
  </layer>
  <objectgroup id="2" name="backgrounds">
-  <object id="62" name="StarfieldTest" x="0" y="0" width="3072" height="1920"/>
+  <object id="63" name="StarfieldTest" x="0" y="0" width="3072" height="1920"/>
  </objectgroup>
  <objectgroup id="3" name="game_rooms">
   <object id="1" name="near" x="0" y="1344" width="1024" height="448"/>
   <object id="10" name="far" x="1024" y="1344" width="2048" height="448"/>
   <object id="24" name="gate_1" x="0" y="704" width="512" height="448"/>
   <object id="29" name="gate_2" x="512" y="704" width="1024" height="448"/>
-  <object id="36" name="low" x="1536" y="704" width="1024" height="448"/>
-  <object id="44" name="coop" x="0" y="64" width="2048" height="448"/>
-  <object id="55" name="flipped" x="2048" y="64" width="1024" height="448"/>
+  <object id="37" name="low" x="1536" y="704" width="1024" height="448"/>
+  <object id="45" name="coop" x="0" y="64" width="2048" height="448"/>
+  <object id="56" name="flipped" x="2048" y="64" width="1024" height="448"/>
  </objectgroup>
  <objectgroup id="4" name="blocks">
   <object id="2" x="0" y="1728" width="1024" height="64"/>
@@ -96,27 +96,27 @@
   <object id="31" x="512" y="704" width="1024" height="32"/>
   <object id="32" x="1504" y="736" width="32" height="352"/>
   <object id="33" x="480" y="736" width="64" height="352"/>
-  <object id="37" x="1536" y="1088" width="1024" height="64"/>
-  <object id="38" x="1536" y="704" width="1024" height="32"/>
-  <object id="39" x="1536" y="736" width="32" height="352"/>
-  <object id="40" x="2528" y="736" width="32" height="352"/>
-  <object id="42" x="1568" y="736" width="256" height="256"/>
-  <object id="45" x="0" y="448" width="2048" height="64"/>
-  <object id="46" x="0" y="64" width="2048" height="32"/>
-  <object id="47" x="0" y="96" width="32" height="352"/>
-  <object id="48" x="2016" y="96" width="32" height="352"/>
-  <object id="56" x="2048" y="448" width="1024" height="64"/>
-  <object id="57" x="2048" y="64" width="1024" height="64"/>
-  <object id="58" x="2048" y="128" width="32" height="320"/>
-  <object id="59" x="3040" y="128" width="32" height="320"/>
+  <object id="38" x="1536" y="1088" width="1024" height="64"/>
+  <object id="39" x="1536" y="704" width="1024" height="32"/>
+  <object id="40" x="1536" y="736" width="32" height="352"/>
+  <object id="41" x="2528" y="736" width="32" height="352"/>
+  <object id="43" x="1568" y="736" width="256" height="256"/>
+  <object id="46" x="0" y="448" width="2048" height="64"/>
+  <object id="47" x="0" y="64" width="2048" height="32"/>
+  <object id="48" x="0" y="96" width="32" height="352"/>
+  <object id="49" x="2016" y="96" width="32" height="352"/>
+  <object id="57" x="2048" y="448" width="1024" height="64"/>
+  <object id="58" x="2048" y="64" width="1024" height="64"/>
+  <object id="59" x="2048" y="128" width="32" height="320"/>
+  <object id="60" x="3040" y="128" width="32" height="320"/>
  </objectgroup>
  <objectgroup id="5" name="player">
   <object id="6" name="0" x="96" y="1696" width="32" height="32"/>
   <object id="15" name="1" x="1120" y="1696" width="32" height="32"/>
   <object id="28" name="2" x="96" y="1056" width="32" height="32"/>
-  <object id="41" name="3" x="1632" y="1056" width="32" height="32"/>
-  <object id="49" name="4" x="96" y="416" width="32" height="32"/>
-  <object id="60" name="5" x="2144" y="160" width="32" height="32">
+  <object id="42" name="3" x="1632" y="1056" width="32" height="32"/>
+  <object id="50" name="4" x="96" y="416" width="32" height="32"/>
+  <object id="61" name="5" x="2144" y="160" width="32" height="32">
    <properties>
     <property name="direction" value="down"/>
    </properties>
@@ -149,54 +149,71 @@
     <property name="state" value="blackhole"/>
    </properties>
   </object>
-  <object id="34" name="Starkner" x="1152" y="928" width="32" height="32">
+  <object id="44" name="Starkner" x="2112" y="928" width="32" height="32">
    <properties>
     <property name="blackhole_duration" type="float" value="99999"/>
-    <property name="floor" type="object" value="30"/>
+    <property name="floor" type="object" value="38"/>
     <property name="state" value="blackhole"/>
    </properties>
   </object>
-  <object id="35" name="Screwie" x="840" y="1072" width="16" height="16"/>
-  <object id="43" name="Starkner" x="2112" y="928" width="32" height="32">
+  <object id="51" name="Screwie" x="712" y="432" width="16" height="16"/>
+  <object id="52" name="Screwie" x="1096" y="432" width="16" height="16"/>
+  <object id="53" name="Screwie" x="1480" y="432" width="16" height="16"/>
+  <object id="54" name="Starkner" x="512" y="288" width="32" height="32">
    <properties>
     <property name="blackhole_duration" type="float" value="99999"/>
-    <property name="floor" type="object" value="37"/>
+    <property name="floor" type="object" value="46"/>
     <property name="state" value="blackhole"/>
    </properties>
   </object>
-  <object id="50" name="Screwie" x="712" y="432" width="16" height="16"/>
-  <object id="51" name="Screwie" x="1096" y="432" width="16" height="16"/>
-  <object id="52" name="Screwie" x="1480" y="432" width="16" height="16"/>
-  <object id="53" name="Starkner" x="512" y="288" width="32" height="32">
+  <object id="55" name="Starkner" x="1280" y="288" width="32" height="32">
    <properties>
     <property name="blackhole_duration" type="float" value="99999"/>
-    <property name="floor" type="object" value="45"/>
+    <property name="floor" type="object" value="46"/>
     <property name="state" value="blackhole"/>
    </properties>
   </object>
-  <object id="54" name="Starkner" x="1280" y="288" width="32" height="32">
+  <object id="62" name="Starkner" x="2624" y="256" width="32" height="32">
    <properties>
     <property name="blackhole_duration" type="float" value="99999"/>
-    <property name="floor" type="object" value="45"/>
-    <property name="state" value="blackhole"/>
-   </properties>
-  </object>
-  <object id="61" name="Starkner" x="2624" y="256" width="32" height="32">
-   <properties>
-    <property name="blackhole_duration" type="float" value="99999"/>
-    <property name="floor" type="object" value="56"/>
+    <property name="floor" type="object" value="57"/>
     <property name="state" value="blackhole"/>
    </properties>
   </object>
  </objectgroup>
  <objectgroup id="7" name="hazards"/>
- <objectgroup id="8" name="children"/>
+ <objectgroup id="8" name="children">
+  <object id="34" name="Starkner" x="1152" y="928" width="32" height="32">
+   <properties>
+    <property name="blackhole_duration" type="float" value="99999"/>
+    <property name="floor" type="object" value="30"/>
+    <property name="spawn_blink" type="float" value="1"/>
+    <property name="state" value="blackhole"/>
+   </properties>
+  </object>
+  <object id="35" name="Screwie" x="1352" y="1072" width="16" height="16">
+   <properties>
+    <property name="spawn_blink" type="float" value="1"/>
+   </properties>
+  </object>
+ </objectgroup>
  <objectgroup id="9" name="sensors">
-  <object id="63" name="Gate" x="480" y="992" width="64" height="96">
+  <object id="64" name="Gate" x="480" y="992" width="64" height="96">
    <properties>
     <property name="room" value="gate_2"/>
    </properties>
   </object>
  </objectgroup>
- <objectgroup id="10" name="specials"/>
+ <objectgroup id="10" name="specials">
+  <object id="36" name="GauntletMaster" x="992" y="768" width="32" height="32">
+   <properties>
+    <property name="key" value="g1"/>
+    <property name="room" value="gate_2"/>
+    <property name="spawn_type" value="spawn_now"/>
+    <property name="start_delay" type="float" value="1"/>
+    <property name="wave_1_1" type="object" value="34"/>
+    <property name="wave_1_2" type="object" value="35"/>
+   </properties>
+  </object>
+ </objectgroup>
 </map>

@@ -5,11 +5,13 @@ import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.common.enums.Direction
+import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.interfaces.IDirectional
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.events.Event
+import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.points.PointsSystem
 import com.maverick.game.engine.systems.GameSystem
@@ -124,6 +126,68 @@ class GauntletMasterStartTest : DescribeSpec({
         engine.update(0.1f)
         engine.update(0f)
         return MegaGameEntities.getOfTag(Starkner.TAG).size
+    }
+
+    describe("GauntletMaster on a move to a room with no transition") {
+        fun stars() = MegaGameEntities.getOfTag(Starkner.TAG).map { it }
+
+        fun moveTo(roomName: String) {
+            master.onEvent(Event(EventType.SET_TO_ROOM_NO_TRANS, props(ConstKeys.ROOM pairTo room(roomName))))
+            engine.update(0.1f)
+            engine.update(0f)
+        }
+
+        fun countUnlocks(): () -> Int {
+            var unlocks = 0
+            services.events.addListener(object : IEventListener {
+                override val eventKeyMask = objectSetOf<Any>(EventType.UNLOCK_GATE)
+
+                override fun onEvent(event: Event) {
+                    unlocks++
+                }
+            })
+            return {
+                services.events.run()
+                unlocks
+            }
+        }
+
+        it("ends the wave with no unlock when the room is another one, and starts at wave 1 again on the way back") {
+            val unlocks = countUnlocks()
+            moveTo("gauntlet")
+            stars().size shouldBe 1
+
+            moveTo("hall")
+            stars().size shouldBe 0
+            engine.update(0.1f)
+            unlocks() shouldBe 0
+
+            moveTo("gauntlet")
+            stars().size shouldBe 1
+        }
+
+        it("keeps the wave when the room is its own") {
+            moveTo("gauntlet")
+            val before = stars()
+
+            moveTo("gauntlet")
+
+            stars() shouldBe before
+        }
+
+        it("stays cleared") {
+            val unlocks = countUnlocks()
+            moveTo("gauntlet")
+            stars().first().destroy()
+            engine.update(0f)
+            engine.update(0f)
+            unlocks() shouldBe 1
+
+            moveTo("hall")
+            moveTo("gauntlet")
+
+            stars().size shouldBe 0
+        }
     }
 
     describe("GauntletMaster on PLAYER_READY") {

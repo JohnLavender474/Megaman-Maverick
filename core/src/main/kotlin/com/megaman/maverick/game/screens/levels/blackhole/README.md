@@ -2,7 +2,8 @@
 
 This package takes a player who reached the core of a black hole out of the stage, lets the player fall through Moon
 Man's library, and drops the player back in out of a tear in space. The fall costs no life and does not reset the
-level: the enemies, the gates' locks and the items stay as they were. The work is ticket #564 (item `205`).
+level: the enemies, the gates' locks and the items stay as they were. The one exception is a gauntlet wave, which
+starts again when the checkpoint is in another room. The work is ticket #564 (item `205`).
 
 ## The flow
 
@@ -45,6 +46,8 @@ Both take `FALL_TIME`. When the partner of an away player dies or falls too, the
 
 - The return sends no `LEVEL_RESET`. A part of the level that must follow the player to another room listens to
   `PLAYER_RETURNED_TO_CHECKPOINT`, as `Gate` does: a passed gate opens again, or the player could not go back through it.
+- A return to another room sends `SET_TO_ROOM_NO_TRANS`. `GauntletMaster` then ends its wave, as when the player walks
+  out; a checkpoint in the gauntlet's own room keeps the wave.
 - The hole that took a player closes, so it does not take the same player again at the return.
 - `BlackHoleShaftView` covers the world for one more frame than the shaft lasts, because the camera reaches the
   checkpoint only at the end of the frame of the return.
