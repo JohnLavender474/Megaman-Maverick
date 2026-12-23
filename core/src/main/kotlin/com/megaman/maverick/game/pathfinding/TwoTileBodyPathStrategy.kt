@@ -13,6 +13,7 @@ import com.maverick.game.engine.pathfinding.PathResult
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaGameEntities
+import com.megaman.maverick.game.world.body.getBounds
 import java.util.concurrent.Callable
 import kotlin.math.ceil
 import kotlin.math.max
