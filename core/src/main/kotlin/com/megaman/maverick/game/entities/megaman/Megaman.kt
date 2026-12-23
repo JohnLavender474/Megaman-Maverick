@@ -229,6 +229,7 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
         super.init()
 
         addComponent(PushComponent(body, objectMapOf(PushKind.STORM pairTo 1f)))
+        addComponent(BlackHolePullLookComponent(body))
         addComponent(SandReactionComponent(SandReaction.SINK))
         addComponent(playerGravity)
         addComponent(defineBubbleEmitterComponent())
@@ -355,6 +356,8 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
             require(TrailSpriteComponent::class).update(delta)
 
             require(FreezeComponent::class).update(delta)
+
+            require(BlackHolePullLookComponent::class).update(delta)
 
             wallSlideNotAllowedTimer.update(delta)
 

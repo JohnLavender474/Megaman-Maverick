@@ -162,6 +162,31 @@ class PlayerCheckpointManagerTest : DescribeSpec({
         }
     }
 
+    describe("startAt with a launch order on the spawns") {
+
+        it("takes the launch order over the name, and the name for a spawn that has none") {
+            val passed = spawn("3b", 1000f)
+            passed.properties.put(ConstKeys.CHECKPOINT_LAUNCH_ORDER, "1")
+            val start = spawn("3a", 2000f)
+            start.properties.put(ConstKeys.CHECKPOINT_LAUNCH_ORDER, "4")
+            val open = spawn("3", 3000f)
+            open.properties.put(ConstKeys.CHECKPOINT_LAUNCH_ORDER, "5")
+            val camera = camera(farAway)
+            val manager = PlayerCheckpointManager(camera)
+            manager.set(spawns(spawn("2", 0f), passed, start, open))
+            manager.startAt(start)
+
+            for (x in listOf(0f, 1000f)) {
+                camera.position.set(x, 0f, 0f)
+                manager.run()
+                manager.currentSpawnProps!!.get(ConstKeys.NAME) shouldBe "3a"
+            }
+            camera.position.set(3000f, 0f, 0f)
+            manager.run()
+            manager.currentSpawnProps!!.get(ConstKeys.NAME) shouldBe "3"
+        }
+    }
+
     describe("remove") {
         it("keeps a removed spawn from activating") {
             val camera = camera(farAway)

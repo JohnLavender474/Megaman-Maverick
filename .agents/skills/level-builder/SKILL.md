@@ -120,6 +120,45 @@ whose art follows its edges, and a room for a stage look uses that stage's tiles
 If no tile fits a shape, ask the user before you build. Render the tiles with the block outlines
 over them to a PNG and look at it before you hand off.
 
+#### Terrain tiles from a Wang set
+
+Some tilesets label their terrain tiles, so that the tile follows from the neighbours and needs no
+guess. `desert_man_tileset.tsx` has the Wang set `cave_rock` (a Tiled "Terrain Set") for the cave
+rock of Desert Man's stage. Paint such terrain with `paint-terrain`:
+
+```bash
+utils/level_builder/run.sh paint-terrain assets/tiled_maps/tmx/<map>.tmx --layer tiles1 \
+    --wangset cave_rock --room <room> --dry-run
+```
+
+- A cell is rock when a block covers more than half of it; the map edge counts as rock. Add blocks
+  first, then paint. `--include-name` also counts named blocks, and `--tile-context` also counts the
+  set's tiles outside the rectangle.
+- Each rock cell gets the tile whose wangid matches its 4 sides (rock or air). A top face next to air
+  gets the sand lip. The tool keeps the 2x2 pattern of the plain tiles by the parity in the tile's
+  `role`, keeps an existing tile that still fits, and picks the cracked interior variants by tile
+  probability (`--seed` repeats a pick). Open cells that hold a set tile are cleared.
+- `NO TILE` lines name cells that the art has no tile for, for example a column 1 tile wide (air left
+  and right). The tool leaves them as they are. Widen the block, or paint them by hand and say so.
+- `kept` lines name rock cells that hold a tile of another set (a plank, a flipped tile). The tool
+  leaves them.
+- Only the layer's `<data>` changes. Run with `--dry-run --verbose` first, and render the result.
+
+Read a tile's `role` to know what a painted tile is: in Tiled, click the tile in the Tilesets panel
+and read `role` in the Properties panel; in the TSX, find `<tile id="N">`, where `N` is the gid minus
+the tileset's `firstgid`. A role names the face and the parity, for example
+`rock_top_left_sand_odd_row_even_col`: rock with air above and to the left, for a cell in an odd row
+and an even column. The parity is in Tiled coordinates (x from the left, y from the top of the map),
+not in the bottom-up rows of this CLI. Tiles with a `role` but no wangtile (the cave backwall,
+`backwall_*`) are not painted by the tool. Never use the tile property `light`
+(`entities/special/Darkness.kt` reads it).
+
+To label the terrain of another tileset, take a room that the user approved, list for each tile id
+the sides that touch air and the parity of its cells, and write one `wangtile` and one `role` per tile
+(see `desert_man_tileset.tsx`). Then run `paint-terrain --dry-run --verbose` on that room: each
+changed cell is a difference from the approved tiles. Fix the labels until each difference has a
+reason.
+
 #### Room barriers, block count and wall faces
 
 Follow `level-designer` Rules 17–19:

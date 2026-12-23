@@ -86,6 +86,7 @@ class ScooperPete(services: MegaServices) : AbstractEnemy(services), IFreezableE
     private enum class ProspectorJoeState { IDLE, DIG }
 
     override lateinit var facing: Facing
+    private var fixedFacing: Facing? = null
 
     override var frozen: Boolean
         get() = freezeHandler.isFrozen()
@@ -139,7 +140,8 @@ class ScooperPete(services: MegaServices) : AbstractEnemy(services), IFreezableE
         loop.reset()
         stateTimers.values().forEach { it.reset() }
 
-        FacingUtils.setFacingOf(this)
+        fixedFacing = spawnProps.get(ConstKeys.FACING, String::class)?.let { Facing.valueOf(it.uppercase()) }
+        updateFacing()
 
         LightSourceUtils.loadLightSourceKeysFromProps(lightSourceKeys, spawnProps)
 
@@ -160,7 +162,7 @@ class ScooperPete(services: MegaServices) : AbstractEnemy(services), IFreezableE
 
             if (frozen) return@add
 
-            if (currentState == ProspectorJoeState.IDLE) FacingUtils.setFacingOf(this)
+            if (currentState == ProspectorJoeState.IDLE) updateFacing()
 
             currentStateTimer.update(delta)
             if (currentStateTimer.isFinished()) {
@@ -175,6 +177,12 @@ class ScooperPete(services: MegaServices) : AbstractEnemy(services), IFreezableE
                 radiance = RADIANCE
             )
         }
+    }
+
+    /** With a `facing` spawn property the facing stays fixed, for example where a wall is right behind it. */
+    private fun updateFacing() {
+        val fixed = fixedFacing
+        if (fixed != null) facing = fixed else FacingUtils.setFacingOf(this)
     }
 
     override fun defineBodyComponent(): BodyComponent {
