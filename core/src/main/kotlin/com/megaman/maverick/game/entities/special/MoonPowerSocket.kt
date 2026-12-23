@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
+import com.maverick.game.engine.audio.AudioComponent
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.extensions.objectMapOf
@@ -20,6 +21,7 @@ import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.drawables.sprites.setBounds
 import com.maverick.game.engine.drawables.sprites.splitAndFlatten
+import com.maverick.game.engine.entities.contracts.IAudioEntity
 import com.maverick.game.engine.entities.contracts.ICullableEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.events.Event
@@ -27,6 +29,7 @@ import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaGameEntities
@@ -38,7 +41,8 @@ import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.world.body.getCenter
 
-class MoonPowerSocket(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, ICullableEntity {
+class MoonPowerSocket(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, ICullableEntity,
+    IAudioEntity {
 
     companion object {
         const val TAG = "MoonPowerSocket"
@@ -81,6 +85,7 @@ class MoonPowerSocket(services: MegaServices) : MegaGameEntity(services), ISprit
             }
         }
         super.init()
+        addComponent(AudioComponent())
         addComponent(defineUpdatablesComponent())
         addComponent(defineCullablesComponent())
         addComponent(defineSpritesComponent())
@@ -116,6 +121,7 @@ class MoonPowerSocket(services: MegaServices) : MegaGameEntity(services), ISprit
         GameLogger.debug(TAG, "power(): key=$key")
         powered = true
         frameTime = 0f
+        requestToPlaySound(SoundAsset.MOON_CIRCUIT_ZING_SOUND, false)
     }
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->

@@ -146,7 +146,10 @@ class SwitchGate(services: MegaServices) : Block(services), ISpritesEntity, IAni
 
     private fun requestToPlaySwitchSound() {
         val room = services.levelState.currentRoom?.name
-        if (overlapRooms.contains(room)) requestToPlaySound(SoundAsset.BOSS_DOOR_SOUND, false)
+        if (!overlapRooms.contains(room)) return
+        val sound =
+            if (skin == SpriteSkin.MOON) SoundAsset.MOON_PYLON_GATE_SOUND else SoundAsset.BOSS_DOOR_SOUND
+        requestToPlaySound(sound, false)
     }
 
     override fun defineBodyComponent(): BodyComponent {
