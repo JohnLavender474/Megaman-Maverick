@@ -17,7 +17,6 @@ to every task.
 | [`assets.md`](assets.md) | add or change frames, atlases or other asset files |
 | [`temp-files.md`](temp-files.md) | write working notes, a plan, a helper script, a generator or a draft |
 | [`docs.md`](docs.md) | write or change a package `README.md`, an `AGENTS.md` or another doc in the repo |
-| [`subagents.md`](subagents.md) | hand a task to a subagent or choose its model |
 | [`claude-web.md`](claude-web.md) | work in Claude on the web or mobile (no laptop): briefs, tools missing in the cloud |
 
 How Kotlin code looks and is shaped is in `docs/CODE_STYLE.md`.
