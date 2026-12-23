@@ -292,7 +292,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         blinkInTime = 0f
         mending = false
         placeFixtures()
-        services.audio.playSound(SoundAsset.EXPLOSION_2_SOUND, false)
+        services.audio.playSound(SoundAsset.WILY_BARREL_BREAK_SOUND, false)
         owner!!.onCapsuleBarrelBroken()
     }
 
@@ -318,7 +318,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
     private fun completeRespawn() {
         GameLogger.debug(TAG, "completeRespawn(): mount=$mount")
         makeWhole()
-        services.audio.playSound(SoundAsset.CAPSULE_RECOVER_SOUND, false)
+        services.audio.playSound(SoundAsset.WILY_BARREL_MEND_SOUND, false)
     }
 
     private fun makeWhole() {

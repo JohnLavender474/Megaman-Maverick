@@ -435,9 +435,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             for (i in 0 until WilyMechFistSmoke.FRAMES) smokeFrames.add(
                 TextureRegion(smokeStrip, i * smokeSize, 0, smokeSize, smokeSize)
             )
-            val spark = atlas.findRegion(WilyMechStandUp.LINK_SPARK_REGION)
-            val sparkSize = WilyMechStandUp.LINK_SPARK_CELL_SIZE
-            for (i in 0 until WilyMechStandUp.LINK_SPARK_FRAMES) socketSparkFrames.add(
+            val spark = atlas.findRegion(WilyMechFistRespawn.SPARK_REGION)
+            val sparkSize = WilyMechFistRespawn.SPARK_CELL_SIZE
+            for (i in 0 until WilyMechFistRespawn.SPARK_FRAMES) socketSparkFrames.add(
                 TextureRegion(spark, i * sparkSize, 0, sparkSize, sparkSize)
             )
             val hatch = atlas.findRegion(WilyMechFistRespawn.HATCH_REGION)
@@ -496,7 +496,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         if (enters) {
             state = WilyMechFistState.ENTERING
             placeRespawning()
-            services.audio.playSound(SoundAsset.QUAKE_SOUND, false)
+            services.audio.playSound(SoundAsset.WILY_FIST_SOCKET_SOUND, false)
         } else state = WilyMechFistState.STAND_UP
         placeBody()
         applyFixtures()
@@ -575,7 +575,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             state = WilyMechFistState.TELL,
             duration = holdDuration(services.gameState.hardMode)
         )
-        services.audio.playSound(SoundAsset.CAPSULE_AIM_LOCK_SOUND, false)
+        services.audio.playSound(SoundAsset.WILY_FIST_TELL_SOUND, false)
     }
 
     /**
@@ -652,7 +652,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         stateTime += delta
         val ignitedBefore = ignited()
         stateTimer.update(delta)
-        if (ignited() && !ignitedBefore) services.audio.playSound(SoundAsset.JET_SOUND, false)
+        if (ignited() && !ignitedBefore) services.audio.playSound(SoundAsset.WILY_FIST_LAUNCH_SOUND, false)
         if (turnLeft > 0f) turnLeft = maxOf(0f, turnLeft - delta)
         redTime = if (hurts) redTime + delta else 0f
         when (state) {
@@ -713,7 +713,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                         state = WilyMechFistState.HOLD,
                         duration = holdDuration(services.gameState.hardMode)
                     )
-                    services.audio.playSound(SoundAsset.CAPSULE_AIM_LOCK_SOUND, false)
+                    services.audio.playSound(SoundAsset.WILY_FIST_TELL_SOUND, false)
                 }
             }
 
@@ -770,6 +770,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 if (arrived) {
                     climbsInReturn = false
                     state = WilyMechFistState.REST
+                    services.audio.playSound(SoundAsset.WILY_FIST_HOME_SOUND, false)
                 }
             }
         }
@@ -782,14 +783,14 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         respawnTime += delta
         placeRespawning()
         if (WilyMechFistRespawn.bumpIn(from, respawnTime))
-            services.audio.playSound(SoundAsset.SMB3_BUMP_SOUND, false)
+            services.audio.playSound(SoundAsset.WILY_FIST_PART_SOUND, false)
         if (WilyMechStandUp.beatIn(WilyMechFistRespawn.CLAMP_TIME, from, respawnTime))
-            services.audio.playSound(SoundAsset.POUND_SOUND, false)
+            services.audio.playSound(SoundAsset.WILY_FIST_CLAMP_SOUND, false)
         if (WilyMechStandUp.beatIn(WilyMechFistRespawn.IGNITE_TIME, from, respawnTime))
-            services.audio.playSound(SoundAsset.JET_SOUND, false)
+            services.audio.playSound(SoundAsset.WILY_FIST_POWER_ON_SOUND, false)
         if (respawnTime < WilyMechFistRespawn.END) return
         state = WilyMechFistState.REST
-        services.audio.playSound(SoundAsset.SMB3_THWOMP_SOUND, false)
+        services.audio.playSound(SoundAsset.WILY_FIST_SETTLE_SOUND, false)
         shake(
             duration = SETTLE_SHAKE_DUR,
             vertical = true
@@ -936,7 +937,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             WilyMechRamKind.DIVE -> lockDive()
         }
         course.set(ram.end).sub(aimPlace).nor()
-        services.audio.playSound(SoundAsset.CAPSULE_AIM_LOCK_SOUND, false)
+        services.audio.playSound(SoundAsset.WILY_FIST_TELL_SOUND, false)
         goTo(
             state = WilyMechFistState.RAM_HOLD,
             duration = holdDuration(services.gameState.hardMode)
@@ -1002,8 +1003,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     }
 
     /**
-     * The wall or the ground hit: a thwomp over a rumble, a shake that dies out ([HIT_SHAKE_STEPS]), the dust, chunks
-     * and rubble at the surface ([hitSurface]), and the rocket goes out in a puff.
+     * The wall or the ground hit: a clang on the wall or a boom on the ground, a shake that dies out
+     * ([HIT_SHAKE_STEPS]), the dust, chunks and rubble at the surface ([hitSurface]), and the rocket goes out in a
+     * puff.
      */
     private fun stick(duration: Float) {
         goTo(
@@ -1015,8 +1017,13 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             behind = ROCKET_BEHIND_CENTER,
             across = 0f
         )
-        services.audio.playSound(SoundAsset.SMB3_THWOMP_SOUND, false)
-        services.audio.playSound(SoundAsset.QUAKE_SOUND, false)
+        services.audio.playSound(
+            when (pose) {
+                WilyMechFistPose.SIDE -> SoundAsset.WILY_FIST_WALL_HIT_SOUND
+                WilyMechFistPose.DOWN -> SoundAsset.WILY_FIST_FLOOR_HIT_SOUND
+            },
+            false
+        )
         shakeFromHit(firstStep = 0)
     }
 
@@ -1114,7 +1121,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             center.set(flightEnd)
             rubble!!.impact.pullOut()
             shakeFromHit(firstStep = HIT_SHAKE_STEPS.size - 1)
-            services.audio.playSound(SoundAsset.CAPSULE_WALK_RAISE_SOUND, false)
+            services.audio.playSound(SoundAsset.WILY_FIST_PULL_OUT_SOUND, false)
         }
         returnDelay = if (pose == WilyMechFistPose.DOWN) TURN_DUR else 0f
         turnTo(WilyMechFistPose.SIDE)
@@ -1180,7 +1187,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     /**
      * Destroys the fist with its explosion (the boss calls it at the mech's defeat, and the fist itself when its health
      * runs out): a [WilyMechFistExplosion] where the fist is (the crack, the blast, the embers and the junk pieces),
-     * the blast sounds, and the shake of [EXPLODE_SHAKE_STEPS]. The explosion is its own entity and the later shake
+     * the blast sound, and the shake of [EXPLODE_SHAKE_STEPS]. The explosion is its own entity and the later shake
      * step is a delayed run of the game, so both go on after the fist is destroyed, and none of it hurts. A plain
      * `destroy()` makes none of it.
      */
@@ -1205,8 +1212,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 WilyMechFistExplosion.STUCK pairTo (state == WilyMechFistState.STUCK)
             )
         )
-        services.audio.playSound(SoundAsset.WILY_BOMB_BLAST_SOUND, false)
-        services.audio.playSound(SoundAsset.EXPLOSION_2_SOUND, false)
+        services.audio.playSound(SoundAsset.WILY_FIST_EXPLOSION_SOUND, false)
         shakeInSteps(
             steps = EXPLODE_SHAKE_STEPS,
             firstStep = 0,
@@ -1568,13 +1574,13 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         sprite.hidden = frame < 0
         if (sprite.hidden) return
         sprite.setRegion(socketSparkFrames[frame])
-        val half = WilyMechStandUp.LINK_SPARK_CELL_SIZE / 2f
+        val half = WilyMechFistRespawn.SPARK_CELL_SIZE / 2f
         placeArt(
             sprite = sprite,
             artX = mirrorX(WilyMechFistRespawn.sparkX(index, respawnTime)) - half,
             artY = WilyMechFistRespawn.sparkY(index, respawnTime) - half,
-            width = WilyMechStandUp.LINK_SPARK_CELL_SIZE,
-            height = WilyMechStandUp.LINK_SPARK_CELL_SIZE
+            width = WilyMechFistRespawn.SPARK_CELL_SIZE,
+            height = WilyMechFistRespawn.SPARK_CELL_SIZE
         )
     }
 
@@ -1641,7 +1647,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             WilyMechFistGlowLook.bodyFrame(redTime)
         ]
         val off = offFrame()
-        if (off < 0 && owner?.veinFistFlashing(side) == true)
+        if (off < 0 && owner?.fistTellBlinks(side) == true)
             return (if (pose == WilyMechFistPose.DOWN) downTellFrames else sideTellFrames)[1]
         if (off >= 0) return if (pose == WilyMechFistPose.DOWN) regions[WilyMechFistPowerOn.DOWN_REGION]
         else sideOffFrames[off]
@@ -1657,7 +1663,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         }
     }
 
-    /** The glow: at (-8, -11) art px from a side fist's cell (right fist: +40), at (-11, -8) from a down fist's. */
+    /**
+     * The glow: at (-20, -11) art px from a side fist's cell (right fist: +52), at (-11, -20) from a down fist's, so
+     * the nozzle's mouth is 24 art px into the glow's cell and the flame has that much room behind the fist.
+     */
     private fun placeGlow(sprite: GameSprite) {
         sprite.hidden = !glowShown()
         if (sprite.hidden) return
@@ -1673,7 +1682,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             placeArt(
                 sprite = sprite,
                 artX = cell.x - 11f,
-                artY = cell.y - 8f,
+                artY = cell.y - 20f,
                 width = GLOW_CELL_LONG,
                 height = GLOW_CELL_SHORT
             )
@@ -1682,7 +1691,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             sprite.setRegion(sideGlowFrames[frame])
             placeArt(
                 sprite = sprite,
-                artX = cell.x + if (side == WilyMechSide.LEFT) -8f else 40f,
+                artX = cell.x + if (side == WilyMechSide.LEFT) -20f else 52f,
                 artY = cell.y - 11f,
                 width = GLOW_CELL_SHORT,
                 height = GLOW_CELL_LONG

@@ -165,9 +165,13 @@ object WilyMechFistRespawn {
     const val LAMP_HEIGHT = 2
     private const val LAMP_BLINK_INTERVAL = 0.06f
 
-    /** The sparks (the link spark of the stand-up) jump over these points of the socket, x and y in turn. */
+    /** The sparks jump over these points of the socket, x and y in turn. */
     const val SPARKS = 2
-    private const val SPARK_DUR = WilyMechStandUp.LINK_SPARK_FRAMES * WilyMechStandUp.LINK_SPARK_FRAME_DUR
+    const val SPARK_REGION = "phase_3/mech/socket/spark"
+    const val SPARK_CELL_SIZE = 16
+    const val SPARK_FRAMES = 3
+    private const val SPARK_FRAME_DUR = 0.06f
+    private const val SPARK_DUR = SPARK_FRAMES * SPARK_FRAME_DUR
     private val SPARK_POINTS = floatArrayOf(15f, 106f, 48f, 122f, 32f, 125f, 48f, 106f, 15f, 122f)
 
     /** The steam blows down out of each side of the socket. */
@@ -254,8 +258,8 @@ object WilyMechFistRespawn {
     fun sparkFrame(index: Int, time: Float): Int {
         val t = sparkTime(index, time)
         if (t < 0f || time >= CUE_DUR) return -1
-        return (t % SPARK_DUR / WilyMechStandUp.LINK_SPARK_FRAME_DUR).toInt()
-            .coerceAtMost(WilyMechStandUp.LINK_SPARK_FRAMES - 1)
+        return (t % SPARK_DUR / SPARK_FRAME_DUR).toInt()
+            .coerceAtMost(SPARK_FRAMES - 1)
     }
 
     fun sparkX(index: Int, time: Float) = SPARK_POINTS[sparkPoint(index, time)]

@@ -292,7 +292,7 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         body.setCenter(landing)
         enterState(WilyMechBurstOrbState.LANDED)
         val big = kind == WilyMechBurstOrbKind.BIG
-        requestToPlaySound(if (big) SoundAsset.POUND_SOUND else SoundAsset.THUMP_SOUND, false)
+        requestToPlaySound(if (big) SoundAsset.WILY_BIG_LOB_LAND_SOUND else SoundAsset.WILY_LOB_LAND_SOUND, false)
         if (big) shake()
     }
 
@@ -302,13 +302,13 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         body.setSize(2f * kind.burstRadius * ConstVals.GAME_PX_PER_NES_PX)
         body.setCenter(landing)
         if (kind == WilyMechBurstOrbKind.BIG) {
-            requestToPlaySound(SoundAsset.WILY_BOMB_BLAST_SOUND, false)
+            requestToPlaySound(SoundAsset.WILY_BIG_LOB_BURST_SOUND, false)
             shake()
             spawnSplitOrb(second = false)
             spawnSplitOrb(second = true)
             return
         }
-        requestToPlaySound(SoundAsset.CAPSULE_ORB_EXPLOSION_SOUND, false)
+        requestToPlaySound(SoundAsset.WILY_LOB_BURST_SOUND, false)
         spawnSkimPiece(side = -1f)
         spawnSkimPiece(side = 1f)
         spawnArcPiece(side = -1f)

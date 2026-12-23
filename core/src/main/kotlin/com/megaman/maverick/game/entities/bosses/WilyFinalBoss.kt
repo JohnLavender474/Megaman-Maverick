@@ -121,7 +121,6 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusterC
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusterFlame
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusters
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechAttackPattern
-import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechChargeTarget
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCard
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCubeFormation
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCubePrinter
@@ -137,13 +136,14 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechMouthBarr
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechLobs
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechMouthOrbs
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechMouthPattern
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechPartTell
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechPose
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechPrinterGlowSprite
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechRamKind
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechSide
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechSortie
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechStandUp
-import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechVeins
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechTellPart
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyVolleyWarmUp
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.IFreezableEntity
@@ -303,18 +303,13 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private val headDamageFrames = Array<TextureRegion>()
         private val jawSparkFrames = Array<TextureRegion>()
         private val mouthBarrelFrames = Array<TextureRegion>()
-        private val veinJointFrames = Array<TextureRegion>()
-
-        private val MECH_VEIN_KEYS = Array(WilyMechVeins.JOINT_COUNT) { "mech_vein_$it" }
 
         /** The white screen flash of the stand-up ([WilyMechStandUp.flashAlpha]): over the whole game camera view. */
         const val SCREEN_FLASH = "screen_flash"
         private const val SCREEN_FLASH_PRIORITY = 20
         private const val SCREEN_FLASH_REGION = "white"
 
-        private val LINK_SPARK_KEYS = Array(WilyMechVeins.PORT_JOINTS.size) { "mech_link_spark_$it" }
         private val jawPlateLightFrames = Array<TextureRegion>()
-        private val linkSparkFrames = Array<TextureRegion>()
 
         private const val MECH_SHAKE_DUR = 0.4f
         private const val MECH_SHAKE_INTERVAL = 0.05f
@@ -447,7 +442,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     }
 
     private enum class WilyPhase3State {
-        IDLE, VEIN_TELL, PUNCH, RAM, SLAM, SLAM_PUNCH, DOUBLE_PUNCH, CUBES, CUBES_SLAM, MOUTH_ORBS
+        IDLE, ATTACK_TELL, PUNCH, RAM, SLAM, SLAM_PUNCH, DOUBLE_PUNCH, CUBES, CUBES_SLAM, MOUTH_ORBS
     }
 
     private enum class WilyPhaseTransState { INIT, FLY_UP, PAUSE, POST_PAUSE, END }
@@ -664,12 +659,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     WilyMechMouthBarrel.CELL_HEIGHT
                 )
             )
-            val veinJoint = bossAtlas.findRegion(WilyMechVeins.JOINT_REGION)
-            val jointSize = WilyMechVeins.JOINT_CELL_SIZE
-            for (i in 0 until WilyMechVeins.JOINT_FRAMES) veinJointFrames.add(
-                TextureRegion(veinJoint, i * jointSize, 0, jointSize, jointSize)
-            )
-
             val jawPlateLight = bossAtlas.findRegion(WilyMechJawPlate.LIGHT_REGION)
             for (i in 0 until WilyMechJawPlate.LIGHT_FRAMES) jawPlateLightFrames.add(
                 TextureRegion(
@@ -679,11 +668,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     WilyMechJawPlate.CELL_WIDTH,
                     WilyMechJawPlate.CELL_HEIGHT
                 )
-            )
-            val linkSpark = bossAtlas.findRegion(WilyMechStandUp.LINK_SPARK_REGION)
-            val linkSparkSize = WilyMechStandUp.LINK_SPARK_CELL_SIZE
-            for (i in 0 until WilyMechStandUp.LINK_SPARK_FRAMES) linkSparkFrames.add(
-                TextureRegion(linkSpark, i * linkSparkSize, 0, linkSparkSize, linkSparkSize)
             )
             regions.put(
                 SCREEN_FLASH_REGION,
@@ -1071,7 +1055,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                         phase2Handler.endBreakReaction()
                     }
 
-                    WilyFinalBossPhase.PHASE_3 -> phase3Handler.stopTellSounds()
+                    WilyFinalBossPhase.PHASE_3 -> phase3Handler.stopCubeTellSound()
                 }
 
                 return@add
@@ -1313,7 +1297,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         .preProcess { _, sprite -> placeMechSpike(sprite, right = false) }
         .sprite(MECH_SPIKE_RIGHT, mechHangarSprite(value = WilyMechPose.SPIKE_DRAW_VALUE, frames = mechSpikeLightFrames))
         .preProcess { _, sprite -> placeMechSpike(sprite, right = true) }
-        .also { builder -> addMechVeinSprites(builder) }
         .sprite(PRINTER_GLOW, printerGlowSprite())
         .preProcess { _, sprite -> placePrinterGlow(sprite as WilyMechPrinterGlowSprite) }
         .sprite(MOUTH_BARREL, mechPartSprite(WilyMechPose.MOUTH_BARREL_DRAW_VALUE))
@@ -1322,7 +1305,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         .preProcess { _, sprite -> placeJawPlate(sprite) }
         .sprite(JAW_SPARK, mechPartSprite(WilyMechPose.JAW_SPARK_DRAW_VALUE))
         .preProcess { _, sprite -> placeJawSpark(sprite) }
-        .also { builder -> addLinkSparkSprites(builder) }
         .sprite(SCREEN_FLASH, GameSprite(DrawingPriority(DrawingSection.FOREGROUND, SCREEN_FLASH_PRIORITY)))
         .preProcess { _, sprite -> placeScreenFlash(sprite) }
         .also { builder -> addFlightFxSprites(builder) }
@@ -1468,13 +1450,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         )
     }
 
-    /** The chest warns before the charge goes inward to the mouth. The stand-up has its own reactor glow. */
+    /** The reactor lights up as the light steps up in the stand-up. */
     private fun placeReactorGlow(sprite: GameSprite) {
-        val standUpPulse = if (standUpShown()) WilyMechStandUp.pulseTime(phaseTransitionHandler.standUpClock) else -1f
-        val chestWarning = phase3Handler.chestCharging()
-        sprite.hidden = standUpPulse < 0f && !chestWarning
+        val glowTime = if (standUpShown()) WilyMechStandUp.reactorGlowTime(phaseTransitionHandler.standUpClock) else -1f
+        sprite.hidden = glowTime < 0f
         if (sprite.hidden) return
-        val lit = chestWarning || WilyMechStandUp.reactorLit(standUpPulse)
+        val lit = WilyMechStandUp.reactorLit(glowTime)
         sprite.setRegion(reactorGlowFrames[if (lit) WilyMechPose.REACTOR_LIT_FRAME else WilyMechPose.REACTOR_MID_FRAME])
         placeMechPart(
             sprite = sprite,
@@ -1485,7 +1466,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         )
     }
 
-    internal fun veinFistFlashing(side: WilyMechSide) = phase3Handler.fistFlashing(side)
+    internal fun fistTellBlinks(side: WilyMechSide) = phase3Handler.fistTellBlinks(side)
 
     private fun mechDamageLevel() = if (currentPhase == WilyFinalBossPhase.PHASE_3) phase3Handler.damageLevel else 0
 
@@ -1562,76 +1543,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             width = WilyMechJawPlate.SPARK_CELL_SIZE,
             height = WilyMechJawPlate.SPARK_CELL_SIZE
         )
-    }
-
-    /**
-     * The veins from the docked head to the ports, over the body and under the head; the card's tell pulses them.
-     * In the sortie they stretch after the head, the most at the head and not at all at the ports.
-     */
-    private fun addMechVeinSprites(builder: SpritesComponentBuilder) {
-        for (i in 0 until WilyMechVeins.JOINT_COUNT) {
-            builder.sprite(MECH_VEIN_KEYS[i], mechPartSprite(WilyMechPose.VEIN_DRAW_VALUE, followsHead = true))
-            builder.preProcess { _, sprite ->
-                sprite.hidden = currentPhase != WilyFinalBossPhase.PHASE_3 || !veinJointLinked(i)
-                if (sprite.hidden) return@preProcess
-                val frame = phase3Handler.veinFrame(i)
-                sprite.setRegion(veinJointFrames[frame])
-                // The head and plate can cover a joint: draw the warning and the live charge over them.
-                sprite.priority.value = if (frame == WilyMechVeins.DIM_FRAME) WilyMechPose.VEIN_DRAW_VALUE
-                else WilyMechPose.JAW_SPARK_DRAW_VALUE
-                val size = WilyMechVeins.JOINT_CELL_SIZE * ConstVals.GAME_PX_PER_NES_PX
-                val center = veinJointCenter(i)
-                sprite.setSize(size, size)
-                sprite.setCenter(center.x, center.y)
-            }
-        }
-    }
-
-    private fun veinJointCenter(index: Int): Vector2 {
-        val center = WilyMechFistMotion.toGame(
-            room = room,
-            artX = WilyMechVeins.JOINTS[2 * index].toFloat(),
-            artY = WilyMechVeins.JOINTS[2 * index + 1].toFloat() + mechDropY(),
-            out = GameObjectPools.fetch(Vector2::class)
-        )
-        val offset = headOffsetFromDock(GameObjectPools.fetch(Vector2::class))
-        return center.mulAdd(offset, WilyMechVeins.stretchWeight(index))
-    }
-
-    /** True when vein joint [index] shows: always in phase 3, and in the stand-up once the vein has grown to it. */
-    private fun veinJointLinked(index: Int) = !standUpShown() ||
-        phaseTransitionHandler.standUpClock >= WilyMechStandUp.jointLinkTime(
-            step = WilyMechVeins.jointStep(index),
-            maxStep = WilyMechVeins.MAX_STEP
-        )
-
-    /** The time a vein plugs into its port in the stand-up: one step after its last joint ([port]) shows. */
-    private fun veinPlugTime(port: Int) = WilyMechStandUp.jointLinkTime(
-        step = WilyMechVeins.jointStep(port) + 1,
-        maxStep = WilyMechVeins.MAX_STEP
-    )
-
-    /** The spark at each vein's port end, once, as the vein plugs in during the stand-up. */
-    private fun addLinkSparkSprites(builder: SpritesComponentBuilder) {
-        for (i in 0 until WilyMechVeins.PORT_JOINTS.size) {
-            builder.sprite(LINK_SPARK_KEYS[i], mechPartSprite(WilyMechPose.LINK_SPARK_DRAW_VALUE))
-            builder.preProcess { _, sprite ->
-                val port = WilyMechVeins.PORT_JOINTS[i]
-                val time = if (standUpShown()) phaseTransitionHandler.standUpClock - veinPlugTime(port) else -1f
-                val frame = if (time < 0f) -1 else (time / WilyMechStandUp.LINK_SPARK_FRAME_DUR).toInt()
-                sprite.hidden = frame < 0 || frame >= WilyMechStandUp.LINK_SPARK_FRAMES
-                if (sprite.hidden) return@preProcess
-                sprite.setRegion(linkSparkFrames[frame])
-                val half = WilyMechStandUp.LINK_SPARK_CELL_SIZE / 2
-                placeMechPart(
-                    sprite = sprite,
-                    x = WilyMechVeins.JOINTS[2 * port] - half,
-                    y = WilyMechVeins.JOINTS[2 * port + 1] - half,
-                    width = WilyMechStandUp.LINK_SPARK_CELL_SIZE,
-                    height = WilyMechStandUp.LINK_SPARK_CELL_SIZE
-                )
-            }
-        }
     }
 
     /** The white flash over the game camera's view at the stand-up's light-up; not over the HUD (the UI camera). */
@@ -1919,7 +1830,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
      */
     private fun placeMouthGlow(sprite: GameSprite) {
         val time = when {
-            currentPhase == WilyFinalBossPhase.PHASE_3 && phase3Handler.mouthFlashing() -> WilyVolleyWarmUp.LEAD
             defeated || frozen || phaseTransitionHandler.active -> WilyVolleyWarmUp.NONE
             currentPhase == WilyFinalBossPhase.PHASE_1 -> phase1Handler.volleyWarmUpTime()
             currentPhase == WilyFinalBossPhase.PHASE_3 -> phase3Handler.mouthWarmUpTime()
@@ -6530,9 +6440,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private val closedPlateShields = Array<IFixture>()
 
         private val idleTimer = Timer()
-        private val veinTellTimer = Timer(WilyMechVeins.PULSE_DUR)
-        private val veinShields = Array<Fixture>()
-        private val veinDamagers = Array<Fixture>()
         private val pattern = WilyMechAttackPattern()
 
         /** The damage art level (0 clean, 1, 2): it changes with the stage, at an idle start. */
@@ -6553,7 +6460,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private var nextPunchLane = WilyMechFistLane.LOW
 
         /**
-         * The card dealt at the end of the vein tell, for the fists as they are then; [cardStarted] is false when no
+         * The card dealt at the end of the attack tell, for the fists as they are then; [cardStarted] is false when no
          * fist could start it, and the round keeps it next.
          */
         private var card = WilyMechCard.PUNCH
@@ -6583,10 +6490,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             fistBody.forEachFixture { fixture -> fixture.setActive(false) }
         }
 
-        private var veinHumming = false
-
-        private var chargeTarget: WilyMechChargeTarget? = null
-        private var chargeTime = 0f
+        /** The part that warns now ([WilyMechPartTell]), and for how long it has. */
+        private var tellPart: WilyMechTellPart? = null
+        private var partTellTime = 0f
         private var toldCard: WilyMechCard? = null
         private var toldFist: WilyMechSide? = null
         private var slamCubesOrdered = false
@@ -6637,7 +6543,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private val cubePlaces = Array<Vector2>()
         val cubePrinter = WilyMechCubePrinter()
 
-        /** The card that would be dealt now, in the vein tell: the mouth shows a cube card before it is dealt. */
+        /** The card that would be dealt now, in the attack tell: the mouth shows a cube card before it is dealt. */
         private var expectedCard: WilyMechCard? = null
         private var cubeFormation = 0
 
@@ -6676,20 +6582,20 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         fun buildStateMachine() = EnumStateMachineBuilder
             .create<WilyPhase3State>()
             .initialState(WilyPhase3State.IDLE)
-            .transition(WilyPhase3State.IDLE, WilyPhase3State.VEIN_TELL) { true }
-            .transition(WilyPhase3State.VEIN_TELL, WilyPhase3State.IDLE) { !cardStarted }
-            .transition(WilyPhase3State.VEIN_TELL, WilyPhase3State.SLAM) { card == WilyMechCard.SLAM }
-            .transition(WilyPhase3State.VEIN_TELL, WilyPhase3State.SLAM_PUNCH) { card == WilyMechCard.SLAM_PUNCH }
-            .transition(WilyPhase3State.VEIN_TELL, WilyPhase3State.DOUBLE_PUNCH) {
+            .transition(WilyPhase3State.IDLE, WilyPhase3State.ATTACK_TELL) { true }
+            .transition(WilyPhase3State.ATTACK_TELL, WilyPhase3State.IDLE) { !cardStarted }
+            .transition(WilyPhase3State.ATTACK_TELL, WilyPhase3State.SLAM) { card == WilyMechCard.SLAM }
+            .transition(WilyPhase3State.ATTACK_TELL, WilyPhase3State.SLAM_PUNCH) { card == WilyMechCard.SLAM_PUNCH }
+            .transition(WilyPhase3State.ATTACK_TELL, WilyPhase3State.DOUBLE_PUNCH) {
                 card == WilyMechCard.DOUBLE_PUNCH
             }
-            .transition(WilyPhase3State.VEIN_TELL, WilyPhase3State.RAM) {
+            .transition(WilyPhase3State.ATTACK_TELL, WilyPhase3State.RAM) {
                 card == WilyMechCard.PUNCH || card == WilyMechCard.DIVE_PUNCH
             }
-            .transition(WilyPhase3State.VEIN_TELL, WilyPhase3State.CUBES) { card == WilyMechCard.CUBES }
-            .transition(WilyPhase3State.VEIN_TELL, WilyPhase3State.CUBES_SLAM) { card == WilyMechCard.CUBES_SLAM }
-            .transition(WilyPhase3State.VEIN_TELL, WilyPhase3State.MOUTH_ORBS) { card == WilyMechCard.MOUTH_ORBS }
-            .transition(WilyPhase3State.VEIN_TELL, WilyPhase3State.PUNCH) { true }
+            .transition(WilyPhase3State.ATTACK_TELL, WilyPhase3State.CUBES) { card == WilyMechCard.CUBES }
+            .transition(WilyPhase3State.ATTACK_TELL, WilyPhase3State.CUBES_SLAM) { card == WilyMechCard.CUBES_SLAM }
+            .transition(WilyPhase3State.ATTACK_TELL, WilyPhase3State.MOUTH_ORBS) { card == WilyMechCard.MOUTH_ORBS }
+            .transition(WilyPhase3State.ATTACK_TELL, WilyPhase3State.PUNCH) { true }
             .transition(WilyPhase3State.PUNCH, WilyPhase3State.IDLE) { true }
             .transition(WilyPhase3State.RAM, WilyPhase3State.IDLE) { true }
             .transition(WilyPhase3State.CUBES, WilyPhase3State.IDLE) { true }
@@ -6715,8 +6621,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     damageLevel = pattern.stage.damageLevel
                 }
 
-                WilyPhase3State.VEIN_TELL -> {
-                    veinTellTimer.reset()
+                WilyPhase3State.ATTACK_TELL -> {
+                    clearPartTell()
                     toldCard = null
                     toldFist = null
                 }
@@ -6729,45 +6635,30 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (services.gameState.hardMode) pattern.stage.idleDurationHard else pattern.stage.idleDuration
         )
 
-        private fun chargeVisible() = currentPhase == WilyFinalBossPhase.PHASE_3 &&
-            !phaseTransitionHandler.active && !defeated && !jawPlate.openToShots
+        /** True while the fist of [side] shows its bright frame in the tell of its attack. */
+        fun fistTellBlinks(side: WilyMechSide) = currentPhase == WilyFinalBossPhase.PHASE_3 && !defeated &&
+            tellPart == side.tellPart() && WilyMechPartTell.blinks(partTellTime)
 
-        fun veinFrame(index: Int) = if (chargeVisible()) WilyMechVeins.pulseFrame(index, chargeTime, chargeTarget)
-        else WilyMechVeins.DIM_FRAME
+        private fun WilyMechSide.tellPart() =
+            if (this == WilyMechSide.LEFT) WilyMechTellPart.LEFT_FIST else WilyMechTellPart.RIGHT_FIST
 
-        fun chestCharging() = chargeVisible() && chargeTarget == WilyMechChargeTarget.MOUTH &&
-            chargeTime < WilyMechVeins.WARNING_DUR
-
-        fun mouthFlashing() = flashing(WilyMechChargeTarget.MOUTH)
-
-        fun fistFlashing(side: WilyMechSide) = flashing(side.chargeTarget())
-
-        private fun flashing(target: WilyMechChargeTarget) = chargeVisible() && chargeTarget == target &&
-            chargeTime >= WilyMechVeins.FLARE_START && chargeTime < WilyMechVeins.PULSE_DUR
-
-        private fun WilyMechSide.chargeTarget() = if (this == WilyMechSide.LEFT) WilyMechChargeTarget.LEFT_FIST
-        else WilyMechChargeTarget.RIGHT_FIST
-
-        private fun clearCharge() {
-            chargeTarget = null
-            chargeTime = 0f
-            stopVeinHum()
-            updateVeinFixtures()
+        private fun clearPartTell() {
+            tellPart = null
+            partTellTime = 0f
         }
 
-        private fun updateCharge(
-            target: WilyMechChargeTarget?,
+        /** Runs the tell of [part]; another part starts it anew. Returns true once it has run for [duration] seconds. */
+        private fun updatePartTell(
+            part: WilyMechTellPart?,
             delta: Float,
-            duration: Float = WilyMechVeins.PULSE_DUR
+            duration: Float = WilyMechPartTell.DUR
         ): Boolean {
-            if (target != chargeTarget) {
-                chargeTarget = target
-                chargeTime = 0f
+            if (part != tellPart) {
+                tellPart = part
+                partTellTime = 0f
             }
-            chargeTime += delta * WilyMechVeins.PULSE_DUR / duration
-            updateVeinFixtures()
-            updateVeinHum()
-            return chargeTime >= WilyMechVeins.PULSE_DUR
+            partTellTime += delta
+            return partTellTime >= duration
         }
 
         /** The damage art changes under blasts and a shake, so that the new level does not pop in. */
@@ -6797,17 +6688,18 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     ConstKeys.DAMAGER pairTo false
                 )
             )
-            requestToPlaySound(SoundAsset.EXPLOSION_2_SOUND, false)
+            requestToPlaySound(SoundAsset.WILY_MECH_DAMAGE_SOUND, false)
         }
 
-        /** The plate moves on; it pounds as it drops to its stop and as it shuts. */
+        /** The plate moves on; it clonks as it drops to its stop and bites as it shuts. */
         fun updateJawPlate(delta: Float) {
             val hung = jawPlate.frame >= WilyMechJawPlate.FIRST_OPEN_TO_SHOTS_FRAME
             val shut = jawPlate.phase == WilyMechJawPlatePhase.CLOSED
             jawPlate.update(delta)
             val drops = !hung && jawPlate.frame >= WilyMechJawPlate.FIRST_OPEN_TO_SHOTS_FRAME
             val shuts = !shut && jawPlate.phase == WilyMechJawPlatePhase.CLOSED
-            if (drops || shuts) requestToPlaySound(SoundAsset.POUND_SOUND, false)
+            if (drops) requestToPlaySound(SoundAsset.WILY_JAW_OPEN_SOUND, false)
+            if (shuts) requestToPlaySound(SoundAsset.WILY_JAW_SHUT_SOUND, false)
         }
 
         /**
@@ -6827,10 +6719,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             jawPlate.open()
             volleyFired = false
             plateClock = 0f
-            requestToPlaySound(SoundAsset.CAPSULE_ORB_CHARGE_UP_SOUND, false)
-            if (!firesFromBarrel()) {
+            if (firesFromBarrel()) requestToPlaySound(SoundAsset.CAPSULE_ORB_CHARGE_UP_SOUND, false)
+            else {
                 volleyFired = true
                 startMouthOrbs(WilyMechMouthPattern.AIMED_FAN)
+                requestToPlaySound(SoundAsset.WILY_MOUTH_WARM_UP_SOUND, false)
             }
         }
 
@@ -7013,24 +6906,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             body.addFixture(topDamagerFixture2)
             debugShapes.add { topDamagerFixture2 }
 
-            veinShields.clear()
-            veinDamagers.clear()
-            for (index in 0 until WilyMechVeins.JOINT_COUNT) {
-                val radius = WilyMechVeins.CONTACT_RADIUS * ConstVals.GAME_PX_PER_NES_PX
-                val shield = Fixture(
-                    body, FixtureType.SHIELD, GameCircle().setRadius(radius), active = false, attachedToBody = false
-                )
-                val damager = Fixture(
-                    body, FixtureType.DAMAGER, GameCircle().setRadius(radius), active = false, attachedToBody = false
-                )
-                veinShields.add(shield)
-                veinDamagers.add(damager)
-                body.addFixture(shield)
-                body.addFixture(damager)
-                debugShapes.add { shield }
-                debugShapes.add { damager }
-            }
-
             body.preProcess.put(ConstKeys.DEFAULT) { setHeadFixtures() }
 
             BodyComponentCreator.amend(this@WilyFinalBoss, bodyComponent)
@@ -7063,10 +6938,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     }
                 }
 
-                WilyPhase3State.VEIN_TELL -> {
-                    veinTellTimer.update(delta)
-                    if (updateInitialCharge(delta)) phase3StateMachine.next()
-                }
+                WilyPhase3State.ATTACK_TELL -> if (updateAttackTell(delta)) phase3StateMachine.next()
 
                 WilyPhase3State.PUNCH -> if (updatePunchCard(delta)) phase3StateMachine.next()
                 WilyPhase3State.RAM -> if (updateRamCard(delta)) phase3StateMachine.next()
@@ -7080,7 +6952,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         /**
-         * Deals the card at the end of the vein tell, so that a fist lost in the tell counts. A card that no fist can
+         * Deals the card at the end of the attack tell, so that a fist lost in the tell counts. A card that no fist can
          * start goes back to the idle and stays the round's next card.
          */
         private fun dealCard(start: (WilyMechCard) -> Boolean) {
@@ -7092,13 +6964,13 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         /**
-         * The vein tell starts only when each fist that is there rests, or comes out of its socket and settles within the
+         * The attack tell starts only when each fist that is there rests, or comes out of its socket and settles within the
          * tell; with none, the cubes and the mouth attack.
          */
         private fun fistsReady() = leftFist.restsAfterTell() && rightFist.restsAfterTell()
 
         private fun WilyMechFist?.restsAfterTell() = this == null || resting() ||
-            (existenceState.liveNow && entering() && timeToSettle() <= WilyMechVeins.PULSE_DUR)
+            (existenceState.liveNow && entering() && timeToSettle() <= WilyMechPartTell.DUR)
 
         private fun startCard() = when (card) {
             WilyMechCard.PUNCH, WilyMechCard.DIVE_PUNCH -> startRamCard(toldFist)
@@ -7156,8 +7028,13 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             val slam = slamFist?.takeIf { it.existenceState.liveAfterUpdate }
             val punch = punchFist?.takeIf { it.existenceState.liveAfterUpdate }
             if (!punchStarted && punch != null) {
-                if (!updateCharge(punch.side.chargeTarget(), delta, Phase3ConstVals.SLAM_PUNCH_DELAY)) return false
-                clearCharge()
+                val told = updatePartTell(
+                    part = punch.side.tellPart(),
+                    delta = delta,
+                    duration = Phase3ConstVals.SLAM_PUNCH_DELAY
+                )
+                if (!told) return false
+                clearPartTell()
                 punch.punch(
                     lane = punchLane,
                     holdsStuck = false
@@ -7166,7 +7043,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
             val punchDone = punch == null || (punchStarted && punch.state == WilyMechFistState.REST)
             if (!punchDone) return false
-            clearCharge()
+            clearPartTell()
             slam?.releaseStuck()
             return updateSlamCard()
         }
@@ -7322,10 +7199,14 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             val fist = ramFist?.takeIf { it.existenceState.liveAfterUpdate }
             if (fist != null && fist.state != WilyMechFistState.REST) return false
             if (ramsLeft > 0) {
-                val side = chargedFist()?.takeIf(::canRam) ?: ramSide()
+                val side = tellingFist()?.takeIf(::canRam) ?: ramSide()
                 if (side != null) {
-                    if (!updateCharge(side.chargeTarget(), delta)) return false
-                    clearCharge()
+                    val told = updatePartTell(
+                        part = side.tellPart(),
+                        delta = delta
+                    )
+                    if (!told) return false
+                    clearPartTell()
                     if (startRam(side)) return false
                 }
             }
@@ -7345,9 +7226,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
         }
 
-        private fun chargedFist() = when (chargeTarget) {
-            WilyMechChargeTarget.LEFT_FIST -> WilyMechSide.LEFT
-            WilyMechChargeTarget.RIGHT_FIST -> WilyMechSide.RIGHT
+        private fun tellingFist() = when (tellPart) {
+            WilyMechTellPart.LEFT_FIST -> WilyMechSide.LEFT
+            WilyMechTellPart.RIGHT_FIST -> WilyMechSide.RIGHT
             else -> null
         }
 
@@ -7367,35 +7248,39 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         /** Keep the called side if the player moves. A lost fist or a new card starts a fresh warning. */
-        private fun updateInitialCharge(delta: Float): Boolean {
+        private fun updateAttackTell(delta: Float): Boolean {
             expectedCard = null
             // A replacement may still be settling. Preview with it only once it rests.
             dealCard(expectCard)
             val next = expectedCard
             val side = toldFist?.takeIf { toldCard == next && fistOf(it).present() } ?: preferredFist(next)
             if (toldCard != next || toldFist != side) {
-                clearCharge()
+                clearPartTell()
                 stopCubePrinter()
                 toldCard = next
                 toldFist = side
             }
-            val target = side?.chargeTarget() ?: when (next) {
-                WilyMechCard.CUBES, WilyMechCard.MOUTH_ORBS -> WilyMechChargeTarget.MOUTH
+            val part = side?.tellPart() ?: when (next) {
+                WilyMechCard.CUBES, WilyMechCard.MOUTH_ORBS -> WilyMechTellPart.MOUTH
                 else -> null
             }
-            val done = updateCharge(target, delta)
             val cubes = next == WilyMechCard.CUBES
-            if (cubes && mouthFlashing()) startCubeTell()
-            if (!done || !veinTellTimer.isFinished() || leftFist.entering() || rightFist.entering()) return false
-            clearCharge()
+            if (cubes) startCubeTell()
+            val done = updatePartTell(
+                part = part,
+                delta = delta,
+                duration = if (cubes) WilyMechCubePrinter.TELL_DUR else WilyMechPartTell.DUR
+            )
+            if (!done || leftFist.entering() || rightFist.entering()) return false
+            clearPartTell()
             dealCard(startDealtCard)
             if (!cardStarted) stopCubePrinter()
             return true
         }
 
+        /** The printer warms up through the whole tell; a call while it does so changes nothing. */
         private fun startCubeTell() {
-            if (cubePrinter.startTell(WilyMechVeins.PULSE_DUR - WilyMechVeins.FLARE_START))
-                requestToPlaySound(SoundAsset.CAPSULE_CHARGE_TELL_SOUND, false)
+            if (cubePrinter.startTell()) requestToPlaySound(SoundAsset.WILY_CUBE_PRINTER_OPEN_SOUND, false)
         }
 
         private fun updateCubePrinter(delta: Float) {
@@ -7403,7 +7288,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 delta = delta,
                 cubesPrinting = cubesPrinting()
             )
-            if (ticks) requestToPlaySound(SoundAsset.REACTOR_ORBIT_FIRE_SOUND, false)
+            if (ticks) requestToPlaySound(SoundAsset.WILY_CUBE_PRINT_SOUND, false)
             jawPlate.partedFrame = cubePrinter.plateFrame
         }
 
@@ -7412,34 +7297,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             cubePrinter.close()
         }
 
-        /** The charge sound is as long as the tell, so only a tell that is cut short needs this. */
-        private fun stopCubeTellSound() {
+        /** The charge sound is as long as the tell, so only a tell cut short (a freeze, a defeat, a reset) needs this. */
+        fun stopCubeTellSound() {
             if (cubePrinter.phase == WilyMechCubePrinterPhase.TELL)
-                services.audio.stopSound(SoundAsset.CAPSULE_CHARGE_TELL_SOUND)
-        }
-
-        /**
-         * The hum runs through the warning and traveling charge. It cuts out as the attack part flares, which is when
-         * the cube printer can start its own sound.
-         */
-        private fun updateVeinHum() {
-            val hums = chargeTarget != null && chargeTime < WilyMechVeins.FLARE_START
-            if (!hums) stopVeinHum()
-            else if (!veinHumming) {
-                services.audio.playSound(SoundAsset.REACTOR_ORBIT_HUM_SOUND, false)
-                veinHumming = true
-            }
-        }
-
-        private fun stopVeinHum() {
-            if (veinHumming) services.audio.stopSound(SoundAsset.REACTOR_ORBIT_HUM_SOUND)
-            veinHumming = false
-        }
-
-        /** A freeze, a defeat or a reset cuts the vein tell; after a freeze the hum starts again for the rest of it. */
-        fun stopTellSounds() {
-            stopCubeTellSound()
-            stopVeinHum()
+                services.audio.stopSound(SoundAsset.WILY_CUBE_PRINTER_OPEN_SOUND)
         }
 
         /** The mouth as the cubes' printer, in game px. */
@@ -7471,10 +7332,14 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private fun updateCubesSlamCard(delta: Float): Boolean {
             if (!slamCubesOrdered) {
                 slamCubesClock += delta
-                val done = updateCharge(WilyMechChargeTarget.MOUTH, delta)
-                if (mouthFlashing()) startCubeTell()
+                startCubeTell()
+                val done = updatePartTell(
+                    part = WilyMechTellPart.MOUTH,
+                    delta = delta,
+                    duration = WilyMechCubePrinter.TELL_DUR
+                )
                 if (!done) return false
-                clearCharge()
+                clearPartTell()
                 val hardMode = services.gameState.hardMode
                 val firstLaunch = WilyMechFist.RISE_TRACK_DUR + WilyMechFist.holdDuration(hardMode) +
                     Phase3ConstVals.SLAM_CUBES_DELAY
@@ -7567,7 +7432,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             volleyFired = true
             val patterns = pattern.stage.mouthPatterns
             startMouthOrbs(patterns[mouthCards++ % patterns.size])
-            requestToPlaySound(SoundAsset.CAPSULE_ORB_CHARGE_UP_SOUND, false)
+            requestToPlaySound(SoundAsset.WILY_MOUTH_WARM_UP_SOUND, false)
             return true
         }
 
@@ -7610,9 +7475,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             mouthBarrel.fire()
             requestToPlaySound(
                 when {
-                    mouthOrbs.pattern.lobs -> SoundAsset.CAPSULE_ORB_LAUNCH_SOUND
-                    mouthOrbs.pattern == WilyMechMouthPattern.SWEEP -> SoundAsset.ENEMY_BULLET_SOUND
-                    else -> SoundAsset.SOLAR_BLAZE_SOUND
+                    mouthOrbs.pattern.lobs -> SoundAsset.WILY_MOUTH_LOB_SOUND
+                    mouthOrbs.pattern == WilyMechMouthPattern.SWEEP -> SoundAsset.WILY_MOUTH_SHOT_SOUND
+                    else -> SoundAsset.WILY_MOUTH_VOLLEY_SOUND
                 },
                 false
             )
@@ -7710,8 +7575,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
             cubes.clear()
             cubeFormation = 0
-            stopTellSounds()
-            clearCharge()
+            stopCubeTellSound()
+            clearPartTell()
             toldCard = null
             toldFist = null
             slamCubesOrdered = false
@@ -7746,8 +7611,13 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             if (punchChainsHeadCard && !headCardStarted) {
                 val punchOver = if (punch == null) farClear else punch.state == WilyMechFistState.STUCK
-                if (!punchOver || !updateCharge(WilyMechChargeTarget.MOUTH, delta)) return false
-                clearCharge()
+                if (!punchOver) return false
+                val told = updatePartTell(
+                    part = WilyMechTellPart.MOUTH,
+                    delta = delta
+                )
+                if (!told) return false
+                clearPartTell()
                 if (punchChainsSortie) startSortieCard() else startPlateCard()
                 headCardStarted = true
             }
@@ -7774,7 +7644,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             slamFist = null
             ramFist = null
             ramsLeft = 0
-            clearCharge()
+            clearPartTell()
             punchStarted = false
             punchChainsHeadCard = false
             headCardStarted = false
@@ -7813,11 +7683,15 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             val second = farFist?.takeIf { it.existenceState.liveAfterUpdate }
             if (!punchStarted) {
                 if (second != null && second.resting()) {
-                    if (!updateCharge(second.side.chargeTarget(), delta, Phase3ConstVals.DOUBLE_PUNCH_DELAY))
-                        return false
+                    val told = updatePartTell(
+                        part = second.side.tellPart(),
+                        delta = delta,
+                        duration = Phase3ConstVals.DOUBLE_PUNCH_DELAY
+                    )
+                    if (!told) return false
                     second.punch(lane = WilyMechFistLane.HIGH, holdsStuck = false)
                 }
-                clearCharge()
+                clearPartTell()
                 punchStarted = true
             }
             if (first != null && first.state != WilyMechFistState.REST) return false
@@ -7848,7 +7722,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 sortieClock += delta
                 if (shook && sortieClock >= WilyMechSortie.SHAKE_DUR) {
                     sortieStartsLeft = playerSide() == WilyMechSide.RIGHT
-                    requestToPlaySound(SoundAsset.JET_SOUND, false)
+                    requestToPlaySound(SoundAsset.WILY_HEAD_LAUNCH_SOUND, false)
                 }
                 val dock = dockedBodyCenter(GameObjectPools.fetch(Vector2::class))
                 body.setCenter(
@@ -7862,7 +7736,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 )
                 if (sortieClock >= WilyMechSortie.DURATION) {
                     body.setCenter(dock)
-                    requestToPlaySound(SoundAsset.POUND_SOUND, false)
+                    requestToPlaySound(SoundAsset.WILY_HEAD_DOCK_SOUND, false)
                     shakeVertically()
                     jawPlate.close()
                 }
@@ -7908,22 +7782,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
                     else -> fixture.setActive(true)
                 }
-            }
-            updateVeinFixtures()
-        }
-
-        /** Fixtures share the joint frame and art center with the draw. Dim and warning joints have no contacts. */
-        private fun updateVeinFixtures() {
-            for (index in 0 until veinShields.size) {
-                val shield = veinShields[index]
-                val damager = veinDamagers[index]
-                val lit = veinFrame(index) == WilyMechVeins.LIT_FRAME
-                shield.setActive(lit)
-                damager.setActive(lit)
-                if (!lit) continue
-                val center = veinJointCenter(index)
-                (shield.rawShape as GameCircle).setCenter(center)
-                (damager.rawShape as GameCircle).setCenter(center)
             }
         }
 
@@ -8203,21 +8061,18 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             for (heave in 0 until WilyMechStandUp.HEAVES)
                 if (WilyMechStandUp.beatIn(WilyMechStandUp.heaveStart(heave), from, to)) {
                     shakeVertically()
-                    requestToPlaySound(SoundAsset.QUAKE_SOUND, false)
+                    requestToPlaySound(SoundAsset.WILY_MECH_HEAVE_SOUND, false)
                 }
             if (WilyMechStandUp.beatIn(WilyMechStandUp.DOCK_TIME, from, to))
-                requestToPlaySound(SoundAsset.POUND_SOUND, false)
+                requestToPlaySound(SoundAsset.WILY_HEAD_DOCK_SOUND, false)
             updateBarrels(from, to)
-            for (i in 0 until WilyMechVeins.PORT_JOINTS.size)
-                if (WilyMechStandUp.beatIn(veinPlugTime(WilyMechVeins.PORT_JOINTS[i]), from, to))
-                    requestToPlaySound(SoundAsset.ELECTRIC_1_SOUND, false)
             if (WilyMechStandUp.beatIn(WilyMechStandUp.LIT_TIME, from, to))
-                requestToPlaySound(SoundAsset.VOLT_SOUND, false)
+                requestToPlaySound(SoundAsset.WILY_MECH_LIT_SOUND, false)
             // Not before the rise: the first tick can run before the queued spawn of the fists
             if (to >= WilyMechStandUp.RISE_START) phase3Handler.placeStandUpFists()
             updateSmash(from, to)
             if (WilyMechStandUp.beatIn(WilyMechStandUp.FIST_POWER_ON_TIME, from, to))
-                requestToPlaySound(SoundAsset.JET_SOUND, false)
+                requestToPlaySound(SoundAsset.WILY_FIST_POWER_ON_SOUND, false)
             if (WilyMechStandUp.beatIn(WilyMechStandUp.PLATE_CLOSE_TIME, from, to)) phase3Handler.jawPlate.close()
             if (to > WilyMechStandUp.PLATE_CLOSE_TIME) phase3Handler.updateJawPlate(delta)
 
@@ -8232,7 +8087,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
          */
         private fun updateBarrels(from: Float, to: Float) {
             if (WilyMechStandUp.beatIn(WilyMechStandUp.BARRELS_MENDED_TIME, from, to)) {
-                if (phase2Handler.mendBarrels()) requestToPlaySound(SoundAsset.CAPSULE_RECOVER_SOUND, false)
+                if (phase2Handler.mendBarrels()) requestToPlaySound(SoundAsset.WILY_BARREL_MEND_SOUND, false)
             } else if (to > WilyMechStandUp.BARRELS_BLINK_TIME && to < WilyMechStandUp.BARRELS_MENDED_TIME)
                 phase2Handler.blinkBarrelsIn(to - WilyMechStandUp.BARRELS_BLINK_TIME)
         }
@@ -8244,7 +8099,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
          */
         private fun updateSmash(from: Float, to: Float) {
             if (WilyMechStandUp.beatIn(WilyMechStandUp.PLATFORM_HIT_TIME, from, to) && breakPlatforms())
-                requestToPlaySound(SoundAsset.SMB3_THWOMP_SOUND, false)
+                requestToPlaySound(SoundAsset.WILY_PLATFORM_SMASH_SOUND, false)
 
             if (WilyMechStandUp.beatIn(WilyMechStandUp.FLOOR_HIT_TIME, from, to)) {
                 breakGrounds(withWallSteps = false)
@@ -8263,8 +8118,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         private fun hitGround(flattened: Boolean) {
             phase3Handler.smashGround(flattened)
-            requestToPlaySound(SoundAsset.SMB3_THWOMP_SOUND, false)
-            requestToPlaySound(SoundAsset.QUAKE_SOUND, false)
+            requestToPlaySound(SoundAsset.WILY_GROUND_SMASH_SOUND, false)
             shakeVertically()
         }
 

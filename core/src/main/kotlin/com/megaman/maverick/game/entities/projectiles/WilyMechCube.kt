@@ -467,13 +467,13 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
         if (course.isZero) course.set(0f, -1f)
         course.nor().scl(speed)
         enterState(WilyMechCubeState.AIMING)
-        requestToPlaySound(SoundAsset.CAPSULE_AIM_LOCK_SOUND, false)
+        requestToPlaySound(SoundAsset.WILY_CUBE_AIM_SOUND, false)
     }
 
     /** The cube kicks off: a puff stays behind it. */
     private fun launch() {
         enterState(WilyMechCubeState.FLYING)
-        requestToPlaySound(SoundAsset.WHOOSH_SOUND, false)
+        requestToPlaySound(SoundAsset.WILY_CUBE_LAUNCH_SOUND, false)
         val heading = GameObjectPools.fetch(Vector2::class).set(course).nor()
         val behind = body.getCenter(GameObjectPools.fetch(Vector2::class))
             .mulAdd(heading, -LAUNCH_PUFF_ART_PX * ConstVals.GAME_PX_PER_NES_PX)
