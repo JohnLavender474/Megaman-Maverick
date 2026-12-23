@@ -193,12 +193,16 @@ class WilyMechFistExplosion(services: MegaServices) : MegaGameEntity(services), 
         return builder.build()
     }
 
-    /** The crack takes the place of the fist's picture: its cell lies where the fist's cell lay. */
+    /**
+     * The crack takes the place of the fist's picture: its cell lies where the fist's cell lay. An upright hand shows
+     * the crack of a down fist turned over: the closed hand, on the wrist.
+     */
     private fun placeCrack(sprite: GameSprite) {
         val frame = WilyMechFistBlast.crackFrame(age)
         sprite.hidden = frame < 0
         if (sprite.hidden) return
-        val down = pose == WilyMechFistPose.DOWN
+        val down = pose != WilyMechFistPose.SIDE
+        val upright = pose == WilyMechFistPose.UPRIGHT
         val region = (if (down) downCrackFrames else sideCrackFrames)[frame]
         val centerInCellX =
             if (down) WilyMechFistMotion.DOWN_CENTER_IN_CELL_X else WilyMechFistMotion.SIDE_CENTER_IN_CELL_X
@@ -206,14 +210,14 @@ class WilyMechFistExplosion(services: MegaServices) : MegaGameEntity(services), 
             if (down) WilyMechFistMotion.DOWN_CENTER_IN_CELL_Y else WilyMechFistMotion.SIDE_CENTER_IN_CELL_Y
         sprite.setRegion(region)
         sprite.setSize(region.regionWidth * PX, region.regionHeight * PX)
-        sprite.setFlip(!down && side == WilyMechSide.RIGHT, false)
+        sprite.setFlip(!down && side == WilyMechSide.RIGHT, upright)
         sprite.setPosition(
             onGrid(center.x - centerInCellX * PX),
-            onGrid(center.y - (region.regionHeight - centerInCellY) * PX)
+            onGrid(center.y - (if (upright) centerInCellY else region.regionHeight - centerInCellY) * PX)
         )
     }
 
-    /** A down fist's blast is the side one turned a quarter turn, and a right fist's is mirrored. */
+    /** The blast of a down fist or an upright hand is the side one turned a quarter; a right fist's is mirrored. */
     private fun placeBlast(sprite: GameSprite) {
         val frame = WilyMechFistBlast.blastFrame(age)
         sprite.hidden = frame < 0
@@ -222,7 +226,11 @@ class WilyMechFistExplosion(services: MegaServices) : MegaGameEntity(services), 
         sprite.setRegion(blastFrames[frame])
         sprite.setSize(size, size)
         sprite.setOriginCenter()
-        sprite.rotation = if (pose == WilyMechFistPose.DOWN) 90f else 0f
+        sprite.rotation = when (pose) {
+            WilyMechFistPose.SIDE -> 0f
+            WilyMechFistPose.DOWN -> 90f
+            WilyMechFistPose.UPRIGHT -> -90f
+        }
         sprite.setFlip(side == WilyMechSide.RIGHT, false)
         sprite.setPosition(onGrid(center.x - size / 2f), onGrid(center.y - size / 2f))
     }
