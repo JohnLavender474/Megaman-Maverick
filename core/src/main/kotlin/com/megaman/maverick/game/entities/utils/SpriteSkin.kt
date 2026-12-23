@@ -7,7 +7,8 @@ import com.megaman.maverick.game.ConstKeys
 enum class SpriteSkin {
     DEFAULT,
     WILY,
-    LAB;
+    LAB,
+    MOON;
 
     fun regionName(tag: String, key: String) = when (this) {
         DEFAULT -> "$tag/$key"

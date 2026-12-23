@@ -1,9 +1,11 @@
 package com.megaman.maverick.game.entities.special
 
-import com.badlogic.gdx.graphics.Color
+import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
+import com.badlogic.gdx.utils.Array
+import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.GameLogger
-import com.maverick.game.engine.common.extensions.getTextureRegion
+import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.Properties
@@ -16,6 +18,8 @@ import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
+import com.maverick.game.engine.drawables.sprites.setBounds
+import com.maverick.game.engine.drawables.sprites.splitAndFlatten
 import com.maverick.game.engine.entities.contracts.ICullableEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.events.Event
@@ -42,19 +46,40 @@ class MoonPowerSocket(services: MegaServices) : MegaGameEntity(services), ISprit
         private const val DOCK_DUR = 0.1f
         private const val DOCK_TOLERANCE = 0.1f
 
-        private const val FRAME_WIDTH = 0.125f
-        private val EMPTY_COLOR = Color.valueOf("007088FF")
-        private val POWERED_COLOR = Color.valueOf("FFB800FF")
+        private const val CHARGE_FRAME_DUR = 0.0625f
+        private const val CHARGE_DUR = 0.25f
+        private const val EMPTY_FRAME_DUR = 0.5f
+        private const val POWERED_FRAME_DUR = 0.25f
+
+        private const val EMPTY = "empty"
+        private const val POWERED = "powered"
+
+        private val FRAME_COUNTS = objectMapOf(
+            EMPTY pairTo 2,
+            ConstKeys.CHARGE pairTo 4,
+            POWERED pairTo 2
+        )
+        private val regions = ObjectMap<String, Array<TextureRegion>>()
     }
+
+    var powered = false
+        private set
 
     private val bounds = GameRectangle()
     private val dockTimer = Timer(DOCK_DUR)
-    private var powered = false
+    private val chargeTimer = Timer(CHARGE_DUR)
+    private var frameTime = 0f
     private var key = -1
     private lateinit var spawnRoom: String
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
+        if (regions.isEmpty) {
+            val atlas = services.assets.getTextureAtlas(TextureAsset.SPECIALS_1.source)
+            FRAME_COUNTS.forEach { entry ->
+                regions.put(entry.key, atlas.findRegion("$TAG/${entry.key}").splitAndFlatten(1, entry.value, Array()))
+            }
+        }
         super.init()
         addComponent(defineUpdatablesComponent())
         addComponent(defineCullablesComponent())
@@ -70,12 +95,8 @@ class MoonPowerSocket(services: MegaServices) : MegaGameEntity(services), ISprit
         spawnRoom = spawnProps.get(SpawnType.SPAWN_ROOM, String::class)!!
         powered = false
         dockTimer.reset()
-
-        // TODO: draw the MoonPowerSocket art in place of these bars when it is in an atlas (ticket #584)
-        val width = FRAME_WIDTH * ConstVals.PPM
-        sprites[ConstKeys.LEFT].setBounds(bounds.getX(), bounds.getY(), width, bounds.getHeight())
-        sprites[ConstKeys.RIGHT].setBounds(bounds.getMaxX() - width, bounds.getY(), width, bounds.getHeight())
-        sprites[ConstKeys.DOWN].setBounds(bounds.getX(), bounds.getY(), bounds.getWidth(), width)
+        chargeTimer.reset()
+        frameTime = 0f
     }
 
     override fun onDestroy() {
@@ -91,13 +112,24 @@ class MoonPowerSocket(services: MegaServices) : MegaGameEntity(services), ISprit
         }
     }
 
+    private fun power() {
+        GameLogger.debug(TAG, "power(): key=$key")
+        powered = true
+        frameTime = 0f
+    }
+
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
-        if (!powered) {
-            if (isBlockInSocket()) dockTimer.update(delta) else dockTimer.reset()
-            if (dockTimer.isFinished()) {
-                GameLogger.debug(TAG, "update(): powered, key=$key")
-                powered = true
-                services.events.submitEvent(Event(EventType.ACTIVATE_SWITCH, props(ConstKeys.KEY pairTo key)))
+        frameTime += delta
+        when {
+            !powered -> {
+                if (isBlockInSocket()) dockTimer.update(delta) else dockTimer.reset()
+                if (dockTimer.isFinished()) power()
+            }
+
+            !chargeTimer.isFinished() -> {
+                chargeTimer.update(delta)
+                if (chargeTimer.isFinished())
+                    services.events.submitEvent(Event(EventType.ACTIVATE_SWITCH, props(ConstKeys.KEY pairTo key)))
             }
         }
     })
@@ -115,16 +147,26 @@ class MoonPowerSocket(services: MegaServices) : MegaGameEntity(services), ISprit
         )
     )
 
+    private fun frame(name: String, duration: Float): TextureRegion {
+        val frames = regions[name]
+        return frames[(frameTime / duration).toInt() % frames.size]
+    }
+
     private fun defineSpritesComponent(): SpritesComponent {
         val component = SpritesComponent()
-        val white = services.assets.getTextureRegion(TextureAsset.COLORS.source, ConstKeys.WHITE)
-        arrayOf(ConstKeys.LEFT, ConstKeys.RIGHT, ConstKeys.DOWN).forEach { key ->
-            val sprite = GameSprite(
-                textureRegion = white,
-                priority = DrawingPriority(DrawingSection.PLAYGROUND, 1)
+        component.putSprite(ConstKeys.BACKGROUND, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, -4)))
+        component.putPreProcess(ConstKeys.BACKGROUND) { _, sprite ->
+            sprite.setRegion(if (powered) regions[EMPTY][0] else frame(EMPTY, EMPTY_FRAME_DUR))
+            sprite.setBounds(bounds)
+        }
+        component.putSprite(ConstKeys.CHARGE, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 0)))
+        component.putPreProcess(ConstKeys.CHARGE) { _, sprite ->
+            sprite.hidden = !powered
+            sprite.setRegion(
+                if (chargeTimer.isFinished()) frame(POWERED, POWERED_FRAME_DUR)
+                else frame(ConstKeys.CHARGE, CHARGE_FRAME_DUR)
             )
-            component.putSprite(key, sprite)
-            component.putPreProcess(key) { _, bar -> bar.color = if (powered) POWERED_COLOR else EMPTY_COLOR }
+            sprite.setBounds(bounds)
         }
         return component
     }

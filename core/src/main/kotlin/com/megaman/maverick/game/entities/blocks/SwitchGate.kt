@@ -13,11 +13,9 @@ import com.maverick.game.engine.audio.AudioComponent
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.extensions.equalsAny
 import com.maverick.game.engine.common.extensions.getTextureAtlas
-import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.interfaces.IDirectional
 import com.maverick.game.engine.common.objects.Properties
-import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
@@ -37,6 +35,7 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.sensors.Gate.GateType
+import com.megaman.maverick.game.entities.utils.SpriteSkin
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.utils.extensions.toGameRectangle
 import com.megaman.maverick.game.world.body.getBounds
@@ -48,9 +47,16 @@ class SwitchGate(services: MegaServices) : Block(services), ISpritesEntity, IAni
     companion object {
         const val TAG = "SwitchGate"
         private const val SWITCH_DUR = 0.5f
-        private val REGION_PREFIX = GateType.STANDARD.name.lowercase()
+        private const val STANDARD_FRAME_DUR = 0.125f
+        private const val MOON_FRAME_DUR = 0.1f
+        private val SKINS = objectSetOf(SpriteSkin.DEFAULT, SpriteSkin.MOON)
+        private val STANDARD_PREFIX = GateType.STANDARD.name.lowercase()
+        private val STANDARD_KEYS = stateKeys(STANDARD_PREFIX)
+        private val MOON_KEYS = stateKeys(ConstKeys.MOON)
         private val regions = ObjectMap<String, TextureRegion>()
-        private val STATE_KEYS = SwitchGateState.entries.map { it.name.lowercase() }.toTypedArray()
+
+        private fun stateKeys(prefix: String) =
+            SwitchGateState.entries.map { "$prefix/${it.name.lowercase()}" }.toTypedArray()
     }
 
     private enum class SwitchGateState { OPENING, OPEN, CLOSING, CLOSED }
@@ -61,6 +67,7 @@ class SwitchGate(services: MegaServices) : Block(services), ISpritesEntity, IAni
     private val switchTimer = Timer(SWITCH_DUR)
     private lateinit var state: SwitchGateState
     private var key = -1
+    private var skin = SpriteSkin.DEFAULT
 
     private val open: Boolean
         get() = state.equalsAny(SwitchGateState.OPENING, SwitchGateState.OPEN)
@@ -73,10 +80,8 @@ class SwitchGate(services: MegaServices) : Block(services), ISpritesEntity, IAni
     override fun init(vararg params: Any) {
         if (regions.isEmpty) {
             val atlas = services.assets.getTextureAtlas(TextureAsset.GATES.source)
-            SwitchGateState.entries.forEach { state ->
-                val key = state.name.lowercase()
-                regions.put(key, atlas.findRegion("$REGION_PREFIX/$key"))
-            }
+            STANDARD_KEYS.forEach { regions.put(it, atlas.findRegion(it)) }
+            MOON_KEYS.forEach { regions.put(it, atlas.findRegion(it)) }
         }
         super.init()
         addComponent(defineUpdatablesComponent())
@@ -97,6 +102,7 @@ class SwitchGate(services: MegaServices) : Block(services), ISpritesEntity, IAni
         switchTimer.setToEnd()
         state = SwitchGateState.CLOSED
         key = spawnProps.get(ConstKeys.KEY, Int::class)!!
+        skin = SpriteSkin.of(TAG, spawnProps, SKINS)
 
         val rooms = services.levelState.getRooms(reusableRoomsArray)
         rooms.forEach {
@@ -170,19 +176,30 @@ class SwitchGate(services: MegaServices) : Block(services), ISpritesEntity, IAni
             sprite.setOriginCenter()
             sprite.rotation = direction.rotation
             sprite.setCenter(body.getCenter())
-            sprite.hidden = state == SwitchGateState.OPEN
+            sprite.hidden = state == SwitchGateState.OPEN && skin != SpriteSkin.MOON
         }
         return spritesComponent
     }
 
     private fun defineAnimationsComponent(): AnimationsComponent {
-        val keySupplier: (String?) -> String? = { if (state == SwitchGateState.OPEN) null else STATE_KEYS[state.ordinal] }
-        val animation = objectMapOf<String, IAnimation>(
-            "closed" pairTo Animation(regions["closed"]),
-            "opening" pairTo Animation(regions["opening"], 1, 5, 0.125f, false),
-            "closing" pairTo Animation(regions["opening"], 1, 5, 0.125f, false).reversed(),
-        )
-        val animator = Animator(keySupplier, animation)
-        return AnimationsComponent(this, animator)
+        val keySupplier: (String?) -> String? = {
+            when {
+                skin == SpriteSkin.MOON -> MOON_KEYS[state.ordinal]
+                state == SwitchGateState.OPEN -> null
+                else -> STANDARD_KEYS[state.ordinal]
+            }
+        }
+        val animations = ObjectMap<String, IAnimation>()
+        putMoveAnimations(animations, STANDARD_PREFIX, STANDARD_FRAME_DUR)
+        putMoveAnimations(animations, ConstKeys.MOON, MOON_FRAME_DUR)
+        animations.put("${ConstKeys.MOON}/open", Animation(regions["${ConstKeys.MOON}/open"]))
+        return AnimationsComponent(this, Animator(keySupplier, animations))
+    }
+
+    private fun putMoveAnimations(animations: ObjectMap<String, IAnimation>, prefix: String, frameDuration: Float) {
+        val opening = regions["$prefix/opening"]
+        animations.put("$prefix/closed", Animation(regions["$prefix/closed"]))
+        animations.put("$prefix/opening", Animation(opening, 1, 5, frameDuration, false))
+        animations.put("$prefix/closing", Animation(opening, 1, 5, frameDuration, false).reversed())
     }
 }

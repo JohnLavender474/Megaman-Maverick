@@ -103,6 +103,7 @@ decorations.MechaDragonDebris: MechaDragonDebris
 decorations.MechaDragonFx: MechaDragonFx
 decorations.MockingByteNest: MockingByteNest
 decorations.MoonCircuit: MoonCircuit
+decorations.MoonDial: MoonDial
 decorations.MuzzleFlash: MuzzleFlash
 decorations.PipiEggShatter: PipiEggShatter
 decorations.PunkCityLampPostBlock: PunkCityLampPostBlock,Block
