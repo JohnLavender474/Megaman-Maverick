@@ -28,7 +28,7 @@ class OceanBubbles(game: MegamanMaverickGame, it: RectangleMapObject) : Backgrou
     modelHeight = CELL_SIZE.toFloat(),
     rows = 1,
     columns = bubbleCount(it.rectangle.height),
-    priority = DrawingPriority(DrawingSection.BACKGROUND, 6),
+    priority = DrawingPriority(DrawingSection.BACKGROUND, 9),
     parallaxX = PARALLAX_X,
     parallaxY = PARALLAX_Y,
     initPos = Vector2(it.rectangle.x, 0f)
