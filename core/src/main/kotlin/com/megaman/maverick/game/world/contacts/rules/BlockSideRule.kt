@@ -42,8 +42,8 @@ object BlockSideRule : IContactRule {
 
         sideFixture.getTouchedSideBlocks().add(blockFixture)
 
-        val stickToBlock =
-            sideFixture.receiver(Receivers.STICK_TO_BLOCK)?.invoke(ProcessState.CONTINUE, blockFixture) ?: true
+        val stickToBlock = !blockFixture.hasFixtureLabel(FixtureLabel.NO_SIDE_CARRY) &&
+            sideFixture.receiver(Receivers.STICK_TO_BLOCK)?.invoke(ProcessState.CONTINUE, blockFixture) != false
         if (stickToBlock) {
             val posDelta = blockFixture.getBody().getPositionDelta()
             body.translate(posDelta)

@@ -4,10 +4,12 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
  * The top of a phase 3 side fist that Mega Man stands on, and the warning look of the rest of the fist (owner,
  * 2026-12-23), in art px of the fist's cell ([WilyMechFistMotion]). No platform is drawn: the top [BAND] rows of the
  * fist keep their lit art and never hurt, and the rows under them show the `warn` frames while the fist hurts.
+ * This top is the fist's block while it burns red or is stuck; a blue fist is a block on all sides
+ * ([WilyMechFistBlock]) with its top at the same line.
  *
  * Mega Man's jump rises 56 art px. The top of a fist on the low lane is 59 over the floor, so the top catches him: at
  * or after the top of his jump, with his feet less than [BAND] under the top line and over its span, he is set on it.
- * A down fist has its rocket end up and is never stood on.
+ * A down fist has its rocket end up, so it has no such top.
  */
 object WilyMechFistTop {
 
@@ -51,8 +53,8 @@ object WilyMechFistTop {
     private const val REST_HEIGHT_SLACK = 2f
 
     /**
-     * True when a side fist with its center at art y [centerY] is low enough to stand on: never higher than at rest.
-     * A rider there passes under the head's barrels (art y 105), and no fist carries him to the ceiling.
+     * True when a side fist with its center at art y [centerY] keeps its top while it is not solid: never higher than
+     * at rest. A rider there passes under the head's barrels (art y 105).
      */
     fun lowEnough(centerY: Float) = centerY >= WilyMechFistMotion.REST_Y - REST_HEIGHT_SLACK
 

@@ -1366,7 +1366,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
     /**
      * Draws the blocks of the room as flat silhouettes where [cover], a sprite of the boss, is over them: an arena
-     * platform by its own art, any other block by its bounds. The ceiling shows none.
+     * platform by its own art, any other block by its bounds. The ceiling and the fists' blocks show none.
      */
     fun drawBlockSilhouettes(drawer: Batch, cover: GameSprite) {
         val blocks = MegaGameEntities.getOfType(EntityType.BLOCK).orderedItems()
@@ -1377,7 +1377,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 for (sprite in block.sprites.values()) playerSilhouette.draw(drawer, cover, sprite)
                 continue
             }
-            if (block !is IBodyEntity) continue
+            if (block !is IBodyEntity || block.getProperty(ConstKeys.OWNER) is WilyMechFist) continue
             val body = block.body
             if (body.getY() > room.getMaxY() - CEILING_MAX_DEPTH) continue
             blockShape.setRegion(regions[SCREEN_FLASH_REGION])
