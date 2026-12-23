@@ -13,6 +13,7 @@ import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.extensions.objectMapOf
+import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.extensions.orderedMapOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
@@ -49,6 +50,7 @@ import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
 import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
 import com.megaman.maverick.game.entities.utils.hardMode
+import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.lights.LightSourceUtils
 import com.megaman.maverick.game.utils.AnimationUtils
 import com.megaman.maverick.game.utils.GameObjectPools
@@ -225,7 +227,10 @@ class StingCoral(services: MegaServices) : MegaGameEntity(services), IBodyEntity
 
     private fun defineCullablesComponent() = CullablesComponent(
         objectMapOf(
-            ConstKeys.CULL_EVENTS pairTo getStandardEventCullingLogic(this),
+            ConstKeys.CULL_EVENTS pairTo getStandardEventCullingLogic(
+                entity = this,
+                cullEvents = objectSetOf(EventType.BEGIN_ROOM_TRANS, EventType.GATE_INIT_OPENING)
+            ),
             ConstKeys.CULL_OUT_OF_BOUNDS pairTo getGameCameraCullingLogic(this)
         )
     )
