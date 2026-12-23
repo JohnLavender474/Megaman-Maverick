@@ -1687,7 +1687,7 @@
     <property name="hard_mode_only" type="bool" value="true"/>
    </properties>
   </object>
-  <object id="267" name="YellowTiggerSquirt" x="4536" y="4216" width="16" height="16">
+  <object id="267" name="YellowTiggerSquirt" x="4536" y="4184" width="16" height="16">
    <properties>
     <property name="left" type="bool" value="true"/>
    </properties>

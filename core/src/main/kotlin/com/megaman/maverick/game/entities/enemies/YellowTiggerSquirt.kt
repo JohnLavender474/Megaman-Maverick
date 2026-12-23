@@ -17,10 +17,8 @@ import com.maverick.game.engine.common.interfaces.IFaceable
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.shapes.GameCircle
-import com.maverick.game.engine.common.shapes.GameLine
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.time.Timer
-import com.maverick.game.engine.damage.IDamageableEntity
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
 import com.maverick.game.engine.drawables.shapes.IDrawableShape
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
@@ -31,10 +29,7 @@ import com.maverick.game.engine.drawables.sprites.setCenter
 import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
-import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.motion.SineWave
-import com.maverick.game.engine.pathfinding.PathResult
-import com.maverick.game.engine.pathfinding.PathfindingComponent
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
@@ -45,28 +40,24 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
 import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.contracts.IFreezableEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
+import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.pathfinding.SwimCells
-import com.megaman.maverick.game.pathfinding.SwimPathStrategy
 import com.megaman.maverick.game.utils.AnimationUtils
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getMotionValue
 import com.megaman.maverick.game.utils.extensions.getRotatedBounds
-import com.megaman.maverick.game.utils.extensions.toGridCoordinate
 import com.megaman.maverick.game.utils.misc.FacingUtils
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 import com.megaman.maverick.game.world.body.isSensing
-import kotlin.math.min
+import kotlin.math.abs
 
 class YellowTiggerSquirt(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), IAnimatedEntity,
     IFreezableEntity, IFaceable {
@@ -79,21 +70,25 @@ class YellowTiggerSquirt(services: MegaServices) : AbstractEnemy(services, size 
         private const val FREQUENCY_Y = 6f
         private const val AMPLITUDE_Y = 0.5f
 
-        private const val ALARM_RADIUS = 4f
-        private const val ALARM_DUR = 0.4f
+        private const val ALARM_RANGE_X = 5f
+        private const val ALARM_RANGE_Y = 1.5f
+        private const val ALARM_DUR = 0.6f
+        private const val ALARM_DUR_HARD = 0.5f
+        private const val ALARM_PAUSE_DUR = 1f
+        private const val ALARM_PAUSE_DUR_HARD = 0.5f
 
-        private const val CHASE_SPEED = 3.5f
-        private const val GIVE_UP_RADIUS = 8f
-        private const val SWIM_THROUGH_DUR = 0.8f
-        private const val MAX_PATH_STEPS_AHEAD = 12
+        private const val SHIFT_MAX = 1f
+        private const val SHIFT_SPEED = 2.5f
 
-        private const val WANDER_SPEED = 2f
-        private const val WANDER_RADIUS = 3
-        private const val WANDER_MIN_DISTANCE = 1f
-        private const val WANDER_ARRIVE_DISTANCE = 0.1f
-        private const val WANDER_REST_DUR = 0.4f
-        private const val WANDER_SWIM_DUR = 3f
-        private const val WANDER_PICKS = 12
+        private const val CHARGE_SPEED = 6f
+        private const val CHARGE_SPEED_HARD = 6.5f
+        private const val CHARGE_MAX_DISTANCE = 8f
+
+        private const val REST_DUR = 0.6f
+        private const val REST_DUR_HARD = 0.4f
+
+        private const val RETURN_SPEED = 2.5f
+        private const val RETURN_ARRIVE_DISTANCE = 0.03f
 
         private const val CELL_AREA_SIZE = 0.98f
         private const val HAZARD_MARGIN = 0.05f
@@ -117,8 +112,9 @@ class YellowTiggerSquirt(services: MegaServices) : AbstractEnemy(services, size 
     private enum class SquirtState(val animKey: String) {
         PATROL("swim"),
         ALARMED("alarmed"),
-        CHASE("chase"),
-        WANDER("swim")
+        CHARGE("chase"),
+        REST("swim"),
+        RETURN("swim")
     }
 
     override lateinit var facing: Facing
@@ -133,6 +129,7 @@ class YellowTiggerSquirt(services: MegaServices) : AbstractEnemy(services, size 
 
     private val sineWaveX = SineWave(Vector2(), 0f, 0f, FREQUENCY_X)
     private val sineWaveY = SineWave(Vector2(), 0f, 0f, FREQUENCY_Y)
+    private var patrolDirection = 1f
 
     private var state = SquirtState.PATROL
 
@@ -142,14 +139,11 @@ class YellowTiggerSquirt(services: MegaServices) : AbstractEnemy(services, size 
     private val nextCellArea = GameRectangle().setSize(CELL_AREA_SIZE * ConstVals.PPM)
 
     private val alarmTimer = Timer(ALARM_DUR)
-    private val sightLine = GameLine()
-    private val swimThroughTimer = Timer(SWIM_THROUGH_DUR)
+    private val alarmPauseTimer = Timer(ALARM_PAUSE_DUR)
+    private val restTimer = Timer(REST_DUR)
 
-    private val wanderCenter = Vector2()
-    private val wanderTarget = Vector2()
-    private var wandering = false
-    private val wanderRestTimer = Timer(WANDER_REST_DUR)
-    private val wanderSwimTimer = Timer(WANDER_SWIM_DUR)
+    private val laneStart = Vector2()
+    private var chargeStartX = 0f
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -158,7 +152,6 @@ class YellowTiggerSquirt(services: MegaServices) : AbstractEnemy(services, size 
             AnimationUtils.loadRegions(TAG, atlas, animDefs.keys(), regions)
         }
         super.init()
-        addComponent(definePathfindingComponent())
         addComponent(defineAnimationsComponent())
     }
 
@@ -173,6 +166,7 @@ class YellowTiggerSquirt(services: MegaServices) : AbstractEnemy(services, size 
         val swappedSpawn = GameObjectPools.fetch(Vector2::class).set(spawn).swapped()
         sineWaveX.set(swappedSpawn, 0f, AMPLITUDE_X * ConstVals.PPM * if (left) -1f else 1f, FREQUENCY_X)
         sineWaveY.set(spawn, 0f, AMPLITUDE_Y * ConstVals.PPM, FREQUENCY_Y)
+        patrolDirection = 1f
 
         facing = if (left) Facing.LEFT else Facing.RIGHT
 
@@ -182,13 +176,7 @@ class YellowTiggerSquirt(services: MegaServices) : AbstractEnemy(services, size 
         body.physics.velocity.setZero()
         swimCells.clear()
         cellsTimer.setToEnd()
-        swimThroughTimer.setToEnd()
-        getComponent(PathfindingComponent::class)!!.reset()
-    }
-
-    override fun onDamageInflictedTo(damageable: IDamageableEntity) {
-        super.onDamageInflictedTo(damageable)
-        if (state == SquirtState.CHASE) swimThroughTimer.reset()
+        alarmPauseTimer.setToEnd()
     }
 
     override fun onDestroy() {
@@ -204,62 +192,58 @@ class YellowTiggerSquirt(services: MegaServices) : AbstractEnemy(services, size 
 
             if (frozen) {
                 body.physics.velocity.setZero()
+                if (state == SquirtState.ALARMED || state == SquirtState.CHARGE) startRest()
                 return@add
             }
 
             cellArea.setCenter(body.getCenter())
             cellsTimer.update(delta)
-            val cellsRefreshed = cellsTimer.isFinished()
-            if (cellsRefreshed) {
+            if (cellsTimer.isFinished()) {
                 swimCells.refresh(services.gameCamera.getRotatedBounds())
                 cellsTimer.reset()
             }
 
             when (state) {
-                SquirtState.PATROL -> patrol(delta)
+                SquirtState.PATROL -> {
+                    patrol(delta)
+                    alarmPauseTimer.update(delta)
+                    if (alarmPauseTimer.isFinished() && findLaneToPlayer()) startAlarm()
+                }
 
                 SquirtState.ALARMED -> {
+                    swimTo(laneStart, SHIFT_SPEED)
                     alarmTimer.update(delta)
-                    if (alarmTimer.isFinished()) startChase()
+                    if (alarmTimer.isFinished()) startCharge()
                 }
 
-                SquirtState.CHASE -> {
-                    swimThroughTimer.update(delta)
-                    if (!isPlayerWithin(GIVE_UP_RADIUS)) startWander()
+                SquirtState.CHARGE -> charge()
+
+                SquirtState.REST -> {
+                    restTimer.update(delta)
+                    if (restTimer.isFinished()) state = SquirtState.RETURN
                 }
 
-                SquirtState.WANDER -> wander(delta, cellsRefreshed)
+                SquirtState.RETURN -> returnToPatrol()
             }
-
-            if ((state == SquirtState.PATROL || state == SquirtState.WANDER) && seesPlayer()) startAlarm()
-
-            keepInOpenCells()
-        }
-    }
-
-    private fun isPlayerWithin(tiles: Float) =
-        targetPlayer.body.getCenter().dst(body.getCenter()) <= tiles * ConstVals.PPM
-
-    private fun seesPlayer(): Boolean {
-        if (!isPlayerWithin(ALARM_RADIUS) || !targetPlayer.body.isSensing(BodySense.IN_WATER)) return false
-
-        sightLine.setLocalPoints(body.getCenter(), targetPlayer.body.getCenter())
-        return MegaGameEntities.getOfType(EntityType.BLOCK).none { block ->
-            block as IBodyEntity
-            block.body.physics.collisionOn && block.body.getBounds().overlaps(sightLine)
         }
     }
 
     private fun patrol(delta: Float) {
-        sineWaveY.update(delta)
-        sineWaveX.update(delta)
+        if (patrolBy(patrolDirection * delta)) return
+        patrolDirection = -patrolDirection
+        patrolBy(patrolDirection * delta)
+    }
 
-        val next = GameObjectPools.fetch(Vector2::class)
-            .set(sineWaveX.getMotionValue()!!.y, sineWaveY.getMotionValue()!!.y)
+    private fun patrolBy(delta: Float): Boolean {
+        sineWaveX.update(delta)
+        sineWaveY.update(delta)
+
+        val next = patrolPoint()
         nextCellArea.setCenter(next)
         if (swimCells.entersClosedCells(from = cellArea, to = nextCellArea)) {
-            startWander()
-            return
+            sineWaveX.update(-delta)
+            sineWaveY.update(-delta)
+            return false
         }
 
         val moveX = next.x - body.getCenter().x
@@ -268,85 +252,88 @@ class YellowTiggerSquirt(services: MegaServices) : AbstractEnemy(services, size 
             moveX > 0f -> facing = Facing.RIGHT
         }
         body.setCenter(next)
+        cellArea.setCenter(next)
+        return true
+    }
+
+    private fun patrolPoint(): Vector2 = GameObjectPools.fetch(Vector2::class)
+        .set(sineWaveX.getMotionValue()!!.y, sineWaveY.getMotionValue()!!.y)
+
+    private fun isInView(): Boolean {
+        val view = services.gameCamera.getRotatedBounds()
+        return view.contains(cellArea.getX(), cellArea.getY()) && view.contains(cellArea.getMaxX(), cellArea.getMaxY())
+    }
+
+    /** Also sets [laneStart], the point that the alarm shifts to. */
+    private fun findLaneToPlayer(): Boolean {
+        val center = body.getCenter()
+        val playerCenter = targetPlayer.body.getCenter()
+        val offsetY = playerCenter.y - center.y
+        if (abs(playerCenter.x - center.x) > ALARM_RANGE_X * ConstVals.PPM ||
+            abs(offsetY) > ALARM_RANGE_Y * ConstVals.PPM ||
+            !targetPlayer.body.isSensing(BodySense.IN_WATER) ||
+            !isInView()
+        ) return false
+
+        val maxShift = SHIFT_MAX * ConstVals.PPM
+        laneStart.set(center.x, center.y + offsetY.coerceIn(-maxShift, maxShift))
+        if (!swimCells.isLineOpen(cellArea, laneStart)) return false
+
+        nextCellArea.setCenter(laneStart)
+        val laneEnd = GameObjectPools.fetch(Vector2::class).set(playerCenter.x, laneStart.y)
+        return swimCells.isLineOpen(nextCellArea, laneEnd)
     }
 
     private fun startAlarm() {
         GameLogger.debug(TAG, "startAlarm()")
         state = SquirtState.ALARMED
-        alarmTimer.reset()
-        body.physics.velocity.setZero()
+        alarmTimer.resetDuration(if (services.gameState.hardMode) ALARM_DUR_HARD else ALARM_DUR)
         FacingUtils.setFacingOf(this)
-        getComponent(PathfindingComponent::class)!!.reset()
     }
 
-    private fun startChase() {
-        GameLogger.debug(TAG, "startChase()")
-        state = SquirtState.CHASE
-        swimThroughTimer.setToEnd()
+    private fun startCharge() {
+        GameLogger.debug(TAG, "startCharge()")
+        state = SquirtState.CHARGE
+        chargeStartX = body.getCenter().x
     }
 
-    private fun startWander() {
-        GameLogger.debug(TAG, "startWander()")
-        state = SquirtState.WANDER
-        body.getCenter(wanderCenter)
-        rest()
+    private fun charge() {
+        val speed = if (services.gameState.hardMode) CHARGE_SPEED_HARD else CHARGE_SPEED
+        body.physics.velocity.set(speed * ConstVals.PPM * facing.value, 0f)
+        keepInOpenCells()
+
+        val blocked = body.physics.velocity.x == 0f
+        val distance = abs(body.getCenter().x - chargeStartX)
+        if (blocked || distance >= CHARGE_MAX_DISTANCE * ConstVals.PPM) startRest()
     }
 
-    private fun rest() {
-        wandering = false
-        wanderRestTimer.reset()
+    private fun startRest() {
+        GameLogger.debug(TAG, "startRest()")
+        state = SquirtState.REST
+        restTimer.resetDuration(if (services.gameState.hardMode) REST_DUR_HARD else REST_DUR)
         body.physics.velocity.setZero()
     }
 
-    private fun wander(delta: Float, cellsRefreshed: Boolean) {
-        if (!wandering) {
-            wanderRestTimer.update(delta)
-            if (wanderRestTimer.isFinished() && cellsRefreshed) {
-                wandering = pickWanderTarget()
-                wanderSwimTimer.reset()
-            }
+    private fun returnToPatrol() {
+        val center = body.getCenter()
+        val target = patrolPoint()
+        val arriveDistance = RETURN_ARRIVE_DISTANCE * ConstVals.PPM
+        if (center.dst(target) <= arriveDistance) {
+            startPatrol()
             return
         }
 
-        wanderSwimTimer.update(delta)
-        val arrived = body.getCenter().dst(wanderTarget) <= WANDER_ARRIVE_DISTANCE * ConstVals.PPM
-        val blocked = cellsRefreshed && !swimCells.isLineOpen(cellArea, wanderTarget)
-        if (arrived || blocked || wanderSwimTimer.isFinished()) rest() else swimTo(wanderTarget, WANDER_SPEED)
+        if (abs(target.x - center.x) > arriveDistance) target.y = center.y
+        swimTo(target, RETURN_SPEED)
     }
 
-    private fun pickWanderTarget(): Boolean {
-        val centerCell = wanderCenter.toGridCoordinate()
-        for (i in 0 until WANDER_PICKS) {
-            val x = centerCell.x + services.random.nextInt(-WANDER_RADIUS, WANDER_RADIUS)
-            val y = centerCell.y + services.random.nextInt(-WANDER_RADIUS, WANDER_RADIUS)
-            if (!swimCells.isOpen(x, y)) continue
-
-            setToCellCenter(wanderTarget, x, y)
-            if (wanderTarget.dst(body.getCenter()) >= WANDER_MIN_DISTANCE * ConstVals.PPM &&
-                swimCells.isLineOpen(cellArea, wanderTarget)
-            ) return true
-        }
-        return false
-    }
-
-    private fun chaseAlong(path: PathResult) {
-        val playerCenter = targetPlayer.body.getCenter()
-        if (swimCells.isLineOpen(cellArea, playerCenter)) {
-            swimTo(playerCenter, CHASE_SPEED)
-            return
-        }
-
-        val target = GameObjectPools.fetch(Vector2::class)
-        for (i in min(path.size - 1, MAX_PATH_STEPS_AHEAD) downTo 0) {
-            setToCellCenter(target, path[i].column, path[i].row)
-            if (swimCells.isLineOpen(cellArea, target)) {
-                swimTo(target, CHASE_SPEED)
-                return
-            }
-        }
-
-        val ownCell = body.getCenter().toGridCoordinate()
-        swimTo(setToCellCenter(target, ownCell.x, ownCell.y), CHASE_SPEED)
+    private fun startPatrol() {
+        GameLogger.debug(TAG, "startPatrol()")
+        state = SquirtState.PATROL
+        alarmPauseTimer.resetDuration(
+            if (services.gameState.hardMode) ALARM_PAUSE_DUR_HARD else ALARM_PAUSE_DUR
+        )
+        body.physics.velocity.setZero()
     }
 
     private fun swimTo(target: Vector2, speed: Float) {
@@ -356,37 +343,25 @@ class YellowTiggerSquirt(services: MegaServices) : AbstractEnemy(services, size 
             velocity.x < -FACING_MIN_SPEED * ConstVals.PPM -> facing = Facing.LEFT
             velocity.x > FACING_MIN_SPEED * ConstVals.PPM -> facing = Facing.RIGHT
         }
+        keepInOpenCells()
     }
-
-    private fun setToCellCenter(out: Vector2, x: Int, y: Int): Vector2 =
-        out.set((x + 0.5f) * ConstVals.PPM, (y + 0.5f) * ConstVals.PPM)
 
     private fun keepInOpenCells() {
         val velocity = body.physics.velocity
         nextCellArea.set(cellArea).translate(velocity.x * LOOK_AHEAD_TIME, 0f)
-        if (swimCells.leavesOpenCells(from = cellArea, to = nextCellArea)) {
+        if (isClosedTo(nextCellArea)) {
             velocity.x = 0f
             nextCellArea.set(cellArea)
         }
         nextCellArea.translate(0f, velocity.y * LOOK_AHEAD_TIME)
-        if (swimCells.leavesOpenCells(from = cellArea, to = nextCellArea)) velocity.y = 0f
+        if (isClosedTo(nextCellArea)) velocity.y = 0f
     }
 
-    private fun definePathfindingComponent() = PathfindingComponent(
-        strategy = SwimPathStrategy(
-            cells = swimCells,
-            startCoordinateSupplier = { body.getCenter().toGridCoordinate() },
-            targetCoordinateSupplier = { targetPlayer.body.getCenter().toGridCoordinate() }
-        ),
-        consumer = { path ->
-            if (state == SquirtState.CHASE && !frozen && swimThroughTimer.isFinished()) {
-                cellArea.setCenter(body.getCenter())
-                chaseAlong(path)
-            }
-        },
-        doUpdate = { !frozen && (state == SquirtState.ALARMED || state == SquirtState.CHASE) },
-        intervalTimer = Timer(CELLS_INTERVAL)
-    )
+    /** The way back can lead out of the view, where the cells are not known: the squirt came along it. */
+    private fun isClosedTo(next: GameRectangle) = when (state) {
+        SquirtState.RETURN -> swimCells.entersClosedCells(from = cellArea, to = next)
+        else -> swimCells.leavesOpenCells(from = cellArea, to = next)
+    }
 
     override fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.ABSTRACT)

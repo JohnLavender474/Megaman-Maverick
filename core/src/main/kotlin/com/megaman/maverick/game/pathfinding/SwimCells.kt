@@ -55,18 +55,6 @@ class SwimCells(private val hazardMargin: Float, private val mineMargin: Float) 
         rows = 0
     }
 
-    fun copy(): SwimCells {
-        val copy = SwimCells(hazardMargin = hazardMargin, mineMargin = mineMargin)
-        copy.column = column
-        copy.row = row
-        copy.columns = columns
-        copy.rows = rows
-        copy.open = open.copyOf()
-        return copy
-    }
-
-    fun isOpen(x: Int, y: Int) = isInView(x, y) && open[indexOf(x, y)]
-
     /** True when the move takes a swimmer deeper into cells where it cannot be; it can always move out of them. */
     fun entersClosedCells(from: GameRectangle, to: GameRectangle) =
         closedPart(to, countsOutOfView = false) > closedPart(from, countsOutOfView = false) + CLOSED_PART_TOLERANCE
@@ -120,6 +108,8 @@ class SwimCells(private val hazardMargin: Float, private val mineMargin: Float) 
             for (x in max(column, firstCell(bounds.getX() - pad)) until
                 min(column + columns, endCell(bounds.getMaxX() + pad))) open[indexOf(x, y)] = false
     }
+
+    private fun isOpen(x: Int, y: Int) = isInView(x, y) && open[indexOf(x, y)]
 
     private fun isInView(x: Int, y: Int) = x >= column && x < column + columns && y >= row && y < row + rows
 

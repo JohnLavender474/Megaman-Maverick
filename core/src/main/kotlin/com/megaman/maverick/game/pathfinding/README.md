@@ -63,8 +63,7 @@ flowchart TD
 | `SimplePathfindingSystem`, `AsyncPathfindingSystem` (engine) | Start the searches on the interval, apply each writer, and give the last result to the consumer. The async system runs each search on a thread pool |
 | `PathServices` | The session object of the searches. It gives each flyer search its own body snapshot, filled on the main thread when the search starts, so a worker reads a grid that nothing changes |
 | `FlyerPathStrategy` | The grid search over the live bodies. Its worker keeps its own `PathfinderResult` per search, and the writer copies it as `FLY` steps |
-| `SwimPathStrategy` | A grid search over a copy of the swimmer's `SwimCells`, with no body snapshot and no diagonal steps. With no path to the target, it ends at the reachable cell nearest to it. The result is `FLY` steps |
-| `SwimCells` | The cells of the camera view that a swimmer can be in: water, with no block, hazard or death area. The swimmer refreshes them on the main thread, and also uses them to swim straight where the line is open |
+| `SwimCells` | Not a search: the cells of the camera view that a swimmer can be in (water, with no block, hazard or death area). The swimmer refreshes them on the main thread and asks if a straight line or its next move stays in them |
 | `GroundGraphBuilder` | Builds the ground graph from the TMX layers and a move profile |
 | `GroundGraph` | The standing cells and their links. Read-only after the build |
 | `GroundMoveProfile` | The move values of a walker: body height, run speed, fall acceleration, max fall drift |
