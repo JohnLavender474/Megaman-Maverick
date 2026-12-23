@@ -47,19 +47,28 @@ enum class WilyMechFistBlockShape { OFF, TOP, SOLID }
  * A [WilyMechFistBlockShape.SOLID] fist pushes a player itself ([meet]), before the bodies move. When there is no room
  * where it would put him, he is squeezed: the fist hurts him ([WilyMechFist.crush]) and he passes through it until he
  * is clear of it, so the collision step never gets an overlap that it can not resolve. A player who is inside a fist
- * that becomes solid passes through it in the same way, unhurt.
+ * that becomes solid passes through it in the same way, with no damage from the squeeze.
+ *
+ * While he passes, this block has no collision and no contact with him (feet, sides, head), whatever the fist does: it
+ * sticks, returns, turns or changes its [WilyMechFistBlockShape]. The damager of a red fist still reaches him.
  */
 class WilyMechFistBlock(private val fist: WilyMechFist, private val services: MegaServices) {
 
     companion object {
-        /** An overlap up to this many game px is a touch, not a squeeze. */
+        /**
+         * An overlap up to this many game px is a touch, not a squeeze. A passing player is clear of the fist only with
+         * a gap of more than this, so that he does not change between the two at the fist's edge.
+         */
         private const val SLACK = 1f
 
         /** Tiles per second. A rider whom his fist carries into a wall no faster than this slides on its top. */
         private const val CARRY_SLIP_SPEED = 7.5f
 
-        /** A fist moves at most this many game px in a step, so another fist's block may be stored that far off. */
-        private const val QUERY_MARGIN = 16f
+        /**
+         * A fist moves at most this many game px in a step (a slam at 24 tiles per second and 30 frames per second), so
+         * another fist's block may be stored that far off.
+         */
+        private const val QUERY_MARGIN = 26f
     }
 
     private var block: Block? = null
@@ -114,7 +123,8 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
 
     /**
      * Runs in each world cycle, before the bodies move. The block takes the velocity that brings it to the fist in one
-     * step, so that `FeetBlockRule` carries a rider by the block's position delta.
+     * step, so that `FeetBlockRule` carries a rider by the block's position delta. The end of a pass is read from the
+     * fist's body, which is already at its new place and holds the whole block.
      */
     fun step() {
         val block = block ?: return
@@ -135,7 +145,7 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
         val fistBounds = fist.body.getBounds()
         services.players.forEachLive { player ->
             val bounds = player.body.getBounds()
-            if (passing.contains(player) && overlapDepth(bounds, fistBounds) <= SLACK) passing.remove(player)
+            if (passing.contains(player) && overlapDepth(bounds, fistBounds) < -SLACK) passing.remove(player)
             if (!passing.contains(player) && player.body.physics.collisionOn) when (shape) {
                 WilyMechFistBlockShape.SOLID -> meet(
                     player = player,

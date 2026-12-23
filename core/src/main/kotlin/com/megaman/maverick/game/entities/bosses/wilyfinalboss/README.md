@@ -465,12 +465,14 @@ stateDiagram-v2
   its top is at art y 91, under the cockpit, and the head's damageable box (to y 94) is as it was. A freeze holds it
   dark, the defeat sinks it into the open plate, and `Phase3Handler.init` and `reset` stow it at once. In hard mode it
   draws over the mount of the bottom barrel.
-- The rule of the two colors (owner, 2026-12-23, over the glow rule of 2026-12-18): blue is solid, red hurts.
+- The rule of the two colors (owner, 2026-12-23, over the glow rule of 2026-12-18): a live fist is solid in both colors,
+  and red hurts. "The collision and contact logic shouldn't change when the fist goes to RED": only the damager comes
+  on.
 
   | Fist | Solid (`solid`) | Hurts (`hurts`) | Takes shots |
   |---|---|---|---|
   | Blue glow: rest, moving away, tells and holds until the ignition, tracking, line-up, return | all sides | no | yes |
-  | Red: from the ignition, 0.1 s before the launch, until it sticks | no | whole body, its top too | yes |
+  | Red: from the ignition, 0.1 s before the launch, until it sticks | all sides | each touch, its top too | yes |
   | Stuck | top of a side fist | no | no |
   | Stand-up, replacement before it rests, 0.08 s turn between the poses | no | no | no |
 
@@ -478,13 +480,17 @@ stateDiagram-v2
   for no head window stays 1.2 s (`STUCK_DUR`); a held one stays until the plate closes. A slam fist (stuck 1 s) turns
   from down to side in place before its return, blinking, and is solid again only once the wider picture shows. The
   aim-lock sound (`CAPSULE_AIM_LOCK_SOUND`, as in a ram) plays at the start of a slam's hold and of a punch's tell.
-- The warning of the red fist (owner, 2026-12-23: no ride on a red fist, and a blink with "just enough time for the
+- The damager of a red fist reaches 2 art px past each face of its block (`DAMAGER_REACH`), because the block keeps a
+  player out of the fist itself. That is as far as his feet and his head touch a block, so it hurts who stands on the
+  fist, leans on it or bumps it from below. After the hit he has the usual knockback and invulnerability: until that
+  ends he lands on a red fist, stands on it and is pushed by it unhurt, and then the next touch hurts.
+- The warning of the red fist (owner, 2026-12-23: no free ride on a red fist, and a blink with "just enough time for the
   player to notice and jump off"; `WilyMechFist.holdDuration`): each hold before a launch (a punch's tell, a
   slam's and a ram's hold) blinks for 0.6 s, in hard mode 0.45 s, then the fist turns red, and it launches 0.1 s later.
   - The flash comes each 0.18 s, and in the last 0.24 s each 0.08 s, so the moment of the change can be read. In a
     punch's tell the fist goes to its lane in the first 0.4 s.
-  - A rider who still stands on it is hurt and falls through: the block goes off in the world step in which the damager
-    comes on. No part of a red fist is safe, and nobody is spared.
+  - A rider who still stands on it is hurt, and the block stays under him. No side of a red fist is safe, and nobody is
+    spared.
   - The length: a jump from the fist's top is 0.75 s in the air. A longer blink brings a rider who jumps straight up at
     once down on the red fist; a shorter one leaves him too little time. A jump straight up clears a punch or a ram
     from 0.3 s into the blink (hard 0.1 s) until its end, and a jump away from the course from its first 0.15 s on. A
@@ -494,16 +500,21 @@ stateDiagram-v2
     each length. The cubes behind a slam count from its launch (`SLAM_CUBES_DELAY`).
 - The block of a fist (`WilyMechFistBlock`) stops players only: no shot, cube, orb or piece touches it. It follows the
   fist with the velocity that brings it there in one world step, so `FeetBlockRule` carries a rider.
-  - Push: before the bodies move, a solid fist sets a player in its way out on the side where he was.
+  - Push: before the bodies move, a solid fist sets a player in its way out on the side where he was. A punch that hits
+    Mega Man in the open hurts him once, pushes him ahead of it to the wall, and passes through him there.
   - Squeeze: when another block is in the way there, or a fist carries its rider into the ceiling or fast (over 7.5
     tiles per second) into a wall, he takes the fist's contact damage once and passes through this fist until he is
     clear of it. An invulnerable player passes unhurt. A slower ride into a wall slides him along the top.
-  - A player inside a fist that becomes solid passes through it unhurt until he is clear of it.
+  - Pass: from the squeeze on, that player and that fist have no collision and no contact (feet, sides, head), also
+    while it sticks, returns or turns, until there is a gap of more than 1 game px between them (owner, 2026-12-23). So
+    he walks, jumps and wall-slides out of a stuck fist, and its top does not catch him while he is in it.
+  - A player inside a fist that becomes solid passes through it in the same way, with no squeeze damage.
 - The top of a stuck side fist is stood on too (owner, 2026-12-23, over "no fist is a platform" of 2026-12-22;
   `WilyMechFistTop`, `WilyMechFist.blockShape`), when it is not higher than at rest. No platform is drawn. The line is
   the fist's top art row, over its flat part (40 art px), and the block is one-way there. A rider stays on it as it
-  turns blue again, and rides it home. When the block goes off under him in a turn, he falls through the blue fist
-  unhurt. The low top is 64 art px over the floor. Its 13 art px catch lets a jump of 56 reach it once stuck.
+  turns blue again, and rides it home. A rider of a red fist who is over the flat part stays on it as it sticks, at the
+  same height. When the block goes off under him in a turn, he falls through the blue fist unhurt. The low top is 64 art
+  px over the floor. Its 13 art px catch lets a jump of 56 reach it once stuck.
 - The two looks of a live fist (owner, 2026-12-23: "solid like blocks when glowing blue", "when glowing red, they
   glow violently and read clearly as damagers"; `WilyMechFistGlowLook`, which holds the frames and their clocks):
   - Blue is calm: the plain lit art and the blue rocket glow at 0.2 s per frame (`fist/glow`, `fist_down/glow`,
@@ -520,14 +531,14 @@ stateDiagram-v2
   - A stuck fist shows none of it: the red look ends in the frame of the hit. A turn, the stand-up and a
     replacement show none either (the last two are dormant; their rocket coughs with `fist/flame`).
   - The frames are made from the lit art and the calm glow by a script (`temp/.../fist-red-glow/make_red.py`).
-- The way out of a fist, for a player on the floor: the low lane (bottom at art y 188) is ducked by a crouch or a slide
-  with 4 art px to spare, and hits a standing Mega Man by 4; it is not jumped over. The same height clears him under
-  the blue fist of the wind-up, which crushes a standing player under it. A slide toward the fist passes under it; one
-  that runs with it ends too early, so he crouches then. A level ram goes no lower than the low lane, so a crouch
-  clears it too. The high lane passes over Mega Man on the floor. From a wall, he drops off under a level ram. A dive
-  or a slam is not ducked: he leaves its landing place, best away from the fist's wall. In the far corner he climbs the
-  wall with one wall jump: the top of a diving fist is at art y 148 when it reaches his column, so a player higher on
-  that wall is out of its reach.
+- The way out of a fist, for a player on the floor: the low lane (bottom at art y 188, its damager at 190) is ducked by
+  a crouch or a slide with 2 art px to spare, and its block hits a standing Mega Man by 4; it is not jumped over.
+  The same height clears him under the blue fist of the wind-up, which crushes a standing player under it. A slide
+  toward the fist passes under it; one that runs with it ends too early, so he crouches then. A level ram goes no lower
+  than the low lane, so a crouch clears it too. The high lane passes over Mega Man on the floor. From a wall, he drops
+  off under a level ram. A dive or a slam is not ducked: he leaves its landing place, best away from the fist's wall. In
+  the far corner he climbs the wall with one wall jump: the damager of a diving fist is at art y 145 when it reaches his
+  column, so a player higher on that wall is out of its reach.
 - A destroyed fist (`WilyMechFist.explode()`: no health left, or the boss calls it at the mech's defeat) has its own
   explosion (owner, 2026-12-23: a cooler one, with blinking junk; `WilyMechFistBlast` holds the tunings). It takes the
   place of the stock `Explosion` and its 3 small blasts. The beats, in seconds from the fist's end:
@@ -739,8 +750,9 @@ stateDiagram-v2
 - A fist's flight never reaches a place sooner than it did at the steady speeds that its dodge windows were set with
   (punch 14, hard 16; ram 14, hard 17; slam 18 tiles per second): a slower start pays for a higher top speed. The
   fist's position never jumps in one frame.
-- A red fist has no platform or safe edge. Only a stuck side fist keeps the one-way top. A solid fist
-  hurts a player only by a squeeze, once, and then lets him pass. The red look shows exactly while a fist hurts,
+- The step from blue to red changes the damager only, never the block. A red fist has no safe edge. A stuck side fist
+  keeps the one-way top. The block of a fist hurts a player only by a squeeze, once, and then lets him pass until he is
+  clear. The red look shows exactly while a fist hurts,
   and no warm color shows on a blue fist. A change of the lit fist art is repeated in `fist/red`, `fist_down/red` and
   the two `aura` strips.
 - While the plate is open over the docked head, no fist that hurts or is solid covers a wall or the line of fire from

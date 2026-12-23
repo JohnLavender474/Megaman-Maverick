@@ -6,7 +6,7 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
  * ignition until the fist sticks, its body strobes white-hot and red, an aura that changes shape each frame burns
  * around it, and the jet takes the place of the glow. Red starts with the white-hot frame and the jet's burst.
  *
- * Red covers the whole fist, and the aura burns on every side of it, over the top too: no part of a red fist is safe.
+ * Red covers the whole fist, and the aura burns on every side of it, over the top too: each side of a red fist hurts.
  */
 object WilyMechFistGlowLook {
 

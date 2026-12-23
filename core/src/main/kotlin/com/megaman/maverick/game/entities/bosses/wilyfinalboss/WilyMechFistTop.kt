@@ -2,8 +2,9 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 /**
  * The top of a stuck phase 3 side fist, that Mega Man stands on (owner, 2026-12-23), in art px of the fist's cell
- * ([WilyMechFistMotion]). No platform is drawn. A blue fist is a block on all sides ([WilyMechFistBlock]) with its top
- * at the same line; a red one is no block. A down fist has its rocket end up, so it has no such top.
+ * ([WilyMechFistMotion]). No platform is drawn. A blue or red fist is a block on all sides ([WilyMechFistBlock]) with
+ * its top at the same line, so a rider keeps his height when it sticks. A down fist has its rocket end up, so it has no
+ * such top.
  */
 object WilyMechFistTop {
 
