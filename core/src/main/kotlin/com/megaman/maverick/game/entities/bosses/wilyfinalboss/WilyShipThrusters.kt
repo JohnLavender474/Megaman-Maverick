@@ -84,8 +84,9 @@ class WilyShipThrusterFlame {
 
 /**
  * Chooses the thruster flames of the Wily ship (phase 1, item 077j step 5) and of the phase 3 head in its sortie: for
- * each pod, hidden or a strip, a tier, a flip and an anchor. Pure: it reads only its inputs. The unflipped ship art faces left (moves left); a flipped ship
- * moves right, and its anchors mirror. [leftPod] and [rightPod] are the pods of the unflipped art.
+ * each pod, hidden or a strip, a tier, a flip and an anchor. Pure: it reads only its inputs. The unflipped ship art
+ * faces left (moves left); a flipped ship moves right, and its anchors mirror. [leftPod] and [rightPod] are the pods of
+ * the unflipped art.
  */
 class WilyShipThrusters {
 
