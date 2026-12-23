@@ -153,8 +153,17 @@ class SandstormDecor(services: MegaServices) : MegaGameEntity(services), ISprite
         if (eventZone is SandstormZone && eventZone.covers(center)) zone = eventZone
     }
 
-    // TODO: the decor art faces a wind from the right; a decor in a zone with wind right draws unflipped, and no storm
-    //  room has one (item 078i, #480, see temp/mega-refactor-078i-desert-man-sandstorm/notes.md)
+    /**
+     * The lee and drift art is drawn for a wind that blows left, so a zone whose wind blows right mirrors it. A
+     * windbreak is not mirrored: it plays its frames backwards ([flapFrame]).
+     */
+    private fun mirrored(): Boolean {
+        if (isWindbreak) return false
+        val stormZone = zone
+        return stormZone != null && stormZone.existenceState.liveNow && stormZone.covers(center) &&
+            stormZone.windVelocityX > 0f
+    }
+
     private fun swayFrame(): Int {
         if (frames.size == 1) return 0
         val stormZone = zone
@@ -194,6 +203,7 @@ class SandstormDecor(services: MegaServices) : MegaGameEntity(services), ISprite
         .preProcess { delta, sprite ->
             val frame = if (isWindbreak) flapFrame(delta) else swayFrame()
             sprite.setRegion(frames[frame])
+            sprite.setFlip(mirrored(), false)
         }
         .build()
 

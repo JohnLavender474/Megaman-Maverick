@@ -82,14 +82,19 @@ class SandstormDecorTest : DescribeSpec({
 
     fun step(seconds: Float) = repeat(Math.round(seconds / STEP)) { frame() }
 
-    fun spawnZone(offset: Float, x: Float = 0f, zone: SandstormZone = SandstormZone(services)): SandstormZone {
-        zone.spawn(
-            props(
-                ConstKeys.ID pairTo 70,
-                ConstKeys.BOUNDS pairTo GameRectangle(x * PPM, 0f, 20f * PPM, 14f * PPM),
-                ConstKeys.PHASE pairTo offset
-            ).asStormZone()
-        ) shouldBe true
+    fun spawnZone(
+        offset: Float,
+        x: Float = 0f,
+        zone: SandstormZone = SandstormZone(services),
+        direction: String? = null
+    ): SandstormZone {
+        val zoneProps = props(
+            ConstKeys.ID pairTo 70,
+            ConstKeys.BOUNDS pairTo GameRectangle(x * PPM, 0f, 20f * PPM, 14f * PPM),
+            ConstKeys.PHASE pairTo offset
+        )
+        if (direction != null) zoneProps.put(ConstKeys.DIRECTION, direction)
+        zone.spawn(zoneProps.asStormZone()) shouldBe true
         engine.update(0f)
         wakeStormZones(services)
         return zone
@@ -103,12 +108,13 @@ class SandstormDecorTest : DescribeSpec({
         return decor
     }
 
-    fun SandstormDecor.swayFrame() = defaultSprite.regionX / TILE_PX
+    fun SandstormDecor.swayFrame() = minOf(defaultSprite.regionX, defaultSprite.regionX + defaultSprite.regionWidth) /
+        TILE_PX
 
     fun SandstormDecor.decorRow() = defaultSprite.regionY / TILE_PX
 
-    fun zoneThenDecor(offset: Float, region: String = "lee_bloom"): SandstormDecor {
-        spawnZone(offset)
+    fun zoneThenDecor(offset: Float, region: String = "lee_bloom", direction: String? = null): SandstormDecor {
+        spawnZone(offset, direction = direction)
         frame()
         val decor = spawnDecor(region)
         frame()
@@ -243,6 +249,74 @@ class SandstormDecorTest : DescribeSpec({
             frame()
             withClue("the zone is live in the gust again") { zone.phase shouldBe StormPhase.GUST }
             decor.swayFrame() shouldBe 0
+        }
+    }
+
+    describe("the mirror of a lee or drift decor") {
+
+        it("draws each lee and drift decor mirrored in a zone whose wind blows right, on the same frame") {
+            spawnZone(offset = 0f, direction = ConstKeys.RIGHT)
+            frame()
+            NAMES.forEachIndexed { row, name ->
+                val decor = spawnDecor(name, x = 1f + row)
+                frame()
+                withClue(name) {
+                    decor.defaultSprite.isFlipX shouldBe true
+                    decor.defaultSprite.isFlipY shouldBe false
+                    decor.decorRow() shouldBe row
+                    decor.swayFrame() shouldBe 0
+                    decor.defaultSprite.x shouldBe (1f + row) * PPM
+                }
+            }
+        }
+
+        it("draws each lee and drift decor as drawn in a zone whose wind blows left") {
+            spawnZone(offset = 0f, direction = ConstKeys.LEFT)
+            frame()
+            NAMES.forEachIndexed { row, name ->
+                val decor = spawnDecor(name, x = 1f + row)
+                frame()
+                withClue(name) { decor.defaultSprite.isFlipX shouldBe false }
+            }
+        }
+
+        it("draws a decor as drawn in a zone with no direction") {
+            zoneThenDecor(offset = 0f, region = "drift_2x1_a").defaultSprite.isFlipX shouldBe false
+        }
+
+        it("draws a decor as drawn with no zone") {
+            val decor = spawnDecor("lee_face")
+            frame()
+            decor.defaultSprite.isFlipX shouldBe false
+        }
+
+        it("draws a decor as drawn outside a zone whose wind blows right") {
+            spawnZone(offset = 0f, direction = ConstKeys.RIGHT)
+            frame()
+            val decor = spawnDecor("drift_1x1", x = 25f)
+            frame()
+            decor.defaultSprite.isFlipX shouldBe false
+        }
+
+        it("plays the gust sway mirrored, with frames 0, 1, 2, 1 at 0.2 s") {
+            val decor = zoneThenDecor(offset = GUST_START, direction = ConstKeys.RIGHT)
+            decor.framesAt(listOf(0.1f, 0.3f, 0.5f, 0.7f, 0.9f), startTime = 2f * STEP) shouldBe listOf(0, 1, 2, 1, 0)
+            decor.defaultSprite.isFlipX shouldBe true
+        }
+
+        it("mirrors a decor once a zone whose wind blows right spawns after it") {
+            val decor = spawnDecor("lee_bud")
+            frame()
+            decor.defaultSprite.isFlipX shouldBe false
+            spawnZone(offset = 0f, direction = ConstKeys.RIGHT)
+            frame()
+            frame()
+            decor.defaultSprite.isFlipX shouldBe true
+        }
+
+        it("does not mirror a windbreak in a zone whose wind blows right") {
+            val decor = zoneThenDecor(offset = 0f, region = "windbreak_3x3", direction = ConstKeys.RIGHT)
+            decor.defaultSprite.isFlipX shouldBe false
         }
     }
 
