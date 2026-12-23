@@ -467,7 +467,6 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
         if (course.isZero) course.set(0f, -1f)
         course.nor().scl(speed)
         enterState(WilyMechCubeState.AIMING)
-        requestToPlaySound(SoundAsset.WILY_CUBE_AIM_SOUND, false)
     }
 
     /** The cube kicks off: a puff stays behind it. */

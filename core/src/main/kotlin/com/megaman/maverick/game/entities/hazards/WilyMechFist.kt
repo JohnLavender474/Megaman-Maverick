@@ -697,7 +697,6 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             state = WilyMechFistState.TELL,
             duration = holdDuration(services.gameState.hardMode)
         )
-        services.audio.playSound(SoundAsset.WILY_FIST_TELL_SOUND, false)
     }
 
     /**
@@ -850,7 +849,6 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                         state = WilyMechFistState.HOLD,
                         duration = holdDuration(services.gameState.hardMode)
                     )
-                    services.audio.playSound(SoundAsset.WILY_FIST_TELL_SOUND, false)
                 }
             }
 
@@ -1147,7 +1145,6 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             WilyMechRamKind.DIVE -> lockDive()
         }
         course.set(ram.end).sub(aimPlace).nor()
-        services.audio.playSound(SoundAsset.WILY_FIST_TELL_SOUND, false)
         goTo(
             state = WilyMechFistState.RAM_HOLD,
             duration = holdDuration(services.gameState.hardMode)

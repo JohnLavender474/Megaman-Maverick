@@ -124,7 +124,6 @@ class WilyMechPalm(
         shotsFired = 0
         hoverTime = 0f
         timeSinceShot = Float.MAX_VALUE
-        playSound(SoundAsset.WILY_FIST_TELL_SOUND)
     }
 
     /** The boss is frozen, or the fist goes: the charge makes no sound. */

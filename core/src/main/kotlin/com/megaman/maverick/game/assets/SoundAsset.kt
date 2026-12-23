@@ -149,7 +149,6 @@ enum class SoundAsset(
      */
     WILY_CUBE_CRASH_SOUND("wily_cube_crash.ogg", 0.6f, true),
     WILY_CUBE_BREAK_SOUND("wily_cube_break.ogg", 0.34f, true),
-    WILY_FIST_TELL_SOUND("wily_fist_tell.ogg", 0.44f),
     WILY_FIST_LAUNCH_SOUND("wily_fist_launch.ogg", 0.8f),
     WILY_FIST_WALL_HIT_SOUND("wily_fist_wall_hit.ogg", 0.57f),
     WILY_FIST_FLOOR_HIT_SOUND("wily_fist_floor_hit.ogg", 0.6f),
@@ -163,7 +162,6 @@ enum class SoundAsset(
     WILY_FIST_SETTLE_SOUND("wily_fist_settle.ogg", 0.34f),
     WILY_CUBE_PRINTER_OPEN_SOUND("wily_cube_printer_open.ogg", 0.57f),
     WILY_CUBE_PRINT_SOUND("wily_cube_print.ogg", 0.14f),
-    WILY_CUBE_AIM_SOUND("wily_cube_aim.ogg", 0.29f),
     WILY_CUBE_LAUNCH_SOUND("wily_cube_launch.ogg", 0.34f),
     WILY_MOUTH_WARM_UP_SOUND("wily_mouth_warm_up.ogg", 1f),
     WILY_MOUTH_SHOT_SOUND("wily_mouth_shot.ogg", 0.19f),

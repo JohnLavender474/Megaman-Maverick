@@ -469,7 +469,7 @@ stateDiagram-v2
   Each family has its timbre, so that a player knows the source without a look: fists steel and rocket
   (`WILY_FIST_*`), cubes thin digital steps (`WILY_CUBE_*`), the mouth a low growl (`WILY_MOUTH_*`), the lobbed and the
   skull orbs electric (`WILY_*LOB_*`, `CAPSULE_ORB_*`), the open palm's eye a wobble (`WILY_EYE_*`). Keep it so for a
-  new sound. A fist's tell climbs with no low end, its wall hit rings and its floor hit booms with no ring.
+  new sound. A fist's wall hit rings and its floor hit booms with no ring.
   - One sound per volley or per step of both fists: equal requests of one tick play once. A sound that repeats fast (a
     sweep's pellet, a print tick) is short and quiet. A fist's explosion is the loudest, then its hits, then a cube's
     crash.
@@ -526,8 +526,7 @@ stateDiagram-v2
 
   A stuck fist rattles for its last 0.4 s, so that the return does not start with no warning. A stuck punch that holds
   for no head window stays 1.2 s (`STUCK_DUR`); a held one stays until the plate closes. A slam fist (stuck 1 s) turns
-  from down to side in place before its return, blinking, and is solid again only once the wider picture shows. The
-  tell sound (`WILY_FIST_TELL_SOUND`, as in a ram) plays at the start of a slam's hold and of a punch's tell.
+  from down to side in place before its return, blinking, and is solid again only once the wider picture shows.
 - The block of a live fist (owner, 2026-12-23: a player who walked to the flame "would appear to stand on the blue
   flame itself which is wrong, and it would not damage the player"; `WilyMechFistHull`) is the wide body only, in art
   px of the cell (left fist; the right fist is mirrored):
@@ -711,8 +710,8 @@ stateDiagram-v2
   printer up for 0.6 s before it prints cubes. A repeat ram and a chained plate or sortie have this tell too; the second
   punch of the slam + punch and of the double punch blinks for the 0.5 s of its delay. What warns after it:
 
-  - Punch and dive punch (rams): the fist lines up for 0.8 s; its hold blinks white and flares for 0.6 s (hard 0.45 s)
-    with the aim-lock sound; then it is red, with the jet sound, for 0.1 s.
+  - Punch and dive punch (rams): the fist lines up for 0.8 s; its hold blinks white and flares for 0.6 s (hard 0.45 s),
+    silent; then it is red, with the jet sound, for 0.1 s.
   - Slam, also in slam + punch and cubes + slam: the fist rises and tracks for 1.2 s, then the same hold and red.
   - The punches of slam + punch, double punch, plate and sortie: the fist goes to its lane in the same hold, then red.
   - Plate: its tell frame (0.3 s) and drop (0.32 s, a pound), under the cannon charge-up with its sound, 1.1 s in all.
