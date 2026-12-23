@@ -32,11 +32,12 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.enemies.Junkroid
 import com.megaman.maverick.game.entities.explosions.Disintegration
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
 import com.megaman.maverick.game.world.body.*
 
-/** The empty sub after a mine blast: it sinks, and disintegrates when it lands. */
+/** The empty sub after a mine blast: it sinks, and breaks into junk pieces when it lands. */
 class SubmarineJoeWreck(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, IAnimatedEntity,
     ICullableEntity {
 
@@ -49,6 +50,10 @@ class SubmarineJoeWreck(services: MegaServices) : MegaGameEntity(services), IBod
         /** From the center to the lowest drawn row of the hull, which is below the body. */
         private const val HULL_BOTTOM = 1f
 
+        private const val PIECE_SPEED_SCALE = 0.6f
+
+        private val PIECES = Junkroid.DEBRIS + Junkroid.DEBRIS
+
         private var region: TextureRegion? = null
     }
 
@@ -58,6 +63,7 @@ class SubmarineJoeWreck(services: MegaServices) : MegaGameEntity(services), IBod
 
     override fun init(vararg params: Any) {
         if (region == null) region = services.assets.getTextureRegion(TextureAsset.ENEMIES_1.source, REGION)
+        FallingPiece.load(services, Junkroid.DEBRIS)
         super.init()
         addComponent(defineUpdatablesComponent())
         addComponent(defineBodyComponent())
@@ -76,7 +82,19 @@ class SubmarineJoeWreck(services: MegaServices) : MegaGameEntity(services), IBod
     private fun defineUpdatablesComponent() = UpdatablesComponent({
         if (body.isSensing(BodySense.FEET_ON_GROUND)) {
             val disintegration = MegaEntityFactory.fetch(Disintegration::class)!!
-            disintegration.spawn(props(ConstKeys.POSITION pairTo body.getCenter()))
+            disintegration.spawn(
+                props(
+                    ConstKeys.POSITION pairTo body.getCenter(),
+                    ConstKeys.SOUND pairTo true
+                )
+            )
+            FallingPiece.throwDebris(
+                keys = PIECES,
+                position = body.getCenter(),
+                random = services.random,
+                def = FallingPieceDef.WRECK_DEBRIS,
+                speedScale = PIECE_SPEED_SCALE
+            )
             destroy()
         }
     })

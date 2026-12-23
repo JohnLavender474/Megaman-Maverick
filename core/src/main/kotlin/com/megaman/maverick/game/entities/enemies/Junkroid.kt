@@ -91,7 +91,7 @@ class Junkroid(services: MegaServices) : AbstractEnemy(services, size = Size.MED
         private const val MOUTH_BEHIND_ORIGIN = 1.5f
         private const val MOUTH_ABOVE_ORIGIN = 9.5f
 
-        private val DEBRIS = arrayOf("$TAG/debris1", "$TAG/debris2", "$TAG/debris3", "$TAG/debris4")
+        val DEBRIS = arrayOf("$TAG/debris1", "$TAG/debris2", "$TAG/debris3", "$TAG/debris4")
 
         val FRAMES = orderedMapOf(
             "idle" pairTo TickFrameDef(41, 38, 20, 18, 1, intArrayOf(0), intArrayOf(1), 0),

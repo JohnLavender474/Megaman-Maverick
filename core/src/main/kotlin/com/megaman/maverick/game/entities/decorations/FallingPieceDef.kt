@@ -26,6 +26,16 @@ enum class FallingPieceDef(
         spin = null,
         blink = 0.033f
     ),
+    WRECK_DEBRIS(
+        gravity = -16f,
+        fallClamp = 3.5f,
+        frictionX = true,
+        jitter = 0.6f,
+        size = FallingPieceSize.RegionScale(TickFrames.SCALE),
+        spin = null,
+        blink = 0.05f,
+        life = 1.1f
+    ),
     BLOCK(
         gravity = -37.5f,
         fallClamp = null,
