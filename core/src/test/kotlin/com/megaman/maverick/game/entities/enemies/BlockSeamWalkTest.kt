@@ -42,18 +42,35 @@ class BlockSeamWalkTest : DescribeSpec({
     }
 
     fun floorWithSeam() {
-        rig.block(-30f, 0f, 30f, 1f)
-        rig.block(0f, 0f, 30f, 1f)
+        rig.block(
+            x = -30f,
+            y = 0f,
+            width = 30f,
+            height = 1f
+        )
+        rig.block(
+            x = 0f,
+            y = 0f,
+            width = 30f,
+            height = 1f
+        )
     }
 
-    /** Spawns the enemy with its bottom center at ([x], [y]) and makes it walk to the side of [walk] (-1 or 1). */
     fun <T : AbstractEnemy> spawnWalker(type: KClass<T>, x: Float, y: Float, walk: Float): T {
-        rig.placePlayer(x + walk * 25f, y)
+        rig.placePlayer(
+            x = x + walk * 25f,
+            y = y
+        )
         val enemy = MegaEntityFactory.fetch(type)!!
         enemy.spawn(
             props(
                 ConstKeys.ID pairTo 1000,
-                ConstKeys.BOUNDS pairTo GameRectangle((x - 0.5f) * MET_PPM, y * MET_PPM, MET_PPM, MET_PPM),
+                ConstKeys.BOUNDS pairTo GameRectangle(
+                    x = (x - 0.5f) * MET_PPM,
+                    y = y * MET_PPM,
+                    width = MET_PPM,
+                    height = MET_PPM
+                ),
                 ConstKeys.POSITION pairTo Vector2(x * MET_PPM, y * MET_PPM),
                 ConstKeys.CULL_OUT_OF_BOUNDS pairTo false
             )
@@ -61,14 +78,26 @@ class BlockSeamWalkTest : DescribeSpec({
         rig.engine.update(0f)
         when (type) {
             GreenKoopaShell::class, RedKoopaShell::class -> {
-                rig.placePlayer(x - walk * 0.6f - 0.3f, y)
+                rig.placePlayer(
+                    x = x - walk * 0.6f - 0.3f,
+                    y = y
+                )
                 rig.tick()
-                rig.placePlayer(x - walk * 25f, y + 30f)
+                rig.placePlayer(
+                    x = x - walk * 25f,
+                    y = y + 30f
+                )
             }
             DrillTankXT::class -> {
-                rig.placePlayer(x + walk * 2.5f, y)
+                rig.placePlayer(
+                    x = x + walk * 2.5f,
+                    y = y
+                )
                 rig.ticksUntil(4f) { enemy.body.physics.velocity.x != 0f } shouldBe true
-                rig.placePlayer(x + walk * 25f, y)
+                rig.placePlayer(
+                    x = x + walk * 25f,
+                    y = y
+                )
             }
         }
         return enemy
@@ -92,7 +121,10 @@ class BlockSeamWalkTest : DescribeSpec({
             listOf("left" to -1f, "right" to 1f).forEach { (side, walk) ->
                 it("crosses their seam to the $side at $step") {
                     start(step)
-                    crossesTheSeam(Goomba::class, walk) shouldBe true
+                    crossesTheSeam(
+                        type = Goomba::class,
+                        walk = walk
+                    ) shouldBe true
                 }
             }
         }
@@ -123,20 +155,43 @@ class BlockSeamWalkTest : DescribeSpec({
         ).forEach { type ->
             it("let a ${type.simpleName} cross their seam to the left") {
                 start()
-                crossesTheSeam(type, -1f) shouldBe true
+                crossesTheSeam(
+                    type = type,
+                    walk = -1f
+                ) shouldBe true
             }
         }
     }
 
     describe("a slope") {
         fun slope(highOnRight: Boolean): GroundSlope {
-            rig.block(-30f, 0f, 30f, if (highOnRight) 1f else 3f)
-            rig.block(0f, 0f, 8f, 1f)
-            rig.block(8f, 0f, 30f, if (highOnRight) 3f else 1f)
+            rig.block(
+                x = -30f,
+                y = 0f,
+                width = 30f,
+                height = if (highOnRight) 1f else 3f
+            )
+            rig.block(
+                x = 0f,
+                y = 0f,
+                width = 8f,
+                height = 1f
+            )
+            rig.block(
+                x = 8f,
+                y = 0f,
+                width = 30f,
+                height = if (highOnRight) 3f else 1f
+            )
             val slope = GroundSlope(rig.services)
             slope.spawn(
                 props(
-                    ConstKeys.BOUNDS pairTo GameRectangle(0f, MET_PPM, 8f * MET_PPM, 2f * MET_PPM),
+                    ConstKeys.BOUNDS pairTo GameRectangle(
+                        x = 0f,
+                        y = MET_PPM,
+                        width = 8f * MET_PPM,
+                        height = 2f * MET_PPM
+                    ),
                     ConstKeys.SIDE pairTo if (highOnRight) ConstKeys.RIGHT else ConstKeys.LEFT
                 )
             ) shouldBe true
@@ -207,9 +262,24 @@ class BlockSeamWalkTest : DescribeSpec({
 
         it("does not hang on the far side of a gap that it falls into") {
             start()
-            rig.block(-30f, 0f, 60f, 1f)
-            rig.block(-10f, 1f, 10f, 3f)
-            rig.block(2f, 1f, 10f, 3f)
+            rig.block(
+                x = -30f,
+                y = 0f,
+                width = 60f,
+                height = 1f
+            )
+            rig.block(
+                x = -10f,
+                y = 1f,
+                width = 10f,
+                height = 3f
+            )
+            rig.block(
+                x = 2f,
+                y = 1f,
+                width = 10f,
+                height = 3f
+            )
             val shell = spawnWalker(
                 type = GreenKoopaShell::class,
                 x = -2f,
@@ -231,10 +301,26 @@ class BlockSeamWalkTest : DescribeSpec({
                     local = local,
                     out = GameRectangle()
                 )
-                val floor = toWorld(GameRectangle(-3f * MET_PPM, -MET_PPM, 6f * MET_PPM, MET_PPM))
+                val floor = toWorld(
+                    GameRectangle(
+                        x = -3f * MET_PPM,
+                        y = -MET_PPM,
+                        width = 6f * MET_PPM,
+                        height = MET_PPM
+                    )
+                )
                 val body = Body(BodyType.DYNAMIC)
                 body.direction = direction
-                body.set(toWorld(GameRectangle(0f, gap, MET_PPM, MET_PPM)))
+                body.set(
+                    toWorld(
+                        GameRectangle(
+                            x = 0f,
+                            y = gap,
+                            width = MET_PPM,
+                            height = MET_PPM
+                        )
+                    )
+                )
                 body.addFeetBlock(
                     rig.block(
                         x = floor.getX() / MET_PPM,
