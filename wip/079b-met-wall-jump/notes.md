@@ -87,6 +87,7 @@ How it works:
 - A `Met` cannot climb in from a ledge above a pit when the wall over the opening starts too high for its second cling
   (simulated: pit 5 wide, opening 5 high).
 - 2026-12-23, owner: a `Met` skips its shot in the pop-up (same pop-up, no bullet, no sound) when the player is more than 4 tiles above or below the shot line (gap from the line to the nearest edge of his body, along the up axis of the `Met`); `SHOT_MAX_GAP = 4` is above the 3.5-tile peak of a full normal jump.
+- 2026-12-23, owner: in `wall_kick`, the `Met` spawns with no helmet (new `Met` prop `helmet=false`, default true). The shooter and the helmet mover are gone from the room: the shot and its explosion could destroy the `Met`.
 
 ## Related
 

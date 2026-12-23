@@ -168,7 +168,11 @@
   <object id="103" name="Met" x="14464" y="416" width="32" height="32" />
   <object id="110" name="Met" x="15680" y="416" width="32" height="32" />
   <object id="111" name="Met" x="15808" y="416" width="32" height="32" />
-  <object id="135" name="Met" x="17088" y="448" width="32" height="32" />
+  <object id="135" name="Met" x="17088" y="448" width="32" height="32">
+   <properties>
+    <property name="helmet" type="bool" value="false" />
+   </properties>
+  </object>
   <object id="148" name="Met" x="18432" y="448" width="32" height="32" />
   <object id="158" name="Met" x="19680" y="448" width="32" height="32" />
  </objectgroup>
@@ -247,19 +251,6 @@
    </properties>
   </object>
   <object id="132" name="Ladder" x="17056" y="352" width="32" height="128" />
-  <object id="136" name="TestChargedShooter" x="17134" y="448" width="32" height="32">
-   <properties>
-    <property name="direction" value="left" />
-    <property name="count" value="1" type="int" />
-    <property name="full" value="false" type="bool" />
-    <property name="interval" value="0.4" type="float" />
-   </properties>
-  </object>
-  <object id="137" name="TestHelmetMover" x="16960" y="320" width="64" height="32">
-   <properties>
-    <property name="target" value="135" type="object" />
-   </properties>
-  </object>
   <object id="145" name="Ladder" x="18400" y="192" width="32" height="288" />
   <object id="155" name="Ladder" x="19584" y="288" width="32" height="192" />
  </objectgroup>
