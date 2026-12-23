@@ -53,7 +53,7 @@ Refinements of the design:
   walk on, it plans direct jumps only, so `platform_jump` plays as before.
 - So the `Met` of `storm_pump_house` stays below its 1-tile ladder hole, as before the branch (owner accepted the
   recommendation through "go with recs on all"; open to change after the play test).
-- Kick chains work in shafts up to 6 tiles wide with the kick speed 8 (4 tiles wide with the first speed, 6).
+- Kick chains work in shafts up to 6 tiles wide with the kick speed 8 (5 with the first speed, 6, but slowly).
 
 ## After the second review (2026-12-23)
 
