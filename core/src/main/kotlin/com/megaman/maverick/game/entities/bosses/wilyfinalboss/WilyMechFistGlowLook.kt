@@ -2,12 +2,11 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 /**
  * The two looks of a live phase 3 fist (owner, 2026-12-23), their frames and their clocks. Blue is calm: the plain lit
- * art and a slow blue rocket glow; a tell flashes white and flares the blue glow. Red is violent: from the rocket's
+ * art and a slow blue rocket glow; the hold before a launch flashes white and flares the blue glow. Red is violent: from the rocket's
  * ignition until the fist sticks, its body strobes white-hot and red, an aura that changes shape each frame burns
  * around it, and the jet takes the place of the glow. Red starts with the white-hot frame and the jet's burst.
  *
- * The top band of a side fist ([WilyMechFistTop.BAND]) keeps its lit art in the red frames, and the side aura has
- * nothing over it: the top stays a calm place to stand.
+ * Red covers the whole fist, and the aura burns on every side of it, over the top too: no part of a red fist is safe.
  */
 object WilyMechFistGlowLook {
 
@@ -40,6 +39,20 @@ object WilyMechFistGlowLook {
     const val GLOW_FRAMES = 4
     private const val CALM_GLOW_FRAME_DUR = 0.2f
     private const val FLARE_GLOW_FRAME_DUR = 0.04f
+
+    /** The white flash of a hold: slow at first, then over twice as fast until the fist turns red. */
+    private const val PLAIN_FRAME = 0
+    private const val FLASH_FRAME = 1
+    private const val BLINK_INTERVAL = 0.09f
+    private const val FAST_BLINK_INTERVAL = 0.04f
+    private const val FAST_BLINK_DUR = 0.24f
+
+    /** The `tell` frame at [time] seconds of a hold, [timeToRed] before the fist turns red: the flash first. */
+    fun holdBlinkFrame(time: Float, timeToRed: Float): Int {
+        val flashes = if (timeToRed > FAST_BLINK_DUR) (time / BLINK_INTERVAL).toInt() % 2 == 0
+        else (timeToRed / FAST_BLINK_INTERVAL).toInt() % 2 == 1
+        return if (flashes) FLASH_FRAME else PLAIN_FRAME
+    }
 
     /** The frame of the red body of a fist that has been red for [redTime] seconds: white-hot first. */
     fun bodyFrame(redTime: Float) = STROBE[step(redTime) % STROBE.size]

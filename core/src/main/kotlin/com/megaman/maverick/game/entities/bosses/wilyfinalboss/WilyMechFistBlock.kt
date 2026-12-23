@@ -37,12 +37,12 @@ import com.megaman.maverick.game.world.body.removeBodyLabel
 import com.megaman.maverick.game.world.body.removeFixtureLabel
 import kotlin.math.abs
 
-/** What a fist's block is: nothing, the one-way top of a side fist ([WilyMechFistTop]), or the whole fist. */
+/** What a fist's block is: nothing, the one-way top of a stuck side fist ([WilyMechFistTop]), or the whole fist. */
 enum class WilyMechFistBlockShape { OFF, TOP, SOLID }
 
 /**
  * The block of a phase 3 fist, which stops players only: no shot, cube, orb or piece touches it. It follows the fist
- * and keeps, per player, who rides it, who passes through it, and who leaned on it when it stopped being solid.
+ * and keeps, per player, who passes through it.
  *
  * A [WilyMechFistBlockShape.SOLID] fist pushes a player itself ([meet]), before the bodies move. When there is no room
  * where it would put him, he is squeezed: the fist hurts him ([WilyMechFist.crush]) and he passes through it until he
@@ -58,9 +58,6 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
         /** Tiles per second. A rider whom his fist carries into a wall no faster than this slides on its top. */
         private const val CARRY_SLIP_SPEED = 7.5f
 
-        /** A player this near (game px) to a fist that stops being solid leans on it. */
-        private const val LEAN_REACH = 4f
-
         /** A fist moves at most this many game px in a step, so another fist's block may be stored that far off. */
         private const val QUERY_MARGIN = 16f
     }
@@ -69,10 +66,7 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
     private var shape = WilyMechFistBlockShape.OFF
     private val target = GameRectangle()
 
-    /** Those who stand on the fist, and those who stood on it and are still inside it: it does not hurt them. */
-    private val riders = ObjectSet<IPlayer>()
     private val passing = ObjectSet<IPlayer>()
-    private val leaning = ObjectSet<IPlayer>()
 
     private lateinit var queryPlayer: IPlayer
     private val queryArea = GameRectangle()
@@ -89,9 +83,7 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
     private val collisionFilter: (IGameEntity, IGameEntity) -> Boolean = { entity, _ -> !stops(entity) }
 
     fun spawn() {
-        riders.clear()
         passing.clear()
-        leaning.clear()
         shape = WilyMechFistBlockShape.OFF
         val block = MegaEntityFactory.fetch(Block::class)!!
         block.spawn(
@@ -117,15 +109,8 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
     fun destroy() {
         block?.destroy()
         block = null
-        riders.clear()
         passing.clear()
-        leaning.clear()
     }
-
-    fun carries(player: IPlayer) = riders.contains(player)
-
-    /** True for a player who touched the fist at the end of its last solid state. */
-    fun wasLeanedOnBy(player: IPlayer) = leaning.contains(player)
 
     /**
      * Runs in each world cycle, before the bodies move. The block takes the velocity that brings it to the fist in one
@@ -137,13 +122,10 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
         val newShape = fist.blockShape()
         fist.blockBounds(target)
         val resized = body.getWidth() != target.getWidth() || body.getHeight() != target.getHeight()
-        if (newShape != shape || resized) {
-            if (shape == WilyMechFistBlockShape.SOLID) findLeaningPlayers(body.getBounds())
-            reshape(
-                block = block,
-                newShape = newShape
-            )
-        }
+        if (newShape != shape || resized) reshape(
+            block = block,
+            newShape = newShape
+        )
         val from = body.getBounds()
         val step = services.settings.performance.fixedStep
         body.physics.velocity.set(
@@ -153,8 +135,6 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
         val fistBounds = fist.body.getBounds()
         services.players.forEachLive { player ->
             val bounds = player.body.getBounds()
-            if (player.body.hasFeetBlock(block)) riders.add(player)
-            else if (!bounds.overlaps(fistBounds)) riders.remove(player)
             if (passing.contains(player) && overlapDepth(bounds, fistBounds) <= SLACK) passing.remove(player)
             if (!passing.contains(player) && player.body.physics.collisionOn) when (shape) {
                 WilyMechFistBlockShape.SOLID -> meet(
@@ -193,20 +173,13 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
         }
     }
 
-    private fun findLeaningPlayers(solidBounds: GameRectangle) {
-        leaning.clear()
-        services.players.forEachLive { player ->
-            if (overlapDepth(player.body.getBounds(), solidBounds) > -LEAN_REACH) leaning.add(player)
-        }
-    }
-
     /**
      * A player in the air, at or after the top of his jump, with his feet in the band under the [top] line and over the
      * block, is set on the top.
      */
     private fun catchOnTop(player: IPlayer, top: GameRectangle) {
         val body = player.body
-        val band = WilyMechFistTop.BAND * ConstVals.GAME_PX_PER_NES_PX
+        val band = WilyMechFistTop.CATCH_DEPTH * ConstVals.GAME_PX_PER_NES_PX
         val feetHalfWidth = ConstVals.PPM / 4f
         val x = body.getCenter().x
         val caught = body.physics.velocity.y <= 0f && !body.isSensing(BodySense.FEET_ON_GROUND) &&
@@ -215,7 +188,6 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
         if (!caught) return
         body.setY(top.getMaxY())
         body.physics.velocity.y = 0f
-        riders.add(player)
     }
 
     /**

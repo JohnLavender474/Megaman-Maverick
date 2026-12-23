@@ -6443,10 +6443,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val CUBE_SPEED = 11.8f
         const val CUBE_SPEED_HARD = 14.6f
 
-        /** Behind a slam: the first cube aims after the fist has landed. */
+        /** Behind a slam: the first cube aims this long after the fist's launch, when it has landed. */
         const val SLAM_CUBES = 2
         const val SLAM_CUBES_HARD = 3
-        const val SLAM_CUBES_DELAY = 2.2f
+        const val SLAM_CUBES_DELAY = 0.6f
 
         /** A new damage level: harmless blasts over the body's new cracks (x and y in art px), one after another. */
         val DAMAGE_BLASTS = floatArrayOf(180f, 66f, 76f, 122f, 170f, 140f)
@@ -7291,9 +7291,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /** The mouth prints the cubes as the fist rises; they hang until it has landed, then fly one by one. */
         private fun startCubesSlamCard(): Boolean {
             if (!startSlamCard(withPunch = false)) return false
+            val hardMode = services.gameState.hardMode
             spawnCubes(
-                count = if (services.gameState.hardMode) Phase3ConstVals.SLAM_CUBES_HARD else Phase3ConstVals.SLAM_CUBES,
-                firstDelay = Phase3ConstVals.SLAM_CUBES_DELAY
+                count = if (hardMode) Phase3ConstVals.SLAM_CUBES_HARD else Phase3ConstVals.SLAM_CUBES,
+                firstDelay = WilyMechFist.RISE_TRACK_DUR + WilyMechFist.holdDuration(hardMode) +
+                    Phase3ConstVals.SLAM_CUBES_DELAY
             )
             return true
         }

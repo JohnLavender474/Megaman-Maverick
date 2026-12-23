@@ -15,9 +15,8 @@ enum class WilyMechRamKind { LEVEL, DIVE }
 class WilyMechFistRam {
 
     companion object {
-        /** The tell: the fist follows Mega Man, then holds with its aim locked. The same in both modes. */
+        /** The fist follows Mega Man, then holds with its aim locked for the same warning as a punch. */
         const val LINE_UP_DUR = 0.8f
-        const val HOLD_DUR = 0.4f
 
         /** Tiles per second. */
         const val LINE_UP_SPEED = 14f

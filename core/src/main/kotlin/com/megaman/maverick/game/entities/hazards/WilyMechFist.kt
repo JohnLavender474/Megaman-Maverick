@@ -96,20 +96,21 @@ enum class WilyMechFistState {
  * rocket catches [WilyMechFistCurves.IGNITE_LEAD] before the launch, and the fist speeds up and leaves smoke.
  *
  * The rule of the two colors (owner, 2026-12-23): while its blue rocket glow shows, the fist is [solid] on all sides as
- * a block, and a touch does not hurt; while it burns red, from the ignition to the hit, it [hurts] on touch and is not
- * solid. In both it takes damage from Mega Man's shots, on its whole art. A solid fist that squeezes Mega Man hurts him
+ * a block, and a touch does not hurt; while it burns red, from the ignition to the hit, its whole body [hurts] on touch,
+ * its top too, and it is no block: a player who still stands on it is hurt and falls through. In both it takes damage
+ * from Mega Man's shots, on its whole art. A solid fist that squeezes Mega Man hurts him
  * once, and he passes through it ([WilyMechFistBlock]). A stuck fist is neither: it is safe and takes no damage; it
  * rattles for [PULL_OUT_DUR] before it pulls out. A hit and a pull-out throw dust and chunks, and rubble
  * lies around the stuck fist ([WilyMechFistRubble], which this fist spawns and tells; [hitSurface]). A fist whose
  * health runs out [explode]s, and so does one that the boss defeats (its own [WilyMechFistExplosion], which outlives
  * it); a plain `destroy()` is silent.
  *
- * The top of a side fist is also stood on while it burns or is stuck (owner, 2026-12-23; [WilyMechFistTop]): it never
- * hurts, it carries a rider, and it catches Mega Man at the top of his jump. No platform is drawn: the top keeps its
- * lit art. A down fist is stood on only while it is [solid].
+ * The top of a stuck side fist is stood on too ([WilyMechFistTop]). No platform is drawn. A down fist is stood on only
+ * while it is [solid].
  *
  * The look follows the rule ([WilyMechFistGlowLook]): violent while the fist [hurts], calm in every other live state;
- * a tell warns in blue and white.
+ * the hold before each launch warns in blue and white, long enough for a rider to jump off
+ * ([holdDuration]).
  */
 class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, IDamagerEntity,
     IDamageableEntity, IHazard, IOwnable<WilyFinalBoss> {
@@ -127,8 +128,13 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private const val DAMAGE_BLINK_INTERVAL = 0.05f
 
         private const val MOVE_AWAY_DUR = 0.5f
-        const val TELL_DUR = 0.4f
-        private const val TELL_BLINK_INTERVAL = 0.05f
+
+        /** Each hold includes the final red ignition. Longer warnings risk an early jump landing back on the fist. */
+        const val TELL_DUR = 0.6f + WilyMechFistCurves.IGNITE_LEAD
+        private const val TELL_DUR_HARD = 0.45f + WilyMechFistCurves.IGNITE_LEAD
+
+        /** A punch's tell: the fist goes to its lane in this time and waits there, blinking, for the rest of the hold. */
+        private const val LANE_MOVE_DUR = 0.4f
 
         /** A punch that holds for no head window sticks this long; one that holds ([holdsStuck]) stays until released. */
         const val STUCK_DUR = 1.2f
@@ -139,7 +145,6 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
         /** The slam: the down fist rises and tracks Mega Man, holds (the aim locks), slams, and sticks in the floor. */
         const val RISE_TRACK_DUR = 1.2f
-        const val HOLD_DUR = 0.4f
         const val FLOOR_STUCK_DUR = 1f
         private const val TRACK_SPEED = 12f
 
@@ -250,6 +255,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
         /** The rows of a piece that show: `Sprite.setRegion` copies it, so every piece sprite shares it. */
         private val pieceRows = TextureRegion()
+
+        fun holdDuration(hardMode: Boolean) = if (hardMode) TELL_DUR_HARD else TELL_DUR
     }
 
     override var owner: WilyFinalBoss? = null
@@ -551,7 +558,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         course.set(if (side == WilyMechSide.LEFT) 1f else -1f, 0f)
         goTo(
             state = WilyMechFistState.TELL,
-            duration = TELL_DUR
+            duration = holdDuration(services.gameState.hardMode)
         )
         services.audio.playSound(SoundAsset.CAPSULE_AIM_LOCK_SOUND, false)
     }
@@ -652,6 +659,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 easeFromTo(
                     x = mirrorX(WilyMechFistMotion.MOVE_AWAY_X),
                     y = WilyMechFistMotion.MOVE_AWAY_Y,
+                    duration = MOVE_AWAY_DUR,
                     out = center
                 )
                 if (stateTimer.isFinished()) state = WilyMechFistState.AWAY
@@ -661,6 +669,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 easeFromTo(
                     x = restX(),
                     y = WilyMechFistMotion.laneCenterY(lane),
+                    duration = LANE_MOVE_DUR,
                     out = aim
                 )
                 windUp()
@@ -687,7 +696,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                     course.set(0f, 1f)
                     goTo(
                         state = WilyMechFistState.HOLD,
-                        duration = HOLD_DUR
+                        duration = holdDuration(services.gameState.hardMode)
                     )
                     services.audio.playSound(SoundAsset.CAPSULE_AIM_LOCK_SOUND, false)
                 }
@@ -795,8 +804,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         stateTimer.resetDuration(duration)
     }
 
-    private fun easeFromTo(x: Float, y: Float, out: Vector2) {
-        val t = Interpolation.smooth.apply(stateTimer.getRatio())
+    private fun easeFromTo(x: Float, y: Float, duration: Float, out: Vector2) {
+        val t = Interpolation.smooth.apply((stateTime / duration).coerceAtMost(1f))
         out.set(moveFrom.x + (x - moveFrom.x) * t, moveFrom.y + (y - moveFrom.y) * t)
     }
 
@@ -915,7 +924,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         services.audio.playSound(SoundAsset.CAPSULE_AIM_LOCK_SOUND, false)
         goTo(
             state = WilyMechFistState.RAM_HOLD,
-            duration = WilyMechFistRam.HOLD_DUR
+            duration = holdDuration(services.gameState.hardMode)
         )
     }
 
@@ -1214,12 +1223,12 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     }
 
     /**
-     * Solid while blue. While it burns red or is stuck, a side fist that is not higher than at rest keeps the one-way
-     * platform on its top. Nothing in the stand-up, in a replacement before it rests and in a turn.
+     * Solid while blue. A stuck side fist that is not higher than at rest keeps a one-way platform on its top. Nothing
+     * while it burns red, in the stand-up, in a replacement before it rests and in a turn.
      */
     fun blockShape() = when {
         solid -> WilyMechFistBlockShape.SOLID
-        pose == WilyMechFistPose.SIDE && (hurts || state == WilyMechFistState.STUCK) &&
+        pose == WilyMechFistPose.SIDE && state == WilyMechFistState.STUCK &&
             WilyMechFistTop.lowEnough(center.y) -> WilyMechFistBlockShape.TOP
 
         else -> WilyMechFistBlockShape.OFF
@@ -1239,17 +1248,22 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     /** The body's top is 1 art px over the top art row. */
     private fun topLineDepth() = (WilyMechFistTop.LINE_IN_CELL_Y - 1f) * ConstVals.GAME_PX_PER_NES_PX
 
-    /** The safe band on the flat part of a side fist's top, in game px: its top edge is the top art row. */
+    /** The platform on the flat part of a side fist's top, in game px: its top edge is the top art row. */
     private fun topBounds(out: GameRectangle): GameRectangle {
         val px = ConstVals.GAME_PX_PER_NES_PX
         val bottomLeft = WilyMechFistMotion.toGame(
             room = room,
             artX = center.x - WilyMechFistMotion.SIDE_CENTER_IN_CELL_X + WilyMechFistTop.spanLeft(side),
             artY = center.y - WilyMechFistMotion.SIDE_CENTER_IN_CELL_Y + WilyMechFistTop.LINE_IN_CELL_Y +
-                WilyMechFistTop.BAND,
+                WilyMechFistTop.PLATFORM_HEIGHT,
             out = GameObjectPools.fetch(Vector2::class)
         )
-        return out.set(bottomLeft.x, bottomLeft.y, WilyMechFistTop.SPAN_WIDTH * px, WilyMechFistTop.BAND * px)
+        return out.set(
+            bottomLeft.x,
+            bottomLeft.y,
+            WilyMechFistTop.SPAN_WIDTH * px,
+            WilyMechFistTop.PLATFORM_HEIGHT * px
+        )
     }
 
     /** The solid fist squeezes [player]: the damage of a touch, unless he is invulnerable or the boss is defeated. */
@@ -1260,36 +1274,15 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         if (damageable.takeDamageFrom(this)) onDamageInflictedTo(damageable)
     }
 
-    /**
-     * The fist hurts no rider, and no player whose feet are in the safe band of a side fist's top, or
-     * [WilyMechFistTop.GRAZE] under it. A player who leaned on it as it ignited is safe until the launch.
-     */
-    override fun canDamage(damageable: IDamageableEntity): Boolean {
-        if (damageable is IPlayer && block.carries(damageable)) return false
-        if (damageable is IPlayer && ignited() && block.wasLeanedOnBy(damageable)) return false
-        if (pose != WilyMechFistPose.SIDE || damageable !is IBodyEntity) return true
-        val safeDepth =
-            topLineDepth() + (WilyMechFistTop.BAND + WilyMechFistTop.GRAZE) * ConstVals.GAME_PX_PER_NES_PX
-        return damageable.body.getY() < body.getMaxY() - safeDepth
-    }
-
-    /**
-     * The damager is on while the fist [hurts], the damageable also while it is [solid], on the whole fist.
-     * The damager of a side fist leaves out the top ([WilyMechFistTop.BAND]) and
-     * [WilyMechFistTop.DAMAGER_BOTTOM_TRIM] at the bottom; a down fist hurts on its whole body.
-     */
+    /** On the whole fist, its top too: the damager is on while it [hurts], the damageable also while it is [solid]. */
     private fun applyFixtures() {
-        val px = ConstVals.GAME_PX_PER_NES_PX
-        val side = pose == WilyMechFistPose.SIDE
-        val topCut = if (side) topLineDepth() + WilyMechFistTop.BAND * px else 0f
-        val bottomCut = if (side) WilyMechFistTop.DAMAGER_BOTTOM_TRIM * px else 0f
-        (damagerFixture.rawShape as GameRectangle).setSize(body.getWidth(), body.getHeight() - topCut - bottomCut)
-        damagerFixture.offsetFromBodyAttachment.set(0f, (bottomCut - topCut) / 2f)
+        (damagerFixture.rawShape as GameRectangle).setSize(body.getWidth(), body.getHeight())
         damagerFixture.setActive(hurts)
         (damageableFixture.rawShape as GameRectangle).setSize(body.getWidth(), body.getHeight())
         damageableFixture.setActive(hurts || solid)
     }
 
+    /** In the step in which the fist turns red, the block goes off before the damager comes on: a rider never has both. */
     private fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.ABSTRACT)
         val debugShapes = Array<() -> IDrawableShape?>()
@@ -1308,8 +1301,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         damageableFixture = damageable
 
         body.preProcess.put(ConstKeys.DEFAULT) {
-            applyFixtures()
             block.step()
+            applyFixtures()
         }
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
@@ -1585,8 +1578,12 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     /** The tell frame of the turn: the bright one first, then the plain one. */
     private fun turnBlink() = 1 - ((TURN_DUR - turnLeft) / TURN_BLINK_INTERVAL).toInt().coerceAtMost(1)
 
+    private fun holdBlink() = WilyMechFistGlowLook.holdBlinkFrame(
+        time = stateTime,
+        timeToRed = holdTimeLeft() - WilyMechFistCurves.IGNITE_LEAD
+    )
+
     private fun fistRegion(): TextureRegion {
-        val blink = (stateTimer.time / TELL_BLINK_INTERVAL).toInt() % 2
         if (hurts) return (if (pose == WilyMechFistPose.DOWN) downRedFrames else sideRedFrames)[
             WilyMechFistGlowLook.bodyFrame(redTime)
         ]
@@ -1595,11 +1592,11 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         else sideOffFrames[off]
         return if (pose == WilyMechFistPose.DOWN) when (state) {
             WilyMechFistState.STUCK -> regions[DOWN_STUCK]
-            WilyMechFistState.HOLD, WilyMechFistState.RAM_HOLD -> downTellFrames[blink]
+            WilyMechFistState.HOLD, WilyMechFistState.RAM_HOLD -> downTellFrames[holdBlink()]
             else -> downTellFrames[if (turnLeft > 0f) turnBlink() else 0]
         } else when (state) {
             WilyMechFistState.STUCK -> regions[SIDE_STUCK]
-            WilyMechFistState.TELL, WilyMechFistState.RAM_HOLD -> sideTellFrames[blink]
+            WilyMechFistState.TELL, WilyMechFistState.RAM_HOLD -> sideTellFrames[holdBlink()]
             WilyMechFistState.RETURN -> if (turnLeft > 0f) sideTellFrames[turnBlink()] else sideLightFrames[lightFrame]
             else -> sideLightFrames[lightFrame]
         }
