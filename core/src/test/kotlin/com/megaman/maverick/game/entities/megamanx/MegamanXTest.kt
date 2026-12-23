@@ -59,6 +59,12 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.unmockkAll
 import com.maverick.game.engine.common.enums.Direction
+import com.badlogic.gdx.graphics.g2d.TextureAtlas
+import com.badlogic.gdx.math.Vector2
+import com.megaman.maverick.game.entities.megaman.feetPoint
+import com.megaman.maverick.game.entities.megaman.shouldBeNear
+import com.megaman.maverick.game.entities.megaman.toUpFrame
+import com.megaman.maverick.game.oneRegionAtlas
 
 private const val DELTA = 0.05f
 private const val TOLERANCE = 0.001f
@@ -119,6 +125,8 @@ class MegamanXTest : DescribeSpec({
             true
         }
         val services = testServices(engine = engine)
+        val atlas = oneRegionAtlas()
+        every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         services.levelState.currentLevel = MaverickLevels.X6_INTRO
         MegaEntityFactory.init(services)
 
@@ -501,6 +509,28 @@ class MegamanXTest : DescribeSpec({
             x.require(FreezeComponent::class).freeze()
             x.setPlayPhase(PlayPhase.PRE_PLAY)
             drawn().hidden shouldBe false
+        }
+
+        for (facing in Facing.entries) for (gravity in Direction.entries) {
+            it("stands on the feet edge as in UP: gravity $gravity, facing $facing") {
+                x.facing = facing
+                body.direction = gravity
+                body.setCenter(
+                    x = 10f * ConstVals.PPM,
+                    y = 10f * ConstVals.PPM
+                )
+                body.preProcess()
+                val sprite = drawn()
+                val center = Vector2(sprite.x + sprite.width / 2f, sprite.y + sprite.height / 2f)
+                val feet = feetPoint(
+                    body = body,
+                    direction = gravity
+                )
+                center.sub(feet).toUpFrame(gravity).shouldBeNear(
+                    Vector2(0f, MegamanXValues.SPRITE_SIZE / 2f * ConstVals.PPM)
+                )
+                sprite.rotation shouldBe gravity.rotation
+            }
         }
 
         it("flashes in the damage recovery") {

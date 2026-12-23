@@ -55,6 +55,7 @@ import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.players.*
 import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
 import com.megaman.maverick.game.weapons.BusterCharge
+import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.world.body.*
 
 class MegamanX(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IDamagerEntity {
@@ -420,9 +421,7 @@ class MegamanX(services: MegaServices) : MegaPlayer(services), ISpritesEntity, I
             player.setOriginCenter()
             player.rotation = direction.rotation
             val position = DirectionPositionMapper.getInvertedPosition(direction)
-            // TODO: this reads the unturned bounds, so LEFT and RIGHT gravity draw X off the floor side, as
-            //  Proto Man before #558; the X6 levels have no gravity change (item 058)
-            player.setPosition(body.getPositionPoint(position), position)
+            player.setPosition(body.getBounds().getPositionPoint(position), position)
 
             // TODO: the charge shows as a tint flash in code, because the 1LMX sheet has no charge frames (item 081)
             val tint = when (chargeStatus) {
