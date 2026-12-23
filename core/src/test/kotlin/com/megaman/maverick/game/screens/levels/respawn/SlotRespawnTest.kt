@@ -35,6 +35,7 @@ import com.megaman.maverick.game.players.TestOwnedDamager
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.screens.levels.camera.PartnerSpot
 import com.megaman.maverick.game.screens.levels.camera.WarpSpotTest
+import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.state.SlotRespawnRule
 import com.megaman.maverick.game.testServices
@@ -55,7 +56,8 @@ private class RespawnRig(lives: Int = 3, rule: SlotRespawnRule = SlotRespawnRule
     val players = MegaPlayers(2)
     val gravity = WorldGravity(players)
     val gameState = GameState().also { it.setLives(lives) }
-    val services = testServices(engine = engine, audio = audio, players = players, gravity = gravity, gameState = gameState)
+    val services = testServices(engine = engine, audio = audio, players = players, gravity = gravity, gameState = gameState,
+        rules = GameMode.COOP.rules)
     val camera = OrthographicCamera().also {
         it.viewportWidth = 100f
         it.viewportHeight = 80f
