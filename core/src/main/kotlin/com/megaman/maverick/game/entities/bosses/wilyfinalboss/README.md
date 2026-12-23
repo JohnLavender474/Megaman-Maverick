@@ -239,15 +239,16 @@ stateDiagram-v2
   floor for the moment of a slam (owner, 2026-12-21). The boss places the barrels each time it moves the body. A level
   reset or a respawn brings them back whole. Phase 3 keeps them as phase 2 left them (a start at phase 3 has them
   whole), with the broken time that is left, drawn on the docked head between the head damage and the jaw plate, which
-  draws over every barrel in every plate state (owner, 2026-12-21). There a whole barrel takes hits as in phase 2 (owner,
-  2026-12-22: "the barrel on each side of the capsule doesn't appear to be damageable like in the phase 2
-  fight"): docked, in the sortie, with the plate open or closed, at the same costs, hit pause, blink, sound, `damaged` look, break and debris; its shields bounce shots
-  (the axe and the moon scythe cut through, a charged shot bursts); the stand-up has no shields and takes no hit, and a
-  defeated boss takes none. A broken barrel's stub has no shield and its hole fires no orb, and once docked their
-  damagers, whole or stub, are the head's cannon damagers (the stand-up is harmless). A break in phase 3 costs the boss
-  no health and changes only Wily's face (scared 0.4 s, then angry, 1 s in all; `Phase3Handler.startBreakFace`): the
-  state machine, the fists, the cubes and the jaw plate run on. A volley that charges when a barrel breaks fires from
-  the barrels that are whole when it flies out; with every barrel broken by then the aimed fan comes from the mouth.
+  draws over every barrel in every plate state (owner, 2026-12-21). There a whole barrel takes hits as in phase 2
+  (owner, 2026-12-22: "the barrel on each side of the capsule doesn't appear to be damageable like in the phase 2
+  fight"): docked, in the sortie, with the plate open or closed, at the same costs, hit pause, blink, sound, `damaged`
+  look, break and debris; its shields bounce shots (the axe and the moon scythe cut through, a charged shot bursts);
+  the stand-up has no shields and takes no hit, and a defeated boss takes none. A broken barrel's stub has no shield
+  and its hole fires no orb, and once docked their damagers, whole or stub, are the head's cannon damagers (the
+  stand-up is harmless). A break in phase 3 costs the boss no health and changes only Wily's face (scared 0.4 s, then
+  angry, 1 s in all; `Phase3Handler.startBreakFace`): the state machine, the fists, the cubes and the jaw plate run
+  on. A volley that charges when a barrel breaks fires from the barrels that are whole when it flies out; with every
+  barrel broken by then the aimed fan comes from the mouth.
 - The barrel respawn, in phases 2 and 3 (owner, 2026-12-23: "blink in and respawn after being destroyed"): a barrel
   stays a stub for `WilyCapsuleBarrel.BROKEN_DURATION` (15 s, hard 10 s; a break takes 5 to 7 s of hits), then a new one
   blinks in over the stub for 1 s, faster in the last 0.4 s, and is whole with full health and a power-up sound
