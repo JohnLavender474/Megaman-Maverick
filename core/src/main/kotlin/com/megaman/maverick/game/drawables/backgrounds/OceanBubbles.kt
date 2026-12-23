@@ -11,10 +11,12 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.assets.TextureAsset
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 /**
  * Bubbles that each rise, sway and pop on their own. They fill a field a little wider than the view, which wraps around
- * the background camera, so that few bubbles cover a room of any width.
+ * the background camera, so that few bubbles cover a room of any width. The field is as high as the map object, and
+ * the number of bubbles grows with that height, so that the density is the same for each height.
  */
 class OceanBubbles(game: MegamanMaverickGame, it: RectangleMapObject) : Background(
     game = game,
@@ -25,7 +27,7 @@ class OceanBubbles(game: MegamanMaverickGame, it: RectangleMapObject) : Backgrou
     modelWidth = CELL_SIZE.toFloat(),
     modelHeight = CELL_SIZE.toFloat(),
     rows = 1,
-    columns = COUNT,
+    columns = bubbleCount(it.rectangle.height),
     priority = DrawingPriority(DrawingSection.BACKGROUND, 6),
     parallaxX = PARALLAX_X,
     parallaxY = PARALLAX_Y,
@@ -36,7 +38,7 @@ class OceanBubbles(game: MegamanMaverickGame, it: RectangleMapObject) : Backgrou
         const val TAG = "OceanBubbles"
 
         private const val CELL_SIZE = 16
-        private const val COUNT = 130
+        private const val BUBBLES_PER_ROW = 130f / 27f
         private const val FIELD_WIDTH = (ConstVals.VIEW_WIDTH + 2f) * ConstVals.PPM
 
         private const val PARALLAX_X = 10f / 16f
@@ -49,6 +51,8 @@ class OceanBubbles(game: MegamanMaverickGame, it: RectangleMapObject) : Backgrou
         private const val RISE_FRAME_DUR = 0.15f
         private const val POP_FRAMES = 2
         private const val POP_FRAME_DUR = 0.1f
+
+        private fun bubbleCount(fieldHeight: Float) = (BUBBLES_PER_ROW * fieldHeight / ConstVals.PPM).roundToInt()
     }
 
     /** In the order of the texture rows. [speed] is in tiles per second, [sway] in pixels, [share] is out of 1. */
@@ -75,8 +79,8 @@ class OceanBubbles(game: MegamanMaverickGame, it: RectangleMapObject) : Backgrou
     private val frames: Array<Array<TextureRegion>> =
         game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_15.source, TAG).split(CELL_SIZE, CELL_SIZE)
 
-    private val bubbles = Array(COUNT) { index ->
-        Bubble(sizeAt((index + 0.5f) / COUNT)).also { bubble ->
+    private val bubbles = Array(backgroundSprites.columns) { index ->
+        Bubble(sizeAt((index + 0.5f) / backgroundSprites.columns)).also { bubble ->
             start(bubble)
             bubble.y = random.nextFloat(bubble.y, bubble.popY)
         }
