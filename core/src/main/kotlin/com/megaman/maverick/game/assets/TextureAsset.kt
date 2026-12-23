@@ -36,6 +36,7 @@ enum class TextureAsset(src: String) : IAsset {
     BACKGROUNDS_13("Backgrounds13.txt"),
     BACKGROUNDS_14("Backgrounds14.txt"),
     BACKGROUNDS_15("Backgrounds15.txt"),
+    BACKGROUNDS_16("Backgrounds16.txt"),
     UI_1("Ui1.txt"),
     UI_2("Ui2.txt"),
     TITLE_LETTERS("TitleLetters.txt"),

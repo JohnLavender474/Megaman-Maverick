@@ -444,6 +444,10 @@ List of creators and the stages in which their artwork is used. Some stages cont
 - Glacier Man Ocean Backgrounds (`OceanDepth`, `OceanShafts`, `OceanFarReef`, `OceanMidReef`, `OceanBubbles`)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by [Balloon Cart](https://balloon-cart.itch.io) ([Glacier Man](https://balloon-cart.itch.io/glacier-man-asset-pack)): the crystals and the greens of the stage tiles
+- Glacier Man Abyss (`GlacierAbyss` tileset, `AbyssBase`, `AbyssFar`, `AbyssNear`)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by [Balloon Cart](https://balloon-cart.itch.io) ([Glacier Man](https://balloon-cart.itch.io/glacier-man-asset-pack)): the greens and the frame of the stage tiles
+  - Inspired by [MegaRed225](https://www.deviantart.com/megared225/art/Random-Enemies-Set-6-523218783): the Submarine Joe sub, for the wreck
 - Wily Stage 1 (tileset, backgrounds and the generator)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by AxeW1eld3r ([Megaman 10 - Endless Attack](https://www.spriters-resource.com/wii/mm10/sheet/166546/)): the tile layout of the cliffside, the pit, the sand and the corridors
