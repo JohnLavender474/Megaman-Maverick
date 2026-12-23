@@ -1,9 +1,9 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 /**
- * The top of a phase 3 side fist that Mega Man stands on, and the warning look of the rest of the fist (owner,
- * 2026-12-23), in art px of the fist's cell ([WilyMechFistMotion]). No platform is drawn: the top [BAND] rows of the
- * fist keep their lit art and never hurt, and the rows under them show the `warn` frames while the fist hurts.
+ * The top of a phase 3 side fist that Mega Man stands on (owner, 2026-12-23), in art px of the fist's cell
+ * ([WilyMechFistMotion]). No platform is drawn: the top [BAND] rows of the fist keep their lit art and never hurt,
+ * also in the red look of the rows under them ([WilyMechFistGlowLook]).
  *
  * Mega Man's jump rises 56 art px. The top of a fist on the low lane is 59 over the floor, so the top catches him: at
  * or after the top of his jump, with his feet less than [BAND] under the top line and over its span, he is set on it.
@@ -33,16 +33,6 @@ object WilyMechFistTop {
     /** The damager leaves a player alone whose feet are this little under the band: he is about to be caught. */
     const val GRAZE = 2f
 
-    /** The warning pulse of a fist that hurts and does not attack: [REST_PULSE_DUR] plain, then as long warm. */
-    const val REST_PULSE_DUR = 0.3f
-
-    /** The pulse of a flying fist: the hot and the warm frame take turns. */
-    const val FLIGHT_PULSE_DUR = 0.1f
-
-    const val WARM_FRAME = 0
-    const val HOT_FRAME = 1
-    const val WARN_FRAMES = 2
-
     /** The span's left edge from the cell's left edge, for the fist of [side]. */
     fun spanLeft(side: WilyMechSide) = if (side == WilyMechSide.LEFT) SPAN_LEFT_IN_CELL_X
     else WilyMechFistMotion.SIDE_CELL_WIDTH - SPAN_LEFT_IN_CELL_X - SPAN_WIDTH
@@ -55,13 +45,4 @@ object WilyMechFistTop {
      * A rider there passes under the head's barrels (art y 105), and no fist carries him to the ceiling.
      */
     fun lowEnough(centerY: Float) = centerY >= WilyMechFistMotion.REST_Y - REST_HEIGHT_SLACK
-
-    /**
-     * The warn frame of a fist that has hurt for [hurtTime] seconds and does not attack, or -1 for the plain art: it
-     * starts plain, so a fist that comes to rest does not change its picture in that frame.
-     */
-    fun restWarnFrame(hurtTime: Float) = if (hurtTime % (2f * REST_PULSE_DUR) >= REST_PULSE_DUR) WARM_FRAME else -1
-
-    /** The warn frame of a flying fist at [clock] seconds. */
-    fun flightWarnFrame(clock: Float) = if ((clock / FLIGHT_PULSE_DUR).toInt() % 2 == 0) HOT_FRAME else WARM_FRAME
 }
