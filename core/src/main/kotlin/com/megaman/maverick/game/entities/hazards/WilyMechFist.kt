@@ -55,6 +55,7 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistRespa
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistReturn
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistSmoke
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistTop
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechImpactFacing
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechPose
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechRamKind
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechSide
@@ -63,6 +64,7 @@ import com.megaman.maverick.game.entities.contracts.IHazard
 import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
+import com.megaman.maverick.game.entities.decorations.WilyMechFistRubble
 import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.utils.hardMode
@@ -100,8 +102,9 @@ enum class WilyMechFistState {
  *
  * The glow rule (owner, 2026-12-18): the fist hurts on touch while its rocket glow or its punch flame shows, and in the
  * same states it takes damage from Mega Man's shots, on its whole art. A stuck fist shows neither: it is safe and takes
- * no damage; it rattles for [PULL_OUT_DUR] before it pulls out. A fist whose health runs out [explode]s, and so does
- * one that the boss defeats; a plain `destroy()` is silent.
+ * no damage; it rattles for [PULL_OUT_DUR] before it pulls out. A hit and a pull-out throw dust and chunks, and rubble
+ * lies around the stuck fist ([WilyMechFistRubble], which this fist spawns and tells; [hitSurface]). A fist whose
+ * health runs out [explode]s, and so does one that the boss defeats; a plain `destroy()` is silent.
  *
  * The top of a side fist is stood on (owner, 2026-12-23; [WilyMechFistTop], [standable]): it never hurts, it carries a
  * rider, and it catches Mega Man at the top of his jump. No platform is drawn: the top keeps its lit art, and the rest
@@ -168,16 +171,23 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private const val FLAME_END_BEHIND_CENTER = 44f
         private const val SMOKE_BURST_SPREAD = 9f
 
-        /** The dust at the surface that a fist hits, and pulls out of; drawn for a surface on its right edge. */
-        private const val DUST = "impact_dust"
+        /** The old dust strip, drawn for a surface on its right edge: the steam of the socket. */
         private const val DUST_FRAMES = 4
-        private const val DUST_FRAME_DUR = 0.08f
         private const val DUST_CELL_SIZE = 32
 
-        private const val IMPACT_SHAKE_DUR = 0.25f
+        /** The small shake of a settled replacement and of a destroyed fist: a 1 art px step each interval. */
         private const val IMPACT_SHAKE_INTERVAL = 0.05f
         private const val IMPACT_SHAKE = 0.002f
         private const val SETTLE_SHAKE_DUR = 0.15f
+
+        /**
+         * The shake of a hit on a wall or the ground, along the course: the view jumps to and fro each frame, by 3, 2,
+         * then 1 art px, each for [HIT_SHAKE_STEP_DUR], [HIT_SHAKE_STEP_GAP] apart (0.28 s in all). A pull-out has the
+         * last step only. The level takes no shake while another one runs, so each step ends before the next one.
+         */
+        private val HIT_SHAKE_STEPS = floatArrayOf(3f, 2f, 1f)
+        private const val HIT_SHAKE_STEP_DUR = 0.08f
+        private const val HIT_SHAKE_STEP_GAP = 0.1f
 
         /**
          * The turn of a fist from down to side, as it pulls out of the floor after a slam or a dive: 0.08 s of blink in
@@ -327,9 +337,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     /** The room's grounds (the boss's owned rectangles): a slam sticks in the highest one under the fist. */
     private var grounds: Array<GameRectangle>? = null
 
-    /** Seconds since the fist hit a wall or the floor, or pulled out of it: the dust plays from 0 each time. */
-    private var dustTime = Float.MAX_VALUE
-    private var dustOnGround = false
+    /** The dust, the chunks and the rubble of this fist's hits; it lives on for a moment when the fist is gone. */
+    private var rubble: WilyMechFistRubble? = null
 
     /** Seconds since the fist began to hurt, 0 while it does not: the clock of the warning pulse at rest. */
     private var hurtTime = 0f
@@ -456,7 +465,6 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         side = spawnProps.get(ConstKeys.SIDE, WilyMechSide::class)!!
         health = MAX_HEALTH
         pose = WilyMechFistPose.SIDE
-        dustTime = Float.MAX_VALUE
         smoke.clear()
         damageBlinkTimer.setToEnd()
         holdsStuck = false
@@ -479,6 +487,14 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         placeBody()
         applyFixtures()
         spawnTopBlock()
+        val rubble = MegaEntityFactory.fetch(WilyMechFistRubble::class)!!
+        rubble.spawn(
+            props(
+                ConstKeys.ROOM pairTo room,
+                ConstKeys.BLOCKS pairTo grounds
+            )
+        )
+        this.rubble = rubble
     }
 
     override fun onDestroy() {
@@ -489,6 +505,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         topBlock?.destroy()
         topBlock = null
         riders.clear()
+        rubble?.release()
+        rubble = null
     }
 
     /**
@@ -595,7 +613,6 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             return
         }
         clock += delta
-        if (dustTime < Float.MAX_VALUE) dustTime += delta
         smoke.update(delta)
         damageBlinkTimer.update(delta)
         stateTime += delta
@@ -705,6 +722,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
             WilyMechFistState.STUCK -> {
                 center.set(flightEnd).mulAdd(course, WilyMechFistCurves.impactDepth(stateTime))
+                if (!holdsStuck && holdTimeLeft() <= PULL_OUT_DUR) rubble!!.impact.loosen()
                 if (!holdsStuck && stateTimer.isFinished()) startReturn()
             }
 
@@ -947,32 +965,93 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         return top
     }
 
-    /** The wall or the floor hit: a thwomp, a short camera shake, the dust, and the rocket goes out in a puff. */
+    /**
+     * The wall or the ground hit: a thwomp over a rumble, a shake that dies out ([HIT_SHAKE_STEPS]), the dust, chunks
+     * and rubble at the surface ([hitSurface]), and the rocket goes out in a puff.
+     */
     private fun stick(duration: Float) {
         goTo(
             state = WilyMechFistState.STUCK,
             duration = duration
         )
-        dustTime = 0f
-        dustOnGround = pose == WilyMechFistPose.DOWN
+        hitSurface()
         puffSmoke(
             behind = ROCKET_BEHIND_CENTER,
             across = 0f
         )
         services.audio.playSound(SoundAsset.SMB3_THWOMP_SOUND, false)
-        shake(
-            duration = IMPACT_SHAKE_DUR,
-            vertical = pose == WilyMechFistPose.DOWN
-        )
+        services.audio.playSound(SoundAsset.QUAKE_SOUND, false)
+        shakeFromHit(firstStep = 0)
     }
 
-    private fun shake(duration: Float, vertical: Boolean) = services.events.submitEvent(
+    /**
+     * Tells the rubble where the fist went in: the surface is [WilyMechFistMotion.STUCK_DEPTH] inside the fist's far
+     * end. A down fist is in the ground; a side fist is in the far wall, or in the wall step in front of it.
+     */
+    private fun hitSurface() {
+        val reach = WilyMechFistMotion.FIST_LONG / 2f - WilyMechFistMotion.STUCK_DEPTH
+        val impact = rubble!!.impact
+        when {
+            pose == WilyMechFistPose.DOWN -> impact.hitGround(
+                centerX = flightEnd.x,
+                top = flightEnd.y + reach
+            )
+
+            side == WilyMechSide.LEFT -> impact.hitWall(
+                facing = WilyMechImpactFacing.LEFT,
+                surface = flightEnd.x + reach,
+                centerY = flightEnd.y
+            )
+
+            else -> impact.hitWall(
+                facing = WilyMechImpactFacing.RIGHT,
+                surface = flightEnd.x - reach,
+                centerY = flightEnd.y
+            )
+        }
+    }
+
+    /**
+     * The steps of [HIT_SHAKE_STEPS] from [firstStep] on. The later steps are delayed runs of the game, as the blasts
+     * of [explode] are.
+     */
+    private fun shakeFromHit(firstStep: Int) {
+        val vertical = pose == WilyMechFistPose.DOWN
+        for (step in firstStep until HIT_SHAKE_STEPS.size) {
+            val amount = HIT_SHAKE_STEPS[step] * ConstVals.GAME_PX_PER_NES_PX / (ConstVals.PPM * ConstVals.PPM)
+            if (step == firstStep) shake(
+                duration = HIT_SHAKE_STEP_DUR,
+                vertical = vertical,
+                amount = amount,
+                interval = 0f
+            ) else MegaUtilMethods.delayRun(services, HIT_SHAKE_STEP_GAP * (step - firstStep)) {
+                shake(
+                    duration = HIT_SHAKE_STEP_DUR,
+                    vertical = vertical,
+                    amount = amount,
+                    interval = 0f
+                )
+            }
+        }
+    }
+
+    /**
+     * Shakes the view to one side, then the other, each [interval] (0: each frame), by [amount] in the unit of the
+     * game's other shakes: game px / PPM squared. The level moves the view for one frame per step, and takes no shake
+     * while another one runs.
+     */
+    private fun shake(
+        duration: Float,
+        vertical: Boolean,
+        amount: Float = IMPACT_SHAKE,
+        interval: Float = IMPACT_SHAKE_INTERVAL
+    ) = services.events.submitEvent(
         Event(
             EventType.SHAKE_CAM, props(
                 ConstKeys.DURATION pairTo duration,
-                ConstKeys.INTERVAL pairTo IMPACT_SHAKE_INTERVAL,
-                ConstKeys.X pairTo if (vertical) 0f else IMPACT_SHAKE * ConstVals.PPM,
-                ConstKeys.Y pairTo if (vertical) IMPACT_SHAKE * ConstVals.PPM else 0f
+                ConstKeys.INTERVAL pairTo interval,
+                ConstKeys.X pairTo if (vertical) 0f else amount * ConstVals.PPM,
+                ConstKeys.Y pairTo if (vertical) amount * ConstVals.PPM else 0f
             )
         )
     )
@@ -980,12 +1059,14 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     /**
      * The return is in the side pose, from wherever the fist is. A down fist first turns from down to side in place
      * ([TURN_DUR]): the side picture blinks and the wider body is harmless, and no glow shows, until it has turned.
-     * A stuck fist pulls out with the dust of its hit and a scrape.
+     * A stuck fist pulls out with a scrape, the last step of the hit's shake, and a smaller burst of dust and chunks;
+     * its rubble breaks up and leaves a crack mark that fades.
      */
     private fun startReturn() {
         if (state == WilyMechFistState.STUCK) {
             center.set(flightEnd)
-            dustTime = 0f
+            rubble!!.impact.pullOut()
+            shakeFromHit(firstStep = HIT_SHAKE_STEPS.size - 1)
             services.audio.playSound(SoundAsset.CAPSULE_WALK_RAISE_SOUND, false)
         }
         returnDelay = if (pose == WilyMechFistPose.DOWN) TURN_DUR else 0f
@@ -1289,8 +1370,6 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.FIST_PARTS_DRAW_VALUE))
             )
             .preProcess { _, sprite -> placeFlame(sprite) }
-            .sprite(DUST, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 3)))
-            .preProcess { _, sprite -> placeDust(sprite) }
             .sprite(
                 SOCKET_HATCH,
                 GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.SOCKET_HATCH_DRAW_VALUE))
@@ -1616,40 +1695,6 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             sprite.setFlip(side == WilyMechSide.RIGHT, false)
             sprite.rotation = 0f
         }
-    }
-
-    /**
-     * The dust where a fist went in, at the hit and as it pulls out: drawn for a surface on the cell's right edge, so a
-     * left fist's wall needs nothing, a right fist's wall flips it, and the floor turns it a quarter turn clockwise.
-     */
-    private fun placeDust(sprite: GameSprite) {
-        val frame = (dustTime / DUST_FRAME_DUR).toInt()
-        sprite.hidden = frame >= DUST_FRAMES ||
-            (state != WilyMechFistState.STUCK && state != WilyMechFistState.RETURN)
-        if (sprite.hidden) return
-        sprite.setRegion(dustFrames[frame])
-        val size = DUST_CELL_SIZE.toFloat()
-        val visibleHalf = WilyMechFistMotion.FIST_LONG / 2f - WilyMechFistMotion.STUCK_DEPTH
-        val artX: Float
-        val artY: Float
-        if (dustOnGround) {
-            artX = flightEnd.x - size / 2f
-            artY = flightEnd.y + visibleHalf - size / 2f
-        } else {
-            val surfaceX = flightEnd.x + if (side == WilyMechSide.LEFT) visibleHalf else -visibleHalf
-            artX = if (side == WilyMechSide.LEFT) surfaceX - size else surfaceX
-            artY = flightEnd.y - size / 2f
-        }
-        placeArt(
-            sprite = sprite,
-            artX = artX,
-            artY = artY,
-            width = DUST_CELL_SIZE,
-            height = DUST_CELL_SIZE
-        )
-        sprite.setFlip(!dustOnGround && side == WilyMechSide.RIGHT, false)
-        sprite.setOriginCenter()
-        sprite.rotation = if (dustOnGround) -90f else 0f
     }
 
     override fun getType() = EntityType.HAZARD

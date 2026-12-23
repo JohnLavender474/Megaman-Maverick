@@ -35,6 +35,7 @@ flowchart LR
     Boss --> Ram["WilyMechFistRam<br/>line-up and course of a fist's ram"]
     Boss --> FistTop["WilyMechFistTop<br/>the top that is stood on, the warning pulse"]
     Boss --> Curves["WilyMechFistCurves, WilyMechFistReturn<br/>a fist's hover, wind-up, launch, impact, return"]
+    Boss --> Impact["WilyMechFistImpact, WilyMechFistRubble (decorations)<br/>dust, chunks and rubble where a fist hits"]
     Boss --> MouthOrbs["WilyMechMouthOrbs<br/>clock and angles of the mouth patterns"]
     Boss --> MouthBarrel["WilyMechMouthBarrel<br/>the barrel the mouth orbs leave from: rise, lock, recoil, stow"]
     Boss --> Cubes["WilyMechCube (projectiles), WilyMechCubeFormation<br/>cubes and where they form"]
@@ -296,7 +297,7 @@ stateDiagram-v2
   the fists (the jaw plate over every barrel in every plate state, `WilyCapsuleBarrelContactTest`): a fist draws over
   the head and the jaw plate in every state (owner, 2026-12-20), its glow and flame just under it, so a punch, a slam's track or a move-away passes in front of the head, and no state change pops a
   fist from behind the head to in front of it. In front stay the cannons (their launch muzzle covers the orbs, and they
-  show only at the docked head, clear of the tiles), a fist's impact dust (an effect on the open side of the surface),
+  show only at the docked head, clear of the tiles), the rubble of a fist's hit (`WilyMechFistRubble`: in front of the tiles, under Mega Man),
   the orbs and the screen flash. The stand-up's capsule drifts behind the tiles too.
 - The mech's body, shoulder spikes and veins are a dark background layer (owner, 2026-12-22): they hurt nobody, so
   their lit frames use only dark navy and rust colors, and the things that hurt or take shots (head, jaw plate, fists,
@@ -316,10 +317,31 @@ stateDiagram-v2
   fist pulls back 8 art px against its course, and 0.1 s before the launch the rocket catches: the jet sound, the short
   flame frames in place of the glow, a shake of 1 art px. The launch leaves a burst of smoke, the fist speeds up in
   0.15 s and trails smoke (`WilyMechFistSmoke`). A hit sinks 3 art px deeper and springs back, with a last puff from
-  the rocket. The rattle doubles in its second half; the fist pulls out with the hit's dust and a scrape, and its return
+  the rocket. The rattle doubles in its second half; the fist pulls out with a scrape, and its return
   (`WilyMechFistReturn`) speeds up, cruises at 13.5 tiles per second and slows down. A fist that tracks or lines up
   follows its target as a damped spring, and closes the last few art px to the locked aim in its hold. A turn between
   side and down keeps the fist's top at its height.
+- A hit on a wall or the ground shows (owner, 2026-12-23: a fist seemed to clip into the blocks, which looked cheap;
+  `WilyMechFistImpact`, drawn by a `WilyMechFistRubble` per fist). The fist is behind the room's tiles, which cut its
+  sunken edge in a straight line; the effects are in front of the tiles, on that line, and under Mega Man, so they never
+  hide him or a rider. They never hurt or block, and the motion, the timings and the damage areas are as before.
+  - The old impact did not show: its dust was one 32 px strip, most of it for 0.08 s, drawn in white over the white
+    fist on a wall and 16 art px too low, inside the tiles, on the ground; and its shake moved the view by 1 art px
+    for one frame, 4 times.
+  - At the hit: 8 dust puffs that spread along the surface up to 55 art px to each side and clear in 0.46 s, 8 chunks
+    in the colours of the room's tiles that fly off the surface, fall, bounce twice and go (1.2 s at most), a rumble
+    under the thwomp, and a shake along the course: the view jumps each frame by 3, then 2, then 1 art px, 0.28 s in
+    all. The level takes no shake while another one runs, so each step ends before the next one starts.
+  - While the fist is stuck: a collar of rubble lies on the line where the fist and the surface meet, and a puff or a
+    crumb trickles from it every 0.3 s (0.1 s in the rattle).
+  - At the pull-out: 4 small puffs, 5 chunks, the 1 art px shake, and the collar breaks up and leaves a crack mark that
+    fades in 3 steps over 1.6 s.
+  - The surface is known per part of the fist's edge. A collar is never wider than the block under it (a bump is
+    narrower than a fist), never lies over a higher block beside it, and a low hit on a wall has two: one on the wall
+    step that stops the fist, one on the wall over the step, where the knuckles end 2 art px short of the wall.
+  - Each fist has its own rubble entity, so the hits of two fists never take each other's slots. It runs on its own
+    clock, also in a freeze of the boss; it goes on a level reset, and after its fist is gone (destroyed, defeat,
+    player death) once its last piece has gone. The art turns only in quarter turns.
 - The punch cards: the
   punch before a plate moves the resting fist of the target wall up and out first, then tells (the lane locks), flies
   the high lane across, and holds stuck in the far wall until the plate closes. Its side alternates.
