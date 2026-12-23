@@ -356,6 +356,11 @@ stateDiagram-v2
   joints (owner, 2026-12-22, as in MM3 and MMX5: a joint at the wall blocked wall jumps); `WilyMechFistMotion` holds
   their places in art px.
   The boss commands the fists; each fist runs its motion.
+- A fist rests off its wall (so that the calm flame shows; `WilyMechFistMotion.REST_X`, cell x 14, 29
+  art px from the wall to the block, 108 between the two resting blocks). A punch and a level ram still start at cell
+  x 2 (`LAUNCH_X`): the fist draws back to its wall in the tell or the line-up, so no launch reaches a player sooner.
+  There the block leaves 17 art px to the wall, and the wall covers the flare but for its first 2 art px. The
+  wind-up closes that gap to 9, so it squeezes a player who is still in it: one hit, and it lets him pass.
 - The motion of a fist (`WilyMechFistCurves`; owner, 2026-12-23: the change from idle to flight needed polish) has no
   speed jump but at a hit. A fist that rests or waits hovers 1.5 art px up and down (2.2 s), the two against each
   other; the hover grows from 0. The end of each hold (a punch's tell, a slam's and a ram's hold) is a wind-up: the
@@ -423,7 +428,7 @@ stateDiagram-v2
   a dive and then a level ram. Hard mode adds one to each. A ram sticks 0.4 s when another one follows, the last one
   0.7 s.
 - A ram never lines up on top of Mega Man: when only the fist on his side is there and he is within 44 art px of its
-  rest place, it slams in place of the ram, and the card ends with the slam. A fist that had moved away for an earlier
+  launch place, it slams in place of the ram, and the card ends with the slam. A fist that had moved away for an earlier
   ram returns to rest first, and then it rams or slams by where he is.
 - The cubes (`CUBES`, `CUBES_SLAM`; `WilyMechCube`): the mouth prints them in the air at places 3.5 tiles or more
   from Mega Man (`WilyMechCubeFormation`; harmless, and no shot hits an unfinished one), they hover, then one by one lock
@@ -521,7 +526,8 @@ stateDiagram-v2
 
   It is one box, so no edge catches a player's feet, head or side. The cuff and the nozzle are not solid: a player who
   steps off the block at the rocket end falls past them, through the flame. The side block starts 1 art px inside the
-  hand, so that a resting fist leaves 17 art px to its wall: Mega Man (16) falls through and is not wedged. The thumb
+  hand, so that a fist at its launch place leaves 17 art px to its wall (29 at rest): Mega Man (16) falls through and is
+  not wedged. The thumb
   of a down fist is under the line of its top, so it is no block, or he would stand on air over it.
 - The shields (owner, 2026-12-23: "get rid of the existing damageable fixtures on the fists and replace them with
   shield fixtures"; `WilyMechFist.shieldFixtures`) are on all the drawn metal of a blue, red or stuck fist (a stuck one
@@ -532,23 +538,27 @@ stateDiagram-v2
   "the red parts of the flame should also be damagers too"; `WilyMechFist.flameFixtures`, `WilyMechFistFlame`) is a set
   of up to 3 `DAMAGER` fixtures that are on exactly while a flame is drawn (`solid`): the blue glow or the red jet.
   They are no block, no push and no target, and they hurt with the fist's normal contact damage and invulnerability, in
-  either color, also while a squeezed player passes through the fist. The boxes are traced from `fist/glow` (what its
-  calm frames share) and the steady frames of `fist/jet`; a new flame frame needs them traced again:
+  either color, also while a squeezed player passes through the fist. The boxes are traced from `fist/glow` (the calm
+  frames and the flare frames of a hold, each with its own boxes) and the steady frames of `fist/jet`; a new flame
+  frame needs them traced again:
 
   | Box | Side (x, y to x, y) | Down |
   |---|---|---|
-  | Glow, curl over the top | 1, -3 to 16, 8 | 34, 1 to 45, 16 |
-  | Glow, spine | -1, 8 to 6, 34 | 8, -1 to 34, 6 |
-  | Glow, curl under the fist | 1, 34 to 16, 45 | -3, 1 to 8, 16 |
+  | Calm glow, root | -2, 14 to 6, 28 | 14, -2 to 28, 6 |
+  | Calm glow, tongue | -5, 16 to -2, 26 | 16, -5 to 26, -2 |
+  | Flare, root | -6, 13 to 6, 29 | 13, -6 to 29, 6 |
+  | Flare, tongues | -14, 16 to -6, 25 | 17, -14 to 26, -6 |
   | Jet nozzle | -14, 9 to 4, 40 | 8, -14 to 39, 4 |
   | Jet body | -26, 16 to -14, 32 | 16, -26 to 32, -14 |
   | Jet tongue | -38, 22 to -26, 26 | 22, -38 to 26, -26 |
 
-  A player who walks on a blue side fist to the rocket end meets the upper curl with his feet still on the metal: he is
-  safe with his center at x 24 or more. The lower curl ends at the block's bottom and the jet over it, so the clearance
-  of each lane holds. A player who lands on a down fist lands in its flame, also at the edge of its top. The boxes leave
-  out the loose sparks, the single pixels of the tip, the flicker of the glow and the 2 burst frames of the jet's
-  ignition (0.06 s).
+  The whole top of a blue side fist is safe: the flame is under its line. A player who walks off the rocket end leaves
+  the block and falls past the cuff into the flame, 12 art px lower; the glow's boxes reach 2 art px into the nozzle, so
+  they also catch one who falls along the block's edge. All flame ends over the block's bottom, so the clearance of
+  each lane holds. A down fist's flame stands on the middle of its top: he is unhurt there only at the shoulders, beside
+  the flame (center x up to 6 or from 36 in calm). The calm tongue ends at x 21 of the room on a moved-away fist, clear
+  of a climber on the wall. The boxes leave out the loose sparks, the single pixels of the tip, the flicker of the
+  glow and the 2 burst frames of the jet's ignition (0.06 s).
 - The damagers of a red fist's body are a box that reaches 2 art px past each face of its block (`DAMAGER_REACH`),
   because the block keeps a player out of the fist itself, and the metal that is no block. The reach is as far as his
   feet and his head touch a block, so it hurts who stands on the
@@ -605,8 +615,9 @@ stateDiagram-v2
     | Calm | -7, 14 to 4, 28: 11 x 14 | 14, -7 to 28, 4: 14 x 11 |
     | Flare | -15, 12 to 4, 30: 19 x 18 | 12, -15 to 30, 4: 18 x 19 |
 
-    The dark blue tips reach to x -11 (calm) and -20 (flare). The mech draws behind the tiles, so at the rest place,
-    where the wall is 2 art px behind the mouth, the wall covers the flame but for those 2 art px of its core.
+    The dark blue tips reach to x -11 (calm) and -20 (flare). At the rest place the wall is 14 art px behind
+    the mouth, so the whole calm flame shows. The mech draws behind the tiles, so the wall covers the flare of a fist at
+    its launch place but for the 2 art px at the mouth.
   - Red is violent, from the rocket's ignition (0.1 s before the launch) until the fist sticks
     (`WilyMechFist.hurts`). One step is 0.03 s. The body strobes white-hot, red, hot, red (`fist/red`,
     `fist_down/red`); an aura of 4 shapes burns around it, with heat streaks and embers behind it (`fist/aura`,
@@ -662,8 +673,10 @@ stateDiagram-v2
   pushed down between them (0.76 s), the skull cube on top of it (0.94 s). The first and the last piece to stop at its
   place bump (the others make no sound). At
   1.1 s the bars, which wait 2 art px outside their places, clamp in with a pound (`POUND_SOUND`), the seams flash white and the steam bursts; at
-  1.2 s the whole fist takes over, still dormant, and powers on as it drops past its rest place (0.1 s), then it
-  recoils and settles, live, with a thud and a short shake (0.22 s) while the hatch rolls down.
+  1.2 s the whole fist takes over, still dormant, and powers on as it drops past its rest height (0.1 s), then it
+  recoils and settles, live, with a thud and a short shake (0.22 s) while the hatch rolls down. The pieces
+  lock under the socket, at the launch place; in the drop and the recoil the fist slides 12 art px from there to its
+  rest place.
   The socket is a housing of 38 x 23 art px in the body art (all light levels, the wreck and the reactor glow), its
   hole 30 x 14. `socket/hatch` (the open hatch over the empty hole) draws over the body. A piece draws only its rows
   in the open part of the hole (over the hatch) and its rows under the socket, so the lower lip covers it on its way

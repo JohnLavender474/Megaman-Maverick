@@ -33,7 +33,7 @@ class WilyMechFistRam {
 
         /**
          * The least art px that a dive goes sideways, so that it never falls straight down as a slam does. It still
-         * hits the nearest place where Mega Man can be when a ram starts (44 art px from the fist's rest place).
+         * hits the nearest place where Mega Man can be when a ram starts (44 art px from the fist's launch place).
          */
         private const val MIN_DIVE_X = 48f
     }
@@ -52,7 +52,7 @@ class WilyMechFistRam {
     fun lineUpPlace(side: WilyMechSide, playerY: Float, out: Vector2): Vector2 = when (kind) {
         WilyMechRamKind.LEVEL -> out.set(
             WilyMechFistMotion.mirrorX(
-                x = WilyMechFistMotion.REST_X,
+                x = WilyMechFistMotion.LAUNCH_X,
                 side = side
             ),
             courseY(playerY)

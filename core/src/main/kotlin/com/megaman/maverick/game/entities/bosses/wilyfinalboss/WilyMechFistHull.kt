@@ -75,8 +75,9 @@ object WilyMechFistHull {
     private val METAL = gdxArrayOf(HAND, THUMB, CUFF, NOZZLE)
 
     /**
-     * The block of the left side fist, down to the thumb. It starts 1 art px inside the hand: a resting fist then
-     * leaves 17 art px to its wall, and Mega Man (16) falls through there and is not wedged.
+     * The block of the left side fist, down to the thumb. It starts 1 art px inside the hand: a fist at its
+     * launch place ([WilyMechFistMotion.LAUNCH_X]) then leaves 17 art px to its wall, and Mega Man (16) falls through
+     * there and is not wedged. A resting fist leaves 29.
      */
     private val SIDE_BLOCK = WilyMechFistBox(HAND.left + 1f, HAND.top, HAND.right, THUMB.bottom)
 

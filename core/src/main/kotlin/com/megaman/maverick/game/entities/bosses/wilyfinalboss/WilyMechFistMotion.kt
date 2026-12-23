@@ -42,9 +42,18 @@ object WilyMechFistMotion {
     const val DOWN_CENTER_IN_CELL_X = 23.5f
     const val DOWN_CENTER_IN_CELL_Y = 32f
 
-    /** The rest place: the cell at (2, 127), covering the wall from y 128 to 173. */
-    const val REST_X = 2f + SIDE_CENTER_IN_CELL_X
+    /**
+     * The rest place: the cell at (14, 127), over y 128 to 173. The calm rocket flame shows between the fist and its
+     * wall, and the 29 art px behind the block let Mega Man (16) fall through.
+     */
+    const val REST_X = 14f + SIDE_CENTER_IN_CELL_X
     const val REST_Y = 127f + SIDE_CENTER_IN_CELL_Y
+
+    /**
+     * Where a punch and a level ram start: a fist draws back to its wall in the tell. The dodge windows are set for a
+     * flight from here, so a launch from [REST_X] would reach Mega Man too soon.
+     */
+    const val LAUNCH_X = 2f + SIDE_CENTER_IN_CELL_X
 
     /**
      * Where a resting fist moves to, up and out: a punch from the other side has the whole wall, and Mega Man can climb

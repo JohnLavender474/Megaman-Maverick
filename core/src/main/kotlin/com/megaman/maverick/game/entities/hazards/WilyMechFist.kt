@@ -147,7 +147,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         const val TELL_DUR = 0.6f + WilyMechFistCurves.IGNITE_LEAD
         private const val TELL_DUR_HARD = 0.45f + WilyMechFistCurves.IGNITE_LEAD
 
-        /** A punch's tell: the fist goes to its lane in this time and waits there, blinking, for the rest of the hold. */
+        /** A punch's tell: the fist goes back to its wall and to its lane in this time and waits there, blinking, for the rest of the hold. */
         private const val LANE_MOVE_DUR = 0.4f
 
         /** A punch that holds for no head window sticks this long; one that holds ([holdsStuck]) stays until released. */
@@ -685,7 +685,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
             WilyMechFistState.TELL -> {
                 easeFromTo(
-                    x = restX(),
+                    x = mirrorX(WilyMechFistMotion.LAUNCH_X),
                     y = WilyMechFistMotion.laneCenterY(lane),
                     duration = LANE_MOVE_DUR,
                     out = aim
@@ -800,7 +800,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     }
 
     private fun placeRespawning() {
-        center.y = WilyMechFistRespawn.cellY(respawnTime) + WilyMechFistMotion.SIDE_CENTER_IN_CELL_Y
+        center.set(
+            mirrorX(WilyMechFistRespawn.cellX(respawnTime) + WilyMechFistMotion.SIDE_CENTER_IN_CELL_X),
+            WilyMechFistRespawn.cellY(respawnTime) + WilyMechFistMotion.SIDE_CENTER_IN_CELL_Y
+        )
         lightFrame = LIT_FRAME
     }
 
@@ -1132,6 +1135,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     private fun poweredOn() = state != WilyMechFistState.STAND_UP && state != WilyMechFistState.ENTERING
 
+    /** True while the blue glow is the long one of a hold: the drawn flame and its damager change together. */
+    private fun flares() = state == WilyMechFistState.TELL || state == WilyMechFistState.HOLD ||
+        state == WilyMechFistState.RAM_HOLD
+
     private fun glowShown() = when (state) {
         WilyMechFistState.REST, WilyMechFistState.MOVE_AWAY, WilyMechFistState.AWAY, WilyMechFistState.LINE_UP -> true
         WilyMechFistState.TELL, WilyMechFistState.HOLD -> !ignited()
@@ -1311,8 +1318,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /**
      * The body's damagers are on while the fist [hurts]. The flame's damagers are on while a flame is drawn, which is
-     * while the fist is [solid]: the boxes of the red jet while it [hurts], else those of the blue glow. The shields
-     * are on while the fist is [solid], and on the part of a stuck fist that is out of the wall or the ground.
+     * while the fist is [solid]: the boxes of the red jet while it [hurts], else those of the blue glow, calm or
+     * flaring ([flares]). The shields are on while the fist is [solid], and on the part of a stuck fist that is out of
+     * the wall or the ground.
      */
     private fun applyFixtures() {
         placeBoxes(
@@ -1327,6 +1335,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             boxes = if (solid) WilyMechFistFlame.boxes(
                 pose = pose,
                 red = hurts,
+                flares = flares(),
                 side = side
             ) else null
         )
@@ -1708,11 +1717,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private fun placeGlow(sprite: GameSprite) {
         sprite.hidden = !glowShown()
         if (sprite.hidden) return
-        val flares = state == WilyMechFistState.TELL || state == WilyMechFistState.HOLD ||
-            state == WilyMechFistState.RAM_HOLD
         val frame = WilyMechFistGlowLook.glowFrame(
             clock = clock,
-            flares = flares
+            flares = flares()
         )
         val cell = cellTopLeft(GameObjectPools.fetch(Vector2::class))
         if (pose == WilyMechFistPose.DOWN) {

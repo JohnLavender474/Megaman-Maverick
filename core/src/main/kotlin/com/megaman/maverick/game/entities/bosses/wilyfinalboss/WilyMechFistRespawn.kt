@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
+import com.badlogic.gdx.math.Interpolation
 import com.badlogic.gdx.math.MathUtils
 
 private const val PIECE_PUSH_DUR = 0.07f
@@ -104,7 +105,8 @@ enum class WilyMechFistPiece(
  * pieces of the fist ([WilyMechFistPiece]): the rocket bar, which slides to the wall side, the finger bar, which slides
  * to the other side, the lower cube between them, and the skull cube on top. The bars clamp in and the seams flash
  * ([CLAMP_TIME]); the whole fist, still dormant, takes over and powers on ([IGNITE_TIME], [WilyMechFistPowerOn]) as it
- * drops past its rest place, then recoils up and settles, live, at [END]. Places are art px of the left fist
+ * drops past its rest height, then recoils up and settles, live, at [END]. The pieces lock under the socket, at the
+ * launch place; the whole fist slides from there to its rest place, off the wall, as it drops and recoils. Places are art px of the left fist
  * ([WilyMechFistMotion]). Nothing in it hurts, and the pieces and the fist show the dormant art until the power-on.
  */
 object WilyMechFistRespawn {
@@ -145,13 +147,15 @@ object WilyMechFistRespawn {
     private val HATCH_OPEN_ROWS = intArrayOf(5, 10, 14)
 
     /**
-     * The seams of the whole fist at rest, as (x, y, width, height): they flash white from the end of the clamp until
+     * The seams of the whole fist under the socket, as (x, y, width, height): they flash white from the end of the clamp until
      * the rocket catches.
      */
     const val SEAMS = 3
     private val SEAM_LINES = floatArrayOf(19f, 130f, 1f, 36f, 44f, 130f, 1f, 41f, 20f, 147f, 24f, 1f)
     private const val SEAM_STRIDE = 4
 
+    private const val LOCK_CELL_X = WilyMechFistMotion.LAUNCH_X - WilyMechFistMotion.SIDE_CENTER_IN_CELL_X
+    private const val REST_CELL_X = WilyMechFistMotion.REST_X - WilyMechFistMotion.SIDE_CENTER_IN_CELL_X
     private const val REST_CELL_Y = WilyMechFistMotion.REST_Y - WilyMechFistMotion.SIDE_CENTER_IN_CELL_Y
     private const val DROP_CELL_Y = REST_CELL_Y + 6f
 
@@ -181,7 +185,13 @@ object WilyMechFistRespawn {
     private const val STEAM_FRAME_DUR = 0.08f
     private const val STEAM_DUR = STEAM_FRAMES * STEAM_FRAME_DUR
 
-    /** The top of the whole fist's cell, on a whole art px: the pieces lock at its rest place. */
+    /** The left of the whole fist's cell, on a whole art px: from where the pieces lock to the rest place. */
+    fun cellX(time: Float): Float {
+        val p = ((time - IGNITE_TIME) / (END - IGNITE_TIME)).coerceIn(0f, 1f)
+        return MathUtils.round(Interpolation.smooth.apply(LOCK_CELL_X, REST_CELL_X, p)).toFloat()
+    }
+
+    /** The top of the whole fist's cell, on a whole art px: the pieces lock at its rest height. */
     fun cellY(time: Float): Float {
         val y = when {
             time < IGNITE_TIME -> REST_CELL_Y
