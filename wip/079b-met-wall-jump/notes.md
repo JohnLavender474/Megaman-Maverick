@@ -142,3 +142,9 @@ at `VERY_LOW`, a `Met` in a shaft once got 0.3 tile into the ceiling.
 ## Related
 
 - #379: a desperate `Met` at a pit shows `NoHelmetRun` for 1 frame (open).
+
+## After the wait and the better-place prototype (2026-12-23)
+
+Owner accepted the recommendations: the move to a better place becomes `079c`, on its own branch after this one merges;
+it covers the helmeted `Met` too and aims ahead of a sliding player. The same seam fault in the shared
+`holdSpeedIntoGround()` is fixed on `fix/enemies-stuck-at-block-seams`.
