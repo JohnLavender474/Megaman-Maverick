@@ -133,6 +133,7 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechHealthSta
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechJawPlate
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechJawPlatePhase
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechMouthBarrel
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechLobs
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechMouthOrbs
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechMouthPattern
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechPose
@@ -167,6 +168,8 @@ import com.megaman.maverick.game.entities.projectiles.HomingMissile
 import com.megaman.maverick.game.entities.projectiles.WilyPlaneBomb
 import com.megaman.maverick.game.entities.projectiles.WilyMechCube
 import com.megaman.maverick.game.entities.projectiles.WilyMechCubeState
+import com.megaman.maverick.game.entities.projectiles.WilyMechBurstOrb
+import com.megaman.maverick.game.entities.projectiles.WilyMechBurstOrbKind
 import com.megaman.maverick.game.entities.projectiles.WilyPlasmaPellet
 import com.megaman.maverick.game.entities.special.DrWily
 import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
@@ -6571,12 +6574,21 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private var cubeFormation = 0
 
         /** The mouth orbs run on their own card, and in the plate card when phase 2 broke every barrel. */
-        private val mouthOrbs = WilyMechMouthOrbs { angle, aimed ->
-            spawnMouthOrb(
-                angle = angle,
-                aimed = aimed
-            )
-        }
+        private val mouthOrbs = WilyMechMouthOrbs(
+            fire = { angle, aimed ->
+                spawnMouthOrb(
+                    angle = angle,
+                    aimed = aimed
+                )
+            },
+            lob = { shot, shots, fromLeft ->
+                lobMouthOrbs(
+                    shot = shot,
+                    shots = shots,
+                    fromLeft = fromLeft
+                )
+            }
+        )
         private var mouthCards = 0
 
         /** The barrel that the mouth orbs leave from; it only draws. */
@@ -7380,14 +7392,24 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             sweepsFromLeft = targetPlayer.body.getCenter().x > room.getX() + room.getWidth() / 2f
         )
 
-        /** Returns true when the plate has closed again; the fists then return. */
+        /**
+         * Returns true when the plate has closed again and no lobbed orb is left to burst; the fists then return. So a
+         * fist never comes back to a wall that Mega Man climbed away from an orb.
+         */
         private fun updateMouthCard(delta: Float): Boolean {
             updateJawPlate(delta)
             setHeadFixtures()
             updateMouthOrbs(delta)
-            if (jawPlate.phase != WilyMechJawPlatePhase.CLOSED) return false
+            if (jawPlate.phase != WilyMechJawPlatePhase.CLOSED || burstOrbsLeft()) return false
             returnMovedFists()
             return true
+        }
+
+        /** The two orbs of a big one count too; the pieces do not. */
+        private fun burstOrbsLeft(): Boolean {
+            val orbs = MegaGameEntities.getOfTag(WilyMechBurstOrb.TAG).orderedItems()
+            for (i in 0 until orbs.size) if (orbs[i].existenceState.liveAfterUpdate) return true
+            return false
         }
 
         private fun returnMovedFists() {
@@ -7402,8 +7424,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (jawPlate.phase != WilyMechJawPlatePhase.OPEN || !mouthOrbs.update(delta)) return
             mouthBarrel.fire()
             requestToPlaySound(
-                if (mouthOrbs.pattern == WilyMechMouthPattern.SWEEP) SoundAsset.ENEMY_BULLET_SOUND
-                else SoundAsset.SOLAR_BLAZE_SOUND,
+                when {
+                    mouthOrbs.pattern.lobs -> SoundAsset.CAPSULE_ORB_LAUNCH_SOUND
+                    mouthOrbs.pattern == WilyMechMouthPattern.SWEEP -> SoundAsset.ENEMY_BULLET_SOUND
+                    else -> SoundAsset.SOLAR_BLAZE_SOUND
+                },
                 false
             )
         }
@@ -7435,6 +7460,58 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     ConstKeys.TRAJECTORY pairTo trajectory,
                     ConstKeys.OWNER pairTo this@WilyFinalBoss,
                     ConstKeys.GROUND pairTo groundBlocks
+                )
+            )
+        }
+
+        /** One shot of a lob pattern ([WilyMechMouthPattern]); an aimed orb takes Mega Man's place at the shot. */
+        private fun lobMouthOrbs(shot: Int, shots: Int, fromLeft: Boolean) {
+            val playerX = WilyMechFistMotion.toArtX(
+                room = room,
+                gameX = targetPlayer.body.getCenter().x
+            )
+            if (mouthOrbs.pattern == WilyMechMouthPattern.LOB_WALK) {
+                lobMouthOrb(
+                    kind = WilyMechBurstOrbKind.LOBBED,
+                    artX = WilyMechLobs.walkX(
+                        orb = shot,
+                        orbs = shots,
+                        fromLeft = fromLeft
+                    )
+                )
+                return
+            }
+            val splitter = mouthOrbs.pattern == WilyMechMouthPattern.LOB_SPLITTER
+            lobMouthOrb(
+                kind = if (splitter && shot == 0) WilyMechBurstOrbKind.BIG else WilyMechBurstOrbKind.LOBBED,
+                artX = WilyMechLobs.pairX(
+                    playerX = playerX,
+                    second = false
+                )
+            )
+            if (!splitter) lobMouthOrb(
+                kind = WilyMechBurstOrbKind.LOBBED,
+                artX = WilyMechLobs.pairX(
+                    playerX = playerX,
+                    second = true
+                )
+            )
+        }
+
+        private fun lobMouthOrb(kind: WilyMechBurstOrbKind, artX: Float) {
+            val px = ConstVals.GAME_PX_PER_NES_PX
+            val orb = MegaEntityFactory.fetch(WilyMechBurstOrb::class)!!
+            orb.spawn(
+                props(
+                    ConstKeys.OWNER pairTo this@WilyFinalBoss,
+                    ConstKeys.TYPE pairTo kind,
+                    ConstKeys.POSITION pairTo mouthCenter(GameObjectPools.fetch(Vector2::class)),
+                    ConstKeys.TARGET pairTo GameObjectPools.fetch(Vector2::class).set(
+                        room.getX() + artX * px,
+                        WilyCapsuleWalkGait.baseFloorY(groundBlocks) + kind.radius * px
+                    ),
+                    ConstKeys.ROOM pairTo room,
+                    ConstKeys.CULL_OUT_OF_BOUNDS pairTo false
                 )
             )
         }

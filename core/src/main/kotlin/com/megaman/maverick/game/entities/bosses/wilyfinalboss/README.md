@@ -38,6 +38,7 @@ flowchart LR
     Boss --> Impact["WilyMechFistImpact, WilyMechFistRubble (decorations)<br/>dust, chunks and rubble where a fist hits"]
     Boss --> FistBlast["WilyMechFistBlast, WilyMechFistExplosion (decorations)<br/>crack, blast, embers and junk of a destroyed fist"]
     Boss --> MouthOrbs["WilyMechMouthOrbs<br/>clock and angles of the mouth patterns"]
+    Boss --> Lobs["WilyMechLobs<br/>landing places and arcs of the lobbed burst orbs"]
     Boss --> MouthBarrel["WilyMechMouthBarrel<br/>the barrel the mouth orbs leave from: rise, lock, recoil, stow"]
     Boss --> Cubes["WilyMechCube (projectiles), WilyMechCubeFormation<br/>cubes and where they form"]
     Cubes --> CubeJunk["WilyMechCubeDebris (decorations), WilyMechCubeJunkField<br/>junk (FallingPiece) and effects of a cube's break"]
@@ -431,6 +432,26 @@ stateDiagram-v2
   its gap on Mega Man (stage 1), a fixed curtain with alternating gaps (from stage 2), a stream that sweeps from the
   side away from him (stage 3; in hard mode it comes back between the first orbs). Every pattern ends inside the 3 s
   window. When phase 2 broke every barrel, the punch and plate fires the aimed fan in place of the barrel orbs.
+- The lobbed burst orbs (owner, 2026-12-23: "lobbed orb balls that explode and break into smaller pieces that fly out";
+  `WilyMechBurstOrb`, `WilyMechBurstPiece`, `WilyMechLobs`; art `phase_3/burst_orb/`): mouth patterns of the same card
+  and clock, in turn with the pellets, a lob first (`WilyMechHealthStage.mouthPatterns`). Stage 1 `LOB_PAIR`: 2 pairs
+  1.5 s apart (hard 3, 1.1 s), one orb on Mega Man and one on the other side of the room. Stage 2 `LOB_WALK`: 4 orbs
+  0.55 s apart (hard 5, 0.45 s) that land in a line from the wall away from him to the other wall. Stage 3
+  `LOB_SPLITTER`: one big orb on him that breaks into 2 orbs, 64 art px to each side (hard: also an aimed orb 1.3 s
+  later).
+  - An orb flies an arc of a fixed time (1.2 s, hard 1.05 s; the big one 1.3 s, hard 1.15 s), so a far landing is no
+    later than a near one. It lands with a thud, blinks white, swells for the last 0.18 s of its fuse (0.55 s, hard
+    0.45 s) and bursts. It hurts from 0.1 s after the shot; its burst hurts for 0.15 s, 13 art px around it (20 for
+    the big one).
+  - The pieces: two skim the floor to both sides for 84 art px (to jump), and two fly an arc that goes over a standing
+    Mega Man and lands 62 art px out. Farther than about 90 art px from a burst nothing comes, and no piece rises over
+    56 art px from the floor. So the wall jump that hits the open head is over all of it, and an orb crosses the height
+    of the head only within 75 art px of the room's middle: the lobs never close the head window.
+  - Shots pass through the orbs and the pieces, and both pass through blocks: an orb lands where its arc ends, and a
+    piece ends on the floor, at a wall or on a hit. The orbs run on their own clock, also in a freeze of the boss.
+  - Orbs of the last shots land after the plate has closed. The card ends, and the moved fists return, only when no orb
+    is left to burst (`burstOrbsLeft`), so no fist comes back to a wall that Mega Man climbs away from an orb.
+  - At the mech's defeat an orb pops with a harmless spark and no pieces, and a piece fizzles.
 - The mouth barrel (owner, 2026-12-23: the glow and the pellets came "from seemingly just mid-air";
   `WilyMechMouthBarrel`, `jaw_plate/barrel`): a block with a wide slot muzzle that rides on the jaw plate, behind its
   teeth. It shows only for a mouth pattern: it rises as the plate reaches frame 5 (0.17 s, a step each 1/30 s, 1 art
@@ -695,7 +716,8 @@ stateDiagram-v2
 - While the plate is open over the docked head, no fist that hurts covers a wall or the line of fire from it. A new card keeps the tells of the punch it uses (hard mode too).
 - A phase 3 card ends by itself and has a tell of 0.6 s or more and a way out from every place, and normal mode has at
   most two threats at once. Hard mode is faster and adds one more ram, cube or volley, but keeps the tells and the 3 s
-  head window. A mouth pattern ends within `WilyMechJawPlate.OPEN_DUR`.
+  head window. A mouth pattern's last shot leaves within `WilyMechJawPlate.OPEN_DUR`; lobbed orbs may land later. A
+  lob or a piece stays below the line of fire to the open head at the walls, and leaves a way out on the floor alone.
 - The ship frames keep the hull registered (top row 75, cols 5-251); art animates only local parts. Whole-hull motion
   comes from `WilyShipMotion`, never from the frames.
 - A change of a pellet volley's warm-up never moves the shot of a lazor volley (`WilyFinalBossPelletVolleysTest` pins

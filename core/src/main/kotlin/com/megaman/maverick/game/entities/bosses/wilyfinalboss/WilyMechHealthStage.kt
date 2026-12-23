@@ -18,7 +18,8 @@ enum class WilyMechCard {
  * The stages of phase 3 by health (30 HP, one bar): each deals its [round] in order, and shows its [damageLevel] of the
  * damage art (0 clean, 1 and 2). A stage starts at the next idle, never inside a card ([WilyMechAttackPattern]).
  * [levelRams] (of [WilyMechCard.PUNCH]), [diveRams] (of [WilyMechCard.DIVE_PUNCH]) and [cubes] are the counts of normal
- * mode; hard mode adds one to each. [mouthPatterns] take turns.
+ * mode; hard mode adds one to each. [mouthPatterns] take turns; the count of mouth cards runs on over the stages, so in
+ * each stage the even places are lobs and the odd ones pellets, and the two alternate through the whole fight.
  */
 enum class WilyMechHealthStage(
     val minHealth: Int,
@@ -39,7 +40,7 @@ enum class WilyMechHealthStage(
         levelRams = 1,
         diveRams = 1,
         cubes = 3,
-        mouthPatterns = gdxArrayOf(WilyMechMouthPattern.AIMED_FAN),
+        mouthPatterns = gdxArrayOf(WilyMechMouthPattern.LOB_PAIR, WilyMechMouthPattern.AIMED_FAN),
         round = gdxArrayOf(
             WilyMechCard.PUNCH,
             WilyMechCard.CUBES,
@@ -56,7 +57,12 @@ enum class WilyMechHealthStage(
         levelRams = 1,
         diveRams = 2,
         cubes = 4,
-        mouthPatterns = gdxArrayOf(WilyMechMouthPattern.ALTERNATING_GAPS, WilyMechMouthPattern.AIMED_FAN),
+        mouthPatterns = gdxArrayOf(
+            WilyMechMouthPattern.LOB_WALK,
+            WilyMechMouthPattern.ALTERNATING_GAPS,
+            WilyMechMouthPattern.LOB_WALK,
+            WilyMechMouthPattern.AIMED_FAN
+        ),
         round = gdxArrayOf(
             WilyMechCard.DIVE_PUNCH,
             WilyMechCard.CUBES,
@@ -74,7 +80,12 @@ enum class WilyMechHealthStage(
         levelRams = 2,
         diveRams = 2,
         cubes = 4,
-        mouthPatterns = gdxArrayOf(WilyMechMouthPattern.SWEEP, WilyMechMouthPattern.ALTERNATING_GAPS),
+        mouthPatterns = gdxArrayOf(
+            WilyMechMouthPattern.LOB_SPLITTER,
+            WilyMechMouthPattern.SWEEP,
+            WilyMechMouthPattern.LOB_SPLITTER,
+            WilyMechMouthPattern.ALTERNATING_GAPS
+        ),
         round = gdxArrayOf(
             WilyMechCard.DOUBLE_PUNCH,
             WilyMechCard.CUBES,
