@@ -1,5 +1,5 @@
 Platforms1.png
-size: 492, 1186
+size: 482, 1204
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
@@ -26,21 +26,21 @@ repeat: none
   index: -1
 AppearingBrick
   rotate: false
-  xy: 396, 72
+  xy: 136, 90
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 AppearingBrick2
   rotate: false
-  xy: 182, 738
+  xy: 182, 756
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 BlockPiece/brown
   rotate: false
-  xy: 0, 106
+  xy: 234, 90
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
@@ -96,14 +96,14 @@ BlockPiece/gold/chip6
   index: -1
 BlockPiece/pink
   rotate: false
-  xy: 34, 106
+  xy: 268, 90
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 BlockPiece/red
   rotate: false
-  xy: 68, 106
+  xy: 302, 90
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
@@ -152,315 +152,364 @@ BlockPiece/red/chip6
   index: -1
 Boulder/Large
   rotate: false
-  xy: 102, 106
+  xy: 336, 90
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Boulder/Medium
   rotate: false
-  xy: 136, 106
+  xy: 370, 90
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Boulder/Small
   rotate: false
-  xy: 170, 106
+  xy: 404, 90
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 BreakableIce/1
   rotate: false
-  xy: 204, 106
+  xy: 438, 90
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 BreakableIce/2
   rotate: false
-  xy: 238, 106
+  xy: 0, 124
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 BreakableIce/3
   rotate: false
-  xy: 272, 106
+  xy: 34, 124
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 BreakableIce/Shards
   rotate: false
-  xy: 306, 106
+  xy: 68, 124
   size: 160, 32
   orig: 160, 32
   offset: 0, 0
   index: -1
 BreakableIce/SmallShards
   rotate: false
-  xy: 164, 738
+  xy: 164, 756
   size: 16, 80
   orig: 16, 80
   offset: 0, 0
   index: -1
 Brick
   rotate: false
-  xy: 0, 140
+  xy: 230, 124
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 ConveyorBelt/LeftPart-MoveLeft-Green
   rotate: false
-  xy: 34, 140
+  xy: 264, 124
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 ConveyorBelt/LeftPart-MoveLeft-Lab
   rotate: false
-  xy: 68, 140
+  xy: 298, 124
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 ConveyorBelt/LeftPart-MoveLeft
   rotate: false
-  xy: 102, 140
+  xy: 332, 124
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 ConveyorBelt/LeftPart-MoveRight-Green
   rotate: false
-  xy: 168, 140
+  xy: 398, 124
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 ConveyorBelt/LeftPart-MoveRight-Lab
   rotate: false
-  xy: 202, 140
+  xy: 432, 124
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 ConveyorBelt/LeftPart-MoveRight
   rotate: false
-  xy: 236, 140
+  xy: 0, 158
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 ConveyorBelt/MiddlePart-MoveLeft-Green
   rotate: false
-  xy: 302, 140
+  xy: 66, 158
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 ConveyorBelt/MiddlePart-MoveLeft-Lab
   rotate: false
-  xy: 336, 140
+  xy: 100, 158
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 ConveyorBelt/MiddlePart-MoveRight-Green
   rotate: false
-  xy: 370, 140
+  xy: 134, 158
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 ConveyorBelt/MiddlePart-MoveRight-Lab
   rotate: false
-  xy: 404, 140
+  xy: 168, 158
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 ConveyorBelt/MiddlePart
   rotate: false
-  xy: 0, 174
+  xy: 202, 158
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 ConveyorBelt/RightPart-MoveLeft-Green
   rotate: false
-  xy: 66, 174
+  xy: 268, 158
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 ConveyorBelt/RightPart-MoveLeft-Lab
   rotate: false
-  xy: 100, 174
+  xy: 302, 158
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 ConveyorBelt/RightPart-MoveLeft
   rotate: false
-  xy: 134, 174
+  xy: 336, 158
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 ConveyorBelt/RightPart-MoveRight-Green
   rotate: false
-  xy: 200, 174
+  xy: 402, 158
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 ConveyorBelt/RightPart-MoveRight-Lab
   rotate: false
-  xy: 234, 174
+  xy: 436, 158
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 CrumblingBlock
   rotate: false
-  xy: 268, 174
+  xy: 0, 192
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 DropperLift/Closed
   rotate: false
-  xy: 302, 174
+  xy: 34, 192
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 DropperLift/Open
   rotate: false
-  xy: 352, 174
+  xy: 84, 192
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 DropperLift/Opening
   rotate: false
-  xy: 0, 276
+  xy: 0, 294
   size: 96, 64
   orig: 96, 64
   offset: 0, 0
   index: -1
-FireballBlock
-  rotate: false
-  xy: 402, 174
-  size: 32, 32
-  orig: 32, 32
-  offset: 0, 0
-  index: -1
-FlipperPlatform/FlipToLeft
-  rotate: false
-  xy: 0, 342
-  size: 480, 64
-  orig: 480, 64
-  offset: 0, 0
-  index: -1
-FlipperPlatform/FlipToRight
-  rotate: false
-  xy: 0, 408
-  size: 480, 64
-  orig: 480, 64
-  offset: 0, 0
-  index: -1
-FlipperPlatform/Left
-  rotate: false
-  xy: 0, 474
-  size: 96, 64
-  orig: 96, 64
-  offset: 0, 0
-  index: -1
-FlipperPlatform/LeftDelay
-  rotate: false
-  xy: 98, 474
-  size: 384, 64
-  orig: 384, 64
-  offset: 0, 0
-  index: -1
-FlipperPlatform/Right
-  rotate: false
-  xy: 0, 540
-  size: 96, 64
-  orig: 96, 64
-  offset: 0, 0
-  index: -1
-FlipperPlatform/RightDelay
-  rotate: false
-  xy: 98, 540
-  size: 384, 64
-  orig: 384, 64
-  offset: 0, 0
-  index: -1
-FrozenBlock
-  rotate: false
-  xy: 436, 174
-  size: 32, 32
-  orig: 32, 32
-  offset: 0, 0
-  index: -1
-GearTrolleyPlatform
-  rotate: false
-  xy: 0, 208
-  size: 64, 32
-  orig: 64, 32
-  offset: 0, 0
-  index: -1
-GoldBlock
-  rotate: false
-  xy: 250, 738
-  size: 128, 128
-  orig: 128, 128
-  offset: 0, 0
-  index: -1
-InfernoChainPlatform/chain
-  rotate: false
-  xy: 66, 208
-  size: 32, 32
-  orig: 32, 32
-  offset: 0, 0
-  index: -1
-InfernoChainPlatform/platform
-  rotate: false
-  xy: 100, 208
-  size: 32, 32
-  orig: 32, 32
-  offset: 0, 0
-  index: -1
-Lift
+FeetRiseSinkBlock/left
   rotate: false
   xy: 260, 72
   size: 16, 16
   orig: 16, 16
   offset: 0, 0
   index: -1
+FeetRiseSinkBlock/middle_idle
+  rotate: false
+  xy: 278, 72
+  size: 32, 16
+  orig: 32, 16
+  offset: 0, 0
+  index: -1
+FeetRiseSinkBlock/middle_rise
+  rotate: false
+  xy: 312, 72
+  size: 64, 16
+  orig: 64, 16
+  offset: 0, 0
+  index: -1
+FeetRiseSinkBlock/middle_sink
+  rotate: false
+  xy: 378, 72
+  size: 64, 16
+  orig: 64, 16
+  offset: 0, 0
+  index: -1
+FeetRiseSinkBlock/rail
+  rotate: false
+  xy: 134, 192
+  size: 16, 32
+  orig: 16, 32
+  offset: 0, 0
+  index: -1
+FeetRiseSinkBlock/rail_stop
+  rotate: false
+  xy: 444, 72
+  size: 16, 16
+  orig: 16, 16
+  offset: 0, 0
+  index: -1
+FeetRiseSinkBlock/right
+  rotate: false
+  xy: 462, 72
+  size: 16, 16
+  orig: 16, 16
+  offset: 0, 0
+  index: -1
+FireballBlock
+  rotate: false
+  xy: 152, 192
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+FlipperPlatform/FlipToLeft
+  rotate: false
+  xy: 0, 360
+  size: 480, 64
+  orig: 480, 64
+  offset: 0, 0
+  index: -1
+FlipperPlatform/FlipToRight
+  rotate: false
+  xy: 0, 426
+  size: 480, 64
+  orig: 480, 64
+  offset: 0, 0
+  index: -1
+FlipperPlatform/Left
+  rotate: false
+  xy: 0, 492
+  size: 96, 64
+  orig: 96, 64
+  offset: 0, 0
+  index: -1
+FlipperPlatform/LeftDelay
+  rotate: false
+  xy: 98, 492
+  size: 384, 64
+  orig: 384, 64
+  offset: 0, 0
+  index: -1
+FlipperPlatform/Right
+  rotate: false
+  xy: 0, 558
+  size: 96, 64
+  orig: 96, 64
+  offset: 0, 0
+  index: -1
+FlipperPlatform/RightDelay
+  rotate: false
+  xy: 98, 558
+  size: 384, 64
+  orig: 384, 64
+  offset: 0, 0
+  index: -1
+FrozenBlock
+  rotate: false
+  xy: 186, 192
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+GearTrolleyPlatform
+  rotate: false
+  xy: 220, 192
+  size: 64, 32
+  orig: 64, 32
+  offset: 0, 0
+  index: -1
+GoldBlock
+  rotate: false
+  xy: 250, 756
+  size: 128, 128
+  orig: 128, 128
+  offset: 0, 0
+  index: -1
+InfernoChainPlatform/chain
+  rotate: false
+  xy: 286, 192
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+InfernoChainPlatform/platform
+  rotate: false
+  xy: 320, 192
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+Lift
+  rotate: false
+  xy: 0, 90
+  size: 16, 16
+  orig: 16, 16
+  offset: 0, 0
+  index: -1
 MetalCrate
   rotate: false
-  xy: 0, 606
+  xy: 0, 624
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 MoonCrate
   rotate: false
-  xy: 66, 606
+  xy: 66, 624
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 PinkBlock
   rotate: false
-  xy: 278, 72
+  xy: 18, 90
   size: 16, 16
   orig: 16, 16
   offset: 0, 0
@@ -516,42 +565,42 @@ Platform1_64x8
   index: -1
 Platform2
   rotate: false
-  xy: 134, 208
+  xy: 354, 192
   size: 99, 32
   orig: 99, 32
   offset: 0, 0
   index: -1
 PreciousBlock
   rotate: false
-  xy: 216, 738
+  xy: 216, 756
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 PropellerPlatform
   rotate: false
-  xy: 235, 208
+  xy: 0, 226
   size: 256, 32
   orig: 256, 32
   offset: 0, 0
   index: -1
 PropellerPlatform_OLD
   rotate: false
-  xy: 0, 242
+  xy: 0, 260
   size: 256, 32
   orig: 256, 32
   offset: 0, 0
   index: -1
 RocketPlatform
   rotate: false
-  xy: 0, 672
+  xy: 0, 690
   size: 448, 64
   orig: 448, 64
   offset: 0, 0
   index: -1
 RocketPlatform_v2
   rotate: false
-  xy: 446, 738
+  xy: 446, 756
   size: 24, 448
   orig: 24, 448
   offset: 0, 0
@@ -565,14 +614,14 @@ SwingingPlatform/other_small_platform
   index: -1
 SwingingPlatform/platform
   rotate: false
-  xy: 296, 72
+  xy: 36, 90
   size: 80, 16
   orig: 80, 16
   offset: 0, 0
   index: -1
 SwingingPlatform/ring
   rotate: false
-  xy: 378, 72
+  xy: 118, 90
   size: 16, 16
   orig: 16, 16
   offset: 0, 0
@@ -586,42 +635,42 @@ SwingingPlatform/small_platform
   index: -1
 TrackBlock
   rotate: false
-  xy: 258, 242
+  xy: 258, 260
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 WoodBlock1
   rotate: false
-  xy: 292, 242
+  xy: 292, 260
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 WoodCrate/burning
   rotate: false
-  xy: 380, 738
+  xy: 380, 756
   size: 64, 192
   orig: 64, 192
   offset: 0, 0
   index: -1
 WoodCrate/idle
   rotate: false
-  xy: 0, 738
+  xy: 0, 756
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 WoodPlank/fire
   rotate: false
-  xy: 66, 738
+  xy: 66, 756
   size: 96, 64
   orig: 96, 64
   offset: 0, 0
   index: -1
 WoodPlank/still
   rotate: false
-  xy: 358, 242
+  xy: 358, 260
   size: 96, 32
   orig: 96, 32
   offset: 0, 0

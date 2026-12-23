@@ -352,6 +352,8 @@ comprehensive listing of the credits for the artwork used in this game.
 - [Samuel_X7](https://www.deviantart.com/samuelx4):
   - Robot Master Entry Gate
   - Rocket Platform
+- Rodent Man lift plate and its guide rail
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 
 #### Other
 
