@@ -110,6 +110,12 @@ Simulation findings (not changed here): at the lowest performance step (`VERY_LO
 ledge: it shows `DESPERATE_RUN` with speed -10 tiles/s and does not move. At the other steps it crosses the seam. Also
 at `VERY_LOW`, a `Met` in a shaft once got 0.3 tile into the ceiling.
 
+- 2026-12-23, fixed: the `Met` that stood still at the ledge edge of `wall_kick`. `Met.holdOnGround()` (from 078o) pushed
+  a running `Met` into flat floor as fast as it ran, so at a block seam the collision pushed it out sideways, as at a
+  wall. It could not run left over any flush seam with a solid block, at every performance step. Now it pushes at the run
+  speed only on a `GroundSlope`. `holdSpeedIntoGround()` (`Goomba`, `GreenKoopa`, `RedKoopa` and others) has the same
+  rule and the same fault: not changed here.
+
 ## Related
 
 - #379: a desperate `Met` at a pit shows `NoHelmetRun` for 1 frame (open).
