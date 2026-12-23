@@ -53,7 +53,7 @@ Refinements of the design:
   walk on, it plans direct jumps only, so `platform_jump` plays as before.
 - So the `Met` of `storm_pump_house` stays below its 1-tile ladder hole, as before the branch (owner accepted the
   recommendation through "go with recs on all"; open to change after the play test).
-- Kick chains work in shafts up to 4 tiles wide.
+- Kick chains work in shafts up to 6 tiles wide with the kick speed 8 (4 tiles wide with the first speed, 6).
 
 ## After the second review (2026-12-23)
 
@@ -62,6 +62,30 @@ Refinements of the design:
 - Gap jumps, and kicks from a step jump, need a target past the front of the `Met` (more than half a tile ahead).
   A `Met` beside the player at a ledge edge stops there; a `Met` in the same pit as the player does not kick out of it.
   Direct step jumps are unchanged.
+
+## Climb to a player on a wall (2026-12-23)
+
+Stated by the owner:
+
+- The `Met` may climb by wall kicks to hit a player who is on a wall, also with no ledge there.
+- It is a kamikaze in this: no check of its fall after the hit or the miss, also when it ends in its own death. Jumps
+  and chains toward a ledge stay as careful as before. An arc that touches death before the player is no plan.
+
+Owner accepted the recommendation:
+
+- The wall kick goes 8 tiles/s away from the wall (was 6) and 14 up, for all kicks.
+- After a hit or a miss, the `Met` falls, shields as usual, and climbs again while the player stays on the wall.
+- With no possible climb (for example a shaft 7 or more tiles wide), the `Met` behaves as before.
+- No pathfinding here: a later ticket.
+
+How it works:
+
+- A ledge plan comes first. The touch plan needs a player who has held a wall for 0.3 s in total, with less than 1 s
+  between walls and no ground or ladder since, with the feet at or above the top of the `Met`, and at most 6 tiles to
+  the side.
+- Simulated in shafts 1 to 9 tiles wide: climbs up to 6 wide. From 7 wide, only a direct jump (about 4 tiles up).
+- A `Met` cannot climb in from a ledge above a pit when the wall over the opening starts too high for its second cling
+  (simulated: pit 5 wide, opening 5 high).
 
 ## Related
 
