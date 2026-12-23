@@ -73,7 +73,7 @@ class StingCoral(services: MegaServices) : MegaGameEntity(services), IBodyEntity
         private const val OPEN_DUR_HARD = 1.4f
 
         private const val STING_BREADTH = 1.5f
-        private const val STING_HEIGHT = 1.6f
+        private const val STING_HEIGHT = 1.75f
         private const val SPRITE_SIZE = 2f
 
         private const val LIGHT_RADIUS = 2

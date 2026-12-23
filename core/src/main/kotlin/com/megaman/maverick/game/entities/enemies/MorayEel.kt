@@ -71,10 +71,7 @@ class MorayEel(services: MegaServices) : AbstractEnemy(services, size = Size.MED
         private const val TRIGGER_BESIDE = 3f
 
         private const val HOLE_SIZE = 2f
-        private const val PEEK_EXTENSION = 0.5f
-        private const val HEAD_LENGTH = 1.6f
-        private const val HEAD_BREADTH = 1.2f
-        private const val NECK_BREADTH = 0.9f
+        private const val PEEK_EXTENSION = 1f
 
         private const val HIDE_DUR = 1.4f
         private const val HIDE_DUR_HARD = 1f
@@ -85,8 +82,6 @@ class MorayEel(services: MegaServices) : AbstractEnemy(services, size = Size.MED
         private const val STRIKE_SPEED_HARD = 12f
         private const val RETRACT_SPEED = 3f
 
-        private const val EYES_BEHIND_TIP = 0.9f
-        private const val EYES_MIN_AHEAD = 0.25f
         private const val EYES_LIGHT_RADIUS = 1
         private const val EYES_RADIANCE = 1.5f
         private const val EYES_RADIANCE_DIM = 0.75f
@@ -95,6 +90,15 @@ class MorayEel(services: MegaServices) : AbstractEnemy(services, size = Size.MED
         private const val ART_PIXEL = ConstVals.PPM.toFloat() / ART_PIXELS_PER_TILE
         private const val HEAD_FRAME_WIDTH = 32
         private const val BODY_FRAME_WIDTH = 16
+        private const val HIDE_FRAME_FRONT = 16
+
+        private const val HEAD_AREA_FRONT = 2f
+        private const val NECK_BREADTH = 15f
+        private const val NECK_DORSAL = 1.5f
+
+        private const val EYES_BEHIND_TIP = 10.5f
+        private const val EYES_AHEAD_HIDDEN = -10f
+        private const val EYES_DORSAL_HIDDEN = 2f
 
         private const val BODY = "body"
         private const val FROZEN = "frozen"
@@ -113,12 +117,24 @@ class MorayEel(services: MegaServices) : AbstractEnemy(services, size = Size.MED
         private val regions = ObjectMap<String, TextureRegion>()
     }
 
-    private enum class MorayEelState(val animKey: String) {
-        HIDE("hide"),
-        PEEK("peek"),
-        STRIKE("strike"),
-        HOLD("strike"),
-        RETRACT("retract")
+    /** The drawn head in art pixels. The dorsal values are from the middle line of the hole toward the back fin. */
+    private enum class HeadPose(
+        val areaBack: Float,
+        val areaBreadth: Float,
+        val areaDorsal: Float,
+        val eyesDorsal: Float
+    ) {
+        PEEKING(areaBack = 16f, areaBreadth = 16f, areaDorsal = 0f, eyesDorsal = 4.5f),
+        JAWS_OPEN(areaBack = 22f, areaBreadth = 24f, areaDorsal = -1f, eyesDorsal = 7.5f),
+        JAWS_CLOSED(areaBack = 24f, areaBreadth = 17f, areaDorsal = 0.5f, eyesDorsal = 4.5f)
+    }
+
+    private enum class MorayEelState(val animKey: String, val headPose: HeadPose) {
+        HIDE("hide", HeadPose.JAWS_CLOSED),
+        PEEK("peek", HeadPose.PEEKING),
+        STRIKE("strike", HeadPose.JAWS_OPEN),
+        HOLD("strike", HeadPose.JAWS_OPEN),
+        RETRACT("retract", HeadPose.JAWS_CLOSED)
     }
 
     override var frozen: Boolean
@@ -141,6 +157,9 @@ class MorayEel(services: MegaServices) : AbstractEnemy(services, size = Size.MED
     private val hole = GameRectangle()
     private val mouth = Vector2()
     private val outward = Vector2()
+
+    /** Where the back fin of the drawn eel points. */
+    private val dorsal = Vector2()
 
     private val headArea = GameRectangle()
     private val neckArea = GameRectangle()
@@ -191,11 +210,17 @@ class MorayEel(services: MegaServices) : AbstractEnemy(services, size = Size.MED
             Direction.LEFT -> outward.set(-1f, 0f)
             Direction.RIGHT -> outward.set(1f, 0f)
         }
+        when (direction) {
+            Direction.UP -> dorsal.set(-1f, 0f)
+            Direction.DOWN -> dorsal.set(1f, 0f)
+            Direction.LEFT, Direction.RIGHT -> dorsal.set(0f, 1f)
+        }
         setAlongLine(
             out = cullArea,
-            from = -HOLE_SIZE,
-            to = reach,
-            breadth = HOLE_SIZE
+            from = -HOLE_SIZE * ART_PIXELS_PER_TILE,
+            to = reach * ART_PIXELS_PER_TILE,
+            breadth = HOLE_SIZE * ART_PIXELS_PER_TILE,
+            dorsalOffset = 0f
         )
 
         LightSourceUtils.loadLightSourceKeysFromProps(lightSourceKeys, spawnProps)
@@ -288,47 +313,59 @@ class MorayEel(services: MegaServices) : AbstractEnemy(services, size = Size.MED
     }
 
     private fun updateAreas() {
-        val out = extension > 0f
-        val neckLength = max(0f, extension - HEAD_LENGTH)
+        val pose = state.headPose
+        val tip = extension * ART_PIXELS_PER_TILE
+        val headFront = max(0f, tip - HEAD_AREA_FRONT)
+        val headBack = max(0f, tip - pose.areaBack)
+        val out = headFront > 0f
         setAlongLine(
             out = headArea,
-            from = neckLength,
-            to = extension,
-            breadth = HEAD_BREADTH
+            from = headBack,
+            to = headFront,
+            breadth = pose.areaBreadth,
+            dorsalOffset = pose.areaDorsal
         )
         setAlongLine(
             out = neckArea,
             from = 0f,
-            to = neckLength,
-            breadth = NECK_BREADTH
+            to = headBack,
+            breadth = NECK_BREADTH,
+            dorsalOffset = NECK_DORSAL
         )
         setAlongLine(
             out = outArea,
             from = 0f,
-            to = extension,
-            breadth = HEAD_BREADTH
+            to = headFront,
+            breadth = pose.areaBreadth,
+            dorsalOffset = pose.areaDorsal
         )
         for (i in 0 until headFixtures.size) headFixtures[i].setActive(out)
-        for (i in 0 until neckFixtures.size) neckFixtures[i].setActive(neckLength > 0f)
+        for (i in 0 until neckFixtures.size) neckFixtures[i].setActive(headBack > 0f)
         body.set(if (out) headArea else hole)
     }
 
-    /** [from] and [to] are tiles from the opening of the hole; a negative value is inside the rock. */
-    private fun setAlongLine(out: GameRectangle, from: Float, to: Float, breadth: Float) {
-        val length = (to - from) * ConstVals.PPM
-        val width = breadth * ConstVals.PPM
+    /** All values are art pixels. [from] and [to] start at the opening of the hole; a negative one is in the rock. */
+    private fun setAlongLine(out: GameRectangle, from: Float, to: Float, breadth: Float, dorsalOffset: Float) {
+        val length = (to - from) * ART_PIXEL
+        val width = breadth * ART_PIXEL
         if (direction.isHorizontal()) out.setSize(length, width) else out.setSize(width, length)
-        out.setCenter(pointAhead((from + to) / 2f))
+        out.setCenter(pointAhead((from + to) / 2f, dorsalOffset))
     }
 
-    private fun pointAhead(tiles: Float): Vector2 =
-        GameObjectPools.fetch(Vector2::class).set(outward).scl(tiles * ConstVals.PPM).add(mouth)
+    private fun pointAhead(ahead: Float, dorsalOffset: Float): Vector2 =
+        GameObjectPools.fetch(Vector2::class)
+            .set(mouth)
+            .mulAdd(outward, ahead * ART_PIXEL)
+            .mulAdd(dorsal, dorsalOffset * ART_PIXEL)
 
     private fun shineEyes() {
         val hidden = state == MorayEelState.HIDE
         services.lights.add(
             keys = lightSourceKeys,
-            center = pointAhead(if (hidden) -HOLE_SIZE / 2f else max(EYES_MIN_AHEAD, extension - EYES_BEHIND_TIP)),
+            center = pointAhead(
+                ahead = if (hidden) EYES_AHEAD_HIDDEN else extension * ART_PIXELS_PER_TILE - EYES_BEHIND_TIP,
+                dorsalOffset = if (hidden) EYES_DORSAL_HIDDEN else state.headPose.eyesDorsal
+            ),
             radius = EYES_LIGHT_RADIUS * ConstVals.PPM,
             radiance = if (hidden) EYES_RADIANCE_DIM else EYES_RADIANCE
         )
@@ -396,7 +433,7 @@ class MorayEel(services: MegaServices) : AbstractEnemy(services, size = Size.MED
         val tip = MathUtils.round(extension * ART_PIXELS_PER_TILE)
         val headFront = when {
             frozen -> tip
-            state == MorayEelState.HIDE -> 0
+            state == MorayEelState.HIDE -> HIDE_FRAME_FRONT
             state == MorayEelState.PEEK -> HEAD_FRAME_WIDTH
             else -> tip
         }
@@ -437,7 +474,7 @@ class MorayEel(services: MegaServices) : AbstractEnemy(services, size = Size.MED
             Direction.DOWN -> 270f
             Direction.LEFT, Direction.RIGHT -> 0f
         }
-        val center = pointAhead((front - shown / 2f) / ART_PIXELS_PER_TILE)
+        val center = pointAhead(ahead = front - shown / 2f, dorsalOffset = 0f)
         sprite.setCenter(center.x, center.y)
     }
 

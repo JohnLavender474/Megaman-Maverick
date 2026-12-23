@@ -12,6 +12,7 @@ import com.maverick.game.engine.animations.AnimatorBuilder
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.enums.Size
+import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.extensions.orderedMapOf
 import com.maverick.game.engine.common.interfaces.IFaceable
@@ -71,7 +72,6 @@ class Viperfish(services: MegaServices) : AbstractEnemy(services, size = Size.SM
 
         private const val BODY_WIDTH = 1.4f
         private const val BODY_HEIGHT = 0.8f
-        private const val SLOPED_HIT_SIZE = 1.1f
 
         private const val SPRITE_WIDTH = 3f
         private const val SPRITE_HEIGHT = 2f
@@ -107,12 +107,17 @@ class Viperfish(services: MegaServices) : AbstractEnemy(services, size = Size.SM
         private const val ARRIVE_TIME = 0.05f
         private const val LOOK_AHEAD_TIME = 0.03f
 
+        /** How far the drawn snout is ahead of the body in a dash, so that the snout does not go into a wall. */
+        private const val SNOUT_AHEAD = 0.6f
+
         private const val HAZARD_MARGIN = 0.05f
         private const val MINE_MARGIN = 0.25f
         private const val CELLS_INTERVAL = 0.1f
 
-        private const val EYES_AHEAD = 0.55f
-        private const val EYES_LIGHT_RADIUS = 1
+        private const val ART_PIXEL = ConstVals.PPM / 16f
+
+        private const val LIGHT_RADIUS = 1.5f
+        private const val LIGHT_RADIUS_ALARM = 2f
         private const val EYES_RADIANCE = 1.25f
         private const val EYES_RADIANCE_ALARM = 2f
 
@@ -129,6 +134,25 @@ class Viperfish(services: MegaServices) : AbstractEnemy(services, size = Size.SM
     }
 
     private enum class ViperfishState { HOVER, ALARM, DASH, REST, RETURN }
+
+    /** The drawn fish in art pixels, from the middle of its frame: x is toward the snout, y is up. */
+    private enum class Pose(
+        val key: String,
+        val hitX: Float,
+        val hitY: Float,
+        val hitWidth: Float,
+        val hitHeight: Float,
+        val eyeX: Float,
+        val eyeY: Float
+    ) {
+        SWIM(key = "swim", hitX = -1f, hitY = -0.5f, hitWidth = 30f, hitHeight = 15f, eyeX = 3.5f, eyeY = 3.5f),
+        ALARM(key = "alarm", hitX = 3f, hitY = 0f, hitWidth = 28f, hitHeight = 20f, eyeX = 4f, eyeY = 3f),
+        DASH(key = "dash", hitX = 0f, hitY = -2f, hitWidth = 38f, hitHeight = 18f, eyeX = 4.5f, eyeY = 2.5f),
+        DASH_UP(key = "dash_up", hitX = 8f, hitY = 5f, hitWidth = 18f, hitHeight = 16f, eyeX = 3f, eyeY = 6.5f),
+        DASH_DOWN(key = "dash_down", hitX = 5f, hitY = -9f, hitWidth = 16f, hitHeight = 18f, eyeX = 6.5f, eyeY = -3f),
+        REST(key = "rest", hitX = -1f, hitY = -0.5f, hitWidth = 30f, hitHeight = 15f, eyeX = 4.5f, eyeY = 2f),
+        FROZEN(key = "frozen", hitX = -1f, hitY = -0.5f, hitWidth = 30f, hitHeight = 15f, eyeX = 3.5f, eyeY = 3.5f)
+    }
 
     override lateinit var facing: Facing
 
@@ -160,11 +184,23 @@ class Viperfish(services: MegaServices) : AbstractEnemy(services, size = Size.SM
     private val cellArea = GameRectangle().setSize(BODY_WIDTH * ConstVals.PPM, BODY_HEIGHT * ConstVals.PPM)
     private val nextCellArea = GameRectangle().setSize(BODY_WIDTH * ConstVals.PPM, BODY_HEIGHT * ConstVals.PPM)
     private val hitArea = GameRectangle()
+    private val hitOffset = Vector2()
 
     private val lightSourceKeys = ObjectSet<Int>()
 
-    private val dashesSloped: Boolean
-        get() = state == ViperfishState.DASH && course.y != 0f
+    private val pose: Pose
+        get() = when {
+            frozen -> Pose.FROZEN
+            state == ViperfishState.ALARM -> Pose.ALARM
+            state == ViperfishState.REST -> Pose.REST
+            state == ViperfishState.DASH -> when {
+                course.y > 0f -> Pose.DASH_UP
+                course.y < 0f -> Pose.DASH_DOWN
+                else -> Pose.DASH
+            }
+
+            else -> Pose.SWIM
+        }
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -324,8 +360,9 @@ class Viperfish(services: MegaServices) : AbstractEnemy(services, size = Size.SM
     private fun dash() {
         refreshCells()
         val speed = if (services.gameState.hardMode) DASH_SPEED_HARD else DASH_SPEED
-        val velocity = body.physics.velocity.set(course).scl(speed * ConstVals.PPM)
-        nextCellArea.set(cellArea).translate(velocity.x * LOOK_AHEAD_TIME, velocity.y * LOOK_AHEAD_TIME)
+        body.physics.velocity.set(course).scl(speed * ConstVals.PPM)
+        val lookAhead = speed * LOOK_AHEAD_TIME + SNOUT_AHEAD
+        nextCellArea.set(cellArea).translate(course.x * lookAhead * ConstVals.PPM, course.y * lookAhead * ConstVals.PPM)
         if (swimCells.leavesOpenCells(from = cellArea, to = nextCellArea) ||
             body.getCenter().dst(dashStart) >= DASH_MAX_DISTANCE * ConstVals.PPM
         ) startRest()
@@ -356,19 +393,22 @@ class Viperfish(services: MegaServices) : AbstractEnemy(services, size = Size.SM
     }
 
     private fun updateHitArea() {
-        if (dashesSloped) hitArea.setSize(SLOPED_HIT_SIZE * ConstVals.PPM)
-        else hitArea.setSize(BODY_WIDTH * ConstVals.PPM, BODY_HEIGHT * ConstVals.PPM)
+        val pose = pose
+        hitArea.setSize(pose.hitWidth * ART_PIXEL, pose.hitHeight * ART_PIXEL)
+        hitOffset.set(pose.hitX * facing.value, pose.hitY).scl(ART_PIXEL)
     }
 
     private fun shineEyes() {
+        val pose = pose
         val eyes = GameObjectPools.fetch(Vector2::class)
-        if (dashesSloped) eyes.set(course) else eyes.set(facing.value.toFloat(), 0f)
-        eyes.scl(EYES_AHEAD * ConstVals.PPM).add(body.getCenter())
+            .set(pose.eyeX * facing.value, pose.eyeY)
+            .scl(ART_PIXEL)
+            .add(body.getCenter())
         val alarmed = !frozen && (state == ViperfishState.ALARM || state == ViperfishState.DASH)
         services.lights.add(
             keys = lightSourceKeys,
             center = eyes,
-            radius = EYES_LIGHT_RADIUS * ConstVals.PPM,
+            radius = ((if (alarmed) LIGHT_RADIUS_ALARM else LIGHT_RADIUS) * ConstVals.PPM).toInt(),
             radiance = if (alarmed) EYES_RADIANCE_ALARM else EYES_RADIANCE
         )
     }
@@ -380,14 +420,19 @@ class Viperfish(services: MegaServices) : AbstractEnemy(services, size = Size.SM
         body.physics.applyFrictionY = false
         body.drawingColor = Color.GRAY
 
-        body.addFixture(Fixture(body, FixtureType.BODY, hitArea))
-        body.addFixture(Fixture(body, FixtureType.DAMAGEABLE, hitArea))
-        val damagerFixture = Fixture(body, FixtureType.DAMAGER, hitArea)
-        body.addFixture(damagerFixture)
-
         val debugShapes = Array<() -> IDrawableShape?>()
         debugShapes.add { body }
-        debugShapes.add { damagerFixture }
+
+        gdxArrayOf(FixtureType.BODY, FixtureType.DAMAGEABLE, FixtureType.DAMAGER).forEach { type ->
+            val fixture = Fixture(
+                body = body,
+                type = type,
+                rawShape = hitArea,
+                offsetFromBodyAttachment = hitOffset
+            )
+            body.addFixture(fixture)
+            debugShapes.add { fixture }
+        }
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
 
         return BodyComponentCreator.create(this, body)
@@ -397,7 +442,8 @@ class Viperfish(services: MegaServices) : AbstractEnemy(services, size = Size.SM
         val sprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 1))
         val component = SpritesComponent(TAG pairTo sprite)
         component.putPreProcess(TAG) { _, _ ->
-            val height = if (dashesSloped) SPRITE_HEIGHT_SLOPED else SPRITE_HEIGHT
+            val sloped = pose == Pose.DASH_UP || pose == Pose.DASH_DOWN
+            val height = if (sloped) SPRITE_HEIGHT_SLOPED else SPRITE_HEIGHT
             sprite.setSize(SPRITE_WIDTH * ConstVals.PPM, height * ConstVals.PPM)
             sprite.setCenter(body.getCenter())
             sprite.setFlip(isFacing(Facing.LEFT), false)
@@ -406,24 +452,11 @@ class Viperfish(services: MegaServices) : AbstractEnemy(services, size = Size.SM
         return component
     }
 
-    private fun animKey() = when {
-        frozen -> "frozen"
-        state == ViperfishState.ALARM -> "alarm"
-        state == ViperfishState.REST -> "rest"
-        state == ViperfishState.DASH -> when {
-            course.y > 0f -> "dash_up"
-            course.y < 0f -> "dash_down"
-            else -> "dash"
-        }
-
-        else -> "swim"
-    }
-
     private fun defineAnimationsComponent() = AnimationsComponentBuilder(this)
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { animKey() }
+                .setKeySupplier { pose.key }
                 .applyToAnimations { animations -> AnimationUtils.loadAnimationDefs(animDefs, animations, regions) }
                 .build()
         )
