@@ -1,5 +1,5 @@
 Specials1.png
-size: 256, 1201
+size: 256, 1393
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
@@ -19,7 +19,7 @@ CapsuleTeleporter/ActiveV2
   index: -1
 CapsuleTeleporter/Frame
   rotate: false
-  xy: 112, 561
+  xy: 112, 753
   size: 64, 160
   orig: 64, 160
   offset: 0, 0
@@ -33,7 +33,7 @@ CapsuleTeleporter/FrameV2
   index: -1
 CapsuleTeleporter/Inactive
   rotate: false
-  xy: 176, 561
+  xy: 176, 753
   size: 64, 160
   orig: 64, 160
   offset: 0, 0
@@ -54,7 +54,7 @@ Cart/idle
   index: -1
 Cart/move
   rotate: false
-  xy: 0, 465
+  xy: 64, 657
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
@@ -89,21 +89,21 @@ Force
   index: -1
 GravityCapsule/active
   rotate: false
-  xy: 0, 913
+  xy: 0, 1105
   size: 64, 288
   orig: 64, 288
   offset: 0, 0
   index: -1
 GravityCapsule/inactive
   rotate: false
-  xy: 48, 465
+  xy: 112, 657
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
   index: -1
 GravitySwitcharoo/arrow
   rotate: false
-  xy: 112, 465
+  xy: 176, 657
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
@@ -124,7 +124,7 @@ GravitySwitcharoo/deactivated
   index: -1
 GravitySwitcharoo/lab/arrow
   rotate: false
-  xy: 144, 465
+  xy: 208, 657
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
@@ -185,6 +185,27 @@ LilyPad/still
   orig: 64, 32
   offset: 0, 0
   index: -1
+MoonPowerSocket/charge
+  rotate: false
+  xy: 0, 273
+  size: 256, 64
+  orig: 256, 64
+  offset: 0, 0
+  index: -1
+MoonPowerSocket/empty
+  rotate: false
+  xy: 0, 337
+  size: 128, 64
+  orig: 128, 64
+  offset: 0, 0
+  index: -1
+MoonPowerSocket/powered
+  rotate: false
+  xy: 128, 337
+  size: 128, 64
+  orig: 128, 64
+  offset: 0, 0
+  index: -1
 PortalHopper/Launch
   rotate: false
   xy: 64, 80
@@ -201,7 +222,7 @@ PortalHopper/Wait
   index: -1
 PortalHopperV2/launch
   rotate: false
-  xy: 224, 209
+  xy: 0, 401
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
@@ -215,7 +236,7 @@ PortalHopperV2/moon
   index: -1
 PortalHopperV2/wait
   rotate: false
-  xy: 0, 273
+  xy: 32, 401
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
@@ -243,14 +264,14 @@ RailTrack/middle
   index: -1
 RailTrack/platform
   rotate: false
-  xy: 64, 273
+  xy: 96, 401
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 RailTrack/platform_drop
   rotate: false
-  xy: 0, 337
+  xy: 0, 465
   size: 192, 64
   orig: 192, 64
   offset: 0, 0
@@ -260,6 +281,20 @@ RailTrack/right
   xy: 64, 112
   size: 32, 32
   orig: 32, 32
+  offset: 0, 0
+  index: -1
+RoomResetSwitch/active
+  rotate: false
+  xy: 0, 529
+  size: 256, 64
+  orig: 256, 64
+  offset: 0, 0
+  index: -1
+RoomResetSwitch/inactive
+  rotate: false
+  xy: 0, 593
+  size: 64, 64
+  orig: 64, 64
   offset: 0, 0
   index: -1
 SinkingLog/log
@@ -278,49 +313,49 @@ SinkingLog/ripple
   index: -1
 SpringBouncer/bounce
   rotate: false
-  xy: 0, 401
+  xy: 64, 593
   size: 160, 64
   orig: 160, 64
   offset: 0, 0
   index: -1
 SpringBouncer/still
   rotate: false
-  xy: 160, 401
+  xy: 224, 593
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 SteamRoller/idle
   rotate: false
-  xy: 0, 561
+  xy: 0, 753
   size: 112, 96
   orig: 112, 96
   offset: 0, 0
   index: -1
 SteamRoller/reverse
   rotate: false
-  xy: 0, 721
+  xy: 0, 913
   size: 112, 192
   orig: 112, 192
   offset: 0, 0
   index: -1
 SteamRoller/roll
   rotate: false
-  xy: 112, 721
+  xy: 112, 913
   size: 112, 192
   orig: 112, 192
   offset: 0, 0
   index: -1
 SteamRoller/smash
   rotate: false
-  xy: 64, 913
+  xy: 64, 1105
   size: 112, 288
   orig: 112, 288
   offset: 0, 0
   index: -1
 SwitcharooArrow
   rotate: false
-  xy: 192, 401
+  xy: 0, 657
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
