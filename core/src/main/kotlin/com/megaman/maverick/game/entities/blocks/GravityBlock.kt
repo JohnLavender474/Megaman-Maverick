@@ -143,9 +143,11 @@ class GravityBlock(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private fun defineCullablesComponent() = CullablesComponent(
         objectMapOf(
             ConstKeys.CULL_EVENTS pairTo getStandardEventCullingLogic(
-                this, objectSetOf(EventType.END_ROOM_TRANS, EventType.SET_TO_ROOM_NO_TRANS), cull@{ event ->
-                    val room = event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)!!.name
-                    return@cull room != spawnRoom
+                this,
+                objectSetOf(EventType.LEVEL_RESET, EventType.END_ROOM_TRANS, EventType.SET_TO_ROOM_NO_TRANS),
+                { event ->
+                    event.key == EventType.LEVEL_RESET ||
+                        event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)!!.name != spawnRoom
                 }
             )
         )
