@@ -3,6 +3,7 @@ package com.megaman.maverick.game.screens.levels.spawns
 import com.badlogic.gdx.graphics.Camera
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.utils.Array
+import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.common.extensions.toGameRectangle
 import com.maverick.game.engine.common.interfaces.Resettable
 import com.maverick.game.engine.common.objects.Properties
@@ -11,6 +12,10 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.utils.extensions.toGameRectangle
 import com.megaman.maverick.game.utils.extensions.toProps
 
+/**
+ * A spawn counts once, the first time the camera sees it. A spawn with the property `repeat` stays in the list and
+ * counts each time it comes into view; it must leave the view before it can count again.
+ */
 class PlayerCheckpointManager(
     private val camera: Camera,
     private val onChangeSpawn: ((RectangleMapObject?, RectangleMapObject?) -> Unit)? = null
@@ -24,6 +29,7 @@ class PlayerCheckpointManager(
         }
 
     private val spawns = Array<RectangleMapObject>()
+    private val repeatSpawnsInView = ObjectSet<RectangleMapObject>()
     private var current: RectangleMapObject? = null
 
     private val reusableArray = Array<RectangleMapObject>()
@@ -31,7 +37,7 @@ class PlayerCheckpointManager(
 
     fun set(spawns: Array<RectangleMapObject>) {
         this.spawns.addAll(spawns)
-        current = popFirstSpawn()
+        current = takeFirstSpawn()
     }
 
     fun startAt(spawn: RectangleMapObject) {
@@ -42,26 +48,34 @@ class PlayerCheckpointManager(
         val iter = spawns.iterator()
         while (iter.hasNext()) {
             val other = iter.next()
+            if (isRepeat(other)) continue
             if (other == spawn || other.name < spawn.name) iter.remove()
         }
         current = spawn
     }
 
-    private fun popFirstSpawn(): RectangleMapObject {
+    private fun isRepeat(spawn: RectangleMapObject) =
+        spawn.properties.get(ConstKeys.REPEAT, false, Boolean::class.java)
+
+    private fun takeFirstSpawn(): RectangleMapObject {
         reusableArray.clear()
         reusableArray.addAll(spawns)
         reusableArray.sort { o1, o2 -> o1.name.compareTo(o2.name) }
 
         val spawn = reusableArray[0]
-        spawns.removeValue(spawn, false)
+        if (!isRepeat(spawn)) spawns.removeValue(spawn, false)
         return spawn
     }
 
-    private fun popIfInCamera(): RectangleMapObject? {
+    private fun takeNextInCamera(): RectangleMapObject? {
         val iter = spawns.iterator()
         while (iter.hasNext()) {
             val spawn = iter.next()
-            if (shouldPop(spawn)) {
+            val inCamera = isInCamera(spawn)
+            if (isRepeat(spawn)) {
+                if (!inCamera) repeatSpawnsInView.remove(spawn)
+                else if (repeatSpawnsInView.add(spawn)) return spawn
+            } else if (inCamera) {
                 iter.remove()
                 return spawn
             }
@@ -69,13 +83,13 @@ class PlayerCheckpointManager(
         return null
     }
 
-    private fun shouldPop(spawn: RectangleMapObject) =
+    private fun isInCamera(spawn: RectangleMapObject) =
         camera.toGameRectangle(cameraBounds).overlaps(spawn.rectangle.toGameRectangle())
 
     override fun run() {
         if (spawns.isEmpty) return
 
-        val new = popIfInCamera()
+        val new = takeNextInCamera()
         if (new != null && new != current) {
             val old = current
             onChangeSpawn?.invoke(new, old)
@@ -85,6 +99,7 @@ class PlayerCheckpointManager(
 
     override fun reset() {
         spawns.clear()
+        repeatSpawnsInView.clear()
         current = null
     }
 

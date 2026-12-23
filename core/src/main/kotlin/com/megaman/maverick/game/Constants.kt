@@ -98,6 +98,7 @@ object ConstKeys {
     const val HEART = "heart"
     const val IS = "is"
     const val DUPLICATE = "duplicate"
+    const val REPEAT = "repeat"
     const val FACES = "faces"
     const val RED = "red"
     const val STAND_BY = "stand_by"
