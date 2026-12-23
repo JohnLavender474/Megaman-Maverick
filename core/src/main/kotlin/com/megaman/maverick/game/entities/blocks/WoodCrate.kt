@@ -276,6 +276,7 @@ class WoodCrate(services: MegaServices) : Block(services), IFireableEntity, ISpr
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
         if (!burning) {
+            reusableEntitySet.clear()
             val flames = MegaGameEntities.getOfTags(reusableEntitySet, BURN_TAGS)
             for (flame in flames) {
                 flame as IBodyEntity

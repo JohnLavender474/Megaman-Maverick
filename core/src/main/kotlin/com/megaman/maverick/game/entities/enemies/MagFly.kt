@@ -13,7 +13,6 @@ import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.common.interfaces.IFaceable
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.shapes.GameRectangle
-import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
 import com.maverick.game.engine.drawables.shapes.IDrawableShape
 import com.maverick.game.engine.drawables.sprites.GameSprite
@@ -50,8 +49,6 @@ class MagFly(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL
     companion object {
         const val TAG = "MagFly"
 
-        private const val FORCE_FLASH_DURATION = 0.1f
-
         private const val X_VEL_NORMAL = 3f
         private const val X_VEL_SLOW = 1f
 
@@ -66,8 +63,6 @@ class MagFly(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL
 
     override lateinit var facing: Facing
 
-    private val forceFlashTimer = Timer(FORCE_FLASH_DURATION)
-    private var flash = false
     private lateinit var forceFixture: Fixture
 
     override fun init(vararg params: Any) {
@@ -188,12 +183,6 @@ class MagFly(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL
     override fun defineUpdatablesComponent(updatablesComponent: UpdatablesComponent) {
         super.defineUpdatablesComponent(updatablesComponent)
         updatablesComponent.add {
-            forceFlashTimer.update(it)
-            if (forceFlashTimer.isFinished()) {
-                flash = !flash
-                forceFlashTimer.reset()
-            }
-
             val slow = players.anyLive { it.body.getBounds().overlaps(forceFixture.getShape()) }
 
             val target = targetPlayer

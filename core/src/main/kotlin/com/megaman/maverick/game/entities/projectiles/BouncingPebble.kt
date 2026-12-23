@@ -164,7 +164,7 @@ class BouncingPebble(services: MegaServices) : AbstractProjectile(services) {
         val rightFixture =
             Fixture(body, FixtureType.SIDE, GameRectangle().setSize(0.1f * ConstVals.PPM, 0.25f * ConstVals.PPM))
         rightFixture.bodyAttachmentPosition = Position.CENTER_RIGHT
-        rightFixture.setReceiver(Receivers.HIT_BY_BLOCK, ProcessState.BEGIN) { _, _ -> bounce(Direction.RIGHT) }
+        rightFixture.setReceiver(Receivers.HIT_BY_BLOCK, ProcessState.BEGIN) { _, _ -> bounce(Direction.LEFT) }
         body.addFixture(rightFixture)
         rightFixture.drawingColor = Color.YELLOW
         debugShapes.add { rightFixture }

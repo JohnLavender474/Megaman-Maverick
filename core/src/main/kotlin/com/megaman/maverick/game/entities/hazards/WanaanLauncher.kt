@@ -128,6 +128,7 @@ class WanaanLauncher(services: MegaServices) : AbstractHealthEntity(services), I
             else -> Direction.UP
         }
 
+        wanaan = null
         launchDelay.reset()
         newWanaanDelay.reset()
     }
