@@ -53,6 +53,13 @@ class SwitchGate(services: MegaServices) : Block(services), ISpritesEntity, IAni
         private val STANDARD_PREFIX = GateType.STANDARD.name.lowercase()
         private val STANDARD_KEYS = stateKeys(STANDARD_PREFIX)
         private val MOON_KEYS = stateKeys(ConstKeys.MOON)
+        private val REGION_KEYS = arrayOf(
+            "$STANDARD_PREFIX/closed",
+            "$STANDARD_PREFIX/opening",
+            "${ConstKeys.MOON}/closed",
+            "${ConstKeys.MOON}/opening",
+            "${ConstKeys.MOON}/open"
+        )
         private val regions = ObjectMap<String, TextureRegion>()
 
         private fun stateKeys(prefix: String) =
@@ -80,8 +87,7 @@ class SwitchGate(services: MegaServices) : Block(services), ISpritesEntity, IAni
     override fun init(vararg params: Any) {
         if (regions.isEmpty) {
             val atlas = services.assets.getTextureAtlas(TextureAsset.GATES.source)
-            STANDARD_KEYS.forEach { regions.put(it, atlas.findRegion(it)) }
-            MOON_KEYS.forEach { regions.put(it, atlas.findRegion(it)) }
+            REGION_KEYS.forEach { regions.put(it, atlas.findRegion(it)) }
         }
         super.init()
         addComponent(defineUpdatablesComponent())
