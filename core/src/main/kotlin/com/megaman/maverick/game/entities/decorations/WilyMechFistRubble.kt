@@ -51,6 +51,7 @@ class WilyMechFistRubble(services: MegaServices) : MegaGameEntity(services), ISp
         private const val CHUNK_FRAMES = 8
 
         private val collarFrames = Array<TextureRegion>()
+        private val heapFrames = Array<TextureRegion>()
         private val chunkFrames = Array<TextureRegion>()
         private val puffFrames = Array<TextureRegion>()
 
@@ -83,13 +84,25 @@ class WilyMechFistRubble(services: MegaServices) : MegaGameEntity(services), ISp
                     WilyMechFistImpact.COLLAR_HEIGHT
                 )
             )
+            val heap = atlas.findRegion(WilyMechFistImpact.HEAP_REGION)
+            for (i in 0 until COLLAR_FRAMES) heapFrames.add(
+                TextureRegion(
+                    heap,
+                    i * WilyMechFistImpact.COLLAR_WIDTH,
+                    0,
+                    WilyMechFistImpact.COLLAR_WIDTH,
+                    WilyMechFistImpact.HEAP_HEIGHT
+                )
+            )
             val chunk = atlas.findRegion(WilyMechFistImpact.CHUNK_REGION)
             val chunkSize = WilyMechFistImpact.CHUNK_CELL_SIZE
-            for (i in 0 until CHUNK_FRAMES) chunkFrames.add(TextureRegion(chunk, i * chunkSize, 0, chunkSize, chunkSize))
+            for (i in 0 until CHUNK_FRAMES)
+                chunkFrames.add(TextureRegion(chunk, i * chunkSize, 0, chunkSize, chunkSize))
             val puff = atlas.findRegion(WilyMechFistImpact.PUFF_REGION)
             val puffSize = WilyMechFistImpact.PUFF_CELL_SIZE
-            for (i in 0 until WilyMechFistImpact.PUFF_BIG_FRAMES + WilyMechFistImpact.PUFF_SMALL_FRAMES)
-                puffFrames.add(TextureRegion(puff, i * puffSize, 0, puffSize, puffSize))
+            val puffCount = WilyMechFistImpact.PUFF_BIG_FRAMES + WilyMechFistImpact.PUFF_MID_FRAMES +
+                WilyMechFistImpact.PUFF_SMALL_FRAMES
+            for (i in 0 until puffCount) puffFrames.add(TextureRegion(puff, i * puffSize, 0, puffSize, puffSize))
         }
         super.init()
         addComponent(UpdatablesComponent({ delta -> update(delta) }))
@@ -151,7 +164,7 @@ class WilyMechFistRubble(services: MegaServices) : MegaGameEntity(services), ISp
 
     /**
      * The collar strip is drawn for the ground. A wall turns it a quarter turn, so its columns run up the right wall
-     * and down the left wall.
+     * and down the left wall. A heap has the same frames in a higher strip.
      */
     private fun placeCollar(index: Int, sprite: GameSprite) {
         val frame = impact.collarFrame(index)
@@ -164,10 +177,14 @@ class WilyMechFistRubble(services: MegaServices) : MegaGameEntity(services), ISp
         val stripStart = impact.collarCenter(index) - WilyMechFistImpact.COLLAR_WIDTH / 2f
         val column = if (facing == WilyMechImpactFacing.LEFT) WilyMechFistImpact.COLLAR_WIDTH - (to - stripStart)
         else from - stripStart
-        collarPart.setRegion(collarFrames[frame], column.toInt(), 0, width, WilyMechFistImpact.COLLAR_HEIGHT)
+        val isHeap = impact.collarIsHeap(index)
+        val height = if (isHeap) WilyMechFistImpact.HEAP_HEIGHT else WilyMechFistImpact.COLLAR_HEIGHT
+        val overSurface =
+            if (isHeap) WilyMechFistImpact.HEAP_OVER_SURFACE else WilyMechFistImpact.COLLAR_OVER_SURFACE
+        collarPart.setRegion((if (isHeap) heapFrames else collarFrames)[frame], column.toInt(), 0, width, height)
         sprite.setRegion(collarPart)
         val along = (from + to) / 2f
-        val out = WilyMechFistImpact.COLLAR_OVER_SURFACE - WilyMechFistImpact.COLLAR_HEIGHT / 2f
+        val out = overSurface - height / 2f
         val surface = impact.collarSurface(index)
         placeArt(
             sprite = sprite,
@@ -178,7 +195,7 @@ class WilyMechFistRubble(services: MegaServices) : MegaGameEntity(services), ISp
             },
             centerY = if (facing == WilyMechImpactFacing.UP) surface - out else along,
             width = width,
-            height = WilyMechFistImpact.COLLAR_HEIGHT
+            height = height
         )
         sprite.rotation = when (facing) {
             WilyMechImpactFacing.UP -> 0f
