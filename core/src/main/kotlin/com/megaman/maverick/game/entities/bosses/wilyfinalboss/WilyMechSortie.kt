@@ -8,7 +8,8 @@ import com.megaman.maverick.game.ConstVals
 /**
  * The head's sortie in stage 3 of phase 3: with the jaw plate open, the head shakes on the dock as its tell
  * ([SHAKE_DUR]), leaves it to one side ([DETACH_DUR]), sweeps a U through the room low enough to hit from the floor
- * ([SWEEP_DUR]), and flies back onto the neck ([REDOCK_DUR]). The veins stretch after it as tethers. Places are the head's body center, in tiles from the room's bottom left.
+ * ([SWEEP_DUR]), and flies back onto the neck ([REDOCK_DUR]). The veins stretch after it as tethers. Places are the
+ * head's body center, in tiles from the room's bottom left.
  */
 object WilyMechSortie {
 
