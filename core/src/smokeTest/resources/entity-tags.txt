@@ -44,6 +44,7 @@ blocks.SinkingLog: SinkingLog,Block
 blocks.SteamRoller: SteamRoller
 blocks.SwingingPlatform: SwingingPlatform,Block
 blocks.SwitchGate: SwitchGate,Block
+blocks.WilyArenaGround: WilyArenaGround,Block
 blocks.WilyArenaPlatform: WilyArenaPlatform,Block
 blocks.WoodCrate: WoodCrate,Block
 blocks.WoodPlank: WoodPlank,Block

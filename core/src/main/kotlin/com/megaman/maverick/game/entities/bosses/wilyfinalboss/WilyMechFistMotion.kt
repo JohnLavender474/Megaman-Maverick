@@ -9,7 +9,7 @@ enum class WilyMechSide { LEFT, RIGHT }
 
 /**
  * The heights a punch flies at: the low lane is ducked, or its top is jumped on ([WilyMechFistTop]); the high lane is
- * passed under, and its top is jumped on from a bump or a wall step.
+ * passed under, and its top is jumped on from a wall jump.
  */
 enum class WilyMechFistLane { LOW, HIGH }
 
@@ -42,7 +42,7 @@ object WilyMechFistMotion {
     const val DOWN_CENTER_IN_CELL_X = 23.5f
     const val DOWN_CENTER_IN_CELL_Y = 32f
 
-    /** The rest place: the cell at (2, 127), on the wall step, covering the wall from y 128 to 173. */
+    /** The rest place: the cell at (2, 127), covering the wall from y 128 to 173. */
     const val REST_X = 2f + SIDE_CENTER_IN_CELL_X
     const val REST_Y = 127f + SIDE_CENTER_IN_CELL_Y
 
@@ -54,8 +54,8 @@ object WilyMechFistMotion {
     const val MOVE_AWAY_Y = 17f + SIDE_CENTER_IN_CELL_Y
 
     /**
-     * The fist's bottom per lane: the high lane on the wall step (3 tiles up), the low lane 1 art px under the top of
-     * the bumps, so that its lowest art row is flush with them and with a crouched Mega Man on the floor (art y 192).
+     * The fist's bottom per lane: the high lane 2 tiles over the floor, the low lane 1 art px under the top of a
+     * crouched Mega Man on the floor (art y 192), so that its lowest art row is flush with him.
      * The damager ends [WilyMechFistTop.DAMAGER_BOTTOM_TRIM] higher, so he ducks it with 2 art px to spare. The top
      * line of a low fist is at art y 149, 59 over the floor: 3 more than his jump, inside the catch of the top.
      */
@@ -65,22 +65,21 @@ object WilyMechFistMotion {
     /** The art px of the knuckles that the wall or the floor covers on a stuck fist (`stuck_wall`, `stuck_floor`). */
     const val STUCK_DEPTH = 10f
 
-    /** The wall that a left fist's punch hits: the right wall at 15.75 tiles, or for the low lane the wall step. */
+    /**
+     * The wall that a left fist's punch hits: the right wall at 15.75 tiles, straight down to the floor, because the
+     * stand-up has smashed the wall steps.
+     */
     const val FAR_WALL_X = 252f
-    const val FAR_WALL_STEP_X = 240f
+
+    /** The center x of a left fist stuck in the far wall: the wall covers [STUCK_DEPTH] px of it. */
+    const val STUCK_CENTER_X = FAR_WALL_X + STUCK_DEPTH - FIST_LONG / 2f
 
     /** A slamming fist tracks Mega Man with its bottom 7 tiles over the room's bottom, between the walls. */
     const val SLAM_TRACK_BOTTOM_Y = 112f
     const val SLAM_MIN_X = 4f + FIST_SHORT / 2f
     const val SLAM_MAX_X = FAR_WALL_X - FIST_SHORT / 2f
 
-    /**
-     * A slam sticks in the highest ground within this many art px of the fist's center, to each side (not under its
-     * whole width, owner, 2026-12-22): Mega Man crouched beside a wall step (x 24 to 38, mirrored on the right) is under
-     * the fist and hit, which is not so if the step set the floor. The center reaches [SLAM_MIN_X] at the least, so the
-     * wall steps never count; a bump counts from 8 px of its edge, and the rest of the fist's width is drawn behind the
-     * tiles.
-     */
+    /** A slam sticks in the highest ground within this many art px of the fist's center, to each side. */
     const val SLAM_GROUND_PROBE = 8f
 
     fun mirrorX(x: Float, side: WilyMechSide) =
@@ -91,10 +90,6 @@ object WilyMechFistMotion {
         WilyMechFistLane.HIGH -> HIGH_LANE_BOTTOM_Y
         WilyMechFistLane.LOW -> LOW_LANE_BOTTOM_Y
     } - FIST_SHORT / 2f
-
-    /** The center x of a left fist stuck in the far wall on [lane]: the wall covers [STUCK_DEPTH] px of it. */
-    fun stuckCenterX(lane: WilyMechFistLane) =
-        (if (lane == WilyMechFistLane.LOW) FAR_WALL_STEP_X else FAR_WALL_X) + STUCK_DEPTH - FIST_LONG / 2f
 
     /** The center y of a down fist that tracks Mega Man before a slam. */
     fun slamTrackCenterY() = SLAM_TRACK_BOTTOM_Y - FIST_LONG / 2f

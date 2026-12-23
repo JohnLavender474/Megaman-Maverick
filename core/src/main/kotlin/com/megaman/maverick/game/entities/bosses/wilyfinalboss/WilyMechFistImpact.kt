@@ -23,7 +23,7 @@ enum class WilyMechImpactFacing { UP, LEFT, RIGHT }
  * its own height. A ground hit cuts the ground around the fist where its height changes: the part that stops the
  * fist, a lower part beside it (under the fist it gets a heap of rubble, [HEAP_REGION], high enough to fill the gap
  * under the knuckles, and one more large puff), and a higher part that the fist goes behind (only where the fist
- * overlaps it). A low hit on a wall has two segments: the wall step that stops the fist, and the wall over the step.
+ * overlaps it). A hit on a wall has one segment, which ends at the floor.
  *
  * Every slot is reused, the oldest first, and a hit takes no slot from the puffs and chunks that are still in the air
  * unless more than [PUFFS] or [CHUNKS] are live. No call allocates.
@@ -298,28 +298,18 @@ class WilyMechFistImpact {
         )
     }
 
-    /**
-     * A side fist with its center at art y [centerY] has hit the wall that faces [facing], and stopped at the art x
-     * [surface]: the wall, or the wall step in front of it.
-     */
-    fun hitWall(facing: WilyMechImpactFacing, surface: Float, centerY: Float) {
+    /** A side fist with its center at art y [centerY] has hit the wall that faces [facing]. */
+    fun hitWall(facing: WilyMechImpactFacing, centerY: Float) {
         startHit(
             facing = facing,
             center = centerY
         )
         val wall = if (facing == WilyMechImpactFacing.LEFT) WilyMechFistMotion.FAR_WALL_X
         else WilyMechPose.BODY_CELL_WIDTH - WilyMechFistMotion.FAR_WALL_X
-        val stepTop = WilyMechFistMotion.HIGH_LANE_BOTTOM_Y
-        if (abs(surface - wall) > 0.5f) addSegment(
-            surface = surface,
-            blockFrom = stepTop,
-            blockTo = floorTop,
-            isHeap = false
-        )
         addSegment(
             surface = wall,
             blockFrom = 0f,
-            blockTo = stepTop,
+            blockTo = floorTop,
             isHeap = false
         )
         burst(

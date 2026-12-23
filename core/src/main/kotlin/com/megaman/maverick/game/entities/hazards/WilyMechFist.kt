@@ -524,6 +524,28 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         placeBody()
     }
 
+    /**
+     * The stand-up has taken blocks out of the room's grounds: the rubble reads them again, so that its collar goes as
+     * far as the flat floor does. It clears the rubble's effects.
+     */
+    fun readGrounds() = rubble!!.impact.reset(
+        room = room,
+        grounds = grounds!!
+    )
+
+    /** The fist of the stand-up is down in the ground: the dust, the chunks and the rubble of a slam's hit. */
+    fun smashGround() {
+        check(state == WilyMechFistState.STAND_UP) { "$TAG: smashGround() in state $state" }
+        flightEnd.set(center)
+        hitSurface()
+    }
+
+    /** The fist of the stand-up comes out of the ground: the burst of a slam's pull-out. */
+    fun liftFromGround() {
+        check(state == WilyMechFistState.STAND_UP) { "$TAG: liftFromGround() in state $state" }
+        rubble!!.impact.pullOut()
+    }
+
     /** The stand-up is over: the fist has powered on and rests with a steady glow, so it hurts and takes damage. */
     fun startFight() {
         check(state == WilyMechFistState.STAND_UP) { "$TAG: startFight() in state $state" }
@@ -654,7 +676,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 windUp()
                 if (stateTimer.isFinished()) launch(
                     state = WilyMechFistState.FLY,
-                    x = mirrorX(WilyMechFistMotion.stuckCenterX(lane)),
+                    x = mirrorX(WilyMechFistMotion.STUCK_CENTER_X),
                     y = WilyMechFistMotion.laneCenterY(lane)
                 )
             }
@@ -936,7 +958,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /**
      * The art y of the highest ground top under a down fist with its center at [artX],
-     * [WilyMechFistMotion.SLAM_GROUND_PROBE] to each side: the floor or a bump.
+     * [WilyMechFistMotion.SLAM_GROUND_PROBE] to each side.
      */
     private fun floorTopUnder(artX: Float): Float {
         val half = WilyMechFistMotion.SLAM_GROUND_PROBE
@@ -986,7 +1008,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /**
      * Tells the rubble where the fist went in: the surface is [WilyMechFistMotion.STUCK_DEPTH] inside the fist's far
-     * end. A down fist is in the ground; a side fist is in the far wall, or in the wall step in front of it.
+     * end. A down fist is in the ground; a side fist is in the far wall.
      */
     private fun hitSurface() {
         val reach = WilyMechFistMotion.FIST_LONG / 2f - WilyMechFistMotion.STUCK_DEPTH
@@ -999,13 +1021,11 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
             side == WilyMechSide.LEFT -> impact.hitWall(
                 facing = WilyMechImpactFacing.LEFT,
-                surface = flightEnd.x + reach,
                 centerY = flightEnd.y
             )
 
             else -> impact.hitWall(
                 facing = WilyMechImpactFacing.RIGHT,
-                surface = flightEnd.x - reach,
                 centerY = flightEnd.y
             )
         }

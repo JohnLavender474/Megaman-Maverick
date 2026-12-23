@@ -258,12 +258,26 @@ stateDiagram-v2
   pause point can be outside the room), on a pop and at a defeat. The explosion plays 0.45 s and hurts only for its
   first 0.2 s. One looped hum plays while any launched orb flies, in phases 2 and 3; a defeat or a phase change stops
   it.
-- The phase 2 to 3 transition is the stand-up (`WilyMechStandUp`, about 7 s): the capsule drifts to the dock, the mech
+- The phase 2 to 3 transition is the stand-up (`WilyMechStandUp`, about 8 s): the capsule drifts to the dock, the mech
   rises in 3 heaves with a shake each, the neck meets the capsule, the veins grow out from the head and plug in with a
-  spark, the light steps up (rim, half, lit) with one short white screen flash at lit, the fists smash the two
-  `WilyArenaPlatform`s and return to rest, and the jaw plate closes while the fists power on; then the phase 3 bar starts and the fists are live. The boss is in phase 3 from the stand-up's start, with every
-  fixture off; no lock, no controller change, no music call (owner, 2026-12-18). The flash is a `FOREGROUND` sprite over
+  spark, the light steps up (rim, half, lit) with one short white screen flash at lit, the fists smash the
+  room flat and return to rest, and the jaw plate closes while the fists power on; then the phase 3 bar starts and the
+  fists are live. The boss is in phase 3 from the stand-up's start, with every fixture off; no lock, no
+  controller change, no music call (owner, 2026-12-18). The flash is a `FOREGROUND` sprite over
   the game camera's view.
+- The smash (owner, 2026-12-23): phase 3 is fought in a perfect rectangle, a flat floor and straight walls. Both fists
+  go in step: they rise knuckles down (from 5.6 s), fall through the two `WilyArenaPlatform`s (6.1 s) on down into the
+  floor, where the bumps beside them break (6.24 s), hop over to the walls and come down there, where the wall steps
+  break (6.81 s), and are back at rest at 7.31 s. The two ground hits have the dust, chunks and rubble of a slam and the
+  mech's shake; the platform hit has none, because the level takes no shake while another one runs. Whoever stands on
+  something that breaks drops to the floor unhurt.
+  - The bumps and the wall steps are `WilyArenaGround` blocks, drawn as the map tiles that they replace. The map has the
+    flat floor and the wall under and behind them, in art and in collision.
+  - Each blow breaks what is live in the room at that moment (`updateSmash`); no block is kept, so a platform that is
+    gone already changes nothing. At the first ground hit the boss also drops all but the floor from its grounds
+    (`keepFloorGround`), which the fists read live and their rubble reads again (`WilyMechFist.readGrounds`).
+  - After a death everything is back: the blocks' spawners bring them back once the room has been out of the camera, and
+    the boss's next spawn fills its grounds from the map again. The fight restarts at the spawner's start phase.
 - The fists of the stand-up are the fight's fists (owner, 2026-12-22: no swap): both
   `WilyMechFist`s spawn hidden at its start, and from the rise on
   the boss places them each tick of `STAND_UP` (`placeStandUpFists`:
@@ -274,12 +288,12 @@ stateDiagram-v2
   knuckle gems and no glow (`fist/off`, `fist_down/off`, the `fist_piece` art, all made from the lit art by one
   palette map). A fist that looks dormant hurts nobody, takes no damage and has no top; the bright fist with a steady
   glow does all three. The fists of the stand-up stay dormant in the lit mech and for the smash: the mech swings them
-  as dead weights, so nobody is hit in the transition, on a platform or under it. A replacement's pieces are dormant
+  as dead weights, so nobody is hit in the transition, on a block or under a fist. A replacement's pieces are dormant
   too.
 - The power-on beat is the same for both: the jet sound, and the rocket coughs (the short flame frames, a rattle of
   1 art px) while a white band sweeps from the rocket to the knuckles in 0.18 s and leaves the lit art behind it;
   then the glow sputters, and at the end of the beat it burns steadily and the fist is live. The fist is harmless for
-  the whole beat. In the stand-up it runs for the 0.5 s in which the jaw plate closes (6.6 to 7.1 s, both fists in
+  the whole beat. In the stand-up it runs for the 0.5 s in which the jaw plate closes (7.31 to 7.81 s, both fists in
   step); a replacement's runs from 1.2 to 1.52 s, through its drop and recoil. The time at which a fist is live did
   not change.
 - Phase 3: the capsule docks as the head of the mech (`WilyMechPose.dockedHeadCenter`) and stays there. The plate of a
@@ -345,8 +359,8 @@ stateDiagram-v2
     beside it (the floor beside a bump) has its own collar; under the fist that is a heap (`impact_heap`), at least
     9 art px high, which fills the 6 art px between the knuckles and the floor, with one more big puff. A higher part
     that the fist goes behind (a bump or a wall step beside the hit) has a collar on its top, only where the fist
-    overlaps it. A low hit on a wall has two: one on the wall step that stops the fist, one on the wall over the
-    step, where the knuckles end 2 art px short of the wall.
+    overlaps it. The stand-up flattens the room before the first launch, so in play each ground hit has one part. A
+    hit on a wall has one collar, which ends at the floor.
   - Each fist has its own rubble entity, so the hits of two fists never take each other's slots. It runs on its own
     clock, also in a freeze of the boss; it goes on a level reset, and after its fist is gone (destroyed, defeat,
     player death) once its last piece has gone. The art turns only in quarter turns.
@@ -357,10 +371,11 @@ stateDiagram-v2
   wall, so good play never costs the head window.
 - The open, docked head is reached from the walls, or from the top of the stuck fist. The enclosure is art y 54
   to 94, and whole side barrels cover it down to y 79, so a buster shot from the side needs its center at y 82 to 96
-  (57 to 96 with a broken barrel). From the wall step (y 176) a jump rises 3.5 tiles and the shot is at y 109: too low. One
-  wall jump more (2.5 tiles) and a shot from the wall slide or the air hits. The top of the fist that sticks in the
-  wall on the high lane is at y 132, one jump over the wall step: a shot from there is too low (y 121), and one in a
-  jump from there hits. So in each card that opens the plate over
+  (57 to 96 with a broken barrel). A jump from the floor
+  rises 3.5 tiles and its shot is at y 141, one wall jump (2.5 tiles) brings it to y 101: both too low. The second wall
+  jump passes the height and a shot in it hits, about 0.8 s after the jump from the floor. The top of the fist that
+  sticks in the wall on the high lane is at y 132, one wall jump over the floor: a shot from there is too low (y 121),
+  and one in a jump from there hits. So in each card that opens the plate over
   the docked head no fist that hurts is on a wall: the punch and plate has one stuck (harmless) and one moved
   away, and the mouth orbs move both away. The moved-away place leaves 26 art px free at the wall, and its bottom
   (y 63) is over that line of fire.
@@ -441,7 +456,7 @@ stateDiagram-v2
   covers the whole fist; the damager leaves out the top 8 art px (the band) and the lowest 3.
   - The catch: Mega Man's jump rises 56 art px, and the top of a low fist is 59 over the floor. A player in the air,
     at or after the top of his jump, with his feet in the band and over the block, is set on the top. From the floor
-    the jump starts 0.24 to 0.44 s before the fist reaches him; from a bump the window is twice as long.
+    the jump starts 0.24 to 0.44 s before the fist reaches him.
   - It is stood on while a side fist rests, tells, flies, lines up, rams level, is stuck, and returns, and never
     higher than at rest: a rider then passes under the head's barrels, and no fist carries him to the ceiling. It is
     not stood on in the stand-up, as a replacement before it rests, while it moves away or has moved away, in a turn,
@@ -459,10 +474,10 @@ stateDiagram-v2
   turn, the stand-up and a replacement show none (the last two are dormant). A down fist warns on its whole body. The frames are made from the
   lit art by a palette map.
 - The way out of a fist: on the floor, the low lane (bottom at art y 193, its damager at 190) is ducked with 2 art px
-  to spare, or its top is jumped on; from a bump (y 192) or the wall step the top of either lane is jumped on. The high
-  lane passes over Mega Man on the floor. From a wall, he drops off under a level ram. A dive is not ducked: he leaves its landing place,
-  best away from the fist's wall. In the far corner he jumps up from the wall step: the fist's top is at art y 148 when
-  it reaches the step, so a player higher on that wall is out of its reach too.
+  to spare, or its top is jumped on; the top of the high lane is reached from a wall jump. The high lane
+  passes over Mega Man on the floor. From a wall, he drops off under a level ram. A dive is not ducked: he leaves its
+  landing place, best away from the fist's wall. In the far corner he climbs the wall with one wall jump: the fist's top
+  is at art y 148 when it reaches his column, so a player higher on that wall is out of its reach.
 - A destroyed fist (`WilyMechFist.explode()`: no health left, or the boss calls it at the mech's defeat) shakes the
   screen 0.15 s and blasts: the explosion at its center, then 3 more of half its size (`ConstKeys.SIZE`) over its
   body 0.06 s apart. Every blast is harmless
@@ -486,8 +501,9 @@ stateDiagram-v2
   in the open part of the hole (over the hatch) and its rows under the socket, so the lower lip covers it on its way
   out; it moves sideways only when it is under the socket. The clamped pieces equal the dormant fist (`fist/off`, frame 1)
   pixel for pixel: only the lower cube's top row is closed with outline, and the skull cube draws over it. A change of
-  the fist's lit frame needs the pieces cut again and the dormant art made again. The separate pieces stay inside x 4 to 63 and above y 172: off the wall (x 4) and the
-  wall step (y 176). It hurts nobody and takes no damage until it rests
+  the fist's lit frame needs the pieces cut again and the dormant art made again. The separate pieces
+  stay inside x 4 to 63 and above y 172: off the wall
+  (x 4). It hurts nobody and takes no damage until it rests
   and glows. The vein tell can start while it comes out, but the card is dealt only once it rests. A punch chained into the
   plate waits until both fists are present; cubes and plain punches go in turn until then. With no fist, the cubes and
   the mouth orbs take turns, so the boss never waits for a fist.
@@ -501,8 +517,7 @@ stateDiagram-v2
   level (the body and head overlays, the plate strip and its seam sparks), changes only at an idle start, under 3
   harmless blasts on the body and a shake.
 - A slam: the fist on Mega Man's side turns knuckles down, rises and tracks him, holds (the aim locks), slams into the
-  highest ground within 8 art px of its center (`SLAM_GROUND_PROBE`; not its whole width, so that Mega Man crouched
-  beside a wall step is under it: the wall steps never count, a bump counts from 8 px of its edge) and sticks there.
+  highest ground within 8 art px of its center (`SLAM_GROUND_PROBE`) and sticks there.
   The other fist moves away for a plain slam. In a slam + punch
   the other fist punches the emptied wall 0.5 s after the slam starts, and the slam fist stays stuck until that punch
   has returned.
