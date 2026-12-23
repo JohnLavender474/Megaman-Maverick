@@ -1,0 +1,963 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="242" height="35" tilewidth="32" tileheight="32" infinite="0" nextlayerid="20" nextobjectid="160">
+ <tileset firstgid="1" source="../tsx/sandy_pipes.tsx"/>
+ <tileset firstgid="49" source="../tsx/Tileset1.tsx"/>
+ <layer id="1" name="tiles1" width="242" height="35">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,37,36,0,0,0,0,0,0,0,0,0,0,0,0,37,36,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,37,36,0,0,0,0,0,0,0,0,0,0,0,0,37,36,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,45,44,0,0,0,0,0,0,0,0,0,0,0,0,45,44,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,45,44,0,0,0,0,0,0,0,0,0,0,0,0,45,44,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,36,37,0,0,0,0,0,0,0,0,0,0,0,0,36,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,37,36,0,0,0,0,0,0,0,0,0,0,0,0,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,0,0,0,0,0,0,0,0,0,0,0,0,37,36,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,44,45,0,0,0,0,0,0,0,0,0,0,0,0,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,0,0,0,0,0,0,0,0,0,0,0,0,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,44,45,44,45,44,0,0,0,0,0,0,0,0,0,0,0,0,45,44,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,36,37,0,0,0,0,0,0,0,0,0,0,0,0,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,0,0,0,0,0,0,0,0,0,0,0,0,37,36,37,36,37,36,37,36,0,0,0,0,15,0,0,0,0,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,0,0,0,0,0,0,0,0,0,0,0,0,36,37,36,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,36,37,36,0,0,0,0,0,0,0,0,0,0,0,0,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,0,0,0,0,0,0,0,0,0,0,0,0,36,37,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,0,0,0,0,0,0,0,0,0,0,0,0,44,45,44,45,44,45,44,45,44,45,44,45,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,45,44,0,0,0,0,0,0,0,0,0,0,0,0,45,44,45,44,45,44,45,44,0,0,0,0,15,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,45,44,45,44,45,44,45,44,45,44,45,0,0,0,0,0,0,0,0,0,0,0,0,44,45,44,45,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,44,45,44,0,0,0,0,0,0,0,0,0,0,0,0,45,44,45,44,45,44,45,44,0,0,0,44,45,0,0,0,0,0,0,44,45,44,45,0,0,0,0,0,0,0,0,0,0,0,0,44,45,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,36,37,0,0,0,0,0,0,0,0,0,0,0,0,36,37,36,37,36,37,36,37,36,37,36,37,0,0,0,0,0,0,0,0,0,0,0,37,36,37,0,0,0,0,0,0,0,0,0,0,0,0,36,37,36,37,36,37,36,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,23,0,0,0,0,0,0,0,0,0,0,0,0,0,0,23,37,36,37,36,37,36,37,36,37,36,37,0,0,0,0,0,0,0,0,0,0,0,0,36,37,36,37,36,37,36,37,0,0,34,35,34,35,34,35,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,36,37,36,37,0,0,0,0,0,0,0,0,0,0,0,0,36,37,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,44,45,0,0,0,0,0,0,0,0,0,0,0,0,44,45,44,45,44,45,44,45,44,45,44,45,0,0,0,0,0,0,0,0,0,0,0,45,44,45,0,0,0,0,0,0,0,0,0,0,0,0,44,45,44,45,44,45,44,45,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,45,44,45,44,45,44,45,44,45,44,45,0,0,0,0,0,0,0,0,0,0,0,0,44,45,44,45,44,45,44,45,0,0,0,0,0,0,0,0,34,35,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,44,45,44,45,0,0,0,0,0,0,0,0,0,0,0,0,44,45,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,36,37,0,0,0,0,0,0,0,0,0,0,0,0,36,37,36,37,36,37,36,37,36,37,36,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,37,36,37,36,37,36,37,36,37,36,37,0,0,0,0,0,0,0,0,0,0,0,0,36,37,36,37,36,37,36,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,36,37,36,37,36,37,0,0,0,0,0,0,0,0,0,0,0,0,36,37,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,44,45,0,0,0,0,0,0,0,0,0,0,0,0,44,45,44,45,44,45,44,45,44,45,44,45,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,44,45,0,0,0,0,0,0,0,0,0,0,0,0,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,23,0,0,0,0,23,5,34,35,34,0,0,0,0,44,45,23,0,0,0,47,45,44,45,44,45,44,45,44,45,44,45,0,0,0,0,0,0,0,0,0,0,0,0,44,45,44,45,44,45,44,45,0,0,0,0,0,0,0,0,0,0,0,0,0,0,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,0,0,0,34,35,34,35,34,35,34,35,34,35,44,45,0,0,0,0,0,0,0,0,0,0,0,0,44,45,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,36,37,0,0,0,0,0,0,0,0,0,0,0,0,36,37,36,37,36,37,36,37,36,37,36,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,36,0,0,0,0,0,0,0,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,15,0,0,0,0,15,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,34,35,34,35,34,35,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,36,37,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,44,45,0,0,0,0,0,0,0,0,0,0,0,0,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,0,0,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,0,0,44,45,44,45,44,45,44,45,5,5,0,0,0,0,0,0,0,0,0,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,15,0,0,0,0,47,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,44,45,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,36,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,0,0,36,37,36,37,36,37,36,37,5,5,0,0,0,0,0,0,0,0,0,37,36,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,37,36,37,36,37,23,0,0,0,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,37,36,37,36,37,36,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,37,36,37,36,37,36,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,36,37,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,44,45,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,0,0,0,0,0,0,0,0,0,0,44,45,44,45,44,45,0,0,44,0,0,45,44,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,45,44,45,44,45,47,0,0,0,0,0,5,0,0,0,0,0,0,0,44,45,0,0,0,0,0,0,0,0,0,0,0,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,0,0,0,0,0,0,0,0,0,45,44,45,44,45,44,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,45,44,45,44,0,0,0,0,0,0,0,0,0,0,0,0,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,36,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,37,36,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,36,37,36,0,0,0,0,0,0,0,0,0,36,37,36,37,36,37,0,0,36,0,0,37,36,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,0,0,0,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,37,36,37,36,0,0,0,0,0,0,0,0,0,0,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,23,0,0,0,0,0,0,0,0,0,0,0,0,0,45,44,45,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,44,45,44,0,0,0,0,0,0,0,0,0,44,45,44,45,44,45,44,45,44,45,44,45,44,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,45,44,45,44,0,0,45,0,0,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,0,0,0,0,0,0,0,0,0,0,0,0,0,0,37,36,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,37,36,37,36,0,0,37,0,0,36,37,36,37,36,37,36,37,36,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,0,0,0,0,0,0,0,0,0,0,44,45,44,45,44,45,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,44,45,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <objectgroup id="2" name="game_rooms">
+  <object id="1" name="hall_1" x="7104" y="256" width="512" height="448"/>
+  <object id="2" name="loaned_crate" x="6496" y="320" width="608" height="448"/>
+  <object id="3" name="hall_2" x="5984" y="128" width="512" height="448"/>
+  <object id="4" name="hold_the_door" x="5248" y="256" width="736" height="448"/>
+  <object id="5" name="hall_3" x="4736" y="256" width="512" height="448"/>
+  <object id="6" name="stepping_stone" x="3616" y="256" width="1120" height="448"/>
+  <object id="7" name="hall_4" x="3104" y="128" width="512" height="448"/>
+  <object id="8" name="spend_one" x="2304" y="288" width="800" height="448"/>
+  <object id="9" name="hall_5" x="1792" y="192" width="512" height="448"/>
+  <object id="10" name="crate_raft" x="1088" y="352" width="704" height="448"/>
+  <object id="11" name="hall_6" x="576" y="320" width="512" height="448"/>
+ </objectgroup>
+ <objectgroup id="3" name="backgrounds">
+  <object id="12" name="UndergroundPipes" x="0" y="1088" width="32" height="32"/>
+ </objectgroup>
+ <objectgroup id="4" name="blocks">
+  <object id="13" x="3104" y="128" width="512" height="64">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="14" x="5984" y="128" width="512" height="64">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="15" x="1792" y="192" width="512" height="64">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="16" x="3104" y="192" width="64" height="192">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="17" x="3552" y="192" width="64" height="192">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="18" x="5984" y="192" width="64" height="192">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="19" x="6432" y="192" width="64" height="192">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="20" x="1792" y="256" width="64" height="192">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="21" x="2240" y="256" width="64" height="192">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="22" x="3616" y="256" width="2368" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="23" x="7104" y="256" width="512" height="64">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="24" x="2304" y="288" width="800" height="64">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="25" x="3616" y="288" width="1696" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="26" x="5888" y="288" width="96" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="27" x="576" y="320" width="512" height="64">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="28" x="3616" y="320" width="192" height="64">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="29" x="4096" y="320" width="704" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="30" x="5184" y="320" width="128" height="192">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="31" x="5952" y="320" width="32" height="64">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="32" x="6496" y="320" width="672" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="33" x="7552" y="320" width="64" height="384">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="34" x="1088" y="352" width="320" height="224">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="35" x="1408" y="352" width="384" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="36" x="2304" y="352" width="192" height="96">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="37" x="2496" y="352" width="128" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="38" x="4448" y="352" width="352" height="160">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="39" x="6496" y="352" width="192" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="40" x="6784" y="352" width="64" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="41" x="7040" y="352" width="128" height="160">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="42" x="576" y="384" width="64" height="384">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="43" x="1024" y="384" width="64" height="192">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="44" x="1760" y="384" width="32" height="64">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="45" x="5312" y="384" width="128" height="128">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="46" x="5504" y="384" width="64" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="47" x="5632" y="384" width="64" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="48" x="6976" y="448" width="64" height="64">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="49" x="2560" y="480" width="32" height="128">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="50" x="2592" y="480" width="32" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="51" x="3008" y="480" width="768" height="64">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="52" x="4000" y="480" width="96" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="53" x="4224" y="480" width="64" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="54" x="5888" y="480" width="800" height="96">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="55" x="6784" y="480" width="192" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="56" x="2816" y="512" width="192" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="57" x="5600" y="512" width="288" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="58" x="1408" y="544" width="224" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="59" x="1696" y="544" width="672" height="96">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="60" x="2432" y="544" width="128" height="64">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="61" x="2592" y="544" width="96" height="64">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="62" x="3040" y="544" width="736" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="63" x="5792" y="544" width="96" height="160">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="64" x="3040" y="576" width="64" height="160">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="65" x="3616" y="576" width="160" height="128">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="66" x="5888" y="576" width="96" height="128">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="67" x="6496" y="576" width="128" height="192">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="68" x="6624" y="576" width="96" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="69" x="2688" y="608" width="192" height="128">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="70" x="2944" y="608" width="32" height="128">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="71" x="4224" y="608" width="64" height="96">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="72" x="4640" y="608" width="864" height="96">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="73" x="7008" y="608" width="544" height="96">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="74" x="1696" y="640" width="96" height="160">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="75" x="2304" y="640" width="96" height="96">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="76" x="3776" y="640" width="448" height="64">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="77" x="4288" y="640" width="256" height="64">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="78" x="5504" y="640" width="288" height="64">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="79" x="6944" y="640" width="64" height="128">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="80" x="640" y="672" width="608" height="96">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="81" x="2880" y="672" width="64" height="64">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="82" x="2976" y="672" width="64" height="64">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="83" x="4544" y="672" width="96" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="84" x="6688" y="672" width="32" height="96">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="85" x="6784" y="672" width="160" height="96">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="86" x="2400" y="704" width="288" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="87" x="7008" y="704" width="96" height="64">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="88" x="1248" y="736" width="32" height="64">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="89" x="1600" y="736" width="96" height="64">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="90" x="6624" y="736" width="64" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="91" x="6720" y="736" width="64" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="92" x="1088" y="768" width="160" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="93" x="1280" y="768" width="320" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="94" x="3936" y="320" width="32" height="256">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="fixture_labels" value="no_side_touchie"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="95" x="4416" y="352" width="32" height="160">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="fixture_labels" value="no_side_touchie"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="96" x="3776" y="480" width="32" height="160">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="fixture_labels" value="no_side_touchie"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="97" x="4288" y="480" width="32" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="fixture_labels" value="no_side_touchie"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="98" x="1248" y="672" width="32" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="fixture_labels" value="no_side_touchie"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="99" name="CollideDownOnlyBlock" x="5568" y="384" width="64" height="16">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="100" name="CollideDownOnlyBlock" x="5696" y="416" width="64" height="16">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="101" name="PushableBlock" x="4032" y="416" width="64" height="64">
+   <properties>
+    <property name="spawn_room" value="stepping_stone"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="102" name="PushableBlock" x="2816" y="448" width="64" height="64">
+   <properties>
+    <property name="spawn_room" value="spend_one"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="103" name="PushableBlock" x="5824" y="448" width="64" height="64">
+   <properties>
+    <property name="spawn_room" value="hold_the_door"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="104" name="PushableBlock" x="1408" y="480" width="64" height="64">
+   <properties>
+    <property name="spawn_room" value="crate_raft"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="105" name="PushableBlock" x="6912" y="416" width="64" height="64">
+   <properties>
+    <property name="spawn_room" value="loaned_crate"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="106" name="PushableBlock" x="2816" y="544" width="64" height="64">
+   <properties>
+    <property name="spawn_room" value="spend_one"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="107" name="PushableBlock" x="4448" y="576" width="64" height="64">
+   <properties>
+    <property name="spawn_room" value="stepping_stone"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="108" name="PushableBlock" x="2944" y="448" width="64" height="64">
+   <properties>
+    <property name="spawn_room" value="spend_one"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="109" name="FeetRiseSinkBlock" x="2960" y="640" width="96" height="16">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="fall" type="float" value="3"/>
+    <property name="fixture_labels" value="no_projectile_collision"/>
+    <property name="max" type="float" value="0"/>
+    <property name="min" type="float" value="0.25"/>
+    <property name="rise" type="float" value="3"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="110" name="FeetRiseSinkBlock" x="6608" y="704" width="96" height="16">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="fall" type="float" value="3"/>
+    <property name="fixture_labels" value="no_projectile_collision"/>
+    <property name="max" type="float" value="0"/>
+    <property name="min" type="float" value="0.25"/>
+    <property name="rise" type="float" value="3"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="113" name="SwitchGate" x="3744" y="384" width="64" height="96">
+   <properties>
+    <property name="key" type="int" value="7"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="114" name="SwitchGate" x="6784" y="384" width="64" height="96">
+   <properties>
+    <property name="key" type="int" value="1"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="115" name="SwitchGate" x="5632" y="416" width="64" height="96">
+   <properties>
+    <property name="key" type="int" value="3"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="116" name="SwitchGate" x="2432" y="448" width="64" height="96">
+   <properties>
+    <property name="key" type="int" value="9"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="117" name="SwitchGate" x="1216" y="576" width="64" height="96">
+   <properties>
+    <property name="key" type="int" value="11"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="121" name="SwitchGate" x="5504" y="288" width="64" height="96">
+   <properties>
+    <property name="key" type="int" value="4"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="122" name="SwitchGate" x="6624" y="384" width="64" height="96">
+   <properties>
+    <property name="key" type="int" value="2"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="123" name="SwitchGate" x="4224" y="512" width="64" height="96">
+   <properties>
+    <property name="key" type="int" value="8"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="124" name="SwitchGate" x="2560" y="608" width="64" height="96">
+   <properties>
+    <property name="key" type="int" value="10"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="126" name="SwitchGate" x="5600" y="544" width="64" height="96">
+   <properties>
+    <property name="key" type="int" value="5"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="128" name="SwitchGate" x="5376" y="512" width="64" height="96">
+   <properties>
+    <property name="key" type="int" value="6"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="140" name="LadderTop" x="3968" y="480" width="32" height="8">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="142" name="LadderTop" x="2688" y="544" width="64" height="8">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="143" name="PushableBlock" x="6832" y="608" width="64" height="64">
+   <properties>
+    <property name="spawn_room" value="loaned_crate"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="5" name="children">
+ </objectgroup>
+ <objectgroup id="6" name="specials">
+  <object id="111" name="FloorButton" x="3000" y="656" width="16" height="16">
+   <properties>
+    <property name="key" type="int" value="9"/>
+    <property name="spawn_room" value="spend_one"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="112" name="FloorButton" x="1256" y="720" width="16" height="16">
+   <properties>
+    <property name="key" type="int" value="11"/>
+    <property name="spawn_room" value="crate_raft"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="118" name="FloorButton" x="4136" y="624" width="16" height="16">
+   <properties>
+    <property name="key" type="int" value="8"/>
+    <property name="spawn_room" value="stepping_stone"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="119" name="FloorButton" x="5544" y="624" width="16" height="16">
+   <properties>
+    <property name="key" type="int" value="4"/>
+    <property name="spawn_room" value="hold_the_door"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="120" name="FloorButton" x="6648" y="720" width="16" height="16">
+   <properties>
+    <property name="key" type="int" value="2"/>
+    <property name="spawn_room" value="loaned_crate"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="125" name="FloorButton" x="5448" y="592" width="16" height="16">
+   <properties>
+    <property name="key" type="int" value="5"/>
+    <property name="spawn_room" value="hold_the_door"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="127" name="FloorButton" x="5752" y="624" width="16" height="16">
+   <properties>
+    <property name="key" type="int" value="6"/>
+    <property name="spawn_room" value="hold_the_door"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="139" name="Ladder" x="3968" y="480" width="32" height="160"/>
+  <object id="141" name="Ladder" x="2688" y="544" width="64" height="64"/>
+  <object id="144" name="FloorButton" x="6920" y="656" width="16" height="16">
+   <properties>
+    <property name="key" type="int" value="1"/>
+    <property name="spawn_room" value="loaned_crate"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="145" name="FloorButton" x="5832" y="496" width="16" height="16">
+   <properties>
+    <property name="key" type="int" value="3"/>
+    <property name="spawn_room" value="hold_the_door"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="146" name="FloorButton" x="4608" y="656" width="16" height="16">
+   <properties>
+    <property name="key" type="int" value="7"/>
+    <property name="spawn_room" value="stepping_stone"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="147" name="FloorButton" x="2600" y="528" width="16" height="16">
+   <properties>
+    <property name="key" type="int" value="10"/>
+    <property name="spawn_room" value="spend_one"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="7" name="hazards">
+  <object id="129" name="Spike" x="1280" y="736" width="32" height="32">
+   <properties>
+    <property name="gravity_on" type="bool" value="false"/>
+    <property name="region" value="Spike7"/>
+   </properties>
+  </object>
+  <object id="130" name="Spike" x="1312" y="736" width="32" height="32">
+   <properties>
+    <property name="gravity_on" type="bool" value="false"/>
+    <property name="region" value="Spike7"/>
+   </properties>
+  </object>
+  <object id="131" name="Spike" x="1344" y="736" width="32" height="32">
+   <properties>
+    <property name="gravity_on" type="bool" value="false"/>
+    <property name="region" value="Spike7"/>
+   </properties>
+  </object>
+  <object id="132" name="Spike" x="1376" y="736" width="32" height="32">
+   <properties>
+    <property name="gravity_on" type="bool" value="false"/>
+    <property name="region" value="Spike7"/>
+   </properties>
+  </object>
+  <object id="133" name="Spike" x="1408" y="736" width="32" height="32">
+   <properties>
+    <property name="gravity_on" type="bool" value="false"/>
+    <property name="region" value="Spike7"/>
+   </properties>
+  </object>
+  <object id="134" name="Spike" x="1440" y="736" width="32" height="32">
+   <properties>
+    <property name="gravity_on" type="bool" value="false"/>
+    <property name="region" value="Spike7"/>
+   </properties>
+  </object>
+  <object id="135" name="Spike" x="1472" y="736" width="32" height="32">
+   <properties>
+    <property name="gravity_on" type="bool" value="false"/>
+    <property name="region" value="Spike7"/>
+   </properties>
+  </object>
+  <object id="136" name="Spike" x="1504" y="736" width="32" height="32">
+   <properties>
+    <property name="gravity_on" type="bool" value="false"/>
+    <property name="region" value="Spike7"/>
+   </properties>
+  </object>
+  <object id="137" name="Spike" x="1536" y="736" width="32" height="32">
+   <properties>
+    <property name="gravity_on" type="bool" value="false"/>
+    <property name="region" value="Spike7"/>
+   </properties>
+  </object>
+  <object id="138" name="Spike" x="1568" y="736" width="32" height="32">
+   <properties>
+    <property name="gravity_on" type="bool" value="false"/>
+    <property name="region" value="Spike7"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="8" name="sensors">
+ </objectgroup>
+ <objectgroup id="9" name="enemies">
+ </objectgroup>
+ <objectgroup id="10" name="items">
+  <object id="148" name="Life" x="2640" y="672" width="32" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="11" name="player">
+  <object id="149" name="0" x="7424" y="576" width="32" height="32">
+   <properties>
+    <property name="facing" value="left"/>
+   </properties>
+  </object>
+  <object id="150" name="1" x="7040" y="576" width="32" height="32">
+   <properties>
+    <property name="facing" value="left"/>
+   </properties>
+  </object>
+  <object id="151" name="2" x="6304" y="448" width="32" height="32">
+   <properties>
+    <property name="facing" value="left"/>
+   </properties>
+  </object>
+  <object id="152" name="3" x="5920" y="448" width="32" height="32">
+   <properties>
+    <property name="facing" value="left"/>
+   </properties>
+  </object>
+  <object id="153" name="4" x="5056" y="576" width="32" height="32">
+   <properties>
+    <property name="facing" value="left"/>
+   </properties>
+  </object>
+  <object id="154" name="5" x="4672" y="576" width="32" height="32">
+   <properties>
+    <property name="facing" value="left"/>
+   </properties>
+  </object>
+  <object id="155" name="6" x="3424" y="448" width="32" height="32">
+   <properties>
+    <property name="facing" value="left"/>
+   </properties>
+  </object>
+  <object id="156" name="7" x="3040" y="448" width="32" height="32">
+   <properties>
+    <property name="facing" value="left"/>
+   </properties>
+  </object>
+  <object id="157" name="8" x="2112" y="512" width="32" height="32">
+   <properties>
+    <property name="facing" value="left"/>
+   </properties>
+  </object>
+  <object id="158" name="9" x="1728" y="512" width="32" height="32">
+   <properties>
+    <property name="facing" value="left"/>
+   </properties>
+  </object>
+  <object id="159" name="10" x="896" y="640" width="32" height="32">
+   <properties>
+    <property name="facing" value="left"/>
+   </properties>
+  </object>
+ </objectgroup>
+</map>
