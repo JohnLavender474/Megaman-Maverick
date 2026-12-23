@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="18" height="18" tilewidth="32" tileheight="32" infinite="0" nextlayerid="9" nextobjectid="17">
+ <tileset firstgid="1" source="../tsx/Tileset1.tsx"/>
+ <layer id="8" name="tiles" width="18" height="18">
+  <data encoding="csv">
+175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,
+175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,
+175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,
+175,175,0,0,0,0,0,0,0,0,0,0,0,0,0,0,175,175,
+175,175,0,0,0,0,0,0,0,0,0,0,0,0,0,0,175,175,
+175,175,0,0,0,0,175,0,0,0,0,0,0,0,0,0,175,175,
+175,175,0,0,0,0,175,175,175,175,175,143,143,143,143,143,175,175,
+175,175,0,0,0,0,0,0,0,0,0,0,0,0,0,0,175,175,
+175,175,0,0,0,0,0,0,0,0,0,0,0,0,0,0,175,175,
+175,175,0,0,0,0,175,0,0,0,0,0,0,0,0,0,175,175,
+175,175,0,0,0,0,175,175,175,175,175,143,143,143,143,143,175,175,
+175,175,0,0,0,0,0,0,0,0,0,0,0,0,0,0,175,175,
+175,175,0,0,0,0,0,0,0,0,0,0,0,0,0,0,175,175,
+175,175,0,0,0,0,0,0,0,0,0,0,0,0,0,0,175,175,
+175,175,175,175,175,175,175,175,175,175,175,143,143,143,143,143,143,143,
+175,175,175,175,175,175,175,175,175,175,175,143,143,143,143,143,143,143,
+175,175,175,175,175,175,175,175,175,175,175,143,143,143,143,143,143,143,
+175,175,175,175,175,175,175,175,175,175,175,143,143,143,143,143,143,143
+</data>
+ </layer>
+ <objectgroup id="1" name="game_rooms">
+  <object id="1" name="seams" x="32" y="64" width="512" height="448"/>
+ </objectgroup>
+ <objectgroup id="2" name="blocks">
+  <object id="2" x="0" y="448" width="352" height="128"/>
+  <object id="3" x="352" y="448" width="224" height="128"/>
+  <object id="4" x="0" y="0" width="576" height="96"/>
+  <object id="5" x="0" y="96" width="64" height="352"/>
+  <object id="6" x="512" y="96" width="64" height="352"/>
+  <object id="7" x="192" y="192" width="160" height="32"/>
+  <object id="8" x="352" y="192" width="160" height="32"/>
+  <object id="9" x="192" y="160" width="32" height="32"/>
+  <object id="10" x="192" y="320" width="160" height="32"/>
+  <object id="11" x="352" y="320" width="160" height="32"/>
+  <object id="12" x="192" y="288" width="32" height="32"/>
+ </objectgroup>
+ <objectgroup id="3" name="player">
+  <object id="13" name="0" x="96" y="416" width="32" height="32"/>
+ </objectgroup>
+ <objectgroup id="4" name="enemies">
+  <object id="14" name="Goomba" x="448" y="160" width="32" height="32"/>
+  <object id="15" name="GreenKoopa" x="448" y="288" width="32" height="32"/>
+  <object id="16" name="RollingBot" x="448" y="416" width="32" height="32"/>
+ </objectgroup>
+ <objectgroup id="5" name="hazards"/>
+ <objectgroup id="6" name="TODO"/>
+ <objectgroup id="7" name="sensors"/>
+</map>
