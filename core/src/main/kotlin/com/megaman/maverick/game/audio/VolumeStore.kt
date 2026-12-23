@@ -29,7 +29,7 @@ class VolumeStore {
         val prefs = prefs()
         if (!prefs.contains(key)) return null
         return try {
-            prefs.getFloat(key)
+            prefs.getFloat(key).takeIf { it.isFinite() }
         } catch (e: NumberFormatException) {
             GameLogger.error(TAG, "load(): the saved $key is not a number", e)
             null

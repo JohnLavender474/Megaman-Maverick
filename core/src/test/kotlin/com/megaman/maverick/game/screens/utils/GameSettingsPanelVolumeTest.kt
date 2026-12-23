@@ -11,7 +11,6 @@ import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.audio.VolumeStore
-import com.megaman.maverick.game.audio.volumeTenths
 import com.megaman.maverick.game.mockFontLoading
 import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.players.FakePreferencesFiles
@@ -64,21 +63,23 @@ class GameSettingsPanelVolumeTest : DescribeSpec({
 
     rows.forEach { row ->
         describe(row.key) {
-            fun shownAfter(direction: Direction, presses: Int) = (0 until presses).map {
+            fun volumesAfter(direction: Direction, presses: Int) = (0 until presses).map {
                 panel.buttons[row.key].onNavigate(direction, 0f)
-                volumeTenths(row.read())
+                row.read()
             }
 
-            it("LEFT shows each whole step from 8 down to 0, then wraps to 10") {
+            it("LEFT gives each exact tenth from 0.8 down to 0, then wraps to 1") {
                 row.write(0.8f)
 
-                shownAfter(Direction.LEFT, 10) shouldBe listOf(7, 6, 5, 4, 3, 2, 1, 0, 10, 9)
+                volumesAfter(Direction.LEFT, 10) shouldBe
+                    listOf(0.7f, 0.6f, 0.5f, 0.4f, 0.3f, 0.2f, 0.1f, 0f, 1f, 0.9f)
             }
 
-            it("RIGHT shows each whole step from 0 up to 10, then wraps to 0") {
+            it("RIGHT gives each exact tenth from 0 up to 1, then wraps to 0") {
                 row.write(0f)
 
-                shownAfter(Direction.RIGHT, 12) shouldBe listOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0, 1)
+                volumesAfter(Direction.RIGHT, 12) shouldBe
+                    listOf(0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1f, 0f, 0.1f)
             }
 
             it("saves the new volume on LEFT and on RIGHT, and not the other volume") {

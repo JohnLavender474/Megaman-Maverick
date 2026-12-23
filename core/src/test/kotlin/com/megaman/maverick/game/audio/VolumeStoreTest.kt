@@ -54,9 +54,11 @@ class VolumeStoreTest : DescribeSpec({
         }
 
         it("gives null for a saved value that is not a number") {
-            files.file(volumesFile).put("MUSIC_VOLUME", "loud")
+            listOf("loud", "NaN").forEach {
+                files.file(volumesFile).put("MUSIC_VOLUME", it)
 
-            store.loadMusicVolume() shouldBe null
+                store.loadMusicVolume() shouldBe null
+            }
         }
 
         it("does not throw when the preferences cannot be written") {
