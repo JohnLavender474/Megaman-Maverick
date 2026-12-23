@@ -22,6 +22,7 @@ import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
+import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
@@ -47,11 +48,13 @@ import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.projectiles.Axe
 import com.megaman.maverick.game.entities.projectiles.ChargedShot
 import com.megaman.maverick.game.entities.projectiles.MoonScythe
+import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.Receivers
+import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getEntity
 import com.megaman.maverick.game.world.body.setReceiver
 
@@ -64,13 +67,21 @@ import com.megaman.maverick.game.world.body.setReceiver
  * and a moon scythe do not bounce off it: they cut through, and can go on to hit Wily ([cutsThrough]). A charged shot
  * that touches it bursts into its explosion there ([ChargedShot.hitShield]). When its health runs out it breaks: the
  * shields go, the damagers shrink to the stub, the debris strip plays once over the stub, and the boss reacts
- * ([WilyFinalBoss.onCapsuleBarrelBroken]). The stub stays on the mount until the barrel is destroyed.
+ * ([WilyFinalBoss.onCapsuleBarrelBroken]).
  *
- * In phase 3 the barrels draw on the docked capsule with their phase 2 state and take hits as in phase 2 (owner,
- * 2026-12-22): a whole barrel's shields bounce shots (an axe and a moon scythe cut through, a charged shot bursts) and
- * cost it health, docked or in the sortie, with the jaw plate open or closed. A broken stub has no shield, and the
- * damagers, whole or stub, hurt on contact ([WilyFinalBoss.capsuleBarrelDamagersOn]). The stand-up has neither shields
- * nor damagers. A break in phase 3 only changes Wily's face ([WilyFinalBoss.onCapsuleBarrelBroken]).
+ * The stub stays on the mount for [BROKEN_DURATION] ([BROKEN_DURATION_HARD] in hard mode), and then a new barrel blinks
+ * in over it for [BLINK_IN_DURATION] and is whole again, as often as it breaks (owner, 2026-12-23). Until it completes,
+ * the barrel counts as [broken] in every way: the blink is only drawn. It completes only when no player is where its
+ * boxes go; until then it blinks on. The broken time holds in a freeze and a transition
+ * ([WilyFinalBoss.capsuleBarrelRespawnClockRuns]). A freeze, a transition or a move that a new barrel would change
+ * ([WilyFinalBoss.capsuleBarrelsMayRespawn]) shows the plain stub, and the blink then starts over, so that the full
+ * warning always comes right before the barrel.
+ *
+ * In phase 3 the barrels draw on the docked capsule with their phase 2 state, respawn too, and take hits as in phase 2
+ * (owner, 2026-12-22): a whole barrel's shields bounce shots (an axe and a moon scythe cut through, a charged shot
+ * bursts) and cost it health, docked or in the sortie, with the jaw plate open or closed. A broken stub has no shield,
+ * and the damagers, whole or stub, hurt on contact ([WilyFinalBoss.capsuleBarrelDamagersOn]). The stand-up has neither
+ * shields nor damagers. A break in phase 3 only changes Wily's face ([WilyFinalBoss.onCapsuleBarrelBroken]).
  */
 class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, IHazard,
     IDamagerEntity, IOwnable<WilyFinalBoss> {
@@ -88,6 +99,27 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
          * at once and each box reports it, so without this pause one shot would cost its damage once per box.
          */
         const val HIT_PAUSE_DURATION = 0.75f
+
+        /**
+         * The seconds that a barrel stays a stub. A break takes 5 to 7 s of hits, so its window lasts about twice as
+         * long in normal mode, and still longer than the work in hard mode.
+         */
+        const val BROKEN_DURATION = 15f
+        const val BROKEN_DURATION_HARD = 10f
+
+        /**
+         * The seconds that a new barrel blinks in, in both modes. A phase 2 hover and the tell after it last longer
+         * together (1.35 s at least), so the blink fits between any two moves.
+         */
+        const val BLINK_IN_DURATION = 1f
+
+        /** The blink's steps, and its faster steps from [BLINK_IN_FAST_TIME] on. */
+        private const val BLINK_IN_STEP = 0.1f
+        private const val BLINK_IN_FAST_STEP = 0.05f
+        private const val BLINK_IN_FAST_TIME = 0.6f
+
+        /** A new barrel completes only this far (tiles) from a player, so that the moving hull does not hit at once. */
+        private const val RESPAWN_CLEARANCE = 0.25f
 
         /** Added to the cost of every shot of Mega Man (owner, 2026-12-22): a bullet costs 3, an axe 4. */
         private const val DAMAGE_BUMP = 2
@@ -145,6 +177,10 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
     private val damagers = Array<Fixture>()
     private val hitPauseTimer = Timer(HIT_PAUSE_DURATION)
     private var timeSinceBreak = Float.MAX_VALUE
+    private val brokenTimer = Timer(BROKEN_DURATION)
+
+    /** Seconds into the blink of a new barrel; 0 while none blinks in. It runs past the end while a player is near. */
+    private var blinkInTime = 0f
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -187,6 +223,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         health = MAX_HEALTH
         hitPauseTimer.setToEnd()
         timeSinceBreak = Float.MAX_VALUE
+        blinkInTime = 0f
         followOwner()
         placeFixtures()
     }
@@ -240,6 +277,8 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         GameLogger.debug(TAG, "breakOff(): mount=$mount")
         health = 0
         timeSinceBreak = 0f
+        brokenTimer.resetDuration(if (services.gameState.hardMode) BROKEN_DURATION_HARD else BROKEN_DURATION)
+        blinkInTime = 0f
         placeFixtures()
         services.audio.playSound(SoundAsset.EXPLOSION_2_SOUND, false)
         owner!!.onCapsuleBarrelBroken()
@@ -249,7 +288,60 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         followOwner()
         hitPauseTimer.update(delta)
         if (timeSinceBreak < Float.MAX_VALUE) timeSinceBreak += delta
+        if (broken) updateRespawn(delta)
         placeFixtures()
+    }
+
+    private fun updateRespawn(delta: Float) {
+        val owner = owner ?: return
+        if (owner.capsuleBarrelRespawnClockRuns()) brokenTimer.update(delta)
+        if (!brokenTimer.isFinished() || !owner.capsuleBarrelsMayRespawn()) {
+            blinkInTime = 0f
+            return
+        }
+        blinkInTime += delta
+        if (blinkInTime >= BLINK_IN_DURATION && !playerInTheWay()) completeRespawn()
+    }
+
+    private fun completeRespawn() {
+        GameLogger.debug(TAG, "completeRespawn(): mount=$mount")
+        health = MAX_HEALTH
+        hitPauseTimer.setToEnd()
+        timeSinceBreak = Float.MAX_VALUE
+        blinkInTime = 0f
+        services.audio.playSound(SoundAsset.CAPSULE_RECOVER_SOUND, false)
+    }
+
+    /** True when a live player is within [RESPAWN_CLEARANCE] of a box of the whole barrel. */
+    private fun playerInTheWay(): Boolean {
+        val center = body.getCenter(GameObjectPools.fetch(Vector2::class))
+        val box = GameObjectPools.fetch(GameRectangle::class)
+        val offset = GameObjectPools.fetch(Vector2::class)
+        val margin = 2f * RESPAWN_CLEARANCE * ConstVals.PPM
+        val count = WilyCapsuleHitShapes.barrelBoxCount(
+            mount = mount,
+            broken = false
+        )
+        for (i in 0 until count) {
+            WilyCapsuleHitShapes.placeBarrelBox(
+                mount = mount,
+                broken = false,
+                index = i,
+                box = box,
+                offset = offset
+            )
+            box.translateSize(margin, margin)
+            box.setCenter(center.x + offset.x, center.y + offset.y)
+            if (services.players.anyLive { it.body.getBounds().overlaps(box) }) return true
+        }
+        return false
+    }
+
+    /** The whole barrel's art shows over the stub in every other step of the blink, the first one too. */
+    private fun blinkInShown() = when {
+        blinkInTime <= 0f -> false
+        blinkInTime < BLINK_IN_FAST_TIME -> (blinkInTime / BLINK_IN_STEP).toInt() % 2 == 0
+        else -> ((blinkInTime - BLINK_IN_FAST_TIME) / BLINK_IN_FAST_STEP).toInt() % 2 == 0
     }
 
     /**
@@ -342,11 +434,14 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         }
     }
 
-    /** The state key: a whole barrel below half health, or in a phase 2 collapse, looks damaged, also when frozen. */
+    /**
+     * The state key: a whole barrel below half health, or in a phase 2 collapse, looks damaged, also when frozen. A new
+     * barrel blinks in with the intact art.
+     */
     private fun stateKey(owner: WilyFinalBoss): String {
         val damagedLook = health * 2 < MAX_HEALTH || owner.capsuleCollapsed()
         return when {
-            broken -> BROKEN
+            broken -> if (blinkInShown()) INTACT else BROKEN
             owner.frozen -> if (damagedLook) FROZEN_DAMAGED else FROZEN
             damagedLook -> DAMAGED
             else -> INTACT

@@ -209,7 +209,7 @@ stateDiagram-v2
   launched pop where they are; launched orbs fly on. The orbs pause beside the platforms, never over one
   (`WilyCapsuleStations.orbPauseX`); the pause points keep their place from the cannon offsets, not from the holes. The
   orbs keep this volley geometry at every spot (`WilyCapsuleOrbSpots.plan`). A broken barrel's hole fires no orb and
-  shows no cannon art; with every barrel broken no volley hover comes (`WilyFinalBossPhase2BarrelTest`,
+  shows no cannon art; while every barrel is broken no volley hover comes (`WilyFinalBossPhase2BarrelTest`,
   `WilyCapsuleBarrelContactTest`). The hard-mode bottom orb flies 2.5 tiles straight down from the bottom barrel's
   mouth, or stops short of the first platform or ground box on that path (`WilyCapsuleOrbSpots.bottomPause`), and
   launches with the side orbs. The spot pick and the volley plan judge only the side orbs.
@@ -227,8 +227,8 @@ stateDiagram-v2
   shot's own contact, the explosion has no `PROJECTILE` fixture and costs nothing more). Other shots still bounce off
   the barrel. Below half health it shows `damaged`; a collapse
   shows a whole barrel damaged, and a freeze shows `frozen` (`frozen_damaged` below half). At 0 it breaks: its boxes go,
-  the `debris` strip plays once over the `broken` stub, which stays on the mount, and that side is open to shots at Dr.
-  Wily. A break costs the boss no health. It starts the break reaction (owner, 2026-12-21;
+  the `debris` strip plays once over the `broken` stub, which stays until the respawn (below), and that side is
+  open to shots at Dr. Wily. A break costs the boss no health. It starts the break reaction (owner, 2026-12-21;
   `Phase2ConstVals.BREAK_REACTION_DURATION`, 1 s): Dr. Wily is scared for 0.4 s, then angry, and the state timers, the
   hull, the claws and the cannon clock hold, while orbs that are out fly on. A second break restarts it; a freeze ends
   it, and a defeated boss or a transition does not start it. A collapse keeps its own face. A barrel hurts Mega Man on
@@ -238,16 +238,31 @@ stateDiagram-v2
   (`WilyCapsuleHitShapes.placeHullDamager`). The bottom barrel stays out in a dive and a slingshot, and overlaps the
   floor for the moment of a slam (owner, 2026-12-21). The boss places the barrels each time it moves the body. A level
   reset or a respawn brings them back whole. Phase 3 keeps them as phase 2 left them (a start at phase 3 has them
-  whole), drawn on the docked head between the head damage and the jaw plate, which draws over every barrel in every
-  plate state (owner, 2026-12-21). There a whole barrel takes hits as in phase 2 (owner, 2026-12-22: "the barrel on each
-  side of the capsule doesn't appear to be damageable like in the phase 2 fight"): docked, in the sortie, with the plate
-  open or closed, at the same costs, hit pause, blink, sound, `damaged` look, break and debris; its shields bounce shots
-  (the axe and the moon scythe cut through, a charged shot bursts); the stand-up has no shields and takes no hit, and a
-  defeated boss takes none. A broken barrel's stub has no shield and its hole fires no orb, and once docked their
-  damagers, whole or stub, are the head's cannon damagers (the stand-up is harmless). A break in phase 3 costs the boss
-  no health and changes only Wily's face (scared 0.4 s, then angry, 1 s in all; `Phase3Handler.startBreakFace`): the
-  state machine, the fists, the cubes and the jaw plate run on. A volley that charges when a barrel breaks fires from
-  the barrels that are whole when it flies out; with every barrel broken by then the aimed fan comes from the mouth.
+  whole), with the broken time that is left, drawn on the docked head between the head damage and the jaw plate, which
+  draws over every barrel in every plate state (owner, 2026-12-21). There a whole barrel takes hits as in phase 2
+  (owner, 2026-12-22: "the barrel on each side of the capsule doesn't appear to be damageable like in the phase 2
+  fight"): docked, in the sortie, with the plate open or closed, at the same costs, hit pause, blink, sound, `damaged`
+  look, break and debris; its shields bounce shots (the axe and the moon scythe cut through, a charged shot bursts);
+  the stand-up has no shields and takes no hit, and a defeated boss takes none. A broken barrel's stub has no shield
+  and its hole fires no orb, and once docked their damagers, whole or stub, are the head's cannon damagers (the
+  stand-up is harmless). A break in phase 3 costs the boss no health and changes only Wily's face (scared 0.4 s, then
+  angry, 1 s in all; `Phase3Handler.startBreakFace`): the state machine, the fists, the cubes and the jaw plate run
+  on. A volley that charges when a barrel breaks fires from the barrels that are whole when it flies out; with every
+  barrel broken by then the aimed fan comes from the mouth.
+- The barrel respawn, in phases 2 and 3 (owner, 2026-12-23: "blink in and respawn after being destroyed"): a barrel
+  stays a stub for `WilyCapsuleBarrel.BROKEN_DURATION` (15 s, hard 10 s; a break takes 5 to 7 s of hits), then a new one
+  blinks in over the stub for 1 s, faster in the last 0.4 s, and is whole with full health and a power-up sound
+  (`CAPSULE_RECOVER_SOUND`), as often as it breaks. Until then it is `broken` in every way, and the blink is only drawn.
+  The hole, the volley hovers, the spot pick and the slingshot's clearance ask `barrelBroken` each time, so they recover
+  with it.
+  - The broken time runs through every move, a gloat and a break reaction; it holds in a freeze and a transition (the
+    stand-up too). A defeated boss gets no barrel.
+  - The blink runs, and the barrel completes, only between moves that it would change
+    (`WilyFinalBoss.capsuleBarrelsMayRespawn`). Phase 2: not in a dive, a charge, a slingshot, a walk or a collapse, nor
+    from the start of a volley hover to the end of the launch muzzle. Phase 3: only while the jaw plate is closed, so a
+    head window or a volley ends with the barrels that it started with. A hold shows the plain stub, and the blink then
+    starts over.
+  - It completes only with no player within 0.25 tiles of its boxes; until then it blinks on.
 - A launched phase 2 orb steers (owner, 2026-12-19): each frame it tests its swept path (its body width, so a graze
   counts) to Mega Man against the live `WilyArenaPlatform`s. A clear path aims at him; a blocked one aims at the
   corner of the first platform in the way that gives the shortest way round. The heading turns at most
@@ -375,7 +390,7 @@ stateDiagram-v2
   wall, so good play never costs the head window.
 - The open, docked head is reached from the walls, or from the top of the stuck fist. The enclosure is art y 54
   to 94, and whole side barrels cover it down to y 79, so a buster shot from the side needs its center at y 82 to 96
-  (57 to 96 with a broken barrel). A jump from the floor
+  (57 to 96 with a broken barrel, which lasts until its respawn, but never ends inside a window). A jump from the floor
   rises 3.5 tiles and its shot is at y 141, one wall jump (2.5 tiles) brings it to y 101: both too low. The second wall
   jump passes the height and a shot in it hits, about 0.8 s after the jump from the floor. The top of the fist that
   sticks in the wall on the high lane is at y 132, one wall jump over the floor: a shot from there is too low (y 121),
@@ -432,7 +447,7 @@ stateDiagram-v2
   pellets behind the phase 1 mouth glow, 1 s after the plate's tell starts: an aimed fan whose every other volley has
   its gap on Mega Man (stage 1), a fixed curtain with alternating gaps (from stage 2), a stream that sweeps from the
   side away from him (stage 3; in hard mode it comes back between the first orbs). Every pattern ends inside the 3 s
-  window. When phase 2 broke every barrel, the punch and plate fires the aimed fan in place of the barrel orbs.
+  window. While every barrel is broken, the punch and plate fires the aimed fan in place of the barrel orbs.
 - The lobbed burst orbs (owner, 2026-12-23: "lobbed orb balls that explode and break into smaller pieces that fly out";
   `WilyMechBurstOrb`, `WilyMechBurstPiece`, `WilyMechLobs`; art `phase_3/burst_orb/`): mouth patterns of the same card
   and clock, in turn with the pellets, a lob first (`WilyMechHealthStage.mouthPatterns`). Stage 1 `LOB_PAIR`: 2 pairs
@@ -633,7 +648,7 @@ stateDiagram-v2
   back. The head takes damage the whole time the plate is open. The jaw plate pounds (`POUND_SOUND`) as it drops to its
   stop and as it shuts, in every card and in the stand-up. The veins stretch after the head
   (`WilyMechVeins.stretchWeight`); the plate, the body and the cannons stay put, and the cannons do not show.
-- Phase 3 fires the same orbs from the holes of the barrels that phase 2 left whole: the side holes, and in hard mode
+- Phase 3 fires the same orbs from the holes of the whole barrels: the side holes, and in hard mode
   the bottom barrel's mouth too (owner, 2026-12-21), one volley per plate, 0.5 s after the plate opens. The side orbs
   pause at art x 64 and 192, clear of the walls that Mega Man climbs to shoot at the head. The bottom hole
   has no art of its own: it shows the side charge-up and launch muzzle turned a quarter turn to point down, and no
