@@ -100,16 +100,16 @@ enum class WilyMechFistState {
  * The rule of the two colors (owner, 2026-12-23): a live fist is [solid] on all sides, in blue and in red, with the
  * same block and the same contact. The body of a blue fist does not hurt. While the fist burns red, from the ignition
  * to the hit, it [hurts] each player who touches it, also one who stands on it. In both colors it takes damage from
- * Mega Man's shots, on its whole art. In both colors, too, the rocket flame hurts on touch, as that of
- * `RocketPlatform` does ([flameFixture], [WilyMechFistFlame]): a box on the bright core of the drawn glow or jet, for
- * as long as the flame is drawn, so it is on while the fist is [solid]. A stuck fist, a turn, a dormant fist (also
- * when its rocket coughs in the power-on beat) and a defeated boss's fists show no flame and have no flame damage. A
- * solid fist that squeezes Mega Man hurts him once, and he passes through it ([WilyMechFistBlock]); the flame still
- * reaches him. A stuck fist is neither solid nor harmful, and it takes no damage; it rattles for
- * [PULL_OUT_DUR] before it pulls out. A hit and a pull-out throw dust and chunks, and rubble lies around the stuck fist
- * ([WilyMechFistRubble], which this fist spawns and tells; [hitSurface]). A fist whose health runs out [explode]s, and
- * so does one that the boss defeats (its own [WilyMechFistExplosion], which outlives it); a plain `destroy()` is
- * silent.
+ * Mega Man's shots, on its whole art. In both colors, too, the rocket flame hurts on touch, as that of `RocketPlatform`
+ * does ([flameFixtures], [WilyMechFistFlame]): a box on the bright core of the drawn glow, and 3 boxes on the drawn red
+ * jet, with its red parts, for as long as the flame is drawn, so they are on while the fist is [solid]. A stuck fist, a
+ * turn, a dormant fist (also when its rocket coughs in the power-on beat) and a defeated boss's fists show no flame and
+ * have no flame damage. A solid fist that squeezes Mega Man hurts him once, and he passes through it
+ * ([WilyMechFistBlock]); the flame still reaches him. A stuck fist is neither solid nor harmful, and it takes no
+ * damage; it rattles for [PULL_OUT_DUR] before it pulls out. A hit and a pull-out throw dust and chunks, and rubble
+ * lies around the stuck fist ([WilyMechFistRubble], which this fist spawns and tells; [hitSurface]). A fist whose
+ * health runs out [explode]s, and so does one that the boss defeats (its own [WilyMechFistExplosion], which outlives
+ * it); a plain `destroy()` is silent.
  *
  * The top of a stuck side fist stays a platform ([WilyMechFistTop]). No platform is drawn. A down fist is stood on only
  * while it is [solid].
@@ -355,7 +355,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         services = services
     )
     private lateinit var damagerFixture: Fixture
-    private lateinit var flameFixture: Fixture
+    private val flameFixtures = Array<Fixture>()
     private lateinit var damageableFixture: Fixture
 
     override fun init(vararg params: Any) {
@@ -1292,18 +1292,17 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /**
      * The damager is on while the fist [hurts], [DAMAGER_REACH] past each face of the solid block, whose top is under
-     * the body's top. The flame damager is on while a flame is drawn, which is while the fist is [solid]: the box of
-     * [WilyMechFistFlame] for the red jet while the fist [hurts], else for the blue glow. The damageable is on while
-     * the fist is [solid], on the whole fist.
+     * the body's top. The flame damagers are on while a flame is drawn, which is while the fist is [solid]: the boxes
+     * of [WilyMechFistFlame] for the red jet while the fist [hurts], else the one for the blue glow. The damageable is
+     * on while the fist is [solid], on the whole fist.
      */
     private fun applyFixtures() {
-        flameFixture.setActive(solid)
-        if (solid) {
-            val box = WilyMechFistFlame.box(
-                pose = pose,
-                red = hurts,
-                side = side
-            )
+        val boxes = if (solid) WilyMechFistFlame.boxes(pose = pose, red = hurts, side = side) else emptyList()
+        for (i in 0 until flameFixtures.size) {
+            val fixture = flameFixtures[i]
+            val box = boxes.getOrNull(i)
+            fixture.setActive(box != null)
+            if (box == null) continue
             val cell = cellTopLeft(GameObjectPools.fetch(Vector2::class))
             val px = ConstVals.GAME_PX_PER_NES_PX
             val boxCenter = WilyMechFistMotion.toGame(
@@ -1312,9 +1311,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 artY = cell.y + (box.top + box.bottom) / 2f,
                 out = GameObjectPools.fetch(Vector2::class)
             )
-            (flameFixture.rawShape as GameRectangle)
+            (fixture.rawShape as GameRectangle)
                 .setSize((box.right - box.left) * px, (box.bottom - box.top) * px)
-            flameFixture.offsetFromBodyAttachment.set(boxCenter).sub(body.getCenter())
+            fixture.offsetFromBodyAttachment.set(boxCenter).sub(body.getCenter())
         }
         damagerFixture.setActive(hurts)
         if (hurts) {
@@ -1339,11 +1338,14 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         debugShapes.add { if (damager.isActive()) damager else null }
         damagerFixture = damager
 
-        val flame = Fixture(body, FixtureType.DAMAGER, GameRectangle())
-        flame.drawingColor = Color.ORANGE
-        body.addFixture(flame)
-        debugShapes.add { if (flame.isActive()) flame else null }
-        flameFixture = flame
+        flameFixtures.clear()
+        for (i in 0 until WilyMechFistFlame.MAX_BOXES) {
+            val flame = Fixture(body, FixtureType.DAMAGER, GameRectangle())
+            flame.drawingColor = Color.ORANGE
+            body.addFixture(flame)
+            debugShapes.add { if (flame.isActive()) flame else null }
+            flameFixtures.add(flame)
+        }
 
         val damageable = Fixture(body, FixtureType.DAMAGEABLE, GameRectangle())
         damageable.drawingColor = Color.PURPLE
