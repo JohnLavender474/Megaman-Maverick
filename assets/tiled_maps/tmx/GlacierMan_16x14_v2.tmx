@@ -1379,7 +1379,7 @@
    </properties>
   </object>
  </objectgroup>
- <objectgroup id="15" name="specials" visible="0">
+ <objectgroup id="15" name="specials">
   <object id="101" name="Water" x="1120" y="2304" width="96" height="64"/>
   <object id="102" name="GroundSnow" x="3040" y="2208" width="96" height="32"/>
   <object id="103" name="GroundSnow" x="800" y="2240" width="64" height="32"/>
