@@ -135,7 +135,7 @@ class FallingPieceTest : DescribeSpec({
         )
 
     fun keyOf(def: FallingPieceDef) = when (def) {
-        FallingPieceDef.DEBRIS, FallingPieceDef.INTRO_BOSS_SHARD -> DEBRIS_KEY
+        FallingPieceDef.DEBRIS, FallingPieceDef.WRECK_DEBRIS, FallingPieceDef.INTRO_BOSS_SHARD -> DEBRIS_KEY
         FallingPieceDef.BLOCK -> BlockPieceColor.GOLD.regionKey
         FallingPieceDef.BLOCK_CHIP, FallingPieceDef.ASTEROID_CHIP -> BlockPieceColor.GOLD.chipKeys[0]
         FallingPieceDef.WOOD_CRATE -> FallingPiece.WOOD_CRATE_REGIONS[3]
@@ -143,7 +143,7 @@ class FallingPieceTest : DescribeSpec({
     }
 
     fun expectedSize(def: FallingPieceDef) = when (def) {
-        FallingPieceDef.DEBRIS, FallingPieceDef.INTRO_BOSS_SHARD -> REGION_WIDTH * 2f to REGION_HEIGHT * 2f
+        FallingPieceDef.DEBRIS, FallingPieceDef.WRECK_DEBRIS, FallingPieceDef.INTRO_BOSS_SHARD -> REGION_WIDTH * 2f to REGION_HEIGHT * 2f
         FallingPieceDef.BLOCK, FallingPieceDef.BLOCK_CHIP, FallingPieceDef.ASTEROID_CHIP -> PPM to PPM
         FallingPieceDef.WOOD_CRATE -> 6f to 6f
         FallingPieceDef.MOON_HEAD_LARGE, FallingPieceDef.MOON_HEAD_SMALL -> REGION_WIDTH * 2f to REGION_HEIGHT * 2f
