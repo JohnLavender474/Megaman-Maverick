@@ -32,17 +32,21 @@ internal class DarknessGrid {
 
         private const val DARKEN_STEP_SCALAR = 2f
         private const val LIGHTEN_STEP_SCALAR = 1f
+
+        private const val FADE_BANDS = 4
     }
 
-    private class BlackTile(var currentAlpha: Float = MAX_ALPHA) {
+    private class BlackTile(private val darkestAlpha: Float) {
+
+        var currentAlpha = darkestAlpha
 
         fun update(delta: Float, darken: Boolean) {
             currentAlpha += (if (darken) abs(DARKEN_STEP_SCALAR) else -abs(LIGHTEN_STEP_SCALAR)) * delta
-            currentAlpha = currentAlpha.coerceIn(MIN_ALPHA, MAX_ALPHA)
+            currentAlpha = currentAlpha.coerceIn(MIN_ALPHA, darkestAlpha)
         }
 
         fun reset(dark: Boolean) {
-            currentAlpha = if (dark) MAX_ALPHA else MIN_ALPHA
+            currentAlpha = if (dark) darkestAlpha else MIN_ALPHA
         }
     }
 
@@ -52,6 +56,8 @@ internal class DarknessGrid {
     private lateinit var tiles: Matrix<BlackTile>
 
     private var dividedPPM = 0f
+    private var maxAlpha = MAX_ALPHA
+    private var fadeHeight = 0f
 
     // The window the previous [step] visited. This is the entire history the fade/snap rule needs: because the walk
     // only ever visits a rectangle, "was this tile on screen last step" is just "is this cell inside that rectangle",
@@ -78,10 +84,18 @@ internal class DarknessGrid {
 
     fun worldY(row: Int) = bounds.getY() + row * dividedPPM
 
-    /** Sizes the grid to [bounds] at [dividedPPM] pixels per tile and discards all prior tile state. */
-    fun reset(bounds: GameRectangle, dividedPPM: Float) {
+    /**
+     * Sizes the grid to [bounds] at [dividedPPM] pixels per tile and discards all prior tile state.
+     *
+     * @param maxAlpha the alpha of a fully dark tile below the fade
+     * @param fadeHeight the height in pixels, from the top edge down, over which the darkest alpha rises to [maxAlpha]
+     * in [FADE_BANDS] even steps; the first band is one step dark and the last is at [maxAlpha]
+     */
+    fun reset(bounds: GameRectangle, dividedPPM: Float, maxAlpha: Float = MAX_ALPHA, fadeHeight: Float = 0f) {
         this.bounds.set(bounds)
         this.dividedPPM = dividedPPM
+        this.maxAlpha = maxAlpha
+        this.fadeHeight = fadeHeight
 
         val rows = (bounds.getHeight() / dividedPPM).toInt()
         val columns = (bounds.getWidth() / dividedPPM).toInt()
@@ -110,10 +124,17 @@ internal class DarknessGrid {
     private fun getTile(column: Int, row: Int): BlackTile {
         var tile = tiles[column, row]
         if (tile == null) {
-            tile = BlackTile()
+            tile = BlackTile(darkestAlphaAt(row))
             tiles[column, row] = tile
         }
         return tile
+    }
+
+    private fun darkestAlphaAt(row: Int): Float {
+        val depth = (rows - row - 0.5f) * dividedPPM
+        if (depth >= fadeHeight) return maxAlpha
+        val band = (depth / fadeHeight * FADE_BANDS).toInt() + 1
+        return maxAlpha * band / FADE_BANDS
     }
 
     private fun windowFor(rect: GameRectangle): MinsAndMaxes {

@@ -28,7 +28,7 @@ flowchart LR
 | `LightSourceBatch` | The frame's lights; copies each center at `add` into a payload it owns |
 | `LightConsumer` | Reads one light without an object per light |
 | `LightSourceUtils` | Reads the darkness keys of a sender from its map props |
-| `DarknessGrid` | The tile alphas of one darkness: applies a light, steps the fade |
+| `DarknessGrid` | The tile alphas of one darkness: applies a light, steps the fade, caps the dark (`max_alpha`, and `fade_rows` below the top edge) |
 | `DarknessRoomRules` | Whether a darkness darkens, on player ready and on room transitions |
 
 ## The order in a frame

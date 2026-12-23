@@ -44,6 +44,7 @@ import com.megaman.maverick.game.entities.items.Life
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.projectiles.*
 import com.megaman.maverick.game.entities.state.inPlay
+import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.lights.DarknessGrid
 import com.megaman.maverick.game.lights.LightConsumer
@@ -261,7 +262,23 @@ class Darkness(services: MegaServices) : MegaGameEntity(services), ISpritesEntit
             spawnProps.getOrDefault("${ConstKeys.PPM}_${ConstKeys.DIVISOR}", DEFAULT_PPM_DIVISOR, Int::class)
         val dividedPPM = ConstVals.PPM.toFloat() / ppmDivisor
 
-        grid.reset(bounds, dividedPPM)
+        val maxAlpha = spawnProps.getOrDefault(
+            "${ConstKeys.MAX}_${ConstKeys.ALPHA}",
+            DarknessGrid.MAX_ALPHA,
+            Float::class
+        )
+        require(maxAlpha in DarknessGrid.MIN_ALPHA..DarknessGrid.MAX_ALPHA) {
+            "$TAG (id=$mapObjectId): max_alpha must be from 0 to 1: $maxAlpha"
+        }
+        val fadeRows = spawnProps.getOrDefault("${ConstKeys.FADE}_${ConstKeys.ROWS}", 0, Int::class)
+        require(fadeRows >= 0) { "$TAG (id=$mapObjectId): fade_rows must be 0 or more tiles: $fadeRows" }
+
+        grid.reset(
+            bounds = bounds,
+            dividedPPM = dividedPPM,
+            maxAlpha = maxAlpha,
+            fadeHeight = fadeRows * ConstVals.PPM.toFloat()
+        )
         GameLogger.debug(TAG, "onSpawn(): rows=${grid.rows}, columns=${grid.columns}")
 
         loadTileLights()
