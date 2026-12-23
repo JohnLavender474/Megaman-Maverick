@@ -132,6 +132,7 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechHangarSpr
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechHealthStage
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechJawPlate
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechJawPlatePhase
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechMouthBarrel
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechMouthOrbs
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechMouthPattern
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechPose
@@ -284,6 +285,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val MECH_BODY_DAMAGE = "mech_body_damage"
         const val HEAD_DAMAGE = "head_damage"
         const val JAW_SPARK = "jaw_spark"
+        const val MOUTH_BARREL = "mouth_barrel"
         private val mechBodyLightFrames = Array<TextureRegion>()
         private val mechSpikeLightFrames = Array<TextureRegion>()
 
@@ -296,6 +298,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private val mechWreckFrames = Array<TextureRegion>()
         private val headDamageFrames = Array<TextureRegion>()
         private val jawSparkFrames = Array<TextureRegion>()
+        private val mouthBarrelFrames = Array<TextureRegion>()
         private val veinJointFrames = Array<TextureRegion>()
 
         private val MECH_VEIN_KEYS = Array(WilyMechVeins.JOINT_COUNT) { "mech_vein_$it" }
@@ -645,6 +648,16 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             val sparkSize = WilyMechJawPlate.SPARK_CELL_SIZE
             for (i in 0 until WilyMechJawPlate.SPARK_FRAMES) jawSparkFrames.add(
                 TextureRegion(jawSpark, i * sparkSize, 0, sparkSize, sparkSize)
+            )
+            val mouthBarrel = bossAtlas.findRegion(WilyMechMouthBarrel.REGION)
+            for (i in 0 until WilyMechMouthBarrel.FRAMES) mouthBarrelFrames.add(
+                TextureRegion(
+                    mouthBarrel,
+                    i * WilyMechMouthBarrel.CELL_WIDTH,
+                    0,
+                    WilyMechMouthBarrel.CELL_WIDTH,
+                    WilyMechMouthBarrel.CELL_HEIGHT
+                )
             )
             val veinJoint = bossAtlas.findRegion(WilyMechVeins.JOINT_REGION)
             val jointSize = WilyMechVeins.JOINT_CELL_SIZE
@@ -1291,6 +1304,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         .also { builder -> addMechVeinSprites(builder) }
         .sprite(PRINTER_GLOW, printerGlowSprite())
         .preProcess { _, sprite -> placePrinterGlow(sprite as WilyMechPrinterGlowSprite) }
+        .sprite(MOUTH_BARREL, mechPartSprite(WilyMechPose.MOUTH_BARREL_DRAW_VALUE))
+        .preProcess { _, sprite -> placeMouthBarrel(sprite) }
         .sprite(JAW_PLATE, mechPartSprite(WilyMechPose.JAW_PLATE_DRAW_VALUE))
         .preProcess { _, sprite -> placeJawPlate(sprite) }
         .sprite(JAW_SPARK, mechPartSprite(WilyMechPose.JAW_SPARK_DRAW_VALUE))
@@ -1612,6 +1627,22 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         sprite.setAlpha(alpha)
     }
 
+    /** The pellet barrel behind the teeth of the open plate ([WilyMechMouthBarrel]); a freeze holds it dark. */
+    private fun placeMouthBarrel(sprite: GameSprite) {
+        val barrel = phase3Handler.mouthBarrel
+        sprite.hidden = currentPhase != WilyFinalBossPhase.PHASE_3 || !barrel.shown
+        if (sprite.hidden) return
+        val warmUpTime = if (frozen || defeated) WilyVolleyWarmUp.NONE else phase3Handler.mouthWarmUpTime()
+        sprite.setRegion(mouthBarrelFrames[barrel.frame(warmUpTime)])
+        placeMechPart(
+            sprite = sprite,
+            x = WilyMechMouthBarrel.CELL_X,
+            y = WilyMechMouthBarrel.CELL_Y + barrel.dropOn(phase3Handler.jawPlate.frame),
+            width = WilyMechMouthBarrel.CELL_WIDTH,
+            height = WilyMechMouthBarrel.CELL_HEIGHT
+        )
+    }
+
     /** The jaw plate over the docked head: its frame is the plate's ([WilyMechJawPlate.frame]). */
     private fun placeJawPlate(sprite: GameSprite) {
         sprite.hidden = currentPhase != WilyFinalBossPhase.PHASE_3
@@ -1864,7 +1895,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         )
     }
 
-    /** Centers the glow frame on the point where the volley's pellets spawn; the art holds the jaw's place. */
+    /**
+     * Centers the glow frame on the point where the volley's pellets spawn; the art holds the jaw's place. In phase 3
+     * that point is the slot of the mouth barrel, and the glow moves with its rise and recoil.
+     */
     private fun placeMouthGlow(sprite: GameSprite) {
         val time = when {
             defeated || frozen || phaseTransitionHandler.active -> WilyVolleyWarmUp.NONE
@@ -1876,8 +1910,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         if (sprite.hidden) return
         sprite.setRegion(mouthGlowFrames[WilyVolleyWarmUp.glowFrame(time)])
         val mouth = GameObjectPools.fetch(Vector2::class)
-        if (currentPhase == WilyFinalBossPhase.PHASE_3) phase3Handler.mouthCenter(mouth)
-        else phase1Handler.volleyMouth(mouth)
+        if (currentPhase == WilyFinalBossPhase.PHASE_3) {
+            phase3Handler.mouthCenter(mouth)
+            mouth.y -= phase3Handler.mouthBarrel.dropOn(phase3Handler.jawPlate.frame) * ConstVals.GAME_PX_PER_NES_PX
+        } else phase1Handler.volleyMouth(mouth)
         sprite.setCenter(mouth.x, mouth.y)
     }
 
@@ -6535,6 +6571,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
         private var mouthCards = 0
 
+        /** The barrel that the mouth orbs leave from; it only draws. */
+        val mouthBarrel = WilyMechMouthBarrel()
+
         private val startDealtCard: (WilyMechCard) -> Boolean = {
             card = it
             startCard()
@@ -6677,6 +6716,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             cardStarted = false
             clearPunchCard()
             clearAirAttacks()
+            mouthBarrel.reset()
             leftFistReplaceTimer.reset()
             rightFistReplaceTimer.reset()
             orbLaunchSpeed =
@@ -6846,6 +6886,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 if (veinPulseClock >= WilyMechVeins.PULSE_END) veinPulseClock = -1f
             }
             updateDamageBlasts(delta)
+            mouthBarrel.update(delta, WilyMechMouthBarrel.wanted(jawPlate, mouthOrbs))
             timeSinceVolley += delta
             breakFaceTimer.update(delta)
             if (!leftOrb.waitsToLaunch()) leftOrb = null
@@ -7344,6 +7385,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (jawPlate.phase == WilyMechJawPlatePhase.CLOSE || jawPlate.phase == WilyMechJawPlatePhase.CLOSED)
                 mouthOrbs.stop()
             if (jawPlate.phase != WilyMechJawPlatePhase.OPEN || !mouthOrbs.update(delta)) return
+            mouthBarrel.fire()
             requestToPlaySound(
                 if (mouthOrbs.pattern == WilyMechMouthPattern.SWEEP) SoundAsset.ENEMY_BULLET_SOUND
                 else SoundAsset.SOLAR_BLAZE_SOUND,
@@ -7705,6 +7747,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (defeatClock < 0f) return
             clock += delta
             defeatClock += delta
+            mouthBarrel.update(delta, false)
             explodeDueFists()
         }
 
@@ -7753,6 +7796,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             cardStarted = false
             clearPunchCard()
             clearAirAttacks()
+            mouthBarrel.reset()
             destroyFist(leftFist)
             leftFist = null
             destroyFist(rightFist)

@@ -35,6 +35,7 @@ flowchart LR
     Boss --> FistTop["WilyMechFistTop<br/>the top that is stood on, the warning pulse"]
     Boss --> Curves["WilyMechFistCurves, WilyMechFistReturn<br/>a fist's hover, wind-up, launch, impact, return"]
     Boss --> MouthOrbs["WilyMechMouthOrbs<br/>clock and angles of the mouth patterns"]
+    Boss --> MouthBarrel["WilyMechMouthBarrel<br/>the barrel the mouth orbs leave from: rise, lock, recoil, stow"]
     Boss --> Cubes["WilyMechCube (projectiles), WilyMechCubeFormation<br/>cubes and where they form"]
     Boss --> Breakup["WilyShipBreakup<br/>break-up and wreck tables, timeline"]
     Boss --> Field["WilyShipDebrisField<br/>flying parts and effects"]
@@ -276,7 +277,7 @@ stateDiagram-v2
   and `PLAYGROUND`) cover it, the ceiling, the walls and the floor included: the body and its overlays, the spikes (clear
   of the ceiling and the walls when the mech stands), the veins, the head (in phase 3 and in the whole stand-up), its damage, the jaw plate
   and its sparks, and the fists with their glow and flame. The values are in `WilyMechPose`
-  (`*_DRAW_VALUE`), in the order body, veins, link sparks, head, head damage, the carried-over barrels, the printer light, jaw plate, then
+  (`*_DRAW_VALUE`), in the order body, veins, link sparks, head, head damage, the carried-over barrels, the printer light or the mouth barrel, jaw plate, then
   the fists (the jaw plate over every barrel in every plate state, `WilyCapsuleBarrelContactTest`): a fist draws over
   the head and the jaw plate in every state (owner, 2026-12-20), its glow and flame just under it, so a punch, a slam's track or a move-away passes in front of the head, and no state change pops a
   fist from behind the head to in front of it. In front stay the cannons (their launch muzzle covers the orbs, and they
@@ -353,6 +354,18 @@ stateDiagram-v2
   its gap on Mega Man (stage 1), a fixed curtain with alternating gaps (from stage 2), a stream that sweeps from the
   side away from him (stage 3; in hard mode it comes back between the first orbs). Every pattern ends inside the 3 s
   window. When phase 2 broke every barrel, the punch and plate fires the aimed fan in place of the barrel orbs.
+- The mouth barrel (owner, 2026-12-23: the glow and the pellets came "from seemingly just mid-air";
+  `WilyMechMouthBarrel`, `jaw_plate/barrel`): a block with a wide slot muzzle that rides on the jaw plate, behind its
+  teeth. It shows only for a mouth pattern: it rises as the plate reaches frame 5 (0.17 s, a step each 1/30 s, 1 art
+  px past its place), locks its lugs on the plate's rails, and sinks back 0.1 s after the pattern's last orb, so it is
+  down before the plate closes; if the plate moves first, the barrel rides with it and the plate covers it. The middle
+  of the slot is the mouth (art 128, 98): the orbs spawn where they did, so no pattern, angle or gap changed. The slot
+  is as wide as the glow and faces the room, so it does not turn. The slot warms, turns hot 0.2 s before a shot and
+  white at the shot, when the barrel kicks 2 art px down; the glow moves with it. The cube printer (the plate only
+  parts), the barrel orbs of the punch and plate and the sortie show no barrel. It has no fixture and sets no clock;
+  its top is at art y 91, under the cockpit, and the head's damageable box (to y 94) is as it was. A freeze holds it
+  dark, the defeat sinks it into the open plate, and `Phase3Handler.init` and `reset` stow it at once. In hard mode it
+  draws over the mount of the bottom barrel.
 - The glow rule (owner, 2026-12-18): a fist hurts on touch, and takes damage from Mega Man's shots, exactly while its
   rocket glow or its punch flame shows (the glow is off under the flame). A stuck fist shows neither: no damage either
   way; Mega Man passes through it. It rattles for its last 0.4 s, so that the return does not hurt with no warning.
@@ -452,7 +465,7 @@ stateDiagram-v2
   has no art of its own: it shows the side charge-up and launch muzzle turned a quarter turn to point down, and no
   idle smolder.
 - The phase 3 defeat (3 s, `Phase3Handler.startDefeat`): every attack ends, and the boss and its fists hurt nobody
-  from the last hit on; only launched orbs and pellets fly on. The jaw plate keeps its frame, the damage art stays, and the head stays where it is, also in the middle of a sortie (its
+  from the last hit on; only launched orbs and pellets fly on. The jaw plate keeps its frame (a mouth barrel that is out sinks into it), the damage art stays, and the head stays where it is, also in the middle of a sortie (its
   flames go out). The two fists explode, 0.15 s apart. The body turns to `body/wreck` at 1 s (burning) and 2 s (burnt).
   `Phase3Handler.reset` clears all of it when the boss is destroyed: at the end of the defeat or at a level reset.
 - Dive (owner, 2026-12-20, round 3: a grab and slam): the tell raises both claws. At the dive start each claw takes

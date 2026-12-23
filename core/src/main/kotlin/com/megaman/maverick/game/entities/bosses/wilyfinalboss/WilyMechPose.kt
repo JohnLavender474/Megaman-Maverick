@@ -77,6 +77,9 @@ object WilyMechPose {
 
     /** The light of the cube printer in the mouth: just under the jaw plate, so that it shows between its teeth. */
     const val PRINTER_GLOW_DRAW_VALUE = 9
+
+    /** The pellet barrel ([WilyMechMouthBarrel]): behind the plate's teeth. It never shows with the printer's light. */
+    const val MOUTH_BARREL_DRAW_VALUE = 9
     const val JAW_PLATE_DRAW_VALUE = 10
     const val JAW_SPARK_DRAW_VALUE = 11
 
