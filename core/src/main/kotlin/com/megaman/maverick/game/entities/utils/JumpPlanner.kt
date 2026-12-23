@@ -67,7 +67,7 @@ class JumpPlanner(
     private val worldLanding = GameRectangle()
     private val takeOffContacts = OwnedArray { WallContact() }
     private val climbContact = WallContact()
-    private var landingTime = 0f
+    private var goalTime = 0f
 
     fun plan(
         facing: Facing,
@@ -92,6 +92,9 @@ class JumpPlanner(
     /**
      * [minLandingY] is the lowest local y that [goal] accepts: an arc that falls below it with no wall face left to
      * find stops early. The arc may start away from [facing]: read [JumpPlan.facing].
+     *
+     * An arc that touches [touchTarget] (in the frame of [GravityFrame]) also reaches its goal, with no check of the
+     * fall after the touch.
      */
     fun planWithKicks(
         facing: Facing,
@@ -99,7 +102,8 @@ class JumpPlanner(
         candidates: Array<Vector2>,
         minLandingY: Float,
         goal: (landing: GameRectangle) -> Boolean,
-        out: JumpPlan
+        out: JumpPlan,
+        touchTarget: GameRectangle? = null
     ): Boolean {
         takeOffContacts.clear()
         val reachesGoalDirectly = fliesFromTakeOff(
@@ -108,14 +112,16 @@ class JumpPlanner(
             candidates = candidates,
             minLandingY = minLandingY,
             goal = goal,
-            out = out
+            out = out,
+            touchTarget = touchTarget
         ) || fliesFromTakeOff(
             facing = facing.opposite(),
             direction = direction,
             candidates = candidates,
             minLandingY = minLandingY,
             goal = goal,
-            out = out
+            out = out,
+            touchTarget = touchTarget
         )
         if (reachesGoalDirectly) return true
 
@@ -127,7 +133,8 @@ class JumpPlanner(
                 direction = direction,
                 start = contact,
                 minLandingY = minLandingY,
-                goal = goal
+                goal = goal,
+                touchTarget = touchTarget
             )
             if (time >= quickest) continue
             quickest = time
@@ -142,7 +149,7 @@ class JumpPlanner(
         return quickest < NO_CLIMB
     }
 
-    /** Also false when the arc at ([localVelocityX], [localVelocityY]) reaches the [goal] without a kick. */
+    /** Also false when the arc at ([localVelocityX], [localVelocityY]) reaches its goal without a kick. */
     fun planKick(
         side: Facing,
         direction: Direction,
@@ -150,7 +157,8 @@ class JumpPlanner(
         localVelocityY: Float,
         minLandingY: Float,
         goal: (landing: GameRectangle) -> Boolean,
-        out: JumpPlan
+        out: JumpPlan,
+        touchTarget: GameRectangle? = null
     ): Boolean {
         val kick = wallKick!!
         startAtOwner(direction)
@@ -168,14 +176,16 @@ class JumpPlanner(
             startX = localVelocityX,
             startY = localVelocityY,
             goal = goal,
-            minLandingY = minLandingY
+            minLandingY = minLandingY,
+            touchTarget = touchTarget
         )
         if (reachesGoalWithoutKick) return false
         val time = climbTime(
             direction = direction,
             start = climbContact,
             minLandingY = minLandingY,
-            goal = goal
+            goal = goal,
+            touchTarget = touchTarget
         )
         if (time == NO_CLIMB) return false
         out.facing = side.opposite()
@@ -203,7 +213,8 @@ class JumpPlanner(
         candidates: Array<Vector2>,
         minLandingY: Float,
         goal: (GameRectangle) -> Boolean,
-        out: JumpPlan
+        out: JumpPlan,
+        touchTarget: GameRectangle?
     ): Boolean {
         for (i in 0 until candidates.size) {
             val contact = takeOffContacts.add()
@@ -216,7 +227,8 @@ class JumpPlanner(
                 startY = contact.takeOffY,
                 goal = goal,
                 minLandingY = minLandingY,
-                contact = contact
+                contact = contact,
+                touchTarget = touchTarget
             )
             if (!reachesGoal) continue
             out.facing = facing
@@ -245,7 +257,8 @@ class JumpPlanner(
         direction: Direction,
         start: WallContact,
         minLandingY: Float,
-        goal: (GameRectangle) -> Boolean
+        goal: (GameRectangle) -> Boolean,
+        touchTarget: GameRectangle?
     ): Float {
         val kick = wallKick!!
         val slide = kick.clingFallSpeed * kick.clingDuration * ppm
@@ -276,9 +289,10 @@ class JumpPlanner(
                 goal = goal,
                 minLandingY = minLandingY,
                 contact = climbContact,
-                stopAtContact = true
+                stopAtContact = true,
+                touchTarget = touchTarget
             )
-            if (reachesGoal) return time + landingTime
+            if (reachesGoal) return time + goalTime
             if (!climbContact.found || climbContact.y < clingY + MIN_CLIMB_PER_KICK * ppm) return NO_CLIMB
             time += climbContact.flightTime
             clingX = climbContact.x
@@ -325,7 +339,8 @@ class JumpPlanner(
         goal: (GameRectangle) -> Boolean,
         minLandingY: Float = Float.NEGATIVE_INFINITY,
         contact: WallContact? = null,
-        stopAtContact: Boolean = false
+        stopAtContact: Boolean = false,
+        touchTarget: GameRectangle? = null
     ): Boolean {
         contact?.found = false
         val tolerance = EDGE_TOLERANCE * ppm
@@ -354,16 +369,22 @@ class JumpPlanner(
                 if (surface != GroundProbe.NO_GROUND) {
                     arc.setY(surface)
                     if (touchesBlockingSolid(direction)) arc.translate(-stepX, 0f)
-                    landingTime = time
+                    goalTime = time
                     return lands(direction, goal)
                 }
             }
 
             if (touchesDeath(direction)) return false
-            if (!touchesBlockingSolid(direction)) continue
-            arc.translate(-stepX, 0f)
-            if (hitsSolidOrDeath(direction)) return false
-            if (!seeksWall || velocityY > 0f) continue
+            val hitsWall = touchesBlockingSolid(direction)
+            if (hitsWall) {
+                arc.translate(-stepX, 0f)
+                if (hitsSolidOrDeath(direction)) return false
+            }
+            if (touchTarget != null && arc.overlaps(touchTarget)) {
+                goalTime = time
+                return true
+            }
+            if (!hitsWall || !seeksWall || velocityY > 0f) continue
             recordClingFace(
                 direction = direction,
                 side = if (stepX > 0f) Facing.RIGHT else Facing.LEFT,
