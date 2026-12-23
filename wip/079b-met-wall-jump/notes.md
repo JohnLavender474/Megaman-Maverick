@@ -86,6 +86,7 @@ How it works:
 - Simulated in shafts 1 to 9 tiles wide: climbs up to 6 wide. From 7 wide, only a direct jump (about 4 tiles up).
 - A `Met` cannot climb in from a ledge above a pit when the wall over the opening starts too high for its second cling
   (simulated: pit 5 wide, opening 5 high).
+- 2026-12-23, owner: a `Met` skips its shot in the pop-up (same pop-up, no bullet, no sound) when the player is more than 4 tiles above or below the shot line (gap from the line to the nearest edge of his body, along the up axis of the `Met`); `SHOT_MAX_GAP = 4` is above the 3.5-tile peak of a full normal jump.
 
 ## Related
 

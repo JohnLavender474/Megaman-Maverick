@@ -196,6 +196,10 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         private const val BULLET_TRAJECTORY_X = 15f
         private const val BULLET_TRAJECTORY_Y = 0.25f
 
+        // A full normal jump of Megaman (25 tiles/s up, gravity 30, y drag) lifts his feet 3.5 tiles; the shot line is
+        // about half a tile above the floor, so a player who jumps from the floor of the Met is at most 3 tiles away.
+        private const val SHOT_MAX_GAP = 4f
+
         private const val VELOCITY_CLAMP_X = 8f
         private const val VELOCITY_CLAMP_Y = 18f
 
@@ -594,15 +598,34 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         requestState(MetState.DESPERATE_RUN)
     }
 
+    /** The world velocity of the shot: [BULLET_TRAJECTORY_X] along the facing and [BULLET_TRAJECTORY_Y] up, in tiles. */
+    private fun shotTrajectory(): Vector2 = (when (direction) {
+        Direction.UP -> GameObjectPools.fetch(Vector2::class).set(BULLET_TRAJECTORY_X * facing.value, BULLET_TRAJECTORY_Y)
+        Direction.DOWN -> GameObjectPools.fetch(Vector2::class).set(BULLET_TRAJECTORY_X * facing.value, -BULLET_TRAJECTORY_Y)
+        Direction.LEFT -> GameObjectPools.fetch(Vector2::class).set(BULLET_TRAJECTORY_Y, BULLET_TRAJECTORY_X * facing.value)
+        Direction.RIGHT -> GameObjectPools.fetch(Vector2::class).set(BULLET_TRAJECTORY_Y, -BULLET_TRAJECTORY_X * facing.value)
+    }).scl(ConstVals.PPM.toFloat())
+
+    /**
+     * The shot flies straight, so it matters to the player (it can hit him, or it is a hazard near him that he must
+     * dodge) only when its line passes within [SHOT_MAX_GAP] of his body, measured along the up axis of the Met.
+     * Without it the player is too far above or below the line for the shot to change his choices.
+     */
+    private fun shotCanMatter(): Boolean {
+        val velocity = GravityFrame.velocityToLocal(direction, shotTrajectory(), GameObjectPools.fetch(Vector2::class))
+        GravityFrame.toLocal(direction, body.getBounds(worldBounds), localBody)
+        val originX = centerX(localBody)
+        val originY = localBody.getY() + localBody.getHeight() / 2f
+        GravityFrame.toLocal(direction, targetPlayer.body.getBounds(playerBounds), localBody)
+        val lineY = originY + velocity.y / velocity.x * (centerX(localBody) - originX)
+        val gap = maxOf(localBody.getY() - lineY, lineY - localBody.getMaxY(), 0f)
+        return gap <= SHOT_MAX_GAP * ConstVals.PPM
+    }
+
     private fun shoot() {
         GameLogger.debug(TAG, "shoot()")
 
-        val trajectory = (when (direction) {
-            Direction.UP -> GameObjectPools.fetch(Vector2::class).set(BULLET_TRAJECTORY_X * facing.value, BULLET_TRAJECTORY_Y)
-            Direction.DOWN -> GameObjectPools.fetch(Vector2::class).set(BULLET_TRAJECTORY_X * facing.value, -BULLET_TRAJECTORY_Y)
-            Direction.LEFT -> GameObjectPools.fetch(Vector2::class).set(BULLET_TRAJECTORY_Y, BULLET_TRAJECTORY_X * facing.value)
-            Direction.RIGHT -> GameObjectPools.fetch(Vector2::class).set(BULLET_TRAJECTORY_Y, -BULLET_TRAJECTORY_X * facing.value)
-        }).scl(ConstVals.PPM.toFloat())
+        val trajectory = shotTrajectory()
 
         val offset = 0.1f * ConstVals.PPM
         val spawn = body.getCenter().add(offset * facing.value, if (direction == Direction.DOWN) offset else -offset)
@@ -952,7 +975,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         }
 
         facePlayer()
-        if (stateTimer.isAtBeginning()) shoot()
+        if (stateTimer.isAtBeginning() && shotCanMatter()) shoot()
         stateTimer.update(delta)
         if (!stateTimer.isFinished()) return
 
