@@ -2542,6 +2542,7 @@
    <properties>
     <property name="cull_out_of_bounds" type="bool" value="false"/>
     <property name="gravity_scalar" type="float" value="0.0"/>
+    <property name="respawnable" type="bool" value="false"/>
     <property name="spawn_room" value="prize_or_exit"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
