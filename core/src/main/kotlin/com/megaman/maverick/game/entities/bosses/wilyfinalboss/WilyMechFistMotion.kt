@@ -7,7 +7,10 @@ import com.megaman.maverick.game.ConstVals
 /** The side of the mech that a fist belongs to: the left fist rests on the left wall, knuckles to the right. */
 enum class WilyMechSide { LEFT, RIGHT }
 
-/** The heights a punch flies at: the low lane is ducked, or jumped from a bump; the high lane is passed under. */
+/**
+ * The heights a punch flies at: the low lane is ducked, or its top is jumped on ([WilyMechFistTop]); the high lane is
+ * passed under, and its top is jumped on from a bump or a wall step.
+ */
 enum class WilyMechFistLane { LOW, HIGH }
 
 /** The fist's art: knuckles inward ([SIDE], `fist/`) or knuckles down for a slam ([DOWN], `fist_down/`). */
@@ -48,11 +51,13 @@ object WilyMechFistMotion {
     const val MOVE_AWAY_Y = 17f + SIDE_CENTER_IN_CELL_Y
 
     /**
-     * The fist's bottom per lane: the high lane on the wall step (3 tiles up), the low lane 2 art px over the bumps, so
-     * that Mega Man on the floor ducks it with 2 art px to spare: it is too high to jump from there.
+     * The fist's bottom per lane: the high lane on the wall step (3 tiles up), the low lane 1 art px under the top of
+     * the bumps, so that its lowest art row is flush with them and with a crouched Mega Man on the floor (art y 192).
+     * The damager ends [WilyMechFistTop.DAMAGER_BOTTOM_TRIM] higher, so he ducks it with 2 art px to spare. The top
+     * line of a low fist is at art y 149, 59 over the floor: 3 more than his jump, inside the catch of the top.
      */
     const val HIGH_LANE_BOTTOM_Y = 176f
-    const val LOW_LANE_BOTTOM_Y = 190f
+    const val LOW_LANE_BOTTOM_Y = 193f
 
     /** The art px of the knuckles that the wall or the floor covers on a stuck fist (`stuck_wall`, `stuck_floor`). */
     const val STUCK_DEPTH = 10f
