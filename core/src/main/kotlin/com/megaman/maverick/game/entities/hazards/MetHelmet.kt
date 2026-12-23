@@ -42,7 +42,6 @@ import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.decorations.FallingPiece
 import com.megaman.maverick.game.entities.enemies.Met
 import com.megaman.maverick.game.entities.projectiles.ChargedShot
-import com.megaman.maverick.game.entities.special.SandstormZone
 import com.megaman.maverick.game.entities.utils.GravityFrame
 import com.megaman.maverick.game.entities.utils.HalfDomeShield
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
@@ -166,7 +165,11 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         val speed = launchSpeed(spawnProps.get(ConstKeys.HEIGHT, Float::class)!!) * ConstVals.PPM
         val shot = launcher
         if (shot == null) {
-            val riseSpeed = tiltWindLaunch(speed, spawnProps.getOrDefault(ConstKeys.ANGLE, 0f, Float::class))
+            val riseSpeed = tiltWindLaunch(
+                riseSpeed = speed,
+                tiltDegrees = spawnProps.getOrDefault(ConstKeys.ANGLE, 0f, Float::class),
+                sourcePushX = spawnProps.getOrDefault(ConstKeys.PUSH, 0f, Float::class)
+            )
             GravityFrame.velocityToWorld(direction, 0f, riseSpeed, body.physics.velocity)
             release()
             return
@@ -180,8 +183,8 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         GravityFrame.velocityToWorld(direction, drift, speed, body.physics.velocity)
     }
 
-    private fun tiltWindLaunch(riseSpeed: Float, tiltDegrees: Float): Float {
-        val pushX = abs(SandstormZone.pushVelocityXInAnyZone(body.getBounds(world))) * STORM_PUSH_SCALE
+    private fun tiltWindLaunch(riseSpeed: Float, tiltDegrees: Float, sourcePushX: Float): Float {
+        val pushX = abs(sourcePushX) * STORM_PUSH_SCALE
         if (pushX == 0f || tiltDegrees == 0f) return riseSpeed
         val tilted = GameObjectPools.fetch(Vector2::class).set(pushX, riseSpeed).rotateDeg(tiltDegrees)
         windPushScale = STORM_PUSH_SCALE * tilted.x / pushX
@@ -241,9 +244,8 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         }
 
         if (windFlight == WindFlight.RISING) {
-            val pushX = SandstormZone.pushVelocityXInAnyZone(body.getBounds(world))
-            if (pushX != 0f) {
-                windFallSpeedX = pushX * windPushScale
+            if (pushComponent.isActivePush(PushKind.STORM) || body.stepSerial == Body.NO_STEP) {
+                windFallSpeedX = pushComponent.sourceVelocityX(PushKind.STORM) * windPushScale
                 setLateralVelocity(0f)
                 return
             }

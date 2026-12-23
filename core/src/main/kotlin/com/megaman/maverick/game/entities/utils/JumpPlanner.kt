@@ -52,6 +52,10 @@ class JumpPlanner(
         return false
     }
 
+    /**
+     * A step that hits a solid keeps only its vertical part, as `MegaCollisionHandler` slides the body along a wall
+     * face with its sideways velocity kept; the arc fails only when that still hits a solid, or when it touches DEATH.
+     */
     private fun flies(direction: Direction, startX: Float, startY: Float, goal: (GameRectangle) -> Boolean): Boolean {
         GravityFrame.toLocal(direction, owner.body.getBounds(bodyBounds), arc)
         val tolerance = EDGE_TOLERANCE * ppm
@@ -66,7 +70,8 @@ class JumpPlanner(
             velocityY = (velocityY - pull * step).coerceIn(-clampY, clampY)
             velocityX = velocityX.coerceIn(-clampX, clampX)
             val oldFoot = arc.getY()
-            arc.translate(velocityX * step, velocityY * step)
+            val stepX = velocityX * step
+            arc.translate(stepX, velocityY * step)
             time += step
 
             if (velocityY <= 0f) {
@@ -76,11 +81,16 @@ class JumpPlanner(
                 val surface = probe.findGroundSurface(GravityFrame.toWorld(direction, localArea, worldArea), direction)
                 if (surface != GroundProbe.NO_GROUND) {
                     arc.setY(surface)
+                    if (touchesBlockingSolid(direction)) arc.translate(-stepX, 0f)
                     return lands(direction, goal)
                 }
             }
 
-            if (hitsSolidOrDeath(direction)) return false
+            if (touchesDeath(direction)) return false
+            if (touchesBlockingSolid(direction)) {
+                arc.translate(-stepX, 0f)
+                if (hitsSolidOrDeath(direction)) return false
+            }
         }
         return false
     }
@@ -94,13 +104,18 @@ class JumpPlanner(
         return goal(GravityFrame.toWorld(direction, arc, worldLanding))
     }
 
-    private fun hitsSolidOrDeath(direction: Direction): Boolean {
+    private fun hitsSolidOrDeath(direction: Direction) = touchesBlockingSolid(direction) || touchesDeath(direction)
+
+    private fun touchesBlockingSolid(direction: Direction) = probe.overlapsBlockingSolid(insetArc(direction))
+
+    private fun touchesDeath(direction: Direction) = probe.overlapsDeath(insetArc(direction))
+
+    private fun insetArc(direction: Direction): GameRectangle {
         val tolerance = EDGE_TOLERANCE * ppm
         localArea.set(
             arc.getX() + tolerance, arc.getY() + tolerance,
             arc.getWidth() - 2f * tolerance, arc.getHeight() - 2f * tolerance
         )
-        GravityFrame.toWorld(direction, localArea, worldArea)
-        return probe.overlapsBlockingSolid(worldArea) || probe.overlapsDeath(worldArea)
+        return GravityFrame.toWorld(direction, localArea, worldArea)
     }
 }

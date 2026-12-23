@@ -14,6 +14,7 @@ import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.floats.shouldBeGreaterThan
+import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.collections.shouldBeIn
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -25,6 +26,9 @@ private const val STEP_TOP = 1.5f
 private const val FAR_FLOOR_X = 3.5f
 private const val JUMP_CROUCH = 0.2f
 private const val BOTH_FEET_OVERHANG = 0.1f
+private const val PIT_WIDTH = 3f
+private const val PIT_RIM = 3f
+private const val PIT_FAR_PLAYER_X = 20f
 
 class MetJumpTest : DescribeSpec({
 
@@ -75,6 +79,31 @@ class MetJumpTest : DescribeSpec({
             withClue("both feet on the step: at most ${BOTH_FEET_OVERHANG} tile over its edge") {
                 met.body.getX() / MET_PPM shouldBeGreaterThan STEP_X - BOTH_FEET_OVERHANG
             }
+        }
+
+        it("keeps its take-off speed through the jump when no push reaches it") {
+            stepLevel()
+            val met = rig.met(
+                x = MET_AT_STEP_X,
+                y = 1f
+            )
+            firstCrouch(met)
+            rig.ticksWhile(
+                met = met,
+                key = "JumpCrouch",
+                maxSeconds = 1f
+            )
+            met.key() shouldBe "Jump"
+            val takeOffSpeedX = met.body.physics.velocity.x / MET_PPM
+            takeOffSpeedX shouldBeGreaterThan 0f
+
+            val airSpeedsX = ArrayList<Float>()
+            rig.ticksUntil(2f) {
+                if (met.key() == "Jump") airSpeedsX.add(met.body.physics.velocity.x / MET_PPM)
+                met.body.isSensing(BodySense.FEET_ON_GROUND) && met.key() != "Jump"
+            } shouldBe true
+            airSpeedsX.size shouldBeGreaterThan 5
+            airSpeedsX.forEach { it shouldBe (takeOffSpeedX plusOrMinus 0.001f) }
         }
 
         it("leaves the crouch for SHIELDING when it is frozen") {
@@ -151,6 +180,84 @@ class MetJumpTest : DescribeSpec({
             keys shouldContain "NoHelmetJump"
             keys shouldNotContain "JumpCrouch"
             met.facing shouldBe Facing.RIGHT
+        }
+    }
+
+    describe("a helmetless Met in a pit 3 tiles wide and 2 deep") {
+
+        fun pitWalls() {
+            rig.block(
+                x = -30f,
+                y = 1f,
+                width = 30f,
+                height = PIT_RIM - 1f
+            )
+            rig.block(
+                x = PIT_WIDTH,
+                y = 1f,
+                width = 27f,
+                height = PIT_RIM - 1f
+            )
+        }
+
+        fun helmetlessMetInPit(): Met {
+            rig.block(
+                x = -30f,
+                y = -2f,
+                width = 60f,
+                height = 3f
+            )
+            rig.placePlayer(
+                x = PIT_FAR_PLAYER_X,
+                y = PIT_RIM
+            )
+            val met = rig.met(
+                x = PIT_WIDTH / 2f,
+                y = 1f,
+                Met.RUNNING_ALLOWED to false
+            )
+            rig.ticks(0.2f)
+            rig.stun(
+                met = met,
+                full = true
+            )
+            val helmet = rig.helmetOf(met).shouldNotBeNull()
+            rig.ticks(0.15f)
+            rig.hitHelmet(helmet)
+            rig.ticks(0.1f)
+            rig.hitHelmet(helmet)
+            withClue("the walls rise while the Met is stunned, so no shot hits them") { met.key() shouldBe "Stunned" }
+            pitWalls()
+            rig.ticksUntil(2f) { met.key() in DESPERATE_KEYS } shouldBe true
+            return met
+        }
+
+        it("jumps out to the player on the rim within 3 s, in NoHelmetJump, and lands on the rim") {
+            val met = helmetlessMetInPit()
+            rig.placePlayer(
+                x = 4.5f,
+                y = PIT_RIM
+            )
+            val keys = ArrayList<String>()
+            withClue({ "keys ${keys.distinct()} at ${met.tiles()}" }) {
+                rig.ticksUntil(3f) {
+                    keys.add(met.key())
+                    met.key() == "NoHelmetJump"
+                } shouldBe true
+                rig.ticksUntil(2f) { met.body.isSensing(BodySense.FEET_ON_GROUND) && met.key() != "NoHelmetJump" } shouldBe true
+                met.body.getY() / MET_PPM shouldBe (PIT_RIM plusOrMinus 0.05f)
+            }
+        }
+
+        it("shows no NoHelmetRun frame against the wall, through a pause and the next run, with the player far away") {
+            val met = helmetlessMetInPit()
+            rig.ticksUntil(3f) { met.key() == "NoHelmetStand" } shouldBe true
+            val keys = rig.keysUntil(
+                met = met,
+                seconds = 5f
+            )
+            keys shouldNotContain "NoHelmetRun"
+            keys shouldNotContain "NoHelmetJump"
         }
     }
 

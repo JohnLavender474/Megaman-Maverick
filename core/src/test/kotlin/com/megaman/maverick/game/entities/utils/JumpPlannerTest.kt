@@ -87,6 +87,79 @@ class JumpPlannerTest : DescribeSpec({
             planner(2f, 1f).plan(Facing.RIGHT, Direction.UP, gdxArrayOf(Vector2(8f, 10f)), { false }, plan) shouldBe false
         }
 
+        fun planRight(ownerX: Float, candidate: Vector2, goal: (GameRectangle) -> Boolean) =
+            planner(
+                x = ownerX,
+                y = 1f
+            ).plan(
+                facing = Facing.RIGHT,
+                direction = Direction.UP,
+                candidates = gdxArrayOf(candidate),
+                goal = goal,
+                out = plan
+            )
+
+        fun pitWall() {
+            world.block(
+                x = 0f,
+                y = 0f,
+                width = 3f,
+                height = 1f
+            )
+            world.block(
+                x = 3f,
+                y = 0f,
+                width = 6f,
+                height = 3f
+            )
+        }
+
+        it("slides an arc up a wall face that it clips, and lands on top of the wall") {
+            pitWall()
+            val onWall: (GameRectangle) -> Boolean = { it.getY() == 3f * ppm }
+            planRight(
+                ownerX = 1.8f,
+                candidate = Vector2(4f, 13f),
+                goal = onWall
+            ) shouldBe true
+        }
+
+        it("slides an arc down a wall face that it hits on the way down, and lands on the floor at the wall") {
+            world.block(
+                x = 0f,
+                y = 0f,
+                width = 10f,
+                height = 1f
+            )
+            world.block(
+                x = 4f,
+                y = 1f,
+                width = 1f,
+                height = 5f
+            )
+            val atWall: (GameRectangle) -> Boolean = { it.getY() == 1f * ppm && it.getMaxX() in 3.9f * ppm..4f * ppm }
+            planRight(
+                ownerX = 1f,
+                candidate = Vector2(4f, 10f),
+                goal = atWall
+            ) shouldBe true
+        }
+
+        it("fails an arc that slides up a wall face covered by DEATH") {
+            pitWall()
+            world.death(
+                x = 2.95f,
+                y = 1f,
+                width = 0.05f,
+                height = 1.5f
+            )
+            planRight(
+                ownerX = 1.8f,
+                candidate = Vector2(4f, 13f),
+                goal = { true }
+            ) shouldBe false
+        }
+
         it("lands on a one-way platform after passing up through it") {
             world.block(0f, 0f, 10f, 1f)
             world.block(1f, 2.5f, 4f, 0.25f, label = BodyLabel.COLLIDE_DOWN_ONLY)

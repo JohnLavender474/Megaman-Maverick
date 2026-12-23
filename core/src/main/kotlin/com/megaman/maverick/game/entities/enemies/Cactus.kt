@@ -58,13 +58,13 @@ import com.megaman.maverick.game.entities.hazards.MagmaFlame
 import com.megaman.maverick.game.entities.hazards.SmallIceCube
 import com.megaman.maverick.game.entities.projectiles.*
 import com.megaman.maverick.game.entities.players.PlayerSabreSlash
-import com.megaman.maverick.game.entities.special.SandstormZone
 import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.utils.misc.FacingUtils
-import com.megaman.maverick.game.weather.StormPhase
 import com.megaman.maverick.game.world.body.*
+import com.megaman.maverick.game.world.push.PushComponent
+import com.megaman.maverick.game.world.push.PushKind
 import kotlin.math.sign
 import kotlin.reflect.KClass
 
@@ -217,6 +217,7 @@ class Cactus(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity,
 
     private var exposedToStorm = false
     private val shedNeedleTimer = Timer(SHED_NEEDLE_INTERVAL_BIG)
+    private lateinit var pushComponent: PushComponent
 
     private val scanner = GameCircle().setRadius(SCANNER_RADIUS * ConstVals.PPM).also { it.drawingColor = Color.GRAY }
 
@@ -235,6 +236,8 @@ class Cactus(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity,
         stateMachine = buildStateMachine()
         addComponent(defineSpritesComponent())
         addComponent(defineAnimationsComponent())
+        pushComponent = PushComponent(body, objectMapOf(PushKind.STORM pairTo 0f))
+        addComponent(pushComponent)
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -302,10 +305,9 @@ class Cactus(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity,
     }
 
     private fun updateStorm(delta: Float) {
-        val zone = SandstormZone.containing(body.getCenter())
-        val pushX = if (zone == null) 0f else zone.pushVelocityXAt(body.getBounds())
+        val pushX = pushComponent.sourceVelocityX(PushKind.STORM)
         exposedToStorm = pushX != 0f
-        if (frozen || zone == null || zone.phase != StormPhase.GUST || !exposedToStorm) {
+        if (frozen || !pushComponent.isFullPush(PushKind.STORM)) {
             shedNeedleTimer.reset()
             return
         }

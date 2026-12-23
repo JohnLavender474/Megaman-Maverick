@@ -7,6 +7,7 @@ import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.floats.plusOrMinus
+import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldStartWith
@@ -81,8 +82,40 @@ class MetBlownAwayRulesTest : DescribeSpec({
 
             shouldNotBeBlown(met, 0.45f)
             met.key() shouldBe "Stunned"
-            room.framesUntil(3f) { met.key() == "BlownCry" }
+            room.framesUntil(3f) { met.key() in BLOWN_KEYS }
         }
+        it("that runs with run_only into the wind: its run slows to a halt, then it cries and lifts off") {
+            room = EnemyStormRoom()
+            val met = room.rig.met(10f, 1f, Met.RUN_ONLY to true, ConstKeys.RIGHT to true)
+            room.framesUntil(1f) { met.key() == "Run" }
+            room.spawnZone(STORM_FULL_GUST, 14f, ConstKeys.GUST to 5f)
+
+            val speeds = ArrayList<Float>()
+            room.framesUntil(2f) {
+                val blown = met.key() == "BlownCry"
+                if (!blown) {
+                    withClue("frame ${speeds.size}") { met.key() shouldBe "Run" }
+                    speeds.add(met.body.physics.velocity.x / MET_PPM)
+                }
+                blown
+            }
+
+            met.key() shouldBe "BlownCry"
+            speeds.first() shouldBe (8f plusOrMinus 0.5f)
+            for (i in 1 until speeds.size) withClue("frame $i") {
+                (speeds[i - 1] - speeds[i]) shouldBeGreaterThan -0.001f
+                (speeds[i - 1] - speeds[i]) shouldBeLessThan 16f * MET_DELTA + 0.001f
+            }
+            withClue("halted on the frame before the blow") { speeds.last() shouldBe 0f }
+            withClue("the halt takes the time of the slowdown") {
+                speeds.count { it > 0f } * MET_DELTA shouldBeGreaterThan 0.4f
+            }
+            room.framesUntil(1f) { met.key() == "Blown" }
+            met.key() shouldBe "Blown"
+            room.frame()
+            room.rig.helmets().size shouldBe 1
+        }
+
         it("pressed against a block on its downwind side") {
             fullGustRoom(ROCK)
             val met = met(8.5f)
@@ -110,14 +143,6 @@ class MetBlownAwayRulesTest : DescribeSpec({
 
             shouldNotBeBlown(met, 2f).forEach { it shouldStartWith "Snow" }
             withClue("carried by the gust") { met.tiles().x shouldBeLessThan 5f }
-        }
-
-        it("a run_only Met") {
-            fullGustRoom()
-            val met = met(10f, Met.RUN_ONLY to true)
-
-            shouldNotBeBlown(met, 2f)
-            met.key() shouldBe "Run"
         }
     }
 })
