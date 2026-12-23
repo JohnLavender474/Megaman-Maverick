@@ -36,6 +36,7 @@ flowchart LR
     Boss --> FistTop["WilyMechFistTop<br/>the top that is stood on, the warning pulse"]
     Boss --> Curves["WilyMechFistCurves, WilyMechFistReturn<br/>a fist's hover, wind-up, launch, impact, return"]
     Boss --> Impact["WilyMechFistImpact, WilyMechFistRubble (decorations)<br/>dust, chunks and rubble where a fist hits"]
+    Boss --> FistBlast["WilyMechFistBlast, WilyMechFistExplosion (decorations)<br/>crack, blast, embers and junk of a destroyed fist"]
     Boss --> MouthOrbs["WilyMechMouthOrbs<br/>clock and angles of the mouth patterns"]
     Boss --> MouthBarrel["WilyMechMouthBarrel<br/>the barrel the mouth orbs leave from: rise, lock, recoil, stow"]
     Boss --> Cubes["WilyMechCube (projectiles), WilyMechCubeFormation<br/>cubes and where they form"]
@@ -478,11 +479,29 @@ stateDiagram-v2
   passes over Mega Man on the floor. From a wall, he drops off under a level ram. A dive is not ducked: he leaves its
   landing place, best away from the fist's wall. In the far corner he climbs the wall with one wall jump: the fist's top
   is at art y 148 when it reaches his column, so a player higher on that wall is out of its reach.
-- A destroyed fist (`WilyMechFist.explode()`: no health left, or the boss calls it at the mech's defeat) shakes the
-  screen 0.15 s and blasts: the explosion at its center, then 3 more of half its size (`ConstKeys.SIZE`) over its
-  body 0.06 s apart. Every blast is harmless
-  and a delayed run of the game, so it goes on after the fist is gone. A plain `destroy()` (a level reset, the player's
-  death) is silent.
+- A destroyed fist (`WilyMechFist.explode()`: no health left, or the boss calls it at the mech's defeat) has its own
+  explosion (owner, 2026-12-23: a cooler one, with blinking junk; `WilyMechFistBlast` holds the tunings). It takes the
+  place of the stock `Explosion` and its 3 small blasts. The beats, in seconds from the fist's end:
+  - 0 to 0.067: the crack, in the fist's own cell and shape (`fist/crack`, `fist_down/crack`): the fist flashes white,
+    then its 4 parts stand 2 art px apart, glowing, on the seams that a replacement locks together on.
+  - 0.033 to 0.433: the blast (`fx/fist_blast`, 8 frames of 96 x 96 art px, 0.05 s each): a white star, the fireball,
+    the largest ball in lobes, rings of fire around a core of smoke, tatters, then smoke that rises and thins. A
+    right fist mirrors it and a down fist turns it a quarter turn.
+  - 0.13 to 0.68: 6 embers leave the blast one after another, rise and turn to smoke (`breakup/fx/smoke`).
+  - From 0.067: 13 junk pieces show (`WilyMechFistJunkPiece`, `fist_junk/`: 4 fingers, the skull plate, the vent
+    plate, the cuff ring, a white and an orange armor plate, the rocket nozzle and 3 bolts), cut from the fist's art
+    with a closed outline. Each starts where it sits on the fist and flies away from its center with a lift, blinks,
+    keeps the look of its fist (left, right or down: the 3 frames of its strip), and falls through the floor and off
+    the screen (`FallingPieceDef.WILY_FIST_JUNK`): no spin, no bounce, no rest, no collision. A stuck fist throws no
+    piece into the wall or the floor that holds it.
+  - The weight: `WILY_BOMB_BLAST_SOUND` over `EXPLOSION_2_SOUND`, and a shake on both axes of 4, then 2 art px
+    (0.18 s): stronger than a hit's first step and shorter than its 3 steps. Keep it above the fist's wall hit and
+    the cube's crash: a destroyed fist is the player's reward.
+  - It is only for show and outlives its fist: a `WilyMechFistExplosion` (decorations) with no body draws the crack
+    behind the tiles as the fist is (they cut a stuck fist's crack where they cut the fist), and the blast and the
+    embers in front of the tiles and under Mega Man, so a player who stood on the fist stays in view. It goes when
+    its last frame has ended, or at once on a level reset, a room change and a gate; a piece ends as a cube's junk
+    does. A plain `destroy()` (a level reset, the player's death) is silent.
 - A fist has 6 buster shots of health and costs Wily none. A destroyed fist's side is empty for 6 s; its replacement
   then comes out of the mech at the next idle (`WilyMechFistRespawn`, 1.52 s) as a magazine of 4 pieces that lock
   together (owner, 2026-12-22; no piece changes size). The pieces (`WilyMechFistPiece`, `fist_piece/`) are the dormant fist
