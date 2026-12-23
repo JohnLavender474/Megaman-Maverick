@@ -8,9 +8,10 @@ private const val PIECE_CLAMP_DUR = 0.03f
 private const val PIECE_MOVE_STRIDE = 4
 
 /**
- * A piece of a replacement fist (the design's "block"): the lit fist cut on its own seams, columns 17 and 42 and row 20
- * of the fist cell, so no piece changes size and the 4 pieces in their places are the fist, pixel for pixel. Only the
- * lower cube's top row is closed with outline; the skull cube draws over it with the fist's own row.
+ * A piece of a replacement fist (the design's "block"): the dormant fist ([WilyMechFistPowerOn.DORMANT_FRAME]) cut on
+ * its own seams, columns 17 and 42 and row 20 of the fist cell, so no piece changes size and the 4 pieces in their
+ * places are that fist, pixel for pixel. Only the lower cube's top row is closed with outline; the skull cube draws
+ * over it with the fist's own row.
  *
  * [moves] are the piece's pushes as (start, duration, x, y) in seconds and art px of the left fist's room
  * ([WilyMechFistMotion]): the top left that the piece is pushed to, at a constant speed and with a hard stop. The first
@@ -102,8 +103,9 @@ enum class WilyMechFistPiece(
  * with its lamp blinking and its hatch rolls up over the waiting rocket bar (the cue). The pod then pushes out the 4
  * pieces of the fist ([WilyMechFistPiece]): the rocket bar, which slides to the wall side, the finger bar, which slides
  * to the other side, the lower cube between them, and the skull cube on top. The bars clamp in and the seams flash
- * ([CLAMP_TIME]); the rocket catches ([IGNITE_TIME]) and the whole fist drops past its rest place, then recoils up and
- * settles at [END]. Places are art px of the left fist ([WilyMechFistMotion]). Nothing in it hurts.
+ * ([CLAMP_TIME]); the whole fist, still dormant, takes over and powers on ([IGNITE_TIME], [WilyMechFistPowerOn]) as it
+ * drops past its rest place, then recoils up and settles, live, at [END]. Places are art px of the left fist
+ * ([WilyMechFistMotion]). Nothing in it hurts, and the pieces and the fist show the dormant art until the power-on.
  */
 object WilyMechFistRespawn {
 
@@ -175,8 +177,6 @@ object WilyMechFistRespawn {
     private const val STEAM_FRAME_DUR = 0.08f
     private const val STEAM_DUR = STEAM_FRAMES * STEAM_FRAME_DUR
 
-    private const val SPUTTER_INTERVAL = 0.04f
-
     /** The top of the whole fist's cell, on a whole art px: the pieces lock at its rest place. */
     fun cellY(time: Float): Float {
         val y = when {
@@ -245,10 +245,8 @@ object WilyMechFistRespawn {
 
     fun seamHeight(index: Int) = SEAM_LINES[index * SEAM_STRIDE + 3].toInt()
 
-    fun ignited(time: Float) = time >= IGNITE_TIME
-
-    /** The rocket glow sputters in the recoil; it burns steadily, and hurts, only once the fist has settled. */
-    fun glowSputters(time: Float) = time >= DROP_END && (time / SPUTTER_INTERVAL).toInt() % 2 == 0
+    /** Seconds into the power-on beat ([WilyMechFistPowerOn]), negative before it: it ends at [END]. */
+    fun powerOnTime(time: Float) = time - IGNITE_TIME
 
     fun lampBright(time: Float) = (time / LAMP_BLINK_INTERVAL).toInt() % 2 == 0
 

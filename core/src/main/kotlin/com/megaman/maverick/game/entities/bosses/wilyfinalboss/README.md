@@ -31,6 +31,7 @@ flowchart LR
     Boss --> MechPattern["WilyMechAttackPattern<br/>next card of phase 3"]
     Boss --> MechStage["WilyMechHealthStage<br/>round, idles, counts, mouth patterns per stage"]
     Boss --> Respawn["WilyMechFistRespawn<br/>timeline of a new fist out of its socket"]
+    Boss --> PowerOn["WilyMechFistPowerOn<br/>dormant look and power-on beat of a harmless fist"]
     Boss --> Ram["WilyMechFistRam<br/>line-up and course of a fist's ram"]
     Boss --> FistTop["WilyMechFistTop<br/>the top that is stood on, the warning pulse"]
     Boss --> Curves["WilyMechFistCurves, WilyMechFistReturn<br/>a fist's hover, wind-up, launch, impact, return"]
@@ -257,14 +258,27 @@ stateDiagram-v2
 - The phase 2 to 3 transition is the stand-up (`WilyMechStandUp`, about 7 s): the capsule drifts to the dock, the mech
   rises in 3 heaves with a shake each, the neck meets the capsule, the veins grow out from the head and plug in with a
   spark, the light steps up (rim, half, lit) with one short white screen flash at lit, the fists smash the two
-  `WilyArenaPlatform`s and return to rest, and the jaw plate closes; then the phase 3 bar starts and the fists' rockets light. The boss is in phase 3 from the stand-up's start, with every
+  `WilyArenaPlatform`s and return to rest, and the jaw plate closes while the fists power on; then the phase 3 bar starts and the fists are live. The boss is in phase 3 from the stand-up's start, with every
   fixture off; no lock, no controller change, no music call (owner, 2026-12-18). The flash is a `FOREGROUND` sprite over
   the game camera's view.
 - The fists of the stand-up are the fight's fists (owner, 2026-12-22: no swap): both
   `WilyMechFist`s spawn hidden at its start, and from the rise on
   the boss places them each tick of `STAND_UP` (`placeStandUpFists`:
   place, pose, the mech's light level). In that state a fist hurts nobody and takes no damage; `startFight` changes
-  only the state, which lights the glow and turns the fixtures on.
+  only the state, which holds the glow steady and turns the fixtures on.
+- A fist with no power looks dormant (owner, 2026-12-23: nothing told that the fists of the stand-up do not hurt;
+  `WilyMechFistPowerOn`). Dormant is the lit fist in the dark navy and rust of the mech's background body, with dark
+  knuckle gems and no glow (`fist/off`, `fist_down/off`, the `fist_piece` art, all made from the lit art by one
+  palette map). A fist that looks dormant hurts nobody, takes no damage and has no top; the bright fist with a steady
+  glow does all three. The fists of the stand-up stay dormant in the lit mech and for the smash: the mech swings them
+  as dead weights, so nobody is hit in the transition, on a platform or under it. A replacement's pieces are dormant
+  too.
+- The power-on beat is the same for both: the jet sound, and the rocket coughs (the short flame frames, a rattle of
+  1 art px) while a white band sweeps from the rocket to the knuckles in 0.18 s and leaves the lit art behind it;
+  then the glow sputters, and at the end of the beat it burns steadily and the fist is live. The fist is harmless for
+  the whole beat. In the stand-up it runs for the 0.5 s in which the jaw plate closes (6.6 to 7.1 s, both fists in
+  step); a replacement's runs from 1.2 to 1.52 s, through its drop and recoil. The time at which a fist is live did
+  not change.
 - Phase 3: the capsule docks as the head of the mech (`WilyMechPose.dockedHeadCenter`) and stays there. The plate of a
   chained punch drops the jaw plate (`WilyMechJawPlate`): the head takes damage only while `openToShots` (while the
   drawn plate is at frame 5 or lower: from frame 5 of the drop, and in the close until it is back above frame 5), and
@@ -382,8 +396,8 @@ stateDiagram-v2
   its lit art. It shows exactly while the fist hurts (`WilyMechFist.warnFrame`): a slow pulse of plain and warm (0.3 s
   each, plain first) while it rests, moves away, lines up, tracks or returns; the hot frame in place of the plain frame
   of the aim-lock blink, so the bright blink frame stays; hot and warm in turn (0.1 s) in flight. A stuck fist, a
-  turn, the stand-up and a replacement show none. A down fist warns on its whole body. The frames are made from the
-  lit art by a palette map, so the plain fist still equals the locked respawn pieces.
+  turn, the stand-up and a replacement show none (the last two are dormant). A down fist warns on its whole body. The frames are made from the
+  lit art by a palette map.
 - The way out of a fist: on the floor, the low lane (bottom at art y 193, its damager at 190) is ducked with 2 art px
   to spare, or its top is jumped on; from a bump (y 192) or the wall step the top of either lane is jumped on. The high
   lane passes over Mega Man on the floor. From a wall, he drops off under a level ram. A dive is not ducked: he leaves its landing place,
@@ -396,7 +410,7 @@ stateDiagram-v2
   death) is silent.
 - A fist has 6 buster shots of health and costs Wily none. A destroyed fist's side is empty for 6 s; its replacement
   then comes out of the mech at the next idle (`WilyMechFistRespawn`, 1.52 s) as a magazine of 4 pieces that lock
-  together (owner, 2026-12-22; no piece changes size). The pieces (`WilyMechFistPiece`, `fist_piece/`) are the lit fist
+  together (owner, 2026-12-22; no piece changes size). The pieces (`WilyMechFistPiece`, `fist_piece/`) are the dormant fist
   cut on its own seams, columns 17 and 42 and row 20 of its cell: rocket bar 14 x 32, finger bar 18 x 43, lower cube
   26 x 25, skull cube 26 x 19, each narrower than the hole. The socket under the shoulder pod sparks, steams and
   rumbles with its lamp blinking, and its hatch rolls up over the waiting rocket bar (0.36 s). Each push takes 0.07 s
@@ -405,14 +419,14 @@ stateDiagram-v2
   pushed down between them (0.76 s), the skull cube on top of it (0.94 s). The first and the last piece to stop at its
   place bump (the others make no sound). At
   1.1 s the bars, which wait 2 art px outside their places, clamp in with a pound (`POUND_SOUND`), the seams flash white and the steam bursts; at
-  1.2 s the whole fist takes over, its rocket catches and it drops past its rest place (0.1 s), then it recoils and
-  settles with a thud and a short shake (0.22 s) while the hatch rolls down.
+  1.2 s the whole fist takes over, still dormant, and powers on as it drops past its rest place (0.1 s), then it
+  recoils and settles, live, with a thud and a short shake (0.22 s) while the hatch rolls down.
   The socket is a housing of 38 x 23 art px in the body art (all light levels, the wreck and the reactor glow), its
   hole 30 x 14. `socket/hatch` (the open hatch over the empty hole) draws over the body. A piece draws only its rows
   in the open part of the hole (over the hatch) and its rows under the socket, so the lower lip covers it on its way
-  out; it moves sideways only when it is under the socket. The clamped pieces equal the lit fist pixel for pixel: only
-  the lower cube's top row is closed with outline, and the skull cube draws over it. A change of the fist's lit frame
-  needs the pieces cut again. The separate pieces stay inside x 4 to 63 and above y 172: off the wall (x 4) and the
+  out; it moves sideways only when it is under the socket. The clamped pieces equal the dormant fist (`fist/off`, frame 1)
+  pixel for pixel: only the lower cube's top row is closed with outline, and the skull cube draws over it. A change of
+  the fist's lit frame needs the pieces cut again and the dormant art made again. The separate pieces stay inside x 4 to 63 and above y 172: off the wall (x 4) and the
   wall step (y 176). It hurts nobody and takes no damage until it rests
   and glows. The vein tell can start while it comes out, but the card is dealt only once it rests. A punch chained into the
   plate waits until both fists are present; cubes and plain punches go in turn until then. With no fist, the cubes and

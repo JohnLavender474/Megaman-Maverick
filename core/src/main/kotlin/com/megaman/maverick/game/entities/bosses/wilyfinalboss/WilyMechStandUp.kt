@@ -7,7 +7,8 @@ import com.badlogic.gdx.math.Vector2
  * The timeline of the phase 2 to 3 transition, in seconds from its start: the capsule drifts to the dock, the mech
  * rises in 3 heaves (lying silhouette to standing in shadow), the capsule docks, the veins grow out and plug in, the
  * light levels step up to lit with a white screen flash, the fists smash the two arena platforms and return to rest, and
- * the jaw plate closes. Nothing in it hurts: the boss and the fists keep every fixture off until [END].
+ * the jaw plate closes. Nothing in it hurts: the boss and the fists keep every fixture off until [END]. The fists stay
+ * dormant in the lit mech, also for the smash, and power on while the plate closes ([FIST_POWER_ON_TIME]).
  */
 object WilyMechStandUp {
 
@@ -52,6 +53,9 @@ object WilyMechStandUp {
     const val PLATE_CLOSE_TIME = SMASH_END
 
     const val END = PLATE_CLOSE_TIME + 0.5f
+
+    /** The start of the fists' power-on beat ([WilyMechFistPowerOn]): it ends, and the fists are live, at [END]. */
+    const val FIST_POWER_ON_TIME = END - WilyMechFistPowerOn.STAND_UP_DUR
 
     /** The capsule's way from where phase 2 ended to the dock, 0 to 1, eased in and out. */
     fun driftRatio(time: Float): Float {

@@ -6698,7 +6698,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /**
          * A fist rises with the mech at its rest place in the light level of the mech, smashes the arena platform on its
-         * side, if one is there ([WilyMechStandUp.smashFist]), and returns to rest.
+         * side, if one is there ([WilyMechStandUp.smashFist]), and returns to rest, dormant until its power-on beat.
          */
         private fun placeStandUpFist(fist: WilyMechFist) {
             val time = phaseTransitionHandler.standUpClock
@@ -6724,11 +6724,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 artX = center.x,
                 artY = center.y,
                 pose = pose,
-                lightFrame = mechLightFrame()
+                lightFrame = mechLightFrame(),
+                powerOnTime = time - WilyMechStandUp.FIST_POWER_ON_TIME
             )
         }
 
-        /** The fight starts as the stand-up ends: the fists that rose with the mech light their rockets. */
+        /** The fight starts as the stand-up ends: the fists that rose with the mech have powered on and are live. */
         fun startFight() {
             GameLogger.debug(TAG, "Phase3Handler: startFight()")
             leftFist!!.startFight()
@@ -7927,6 +7928,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (WilyMechStandUp.beatIn(WilyMechStandUp.SMASH_HIT_TIME, from, to)) smashPlatforms()
             // Not before the rise: the first tick can run before the queued spawn of the fists
             if (to >= WilyMechStandUp.RISE_START) phase3Handler.placeStandUpFists()
+            if (WilyMechStandUp.beatIn(WilyMechStandUp.FIST_POWER_ON_TIME, from, to))
+                requestToPlaySound(SoundAsset.JET_SOUND, false)
             if (WilyMechStandUp.beatIn(WilyMechStandUp.PLATE_CLOSE_TIME, from, to)) phase3Handler.jawPlate.close()
             if (to > WilyMechStandUp.PLATE_CLOSE_TIME) phase3Handler.updateJawPlate(delta)
 

@@ -49,6 +49,7 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistLane
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistMotion
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistPiece
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistPose
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistPowerOn
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistRam
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistRespawn
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistReturn
@@ -89,9 +90,10 @@ enum class WilyMechFistState {
  * commands it ([punch], [slam], [ram], [moveAway], [returnToRest], [releaseStuck]); the fist runs the motion of each command.
  *
  * The first pair rises with the mech: in [WilyMechFistState.STAND_UP] the boss places the fist ([standUp]), it hurts
- * nobody and takes no damage; [startFight] then lights the rocket. A replacement comes out of the socket under the
+ * nobody and takes no damage; [startFight] then makes it live. A replacement comes out of the socket under the
  * shoulder pod as 4 pieces that lock together ([WilyMechFistState.ENTERING], [WilyMechFistRespawn]), as harmless, and
- * rests when it has settled.
+ * rests when it has settled. In both states the fist shows the dormant art, dark as the mech's body, with no glow, and
+ * ends with the same power-on beat ([WilyMechFistPowerOn], [offFrame]): a fist that looks dormant is harmless.
  *
  * Each launch is one chain ([WilyMechFistCurves]): the fist hovers, winds up against its course with its aim locked, the
  * rocket catches [WilyMechFistCurves.IGNITE_LEAD] before the launch, and the fist speeds up and leaves smoke.
@@ -239,6 +241,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private const val DUST_REGION = "phase_3/mech/fx/impact_dust"
 
         private val sideLightFrames = Array<TextureRegion>()
+        private val sideOffFrames = Array<TextureRegion>()
         private val sideTellFrames = Array<TextureRegion>()
         private val sideGlowFrames = Array<TextureRegion>()
         private val flameFrames = Array<TextureRegion>()
@@ -274,7 +277,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /** True while the fist hurts on touch and can be hurt: its glow or its flame shows. */
     val hurts: Boolean
-        get() = state != WilyMechFistState.ENTERING && (glowShown() || flameShown())
+        get() = state != WilyMechFistState.STAND_UP && state != WilyMechFistState.ENTERING &&
+            (glowShown() || flameShown())
 
     override val invincible: Boolean
         get() = !hurts || !damageBlinkTimer.isFinished()
@@ -312,6 +316,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /** Seconds into [WilyMechFistState.ENTERING]: the clock of [WilyMechFistRespawn]. */
     private var respawnTime = 0f
+
+    /** Seconds into the power-on beat of [WilyMechFistState.STAND_UP], negative before it: the boss sets it. */
+    private var standUpPowerOnTime = -1f
     private var clock = 0f
 
     /** The light level (a frame of [SIDE_LIGHT]): it steps up in the stand-up. */
@@ -348,6 +355,11 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             for (i in 0 until LIGHT_FRAMES) sideLightFrames.add(
                 TextureRegion(light, i * sideCellWidth, 0, sideCellWidth, sideCellHeight)
             )
+            val off = atlas.findRegion(WilyMechFistPowerOn.SIDE_REGION)
+            for (i in 0 until WilyMechFistPowerOn.FRAMES) sideOffFrames.add(
+                TextureRegion(off, i * sideCellWidth, 0, sideCellWidth, sideCellHeight)
+            )
+            regions.put(WilyMechFistPowerOn.DOWN_REGION, atlas.findRegion(WilyMechFistPowerOn.DOWN_REGION))
             val tell = atlas.findRegion(SIDE_TELL)
             for (i in 0 until 2) sideTellFrames.add(
                 TextureRegion(tell, i * sideCellWidth, 0, sideCellWidth, sideCellHeight)
@@ -456,6 +468,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         lane = WilyMechFistLane.HIGH
         val enters = spawnProps.getOrDefault(ConstKeys.ENTER, false, Boolean::class)
         respawnTime = 0f
+        standUpPowerOnTime = -1f
         lightFrame = WilyMechPose.LYING_SILHOUETTE_FRAME
         center.set(restX(), WilyMechFistMotion.REST_Y)
         if (enters) {
@@ -480,19 +493,20 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /**
      * Places the fist in the boss's stand-up: its center at ([artX], [artY]), its cell on whole art px as the mech's
-     * parts, in the mech's [lightFrame].
+     * parts, in the mech's [lightFrame], at [powerOnTime] seconds of its power-on beat (negative before it).
      */
-    fun standUp(artX: Float, artY: Float, pose: WilyMechFistPose, lightFrame: Int) {
+    fun standUp(artX: Float, artY: Float, pose: WilyMechFistPose, lightFrame: Int, powerOnTime: Float) {
         check(state == WilyMechFistState.STAND_UP) { "$TAG: standUp() in state $state" }
         this.pose = pose
         this.lightFrame = lightFrame
+        standUpPowerOnTime = powerOnTime
         center.set(artX, artY)
         val cell = cellTopLeft(GameObjectPools.fetch(Vector2::class))
         center.add(MathUtils.round(cell.x) - cell.x, MathUtils.round(cell.y) - cell.y)
         placeBody()
     }
 
-    /** The stand-up is over: the fist rests with its rocket lit, so from now on it hurts and takes damage. */
+    /** The stand-up is over: the fist has powered on and rests with a steady glow, so it hurts and takes damage. */
     fun startFight() {
         check(state == WilyMechFistState.STAND_UP) { "$TAG: startFight() in state $state" }
         state = WilyMechFistState.REST
@@ -991,14 +1005,33 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         WilyMechFistState.RAM_HOLD -> turnLeft <= 0f && !ignited()
         WilyMechFistState.RISE_TRACK, WilyMechFistState.RETURN -> turnLeft <= 0f
 
-        WilyMechFistState.ENTERING -> WilyMechFistRespawn.glowSputters(respawnTime)
+        WilyMechFistState.STAND_UP, WilyMechFistState.ENTERING -> WilyMechFistPowerOn.glowSputters(powerOnTime())
         else -> false
     }
 
     private fun flameShown() = when (state) {
         WilyMechFistState.FLY, WilyMechFistState.SLAM, WilyMechFistState.RAM -> true
-        WilyMechFistState.ENTERING -> WilyMechFistRespawn.ignited(respawnTime)
+        WilyMechFistState.STAND_UP, WilyMechFistState.ENTERING -> WilyMechFistPowerOn.coughs(powerOnTime())
         else -> ignited()
+    }
+
+    /** Seconds into the power-on beat of a harmless fist ([WilyMechFistPowerOn]), negative before it. */
+    private fun powerOnTime() =
+        if (state == WilyMechFistState.ENTERING) WilyMechFistRespawn.powerOnTime(respawnTime) else standUpPowerOnTime
+
+    /**
+     * The frame of `fist/off` that a harmless fist shows, or -1 for the lit art: dormant until the sweep of its
+     * power-on beat has passed, and in the stand-up only from the mech's half light on (the levels under it are dark).
+     */
+    private fun offFrame() = when (state) {
+        WilyMechFistState.ENTERING -> WilyMechFistPowerOn.frame(powerOnTime())
+        WilyMechFistState.STAND_UP -> when {
+            lightFrame < LIT_FRAME - 1 -> -1
+            lightFrame < LIT_FRAME -> WilyMechFistPowerOn.HALF_FRAME
+            else -> WilyMechFistPowerOn.frame(powerOnTime())
+        }
+
+        else -> -1
     }
 
     private fun piecesShown() = state == WilyMechFistState.ENTERING && WilyMechFistRespawn.piecesShown(respawnTime)
@@ -1457,6 +1490,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
      */
     private fun rattleOffset(): Float {
         val left = holdTimeLeft()
+        if (state == WilyMechFistState.STAND_UP || state == WilyMechFistState.ENTERING)
+            return WilyMechFistPowerOn.rattle(powerOnTime())
         val rattles = state == WilyMechFistState.STUCK && !holdsStuck && left <= PULL_OUT_DUR
         if (!rattles && !ignited()) return 0f
         val out = (left / RATTLE_INTERVAL).toInt() % 2 == 1
@@ -1501,6 +1536,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         val blink = (stateTimer.time / TELL_BLINK_INTERVAL).toInt() % 2
         val warn = warnFrame(blink)
         if (warn >= 0) return (if (pose == WilyMechFistPose.DOWN) downWarnFrames else sideWarnFrames)[warn]
+        val off = offFrame()
+        if (off >= 0) return if (pose == WilyMechFistPose.DOWN) regions[WilyMechFistPowerOn.DOWN_REGION]
+        else sideOffFrames[off]
         return if (pose == WilyMechFistPose.DOWN) when (state) {
             WilyMechFistState.STUCK -> regions[DOWN_STUCK]
             WilyMechFistState.HOLD, WilyMechFistState.RAM_HOLD -> downTellFrames[blink]
@@ -1551,7 +1589,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         sprite.hidden = !flameShown()
         if (sprite.hidden) return
         val frame = (clock / FLAME_FRAME_DUR).toInt() % FLAME_FRAMES
-        sprite.setRegion(flameFrames[if (ignited()) frame or 1 else frame])
+        val short = ignited() || state == WilyMechFistState.STAND_UP || state == WilyMechFistState.ENTERING
+        sprite.setRegion(flameFrames[if (short) frame or 1 else frame])
         val cell = cellTopLeft(GameObjectPools.fetch(Vector2::class))
         if (pose == WilyMechFistPose.DOWN) {
             val boxCenterX = cell.x + FLAME_CELL_HEIGHT / 2f
