@@ -12,7 +12,9 @@ import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
+import com.maverick.game.engine.common.shapes.GameCircle
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.common.shapes.IGameShape2D
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.damage.IDamageableEntity
 import com.maverick.game.engine.damage.IDamagerEntity
@@ -60,6 +62,10 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistRetur
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistSmoke
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistTop
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechImpactFacing
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechPalm
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechPalmBeat
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechPalmLook
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechPalmPose
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechPose
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechRamKind
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechSide
@@ -71,6 +77,7 @@ import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.decorations.WilyMechFistExplosion
 import com.megaman.maverick.game.entities.decorations.WilyMechFistRubble
 import com.megaman.maverick.game.entities.projectiles.Bullet
+import com.megaman.maverick.game.entities.projectiles.WilyMechPalmOrb
 import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.players.asPlayer
@@ -87,12 +94,14 @@ import com.megaman.maverick.game.world.body.setReceiver
 
 /** The steps of a phase 3 fist ([WilyMechFist]). */
 enum class WilyMechFistState {
-    STAND_UP, ENTERING, REST, MOVE_AWAY, AWAY, TELL, FLY, RISE_TRACK, HOLD, SLAM, LINE_UP, RAM_HOLD, RAM, STUCK, RETURN
+    STAND_UP, ENTERING, REST, MOVE_AWAY, AWAY, TELL, FLY, RISE_TRACK, HOLD, SLAM, LINE_UP, RAM_HOLD, RAM, STUCK, RETURN,
+    PALM
 }
 
 /**
  * A rocket fist of the phase 3 mech (`WilyFinalBoss`), one per side, floating free. The boss
- * commands it ([punch], [slam], [ram], [moveAway], [returnToRest], [releaseStuck]); the fist runs the motion of each command.
+ * commands it ([punch], [slam], [ram], [palmAttack], [moveAway], [returnToRest], [releaseStuck]); the fist runs the motion of each
+ * command.
  *
  * The first pair rises with the mech: in [WilyMechFistState.STAND_UP] the boss places the fist ([standUp]), it hurts
  * nobody and takes no damage; [startFight] then makes it live. A replacement comes out of the socket under the
@@ -119,6 +128,10 @@ enum class WilyMechFistState {
  * Mega Man's shots bounce off the metal of a blue, red or stuck fist ([shieldFixtures]; owner, 2026-12-23) and cost it
  * nothing. The shields meet only his shots, so the boss's own orbs and cubes pass.
  *
+ * In the palm attack ([WilyMechFistState.PALM], [WilyMechPalm]) the fist turns upright at its wall and opens. The eye in
+ * its palm is the only part of a fist that takes damage, from its pop until it goes in. The upright hand is blue: its
+ * flame hurts, its metal does not, and it is no block, so that nobody is wedged behind it.
+ *
  * The top of a stuck side fist stays a platform ([WilyMechFistTop]). No platform is drawn. A down fist is stood on only
  * while it is [solid].
  *
@@ -135,10 +148,21 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         const val ROCKET_GLOW = "rocket_glow"
         const val FLAME = "flame"
         const val AURA = "red_aura"
+        const val PALM_EYE = "palm_eye"
+        private const val PALM_EYE_DAMAGE = "palm_eye_damage"
+        private const val PALM_MUZZLE = "palm_muzzle"
 
-        /** Buster shots on a damageable part; another weapon's shot counts 2. The fist has only shields for now. */
+        /**
+         * Buster shots on the eye in the palm; another weapon's shot counts 2. Hits stay from one opening to the next.
+         * About 1 to 1.5 openings for plain shots from jumps, one for a stronger weapon.
+         */
         const val MAX_HEALTH = 6
-        private const val DAMAGE_BLINK_DUR = 0.3f
+
+        /** The eye looks damaged from this health down. */
+        private const val PALM_DAMAGED_HEALTH = MAX_HEALTH / 2
+
+        /** A shot this near to the open eye, in art px, meets the eye and not the metal next to it. */
+        private const val PALM_EYE_REACH = 3f
         private const val DAMAGE_BLINK_INTERVAL = 0.05f
 
         private const val MOVE_AWAY_DUR = 0.5f
@@ -179,6 +203,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
         private const val GLOW_CELL_LONG = 64
         private const val GLOW_CELL_SHORT = 32
+        private const val GLOW_MOUTH_IN_CELL = 24
 
         /** The short flame of a rocket that coughs in the power-on beat. */
         private const val FLAME_FRAMES = 2
@@ -268,6 +293,16 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private val smokeFrames = Array<TextureRegion>()
         private val socketSparkFrames = Array<TextureRegion>()
         private val socketHatchFrames = Array<TextureRegion>()
+        private val palmTurnFrames = Array<TextureRegion>()
+        private val palmOpenFrames = Array<TextureRegion>()
+        private val palmPopFrames = Array<TextureRegion>()
+        private val palmLookFrames = Array<TextureRegion>()
+        private val palmShootFrames = Array<TextureRegion>()
+        private val palmHurtFrames = Array<TextureRegion>()
+        private val palmMuzzleFrames = Array<TextureRegion>()
+
+        /** The charge strips, by the ordinal of their [WilyMechPalmLook]. */
+        private val palmChargeFrames = Array<Array<TextureRegion>>()
         private val regions = ObjectMap<String, TextureRegion>()
 
         /** The rows of a piece that show: `Sprite.setRegion` copies it, so every piece sprite shares it. */
@@ -298,10 +333,11 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /** Blue or red: the fist is a block on all sides, and its flame hurts. */
     val solid: Boolean
-        get() = poweredOn() && (glowShown() || flameShown())
+        get() = poweredOn() && pose != WilyMechFistPose.UPRIGHT && (glowShown() || flameShown())
 
+    /** Only the eye in the open palm takes hits. */
     override val invincible: Boolean
-        get() = !solid || !damageBlinkTimer.isFinished()
+        get() = !palmEyeOut() || !damageBlinkTimer.isFinished()
 
     /** The fist's center in art px of the standing mech ([WilyMechFistMotion]). */
     private val center = Vector2()
@@ -323,10 +359,15 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private val smoke = WilyMechFistSmoke()
     private val room = GameRectangle()
     private val stateTimer = Timer()
-    private val damageBlinkTimer = Timer(DAMAGE_BLINK_DUR)
+    private val damageBlinkTimer = Timer(WilyMechPalm.HIT_DUR)
     private var holdsStuck = false
     private val ram = WilyMechFistRam()
     private var ramStuckDuration = 0f
+    private val palm = WilyMechPalm(
+        playSound = { sound -> services.audio.playSound(sound, false) },
+        stopSound = { sound -> services.audio.stopSound(sound) },
+        shoot = { shootPalmOrb() }
+    )
 
     /** Seconds left of a turn between side and down: at a dive's lock, or at a down fist's return ([TURN_DUR]). */
     private var turnLeft = 0f
@@ -360,8 +401,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private val damagerFixtures = Array<Fixture>()
     private val flameFixtures = Array<Fixture>()
     private val shieldFixtures = Array<Fixture>()
+    private lateinit var palmEyeFixture: Fixture
+    private val palmEyeReach = GameCircle()
     private val meetsShield: (IFixture) -> Boolean = { other ->
-        (other.getEntity() as? IOwnable<*>)?.owner.asPlayer != null
+        (other.getEntity() as? IOwnable<*>)?.owner.asPlayer != null && !meetsPalmEye(other.getShape())
     }
 
     override fun init(vararg params: Any) {
@@ -460,6 +503,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 val region = WilyMechFistRespawn.PIECES[i].region
                 regions.put(region, atlas.findRegion(region))
             }
+            loadPalmFrames()
             regions.put(
                 WHITE_REGION,
                 services.assets.getTextureAtlas(TextureAsset.COLORS.source).findRegion(WHITE_REGION)
@@ -469,6 +513,58 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         addComponent(defineBodyComponent())
         addComponent(defineSpritesComponent())
         addComponent(UpdatablesComponent({ delta -> update(delta) }))
+    }
+
+    private fun loadPalmFrames() {
+        val atlas = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source)
+        fun strip(region: String) = atlas.findRegion(region)
+            ?: throw IllegalStateException("$TAG: no region $region in the WilyFinalBoss atlas; repack it")
+        addFrames(
+            out = palmTurnFrames,
+            strip = strip(WilyMechPalmPose.TURN_REGION),
+            frames = WilyMechPalmPose.TURN_FRAMES
+        )
+        addFrames(
+            out = palmOpenFrames,
+            strip = strip(WilyMechPalmPose.OPEN_REGION),
+            frames = WilyMechPalmPose.OPEN_STRIP_FRAMES
+        )
+        addFrames(
+            out = palmPopFrames,
+            strip = strip(WilyMechPalmPose.POP_REGION),
+            frames = WilyMechPalmPose.POP_STRIP_FRAMES
+        )
+        addFrames(
+            out = palmLookFrames,
+            strip = strip(WilyMechPalmPose.LOOK_REGION),
+            frames = WilyMechPalmLook.entries.size
+        )
+        addFrames(
+            out = palmShootFrames,
+            strip = strip(WilyMechPalmPose.SHOOT_REGION),
+            frames = WilyMechPalmLook.entries.size
+        )
+        addFrames(
+            out = palmHurtFrames,
+            strip = strip(WilyMechPalmPose.HURT_REGION),
+            frames = WilyMechPalmPose.HURT_FRAMES
+        )
+        addFrames(
+            out = palmMuzzleFrames,
+            strip = strip(WilyMechPalmPose.MUZZLE_REGION),
+            frames = WilyMechPalmPose.MUZZLE_FRAMES
+        )
+        WilyMechPalmLook.entries.forEach { look ->
+            val chargeFrames = Array<TextureRegion>()
+            addFrames(
+                out = chargeFrames,
+                strip = strip(look.chargeRegion),
+                frames = WilyMechPalmPose.CHARGE_FRAMES
+            )
+            palmChargeFrames.add(chargeFrames)
+        }
+        regions.put(WilyMechPalmPose.PALM_REGION, strip(WilyMechPalmPose.PALM_REGION))
+        regions.put(WilyMechPalmPose.DAMAGE_REGION, strip(WilyMechPalmPose.DAMAGE_REGION))
     }
 
     /**
@@ -520,6 +616,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     override fun onDestroy() {
         GameLogger.debug(TAG, "onDestroy()")
         super.onDestroy()
+        palm.silence()
         owner = null
         grounds = null
         block.destroy()
@@ -616,6 +713,20 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         )
     }
 
+    /**
+     * Starts the palm attack from rest ([WilyMechPalm]): the tell, the turn, the flight to the hover place at the fist's
+     * own wall, the open hand whose eye shoots [shots] orbs and takes hits, and the way back.
+     */
+    fun palmAttack(shots: Int) {
+        check(state == WilyMechFistState.REST) { "$TAG: palmAttack() in state $state; it starts only from rest" }
+        moveFrom.set(center)
+        palm.start(
+            shots = shots,
+            inHardMode = services.gameState.hardMode
+        )
+        state = WilyMechFistState.PALM
+    }
+
     fun canRam() = state == WilyMechFistState.REST || state == WilyMechFistState.AWAY
 
     /** A punch or a slam that was told to hold stays stuck until this call; then it rattles and returns. */
@@ -649,6 +760,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     private fun update(delta: Float) {
         if (owner!!.frozen) {
+            palm.silence()
             applyFixtures()
             return
         }
@@ -779,9 +891,79 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                     services.audio.playSound(SoundAsset.WILY_FIST_HOME_SOUND, false)
                 }
             }
+
+            WilyMechFistState.PALM -> updatePalmAttack(delta)
         }
         placeBody()
         applyFixtures()
+    }
+
+    /** The hand opens, closes and turns about its center, so no change of the pose moves the fist. */
+    private fun updatePalmAttack(delta: Float) {
+        val over = palm.update(
+            delta = delta,
+            degreesToPlayer = degreesFromPalmEye()
+        )
+        pose = if (palm.upright && !over) WilyMechFistPose.UPRIGHT else WilyMechFistPose.SIDE
+        when {
+            over -> startReturn()
+
+            palm.beat == WilyMechPalmBeat.FLY_OUT -> {
+                val hoverPlace = palm.hoverPlace(
+                    side = side,
+                    out = GameObjectPools.fetch(Vector2::class)
+                )
+                center.set(moveFrom).lerp(hoverPlace, palm.flyOutRatio())
+            }
+
+            palm.beat > WilyMechPalmBeat.FLY_OUT -> palm.hoverPlace(
+                side = side,
+                out = center
+            )
+        }
+    }
+
+    private fun palmEyeOut() = state == WilyMechFistState.PALM && palm.eyeOut
+
+    /** The center of the eye in game px, for the fist's place. */
+    private fun palmEyeCenter() = boxCenter(WilyMechPalmPose.eyeBox(side))
+
+    /** The line from the eye to Mega Man in degrees over level; over 90 when he is behind the palm. */
+    private fun degreesFromPalmEye(): Float {
+        val eye = palmEyeCenter()
+        val player = targetPlayer.body.getCenter()
+        val ahead = if (side == WilyMechSide.LEFT) player.x - eye.x else eye.x - player.x
+        return MathUtils.atan2(player.y - eye.y, ahead) * MathUtils.radiansToDegrees
+    }
+
+    /** True for a shot at the eye while the eye takes hits: it then meets no shield. */
+    private fun meetsPalmEye(shot: IGameShape2D) = !invincible && palmEyeReach.overlaps(shot)
+
+    private fun shootPalmOrb() {
+        val cell = cellTopLeft(GameObjectPools.fetch(Vector2::class))
+        val muzzle = WilyMechFistMotion.toGame(
+            room = room,
+            artX = cell.x + WilyMechPalmPose.muzzleX(
+                look = palm.look,
+                side = side
+            ),
+            artY = cell.y + WilyMechPalmPose.muzzleY(palm.look),
+            out = GameObjectPools.fetch(Vector2::class)
+        )
+        val speed = if (services.gameState.hardMode) WilyMechPalmOrb.SPEED_HARD else WilyMechPalmOrb.SPEED
+        val angle = if (side == WilyMechSide.LEFT) palm.aimDegrees else 180f - palm.aimDegrees
+        MegaEntityFactory.fetch(WilyMechPalmOrb::class)!!.spawn(
+            props(
+                ConstKeys.OWNER pairTo owner,
+                ConstKeys.POSITION pairTo muzzle,
+                ConstKeys.TRAJECTORY pairTo GameObjectPools.fetch(Vector2::class)
+                    .set(speed * ConstVals.PPM, 0f)
+                    .rotateDeg(angle),
+                ConstKeys.ROOM pairTo room,
+                ConstKeys.GROUND pairTo grounds,
+                ConstKeys.CULL_OUT_OF_BOUNDS pairTo false
+            )
+        )
     }
 
     private fun updateRespawn(delta: Float) {
@@ -1027,10 +1209,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             across = 0f
         )
         services.audio.playSound(
-            when (pose) {
-                WilyMechFistPose.SIDE -> SoundAsset.WILY_FIST_WALL_HIT_SOUND
-                WilyMechFistPose.DOWN -> SoundAsset.WILY_FIST_FLOOR_HIT_SOUND
-            },
+            if (pose == WilyMechFistPose.DOWN) SoundAsset.WILY_FIST_FLOOR_HIT_SOUND
+            else SoundAsset.WILY_FIST_WALL_HIT_SOUND,
             false
         )
         shakeFromHit(firstStep = 0)
@@ -1147,9 +1327,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /** True while the blue glow is the long one of a hold: the drawn flame and its damager change together. */
     private fun flares() = state == WilyMechFistState.TELL || state == WilyMechFistState.HOLD ||
-        state == WilyMechFistState.RAM_HOLD
+        state == WilyMechFistState.RAM_HOLD || (state == WilyMechFistState.PALM && !palm.upright)
 
     private fun glowShown() = when (state) {
+        WilyMechFistState.PALM -> palm.flameShown
         WilyMechFistState.REST, WilyMechFistState.MOVE_AWAY, WilyMechFistState.AWAY, WilyMechFistState.LINE_UP -> true
         WilyMechFistState.TELL, WilyMechFistState.HOLD -> !ignited()
         WilyMechFistState.RAM_HOLD -> turnLeft <= 0f && !ignited()
@@ -1186,15 +1367,13 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     private fun piecesShown() = state == WilyMechFistState.ENTERING && WilyMechFistRespawn.piecesShown(respawnTime)
 
-    // TODO: no fixture of the fist takes damage since its shields replaced the damageable (owner, 2026-12-23); the eye
-    //  in the open palm (request 5 of the round) is the caller of the health, the blink and the explosion at 0 health
     override fun canBeDamagedBy(damager: IDamagerEntity) =
         !invincible && damager is IOwnable<*> && damager.owner.asPlayer != null
 
     override fun takeDamageFrom(damager: IDamagerEntity): Boolean {
         health -= if (damager is Bullet) 1 else 2
         damageBlinkTimer.reset()
-        services.audio.playSound(SoundAsset.ENEMY_DAMAGE_SOUND, false)
+        services.audio.playSound(SoundAsset.WILY_EYE_HIT_SOUND, false)
         if (health <= 0) explode()
         return true
     }
@@ -1240,9 +1419,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     /** The fist's bounds in game px. */
     private fun fistBounds(out: GameRectangle): GameRectangle {
         val px = ConstVals.GAME_PX_PER_NES_PX
-        val down = pose == WilyMechFistPose.DOWN
-        val width = (if (down) WilyMechFistMotion.FIST_SHORT else WilyMechFistMotion.FIST_LONG) * px
-        val height = (if (down) WilyMechFistMotion.FIST_LONG else WilyMechFistMotion.FIST_SHORT) * px
+        val level = pose == WilyMechFistPose.SIDE
+        val width = (if (level) WilyMechFistMotion.FIST_LONG else WilyMechFistMotion.FIST_SHORT) * px
+        val height = (if (level) WilyMechFistMotion.FIST_SHORT else WilyMechFistMotion.FIST_LONG) * px
         val gameCenter = WilyMechFistMotion.toGame(
             room = room,
             artX = center.x,
@@ -1329,7 +1508,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
      * The body's damagers are on while the fist [hurts]. The flame's damagers are on while a flame is drawn, which is
      * while the fist is [solid]: the boxes of the red jet while it [hurts], else those of the blue glow, calm or
      * flaring ([flares]). The shields are on while the fist is [solid], and on the part of a stuck fist that is out of
-     * the wall or the ground.
+     * the wall or the ground. An upright hand has its own flame and shields, off in its turns; while its eye takes hits,
+     * the eye's circle is on and no shield covers it.
      */
     private fun applyFixtures() {
         placeBoxes(
@@ -1341,12 +1521,16 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         )
         placeBoxes(
             fixtures = flameFixtures,
-            boxes = if (solid) WilyMechFistFlame.boxes(
-                pose = pose,
-                red = hurts,
-                flares = flares(),
-                side = side
-            ) else null
+            boxes = when {
+                solid -> WilyMechFistFlame.boxes(
+                    pose = pose,
+                    red = hurts,
+                    flares = flares(),
+                    side = side
+                )
+                palmFlies() -> WilyMechFistFlame.UPRIGHT_CALM
+                else -> null
+            }
         )
         placeBoxes(
             fixtures = shieldFixtures,
@@ -1359,10 +1543,22 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                     pose = pose,
                     side = side
                 )
+                palmFlies() -> if (invincible) WilyMechPalmPose.openingShields(
+                    openFrame = palm.openFrame(),
+                    side = side
+                ) else WilyMechPalmPose.shieldsAroundEye(side)
                 else -> null
             }
         )
+        palmEyeFixture.setActive(palmEyeOut())
+        if (!palmEyeOut()) return
+        val eye = palmEyeCenter()
+        palmEyeFixture.offsetFromBodyAttachment.set(eye).sub(body.getCenter())
+        palmEyeReach.setCenter(eye)
     }
+
+    /** True while the hand is upright and not in a turn. */
+    private fun palmFlies() = pose == WilyMechFistPose.UPRIGHT && glowShown()
 
     /** Puts one of [fixtures] on each of [boxes] and turns it on; the others go off. */
     private fun placeBoxes(fixtures: Array<Fixture>, boxes: Array<WilyMechFistBox>?) {
@@ -1397,7 +1593,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         // The block draws itself in red
         addFixtures(
             out = shieldFixtures,
-            count = WilyMechFistHull.MAX_SHIELDS,
+            count = maxOf(WilyMechFistHull.MAX_SHIELDS, WilyMechPalmPose.MAX_SHIELDS),
             type = FixtureType.SHIELD,
             color = Color.CYAN
         )
@@ -1414,6 +1610,16 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             type = FixtureType.DAMAGER,
             color = Color.YELLOW
         )
+        val eyeRadius = WilyMechPalmPose.EYE_RADIUS * ConstVals.GAME_PX_PER_NES_PX
+        palmEyeReach.setRadius(eyeRadius + PALM_EYE_REACH * ConstVals.GAME_PX_PER_NES_PX)
+        palmEyeFixture = Fixture(
+            body = body,
+            type = FixtureType.DAMAGEABLE,
+            rawShape = GameCircle().setRadius(eyeRadius)
+        )
+        palmEyeFixture.drawingColor = Color.GREEN
+        body.addFixture(palmEyeFixture)
+        debugShapes.add { if (palmEyeFixture.isActive()) palmEyeFixture else null }
 
         body.preProcess.put(ConstKeys.DEFAULT) {
             block.step()
@@ -1425,13 +1631,25 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     }
 
     /** The fist cell's top left in art px, for the fist's center and pose. */
-    private fun cellTopLeft(out: Vector2): Vector2 = if (pose == WilyMechFistPose.DOWN) out.set(
-        center.x - WilyMechFistMotion.DOWN_CENTER_IN_CELL_X,
-        center.y - WilyMechFistMotion.DOWN_CENTER_IN_CELL_Y
-    ) else out.set(
-        center.x - WilyMechFistMotion.SIDE_CENTER_IN_CELL_X,
-        center.y - WilyMechFistMotion.SIDE_CENTER_IN_CELL_Y
-    )
+    private fun cellTopLeft(out: Vector2): Vector2 = when (pose) {
+        WilyMechFistPose.SIDE -> out.set(
+            center.x - WilyMechFistMotion.SIDE_CENTER_IN_CELL_X,
+            center.y - WilyMechFistMotion.SIDE_CENTER_IN_CELL_Y
+        )
+
+        WilyMechFistPose.DOWN -> out.set(
+            center.x - WilyMechFistMotion.DOWN_CENTER_IN_CELL_X,
+            center.y - WilyMechFistMotion.DOWN_CENTER_IN_CELL_Y
+        )
+
+        WilyMechFistPose.UPRIGHT -> out.set(
+            center.x - WilyMechPalmPose.mirrored(
+                x = WilyMechPalmPose.CENTER_IN_CELL_X,
+                side = side
+            ),
+            center.y - WilyMechPalmPose.CENTER_IN_CELL_Y
+        )
+    }
 
     /** Puts [sprite] of [width] x [height] art px with its top left at art px ([artX], [artY]). */
     private fun placeArt(sprite: GameSprite, artX: Float, artY: Float, width: Int, height: Int) {
@@ -1465,6 +1683,21 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.FIST_PARTS_DRAW_VALUE))
             )
             .preProcess { _, sprite -> placeAura(sprite) }
+            .sprite(
+                PALM_EYE,
+                GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.PALM_EYE_DRAW_VALUE))
+            )
+            .preProcess { _, sprite -> placePalmEye(sprite) }
+            .sprite(
+                PALM_EYE_DAMAGE,
+                GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.PALM_EYE_DAMAGE_DRAW_VALUE))
+            )
+            .preProcess { _, sprite -> placePalmEyeDamage(sprite) }
+            .sprite(
+                PALM_MUZZLE,
+                GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.PALM_MUZZLE_DRAW_VALUE))
+            )
+            .preProcess { _, sprite -> placePalmMuzzle(sprite) }
             .sprite(
                 SOCKET_HATCH,
                 GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.SOCKET_HATCH_DRAW_VALUE))
@@ -1641,6 +1874,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     }
 
     private fun placeFist(sprite: GameSprite) {
+        if (pose == WilyMechFistPose.UPRIGHT) {
+            placePalm(sprite)
+            return
+        }
         val down = pose == WilyMechFistPose.DOWN
         sprite.setRegion(fistRegion())
         val cell = cellTopLeft(GameObjectPools.fetch(Vector2::class))
@@ -1656,6 +1893,92 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         // The mech's parts take no draw offset: the fist rises, and locks together under its pod, in step with them
         sprite.usesBodyDrawOffset = state != WilyMechFistState.STAND_UP && state != WilyMechFistState.ENTERING
         sprite.hidden = lightFrame == WilyMechPose.LYING_SILHOUETTE_FRAME || damageBlinkHides() || piecesShown()
+    }
+
+    /** The upright hand, without its eye while the eye is out and draws itself ([placePalmEye]). */
+    private fun placePalm(sprite: GameSprite) {
+        val turnFrame = palm.turnFrame()
+        val popFrame = palm.popFrame()
+        sprite.setRegion(
+            when {
+                turnFrame >= 0 -> palmTurnFrames[turnFrame]
+                popFrame >= 0 -> palmPopFrames[WilyMechPalmPose.POP_FIRST_FRAME + popFrame]
+                palm.eyeOut -> regions[WilyMechPalmPose.PALM_REGION]
+                else -> palmOpenFrames[WilyMechPalmPose.OPEN_FIRST_FRAME + palm.openFrame()]
+            }
+        )
+        val cell = cellTopLeft(GameObjectPools.fetch(Vector2::class))
+        placeArt(
+            sprite = sprite,
+            artX = cell.x,
+            artY = cell.y,
+            width = WilyMechPalmPose.CELL_WIDTH,
+            height = WilyMechPalmPose.CELL_HEIGHT
+        )
+        sprite.setFlip(side == WilyMechSide.RIGHT, false)
+        sprite.usesBodyDrawOffset = true
+        sprite.hidden = false
+    }
+
+    /** A hit flashes over everything; its squint does not hide the charge or the shot. */
+    private fun placePalmEye(sprite: GameSprite) {
+        sprite.hidden = !palmEyeOut()
+        if (sprite.hidden) return
+        val look = palm.look.ordinal
+        val chargeFrame = palm.chargeFrame()
+        val hit = !damageBlinkTimer.isFinished()
+        sprite.setRegion(
+            when {
+                hit && damageBlinkTimer.time < WilyMechPalmPose.HURT_FLASH_DUR -> palmHurtFrames[0]
+                palm.shooting() -> palmShootFrames[look]
+                chargeFrame >= 0 -> palmChargeFrames[look][chargeFrame]
+                hit -> palmHurtFrames[1]
+                else -> palmLookFrames[look]
+            }
+        )
+        placeEyeCell(sprite)
+    }
+
+    private fun placePalmEyeDamage(sprite: GameSprite) {
+        sprite.hidden = !palmEyeOut() || health > PALM_DAMAGED_HEALTH || !damageBlinkTimer.isFinished()
+        if (sprite.hidden) return
+        sprite.setRegion(regions[WilyMechPalmPose.DAMAGE_REGION])
+        placeEyeCell(sprite)
+    }
+
+    private fun placeEyeCell(sprite: GameSprite) {
+        val cell = cellTopLeft(GameObjectPools.fetch(Vector2::class))
+        val size = WilyMechPalmPose.EYE_CELL_SIZE
+        val left = side == WilyMechSide.LEFT
+        placeArt(
+            sprite = sprite,
+            artX = cell.x + if (left) WilyMechPalmPose.EYE_CELL_X
+            else WilyMechPalmPose.CELL_WIDTH - WilyMechPalmPose.EYE_CELL_X - size,
+            artY = cell.y + WilyMechPalmPose.EYE_CELL_Y,
+            width = size,
+            height = size
+        )
+        sprite.setFlip(!left, false)
+    }
+
+    private fun placePalmMuzzle(sprite: GameSprite) {
+        val frame = if (palmEyeOut()) palm.muzzleFrame() else -1
+        sprite.hidden = frame < 0
+        if (sprite.hidden) return
+        sprite.setRegion(palmMuzzleFrames[frame])
+        val cell = cellTopLeft(GameObjectPools.fetch(Vector2::class))
+        val size = WilyMechPalmPose.MUZZLE_CELL_SIZE
+        placeArt(
+            sprite = sprite,
+            artX = cell.x - size / 2f + WilyMechPalmPose.muzzleX(
+                look = palm.look,
+                side = side
+            ),
+            artY = cell.y - size / 2f + WilyMechPalmPose.muzzleY(palm.look),
+            width = size,
+            height = size
+        )
+        sprite.setFlip(side == WilyMechSide.RIGHT, false)
     }
 
     /**
@@ -1714,6 +2037,13 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         } else when (state) {
             WilyMechFistState.STUCK -> regions[SIDE_STUCK]
             WilyMechFistState.TELL, WilyMechFistState.RAM_HOLD -> sideTellFrames[holdBlink()]
+            WilyMechFistState.PALM -> sideTellFrames[
+                WilyMechFistGlowLook.holdBlinkFrame(
+                    time = stateTime,
+                    timeToRed = palm.timeLeft()
+                )
+            ]
+
             WilyMechFistState.RETURN -> if (turnLeft > 0f) sideTellFrames[turnBlink()] else sideLightFrames[lightFrame]
             else -> sideLightFrames[lightFrame]
         }
@@ -1721,7 +2051,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /**
      * The glow: at (-20, -11) art px from a side fist's cell (right fist: +52), at (-11, -20) from a down fist's, so
-     * the nozzle's mouth is 24 art px into the glow's cell and the flame has that much room behind the fist.
+     * the nozzle's mouth is 24 art px into the glow's cell and the flame has that much room behind the fist. An upright
+     * hand has the glow of the down fist turned over, on its own nozzle.
      */
     private fun placeGlow(sprite: GameSprite) {
         sprite.hidden = !glowShown()
@@ -1741,6 +2072,19 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 height = GLOW_CELL_SHORT
             )
             sprite.setFlip(false, false)
+        } else if (pose == WilyMechFistPose.UPRIGHT) {
+            sprite.setRegion(downGlowFrames[frame])
+            placeArt(
+                sprite = sprite,
+                artX = cell.x - GLOW_CELL_LONG / 2f + WilyMechPalmPose.mirrored(
+                    x = WilyMechPalmPose.NOZZLE_X,
+                    side = side
+                ),
+                artY = cell.y + WilyMechPalmPose.NOZZLE_Y + GLOW_MOUTH_IN_CELL - GLOW_CELL_SHORT,
+                width = GLOW_CELL_LONG,
+                height = GLOW_CELL_SHORT
+            )
+            sprite.setFlip(false, true)
         } else {
             sprite.setRegion(sideGlowFrames[frame])
             placeArt(

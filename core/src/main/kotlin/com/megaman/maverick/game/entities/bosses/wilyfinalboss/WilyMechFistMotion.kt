@@ -13,8 +13,11 @@ enum class WilyMechSide { LEFT, RIGHT }
  */
 enum class WilyMechFistLane { LOW, HIGH }
 
-/** The fist's art: knuckles inward ([SIDE], `fist/`) or knuckles down for a slam ([DOWN], `fist_down/`). */
-enum class WilyMechFistPose { SIDE, DOWN }
+/**
+ * The fist's art: knuckles inward ([SIDE], `fist/`), knuckles down for a slam ([DOWN], `fist_down/`), or the upright hand
+ * of the palm attack ([UPRIGHT], `fist_palm/`, [WilyMechPalmPose]).
+ */
+enum class WilyMechFistPose { SIDE, DOWN, UPRIGHT }
 
 /**
  * The places of a phase 3 fist, as the center of the fist in art px of the standing mech ([WilyMechPose]: NES px from

@@ -10,11 +10,11 @@ private const val WALL_IN_CELL_X = WilyMechFistMotion.SIDE_CENTER_IN_CELL_X + Wi
 /** A box in art px from the top left of a phase 3 fist's cell, y down. */
 class WilyMechFistBox(val left: Float, val top: Float, val right: Float, val bottom: Float) {
 
-    /** The same box in the flipped cell of the right side fist. */
-    fun mirrored() = WilyMechFistBox(
-        left = WilyMechFistMotion.SIDE_CELL_WIDTH - right,
+    /** The same box in the flipped cell, [cellWidth] wide, of the right fist. */
+    fun mirrored(cellWidth: Int = WilyMechFistMotion.SIDE_CELL_WIDTH) = WilyMechFistBox(
+        left = cellWidth - right,
         top = top,
-        right = WilyMechFistMotion.SIDE_CELL_WIDTH - left,
+        right = cellWidth - left,
         bottom = bottom
     )
 
@@ -42,7 +42,10 @@ class WilyMechFistBox(val left: Float, val top: Float, val right: Float, val bot
     )
 }
 
-/** The boxes of one part of a fist for its 3 drawn cells: the left, the right and the down fist. */
+/**
+ * The boxes of one part of a fist for its 3 drawn cells: the left, the right and the down fist. The upright hand has its
+ * own ([WilyMechPalmPose]).
+ */
 class WilyMechFistBoxes(
     private val left: Array<WilyMechFistBox>,
     private val right: Array<WilyMechFistBox>,

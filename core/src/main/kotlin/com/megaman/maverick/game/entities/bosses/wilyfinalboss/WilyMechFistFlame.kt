@@ -62,6 +62,20 @@ object WilyMechFistFlame {
         turn = RED_TURN
     )
 
+    /** The mouth of a side fist's nozzle: its edge and its middle, which are x and y of the cell. */
+    private const val SIDE_MOUTH_X = 4f
+    private const val SIDE_MOUTH_Y = 21f
+
+    /** The calm glow of an upright hand, straight down from its nozzle; both hands have it at the cell's middle. */
+    val UPRIGHT_CALM = SIDE_CALM.mapBoxes { box ->
+        WilyMechFistBox(
+            left = WilyMechPalmPose.NOZZLE_X + box.top - SIDE_MOUTH_Y,
+            top = WilyMechPalmPose.NOZZLE_Y + SIDE_MOUTH_X - box.right,
+            right = WilyMechPalmPose.NOZZLE_X + box.bottom - SIDE_MOUTH_Y,
+            bottom = WilyMechPalmPose.NOZZLE_Y + SIDE_MOUTH_X - box.left
+        )
+    }
+
     private fun boxes(side: Array<WilyMechFistBox>, turn: Float) = WilyMechFistBoxes(
         left = side,
         right = side.mapBoxes { it.mirrored() },
@@ -75,7 +89,7 @@ object WilyMechFistFlame {
         }
     )
 
-    /** The boxes of a fist in [pose] for the fist of [side]: the red jet ([red]), or the blue glow, which [flares]. */
+    /** The boxes of a side or down fist in [pose] for the fist of [side]: the red jet ([red]), or the blue glow, which [flares]. */
     fun boxes(pose: WilyMechFistPose, red: Boolean, flares: Boolean, side: WilyMechSide): Array<WilyMechFistBox> {
         val boxes = when {
             red -> RED

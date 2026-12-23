@@ -94,6 +94,11 @@ object WilyMechPose {
      */
     const val FIST_SKULL_CUBE_DRAW_VALUE = 14
 
+    /** The layers of the eye in an open palm, over the hand: the ball, its damage, the flash of a shot. */
+    const val PALM_EYE_DRAW_VALUE = 14
+    const val PALM_EYE_DAMAGE_DRAW_VALUE = 15
+    const val PALM_MUZZLE_DRAW_VALUE = 16
+
     /**
      * The open hatch of the socket that a replacement fist comes out of; then the part of a piece that is in its hole;
      * then its lamp, sparks and steam, and the seam flash of the fist.
