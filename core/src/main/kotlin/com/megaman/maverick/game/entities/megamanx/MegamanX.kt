@@ -341,12 +341,11 @@ class MegamanX(services: MegaServices) : MegaPlayer(services), ISpritesEntity, I
         MegamanValues.STUN_DUR,
         onSurface = { body.isSensing(BodySense.FEET_ON_GROUND) },
         onStun = {
-            // TODO: the stun bounce assumes that the body points up, as Megaman's does; the X6 levels have no gravity
-            //  change (item 058)
-            body.physics.velocity.let {
-                it.x = MegamanValues.STUN_IMPULSE_X * ConstVals.PPM * -facing.value
-                it.y = MegamanValues.STUN_IMPULSE_Y * ConstVals.PPM
-            }
+            stunBounce(
+                facing = facing,
+                backSpeed = MegamanValues.STUN_IMPULSE_X * ConstVals.PPM,
+                upSpeed = MegamanValues.STUN_IMPULSE_Y * ConstVals.PPM
+            )
         }
     )
 
@@ -423,6 +422,8 @@ class MegamanX(services: MegaServices) : MegaPlayer(services), ISpritesEntity, I
             player.setOriginCenter()
             player.rotation = direction.rotation
             val position = DirectionPositionMapper.getInvertedPosition(direction)
+            // TODO: this reads the unturned bounds, so LEFT and RIGHT gravity draw X off the floor side, as
+            //  Proto Man before #558; the X6 levels have no gravity change (item 058)
             player.setPosition(body.getPositionPoint(position), position)
 
             // TODO: the charge shows as a tint flash in code, because the 1LMX sheet has no charge frames (item 081)

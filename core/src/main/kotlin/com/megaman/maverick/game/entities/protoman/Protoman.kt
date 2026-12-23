@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.entities.protoman
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.animations.Animation
@@ -16,6 +17,7 @@ import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.extensions.orderedMapOf
+import com.maverick.game.engine.common.extensions.setTurnedBy
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
@@ -61,6 +63,7 @@ import com.megaman.maverick.game.entities.movement.maxRunSpeed
 import com.megaman.maverick.game.entities.state.*
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.players.*
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
 import com.megaman.maverick.game.utils.misc.FacingUtils
@@ -480,11 +483,11 @@ class Protoman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, I
         MegamanValues.STUN_DUR,
         onSurface = { body.isSensing(BodySense.FEET_ON_GROUND) },
         onStun = {
-            // TODO: the stun bounce assumes that the body points up, as Megaman's does (item 058)
-            body.physics.velocity.let {
-                it.x = MegamanValues.STUN_IMPULSE_X * ConstVals.PPM * -facing.value
-                it.y = MegamanValues.STUN_IMPULSE_Y * ConstVals.PPM
-            }
+            stunBounce(
+                facing = facing,
+                backSpeed = MegamanValues.STUN_IMPULSE_X * ConstVals.PPM,
+                upSpeed = MegamanValues.STUN_IMPULSE_Y * ConstVals.PPM
+            )
         }
     )
 
@@ -634,9 +637,8 @@ class Protoman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, I
         if (guardPlanted() || crouchShooting || sabre.state == SabreState.FLOOR) facing = side
     }
 
-    // TODO: the air offset is Megaman's for a body that points up; the other directions wait for item 058
     internal fun spriteOffsetY() =
-        if (direction == Direction.UP && !bodyOverGround) ProtomanValues.AIR_SPRITE_OFFSET_Y * ConstVals.PPM else 0f
+        if (!bodyOverGround) ProtomanValues.AIR_SPRITE_OFFSET_Y * ConstVals.PPM else 0f
 
     override fun defineSpritesComponent(): SpritesComponent {
         // TODO: bend Protoman in a black hole's pull as Megaman does: a SpriteSliceOffsets on the sprite, a
@@ -649,8 +651,13 @@ class Protoman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, I
             player.setOriginCenter()
             player.rotation = direction.rotation
             val position = DirectionPositionMapper.getInvertedPosition(direction)
-            player.setPosition(body.getPositionPoint(position), position)
-            player.translateY(spriteOffsetY())
+            player.setPosition(body.getBounds().getPositionPoint(position), position)
+            val translation = GameObjectPools.fetch(Vector2::class).setTurnedBy(
+                direction = direction,
+                localX = 0f,
+                localY = spriteOffsetY()
+            )
+            player.translate(translation.x, translation.y)
             applyHideAndFlash(player)
         }
         return component

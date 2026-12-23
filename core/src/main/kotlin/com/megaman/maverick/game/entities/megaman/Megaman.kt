@@ -480,12 +480,11 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
         MegamanValues.STUN_DUR,
         onSurface = { body.isSensing(BodySense.FEET_ON_GROUND) || isBehaviorActive(BehaviorType.WALL_SLIDING) },
         onStun = {
-            // TODO: This assumes that Megaman's body is rotated UP.
-            //    Refactor this to support directionally dynamic bouncing.
-            body.physics.velocity.let {
-                it.x = MegamanValues.STUN_IMPULSE_X * ConstVals.PPM * movementScalar * -facing.value
-                it.y = MegamanValues.STUN_IMPULSE_Y * ConstVals.PPM
-            }
+            stunBounce(
+                facing = facing,
+                backSpeed = MegamanValues.STUN_IMPULSE_X * ConstVals.PPM * movementScalar,
+                upSpeed = MegamanValues.STUN_IMPULSE_Y * ConstVals.PPM
+            )
         }
     )
 
