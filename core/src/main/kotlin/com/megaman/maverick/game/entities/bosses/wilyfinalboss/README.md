@@ -29,6 +29,7 @@ flowchart LR
     Boss --> Barrels["WilyCapsuleBarrel (hazards)<br/>barrel: shields, damagers, health, break"]
     Boss --> CapsuleFx["WilyCapsuleFx<br/>capsule jets, hit spark, smoke, backfire"]
     Boss --> MechPattern["WilyMechAttackPattern<br/>next card of phase 3"]
+    Boss --> PartTell["WilyMechPartTell<br/>tell of the fist or the mouth before an attack"]
     Boss --> MechStage["WilyMechHealthStage<br/>round, idles, counts, mouth patterns per stage"]
     Boss --> Respawn["WilyMechFistRespawn<br/>timeline of a new fist out of its socket"]
     Boss --> PowerOn["WilyMechFistPowerOn<br/>dormant look and power-on beat of a harmless fist"]
@@ -288,8 +289,8 @@ stateDiagram-v2
   it.
 - The phase 2 to 3 transition is the stand-up (`WilyMechStandUp`, about 8 s): the capsule drifts to the dock, the mech
   rises in 3 heaves with a shake each, the neck meets the capsule and its broken barrels blink in whole (3.5 to
-  4.5 s), the veins grow out from the head and plug in with a
-  spark, the light steps up (rim, half, lit) with one short white screen flash at lit, the fists smash the
+  4.5 s) while the mech stands still in its shadow, the light steps up (rim, half, lit) with the reactor's glow and one
+  short white screen flash at lit, the fists smash the
   room flat and return to rest, and the jaw plate closes while the fists power on; then the phase 3 bar starts and the
   fists are live. The boss is in phase 3 from the stand-up's start, with every fixture off; no lock, no
   controller change, no music call (owner, 2026-12-18). The flash is a `FOREGROUND` sprite over
@@ -334,17 +335,17 @@ stateDiagram-v2
   an open head.
 - Draw order (owner, 2026-12-20): every part of the mech draws in `BACKGROUND`, so the tiles (drawn between `BACKGROUND`
   and `PLAYGROUND`) cover it, the ceiling, the walls and the floor included: the body and its overlays, the spikes (clear
-  of the ceiling and the walls when the mech stands), the veins, the head (in phase 3 and in the whole stand-up), its damage, the jaw plate
+  of the ceiling and the walls when the mech stands), the head (in phase 3 and in the whole stand-up), its damage, the jaw plate
   and its sparks, and the fists with their glow and flame. The values are in `WilyMechPose`
-  (`*_DRAW_VALUE`), in the order body, veins, link sparks, head, head damage, the carried-over barrels, the printer light or the mouth barrel, jaw plate, then
+  (`*_DRAW_VALUE`), in the order body, spikes, head, head damage, the carried-over barrels, the printer light or the mouth barrel, jaw plate, then
   the fists (the jaw plate over every barrel in every plate state, `WilyCapsuleBarrelContactTest`): a fist draws over
   the head and the jaw plate in every state (owner, 2026-12-20), its glow and flame just under it, so a punch, a slam's track or a move-away passes in front of the head, and no state change pops a
   fist from behind the head to in front of it. In front stay the cannons (their launch muzzle covers the orbs, and they
   show only at the docked head, clear of the tiles), the rubble of a fist's hit (`WilyMechFistRubble`: in front of the tiles, under Mega Man),
   the orbs and the screen flash. The stand-up's capsule drifts behind the tiles too.
-- The mech's body, shoulder spikes and dark veins are harmless background art. The traveling charge draws its warning
-  and lit joints above the head so the player can see them. Only the fully lit joints deal contact damage and deflect
-  shots. The reactor glow and the damage embers stay bright. A spike
+- The mech's body and shoulder spikes are harmless background art. Nothing joins the head to the body (owner,
+  2026-12-23: the tentacles and their tells were distracting). The reactor glow, which shows only in the stand-up, and
+  the damage embers stay bright. A spike
   is 20 x 37 art px in its 32 x 56 cell: the standing mech's spikes keep 5 art px to the ceiling and 18 to the wall
   (2 to a wall-sliding Mega Man).
 - The cube attack's art is `phase_3/cube/`, strips of 24 x 24 art px cells with a 20 x 20 cube in the center: `appear`
@@ -444,9 +445,9 @@ stateDiagram-v2
   last effect has ended, or at once on a level reset, a room change and a gate. A piece ends by its 2 s life, a room
   change, or when it has been out of the camera for 1 s. All of it is drawn only: the cube's body, speeds, health and
   timings do not change with it.
-- The cube print (`WilyMechCubePrinter`): after the charge reaches the mouth, the plate parts to frame 3 and the slit
+- The cube print (`WilyMechCubePrinter`): in the 0.6 s tell of the card, the plate parts to frame 3 and the slit
   fills with light and plays the printer charge sound. The head stays covered while the plate is `CLOSED`. The boss
-  previews the card each tick with `WilyMechAttackPattern.deal`. A changed card starts a fresh charge, including when
+  previews the card each tick with `WilyMechAttackPattern.deal`. A changed card starts a fresh tell, including when
   a lost fist makes it a cube card. Then the corners of every place show at once, and the cubes print one after
   another, each in 0.6 s, 0.25 s apart (hard 0.4 s, 0.15 s), so that the last one is done before the first one flies.
   Each cube draws its own print and beam (`WilyMechCubePrintSprite`: 5 layers from the bottom, whole art px, no alpha),
@@ -634,13 +635,24 @@ stateDiagram-v2
   the fist's lit frame needs the pieces cut again and the dormant art made again. The separate pieces
   stay inside x 4 to 63 and above y 172: off the wall
   (x 4). It hurts nobody and takes no damage until it rests
-  and glows. The vein tell can start while it comes out, but the card is dealt only once it rests. A punch chained into the
+  and glows. The attack tell can start while it comes out, but the card is dealt only once it rests. A punch chained into the
   plate waits until both fists are present; cubes and plain punches go in turn until then. With no fist, the cubes and
   the mouth orbs take turns, so the boss never waits for a fist.
-- Phase 3 cards: an idle, then a 0.6 s charge with a warning at its source, a traveling lit joint and a flare at its
-  destination. It runs from the head to the attacking shoulder or from the chest ports to the mouth. The stand-up
-  keeps the joints dark, and the charge clears before the head opens to shots. Chained head attacks and repeat rams
-  get their own charge before starting. The card is dealt by `WilyMechAttackPattern` from the round of the
+- Phase 3 cards: an idle, then the tell of the part that attacks (`WilyMechPartTell`), then the attack with its own
+  warning. A fist blinks white for 0.4 s. The mouth waits 0.4 s with no sign before it opens the plate, or warms its
+  printer up for 0.6 s before it prints cubes. A repeat ram and a chained plate or sortie have this tell too; the second
+  punch of the slam + punch and of the double punch blinks for the 0.5 s of its delay. What warns after it:
+
+  - Punch and dive punch (rams): the fist lines up for 0.8 s; its hold blinks white and flares for 0.6 s (hard 0.45 s)
+    with the aim-lock sound; then it is red, with the jet sound, for 0.1 s.
+  - Slam, also in slam + punch and cubes + slam: the fist rises and tracks for 1.2 s, then the same hold and red.
+  - The punches of slam + punch, double punch, plate and sortie: the fist goes to its lane in the same hold, then red.
+  - Plate: its tell frame (0.3 s) and drop (0.32 s, a pound), under the cannon charge-up with its sound, 1.1 s in all.
+  - Sortie: the plate's tell frame and drop, then the head shakes for 0.3 s.
+  - Cubes: the parted plate, the light in the slit and the charge sound (the tell), then the print and a 0.5 s hang.
+  - Mouth orbs: the plate's tell frame and drop, the charge-up sound and the mouth glow (0.4 s), 1 s in all.
+
+  The card is dealt by `WilyMechAttackPattern` from the round of the
   `WilyMechHealthStage`. The card is dealt at the end of the tell, for
   the fists as they are then (owner, 2026-12-20), so a fist lost in the tell turns the plate card into a filler and the
   plate stays next. A card that cannot start goes back to the idle and stays the round's next card. No card comes twice
@@ -664,8 +676,8 @@ stateDiagram-v2
   the U at its speed, so the head never stops in the air. It burns two phase 1 thruster flames under its chin
   (`WilyShipThrusters`): small in the shake and the sweep, where Mega Man passes under it, medium on the way out and
   back. The head takes damage the whole time the plate is open. The jaw plate pounds (`POUND_SOUND`) as it drops to its
-  stop and as it shuts, in every card and in the stand-up. The veins stretch after the head
-  (`WilyMechVeins.stretchWeight`); the plate, the body and the cannons stay put, and the cannons do not show.
+  stop and as it shuts, in every card and in the stand-up. The plate, the
+  body and the cannons stay put, and the cannons do not show.
 - Phase 3 fires the same orbs from the holes of the whole barrels: the side holes, and in hard mode
   the bottom barrel's mouth too (owner, 2026-12-21), one volley per plate, 0.5 s after the plate opens. The side orbs
   pause at art x 64 and 192, clear of the walls that Mega Man climbs to shoot at the head. The bottom hole

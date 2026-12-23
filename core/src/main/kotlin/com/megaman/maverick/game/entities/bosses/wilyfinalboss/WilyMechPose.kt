@@ -19,7 +19,7 @@ object WilyMechPose {
     const val LYING_SILHOUETTE_FRAME = 0
     const val LIT_FRAME = 4
 
-    /** Overlays on the body cell: the reactor glow of the vein tell (mid, lit), the damage (level 1, 2). */
+    /** Overlays on the body cell: the reactor glow of the stand-up (mid, lit), the damage (level 1, 2). */
     const val REACTOR_GLOW_REGION = "phase_3/mech/body/reactor_glow"
     const val BODY_DAMAGE_REGION = "phase_3/mech/body/damage"
     const val REACTOR_MID_FRAME = 0
@@ -59,12 +59,8 @@ object WilyMechPose {
     const val REACTOR_GLOW_DRAW_VALUE = 1
     const val BODY_DAMAGE_DRAW_VALUE = 2
     const val SPIKE_DRAW_VALUE = 3
-    const val VEIN_DRAW_VALUE = 4
 
-    /** The vein link sparks of the stand-up: over the veins, under the head. */
-    const val LINK_SPARK_DRAW_VALUE = 5
-
-    /** The thruster flames of the head in its sortie: under the head, over the veins. No link spark shows then. */
+    /** The thruster flames of the head in its sortie: under the head. */
     const val HEAD_FLAME_DRAW_VALUE = 5
     const val HEAD_DRAW_VALUE = 6
     const val HEAD_DAMAGE_DRAW_VALUE = 7
