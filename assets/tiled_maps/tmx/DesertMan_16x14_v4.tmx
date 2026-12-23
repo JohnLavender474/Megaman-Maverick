@@ -2971,7 +2971,7 @@
   </object>
   <object id="2185" name="SandstormDecor" x="13120" y="544" width="32" height="32">
    <properties>
-    <property name="region" value="lee_face"/>
+    <property name="region" value="lee_end"/>
    </properties>
   </object>
   <object id="2186" name="SandstormDecor" x="13568" y="544" width="32" height="32">
