@@ -305,9 +305,15 @@ stateDiagram-v2
 - The rams (`PUNCH`, `DIVE_PUNCH`; owner, 2026-12-22; `WilyMechFistRam`): the fist on the side away from Mega Man (the
   other one if that one is missing) follows him to its line-up place for 0.8 s at 11 tiles per second, holds 0.4 s
   with its aim locked and its tell blinking, and rams. A level ram flies across at his height, between a center at art
-  y 112.5 and the low lane. A dive goes from the upper corner down to him on a diagonal, then level into the far wall.
-  The other fist moves away. A level card has 1 ram in stages 1 and 2 and 2 in stage 3; a dive card has 2, a dive and
-  then a level ram. Hard mode adds one to each. A ram sticks 0.4 s when another one follows, the last one 0.7 s.
+  y 112.5 and the low lane.
+- A dive lines up at the upper corner and goes in one straight diagonal into the ground under Mega Man's x at the lock
+  (`WilyMechFistRam.diveLandingX`), also when he is in the air or on a wall. It goes at least 48 art px sideways and
+  stays inside the far wall; the ground is found as a slam finds it. At the lock the fist turns knuckles down, harmless
+  for 0.08 s (`TURN_DUR`). It sticks and hits as a slam does, for the stuck times of a ram. Its return first climbs to
+  the rest height on a 45-degree line: a straight line home would sweep the floor on the side that he may have fled to.
+- In every ram the other fist moves away. A level card has 1 ram in stages 1 and 2 and 2 in stage 3; a dive card has 2,
+  a dive and then a level ram. Hard mode adds one to each. A ram sticks 0.4 s when another one follows, the last one
+  0.7 s.
 - A ram never lines up on top of Mega Man: when only the fist on his side is there and he is within 44 art px of its
   rest place, it slams in place of the ram, and the card ends with the slam. A fist that had moved away for an earlier
   ram returns to rest first, and then it rams or slams by where he is.
@@ -342,9 +348,12 @@ stateDiagram-v2
 - No fist is a platform and none has a plate (owner, 2026-12-22): the damager and the damageable cover the whole fist.
 - The way out of a fist: on the floor, the low lane (bottom at art y 190) is ducked with 2 art px to spare, and its top
   is too high to jump; from a bump (y 192) or the wall step it is jumped, or left for the floor. The high lane passes over
-  Mega Man on the floor. From a wall, he drops off under a ram.
+  Mega Man on the floor. From a wall, he drops off under a level ram. A dive is not ducked: he leaves its landing place,
+  best away from the fist's wall. In the far corner he jumps up from the wall step: the fist's top is at art y 148 when
+  it reaches the step, so a player higher on that wall is out of its reach too.
 - A destroyed fist (`WilyMechFist.explode()`: no health left, or the boss calls it at the mech's defeat) shakes the
-  screen 0.15 s and blasts: the explosion at its center, then 3 more over its body 0.06 s apart. Every blast is harmless
+  screen 0.15 s and blasts: the explosion at its center, then 3 more of half its size (`ConstKeys.SIZE`) over its
+  body 0.06 s apart. Every blast is harmless
   and a delayed run of the game, so it goes on after the fist is gone. A plain `destroy()` (a level reset, the player's
   death) is silent.
 - A fist has 6 buster shots of health and costs Wily none. A destroyed fist's side is empty for 6 s; its replacement
