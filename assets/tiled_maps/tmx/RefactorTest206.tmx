@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="814" height="16" tilewidth="32" tileheight="32" infinite="0" nextlayerid="11" nextobjectid="203">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="814" height="16" tilewidth="32" tileheight="32" infinite="0" nextlayerid="11" nextobjectid="206">
  <tileset firstgid="1" source="../tsx/Tileset1.tsx"/>
  <tileset firstgid="1025" source="../tsx/GlacierManTileset.tsx"/>
  <layer id="1" name="tiles" width="814" height="16">
@@ -212,8 +212,16 @@
     <property name="direction" value="left"/>
    </properties>
   </object>
-  <object id="154" name="Viperfish" x="19520" y="256" width="32" height="32"/>
-  <object id="155" name="Viperfish" x="20000" y="160" width="32" height="32"/>
+  <object id="154" name="Viperfish" x="19520" y="256" width="32" height="32">
+   <properties>
+    <property name="patrol" type="object" value="203"/>
+   </properties>
+  </object>
+  <object id="155" name="Viperfish" x="20000" y="160" width="32" height="32">
+   <properties>
+    <property name="patrol" type="object" value="204"/>
+   </properties>
+  </object>
   <object id="185" name="MorayEel" x="22880" y="320" width="64" height="64">
    <properties>
     <property name="direction" value="right"/>
@@ -223,6 +231,7 @@
   <object id="189" name="Viperfish" x="23808" y="224" width="32" height="32">
    <properties>
     <property name="keys" value="1"/>
+    <property name="patrol" type="object" value="205"/>
    </properties>
   </object>
   <object id="190" name="MorayEel" x="24064" y="448" width="64" height="64">
@@ -372,5 +381,8 @@
  <objectgroup id="10" name="children">
   <object id="199" name="Patrol" x="24768" y="128" width="384" height="160"/>
   <object id="200" name="Patrol" x="25472" y="160" width="384" height="160"/>
+  <object id="203" name="Patrol" x="19392" y="224" width="288" height="128"/>
+  <object id="204" name="Patrol" x="19856" y="80" width="288" height="144"/>
+  <object id="205" name="Patrol" x="23680" y="192" width="288" height="96"/>
  </objectgroup>
 </map>

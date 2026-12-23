@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.11" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="755" height="112" tilewidth="32" tileheight="32" infinite="0" nextlayerid="19" nextobjectid="1241">
+<map version="1.11" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="755" height="112" tilewidth="32" tileheight="32" infinite="0" nextlayerid="19" nextobjectid="1247">
  <tileset firstgid="1" source="../tsx/GlacierManTileset.tsx"/>
  <tileset firstgid="17281" source="../tsx/Blizzardman.tsx"/>
  <tileset firstgid="17505" source="../tsx/GlacierUnderwaterDecor.tsx"/>
@@ -1301,6 +1301,12 @@
   <object id="667" name="Start" x="8480" y="1984" width="32" height="32"/>
   <object id="1151" name="Patrol" x="14704" y="1632" width="320" height="160"/>
   <object id="1158" name="Patrol" x="16096" y="1824" width="320" height="192"/>
+  <object id="1241" name="Patrol" x="14688" y="2496" width="288" height="96"/>
+  <object id="1242" name="Patrol" x="14880" y="2688" width="224" height="96"/>
+  <object id="1243" name="Patrol" x="15360" y="2880" width="288" height="112"/>
+  <object id="1244" name="Patrol" x="15584" y="2720" width="160" height="96"/>
+  <object id="1245" name="Patrol" x="15744" y="3040" width="192" height="96"/>
+  <object id="1246" name="Patrol" x="14144" y="2848" width="224" height="112"/>
  </objectgroup>
  <objectgroup id="16" name="projectiles">
   <object id="522" name="FallingIcicle" x="18168" y="768" width="16" height="16"/>
@@ -2438,34 +2444,40 @@
   <object id="1172" name="Viperfish" x="14768" y="2512" width="32" height="32">
    <properties>
     <property name="keys" value="1"/>
+    <property name="patrol" type="object" value="1241"/>
    </properties>
   </object>
   <object id="1173" name="Viperfish" x="14992" y="2720" width="32" height="32">
    <properties>
     <property name="hard_mode_only" type="bool" value="true"/>
     <property name="keys" value="1"/>
+    <property name="patrol" type="object" value="1242"/>
    </properties>
   </object>
   <object id="1174" name="Viperfish" x="15408" y="2912" width="32" height="32">
    <properties>
     <property name="keys" value="1"/>
+    <property name="patrol" type="object" value="1243"/>
    </properties>
   </object>
   <object id="1175" name="Viperfish" x="15680" y="2752" width="32" height="32">
    <properties>
     <property name="keys" value="1"/>
+    <property name="patrol" type="object" value="1244"/>
    </properties>
   </object>
   <object id="1176" name="Viperfish" x="15776" y="3072" width="32" height="32">
    <properties>
     <property name="keys" value="1"/>
     <property name="left" type="bool" value="false"/>
+    <property name="patrol" type="object" value="1245"/>
    </properties>
   </object>
   <object id="1177" name="Viperfish" x="14256" y="2880" width="32" height="32">
    <properties>
     <property name="hard_mode_only" type="bool" value="true"/>
     <property name="keys" value="1"/>
+    <property name="patrol" type="object" value="1246"/>
    </properties>
   </object>
   <object id="1178" name="Jellyfish" x="15680" y="2432" width="128" height="128"/>
