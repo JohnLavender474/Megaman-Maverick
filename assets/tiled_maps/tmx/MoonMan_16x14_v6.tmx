@@ -145,10 +145,10 @@
  </objectgroup>
  <objectgroup id="15" name="camera_sections">
   <object id="1131" name="lift_shaft_top_limit" x="22016" y="1792" width="512" height="448"/>
-  <object id="1132" name="lift_shaft_top" x="22304" y="1792" width="224" height="448">
+  <object id="1132" name="lift_shaft_top" x="22368" y="1792" width="160" height="448">
    <properties>
     <property name="min_y" type="object" value="1131"/>
-    <property name="speed" type="float" value="8"/>
+    <property name="speed" type="float" value="12"/>
     <property name="type" value="zone"/>
    </properties>
   </object>
