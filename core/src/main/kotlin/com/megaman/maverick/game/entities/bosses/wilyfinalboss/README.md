@@ -32,6 +32,7 @@ flowchart LR
     Boss --> MechStage["WilyMechHealthStage<br/>round, idles, counts, mouth patterns per stage"]
     Boss --> Respawn["WilyMechFistRespawn<br/>timeline of a new fist out of its socket"]
     Boss --> Ram["WilyMechFistRam<br/>line-up and course of a fist's ram"]
+    Boss --> Curves["WilyMechFistCurves, WilyMechFistReturn<br/>a fist's hover, wind-up, launch, impact, return"]
     Boss --> MouthOrbs["WilyMechMouthOrbs<br/>clock and angles of the mouth patterns"]
     Boss --> Cubes["WilyMechCube (projectiles), WilyMechCubeFormation<br/>cubes and where they form"]
     Boss --> Breakup["WilyShipBreakup<br/>break-up and wreck tables, timeline"]
@@ -290,7 +291,18 @@ stateDiagram-v2
 - Phase 3 has two rocket fists (`WilyMechFist`, in `entities/hazards/`), one per side, that float free with no arm
   joints (owner, 2026-12-22, as in MM3 and MMX5: a joint at the wall blocked wall jumps); `WilyMechFistMotion` holds
   their places in art px.
-  The boss commands the fists; each fist runs its motion. The
+  The boss commands the fists; each fist runs its motion.
+- The motion of a fist (`WilyMechFistCurves`; owner, 2026-12-23: the change from idle to flight needed polish) has no
+  speed jump but at a hit. A fist that rests or waits hovers 1.5 art px up and down (2.2 s), the two against each
+  other; the hover grows from 0. The end of each hold (a punch's tell, a slam's and a ram's hold) is a wind-up: the
+  fist pulls back 8 art px against its course, and 0.1 s before the launch the rocket catches: the jet sound, the short
+  flame frames in place of the glow, a shake of 1 art px. The launch leaves a burst of smoke, the fist speeds up in
+  0.15 s and trails smoke (`WilyMechFistSmoke`). A hit sinks 3 art px deeper and springs back, with a last puff from
+  the rocket. The rattle doubles in its second half; the fist pulls out with the hit's dust and a scrape, and its return
+  (`WilyMechFistReturn`) speeds up, cruises at 13.5 tiles per second and slows down. A fist that tracks or lines up
+  follows its target as a damped spring, and closes the last few art px to the locked aim in its hold. A turn between
+  side and down keeps the fist's top at its height.
+- The punch cards: the
   punch before a plate moves the resting fist of the target wall up and out first, then tells (the lane locks), flies
   the high lane across, and holds stuck in the far wall until the plate closes. Its side alternates.
   When that fist is destroyed before it sticks, the plate (or the sortie) opens as soon as the other fist is off its
@@ -303,14 +315,14 @@ stateDiagram-v2
   away, and the mouth orbs move both away. The moved-away place leaves 26 art px free at the wall, and its bottom
   (y 63) is over that line of fire.
 - The rams (`PUNCH`, `DIVE_PUNCH`; owner, 2026-12-22; `WilyMechFistRam`): the fist on the side away from Mega Man (the
-  other one if that one is missing) follows him to its line-up place for 0.8 s at 11 tiles per second, holds 0.4 s
+  other one if that one is missing) follows him to its line-up place for 0.8 s at up to 14 tiles per second, holds 0.4 s
   with its aim locked and its tell blinking, and rams. A level ram flies across at his height, between a center at art
   y 112.5 and the low lane.
 - A dive lines up at the upper corner and goes in one straight diagonal into the ground under Mega Man's x at the lock
   (`WilyMechFistRam.diveLandingX`), also when he is in the air or on a wall. It goes at least 48 art px sideways and
   stays inside the far wall; the ground is found as a slam finds it. At the lock the fist turns knuckles down, harmless
   for 0.08 s (`TURN_DUR`). It sticks and hits as a slam does, for the stuck times of a ram. Its return first climbs to
-  the rest height on a 45-degree line: a straight line home would sweep the floor on the side that he may have fled to.
+  the rest height on a 45-degree line, with a rounded corner: a straight line home would sweep the floor on the side that he may have fled to.
 - In every ram the other fist moves away. A level card has 1 ram in stages 1 and 2 and 2 in stage 3; a dive card has 2,
   a dive and then a level ram. Hard mode adds one to each. A ram sticks 0.4 s when another one follows, the last one
   0.7 s.
@@ -318,8 +330,8 @@ stateDiagram-v2
   rest place, it slams in place of the ram, and the card ends with the slam. A fist that had moved away for an earlier
   ram returns to rest first, and then it rams or slams by where he is.
 - The cubes (`CUBES`, `CUBES_SLAM`; `WilyMechCube`): the mouth prints them in the air at places 3.5 tiles or more
-  from Mega Man (`WilyMechCubeFormation`; harmless, and no shot hits an unfinished one), they hang, then one by one lock
-  on him, flash 0.3 s and fly straight. They
+  from Mega Man (`WilyMechCubeFormation`; harmless, and no shot hits an unfinished one), they hover, then one by one lock
+  on him, flash and draw back 6 art px for 0.3 s, and speed up in 0.1 s on a straight course. They
   break on him, on a block, out of the room, or by 3 buster shots (any other shot at once). Behind a slam, 2 cubes hang
   until the fist has landed. A cube runs on its own clock, so it always ends; a freeze of the boss holds the ones that
   have not flown.
@@ -379,14 +391,15 @@ stateDiagram-v2
   and glows. The vein tell can start while it comes out, but the card is dealt only once it rests. A punch chained into the
   plate waits until both fists are present; cubes and plain punches go in turn until then. With no fist, the cubes and
   the mouth orbs take turns, so the boss never waits for a fist.
-- Phase 3 cards: an idle, then the vein tell (0.6 s: the vein joints light from the head out, the reactor glow, a
-  low hum; a cube card has its own charge sound in place of the hum), then the card that `WilyMechAttackPattern` deals
-  from the round of the `WilyMechHealthStage`. The tell starts only when every fist there rests. The card is dealt at
-  the end of the tell, for the fists as they are then (owner, 2026-12-20), so a fist lost in the tell turns the plate
-  card into a filler and the plate stays next. A card that cannot start goes back to the idle and stays the round's
-  next card. No card comes twice in a row. The idle is 0.8, 0.6 and 0.45 s by stage (hard 0.5, 0.4 and 0.3 s). The
-  stage, and with it the damage art level (the body and head overlays, the plate strip and its seam sparks), changes
-  only at an idle start.
+- Phase 3 cards: an idle, then the vein tell (0.6 s: the vein joints light from the head out, the reactor glow, a low
+  hum; the light runs out again, from the head to the ports, in the 0.25 s after it; a cube card has its own charge
+  sound in place of the hum), then the card that `WilyMechAttackPattern` deals from the round of the
+  `WilyMechHealthStage`. The tell starts only when every fist there rests. The card is dealt at the end of the tell, for
+  the fists as they are then (owner, 2026-12-20), so a fist lost in the tell turns the plate card into a filler and the
+  plate stays next. A card that cannot start goes back to the idle and stays the round's next card. No card comes twice
+  in a row. The idle is 0.8, 0.6 and 0.45 s by stage (hard 0.5, 0.4 and 0.3 s). The stage, and with it the damage art
+  level (the body and head overlays, the plate strip and its seam sparks), changes only at an idle start, under 3
+  harmless blasts on the body and a shake.
 - A slam: the fist on Mega Man's side turns knuckles down, rises and tracks him, holds (the aim locks), slams into the
   highest ground within 8 art px of its center (`SLAM_GROUND_PROBE`; not its whole width, so that Mega Man crouched
   beside a wall step is under it: the wall steps never count, a bump counts from 8 px of its edge) and sticks there.
@@ -401,11 +414,12 @@ stateDiagram-v2
   With a fist missing, a plain punch goes.
 - The sortie: the plate drops with no volley and no charge-up, and holds open; the head shakes 0.3 s on its dock, leaves
   to the side away from Mega Man (chosen at the end of the shake), flies a U over the floor to the other side
-  (`WilyMechSortie`), redocks, and the plate closes. It burns two phase 1 thruster flames under its chin
+  (`WilyMechSortie`), redocks with a pound and a shake, and the plate closes. Its ways out and back are curves that meet
+  the U at its speed, so the head never stops in the air. It burns two phase 1 thruster flames under its chin
   (`WilyShipThrusters`): small in the shake and the sweep, where Mega Man passes under it, medium on the way out and
-  back. The head takes damage the whole time the plate is open. The
-  veins stretch after the head (`WilyMechVeins.stretchWeight`); the plate, the body and the cannons stay put, and the
-  cannons do not show.
+  back. The head takes damage the whole time the plate is open. The jaw plate pounds (`POUND_SOUND`) as it drops to its
+  stop and as it shuts, in every card and in the stand-up. The veins stretch after the head
+  (`WilyMechVeins.stretchWeight`); the plate, the body and the cannons stay put, and the cannons do not show.
 - Phase 3 fires the same orbs from the holes of the barrels that phase 2 left whole: the side holes, and in hard mode
   the bottom barrel's mouth too (owner, 2026-12-21), one volley per plate, 0.5 s after the plate opens. The side orbs
   pause at art x 64 and 192, clear of the walls that Mega Man climbs to shoot at the head. The bottom hole
@@ -538,6 +552,9 @@ stateDiagram-v2
   who stays there, and a charge hits who stays. A slingshot's grab points never move, and its strain and flight are one
   straight line toward the claw. A change of a hull or claw outline, or of a number in `WilyCapsuleSlingshot` or of the
   jaws in `WilyCapsuleTells`, keeps `WilyFinalBossPhase2SlingshotTest` and `WilyFinalBossPhase2LungeTest` green.
+- A fist's flight never reaches a place sooner than it did at the steady speeds that its dodge windows were set with
+  (punch 14, hard 16; ram 14, hard 17; slam 18 tiles per second): a slower start pays for a higher top speed. The
+  fist's position never jumps in one frame.
 - While the plate is open over the docked head, no fist that hurts covers a wall or the line of fire from it. A new card keeps the tells of the punch it uses (hard mode too).
 - A phase 3 card ends by itself and has a tell of 0.6 s or more and a way out from every place, and normal mode has at
   most two threats at once. Hard mode is faster and adds one more ram, cube or volley, but keeps the tells and the 3 s

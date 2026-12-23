@@ -309,9 +309,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private val jawPlateLightFrames = Array<TextureRegion>()
         private val linkSparkFrames = Array<TextureRegion>()
 
-        private const val STAND_UP_SHAKE_DUR = 0.4f
-        private const val STAND_UP_SHAKE_INTERVAL = 0.05f
-        private const val STAND_UP_SHAKE = 0.003f
+        private const val MECH_SHAKE_DUR = 0.4f
+        private const val MECH_SHAKE_INTERVAL = 0.05f
+        private const val MECH_SHAKE = 0.003f
 
         private val BREAKUP_FLAME_KEYS = Array(WilyShipBreakup.SHIP_FLAMES.size) { "breakup_flame_$it" }
         private val breakupFlameFrames = Array<TextureRegion>()
@@ -1377,6 +1377,18 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         isLit = { mechLightFrame() == WilyMechPose.LYING_SILHOUETTE_FRAME }
     ).apply { usesBodyDrawOffset = false }
 
+    /** The mech's vertical shake: each heave and the platform smash of the stand-up, a new damage level, a redock. */
+    private fun shakeVertically() = services.events.submitEvent(
+        Event(
+            EventType.SHAKE_CAM, props(
+                ConstKeys.DURATION pairTo MECH_SHAKE_DUR,
+                ConstKeys.INTERVAL pairTo MECH_SHAKE_INTERVAL,
+                ConstKeys.X pairTo 0f,
+                ConstKeys.Y pairTo MECH_SHAKE * ConstVals.PPM
+            )
+        )
+    )
+
     /** True in the phase 2 to 3 transition: the mech stands up ([WilyMechStandUp]). */
     private fun standUpShown() = phaseTransitionHandler.active && phaseTransitionHandler.standUp
 
@@ -1429,12 +1441,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         )
     }
 
-    /** The reactor glow of the vein tell: mid in the pulse's first half, lit in its second. */
+    /** The reactor glow of the vein tell: mid in the pulse's first half, lit in its second, mid again as it fades. */
     private fun placeReactorGlow(sprite: GameSprite) {
         val time = if (currentPhase == WilyFinalBossPhase.PHASE_3) phase3Handler.veinPulseTime() else -1f
         sprite.hidden = time < 0f
         if (sprite.hidden) return
-        val lit = time >= WilyMechVeins.PULSE_DUR / 2f
+        val lit = WilyMechVeins.reactorLit(time)
         sprite.setRegion(reactorGlowFrames[if (lit) WilyMechPose.REACTOR_LIT_FRAME else WilyMechPose.REACTOR_MID_FRAME])
         placeMechPart(
             sprite = sprite,
@@ -6381,13 +6393,17 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val CUBE_INTERVAL_HARD = 0.4f
 
         /** Tiles per second. */
-        const val CUBE_SPEED = 11f
-        const val CUBE_SPEED_HARD = 13.5f
+        const val CUBE_SPEED = 11.8f
+        const val CUBE_SPEED_HARD = 14.6f
 
         /** Behind a slam: the first cube aims after the fist has landed. */
         const val SLAM_CUBES = 2
         const val SLAM_CUBES_HARD = 3
         const val SLAM_CUBES_DELAY = 2.2f
+
+        /** A new damage level: harmless blasts over the body's new cracks (x and y in art px), one after another. */
+        val DAMAGE_BLASTS = floatArrayOf(180f, 66f, 76f, 122f, 170f, 140f)
+        const val DAMAGE_BLAST_INTERVAL = 0.12f
 
         /** The defeat: from one fist's explosion to the next, and when the body turns to its burning, then burnt wreck. */
         const val DEFEAT_FIST_INTERVAL = 0.15f
@@ -6455,6 +6471,13 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         private var veinHumming = false
+
+        /** Seconds since the vein tell started, until its light has faded ([WilyMechVeins.PULSE_END]); then -1. */
+        private var veinPulseClock = -1f
+
+        /** Seconds until the next blast of a new damage level, and how many are still to come ([startDamageBlasts]). */
+        private var damageBlastClock = 0f
+        private var damageBlastsLeft = 0
 
         // The slam cards: the slamming fist, and the time since the card started (the punch of a slam + punch waits)
         private var slamFist: WilyMechFist? = null
@@ -6561,10 +6584,15 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 WilyPhase3State.IDLE -> {
                     pattern.startStage(WilyMechHealthStage.of(getCurrentHealth()))
                     resetIdleTimer()
+                    if (pattern.stage.damageLevel > damageLevel) startDamageBlasts()
                     damageLevel = pattern.stage.damageLevel
                 }
 
-                WilyPhase3State.VEIN_TELL -> veinTellTimer.reset()
+                WilyPhase3State.VEIN_TELL -> {
+                    veinTellTimer.reset()
+                    veinPulseClock = 0f
+                }
+
                 else -> {}
             }
         }
@@ -6574,10 +6602,47 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         )
 
         /** The time into the pulse of the vein tell or the stand-up, or -1 outside ([WilyMechVeins.pulseFrame]). */
-        fun veinPulseTime(): Float {
-            if (standUpShown()) return WilyMechStandUp.pulseTime(phaseTransitionHandler.standUpClock)
-            val stateMachine = stateMachines.get(WilyFinalBossPhase.PHASE_3) ?: return -1f
-            return if (stateMachine.getCurrentElement() == WilyPhase3State.VEIN_TELL) veinTellTimer.time else -1f
+        fun veinPulseTime() = if (standUpShown()) WilyMechStandUp.pulseTime(phaseTransitionHandler.standUpClock)
+        else veinPulseClock
+
+        /** The damage art changes under blasts and a shake, so that the new level does not pop in. */
+        private fun startDamageBlasts() {
+            damageBlastsLeft = Phase3ConstVals.DAMAGE_BLASTS.size / 2
+            damageBlastClock = 0f
+            shakeVertically()
+        }
+
+        private fun updateDamageBlasts(delta: Float) {
+            if (damageBlastsLeft == 0) return
+            damageBlastClock -= delta
+            if (damageBlastClock > 0f) return
+            damageBlastClock += Phase3ConstVals.DAMAGE_BLAST_INTERVAL
+            val blasts = Phase3ConstVals.DAMAGE_BLASTS
+            val index = blasts.size - 2 * damageBlastsLeft
+            damageBlastsLeft--
+            val explosion = MegaEntityFactory.fetch(Explosion::class)!!
+            explosion.spawn(
+                props(
+                    ConstKeys.POSITION pairTo WilyMechFistMotion.toGame(
+                        room = room,
+                        artX = blasts[index],
+                        artY = blasts[index + 1],
+                        out = GameObjectPools.fetch(Vector2::class)
+                    ),
+                    ConstKeys.DAMAGER pairTo false
+                )
+            )
+            requestToPlaySound(SoundAsset.EXPLOSION_2_SOUND, false)
+        }
+
+        /** The plate moves on; it pounds as it drops to its stop and as it shuts. */
+        fun updateJawPlate(delta: Float) {
+            val hung = jawPlate.frame >= WilyMechJawPlate.FIRST_OPEN_TO_SHOTS_FRAME
+            val shut = jawPlate.phase == WilyMechJawPlatePhase.CLOSED
+            jawPlate.update(delta)
+            val drops = !hung && jawPlate.frame >= WilyMechJawPlate.FIRST_OPEN_TO_SHOTS_FRAME
+            val shuts = !shut && jawPlate.phase == WilyMechJawPlatePhase.CLOSED
+            if (drops || shuts) requestToPlaySound(SoundAsset.POUND_SOUND, false)
         }
 
         private fun firesFromBarrel() = !phase2Handler.barrelBroken(-1) || !phase2Handler.barrelBroken(1) ||
@@ -6776,6 +6841,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         fun update(delta: Float) {
             clock += delta
+            if (veinPulseClock >= 0f) {
+                veinPulseClock += delta
+                if (veinPulseClock >= WilyMechVeins.PULSE_END) veinPulseClock = -1f
+            }
+            updateDamageBlasts(delta)
             timeSinceVolley += delta
             breakFaceTimer.update(delta)
             if (!leftOrb.waitsToLaunch()) leftOrb = null
@@ -7256,7 +7326,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /** Returns true when the plate has closed again; the fists then return. */
         private fun updateMouthCard(delta: Float): Boolean {
-            jawPlate.update(delta)
+            updateJawPlate(delta)
             setHeadFixtures()
             updateMouthOrbs(delta)
             if (jawPlate.phase != WilyMechJawPlatePhase.CLOSED) return false
@@ -7322,6 +7392,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             cubes.clear()
             cubeFormation = 0
             stopTellSounds()
+            veinPulseClock = -1f
+            damageBlastsLeft = 0
             cubePrinter.reset()
             jawPlate.partedFrame = cubePrinter.plateFrame
             mouthOrbs.stop()
@@ -7446,7 +7518,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
          */
         private fun updateSortie(delta: Float) {
             if (sortieClock < 0f) {
-                jawPlate.update(delta)
+                updateJawPlate(delta)
                 if (jawPlate.phase == WilyMechJawPlatePhase.OPEN) sortieClock = 0f
             } else if (sortieClock < WilyMechSortie.DURATION) {
                 val shook = sortieClock < WilyMechSortie.SHAKE_DUR
@@ -7467,9 +7539,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 )
                 if (sortieClock >= WilyMechSortie.DURATION) {
                     body.setCenter(dock)
+                    requestToPlaySound(SoundAsset.POUND_SOUND, false)
+                    shakeVertically()
                     jawPlate.close()
                 }
-            } else jawPlate.update(delta)
+            } else updateJawPlate(delta)
             setHeadFixtures()
         }
 
@@ -7482,7 +7556,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         private fun updatePlate(delta: Float) {
             plateClock += delta
-            jawPlate.update(delta)
+            updateJawPlate(delta)
             setHeadFixtures()
             updateMouthOrbs(delta)
             if (!volleyFired && jawPlate.phase == WilyMechJawPlatePhase.OPEN &&
@@ -7840,7 +7914,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             for (heave in 0 until WilyMechStandUp.HEAVES)
                 if (WilyMechStandUp.beatIn(WilyMechStandUp.heaveStart(heave), from, to)) {
-                    shakeForStandUp()
+                    shakeVertically()
                     requestToPlaySound(SoundAsset.QUAKE_SOUND, false)
                 }
             if (WilyMechStandUp.beatIn(WilyMechStandUp.DOCK_TIME, from, to))
@@ -7854,7 +7928,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             // Not before the rise: the first tick can run before the queued spawn of the fists
             if (to >= WilyMechStandUp.RISE_START) phase3Handler.placeStandUpFists()
             if (WilyMechStandUp.beatIn(WilyMechStandUp.PLATE_CLOSE_TIME, from, to)) phase3Handler.jawPlate.close()
-            if (to > WilyMechStandUp.PLATE_CLOSE_TIME) phase3Handler.jawPlate.update(delta)
+            if (to > WilyMechStandUp.PLATE_CLOSE_TIME) phase3Handler.updateJawPlate(delta)
 
             if (to >= WilyMechStandUp.END) state = WilyPhaseTransState.END
         }
@@ -7867,7 +7941,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             rightPlatform = null
             if (!left && !right) return
             requestToPlaySound(SoundAsset.SMB3_THWOMP_SOUND, false)
-            shakeForStandUp()
+            shakeVertically()
         }
 
         private fun smash(platform: WilyArenaPlatform?): Boolean {
@@ -7875,18 +7949,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             platform.breakApart()
             return true
         }
-
-        /** A vertical shake: each heave of the rise and the platform smash. */
-        private fun shakeForStandUp() = services.events.submitEvent(
-            Event(
-                EventType.SHAKE_CAM, props(
-                    ConstKeys.DURATION pairTo STAND_UP_SHAKE_DUR,
-                    ConstKeys.INTERVAL pairTo STAND_UP_SHAKE_INTERVAL,
-                    ConstKeys.X pairTo 0f,
-                    ConstKeys.Y pairTo STAND_UP_SHAKE * ConstVals.PPM
-                )
-            )
-        )
 
         private fun startShipBreakup() {
             breakupStage = 0
