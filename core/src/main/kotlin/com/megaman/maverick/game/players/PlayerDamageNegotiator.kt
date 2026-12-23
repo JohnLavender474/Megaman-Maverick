@@ -32,6 +32,8 @@ import com.megaman.maverick.game.entities.enemies.Jellyfish
 import com.megaman.maverick.game.entities.enemies.Junkroid
 import com.megaman.maverick.game.entities.enemies.MetaDridler
 import com.megaman.maverick.game.entities.enemies.MetaWheelF
+import com.megaman.maverick.game.entities.enemies.MorayEel
+import com.megaman.maverick.game.entities.enemies.Viperfish
 import com.megaman.maverick.game.entities.explosions.BigAssMaverickRobotOrbExplosion
 import com.megaman.maverick.game.entities.explosions.ElecExplosion
 import com.megaman.maverick.game.entities.explosions.JellyfishShock
@@ -39,6 +41,7 @@ import com.megaman.maverick.game.entities.explosions.SeaMineBlast
 import com.megaman.maverick.game.entities.hazards.D1000CeilingDebris
 import com.megaman.maverick.game.entities.hazards.Laser
 import com.megaman.maverick.game.entities.hazards.SmallIceCube
+import com.megaman.maverick.game.entities.hazards.StingCoral
 import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
 import com.megaman.maverick.game.entities.projectiles.D1000Bomb
 import com.megaman.maverick.game.entities.projectiles.ElecBall
@@ -101,6 +104,9 @@ class PlayerDamageNegotiator(private val player: MegaGameEntity) : IDamageNegoti
         SeaMineBlast.TAG pairTo dmgNeg(4),
         Jellyfish.TAG pairTo dmgNeg(3),
         JellyfishShock.TAG pairTo dmgNeg { if ((it as JellyfishShock).big) 5 else 3 },
+        MorayEel.TAG pairTo dmgNeg(3),
+        Viperfish.TAG pairTo dmgNeg(3),
+        StingCoral.TAG pairTo dmgNeg(3),
         TimberWalker.TAG pairTo dmgNeg(4),
         TimberWalkerLog.TAG pairTo dmgNeg(3),
         TimberWalkerChipWave.TAG pairTo dmgNeg(2),

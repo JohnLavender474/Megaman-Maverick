@@ -210,6 +210,7 @@ enemies.Met: Met
 enemies.MockingBit: MockingBit
 enemies.MockingByte: MockingByte
 enemies.MoonEyeStone: MoonEyeStone
+enemies.MorayEel: MorayEel
 enemies.NuttGlider: NuttGlider
 enemies.Peat: Peat
 enemies.PenguinBot: PenguinBot
@@ -263,6 +264,7 @@ enemies.UFOhNoBot: UFOhNoBot
 enemies.UnderwaterPenguinBot: UnderwaterPenguinBot
 enemies.UpNDown: UpNDown
 enemies.UziJoe: UziJoe
+enemies.Viperfish: Viperfish
 enemies.WalrusBot: WalrusBot
 enemies.Wanaan: Wanaan
 enemies.YellowTiggerSquirt: YellowTiggerSquirt
@@ -331,6 +333,7 @@ hazards.SmallIceCube: SmallIceCube
 hazards.SpikeBall: SpikeBall
 hazards.Spike: Spike
 hazards.SpikeTeeth: SpikeTeeth
+hazards.StingCoral: StingCoral
 hazards.SwingingAxe: SwingingAxe
 hazards.TubeBeamer: TubeBeamer
 hazards.TubeBeamerV2: TubeBeamerV2

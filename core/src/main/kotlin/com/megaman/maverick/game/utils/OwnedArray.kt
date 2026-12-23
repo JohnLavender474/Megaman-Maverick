@@ -23,6 +23,11 @@ class OwnedArray<T : Any>(private val supplier: () -> T) {
         return store[index]
     }
 
+    fun removeLast() {
+        if (size == 0) throw NoSuchElementException("size=0")
+        size--
+    }
+
     fun clear() {
         size = 0
     }
