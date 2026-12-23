@@ -1207,7 +1207,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 setRunVelocity(maxOf(speed - runSpeedLostToHeadwind, 0f))
                 return true
             }
-            GroundAhead.PIT -> if (mayPlanJumps && isAhead(target) && planGapJump(target)) {
+            GroundAhead.PIT -> if (mayPlanJumps && isPastFront(target) && planGapJump(target)) {
                 requestState(MetState.JUMPING)
                 return true
             }
@@ -1343,10 +1343,11 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         shotsToForget.clear()
     }
 
-    private fun isAhead(target: GameRectangle): Boolean {
+    /** A target beside the Met, or between it and a wall ahead, is not past its front: a jump on would only leave it. */
+    private fun isPastFront(target: GameRectangle): Boolean {
         GravityFrame.toLocal(direction, target, localTarget)
         GravityFrame.toLocal(direction, body.getBounds(worldBounds), planStart)
-        return (centerX(localTarget) - centerX(planStart)) * facing.value > 0f
+        return (centerX(localTarget) - centerX(planStart)) * facing.value > planStart.getWidth() / 2f
     }
 
     private fun faceTarget(target: GameRectangle) {
