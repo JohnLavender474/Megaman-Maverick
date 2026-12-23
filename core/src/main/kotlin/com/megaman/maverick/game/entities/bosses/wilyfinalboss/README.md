@@ -330,8 +330,8 @@ stateDiagram-v2
   rest place, it slams in place of the ram, and the card ends with the slam. A fist that had moved away for an earlier
   ram returns to rest first, and then it rams or slams by where he is.
 - The cubes (`CUBES`, `CUBES_SLAM`; `WilyMechCube`): the mouth prints them in the air at places 3.5 tiles or more
-  from Mega Man (`WilyMechCubeFormation`; harmless, and no shot hits an unfinished one), they hang, then one by one lock
-  on him, flash 0.3 s and fly straight. They
+  from Mega Man (`WilyMechCubeFormation`; harmless, and no shot hits an unfinished one), they hover, then one by one lock
+  on him, flash and draw back 6 art px for 0.3 s, and speed up in 0.1 s on a straight course. They
   break on him, on a block, out of the room, or by 3 buster shots (any other shot at once). Behind a slam, 2 cubes hang
   until the fist has landed. A cube runs on its own clock, so it always ends; a freeze of the boss holds the ones that
   have not flown.

@@ -2,6 +2,8 @@ package com.megaman.maverick.game.entities.projectiles
 
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.math.Interpolation
+import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectSet
@@ -49,10 +51,10 @@ enum class WilyMechCubeState { PRINTING, HOLDING, AIMING, FLYING, BREAKING }
 
 /**
  * A cube of the phase 3 mech, on its own clock from its spawn, so no card that ends leaves it hanging. The mech's mouth
- * prints it in the air ([WilyMechCubePrintSprite]; harmless, and no shot hits it). It holds until [ConstKeys.DELAY]
- * after its spawn, locks its aim on the [ConstKeys.PLAYER]'s center and flashes for [AIM_DUR], then flies straight
- * there. It breaks on a player, on a block, when it leaves the room ([ConstKeys.ROOM]; the walls let boss shots pass),
- * and when Mega Man's shots take its [MAX_HEALTH].
+ * prints it in the air ([WilyMechCubePrintSprite]; harmless, and no shot hits it). It hovers until
+ * [ConstKeys.DELAY] after its spawn, locks its aim on the [ConstKeys.PLAYER]'s center, flashes and draws back for
+ * [AIM_DUR], then speeds up and flies straight there. It breaks on a player, on a block, when it leaves the room
+ * ([ConstKeys.ROOM]; the walls let boss shots pass), and when Mega Man's shots take its [MAX_HEALTH].
  */
 class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size = Size.MEDIUM), IDamageableEntity {
 
@@ -64,6 +66,15 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
 
         const val AIM_DUR = 0.3f
         const val BREAK_DUR = 0.24f
+
+        /** The hover of a finished cube, and how far it draws back from its course in its aim, in art px. */
+        private const val HOVER_ART_PX = 1.5f
+        private const val HOVER_PERIOD = 1.6f
+        private const val HOVER_EASE_DUR = 0.4f
+        private const val DRAW_BACK_ART_PX = 6f
+
+        /** A cube goes from rest to its speed in this many seconds. */
+        private const val LAUNCH_RAMP_DUR = 0.1f
 
         private const val CELL_SIZE = 24
         private const val BODY_SIZE = 1.25f
@@ -105,6 +116,7 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
     private val damagersHit = ObjectSet<IDamagerEntity>()
     private val room = GameRectangle()
     private val course = Vector2()
+    private val hangPoint = Vector2()
     private val mouth = Vector2()
     private var target: IBodyEntity? = null
     private var speed = 0f
@@ -144,7 +156,8 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
     override fun onSpawn(spawnProps: Properties) {
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
         super.onSpawn(spawnProps)
-        body.setCenter(spawnProps.get(ConstKeys.POSITION, Vector2::class)!!)
+        hangPoint.set(spawnProps.get(ConstKeys.POSITION, Vector2::class)!!)
+        body.setCenter(hangPoint)
         body.physics.velocity.setZero()
         launchDelay = spawnProps.get(ConstKeys.DELAY, Float::class)!!
         target = spawnProps.get(ConstKeys.PLAYER, IBodyEntity::class)!!
@@ -218,15 +231,40 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
             WilyMechCubeState.PRINTING ->
                 if (stateTime >= printStart + printDuration) enterState(WilyMechCubeState.HOLDING)
 
-            WilyMechCubeState.HOLDING -> if (age >= launchDelay) lockAim()
-            WilyMechCubeState.AIMING -> if (stateTime >= AIM_DUR) launch()
-            WilyMechCubeState.FLYING -> if (!room.contains(body.getCenter())) breakApart()
+            WilyMechCubeState.HOLDING -> {
+                hover()
+                if (age >= launchDelay) lockAim()
+            }
+
+            WilyMechCubeState.AIMING -> {
+                drawBack()
+                if (stateTime >= AIM_DUR) launch()
+            }
+
+            WilyMechCubeState.FLYING -> {
+                body.physics.velocity.set(course).scl(minOf(1f, stateTime / LAUNCH_RAMP_DUR))
+                if (!room.contains(body.getCenter())) breakApart()
+            }
+
             WilyMechCubeState.BREAKING -> if (stateTime >= BREAK_DUR) destroy()
         }
     }
 
+    private fun hover() {
+        val weight = Interpolation.smooth.apply(minOf(1f, stateTime / HOVER_EASE_DUR))
+        val offset = HOVER_ART_PX * weight * MathUtils.sin(MathUtils.PI2 * stateTime / HOVER_PERIOD)
+        body.setCenter(hangPoint.x, hangPoint.y + offset * ConstVals.GAME_PX_PER_NES_PX)
+    }
+
+    private fun drawBack() {
+        val ratio = Interpolation.smooth.apply(minOf(1f, stateTime / AIM_DUR))
+        val center = GameObjectPools.fetch(Vector2::class).set(hangPoint)
+        body.setCenter(center.mulAdd(course, -DRAW_BACK_ART_PX * ConstVals.GAME_PX_PER_NES_PX * ratio / speed))
+    }
+
     private fun lockAim() {
-        course.set(target!!.body.getCenter()).sub(body.getCenter())
+        hangPoint.set(body.getCenter())
+        course.set(target!!.body.getCenter()).sub(hangPoint)
         if (course.isZero) course.set(0f, -1f)
         course.nor().scl(speed)
         enterState(WilyMechCubeState.AIMING)
@@ -234,7 +272,6 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
     }
 
     private fun launch() {
-        body.physics.velocity.set(course)
         enterState(WilyMechCubeState.FLYING)
         requestToPlaySound(SoundAsset.WHOOSH_SOUND, false)
     }

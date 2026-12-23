@@ -6381,8 +6381,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val CUBE_INTERVAL_HARD = 0.4f
 
         /** Tiles per second. */
-        const val CUBE_SPEED = 11f
-        const val CUBE_SPEED_HARD = 13.5f
+        const val CUBE_SPEED = 11.8f
+        const val CUBE_SPEED_HARD = 14.6f
 
         /** Behind a slam: the first cube aims after the fist has landed. */
         const val SLAM_CUBES = 2
