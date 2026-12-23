@@ -113,18 +113,21 @@ object WilyMechFistBlast {
 
     /**
      * The spawn angle that gives a `FallingPiece` of [FallingPieceDef.WILY_FIST_JUNK] the look of its fist: the middle
-     * of the third of the turn that belongs to the look.
+     * of the third of the turn that belongs to the look. An upright hand has the look of a down fist.
      */
     fun lookAngle(pose: WilyMechFistPose, side: WilyMechSide) = when {
-        pose == WilyMechFistPose.DOWN -> 300f
+        pose != WilyMechFistPose.SIDE -> 300f
         side == WilyMechSide.RIGHT -> 180f
         else -> 60f
     }
 
-    /** Where [piece] starts, in art px from the fist's center, y up. */
+    /** Where [piece] starts, in art px from the fist's center, y up. An upright hand is a down fist turned over. */
     fun piecePlace(piece: WilyMechFistJunkPiece, pose: WilyMechFistPose, side: WilyMechSide, out: Vector2): Vector2 =
         when {
             pose == WilyMechFistPose.DOWN -> out.set(piece.downX, -piece.downY)
+            pose == WilyMechFistPose.UPRIGHT ->
+                out.set(if (side == WilyMechSide.RIGHT) -piece.downX else piece.downX, piece.downY)
+
             side == WilyMechSide.RIGHT -> out.set(-piece.sideX, -piece.sideY)
             else -> out.set(piece.sideX, -piece.sideY)
         }

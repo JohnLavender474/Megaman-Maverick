@@ -442,7 +442,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     }
 
     private enum class WilyPhase3State {
-        IDLE, ATTACK_TELL, PUNCH, RAM, SLAM, SLAM_PUNCH, DOUBLE_PUNCH, CUBES, CUBES_SLAM, MOUTH_ORBS
+        IDLE, ATTACK_TELL, PUNCH, RAM, SLAM, SLAM_PUNCH, DOUBLE_PUNCH, CUBES, CUBES_SLAM, MOUTH_ORBS,
+        PALM_EYE
     }
 
     private enum class WilyPhaseTransState { INIT, FLY_UP, PAUSE, POST_PAUSE, END }
@@ -6502,6 +6503,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private var damageBlastsLeft = 0
 
         private var slamFist: WilyMechFist? = null
+        private var palmFist: WilyMechFist? = null
         private var slamCubesClock = 0f
 
         /** True once the volley of the current plate card has flown out. */
@@ -6595,12 +6597,14 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             .transition(WilyPhase3State.ATTACK_TELL, WilyPhase3State.CUBES) { card == WilyMechCard.CUBES }
             .transition(WilyPhase3State.ATTACK_TELL, WilyPhase3State.CUBES_SLAM) { card == WilyMechCard.CUBES_SLAM }
             .transition(WilyPhase3State.ATTACK_TELL, WilyPhase3State.MOUTH_ORBS) { card == WilyMechCard.MOUTH_ORBS }
+            .transition(WilyPhase3State.ATTACK_TELL, WilyPhase3State.PALM_EYE) { card == WilyMechCard.PALM_EYE }
             .transition(WilyPhase3State.ATTACK_TELL, WilyPhase3State.PUNCH) { true }
             .transition(WilyPhase3State.PUNCH, WilyPhase3State.IDLE) { true }
             .transition(WilyPhase3State.RAM, WilyPhase3State.IDLE) { true }
             .transition(WilyPhase3State.CUBES, WilyPhase3State.IDLE) { true }
             .transition(WilyPhase3State.CUBES_SLAM, WilyPhase3State.IDLE) { true }
             .transition(WilyPhase3State.MOUTH_ORBS, WilyPhase3State.IDLE) { true }
+            .transition(WilyPhase3State.PALM_EYE, WilyPhase3State.IDLE) { true }
             .transition(WilyPhase3State.SLAM, WilyPhase3State.IDLE) { true }
             .transition(WilyPhase3State.SLAM_PUNCH, WilyPhase3State.IDLE) { true }
             .transition(WilyPhase3State.DOUBLE_PUNCH, WilyPhase3State.IDLE) { true }
@@ -6948,6 +6952,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 WilyPhase3State.SLAM -> if (updateSlamCard()) phase3StateMachine.next()
                 WilyPhase3State.SLAM_PUNCH -> if (updateSlamPunchCard(delta)) phase3StateMachine.next()
                 WilyPhase3State.DOUBLE_PUNCH -> if (updateDoublePunchCard(delta)) phase3StateMachine.next()
+                WilyPhase3State.PALM_EYE -> if (updatePalmCard()) phase3StateMachine.next()
             }
         }
 
@@ -6981,6 +6986,44 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             WilyMechCard.DOUBLE_PUNCH -> startDoublePunchCard()
             WilyMechCard.SLAM -> startSlamCard(toldFist, withPunch = false)
             WilyMechCard.SLAM_PUNCH -> startSlamCard(toldFist, withPunch = true)
+            WilyMechCard.PALM_EYE -> startPalmCard(toldFist)
+        }
+
+        /** The fist of [side] opens its hand at its own wall ([WilyMechPalm]); the other one moves away. */
+        private fun startPalmCard(side: WilyMechSide?): Boolean {
+            if (side == null) return false
+            val fist = fistOf(side) ?: return false
+            if (!fist.resting()) return false
+            fist.palmAttack(pattern.stage.palmShots + if (services.gameState.hardMode) 1 else 0)
+            palmFist = fist
+            val other = fistOf(side.other())
+            if (other.resting()) other!!.moveAway()
+            GameLogger.debug(TAG, "Phase3Handler: startPalmCard(): side=$side, health=${fist.health}")
+            return true
+        }
+
+        /** Returns true when the fist of the open palm is back at rest (or gone); the moved fist comes back then. */
+        private fun updatePalmCard(): Boolean {
+            val fist = palmFist?.takeIf { it.existenceState.liveAfterUpdate }
+            if (fist != null && fist.state != WilyMechFistState.REST) return false
+            returnMovedFists()
+            clearPunchCard()
+            return true
+        }
+
+        /**
+         * The fist that the eye's hits have hurt more, so that they add up; with equal ones the fist away from
+         * Mega Man. Never the one that he stands on or beside while the other one rests.
+         */
+        private fun palmSide(): WilyMechSide? {
+            val far = playerSide().other()
+            val near = far.other()
+            return when {
+                !fistOf(far).resting() -> if (fistOf(near).resting()) near else null
+                !fistOf(near).resting() || playerAtLaunchPlace(near) -> far
+                fistOf(near)!!.health < fistOf(far)!!.health -> near
+                else -> far
+            }
         }
 
         /**
@@ -7236,6 +7279,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             WilyMechCard.PUNCH, WilyMechCard.DIVE_PUNCH -> ramSide()
             WilyMechCard.PUNCH_PLATE, WilyMechCard.PUNCH_SORTIE -> nextPunchSide
             WilyMechCard.DOUBLE_PUNCH -> playerSide().other()
+            WilyMechCard.PALM_EYE -> palmSide()
             WilyMechCard.SLAM, WilyMechCard.SLAM_PUNCH, WilyMechCard.CUBES_SLAM -> {
                 val near = playerSide()
                 when {
@@ -7643,6 +7687,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             farFist = null
             slamFist = null
             ramFist = null
+            palmFist = null
             ramsLeft = 0
             clearPartTell()
             punchStarted = false
