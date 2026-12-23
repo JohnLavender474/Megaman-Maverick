@@ -5,6 +5,7 @@ import com.badlogic.gdx.math.Vector3
 object PreferenceFiles {
     const val MEGAMAN_MAVERICK_SAVE_FILE = "Megaman Maverick - Save File"
     const val MEGAMAN_MAVERICK_PLAYER_SETTINGS = "Megaman Maverick - Player Settings"
+    const val MEGAMAN_MAVERICK_VOLUMES = "Megaman Maverick - Volumes"
 }
 
 object ConstVals {

@@ -79,6 +79,8 @@ import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.audio.MegaAudioManager
+import com.megaman.maverick.game.audio.VolumeStore
+import com.megaman.maverick.game.audio.applyBootVolumes
 import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.controllers.ScreenController
 import com.megaman.maverick.game.drawables.fonts.CachedIntText
@@ -174,8 +176,8 @@ class MegamanMaverickGameParams {
     var debugText: Boolean = false
     var fixedStepScalar: Float = 1f
     var pixelPerfect: Boolean = false
-    var musicVolume: Float = 0.5f
-    var soundVolume: Float = 0.5f
+    var musicVolume: Float? = null
+    var soundVolume: Float? = null
     var screenshotTrigger: (() -> Boolean)? = null
     var interpolation: Boolean = false
     var interpolationToggle: (() -> Boolean)? = null
@@ -234,6 +236,7 @@ class MegamanMaverickGame(
     val cameraView = CameraView(gameCamera, cameraRotation)
     val cameraController = CameraController(gameCamera)
     val settings = GameSettings()
+    val volumeStore = VolumeStore()
 
     lateinit var services: MegaServices
         private set
@@ -313,7 +316,7 @@ class MegamanMaverickGame(
         private set
 
     private lateinit var launch: ResolvedLaunch
-    private lateinit var saveFileName: String
+    private var saveFileName = PreferenceFiles.MEGAMAN_MAVERICK_SAVE_FILE
     private var launchRoom: String? = null
     private var launchRoomLevel: LevelDefinition? = null
 
@@ -486,8 +489,12 @@ class MegamanMaverickGame(
         val sounds = OrderedMap<SoundAsset, Sound>()
         val music = OrderedMap<MusicAsset, Music>()
         audio = MegaAudioManager(assets.getSounds(sounds), assets.getMusics(music))
-        audio.musicVolume = params.musicVolume
-        audio.soundVolume = params.soundVolume
+        applyBootVolumes(
+            audio = audio,
+            store = volumeStore,
+            launchMusicVolume = params.musicVolume,
+            launchSoundVolume = params.soundVolume
+        )
 
         services = MegaServices(
             engine,
@@ -977,6 +984,7 @@ class MegamanMaverickGame(
                 this.gameState.reset()
                 this.gameState.fromString(state)
                 this.gameState.resetLives()
+                levelState.currentLevel = null
 
                 return true
             }

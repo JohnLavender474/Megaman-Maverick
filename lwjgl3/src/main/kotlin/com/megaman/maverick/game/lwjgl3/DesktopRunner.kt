@@ -16,6 +16,7 @@ import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.state.Performance
 import com.megaman.maverick.game.MegamanMaverickGame.RunType
 import com.megaman.maverick.game.MegamanMaverickGameParams
+import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.levels.MaverickLevels
 import kotlin.system.exitProcess
 
@@ -44,8 +45,6 @@ object DesktopRunner {
     private const val DEFAULT_DEBUG_TEXT = false
     private const val DEFAULT_LOG_LEVELS = ""
     private const val DEFAULT_FIXED_STEP_SCALAR = 1.0f
-    private const val DEFAULT_MUSIC_VOLUME = 0.8f
-    private const val DEFAULT_SOUND_VOLUME = 0.8f
     private const val DEFAULT_ALLOW_SCREENSHOTS = false
     private const val DEFAULT_SHOW_SCREEN_CONTROLLER = false
     private const val DEFAULT_PIXEL_PERFECT = false
@@ -136,8 +135,8 @@ object DesktopRunner {
         println("- Debug Text: " + appArgs.debugText)
         println("- Log Level: " + appArgs.logLevels)
         println("- Fixed Step Scalar: " + appArgs.fixedStepScalar)
-        println("- Music volume: " + appArgs.musicVolume)
-        println("- Sound volume: " + appArgs.soundVolume)
+        println("- Music volume: " + (appArgs.musicVolume ?: "saved value or default"))
+        println("- Sound volume: " + (appArgs.soundVolume ?: "saved value or default"))
 
         val config = Lwjgl3ApplicationConfiguration()
         config.setTitle(TITLE)
@@ -353,15 +352,17 @@ object DesktopRunner {
 
         @Parameter(
             names = ["--musicVolume"],
-            description = ("Sets the music volume. Must be between 0 and 1. Default value is $DEFAULT_MUSIC_VOLUME")
+            description = "Sets the music volume for this run, over the saved one. Must be between 0 and 1. With no " +
+                "value and no saved volume, it is ${MegaAudioManager.DEFAULT_VOLUME}."
         )
-        var musicVolume = DEFAULT_MUSIC_VOLUME
+        var musicVolume: Float? = null
 
         @Parameter(
             names = ["--soundVolume"],
-            description = ("Sets the sound volume. Must be between 0 and 1. Default value is $DEFAULT_SOUND_VOLUME")
+            description = "Sets the sound volume for this run, over the saved one. Must be between 0 and 1. With no " +
+                "value and no saved volume, it is ${MegaAudioManager.DEFAULT_VOLUME}."
         )
-        var soundVolume = DEFAULT_SOUND_VOLUME
+        var soundVolume: Float? = null
 
         @Parameter(
             names = ["--showScreenController"],

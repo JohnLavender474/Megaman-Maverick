@@ -22,7 +22,7 @@ class MegaAudioManager(
     companion object {
         const val MIN_VOLUME = 0f
         const val MAX_VOLUME = 1f
-        const val DEFAULT_VOLUME = 0.5f
+        const val DEFAULT_VOLUME = 0.8f
     }
 
     private class SoundEntry(
