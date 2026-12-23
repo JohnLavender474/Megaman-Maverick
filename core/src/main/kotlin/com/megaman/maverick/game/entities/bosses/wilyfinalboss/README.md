@@ -32,6 +32,7 @@ flowchart LR
     Boss --> MechStage["WilyMechHealthStage<br/>round, idles, counts, mouth patterns per stage"]
     Boss --> Respawn["WilyMechFistRespawn<br/>timeline of a new fist out of its socket"]
     Boss --> Ram["WilyMechFistRam<br/>line-up and course of a fist's ram"]
+    Boss --> Curves["WilyMechFistCurves, WilyMechFistReturn<br/>a fist's hover, wind-up, launch, impact, return"]
     Boss --> MouthOrbs["WilyMechMouthOrbs<br/>clock and angles of the mouth patterns"]
     Boss --> Cubes["WilyMechCube (projectiles), WilyMechCubeFormation<br/>cubes and where they form"]
     Boss --> Breakup["WilyShipBreakup<br/>break-up and wreck tables, timeline"]
@@ -290,7 +291,18 @@ stateDiagram-v2
 - Phase 3 has two rocket fists (`WilyMechFist`, in `entities/hazards/`), one per side, that float free with no arm
   joints (owner, 2026-12-22, as in MM3 and MMX5: a joint at the wall blocked wall jumps); `WilyMechFistMotion` holds
   their places in art px.
-  The boss commands the fists; each fist runs its motion. The
+  The boss commands the fists; each fist runs its motion.
+- The motion of a fist (`WilyMechFistCurves`; owner, 2026-12-23: the change from idle to flight needed polish) has no
+  speed jump but at a hit. A fist that rests or waits hovers 1.5 art px up and down (2.2 s), the two against each
+  other; the hover grows from 0. The end of each hold (a punch's tell, a slam's and a ram's hold) is a wind-up: the
+  fist pulls back 8 art px against its course, and 0.1 s before the launch the rocket catches: the jet sound, the short
+  flame frames in place of the glow, a shake of 1 art px. The launch leaves a burst of smoke, the fist speeds up in
+  0.15 s and trails smoke (`WilyMechFistSmoke`). A hit sinks 3 art px deeper and springs back, with a last puff from
+  the rocket. The rattle doubles in its second half; the fist pulls out with the hit's dust and a scrape, and its return
+  (`WilyMechFistReturn`) speeds up, cruises at 13.5 tiles per second and slows down. A fist that tracks or lines up
+  follows its target as a damped spring, and closes the last few art px to the locked aim in its hold. A turn between
+  side and down keeps the fist's top at its height.
+- The punch cards: the
   punch before a plate moves the resting fist of the target wall up and out first, then tells (the lane locks), flies
   the high lane across, and holds stuck in the far wall until the plate closes. Its side alternates.
   When that fist is destroyed before it sticks, the plate (or the sortie) opens as soon as the other fist is off its
@@ -303,14 +315,14 @@ stateDiagram-v2
   away, and the mouth orbs move both away. The moved-away place leaves 26 art px free at the wall, and its bottom
   (y 63) is over that line of fire.
 - The rams (`PUNCH`, `DIVE_PUNCH`; owner, 2026-12-22; `WilyMechFistRam`): the fist on the side away from Mega Man (the
-  other one if that one is missing) follows him to its line-up place for 0.8 s at 11 tiles per second, holds 0.4 s
+  other one if that one is missing) follows him to its line-up place for 0.8 s at up to 14 tiles per second, holds 0.4 s
   with its aim locked and its tell blinking, and rams. A level ram flies across at his height, between a center at art
   y 112.5 and the low lane.
 - A dive lines up at the upper corner and goes in one straight diagonal into the ground under Mega Man's x at the lock
   (`WilyMechFistRam.diveLandingX`), also when he is in the air or on a wall. It goes at least 48 art px sideways and
   stays inside the far wall; the ground is found as a slam finds it. At the lock the fist turns knuckles down, harmless
   for 0.08 s (`TURN_DUR`). It sticks and hits as a slam does, for the stuck times of a ram. Its return first climbs to
-  the rest height on a 45-degree line: a straight line home would sweep the floor on the side that he may have fled to.
+  the rest height on a 45-degree line, with a rounded corner: a straight line home would sweep the floor on the side that he may have fled to.
 - In every ram the other fist moves away. A level card has 1 ram in stages 1 and 2 and 2 in stage 3; a dive card has 2,
   a dive and then a level ram. Hard mode adds one to each. A ram sticks 0.4 s when another one follows, the last one
   0.7 s.
@@ -538,6 +550,9 @@ stateDiagram-v2
   who stays there, and a charge hits who stays. A slingshot's grab points never move, and its strain and flight are one
   straight line toward the claw. A change of a hull or claw outline, or of a number in `WilyCapsuleSlingshot` or of the
   jaws in `WilyCapsuleTells`, keeps `WilyFinalBossPhase2SlingshotTest` and `WilyFinalBossPhase2LungeTest` green.
+- A fist's flight never reaches a place sooner than it did at the steady speeds that its dodge windows were set with
+  (punch 14, hard 16; ram 14, hard 17; slam 18 tiles per second): a slower start pays for a higher top speed. The
+  fist's position never jumps in one frame.
 - While the plate is open over the docked head, no fist that hurts covers a wall or the line of fire from it. A new card keeps the tells of the punch it uses (hard mode too).
 - A phase 3 card ends by itself and has a tell of 0.6 s or more and a way out from every place, and normal mode has at
   most two threats at once. Hard mode is faster and adds one more ram, cube or volley, but keeps the tells and the 3 s
