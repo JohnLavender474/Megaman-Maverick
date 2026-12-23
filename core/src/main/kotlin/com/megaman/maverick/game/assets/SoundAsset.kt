@@ -142,6 +142,14 @@ enum class SoundAsset(
     CAPSULE_ORB_FLIGHT_LOOP_SOUND("capsule_orb_flight_loop.wav", 1.07f),
     CAPSULE_ORB_EXPLOSION_SOUND("capsule_orb_explosion.ogg", 0.9f),
     PINK_BLOCK_EXPLODE_SOUND("pink_block_explode.ogg", 0.75f),
+
+    /**
+     * The crash and the lighter break of a cube of the phase 3 mech, each mixed from present sounds: a deep thud under
+     * a metal clank and debris, and the clank and debris alone. They overlap, so cubes that break close together do
+     * not cut each other.
+     */
+    WILY_CUBE_CRASH_SOUND("wily_cube_crash.ogg", 0.8f, true),
+    WILY_CUBE_BREAK_SOUND("wily_cube_break.ogg", 0.5f, true),
     SMB3_BUMP_SOUND("smb3_bump.ogg", 0.2f),
     SMB3_KICK_SOUND("smb3_kick.ogg", 0.2f),
     SMB3_JUMP_SOUND("smb3_jump.ogg", 0.7f),

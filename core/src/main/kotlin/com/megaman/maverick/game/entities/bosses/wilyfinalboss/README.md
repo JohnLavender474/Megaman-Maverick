@@ -38,6 +38,7 @@ flowchart LR
     Boss --> MouthOrbs["WilyMechMouthOrbs<br/>clock and angles of the mouth patterns"]
     Boss --> MouthBarrel["WilyMechMouthBarrel<br/>the barrel the mouth orbs leave from: rise, lock, recoil, stow"]
     Boss --> Cubes["WilyMechCube (projectiles), WilyMechCubeFormation<br/>cubes and where they form"]
+    Cubes --> CubeJunk["WilyMechCubeDebris (decorations), WilyMechCubeJunkField<br/>junk and effects of a cube's break"]
     Boss --> Breakup["WilyShipBreakup<br/>break-up and wreck tables, timeline"]
     Boss --> Field["WilyShipDebrisField<br/>flying parts and effects"]
     Motion -. offsetY .-> Draw["ship draw center"]
@@ -303,7 +304,8 @@ stateDiagram-v2
   is 20 x 37 art px in its 32 x 56 cell: the standing mech's spikes keep 5 art px to the ceiling and 18 to the wall
   (2 to a wall-sliding Mega Man).
 - The cube attack's art is `phase_3/cube/`, strips of 24 x 24 art px cells with a 20 x 20 cube in the center: `appear`
-  (4 frames), `idle` (2), `launch` (2), `break` (4).
+  (4 frames), `idle` (2), `launch` (2), `break` (4). Its junk is `phase_3/cube/junk/`, strips of 2 frames (upright,
+  turned) in cells of 16, 12 and 8 art px, in the cube's colors; the game turns them in 90 degree steps.
 - Phase 3 has two rocket fists (`WilyMechFist`, in `entities/hazards/`), one per side, that float free with no arm
   joints (owner, 2026-12-22, as in MM3 and MMX5: a joint at the wall blocked wall jumps); `WilyMechFistMotion` holds
   their places in art px.
@@ -353,6 +355,19 @@ stateDiagram-v2
   break on him, on a block, out of the room, or by 3 buster shots (any other shot at once). Behind a slam, 2 cubes hang
   until the fist has landed. A cube runs on its own clock, so it always ends; a freeze of the boss holds the ones that
   have not flown.
+- The cube's breaks (owner, 2026-12-23: more weight in the crash, and junk pieces; `WilyMechCubeBurst` holds the
+  tunings): each break throws junk, which flies and tumbles under gravity, bounces on the ground, slides to a stop
+  and blinks out. The crash on a block is the heavy one: the most pieces and speed, away from the surface and partly
+  along the cube's bounce off it, dust on the surface, a spark, a camera shake shorter than a fist's, and its own
+  sound with a deep thud. The break by a shot goes the way of the shot, the break on Mega Man and out of the room the
+  way of the cube, and the break at the mech's defeat upward: fewer pieces, a spark and a lighter sound. A shot that
+  does not break a cube flashes it white, nudges its sprite and knocks 2 pieces off. The launch leaves a puff, and a
+  cube at speed has an afterimage. The fists' thwomp stays the biggest hit: keep the cube's shake and sound under it.
+- The junk is only for show, and it outlives its cube: each burst is its own `WilyMechCubeDebris` (a fixed pool of
+  `WilyMechCubeJunkField.CAPACITY` sprites) that goes when its last part has gone, or at once on a level reset, a
+  room change and a gate. The cube reads the ground once per burst, as one height per tile column around it, so a
+  piece costs no world query and no body. All of it is drawn only: the cube's body, speeds, health and timings do not
+  change with it.
 - The cube print (owner, 2026-12-22: a tell, and a source for the cubes; `WilyMechCubePrinter`): in the vein pulse
   before a cube card the plate parts to frame 3 and the slit fills with light, with a charge sound (0.6 s). The head
   stays covered: the plate's phase is still `CLOSED`. The boss reads the next card each tick of the pulse with
