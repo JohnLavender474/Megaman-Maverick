@@ -50,15 +50,41 @@ class FeetRiseSinkBlockSprites(private val atlas: TextureAtlas, private val body
     private val rail = region(RAIL)
     private val railStop = region(RAIL_STOP)
 
-    private val plateSprites = OwnedArray { GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, PLATE_PRIORITY)) }
-    private val railSprites = OwnedArray { GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, RAIL_PRIORITY)) }
+    private val plateSprites = OwnedArray {
+        GameSprite(
+            DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = PLATE_PRIORITY
+            )
+        )
+    }
+    private val railSprites = OwnedArray {
+        GameSprite(
+            DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = RAIL_PRIORITY
+            )
+        )
+    }
 
     private val animator = Animator(
         keySupplier = { plateState() },
         animations = objectMapOf<String, IAnimation>(
             IDLE pairTo Animation(idle),
-            SINK pairTo Animation(region(SINK), 1, 2, SINK_FRAME_DUR, true),
-            RISE pairTo Animation(region(RISE), 1, 2, RISE_FRAME_DUR, true)
+            SINK pairTo Animation(
+                region = region(SINK),
+                rows = 1,
+                columns = 2,
+                frameDuration = SINK_FRAME_DUR,
+                loop = true
+            ),
+            RISE pairTo Animation(
+                region = region(RISE),
+                rows = 1,
+                columns = 2,
+                frameDuration = RISE_FRAME_DUR,
+                loop = true
+            )
         )
     )
 
@@ -89,13 +115,19 @@ class FeetRiseSinkBlockSprites(private val atlas: TextureAtlas, private val body
         addPlateSprite(left)
         repeat(middles) { addPlateSprite(idle) }
         addPlateSprite(right)
-        if (middles > 0) animations.putAnimator(plateSprites[1], animator)
+        if (middles > 0) animations.putAnimator(
+            sprite = plateSprites[1],
+            animator = animator
+        )
     }
 
     private fun addPlateSprite(region: TextureRegion) {
         val sprite = plateSprites.add()
         sprite.setRegion(region)
-        sprites.putSprite(sprites.sprites.size, sprite)
+        sprites.putSprite(
+            key = sprites.sprites.size,
+            sprite = sprite
+        )
     }
 
     private fun placePlate() {
@@ -129,7 +161,10 @@ class FeetRiseSinkBlockSprites(private val atlas: TextureAtlas, private val body
         val sprite = railSprites.add()
         sprite.setRegion(region, 0, 0, region.regionWidth, MathUtils.round(height))
         sprite.setBounds(x, top - height, CAP_WIDTH * ConstVals.PPM, height)
-        sprites.putSprite(sprites.sprites.size, sprite)
+        sprites.putSprite(
+            key = sprites.sprites.size,
+            sprite = sprite
+        )
         return sprite
     }
 
