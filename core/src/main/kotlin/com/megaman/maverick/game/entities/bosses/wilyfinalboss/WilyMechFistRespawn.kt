@@ -106,8 +106,8 @@ enum class WilyMechFistPiece(
  * to the other side, the lower cube between them, and the skull cube on top. The bars clamp in and the seams flash
  * ([CLAMP_TIME]); the whole fist, still dormant, takes over and powers on ([IGNITE_TIME], [WilyMechFistPowerOn]) as it
  * drops past its rest height, then recoils up and settles, live, at [END]. The pieces lock under the socket, at the
- * launch place; the whole fist slides from there to its rest place, off the wall, as it drops and recoils. Places are art px of the left fist
- * ([WilyMechFistMotion]). Nothing in it hurts, and the pieces and the fist show the dormant art until the power-on.
+ * launch place; the whole fist slides from there to its rest place, off the wall, as it drops and recoils. Places are art
+ * px of the left fist ([WilyMechFistMotion]). Nothing in it hurts, and the pieces and the fist show the dormant art until the power-on.
  */
 object WilyMechFistRespawn {
 
@@ -147,8 +147,8 @@ object WilyMechFistRespawn {
     private val HATCH_OPEN_ROWS = intArrayOf(5, 10, 14)
 
     /**
-     * The seams of the whole fist under the socket, as (x, y, width, height): they flash white from the end of the clamp until
-     * the rocket catches.
+     * The seams of the whole fist under the socket, as (x, y, width, height): they flash white from the end of the
+     * clamp until the rocket catches.
      */
     const val SEAMS = 3
     private val SEAM_LINES = floatArrayOf(19f, 130f, 1f, 36f, 44f, 130f, 1f, 41f, 20f, 147f, 24f, 1f)

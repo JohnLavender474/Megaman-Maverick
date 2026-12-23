@@ -6385,8 +6385,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val DOUBLE_PUNCH_DELAY = 0.5f
 
         /**
-         * The art px between Mega Man and the launch place of the only fist within which a ram becomes a slam: closer, the
-         * fist would line up on top of him.
+         * The art px between Mega Man and the launch place of the only fist within which a ram becomes a slam:
+         * closer, the fist would line up on top of him.
          */
         const val RAM_MIN_PLAYER_DISTANCE = 44f
 

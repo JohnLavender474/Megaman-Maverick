@@ -147,7 +147,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         const val TELL_DUR = 0.6f + WilyMechFistCurves.IGNITE_LEAD
         private const val TELL_DUR_HARD = 0.45f + WilyMechFistCurves.IGNITE_LEAD
 
-        /** A punch's tell: the fist goes back to its wall and to its lane in this time and waits there, blinking, for the rest of the hold. */
+        /**
+         * A punch's tell: the fist goes back to its wall and to its lane in this time, and waits there, blinking, for
+         * the rest of the hold.
+         */
         private const val LANE_MOVE_DUR = 0.4f
 
         /** A punch that holds for no head window sticks this long; one that holds ([holdsStuck]) stays until released. */
