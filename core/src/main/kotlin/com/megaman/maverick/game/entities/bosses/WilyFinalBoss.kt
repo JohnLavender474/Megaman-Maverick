@@ -2180,6 +2180,22 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         (currentPhase == WilyFinalBossPhase.PHASE_2 || currentPhase == WilyFinalBossPhase.PHASE_3) &&
             !phaseTransitionHandler.active && !defeated
 
+    /**
+     * The time that a barrel stays broken runs in the fights of phases 2 and 3, also in a gloat and a break reaction;
+     * it holds in a freeze and in a transition, and after the defeat.
+     */
+    fun capsuleBarrelRespawnClockRuns() = capsuleBarrelsTakeHits() && !frozen
+
+    /**
+     * A new barrel blinks in, and completes, only between the moves that it would change
+     * ([Phase2Handler.barrelsMayRespawn], [Phase3Handler.barrelsMayRespawn]).
+     */
+    fun capsuleBarrelsMayRespawn() = capsuleBarrelRespawnClockRuns() && when (currentPhase) {
+        WilyFinalBossPhase.PHASE_2 -> phase2Handler.barrelsMayRespawn()
+        WilyFinalBossPhase.PHASE_3 -> phase3Handler.barrelsMayRespawn()
+        else -> false
+    }
+
     /** True when [shape] touches a shield box of a barrel that is on ([WilyCapsuleBarrel.cutsThrough]). */
     fun capsuleBarrelTouches(shape: IGameShape2D) =
         phase2Handler.leftBarrel?.shieldTouches(shape) == true ||
@@ -6341,6 +6357,20 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             return barrel
         }
 
+        /**
+         * False in a volley hover, until the launch muzzle ends (the spot was picked for the barrels that were whole),
+         * and in the attacks and the collapse, where the hull flies or hangs low: Mega Man reads their gaps from the
+         * barrels that he saw at the start. A lunge and a pin keep the hull at its station.
+         */
+        fun barrelsMayRespawn() = volleyPhase == VolleyPhase.NONE &&
+            timeSinceVolley >= WilyCapsuleCannons.LAUNCH_MUZZLE_DURATION &&
+            when (currentState()) {
+                WilyPhase2State.HOVER, WilyPhase2State.REST, WilyPhase2State.FRENZY_ROAR, WilyPhase2State.PREPARE,
+                WilyPhase2State.LUNGE, WilyPhase2State.PIN -> true
+
+                else -> false
+            }
+
         /** A level reset, a respawn or the boss's end: the barrels go, whole or broken; phase 3 keeps them. */
         fun removeBarrels() {
             leftBarrel?.destroy()
@@ -6352,8 +6382,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         /**
-         * True when the barrel on [side] (-1 left, 1 right, 0 the hard-mode bottom barrel) is gone or broken: its hole
-         * fires no orb, in phases 2 and 3.
+         * True when the barrel on [side] (-1 left, 1 right, 0 the hard-mode bottom barrel) is gone or broken, until the
+         * new one is complete ([WilyCapsuleBarrel]): its hole fires no orb, in phases 2 and 3.
          */
         fun barrelBroken(side: Int): Boolean {
             val barrel = when {
@@ -6585,7 +6615,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private var expectedCard: WilyMechCard? = null
         private var cubeFormation = 0
 
-        /** The mouth orbs run on their own card, and in the plate card when phase 2 broke every barrel. */
+        /** The mouth orbs run on their own card, and in the plate card while every barrel is broken. */
         private val mouthOrbs = WilyMechMouthOrbs(
             fire = { angle, aimed ->
                 spawnMouthOrb(
@@ -6753,6 +6783,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             val shuts = !shut && jawPlate.phase == WilyMechJawPlatePhase.CLOSED
             if (drops || shuts) requestToPlaySound(SoundAsset.POUND_SOUND, false)
         }
+
+        /**
+         * Only while the plate is closed: a side that is open when the head window starts stays open until its end, and
+         * no hole joins a volley that charges.
+         */
+        fun barrelsMayRespawn() = jawPlate.phase == WilyMechJawPlatePhase.CLOSED
 
         private fun firesFromBarrel() = !phase2Handler.barrelBroken(-1) || !phase2Handler.barrelBroken(1) ||
             !phase2Handler.barrelBroken(0)
@@ -7878,9 +7914,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         /**
-         * Flies a volley out of the holes of the barrels that phase 2 left whole; the bottom barrel exists only in hard
-         * mode. Each orb flies to its
-         * pause point, then waits its delay and launches at Mega Man by itself; all launch
+         * Flies a volley out of the holes of the whole barrels; the bottom barrel exists only in hard mode. Each orb
+         * flies to its pause point, then waits its delay and launches at Mega Man by itself; all launch
          * [Phase2ConstVals.ORB_PAUSE_DURATION] after the latest arrival. The pause points keep their place from the
          * head's center, not from the holes.
          */
