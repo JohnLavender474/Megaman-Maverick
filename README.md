@@ -336,6 +336,7 @@ comprehensive listing of the credits for the artwork used in this game.
 - Jellyfish
   - Original by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Redrawn by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+  - Redrawn as a robot by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - All other enemy sprites made by Capcom and sourced from https://www.spriters-resource.com/
 
 #### Hazards and Effects
@@ -505,6 +506,8 @@ List of creators and the stages in which their artwork is used. Some stages cont
 - Megaman 5 sounds: https://www.sounds-resource.com/nes/megaman5/sound/3618/
 - Megaman 6 sounds: https://www.sounds-resource.com/nes/megaman6/sound/3619/
 - Sandstorm sounds (`storm_gust_loop`, `storm_telegraph`, `storm_gust_hit`)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Jellyfish sounds (`jellyfish_charge`, `jellyfish_shock`, `jellyfish_shock_big`)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Megaman 9 sounds: https://www.sounds-resource.com/xbox_360/megaman9/sound/33185/
 - Megaman 10 sounds: https://www.sounds-resource.com/xbox_360/megaman10/sound/33186/
