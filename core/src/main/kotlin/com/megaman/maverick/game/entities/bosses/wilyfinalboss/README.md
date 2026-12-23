@@ -467,19 +467,37 @@ stateDiagram-v2
   draws over the mount of the bottom barrel.
 - The rule of the two colors (owner, 2026-12-23, over the glow rule of 2026-12-18): a live fist is solid in both colors,
   and red hurts. "The collision and contact logic shouldn't change when the fist goes to RED": only the damager comes
-  on.
+  on. The rocket flame hurts in both colors (owner, 2026-12-23, as `RocketPlatform`'s flame does).
 
-  | Fist | Solid (`solid`) | Hurts (`hurts`) | Takes shots |
-  |---|---|---|---|
-  | Blue glow: rest, moving away, tells and holds until the ignition, tracking, line-up, return | all sides | no | yes |
-  | Red: from the ignition, 0.1 s before the launch, until it sticks | all sides | each touch, its top too | yes |
-  | Stuck | top of a side fist | no | no |
-  | Stand-up, replacement before it rests, 0.08 s turn between the poses | no | no | no |
+  | Fist | Solid (`solid`) | Body hurts (`hurts`) | Flame hurts | Takes shots |
+  |---|---|---|---|---|
+  | Blue glow: rest, moving away, tells and holds until the ignition, tracking, line-up, return | all sides | no | yes | yes |
+  | Red: from the ignition, 0.1 s before the launch, until it sticks | all sides | each touch, its top too | yes | yes |
+  | Stuck | top of a side fist | no | no | no |
+  | Stand-up, replacement before it rests (its rocket coughs too), 0.08 s turn between the poses | no | no | no | no |
 
   A stuck fist rattles for its last 0.4 s, so that the return does not start with no warning. A stuck punch that holds
   for no head window stays 1.2 s (`STUCK_DUR`); a held one stays until the plate closes. A slam fist (stuck 1 s) turns
   from down to side in place before its return, blinking, and is solid again only once the wider picture shows. The
   aim-lock sound (`CAPSULE_AIM_LOCK_SOUND`, as in a ram) plays at the start of a slam's hold and of a punch's tell.
+- The flame damager (owner, 2026-12-23: "the booster-flame part of each fist should always damage the player";
+  `WilyMechFist.flameFixture`, `WilyMechFistFlame`) is a second `DAMAGER` fixture that is on exactly while a flame is
+  drawn (`solid`): the blue glow or the red jet. It is no block, no push and no target, and it hurts with the fist's
+  normal contact damage and invulnerability, in either color, also while a squeezed player passes through the fist. The
+  box covers the bright core of the drawn flame, one per pose and color, traced from `fist/glow`, `fist_down/glow` and
+  `fist/jet` (art px from the cell's top left, left fist; the right fist is mirrored):
+
+  | Pose | Blue glow (x, y to x, y) | Red jet |
+  |---|---|---|
+  | Side | -1, 4 to 4, 36: 5 x 32, behind the rocket face of the block | -10, 16 to 4, 33: 14 x 17 |
+  | Down | 6, -1 to 38, 4: 32 x 5, over the top face of the block | 15, -10 to 32, 4: 17 x 14 |
+
+  A side fist's box stays behind its block and inside the block's height, 2 art px in from the top and the bottom, so a
+  player on the flat top or at the knuckles, top or underside is out of reach: the glow's curl round the rocket end is
+  left out. Only a player behind the rocket end meets the flame, for example in the 26 art px between a moved-away fist
+  and the wall. At the rest place the wall is 2 art px behind the rocket face (the box reaches 5), so nobody is in it.
+  A player who lands on the top of a down fist lands in its flame. The boxes leave out the outer band of each flame
+  and the longer burst frames of the jet's ignition.
 - The damager of a red fist reaches 2 art px past each face of its block (`DAMAGER_REACH`), because the block keeps a
   player out of the fist itself. That is as far as his feet and his head touch a block, so it hurts who stands on the
   fist, leans on it or bumps it from below. After the hit he has the usual knockback and invulnerability: until that
@@ -750,8 +768,8 @@ stateDiagram-v2
 - A fist's flight never reaches a place sooner than it did at the steady speeds that its dodge windows were set with
   (punch 14, hard 16; ram 14, hard 17; slam 18 tiles per second): a slower start pays for a higher top speed. The
   fist's position never jumps in one frame.
-- The step from blue to red changes the damager only, never the block. A red fist has no safe edge. A stuck side fist
-  keeps the one-way top. The block of a fist hurts a player only by a squeeze, once, and then lets him pass until he is
+- The step from blue to red changes the body's damager and the length of the flame box, never the block. A red fist has
+  no safe edge. A stuck side fist keeps the one-way top. The block of a fist hurts a player only by a squeeze, once, and then lets him pass until he is
   clear. The red look shows exactly while a fist hurts,
   and no warm color shows on a blue fist. A change of the lit fist art is repeated in `fist/red`, `fist_down/red` and
   the two `aura` strips.
