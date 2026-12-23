@@ -20,7 +20,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * A path for the center of a flyer or swimmer with a body of 2 x 2 tiles, over the cell corners of the camera view.
+ * A path for the center of a flyer or swimmer with a body of 2 x 2 tiles, over the cell corners of [view].
  * Each step is the lower left corner of its cell ([PathResult.stepAnchor] is 0). The first step is where to go now, not
  * the start. With no way to the goal, the path ends at the reachable corner nearest to it.
  */
