@@ -406,7 +406,10 @@ class CameraSectionControlTest : DescribeSpec({
         }
 
         it("keeps the control while the follow is smooth, because it cannot compare the view with it") {
-            val rig = SectionRig(Array.with(zone(900f, 200f, minX = 100f)))
+            val rig = SectionRig(
+                zoneList = Array.with(zone(900f, 200f, minX = 100f)),
+                rules = RULES.copy(bottom = ViewEdgeRule.NONE)
+            )
             rig.step(2)
             rig.follow.startSmoothFollow()
             rig.moveBoth(300f, 0f)
