@@ -25,6 +25,10 @@ object WilyMechPose {
     const val REACTOR_MID_FRAME = 0
     const val REACTOR_LIT_FRAME = 1
 
+    /** The body cell in the defeat, in place of `body/light`: burning, then burnt out. */
+    const val BODY_WRECK_REGION = "phase_3/mech/body/wreck"
+    const val WRECK_FRAMES = 2
+
     /** The overlay on the capsule's frame ([HEAD_CELL_SIZE]): the damage (level 1, 2). */
     const val HEAD_DAMAGE_REGION = "phase_3/mech/head/damage"
 

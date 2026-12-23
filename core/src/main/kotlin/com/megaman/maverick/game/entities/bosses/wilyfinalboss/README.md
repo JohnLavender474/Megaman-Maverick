@@ -391,6 +391,10 @@ stateDiagram-v2
   pause at art x 64 and 192, clear of the walls that Mega Man climbs to shoot at the head. The bottom hole
   has no art of its own: it shows the side charge-up and launch muzzle turned a quarter turn to point down, and no
   idle smolder.
+- The phase 3 defeat (3 s, `Phase3Handler.startDefeat`): every attack ends, and the boss and its fists hurt nobody
+  from the last hit on; only launched orbs and pellets fly on. The jaw plate keeps its frame, the damage art stays, and the head stays where it is, also in the middle of a sortie (its
+  flames go out). The two fists explode, 0.15 s apart. The body turns to `body/wreck` at 1 s (burning) and 2 s (burnt).
+  `Phase3Handler.reset` clears all of it when the boss is destroyed: at the end of the defeat or at a level reset.
 - Dive (owner, 2026-12-20, round 3: a grab and slam): the tell raises both claws. At the dive start each claw takes
   a grab spot on the floor on its own side, toward its wall (`WilyCapsuleDiveGrab`): 4 tiles out from the hull center,
   at least 2, 2 tiles or more from the room's sides, and never within 2 tiles of Mega Man's center at that moment; a

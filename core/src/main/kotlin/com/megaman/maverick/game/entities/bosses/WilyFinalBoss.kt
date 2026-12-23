@@ -293,6 +293,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /** Damage overlays: index 0 is level 1, index 1 is level 2. */
         private val mechBodyDamageFrames = Array<TextureRegion>()
+        private val mechWreckFrames = Array<TextureRegion>()
         private val headDamageFrames = Array<TextureRegion>()
         private val jawSparkFrames = Array<TextureRegion>()
         private val veinJointFrames = Array<TextureRegion>()
@@ -630,6 +631,16 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 val headSize = WilyMechPose.HEAD_CELL_SIZE
                 headDamageFrames.add(TextureRegion(headDamage, i * headSize, 0, headSize, headSize))
             }
+            val bodyWreck = bossAtlas.findRegion(WilyMechPose.BODY_WRECK_REGION)
+            for (i in 0 until WilyMechPose.WRECK_FRAMES) mechWreckFrames.add(
+                TextureRegion(
+                    bodyWreck,
+                    i * WilyMechPose.BODY_CELL_WIDTH,
+                    0,
+                    WilyMechPose.BODY_CELL_WIDTH,
+                    WilyMechPose.BODY_CELL_HEIGHT
+                )
+            )
             val jawSpark = bossAtlas.findRegion(WilyMechJawPlate.SPARK_REGION)
             val sparkSize = WilyMechJawPlate.SPARK_CELL_SIZE
             for (i in 0 until WilyMechJawPlate.SPARK_FRAMES) jawSparkFrames.add(
@@ -911,11 +922,17 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         phase2Handler.popUnlaunchedOrbs()
         phase2Handler.reset()
         phase3Handler.popUnlaunchedOrbs()
-        phase3Handler.reset()
 
         when (currentPhase) {
-            WilyFinalBossPhase.PHASE_3 -> super.triggerDefeat()
-            else -> phaseTransitionHandler.start()
+            WilyFinalBossPhase.PHASE_3 -> {
+                phase3Handler.startDefeat()
+                super.triggerDefeat()
+            }
+
+            else -> {
+                phase3Handler.reset()
+                phaseTransitionHandler.start()
+            }
         }
     }
 
@@ -997,6 +1014,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (defeated) {
                 body.physics.velocity.setZero()
                 explodeOnDefeat(delta)
+                phase3Handler.updateDefeat(delta)
                 return@add
             }
 
@@ -1376,9 +1394,18 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         else -> WilyMechPose.LYING_SILHOUETTE_FRAME
     }
 
-    /** The mech lies as a dark silhouette low in the hangar background until phase 3, then stands lit. */
+    /** The frame of the mech's body as a wreck, late in the phase 3 defeat; -1 for the whole body. */
+    private fun mechWreckFrame() = if (currentPhase == WilyFinalBossPhase.PHASE_3) phase3Handler.wreckFrame() else -1
+
+    /**
+     * The mech lies as a dark silhouette low in the hangar background until phase 3, then stands lit; its defeat turns
+     * the body to a wreck.
+     */
     private fun placeMechBody(sprite: GameSprite) {
-        sprite.setRegion(mechBodyLightFrames[mechLightFrame()])
+        val wreckFrame = mechWreckFrame()
+        sprite.setRegion(
+            if (wreckFrame >= 0) mechWreckFrames[wreckFrame] else mechBodyLightFrames[mechLightFrame()]
+        )
         placeMechPart(
             sprite = sprite,
             x = 0,
@@ -1420,9 +1447,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
     private fun mechDamageLevel() = if (currentPhase == WilyFinalBossPhase.PHASE_3) phase3Handler.damageLevel else 0
 
+    /** The wreck has its own damage. */
     private fun placeMechBodyDamage(sprite: GameSprite) {
         val level = mechDamageLevel()
-        sprite.hidden = level == 0
+        sprite.hidden = level == 0 || mechWreckFrame() >= 0
         if (sprite.hidden) return
         sprite.setRegion(mechBodyDamageFrames[level - 1])
         placeMechPart(
@@ -6360,6 +6388,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val SLAM_CUBES = 2
         const val SLAM_CUBES_HARD = 3
         const val SLAM_CUBES_DELAY = 2.2f
+
+        /** The defeat: from one fist's explosion to the next, and when the body turns to its burning, then burnt wreck. */
+        const val DEFEAT_FIST_INTERVAL = 0.15f
+        const val WRECK_TIME = 1f
+        const val BURNT_WRECK_TIME = 2f
     }
 
     private inner class Phase3Handler : PhaseHandler {
@@ -6411,6 +6444,15 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /** Seconds into the sortie ([WilyMechSortie]), or -1 while the plate drops before it. */
         private var sortieClock = -1f
         private var sortieStartsLeft = true
+
+        /** Seconds since the defeat, or -1 before it. */
+        private var defeatClock = -1f
+        private var fistsExploded = 0
+
+        /** Runs after the fist's own `preProcess`, which turns the fixtures on while the fist glows. */
+        private val turnOffFixtures: (Body) -> Unit = { fistBody ->
+            fistBody.forEachFixture { fixture -> fixture.setActive(false) }
+        }
 
         private var veinHumming = false
 
@@ -6566,6 +6608,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             pattern.reset()
             damageLevel = pattern.stage.damageLevel
             clock = 0f
+            defeatClock = -1f
             cardStarted = false
             clearPunchCard()
             clearAirAttacks()
@@ -7568,6 +7611,62 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             bottomOrb = null
         }
 
+        /**
+         * The last hit: the attacks end and the fists hurt nobody at once, and explode one after the other. The plate, the
+         * damage art and the head stay as they are until [reset], which the boss's destroy calls.
+         */
+        fun startDefeat() {
+            GameLogger.debug(TAG, "Phase3Handler: startDefeat()")
+            clearPunchCard()
+            clearAirAttacks()
+            defeatClock = 0f
+            fistsExploded = 0
+            leftFist?.let { makeHarmless(it) }
+            rightFist?.let { makeHarmless(it) }
+            explodeDueFists()
+        }
+
+        /** Does nothing before the defeat. */
+        fun updateDefeat(delta: Float) {
+            if (defeatClock < 0f) return
+            clock += delta
+            defeatClock += delta
+            explodeDueFists()
+        }
+
+        /**
+         * The left fist explodes at once, the right one after it, or at once when it is alone. Both stay in their fields:
+         * an exploded fist lives until the end of the tick, and only [reset] may take its [turnOffFixtures] away.
+         */
+        private fun explodeDueFists() {
+            while (fistsExploded < 2) {
+                val fist = if (fistsExploded == 0) leftFist else rightFist
+                val alone = fistsExploded == 0 || leftFist == null
+                if (!alone && defeatClock < Phase3ConstVals.DEFEAT_FIST_INTERVAL) return
+                fistsExploded++
+                if (fist == null || !fist.existenceState.liveAfterUpdate) continue
+                if (fist.existenceState.liveNow) fist.explode() else fist.destroy()
+            }
+        }
+
+        private fun makeHarmless(fist: WilyMechFist) {
+            fist.body.preProcess.put(ConstKeys.DEFEATED, turnOffFixtures)
+            turnOffFixtures(fist.body)
+        }
+
+        /** The body's frame of the wreck late in the defeat, or -1. */
+        fun wreckFrame() = when {
+            defeatClock >= Phase3ConstVals.BURNT_WRECK_TIME -> 1
+            defeatClock >= Phase3ConstVals.WRECK_TIME -> 0
+            else -> -1
+        }
+
+        private fun destroyFist(fist: WilyMechFist?) {
+            if (fist == null) return
+            fist.body.preProcess.remove(ConstKeys.DEFEATED)
+            fist.destroy()
+        }
+
         override fun reset() {
             GameLogger.debug(TAG, "Phase3Handler: reset()")
             jawPlate.reset()
@@ -7576,12 +7675,13 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             pattern.reset()
             damageLevel = 0
             clock = 0f
+            defeatClock = -1f
             cardStarted = false
             clearPunchCard()
             clearAirAttacks()
-            leftFist?.destroy()
+            destroyFist(leftFist)
             leftFist = null
-            rightFist?.destroy()
+            destroyFist(rightFist)
             rightFist = null
             leftOrb?.destroy()
             leftOrb = null

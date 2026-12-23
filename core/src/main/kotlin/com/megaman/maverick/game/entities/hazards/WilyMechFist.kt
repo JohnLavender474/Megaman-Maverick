@@ -715,7 +715,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         return true
     }
 
-    private fun explode() {
+    /** Destroys the fist with its destruction effect. */
+    fun explode() {
         GameLogger.debug(TAG, "explode(): side=$side")
         val explosion = MegaEntityFactory.fetch(Explosion::class)!!
         explosion.spawn(
