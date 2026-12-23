@@ -72,6 +72,7 @@ import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.MegaUtilMethods
+import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
@@ -95,17 +96,17 @@ enum class WilyMechFistState {
  * Each launch is one chain ([WilyMechFistCurves]): the fist hovers, winds up against its course with its aim locked, the
  * rocket catches [WilyMechFistCurves.IGNITE_LEAD] before the launch, and the fist speeds up and leaves smoke.
  *
- * The rule of the two colors (owner, 2026-12-23): while its blue rocket glow shows, the fist is [solid] on all sides as
- * a block, and a touch does not hurt; while it burns red, from the ignition to the hit, its whole body [hurts] on touch,
- * its top too, and it is no block: a player who still stands on it is hurt and falls through. In both it takes damage
- * from Mega Man's shots, on its whole art. A solid fist that squeezes Mega Man hurts him
- * once, and he passes through it ([WilyMechFistBlock]). A stuck fist is neither: it is safe and takes no damage; it
- * rattles for [PULL_OUT_DUR] before it pulls out. A hit and a pull-out throw dust and chunks, and rubble
- * lies around the stuck fist ([WilyMechFistRubble], which this fist spawns and tells; [hitSurface]). A fist whose
- * health runs out [explode]s, and so does one that the boss defeats (its own [WilyMechFistExplosion], which outlives
- * it); a plain `destroy()` is silent.
+ * The rule of the two colors (owner, 2026-12-23): a live fist is [solid] on all sides, in blue and in red, with the
+ * same block and the same contact. A touch of a blue fist does not hurt. While the fist burns red, from the ignition to
+ * the hit, it [hurts] each player who touches it, also one who stands on it. In both colors it takes damage from Mega
+ * Man's shots, on its whole art. A solid fist that squeezes Mega Man hurts him once, and he passes through it
+ * ([WilyMechFistBlock]). A stuck fist is neither solid nor harmful, and it takes no damage; it rattles for
+ * [PULL_OUT_DUR] before it pulls out. A hit and a pull-out throw dust and chunks, and rubble lies around the stuck fist
+ * ([WilyMechFistRubble], which this fist spawns and tells; [hitSurface]). A fist whose health runs out [explode]s, and
+ * so does one that the boss defeats (its own [WilyMechFistExplosion], which outlives it); a plain `destroy()` is
+ * silent.
  *
- * The top of a stuck side fist is stood on too ([WilyMechFistTop]). No platform is drawn. A down fist is stood on only
+ * The top of a stuck side fist stays a platform ([WilyMechFistTop]). No platform is drawn. A down fist is stood on only
  * while it is [solid].
  *
  * The look follows the rule ([WilyMechFistGlowLook]): violent while the fist [hurts], calm in every other live state;
@@ -159,6 +160,14 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private const val FLY_SPEED = 15.8f
         private const val FLY_SPEED_HARD = 18.3f
         private const val ART_PX_PER_TILE = ConstVals.PPM / ConstVals.GAME_PX_PER_NES_PX
+
+        /**
+         * How far the red damager reaches past each face of the solid block, in art px. The block keeps a player's body
+         * outside, so a damager of the same bounds would never reach him. His feet and his head touch a block from up
+         * to 2 art px away, his sides from 1.6, so the damager reaches all that touches the fist. A crouch or a slide
+         * under the low lane has 4 art px of room, so 2 are left.
+         */
+        private const val DAMAGER_REACH = 2f
 
         private const val GLOW_CELL_LONG = 64
         private const val GLOW_CELL_SHORT = 32
@@ -275,16 +284,16 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     var health = MAX_HEALTH
         private set
 
-    /** Red: the fist hurts on touch and is not a block, from the ignition of its rocket until it sticks. */
+    /** Red: the fist hurts on touch, from the ignition of its rocket until it sticks. */
     val hurts: Boolean
         get() = poweredOn() && flameShown()
 
-    /** Blue: the fist is a block on all sides and does not hurt, while its rocket glow shows. */
+    /** Blue or red: the fist is a block on all sides, and it takes damage. */
     val solid: Boolean
-        get() = poweredOn() && glowShown()
+        get() = poweredOn() && (glowShown() || flameShown())
 
     override val invincible: Boolean
-        get() = (!hurts && !solid) || !damageBlinkTimer.isFinished()
+        get() = !solid || !damageBlinkTimer.isFinished()
 
     /** The fist's center in art px of the standing mech ([WilyMechFistMotion]). */
     private val center = Vector2()
@@ -1223,8 +1232,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     }
 
     /**
-     * Solid while blue. A stuck side fist that is not higher than at rest keeps a one-way platform on its top. Nothing
-     * while it burns red, in the stand-up, in a replacement before it rests and in a turn.
+     * Solid while blue and while red: the ignition must not change the block, or a rider loses his footing. A stuck
+     * side fist that is not higher than at rest keeps a one-way platform on its top. Nothing in the stand-up, in a
+     * replacement before it rests and in a turn.
      */
     fun blockShape() = when {
         solid -> WilyMechFistBlockShape.SOLID
@@ -1274,15 +1284,23 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         if (damageable.takeDamageFrom(this)) onDamageInflictedTo(damageable)
     }
 
-    /** On the whole fist, its top too: the damager is on while it [hurts], the damageable also while it is [solid]. */
+    /**
+     * The damager is on while the fist [hurts], [DAMAGER_REACH] past each face of the solid block, whose top is under
+     * the body's top. The damageable is on while the fist is [solid], on the whole fist.
+     */
     private fun applyFixtures() {
-        (damagerFixture.rawShape as GameRectangle).setSize(body.getWidth(), body.getHeight())
         damagerFixture.setActive(hurts)
+        if (hurts) {
+            val reach = DAMAGER_REACH * ConstVals.GAME_PX_PER_NES_PX
+            val bounds = blockBounds(GameObjectPools.fetch(GameRectangle::class))
+            (damagerFixture.rawShape as GameRectangle)
+                .setSize(bounds.getWidth() + 2f * reach, bounds.getHeight() + 2f * reach)
+            damagerFixture.offsetFromBodyAttachment.set(bounds.getCenter()).sub(body.getCenter())
+        }
         (damageableFixture.rawShape as GameRectangle).setSize(body.getWidth(), body.getHeight())
-        damageableFixture.setActive(hurts || solid)
+        damageableFixture.setActive(solid)
     }
 
-    /** In the step in which the fist turns red, the block goes off before the damager comes on: a rider never has both. */
     private fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.ABSTRACT)
         val debugShapes = Array<() -> IDrawableShape?>()

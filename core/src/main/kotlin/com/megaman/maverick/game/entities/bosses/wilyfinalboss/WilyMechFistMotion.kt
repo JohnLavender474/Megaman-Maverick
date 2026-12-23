@@ -55,9 +55,9 @@ object WilyMechFistMotion {
 
     /**
      * The fist's bottom per lane: the high lane 2 tiles over the floor, the low lane 4 art px over the top of a
-     * crouched or sliding Mega Man on the floor (art y 192) and 4 under the top of a standing one (184). The whole fist
-     * hurts, so these are the margins of its damager too. The top line of a low fist is 64 art px over the floor, out
-     * of reach of his jump (56).
+     * crouched or sliding Mega Man on the floor (art y 192) and 4 under the top of a standing one (184). The damager of
+     * a red fist reaches 2 art px lower, so it leaves 2 over the crouch. The top line of a low fist is 64 art px over
+     * the floor, out of reach of his jump (56).
      */
     const val HIGH_LANE_BOTTOM_Y = 176f
     const val LOW_LANE_BOTTOM_Y = 188f
