@@ -135,12 +135,12 @@ enum class SoundAsset(
     CAPSULE_COLLAPSE_SOUND("capsule_collapse.ogg", 1.04f),
     CAPSULE_RECOVER_SOUND("capsule_recover.ogg", 0.67f),
     CAPSULE_ORB_CHARGE_UP_SOUND("capsule_orb_charge_up.ogg", 1.17f),
-    CAPSULE_ORB_LAUNCH_SOUND("capsule_orb_launch.ogg", 0.52f),
-    CAPSULE_ORB_STRIKE_SOUND("capsule_orb_strike.ogg", 0.64f),
+    CAPSULE_ORB_LAUNCH_SOUND("capsule_orb_launch.ogg", 0.5f),
+    CAPSULE_ORB_STRIKE_SOUND("capsule_orb_strike.ogg", 0.62f),
 
     /** A `.wav`: the `.ogg` of this loop decodes with extra samples after its end, which click at each repeat. */
     CAPSULE_ORB_FLIGHT_LOOP_SOUND("capsule_orb_flight_loop.wav", 1.07f),
-    CAPSULE_ORB_EXPLOSION_SOUND("capsule_orb_explosion.ogg", 0.9f),
+    CAPSULE_ORB_EXPLOSION_SOUND("capsule_orb_explosion.ogg", 0.82f),
     PINK_BLOCK_EXPLODE_SOUND("pink_block_explode.ogg", 0.75f),
 
     /**
