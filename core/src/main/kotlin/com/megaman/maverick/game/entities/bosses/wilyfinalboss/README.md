@@ -495,24 +495,32 @@ stateDiagram-v2
   for no head window stays 1.2 s (`STUCK_DUR`); a held one stays until the plate closes. A slam fist (stuck 1 s) turns
   from down to side in place before its return, blinking, and is solid again only once the wider picture shows. The
   aim-lock sound (`CAPSULE_AIM_LOCK_SOUND`, as in a ram) plays at the start of a slam's hold and of a punch's tell.
-- The flame damager (owner, 2026-12-23: "the booster-flame part of each fist should always damage the player";
-  `WilyMechFist.flameFixture`, `WilyMechFistFlame`) is a second `DAMAGER` fixture that is on exactly while a flame is
-  drawn (`solid`): the blue glow or the red jet. It is no block, no push and no target, and it hurts with the fist's
-  normal contact damage and invulnerability, in either color, also while a squeezed player passes through the fist. The
-  box covers the bright core of the drawn flame, one per pose and color, traced from `fist/glow`, `fist_down/glow` and
-  `fist/jet` (art px from the cell's top left, left fist; the right fist is mirrored):
+- The flame damager (owner, 2026-12-23: "the booster-flame part of each fist should always damage the player", and
+  "the red parts of the flame should also be damagers too"; `WilyMechFist.flameFixtures`, `WilyMechFistFlame`) is a set
+  of up to 3 `DAMAGER` fixtures that are on exactly while a flame is drawn (`solid`): the blue glow or the red jet.
+  They are no block, no push and no target, and they hurt with the fist's normal contact damage and invulnerability, in
+  either color, also while a squeezed player passes through the fist. The glow has one box on its bright core. The jet
+  tapers, so it has 3 boxes that follow it, the nozzle, the body and the tongue, traced from `fist/glow`,
+  `fist_down/glow` and the steady frames of `fist/jet` (art px from the cell's top left, left fist; the right fist is
+  mirrored):
 
-  | Pose | Blue glow (x, y to x, y) | Red jet |
+  | Box | Side (x, y to x, y) | Down |
   |---|---|---|
-  | Side | -1, 4 to 4, 36: 5 x 32, behind the rocket face of the block | -10, 16 to 4, 33: 14 x 17 |
-  | Down | 6, -1 to 38, 4: 32 x 5, over the top face of the block | 15, -10 to 32, 4: 17 x 14 |
+  | Blue glow | -1, 4 to 4, 36: 5 x 32, behind the rocket face | 6, -1 to 38, 4: 32 x 5, over the top face |
+  | Jet nozzle | -14, 9 to 4, 40: 18 x 31 | 8, -14 to 39, 4: 31 x 18 |
+  | Jet body | -26, 16 to -14, 32: 12 x 16 | 16, -26 to 32, -14: 16 x 12 |
+  | Jet tongue | -38, 22 to -26, 26: 12 x 4 | 22, -38 to 26, -26: 4 x 12 |
 
-  A side fist's box stays behind its block and inside the block's height, 2 art px in from the top and the bottom, so a
-  player on the flat top or at the knuckles, top or underside is out of reach: the glow's curl round the rocket end is
-  left out. Only a player behind the rocket end meets the flame, for example in the 26 art px between a moved-away fist
-  and the wall. At the rest place the wall is 2 art px behind the rocket face (the box reaches 5), so nobody is in it.
-  A player who lands on the top of a down fist lands in its flame. The boxes leave out the outer band of each flame
-  and the longer burst frames of the jet's ignition.
+  A side fist's boxes stay behind its block and inside the block's height, 2 art px in from the top and the bottom, so
+  a player on the flat top or at the knuckles, top or underside is out of reach: the glow's curl round the rocket end
+  is left out. The jet's boxes end 6 art px over the block's bottom, so the clearance of each lane holds. Only a
+  player behind the rocket end meets the flame, for example in the 26 art px between a moved-away fist and the wall
+  (the jet's boxes reach 42 behind the face, so a player who stands there is in the red). At the rest place the wall
+  is 2 art px behind the rocket face (the boxes reach 4), so nobody is in it. A player who lands on the top of a down
+  fist lands in its flame; the jet's boxes reach 42 art px over its top face (the core box reached 14), so a player
+  above it, in its column, is in the flame too while it is red. The boxes leave out the loose sparks and the single
+  pixel of the tip, the flicker of the glow and the 2 burst frames of the jet's ignition (0.06 s, as high as the
+  block).
 - The damager of a red fist reaches 2 art px past each face of its block (`DAMAGER_REACH`), because the block keeps a
   player out of the fist itself. That is as far as his feet and his head touch a block, so it hurts who stands on the
   fist, leans on it or bumps it from below. After the hit he has the usual knockback and invulnerability: until that
