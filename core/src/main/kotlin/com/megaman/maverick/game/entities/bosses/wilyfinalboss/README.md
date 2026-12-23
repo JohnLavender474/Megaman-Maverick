@@ -33,8 +33,9 @@ flowchart LR
     Boss --> Respawn["WilyMechFistRespawn<br/>timeline of a new fist out of its socket"]
     Boss --> PowerOn["WilyMechFistPowerOn<br/>dormant look and power-on beat of a harmless fist"]
     Boss --> Ram["WilyMechFistRam<br/>line-up and course of a fist's ram"]
-    Boss --> FistTop["WilyMechFistTop<br/>the top that is stood on, the warning pulse"]
+    Boss --> FistTop["WilyMechFistTop<br/>the top that is stood on"]
     Boss --> FistBlock["WilyMechFistBlock<br/>a fist's block: push, carry, squeeze, pass-through per player"]
+    Boss --> FistLook["WilyMechFistGlowLook<br/>the blue and the red look of a fist"]
     Boss --> Curves["WilyMechFistCurves, WilyMechFistReturn<br/>a fist's hover, wind-up, launch, impact, return"]
     Boss --> Impact["WilyMechFistImpact, WilyMechFistRubble (decorations)<br/>dust, chunks and rubble where a fist hits"]
     Boss --> FistBlast["WilyMechFistBlast, WilyMechFistExplosion (decorations)<br/>crack, blast, embers and junk of a destroyed fist"]
@@ -331,8 +332,8 @@ stateDiagram-v2
 - The motion of a fist (`WilyMechFistCurves`; owner, 2026-12-23: the change from idle to flight needed polish) has no
   speed jump but at a hit. A fist that rests or waits hovers 1.5 art px up and down (2.2 s), the two against each
   other; the hover grows from 0. The end of each hold (a punch's tell, a slam's and a ram's hold) is a wind-up: the
-  fist pulls back 8 art px against its course, and 0.1 s before the launch the rocket catches: the jet sound, the short
-  flame frames in place of the glow, a shake of 1 art px. The launch leaves a burst of smoke, the fist speeds up in
+  fist pulls back 8 art px against its course, and 0.1 s before the launch the rocket catches: the jet sound, the red
+  look in place of the blue one (below), a shake of 1 art px. The launch leaves a burst of smoke, the fist speeds up in
   0.15 s and trails smoke (`WilyMechFistSmoke`). A hit sinks 3 art px deeper and springs back, with a last puff from
   the rocket. The rattle doubles in its second half; the fist pulls out with a scrape, and its return
   (`WilyMechFistReturn`) speeds up, cruises at 13.5 tiles per second and slows down. A fist that tracks or lines up
@@ -497,13 +498,23 @@ stateDiagram-v2
   - A rider is never hurt by the touch of his fist. When the block goes off under him (a turn, or a launch higher than
     rest or knuckles down) or he walks off its edge, he falls through the fist unhurt until he is out of it. He rides a
     punch and a ram into the wall, stays on the stuck fist, and rides it home.
-- The warning look (owner, 2026-12-23: the top reads as safe because the rest warns; `fist/warn`, `fist_down/warn`,
-  2 frames each: warm, hot): the rows of a side fist under the band turn warm or hot with a red rim, and the band keeps
-  its lit art. It shows exactly while the fist hurts (`WilyMechFist.warnFrame`): a slow pulse of plain and warm (0.3 s
-  each, plain first) while it rests, moves away, lines up, tracks or returns; the hot frame in place of the plain frame
-  of the aim-lock blink, so the bright blink frame stays; hot and warm in turn (0.1 s) in flight. A stuck fist, a
-  turn, the stand-up and a replacement show none (the last two are dormant). A down fist warns on its whole body. The frames are made from the
-  lit art by a palette map.
+- The two looks of a live fist (owner, 2026-12-23: "solid like blocks when glowing blue", "when glowing red, they
+  glow violently and read clearly as damagers"; `WilyMechFistGlowLook`, which holds the frames and their clocks):
+  - Blue is calm: the plain lit art and the blue rocket glow at 0.2 s per frame (`fist/glow`, `fist_down/glow`,
+    frames 0 to 3), with no warm color. It shows while the fist rests, moves away, lines up, tracks or returns.
+  - The tell is blue too: the body blinks white (the `tell` frames, 0.05 s) and the glow flares (frames 4 to 7 of
+    the glow strips, 0.04 s per frame). No red shows before the ignition.
+  - Red is violent, from the rocket's ignition (0.1 s before the launch) until the fist sticks
+    (`WilyMechFist.hurts`). One step is 0.03 s. The body strobes white-hot, red, hot, red (`fist/red`,
+    `fist_down/red`); an aura of 4 shapes burns around it, with heat streaks and embers behind it (`fist/aura`,
+    `fist_down/aura`, drawn under the fist in a cell with a margin of 24 art px along the fist and 16 across); the
+    jet (`fist/jet`, 48 x 48, turned a quarter for a down fist) takes the place of the glow. Red starts with the
+    white-hot frame and the 2 burst frames of the jet, so the ignition is one clear moment.
+  - The top band of a side fist keeps its lit art in the red frames, and the side aura has nothing over the band:
+    the top reads as a calm place to stand. A down fist is red on its whole body.
+  - A stuck fist shows none of it: the red look ends in the frame of the hit. A turn, the stand-up and a
+    replacement show none either (the last two are dormant; their rocket coughs with `fist/flame`).
+  - The frames are made from the lit art and the calm glow by a script (`temp/.../fist-red-glow/make_red.py`).
 - The way out of a fist: on the floor, the low lane (bottom at art y 193, its damager at 190) is ducked with 2 art px
   to spare, or its top is jumped on; the top of the high lane is reached from a wall jump. The high lane
   passes over Mega Man on the floor. From a wall, he drops off under a level ram. A dive is not ducked: he leaves its
@@ -720,8 +731,9 @@ stateDiagram-v2
   (punch 14, hard 16; ram 14, hard 17; slam 18 tiles per second): a slower start pays for a higher top speed. The
   fist's position never jumps in one frame.
 - A fist is never solid and harmful at once, except for the top of a side fist, whose band never hurts. A solid fist
-  hurts a player only by a squeeze, once, and then lets him pass. The warn frames show exactly while a fist hurts. A
-  change of the lit fist art is repeated in `fist/warn` and `fist_down/warn`.
+  hurts a player only by a squeeze, once, and then lets him pass. The red look shows exactly while a fist hurts,
+  and no warm color shows on a blue fist. A change of the lit fist art is repeated in `fist/red`, `fist_down/red` and
+  the two `aura` strips.
 - While the plate is open over the docked head, no fist that hurts or is solid covers a wall or the line of fire from
   it. A new card keeps the tells of the punch it uses (hard mode too).
 - A phase 3 card ends by itself and has a tell of 0.6 s or more and a way out from every place, and normal mode has at

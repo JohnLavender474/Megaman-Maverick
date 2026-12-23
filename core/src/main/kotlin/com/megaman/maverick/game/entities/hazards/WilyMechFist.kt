@@ -44,6 +44,7 @@ import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistBlock
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistBlockShape
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistCurves
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistGlowLook
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistLane
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistMotion
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistPiece
@@ -105,8 +106,10 @@ enum class WilyMechFistState {
  *
  * The top of a side fist is also stood on while it burns or is stuck (owner, 2026-12-23; [WilyMechFistTop]): it never
  * hurts, it carries a rider, and it catches Mega Man at the top of his jump. No platform is drawn: the top keeps its
- * lit art, and the rest of a fist that hurts shows the `warn` frames ([warnFrame]). A down fist is stood on only while
- * it is [solid], and all of it warns.
+ * lit art. A down fist is stood on only while it is [solid].
+ *
+ * The look follows the rule ([WilyMechFistGlowLook]): violent while the fist [hurts], calm in every other live state;
+ * a tell warns in blue and white.
  */
 class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, IDamagerEntity,
     IDamageableEntity, IHazard, IOwnable<WilyFinalBoss> {
@@ -116,6 +119,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
         const val ROCKET_GLOW = "rocket_glow"
         const val FLAME = "flame"
+        const val AURA = "red_aura"
 
         /** The fist takes this many buster shots; another weapon's shot counts 2. */
         const val MAX_HEALTH = 6
@@ -151,15 +155,17 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private const val FLY_SPEED_HARD = 18.3f
         private const val ART_PX_PER_TILE = ConstVals.PPM / ConstVals.GAME_PX_PER_NES_PX
 
-        private const val GLOW_FRAMES = 4
-        private const val GLOW_FRAME_DUR = 0.08f
         private const val GLOW_CELL_LONG = 64
         private const val GLOW_CELL_SHORT = 32
 
-        private const val FLAME_FRAMES = 4
-        private const val FLAME_FRAME_DUR = 0.05f
+        /** The short flame of a rocket that coughs in the power-on beat. */
+        private const val FLAME_FRAMES = 2
+        private const val FLAME_FRAME_DUR = 0.1f
         private const val FLAME_CELL_WIDTH = 32
         private const val FLAME_CELL_HEIGHT = 48
+
+        /** The nozzle edge of the flame and the jet, from the rocket end of the fist's cell. */
+        private const val FLAME_NOZZLE_IN_CELL = 6f
         private const val LIGHT_FRAMES = 5
         private const val LIT_FRAME = 4
 
@@ -222,8 +228,6 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private const val DOWN_TELL = "phase_3/mech/fist_down/tell"
         private const val DOWN_STUCK = "phase_3/mech/fist_down/stuck_floor"
         private const val DOWN_GLOW = "phase_3/mech/fist_down/glow"
-        private const val SIDE_WARN = "phase_3/mech/fist/warn"
-        private const val DOWN_WARN = "phase_3/mech/fist_down/warn"
         private const val DUST_REGION = "phase_3/mech/fx/impact_dust"
 
         private val sideLightFrames = Array<TextureRegion>()
@@ -233,8 +237,11 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private val flameFrames = Array<TextureRegion>()
         private val downTellFrames = Array<TextureRegion>()
         private val downGlowFrames = Array<TextureRegion>()
-        private val sideWarnFrames = Array<TextureRegion>()
-        private val downWarnFrames = Array<TextureRegion>()
+        private val sideRedFrames = Array<TextureRegion>()
+        private val downRedFrames = Array<TextureRegion>()
+        private val sideAuraFrames = Array<TextureRegion>()
+        private val downAuraFrames = Array<TextureRegion>()
+        private val jetFrames = Array<TextureRegion>()
         private val dustFrames = Array<TextureRegion>()
         private val smokeFrames = Array<TextureRegion>()
         private val socketSparkFrames = Array<TextureRegion>()
@@ -319,8 +326,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     /** The dust, the chunks and the rubble of this fist's hits; it lives on for a moment when the fist is gone. */
     private var rubble: WilyMechFistRubble? = null
 
-    /** Seconds since the fist began to hurt, 0 while it does not: the clock of the warning pulse at rest. */
-    private var hurtTime = 0f
+    /** Seconds since the fist turned red ([hurts]), 0 while it is not: the clock of the red look. */
+    private var redTime = 0f
 
     private val block = WilyMechFistBlock(
         fist = this,
@@ -350,7 +357,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             )
             regions.put(SIDE_STUCK, atlas.findRegion(SIDE_STUCK))
             val glow = atlas.findRegion(SIDE_GLOW)
-            for (i in 0 until GLOW_FRAMES) sideGlowFrames.add(
+            for (i in 0 until 2 * WilyMechFistGlowLook.GLOW_FRAMES) sideGlowFrames.add(
                 TextureRegion(glow, i * GLOW_CELL_SHORT, 0, GLOW_CELL_SHORT, GLOW_CELL_LONG)
             )
             val flame = atlas.findRegion(SIDE_FLAME)
@@ -369,23 +376,34 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             )
             regions.put(DOWN_STUCK, atlas.findRegion(DOWN_STUCK))
             val downGlow = atlas.findRegion(DOWN_GLOW)
-            for (i in 0 until GLOW_FRAMES) downGlowFrames.add(
+            for (i in 0 until 2 * WilyMechFistGlowLook.GLOW_FRAMES) downGlowFrames.add(
                 TextureRegion(downGlow, i * GLOW_CELL_LONG, 0, GLOW_CELL_LONG, GLOW_CELL_SHORT)
             )
-            val sideWarn = atlas.findRegion(SIDE_WARN)
-            val downWarn = atlas.findRegion(DOWN_WARN)
-            for (i in 0 until WilyMechFistTop.WARN_FRAMES) {
-                sideWarnFrames.add(TextureRegion(sideWarn, i * sideCellWidth, 0, sideCellWidth, sideCellHeight))
-                downWarnFrames.add(
-                    TextureRegion(
-                        downWarn,
-                        i * WilyMechFistMotion.DOWN_CELL_WIDTH,
-                        0,
-                        WilyMechFistMotion.DOWN_CELL_WIDTH,
-                        WilyMechFistMotion.DOWN_CELL_HEIGHT
-                    )
-                )
-            }
+            addFrames(
+                out = sideRedFrames,
+                strip = atlas.findRegion(WilyMechFistGlowLook.SIDE_BODY_REGION),
+                frames = WilyMechFistGlowLook.BODY_FRAMES
+            )
+            addFrames(
+                out = downRedFrames,
+                strip = atlas.findRegion(WilyMechFistGlowLook.DOWN_BODY_REGION),
+                frames = WilyMechFistGlowLook.BODY_FRAMES
+            )
+            addFrames(
+                out = sideAuraFrames,
+                strip = atlas.findRegion(WilyMechFistGlowLook.SIDE_AURA_REGION),
+                frames = WilyMechFistGlowLook.AURA_FRAMES
+            )
+            addFrames(
+                out = downAuraFrames,
+                strip = atlas.findRegion(WilyMechFistGlowLook.DOWN_AURA_REGION),
+                frames = WilyMechFistGlowLook.AURA_FRAMES
+            )
+            addFrames(
+                out = jetFrames,
+                strip = atlas.findRegion(WilyMechFistGlowLook.JET_REGION),
+                frames = WilyMechFistGlowLook.JET_FRAMES
+            )
             val dust = atlas.findRegion(DUST_REGION)
             for (i in 0 until DUST_FRAMES) dustFrames.add(
                 TextureRegion(dust, i * DUST_CELL_SIZE, 0, DUST_CELL_SIZE, DUST_CELL_SIZE)
@@ -446,7 +464,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         turnLeft = 0f
         climbsInReturn = false
         clock = 0f
-        hurtTime = 0f
+        redTime = 0f
         lane = WilyMechFistLane.HIGH
         val enters = spawnProps.getOrDefault(ConstKeys.ENTER, false, Boolean::class)
         respawnTime = 0f
@@ -614,7 +632,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         stateTimer.update(delta)
         if (ignited() && !ignitedBefore) services.audio.playSound(SoundAsset.JET_SOUND, false)
         if (turnLeft > 0f) turnLeft = maxOf(0f, turnLeft - delta)
-        hurtTime = if (hurts) hurtTime + delta else 0f
+        redTime = if (hurts) redTime + delta else 0f
         when (state) {
             WilyMechFistState.ENTERING -> updateRespawn(delta)
 
@@ -1335,6 +1353,11 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             )
             .preProcess { _, sprite -> placeFlame(sprite) }
             .sprite(
+                AURA,
+                GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.FIST_PARTS_DRAW_VALUE))
+            )
+            .preProcess { _, sprite -> placeAura(sprite) }
+            .sprite(
                 SOCKET_HATCH,
                 GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.SOCKET_HATCH_DRAW_VALUE))
                     .apply { usesBodyDrawOffset = false }
@@ -1562,23 +1585,11 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     /** The tell frame of the turn: the bright one first, then the plain one. */
     private fun turnBlink() = 1 - ((TURN_DUR - turnLeft) / TURN_BLINK_INTERVAL).toInt().coerceAtMost(1)
 
-    /**
-     * The warn frame that shows in place of the fist's plain art, or -1: only while the fist [hurts]. At rest and in
-     * the other states with the glow it pulses slowly between plain and warm; at an aim lock the hot frame takes the
-     * place of the plain frame of the blink, so the bright blink frame stays; in flight hot and warm take turns.
-     */
-    private fun warnFrame(blink: Int) = if (!hurts) -1 else when (state) {
-        WilyMechFistState.TELL, WilyMechFistState.HOLD, WilyMechFistState.RAM_HOLD ->
-            if (blink == 0) WilyMechFistTop.HOT_FRAME else -1
-
-        WilyMechFistState.FLY, WilyMechFistState.SLAM, WilyMechFistState.RAM -> WilyMechFistTop.flightWarnFrame(clock)
-        else -> WilyMechFistTop.restWarnFrame(hurtTime)
-    }
-
     private fun fistRegion(): TextureRegion {
         val blink = (stateTimer.time / TELL_BLINK_INTERVAL).toInt() % 2
-        val warn = warnFrame(blink)
-        if (warn >= 0) return (if (pose == WilyMechFistPose.DOWN) downWarnFrames else sideWarnFrames)[warn]
+        if (hurts) return (if (pose == WilyMechFistPose.DOWN) downRedFrames else sideRedFrames)[
+            WilyMechFistGlowLook.bodyFrame(redTime)
+        ]
         val off = offFrame()
         if (off >= 0) return if (pose == WilyMechFistPose.DOWN) regions[WilyMechFistPowerOn.DOWN_REGION]
         else sideOffFrames[off]
@@ -1598,7 +1609,12 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private fun placeGlow(sprite: GameSprite) {
         sprite.hidden = !glowShown()
         if (sprite.hidden) return
-        val frame = (clock / GLOW_FRAME_DUR).toInt() % GLOW_FRAMES
+        val flares = state == WilyMechFistState.TELL || state == WilyMechFistState.HOLD ||
+            state == WilyMechFistState.RAM_HOLD
+        val frame = WilyMechFistGlowLook.glowFrame(
+            clock = clock,
+            flares = flares
+        )
         val cell = cellTopLeft(GameObjectPools.fetch(Vector2::class))
         if (pose == WilyMechFistPose.DOWN) {
             sprite.setRegion(downGlowFrames[frame])
@@ -1624,41 +1640,73 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     }
 
     /**
-     * The flame, which has only its two short frames until the launch: behind a side fist, at (-26, 0) art px from its
-     * cell (right: +58); over a down fist, the same strip a quarter turn clockwise (a 90-degree step, so no pixel leaves
-     * the grid), its box at (0, -26) from the down cell.
+     * The jet of a red fist, or the short flame of a rocket that coughs: behind a side fist, its nozzle edge 6 art px
+     * inside the cell's rocket end; over a down fist, the same strip a quarter turn clockwise (a 90-degree step, so no
+     * pixel leaves the grid).
      */
     private fun placeFlame(sprite: GameSprite) {
         sprite.hidden = !flameShown()
         if (sprite.hidden) return
-        val frame = (clock / FLAME_FRAME_DUR).toInt() % FLAME_FRAMES
-        val short = ignited() || state == WilyMechFistState.STAND_UP || state == WilyMechFistState.ENTERING
-        sprite.setRegion(flameFrames[if (short) frame or 1 else frame])
+        val jet = hurts
+        sprite.setRegion(
+            if (jet) jetFrames[WilyMechFistGlowLook.jetFrame(redTime)]
+            else flameFrames[(clock / FLAME_FRAME_DUR).toInt() % FLAME_FRAMES]
+        )
+        val width = if (jet) WilyMechFistGlowLook.JET_CELL_SIZE else FLAME_CELL_WIDTH
+        val height = if (jet) WilyMechFistGlowLook.JET_CELL_SIZE else FLAME_CELL_HEIGHT
         val cell = cellTopLeft(GameObjectPools.fetch(Vector2::class))
         if (pose == WilyMechFistPose.DOWN) {
-            val boxCenterX = cell.x + FLAME_CELL_HEIGHT / 2f
-            val boxCenterY = cell.y - 26f + FLAME_CELL_WIDTH / 2f
+            val boxCenterX = cell.x + WilyMechFistMotion.DOWN_CELL_WIDTH / 2f
+            val boxCenterY = cell.y + FLAME_NOZZLE_IN_CELL - width / 2f
             placeArt(
                 sprite = sprite,
-                artX = boxCenterX - FLAME_CELL_WIDTH / 2f,
-                artY = boxCenterY - FLAME_CELL_HEIGHT / 2f,
-                width = FLAME_CELL_WIDTH,
-                height = FLAME_CELL_HEIGHT
+                artX = boxCenterX - width / 2f,
+                artY = boxCenterY - height / 2f,
+                width = width,
+                height = height
             )
             sprite.setFlip(false, false)
             sprite.setOriginCenter()
             sprite.rotation = -90f
         } else {
+            val left = side == WilyMechSide.LEFT
             placeArt(
                 sprite = sprite,
-                artX = cell.x + if (side == WilyMechSide.LEFT) -26f else 58f,
-                artY = cell.y,
-                width = FLAME_CELL_WIDTH,
-                height = FLAME_CELL_HEIGHT
+                artX = cell.x + if (left) FLAME_NOZZLE_IN_CELL - width
+                else WilyMechFistMotion.SIDE_CELL_WIDTH - FLAME_NOZZLE_IN_CELL,
+                artY = cell.y + (WilyMechFistMotion.SIDE_CELL_HEIGHT - height) / 2f,
+                width = width,
+                height = height
             )
-            sprite.setFlip(side == WilyMechSide.RIGHT, false)
+            sprite.setFlip(!left, false)
             sprite.rotation = 0f
         }
+    }
+
+    /** The aura of a red fist, under it: the fist's cell and a margin, so it is flipped with the fist. */
+    private fun placeAura(sprite: GameSprite) {
+        sprite.hidden = !hurts || damageBlinkHides()
+        if (sprite.hidden) return
+        val down = pose == WilyMechFistPose.DOWN
+        val frame = WilyMechFistGlowLook.auraFrame(redTime)
+        sprite.setRegion(if (down) downAuraFrames[frame] else sideAuraFrames[frame])
+        val marginX = if (down) WilyMechFistGlowLook.AURA_MARGIN_SHORT else WilyMechFistGlowLook.AURA_MARGIN_LONG
+        val marginY = if (down) WilyMechFistGlowLook.AURA_MARGIN_LONG else WilyMechFistGlowLook.AURA_MARGIN_SHORT
+        val cell = cellTopLeft(GameObjectPools.fetch(Vector2::class))
+        placeArt(
+            sprite = sprite,
+            artX = cell.x - marginX,
+            artY = cell.y - marginY,
+            width = sprite.regionWidth,
+            height = sprite.regionHeight
+        )
+        sprite.setFlip(!down && side == WilyMechSide.RIGHT, false)
+    }
+
+    /** Adds the [frames] cells of [strip], which are side by side, to [out]. */
+    private fun addFrames(out: Array<TextureRegion>, strip: TextureRegion, frames: Int) {
+        val width = strip.regionWidth / frames
+        for (i in 0 until frames) out.add(TextureRegion(strip, i * width, 0, width, strip.regionHeight))
     }
 
     override fun getType() = EntityType.HAZARD
