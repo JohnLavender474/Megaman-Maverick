@@ -39,7 +39,12 @@ class PathDebugShapes(private val skip: (MegaGameEntity) -> Boolean) {
             val to = result[i + 1]
             if (lines.size <= lineCount) lines.add(GameLine())
             val line = lines[lineCount++]
-            line.set(center(from.column), center(from.row), center(to.column), center(to.row))
+            line.set(
+                position(cell = from.column, anchor = result.stepAnchor),
+                position(cell = from.row, anchor = result.stepAnchor),
+                position(cell = to.column, anchor = result.stepAnchor),
+                position(cell = to.row, anchor = result.stepAnchor)
+            )
             line.drawingColor = colorOf(from.move)
             out.add(line)
         }
@@ -51,5 +56,5 @@ class PathDebugShapes(private val skip: (MegaGameEntity) -> Boolean) {
         PathMove.FLY, PathMove.NONE -> FLY_COLOR
     }
 
-    private fun center(cell: Int) = (cell + 0.5f) * ConstVals.PPM
+    private fun position(cell: Int, anchor: Float) = (cell + anchor) * ConstVals.PPM
 }

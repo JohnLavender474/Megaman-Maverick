@@ -1,7 +1,5 @@
 package com.megaman.maverick.game.entities.enemies
 
-import com.megaman.maverick.game.pathfinding.BlockCells
-import com.megaman.maverick.game.pathfinding.FlyerPathStrategy
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
@@ -37,7 +35,7 @@ import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.entities.contracts.IDrawableShapesEntity
-import com.maverick.game.engine.pathfinding.PathfinderParams
+import com.maverick.game.engine.pathfinding.PathResult
 import com.maverick.game.engine.pathfinding.PathfindingComponent
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
@@ -62,17 +60,16 @@ import com.megaman.maverick.game.entities.decorations.SubmarineJoePilot
 import com.megaman.maverick.game.entities.decorations.SubmarineJoeWreck
 import com.megaman.maverick.game.entities.explosions.SeaMineBlast
 import com.megaman.maverick.game.entities.projectiles.SubmarineMissile
-import com.megaman.maverick.game.entities.utils.DynamicBodyHeuristic
 import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
 import com.megaman.maverick.game.entities.utils.StateLoopHandler
-import com.megaman.maverick.game.entities.utils.moveTowards
-import com.megaman.maverick.game.pathfinding.MegaPathfinderResultConsumer
+import com.megaman.maverick.game.pathfinding.TwoTileBodyPathStrategy
 import com.megaman.maverick.game.utils.AnimationUtils
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.utils.extensions.toGridCoordinate
+import com.megaman.maverick.game.utils.extensions.getRotatedBounds
 import com.megaman.maverick.game.utils.misc.FacingUtils
 import com.megaman.maverick.game.world.body.*
+import kotlin.math.min
 
 class SubmarineJoe(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity, IDrawableShapesEntity,
     IFreezableEntity, IFaceable {
@@ -95,7 +92,8 @@ class SubmarineJoe(services: MegaServices) : AbstractEnemy(services), IAnimatedE
 
         private const val PATHFINDING_UPDATE_INTERVAL = 0.1f
 
-        private const val COLLISION_SIZE = 1.4f
+        private const val STEP_REACHED_DISTANCE = 0.1f
+        private const val ARRIVAL_SPEED_SCALAR = 3f
 
         private const val CRACK_DUR = 0.3f
 
@@ -288,65 +286,41 @@ class SubmarineJoe(services: MegaServices) : AbstractEnemy(services), IAnimatedE
         )
     }
 
-    private fun swimStraightToPlayer() {
-        moveTowards(targetPlayer.body.getCenter(), MOVE_SPEED * ConstVals.PPM)
+    private fun definePathfindingComponent() = PathfindingComponent(
+        strategy = TwoTileBodyPathStrategy(
+            from = { body.getCenter() },
+            to = { targetPlayer.body.getPositionPoint(Position.BOTTOM_CENTER).add(0f, body.getHeight() / 2f) },
+            view = { services.gameCamera.getRotatedBounds() }
+        ),
+        consumer = { path -> if (canMove) followPath(path) },
+        doUpdate = {
+            canMove &&
+                currentState == SubmarineJoeState.MOVE &&
+                !body.getBounds().overlaps(targetPlayer.body.getBounds())
+        },
+        intervalTimer = Timer(PATHFINDING_UPDATE_INTERVAL)
+    )
 
-        val velocity = body.physics.velocity
-        val bounds = GameObjectPools.fetch(GameRectangle::class)
-            .setSize(COLLISION_SIZE * ConstVals.PPM)
-            .setCenter(body.getCenter())
-        if (goesIntoBlock(bounds, velocity.x * PATHFINDING_UPDATE_INTERVAL, 0f)) velocity.x = 0f
-        bounds.translate(velocity.x * PATHFINDING_UPDATE_INTERVAL, 0f)
-        if (goesIntoBlock(bounds, 0f, velocity.y * PATHFINDING_UPDATE_INTERVAL)) velocity.y = 0f
-    }
+    private fun followPath(path: PathResult) {
+        val trajectory = GameObjectPools.fetch(Vector2::class).setZero()
+        for (i in 0 until path.size) {
+            val step = path[i]
+            trajectory
+                .set(step.column + path.stepAnchor, step.row + path.stepAnchor)
+                .scl(ConstVals.PPM.toFloat())
+                .sub(body.getCenter())
+            val distance = trajectory.len()
+            if (distance <= STEP_REACHED_DISTANCE * ConstVals.PPM) {
+                trajectory.setZero()
+                continue
+            }
 
-    /**
-     * True when the move takes [bounds] into a solid block that it does not overlap yet. A path uses single cells, so it
-     * can bring Joe into the edge of a block, and he must still be able to move out of it.
-     */
-    private fun goesIntoBlock(bounds: GameRectangle, moveX: Float, moveY: Float): Boolean {
-        val nextBounds = GameObjectPools.fetch(GameRectangle::class).set(bounds).translate(moveX, moveY)
-        return MegaGameEntities.getOfType(EntityType.BLOCK).any {
-            val block = (it as IBodyEntity).body
-            val blockBounds = block.getBounds()
-            block.physics.collisionOn && blockBounds.overlaps(nextBounds) && !blockBounds.overlaps(bounds)
+            val maxSpeed = MOVE_SPEED * ConstVals.PPM
+            val speed = if (i == path.size - 1) min(maxSpeed, ARRIVAL_SPEED_SCALAR * distance) else maxSpeed
+            trajectory.setLength(speed)
+            break
         }
-    }
-
-    private fun definePathfindingComponent(): PathfindingComponent {
-        val params = PathfinderParams(
-            startCoordinateSupplier = { body.getCenter().toGridCoordinate() },
-            targetCoordinateSupplier = { targetPlayer.body.getPositionPoint(Position.BOTTOM_CENTER).toGridCoordinate() },
-            allowDiagonal = { true },
-            filter = { x, y, cells ->
-                cells == null || !BlockCells.containsBlockOverlappingCell(cells, x, y)
-            },
-            properties = props(ConstKeys.HEURISTIC pairTo DynamicBodyHeuristic())
-        )
-        val pathfindingComponent = PathfindingComponent(
-            FlyerPathStrategy(services.levelState, services.pathServices, params),
-            {
-                if (canMove) MegaPathfinderResultConsumer.consume(
-                    result = it,
-                    body = body,
-                    start = body.getCenter(),
-                    speed = { MOVE_SPEED * ConstVals.PPM },
-                    stopOnTargetReached = false,
-                    onTargetNull = { swimStraightToPlayer() },
-                    trajectoryConsumer = { trajectory ->
-                        body.physics.velocity.lerp(trajectory, MOVE_LERP_SCALAR * Gdx.graphics.deltaTime)
-                    },
-                    stopOnTargetNull = false
-                )
-            },
-            {
-                canMove &&
-                    currentState == SubmarineJoeState.MOVE &&
-                    !body.getBounds().overlaps(targetPlayer.body.getBounds())
-            },
-            intervalTimer = Timer(PATHFINDING_UPDATE_INTERVAL)
-        )
-        return pathfindingComponent
+        body.physics.velocity.lerp(trajectory, MOVE_LERP_SCALAR * Gdx.graphics.deltaTime)
     }
 
     override fun defineSpritesComponent() = SpritesComponentBuilder()

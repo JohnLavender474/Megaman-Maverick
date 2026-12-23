@@ -58,11 +58,12 @@ flowchart TD
 | `IPathStrategy` (engine) | One kind of search. `search()` runs on the main thread and gives a `Callable`; its `call()` can run on a worker and returns an `IPathWriter`. `search()` copies the live state that the search needs; `call()` reads only those copies |
 | `IPathWriter` (engine) | Writes the found path into a `PathResult`. The system calls it on the main thread |
 | `IPathSearchTarget` (engine) | What a running search gives its writer to: one `apply(writer)`. `PathfindingComponent` implements it, so a search depends only on that step (decision D11 of `178b`) |
-| `PathResult`, `PathStep`, `PathMove` (engine) | The one result type: reused steps (cell column, cell row, move to the next step), the goal cell and `searchCount` |
+| `PathResult`, `PathStep`, `PathMove` (engine) | The one result type: reused steps (cell column, cell row, move to the next step), the goal cell, `searchCount` and `stepAnchor` (the point of a step in its cell: the center, or 0 for the lower left corner) |
 | `PathfindingComponent` (engine) | Holds the strategy that the entity chose, the consumer of the result, the `doUpdate` gate, the interval timer and the `PathResult` (`result` is `null` until the first search after a reset) |
 | `SimplePathfindingSystem`, `AsyncPathfindingSystem` (engine) | Start the searches on the interval, apply each writer, and give the last result to the consumer. The async system runs each search on a thread pool |
 | `PathServices` | The session object of the searches. It gives each flyer search its own body snapshot, filled on the main thread when the search starts, so a worker reads a grid that nothing changes |
 | `FlyerPathStrategy` | The grid search over the live bodies. Its worker keeps its own `PathfinderResult` per search, and the writer copies it as `FLY` steps |
+| `TwoTileBodyPathStrategy` | The search of a flyer or swimmer with a body of 2 x 2 tiles (`SubmarineJoe`). It covers only the camera view, and the whole body must fit at each step, so a path keeps off the walls where there is room and never cuts a corner. Its steps are cell corners (`PathResult.stepAnchor` is 0), and its first step is the next point to go to. With no way to the goal, the path ends at the nearest reachable point. A body that starts in a block can only move out of it. It takes no body snapshot |
 | `SwimCells` | Not a search: the cells of the camera view that a swimmer can be in (water, with no block, hazard or death area). The swimmer refreshes them on the main thread and asks if a straight line or its next move stays in them |
 | `GroundGraphBuilder` | Builds the ground graph from the TMX layers and a move profile |
 | `GroundGraph` | The standing cells and their links. Read-only after the build |
