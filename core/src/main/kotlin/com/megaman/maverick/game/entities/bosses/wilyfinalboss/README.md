@@ -62,8 +62,9 @@ flowchart LR
   hull, its overlays, the flames and the spawn points (mouth, missile holes, hatch, beam tops) all use it, so they move
   together. The body and its fixtures do not move with the offset.
 - The flames are 2 sprites behind the hull, one per pod. `WilyShipThrusters` maps a `WilyShipThrusterCase` (which the
-  boss derives from its state), the velocity, the flip, frozen, the phase and "ship hidden" to a strip, a tier, a flip
-  and an anchor per pod. The anchors are art pixels of the 256 px ship frame; a flipped ship mirrors them.
+  boss derives from its state; two cases are the phase 3 head's), the velocity, the flip, frozen, the phase and "ship
+  hidden" to a strip, a tier, a flip and an anchor per pod. The anchors are art pixels of the 256 px ship frame; a
+  flipped ship mirrors them.
 - A fly-in shows the tilt pose and the retro flame from `FLY_IN_RETRO_LEAD` (0.5 s) before its slow-down: the boss
   compares the distance to the target with the slow-down distance plus the fly-in speed times the lead, so the lead is
   the same time at every fly-in speed (a shorter fly-in starts with the retro). One field, `flyInRetroBurn`, says that
@@ -378,8 +379,11 @@ stateDiagram-v2
   sends the fist on the side away from Mega Man along the low lane (its tell goes down to a standing head), and the
   other fist along the high lane 0.5 s later; each leaves its wall in its own tell, before the other's punch arrives.
   With a fist missing, a plain punch goes.
-- The sortie: the plate drops with no volley and no charge-up, and holds open; the head detaches, flies a U over the
-  floor (`WilyMechSortie`), redocks, and the plate closes. The head takes damage the whole time the plate is open. The
+- The sortie: the plate drops with no volley and no charge-up, and holds open; the head shakes 0.3 s on its dock, leaves
+  to the side away from Mega Man (chosen at the end of the shake), flies a U over the floor to the other side
+  (`WilyMechSortie`), redocks, and the plate closes. It burns two phase 1 thruster flames under its chin
+  (`WilyShipThrusters`): small in the shake and the sweep, where Mega Man passes under it, medium on the way out and
+  back. The head takes damage the whole time the plate is open. The
   veins stretch after the head (`WilyMechVeins.stretchWeight`); the plate, the body and the cannons stay put, and the
   cannons do not show.
 - Phase 3 fires the same orbs from the holes of the barrels that phase 2 left whole: the side holes, and in hard mode

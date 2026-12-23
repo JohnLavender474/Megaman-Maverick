@@ -11,6 +11,10 @@ enum class WilyShipThrusterCase {
     SIDE_FLIGHT,
     TRANSITION_INIT,
     TRANSITION_FLY_UP,
+
+    /** The phase 3 head in its sortie (`WilyMechSortie`): in the shake and the sweep, and on its way out and back. */
+    HEAD_HOVER,
+    HEAD_BOOST,
     NO_FLAMES
 }
 
@@ -79,8 +83,8 @@ class WilyShipThrusterFlame {
 }
 
 /**
- * Chooses the thruster flames of the Wily ship (phase 1, item 077j step 5): for each pod, hidden or a strip, a tier, a
- * flip and an anchor. Pure: it reads only its inputs. The unflipped ship art faces left (moves left); a flipped ship
+ * Chooses the thruster flames of the Wily ship (phase 1, item 077j step 5) and of the phase 3 head in its sortie: for
+ * each pod, hidden or a strip, a tier, a flip and an anchor. Pure: it reads only its inputs. The unflipped ship art faces left (moves left); a flipped ship
  * moves right, and its anchors mirror. [leftPod] and [rightPod] are the pods of the unflipped art.
  */
 class WilyShipThrusters {
@@ -106,6 +110,11 @@ class WilyShipThrusters {
         private const val RETRO_RIGHT_Y = 153
         private const val REAR_X = 190
         private const val REAR_Y = 150
+
+        /** Under the chin of the phase 3 head, whose 128 px frame is in the middle of this one. */
+        private const val HEAD_LEFT_X = 114
+        private const val HEAD_RIGHT_X = 142
+        private const val HEAD_Y = 164
 
         private val ANIM_KEYS = Array<String>().also { keys ->
             for (strip in WilyShipFlameStrip.entries) for (tier in WilyShipFlameTier.entries)
@@ -141,7 +150,8 @@ class WilyShipThrusters {
     ) {
         leftPod.hide()
         rightPod.hide()
-        if (!inPhase1 || frozen || shipHidden) return
+        val headFlies = case == WilyShipThrusterCase.HEAD_HOVER || case == WilyShipThrusterCase.HEAD_BOOST
+        if (!inPhase1 && !headFlies || frozen || shipHidden) return
 
         val speed = sqrt(velocityX * velocityX + velocityY * velocityY)
         when (case) {
@@ -170,6 +180,8 @@ class WilyShipThrusters {
             WilyShipThrusterCase.SIDE_FLIGHT -> if (speed > 0f)
                 rightPod.side(tierFor(speed), REAR_X, REAR_Y, pointsLeftInArt = false, shipFlipX = shipFlipX)
 
+            WilyShipThrusterCase.HEAD_HOVER -> headDown(WilyShipFlameTier.S, shipFlipX)
+            WilyShipThrusterCase.HEAD_BOOST -> headDown(WilyShipFlameTier.M, shipFlipX)
             WilyShipThrusterCase.NO_FLAMES -> {}
         }
     }
@@ -177,6 +189,11 @@ class WilyShipThrusters {
     private fun frontDown(tier: WilyShipFlameTier, shipFlipX: Boolean) {
         leftPod.down(tier, FRONT_LEFT_X, FRONT_LEFT_Y, shipFlipX)
         rightPod.down(tier, FRONT_RIGHT_X, FRONT_RIGHT_Y, shipFlipX)
+    }
+
+    private fun headDown(tier: WilyShipFlameTier, shipFlipX: Boolean) {
+        leftPod.down(tier, HEAD_LEFT_X, HEAD_Y, shipFlipX)
+        rightPod.down(tier, HEAD_RIGHT_X, HEAD_Y, shipFlipX)
     }
 
     private fun WilyShipThrusterFlame.down(tier: WilyShipFlameTier, x: Int, y: Int, shipFlipX: Boolean) =

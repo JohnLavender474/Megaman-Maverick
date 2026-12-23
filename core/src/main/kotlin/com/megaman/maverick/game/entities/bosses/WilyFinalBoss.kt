@@ -337,6 +337,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /** The ship frame is drawn centered this far (tiles) above the body center. */
         private const val SHIP_DRAW_ABOVE_BODY = 0.5f
 
+        private const val SHIP_FLAME_DRAW_VALUE = 2
+
         private const val FREEZE_DUR = 0.75f
 
         private const val PHASE_1_DAMAGE_SCALAR = 2
@@ -1303,9 +1305,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 framesLate = STEAM_LEFT_FRAMES_LATE
             )
         }
-        .sprite(THRUSTER_LEFT_POD, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 2)))
+        .sprite(THRUSTER_LEFT_POD, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, SHIP_FLAME_DRAW_VALUE)))
         .preProcess { _, sprite -> placeThrusterFlame(sprite, selectShipThrusters().leftPod) }
-        .sprite(THRUSTER_RIGHT_POD, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 2)))
+        .sprite(THRUSTER_RIGHT_POD, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, SHIP_FLAME_DRAW_VALUE)))
         .preProcess { _, sprite -> placeThrusterFlame(sprite, selectShipThrusters().rightPod) }
         .also { builder -> addBreakupFlameSprites(builder) }
         .sprite(CANNON_LEFT, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 6)))
@@ -2331,6 +2333,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             else -> WilyShipThrusterCase.NO_FLAMES
         }
 
+        if (currentPhase == WilyFinalBossPhase.PHASE_3) return phase3Handler.headThrusterCase()
         if (currentPhase != WilyFinalBossPhase.PHASE_1) return WilyShipThrusterCase.NO_FLAMES
 
         return when (stateMachines.get(currentPhase).getCurrentElement() as WilyPhase1State) {
@@ -2377,6 +2380,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     private fun placeThrusterFlame(sprite: GameSprite, flame: WilyShipThrusterFlame) {
         sprite.hidden = !flameShown(flame)
         if (sprite.hidden) return
+        val onMechHead = currentPhase == WilyFinalBossPhase.PHASE_3
+        sprite.priority.section = if (onMechHead) DrawingSection.BACKGROUND else DrawingSection.PLAYGROUND
+        sprite.priority.value = if (onMechHead) WilyMechPose.HEAD_FLAME_DRAW_VALUE else SHIP_FLAME_DRAW_VALUE
 
         val px = ConstVals.GAME_PX_PER_NES_PX
         val strip = flame.strip
@@ -6402,8 +6408,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /** True when the head card of the chained punch is the sortie (stage 3), not the plate. */
         private var punchChainsSortie = false
 
-        /** Seconds into the sortie's flight, or -1 while the plate drops before it. */
+        /** Seconds into the sortie ([WilyMechSortie]), or -1 while the plate drops before it. */
         private var sortieClock = -1f
+        private var sortieStartsLeft = true
 
         private var veinHumming = false
 
@@ -7390,25 +7397,28 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         /**
-         * The sortie: the plate drops; once it is open, it holds open while the head flies its U
-         * ([WilyMechSortie]) and redocks; then the plate closes. The head is open to shots the whole time.
+         * The sortie: the plate drops; once it is open, it holds open while the head shakes, flies its U
+         * ([WilyMechSortie]) and redocks; then the plate closes. The head is open to shots the whole time. It leaves to
+         * the side away from Mega Man, chosen at the end of the shake.
          */
         private fun updateSortie(delta: Float) {
-            // TODO: the head flies on the phase 1 thrusters in the sortie; no flame shows yet (077j phase 3 plan)
             if (sortieClock < 0f) {
                 jawPlate.update(delta)
-                if (jawPlate.phase == WilyMechJawPlatePhase.OPEN) {
-                    sortieClock = 0f
+                if (jawPlate.phase == WilyMechJawPlatePhase.OPEN) sortieClock = 0f
+            } else if (sortieClock < WilyMechSortie.DURATION) {
+                val shook = sortieClock < WilyMechSortie.SHAKE_DUR
+                sortieClock += delta
+                if (shook && sortieClock >= WilyMechSortie.SHAKE_DUR) {
+                    sortieStartsLeft = playerSide() == WilyMechSide.RIGHT
                     requestToPlaySound(SoundAsset.JET_SOUND, false)
                 }
-            } else if (sortieClock < WilyMechSortie.DURATION) {
-                sortieClock += delta
                 val dock = dockedBodyCenter(GameObjectPools.fetch(Vector2::class))
                 body.setCenter(
                     WilyMechSortie.center(
                         time = sortieClock,
                         room = room,
                         dock = dock,
+                        startsLeft = sortieStartsLeft,
                         out = GameObjectPools.fetch(Vector2::class)
                     )
                 )
@@ -7418,6 +7428,13 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 }
             } else jawPlate.update(delta)
             setHeadFixtures()
+        }
+
+        /** The head flies its sortie on the phase 1 thrusters: low in the shake and the sweep, higher out and back. */
+        fun headThrusterCase() = when {
+            sortieClock < 0f || sortieClock >= WilyMechSortie.DURATION -> WilyShipThrusterCase.NO_FLAMES
+            WilyMechSortie.boosts(sortieClock) -> WilyShipThrusterCase.HEAD_BOOST
+            else -> WilyShipThrusterCase.HEAD_HOVER
         }
 
         private fun updatePlate(delta: Float) {

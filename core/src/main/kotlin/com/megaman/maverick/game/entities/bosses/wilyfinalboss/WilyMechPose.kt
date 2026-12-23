@@ -59,6 +59,9 @@ object WilyMechPose {
 
     /** The vein link sparks of the stand-up: over the veins, under the head. */
     const val LINK_SPARK_DRAW_VALUE = 5
+
+    /** The thruster flames of the head in its sortie: under the head, over the veins. No link spark shows then. */
+    const val HEAD_FLAME_DRAW_VALUE = 5
     const val HEAD_DRAW_VALUE = 6
     const val HEAD_DAMAGE_DRAW_VALUE = 7
 
