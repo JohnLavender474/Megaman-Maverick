@@ -7,9 +7,10 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
  * ([WilyMechCubePrinter]). The middle of its slot is the mouth, where the glow sits and every orb spawns;
  * the slot is as wide as the glow and faces the room, so it does not turn for any angle.
  *
- * It only draws: it has no fixture, and it changes no clock of the plate or of the pattern. On the open plate its top
+ * It only draws, and it changes no clock of the plate or of the pattern. On the open plate its top
  * stays under the head's damageable box but for 3 art px of the skirt, and the cockpit stays in view. On the parted plate
- * it covers the console, and Dr. Wily stays in view.
+ * it covers the console, and Dr. Wily stays in view; there the boss puts a shield on it
+ * ([WilyCapsuleHitShapes.placeMouthBarrelShield]), and he takes damage over it.
  */
 class WilyMechMouthBarrel {
 

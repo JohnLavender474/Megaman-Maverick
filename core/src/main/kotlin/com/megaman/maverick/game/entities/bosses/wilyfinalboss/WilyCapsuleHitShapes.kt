@@ -72,6 +72,13 @@ object WilyCapsuleHitShapes {
     /** The rows of the damageable box of phase 3 in the capsule frame, NES px: the first one and the one past the last. */
     private const val HEAD_OPEN_TOP = 56
     private const val HEAD_OPEN_BOTTOM = 96
+    private const val HEAD_OPEN_LEFT = 40
+    private const val HEAD_OPEN_RIGHT = 88
+
+    /** The drawn mouth barrel with its lugs, NES px: its columns in the capsule frame and its height. */
+    private const val MOUTH_BARREL_LEFT = 43
+    private const val MOUTH_BARREL_RIGHT = 85
+    private const val MOUTH_BARREL_HEIGHT = 15
 
     /** The height of the tallest shot that the rows of a flying head stay clear for, NES px: a tile. */
     private const val SHOT_HEIGHT = 16
@@ -223,8 +230,11 @@ object WilyCapsuleHitShapes {
 
     /**
      * Sets [box] and [offset] to jaw plate shield box [index], as [placeBox], for a plate that has dropped [drop] NES px
-     * ([WilyMechJawPlate.dropOf]). The cap reaches down to the dropped plate; it is of use only while the head is not
-     * [headOpen] to shots.
+     * ([WilyMechJawPlate.dropOf]). The cap reaches down to the dropped plate; it is of use only while the head is not open
+     * to shots.
+     *
+     * @param headOpen true under a dropped plate, whose top then gives way to the damageable box; false for the cube print,
+     * where that box ends over the plate ([placeHeadDamageable])
      */
     fun placeJawPlateShield(
         index: Int,
@@ -245,6 +255,46 @@ object WilyCapsuleHitShapes {
             offset = offset
         )
     }
+
+    /**
+     * Sets [box] and [offset] to the damageable box of phase 3, as [placeBox]. In the cube print it ends at the top of
+     * what is drawn in front of Dr. Wily: the parted plate at [plateFrame], or the mouth barrel over it.
+     *
+     * @param barrelDrop [WilyMechMouthBarrel.dropOn] of a barrel that shows, null with none
+     */
+    fun placeHeadDamageable(
+        openForPrint: Boolean,
+        plateFrame: Int,
+        barrelDrop: Int?,
+        frameAboveBody: Float,
+        box: GameRectangle,
+        offset: Vector2
+    ) {
+        val plateTop = JAW_PLATE_SHIELD_BOXES[JAW_PLATE_TOP * 4 + 1] + WilyMechJawPlate.dropOf(plateFrame)
+        val barrelTop = if (barrelDrop == null) plateTop else mouthBarrelTop(barrelDrop)
+        placeBox(
+            left = HEAD_OPEN_LEFT,
+            top = HEAD_OPEN_TOP,
+            right = HEAD_OPEN_RIGHT,
+            bottom = if (openForPrint) minOf(plateTop, barrelTop) else HEAD_OPEN_BOTTOM,
+            frameAboveBody = frameAboveBody,
+            box = box,
+            offset = offset
+        )
+    }
+
+    /** Sets [box] and [offset] to the drawn mouth barrel, as [placeBox]: its shield in the cube print. */
+    fun placeMouthBarrelShield(barrelDrop: Int, frameAboveBody: Float, box: GameRectangle, offset: Vector2) = placeBox(
+        left = MOUTH_BARREL_LEFT,
+        top = mouthBarrelTop(barrelDrop),
+        right = MOUTH_BARREL_RIGHT,
+        bottom = mouthBarrelTop(barrelDrop) + MOUTH_BARREL_HEIGHT,
+        frameAboveBody = frameAboveBody,
+        box = box,
+        offset = offset
+    )
+
+    private fun mouthBarrelTop(barrelDrop: Int) = WilyMechMouthBarrel.CELL_Y - WilyMechPose.HEAD_CELL_Y + barrelDrop
 
     /**
      * As [placeJawPlateShield], for a head that is [headDrop] NES px under its dock (over it when negative) and away

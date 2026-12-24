@@ -8,8 +8,8 @@ enum class WilyMechCubePrinterPhase { OFF, TELL, PRINT, CLOSE }
 /**
  * The mouth of the phase 3 mech as the 3D printer of the cubes: the plate parts to [PARTED_FRAME], the mouth barrel
  * ([WilyMechMouthBarrel]) rises over its teeth, under Dr. Wily, and its slot fills with light until [TELL_DUR]; it stays
- * lit while a cube prints. The plate never reaches [WilyMechJawPlate.FIRST_OPEN_TO_SHOTS_FRAME], so the head stays
- * covered. Each cube prints on its own clock and draws
+ * lit while a cube prints. Dr. Wily takes damage while the plate stands at [PARTED_FRAME]
+ * ([WilyMechJawPlate.openForPrint]). Each cube prints on its own clock and draws
  * its own beam (`WilyMechCube`); this is only the clock of the mouth.
  */
 class WilyMechCubePrinter {
@@ -20,14 +20,17 @@ class WilyMechCubePrinter {
 
         private const val FIRST_PARTED_FRAME = 2
 
-        /** The lowest frame that still covers the head: over it, the barrel is clear of Dr. Wily (art y 57 to 70). */
-        private const val PARTED_FRAME = 4
+        /** Over the plate at this frame, the barrel is clear of Dr. Wily (art y 57 to 70). */
+        private const val PARTED_FRAME = WilyMechJawPlate.PRINT_FRAME
         private const val PLATE_FRAME_DUR = 0.08f
         private const val PART_DUR = (PARTED_FRAME - FIRST_PARTED_FRAME) * PLATE_FRAME_DUR
 
         /** The barrel is up in the tell: its slot starts to light. */
         private const val LIGHT_START = PART_DUR + WilyMechMouthBarrel.DEPLOY_DUR
-        private const val CLOSE_DUR = WilyMechMouthBarrel.DEPLOY_DUR + PART_DUR
+
+        /** The barrel sinks this long before the plate comes up: then no step of it reaches Dr. Wily. */
+        private const val CLOSE_HOLD_DUR = 0.1f
+        private const val CLOSE_DUR = CLOSE_HOLD_DUR + PART_DUR
 
         /** The emitter, in art px of the standing mech: the middle of the barrel's slot over the parted plate. */
         const val MOUTH_X = WilyMechMouthBarrel.CELL_X + WilyMechMouthBarrel.SLOT_X
@@ -53,12 +56,12 @@ class WilyMechCubePrinter {
 
             WilyMechCubePrinterPhase.PRINT -> PARTED_FRAME
             WilyMechCubePrinterPhase.CLOSE ->
-                if (time < WilyMechMouthBarrel.DEPLOY_DUR) PARTED_FRAME
-                else (PARTED_FRAME - 1 - ((time - WilyMechMouthBarrel.DEPLOY_DUR) / PLATE_FRAME_DUR).toInt())
+                if (time < CLOSE_HOLD_DUR) PARTED_FRAME
+                else (PARTED_FRAME - 1 - ((time - CLOSE_HOLD_DUR) / PLATE_FRAME_DUR).toInt())
                     .coerceAtLeast(FIRST_PARTED_FRAME)
         }
 
-    /** True while the mouth barrel is to be out: over the parted plate, until the close, which waits for it to sink. */
+    /** True while the mouth barrel is to be out: over the parted plate, until the close. */
     val barrelWanted: Boolean
         get() = phase == WilyMechCubePrinterPhase.PRINT ||
             (phase == WilyMechCubePrinterPhase.TELL && plateFrame == PARTED_FRAME)
@@ -104,7 +107,7 @@ class WilyMechCubePrinter {
         return true
     }
 
-    /** The barrel sinks, then the plate closes; a tell that has no barrel out yet only closes the plate. */
+    /** The barrel starts to sink, then the plate closes over it; a tell that has no barrel out yet only closes the plate. */
     fun close() {
         if (phase != WilyMechCubePrinterPhase.TELL && phase != WilyMechCubePrinterPhase.PRINT) return
         val barrelStowed = !barrelWanted

@@ -49,6 +49,12 @@ class WilyMechJawPlate {
          */
         const val FIRST_OPEN_TO_SHOTS_FRAME = 5
 
+        /**
+         * The frame that the cube printer ([WilyMechCubePrinter]) parts the plate to. The plate stands there, with
+         * Dr. Wily in view over it, so he takes damage; a drop or a close only passes it.
+         */
+        const val PRINT_FRAME = 4
+
         /** The sparks at the plate's crack, at damage level 1 and 2 (`jaw_plate/seam_spark`). */
         const val SPARK_REGION = "phase_3/mech/jaw_plate/seam_spark"
         const val SPARK_CELL_SIZE = 16
@@ -95,7 +101,7 @@ class WilyMechJawPlate {
 
     private var opensToTaunt = false
 
-    /** The frame of the closed plate: the cube printer ([WilyMechCubePrinter]) parts it, and the head stays covered. */
+    /** The frame of the closed plate: the cube printer ([WilyMechCubePrinter]) parts it. */
     var partedFrame = CLOSED_FRAME
 
     val frame: Int
@@ -107,8 +113,12 @@ class WilyMechJawPlate {
             WilyMechJawPlatePhase.CLOSE -> OPEN_FRAME - (time / (CLOSE_DUR / FRAMES)).toInt()
         }.coerceIn(CLOSED_FRAME, OPEN_FRAME)
 
+    /** True while the plate is parted for the cube print: Dr. Wily is open over the plate and the mouth barrel only. */
+    val openForPrint: Boolean
+        get() = phase == WilyMechJawPlatePhase.CLOSED && partedFrame >= PRINT_FRAME
+
     val openToShots: Boolean
-        get() = phase == WilyMechJawPlatePhase.OPEN ||
+        get() = openForPrint || phase == WilyMechJawPlatePhase.OPEN ||
             ((phase == WilyMechJawPlatePhase.DROP || phase == WilyMechJawPlatePhase.CLOSE) &&
                 frame >= FIRST_OPEN_TO_SHOTS_FRAME)
 

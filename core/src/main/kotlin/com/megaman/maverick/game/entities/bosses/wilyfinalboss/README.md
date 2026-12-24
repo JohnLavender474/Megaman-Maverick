@@ -277,7 +277,7 @@ stateDiagram-v2
     `Phase2Handler.spawnBarrels` spawns them.
   - The blink runs, and the barrel completes, only between moves that it would change
     (`WilyFinalBoss.capsuleBarrelsMayRespawn`). Phase 2: not in a dive, a charge, a slingshot, a walk or a collapse, nor
-    from the start of a volley hover to the end of the launch muzzle. Phase 3: only while the jaw plate is closed, so a
+    from the start of a volley hover to the end of the launch muzzle. Phase 3: only while the jaw plate is closed (not in a cube print), so a
     head window or a volley ends with the barrels that it started with. A hold shows the plain stub, and the blink then
     starts over.
   - It completes only with no player within 0.25 tiles of its boxes; until then it blinks on.
@@ -351,7 +351,7 @@ stateDiagram-v2
   not change.
 - Phase 3: the capsule docks as the head of the mech (`WilyMechPose.dockedHeadCenter`) and leaves it only in a sortie
   and a fall at the defeat. The plate of a chained punch drops the jaw plate (`WilyMechJawPlate`): the head takes damage only while
-  `openToShots` (while the drawn plate is at frame 5 or lower: from frame 5 of the drop, and in the close until it is
+  `openToShots` (in the cube print, below, and while the drawn plate is at frame 5 or lower: from frame 5 of the drop, and in the close until it is
   back above frame 5), and the plate's `SHIELD` boxes cover it the rest of the time. Those boxes
   (`WilyCapsuleHitShapes`) cover the whole drawn plate, its edges and its tapering chin (shut: art x 97 to 159, y 50 to
   113), and move with it as it parts, drops, hangs (art y 101 to 157) and rises. While the head is covered, a cap closes
@@ -524,15 +524,20 @@ stateDiagram-v2
   (0.16 s), the mouth barrel rises out of it (0.17 s) and its slot fills with light, with the printer sound (owner,
   2026-12-24: the light and the lines came "directly over Wily"). The slot (art 128, 82) is under Dr. Wily (his art ends
   at y 70, the barrel starts at y 75), and the light and the lines to every place of a cube stay under him. The barrel
-  covers his console. The head stays covered while the plate is `CLOSED`, as at frame 4 of a drop; from frame 5 on it
-  would be open to shots. The parted plate's chin is at art y 141, 67 over the floor (open: 51, overshoot 50; Mega Man
+  covers his console. Dr. Wily is in view, so he takes damage while the plate stands at frame 4
+  (`WilyMechJawPlate.openForPrint`), and only the plate and the barrel bounce shots: the damageable box is art y 54 to 75
+  (to 85 before the barrel is up). A buster shot from the side needs its center at y 57 to 72, and a whole side barrel
+  covers all of that height, so level shots reach him only on a side whose barrel is broken; no barrel respawns in it. He
+  is open from 0.16 s into the tell to 0.1 s after the last cube is done: 1.64 s with 3 cubes, 1.89 s with 4 (hard: 1.39 s
+  with 4, 1.54 s with 5), and behind a slam 1.39 s (hard 1.24 s). A hit stops no print; at the defeat the unfinished cubes
+  go, the light goes out, the barrel sinks and the plate keeps its frame. The parted plate's chin is at art y 141, 67 over the floor (open: 51, overshoot 50; Mega Man
   stands 24 high and jumps 56), so he walks and stands under it and hits it in a high jump. The boss
   previews the card each tick with `WilyMechAttackPattern.deal`. A changed card starts a fresh tell, including when
   a lost fist makes it a cube card. Then the corners of every place show at once, and the cubes print one after
   another, each in 0.6 s, 0.25 s apart (hard 0.4 s, 0.15 s), so that the last one is done before the first one flies.
   Each cube draws its own print and beam (`WilyMechCubePrintSprite`: 5 layers from the bottom, whole art px, no alpha),
   so a cube that goes takes its beam with it, and an unfinished cube goes at once, with no break. The print tick and
-  the light last until no cube prints; then the barrel sinks and the plate closes (0.33 s in all). A freeze holds the print and turns the light and the
+  the light last until no cube prints; then the barrel sinks and the plate closes over it (0.26 s in all). A freeze holds the print and turns the light and the
   beams off.
 - The sounds of phase 3 (owner, 2026-12-23: "unique sound effects for the SFX in this fight"): no attack plays a stock
   sound; only the hit on a cube, barrel or orb (`ENEMY_DAMAGE_SOUND`) and the shield ding are shared with the game.
@@ -581,7 +586,8 @@ stateDiagram-v2
   down before the plate closes; if the plate moves first, the barrel rides with it and the plate covers it. The middle
   of the slot is the mouth (art 128, 98): the orbs spawn where they did, so no pattern, angle or gap changed. The slot
   is as wide as the glow and faces the room, so it does not turn. The slot warms, turns hot 0.2 s before a shot and
-  white at the shot, when the barrel kicks 2 art px down; the glow moves with it. The barrel orbs of the punch and plate and the sortie show no barrel. It has no fixture and sets no clock;
+  white at the shot, when the barrel kicks 2 art px down; the glow moves with it. The barrel orbs of the punch and plate and the sortie show no barrel. It sets no clock, and has a shield only in the
+  cube print;
   its top is at art y 91, under the cockpit, and the head's damageable box (to y 94) is as it was. A freeze holds it
   dark, the defeat sinks it into the open plate, and `Phase3Handler.init` and `reset` stow it at once. In hard mode it
   draws over the mount of the bottom barrel.
