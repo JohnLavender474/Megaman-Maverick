@@ -2,6 +2,7 @@ package com.megaman.maverick.game.entities.utils
 
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
@@ -16,6 +17,7 @@ import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.world.body.BodyLabel
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.addBodyLabel
+import com.megaman.maverick.game.world.body.setEntity
 
 class GroundTestOwner(services: MegaServices, x: Float, y: Float) : MegaGameEntity(services), IBodyEntity {
 
@@ -25,6 +27,15 @@ class GroundTestOwner(services: MegaServices, x: Float, y: Float) : MegaGameEnti
     }
 
     override fun getType() = EntityType.ENEMY
+}
+
+class GroundTestBlock(services: MegaServices, body: Body) : MegaGameEntity(services), IBodyEntity {
+
+    init {
+        addComponent(BodyComponent(body))
+    }
+
+    override fun getType() = EntityType.BLOCK
 }
 
 class GroundTestWorld {
@@ -40,6 +51,49 @@ class GroundTestWorld {
         if (label != null) body.addBodyLabel(label)
         container.addBody(body)
         return body
+    }
+
+    /** A [block] with the BLOCK fixture that a cling face needs; [type] adds a second fixture over the whole wall. */
+    fun wall(
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        label: BodyLabel? = null,
+        type: FixtureType? = null
+    ): Fixture {
+        val body = block(
+            x = x,
+            y = y,
+            width = width,
+            height = height,
+            label = label
+        )
+        val entity = GroundTestBlock(
+            services = services,
+            body = body
+        )
+        if (type != null) addFixture(
+            entity = entity,
+            type = type
+        )
+        return addFixture(
+            entity = entity,
+            type = FixtureType.BLOCK
+        )
+    }
+
+    private fun addFixture(entity: GroundTestBlock, type: FixtureType): Fixture {
+        val body = entity.body
+        val fixture = Fixture(
+            body = body,
+            type = type,
+            rawShape = GameRectangle().setSize(body.getWidth(), body.getHeight())
+        )
+        fixture.setEntity(entity)
+        body.addFixture(fixture)
+        container.addFixture(fixture)
+        return fixture
     }
 
     fun death(x: Float, y: Float, width: Float, height: Float, active: Boolean = true): Fixture {

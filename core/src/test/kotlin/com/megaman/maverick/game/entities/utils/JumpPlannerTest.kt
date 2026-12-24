@@ -1,12 +1,14 @@
 package com.megaman.maverick.game.entities.utils
 
 import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.world.body.BodyLabel
+import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
@@ -36,7 +38,13 @@ class JumpPlannerTest : DescribeSpec({
         val probe = GroundProbe(owner, world.services.levelState)
         return JumpPlanner(
             owner, probe, gravity = 37.5f, maxSpeedForward = 8f, maxSpeedUp = 18f, maxFlightTime = 2f,
-            fixedStep = { 1f / 150f }
+            fixedStep = { 1f / 150f },
+            wallKick = WallKickDef(
+                speedAway = 8f,
+                speedUp = 14f,
+                clingDuration = 0.15f,
+                clingFallSpeed = 1.5f
+            )
         )
     }
 
@@ -181,6 +189,273 @@ class JumpPlannerTest : DescribeSpec({
             plan.worldVelocity shouldBe Vector2(10f * ppm, 8f * ppm)
             landing.getX() shouldBe 1f * ppm
             landing.getY() shouldBeGreaterThan 5f * ppm
+        }
+    }
+
+    describe("planWithKicks") {
+
+        val slowClimb = Vector2(2f, 10f)
+        val quickClimb = Vector2(4f, 16f)
+
+        /** A ledge at the left whose edge is x 0, and a wall at the right. The floor is y 0. */
+        fun shaft(ledgeTop: Float, width: Float = 3f) {
+            world.block(
+                x = -20f,
+                y = -1f,
+                width = 60f,
+                height = 1f
+            )
+            world.wall(
+                x = -20f,
+                y = 0f,
+                width = 20f,
+                height = ledgeTop
+            )
+            world.wall(
+                x = width,
+                y = 0f,
+                width = 1f,
+                height = 100f
+            )
+        }
+
+        fun onLedge(ledgeTop: Float): (GameRectangle) -> Boolean =
+            { it.getY() == ledgeTop * ppm && it.getX() <= -0.9f * ppm }
+
+        fun planLeft(
+            goal: (GameRectangle) -> Boolean,
+            candidates: Array<Vector2>,
+            touchTarget: GameRectangle? = null
+        ) = planner(
+            x = 0.1f,
+            y = 0f
+        ).planWithKicks(
+            facing = Facing.LEFT,
+            direction = Direction.UP,
+            candidates = candidates,
+            minLandingY = 0.5f * ppm,
+            goal = goal,
+            out = plan,
+            touchTarget = touchTarget
+        )
+
+        it("takes a direct arc before an earlier candidate that climbs") {
+            shaft(ledgeTop = 3f)
+            val goal = onLedge(3f)
+            planLeft(
+                goal = goal,
+                candidates = gdxArrayOf(slowClimb)
+            ) shouldBe true
+            planLeft(
+                goal = goal,
+                candidates = gdxArrayOf(slowClimb, quickClimb)
+            ) shouldBe true
+            plan.facing shouldBe Facing.LEFT
+            plan.worldVelocity shouldBe Vector2(-quickClimb.x * ppm, quickClimb.y * ppm)
+        }
+
+        it("takes the quickest climb, in any order of the candidates, also when it starts away from the target") {
+            shaft(ledgeTop = 5f)
+            val goal = onLedge(5f)
+            planLeft(
+                goal = goal,
+                candidates = gdxArrayOf(slowClimb)
+            ) shouldBe true
+            listOf(
+                gdxArrayOf(slowClimb, quickClimb),
+                gdxArrayOf(quickClimb, slowClimb)
+            ).forEach { candidates ->
+                planLeft(
+                    goal = goal,
+                    candidates = candidates
+                ) shouldBe true
+                plan.facing shouldBe Facing.RIGHT
+                plan.worldVelocity shouldBe Vector2(quickClimb.x * ppm, quickClimb.y * ppm)
+            }
+        }
+
+        listOf(36f to true, 48f to false).forEach { (ledgeTop, climbs) ->
+            it("stops a climb after 10 s: a ledge $ledgeTop tiles up is in reach: $climbs") {
+                shaft(ledgeTop = ledgeTop)
+                planLeft(
+                    goal = onLedge(ledgeTop),
+                    candidates = gdxArrayOf(slowClimb)
+                ) shouldBe climbs
+            }
+        }
+
+        val noLanding: (GameRectangle) -> Boolean = { false }
+
+        fun target(x: Float, y: Float) = GameRectangle(x * ppm, y * ppm, 0.5f * ppm, 0.5f * ppm)
+
+        it("reaches a touch target in the air, with no check of the fall after it") {
+            world.block(
+                x = -2f,
+                y = -1f,
+                width = 3f,
+                height = 1f
+            )
+            world.death(
+                x = -20f,
+                y = -3f,
+                width = 40f,
+                height = 1f
+            )
+            val inTheAir = target(
+                x = -2f,
+                y = 3f
+            )
+            planLeft(
+                goal = noLanding,
+                candidates = gdxArrayOf(quickClimb)
+            ) shouldBe false
+            planLeft(
+                goal = noLanding,
+                candidates = gdxArrayOf(quickClimb),
+                touchTarget = inTheAir
+            ) shouldBe true
+            plan.worldVelocity shouldBe Vector2(-quickClimb.x * ppm, quickClimb.y * ppm)
+
+            world.death(
+                x = -2f,
+                y = 2f,
+                width = 3f,
+                height = 0.2f
+            )
+            withClue("DEATH before the target") {
+                planLeft(
+                    goal = noLanding,
+                    candidates = gdxArrayOf(quickClimb),
+                    touchTarget = inTheAir
+                ) shouldBe false
+            }
+        }
+
+        listOf(6.4f to true, 6.7f to false).forEach { (width, climbs) ->
+            it("climbs a shaft $width tiles wide only when each cling is 0.25 tile higher than the last: $climbs") {
+                shaft(
+                    ledgeTop = 90f,
+                    width = width
+                )
+                planLeft(
+                    goal = noLanding,
+                    candidates = gdxArrayOf(quickClimb),
+                    touchTarget = target(
+                        x = -0.2f,
+                        y = 5.3f
+                    )
+                ) shouldBe climbs
+            }
+        }
+
+        it("reaches a touch target at the end of a chain of kicks") {
+            shaft(ledgeTop = 90f)
+            val high = target(
+                x = 2.5f,
+                y = 12f
+            )
+            planLeft(
+                goal = noLanding,
+                candidates = gdxArrayOf(slowClimb)
+            ) shouldBe false
+            planLeft(
+                goal = noLanding,
+                candidates = gdxArrayOf(slowClimb),
+                touchTarget = high
+            ) shouldBe true
+        }
+    }
+
+    describe("planKick") {
+
+        val anyHigherLanding: (GameRectangle) -> Boolean = { it.getY() >= 1f * ppm }
+
+        /** The body falls at the wall face x 3, over a floor at y 0, with a ledge 3 tiles up at the left. */
+        fun planKickAt(y: Float, goal: (GameRectangle) -> Boolean = anyHigherLanding) = planner(
+            x = 2f,
+            y = y
+        ).planKick(
+            side = Facing.RIGHT,
+            direction = Direction.UP,
+            localVelocityX = 4f * ppm,
+            localVelocityY = -1f * ppm,
+            minLandingY = 1f * ppm,
+            goal = goal,
+            out = plan
+        )
+
+        fun room(ledge: Boolean = true) {
+            world.block(
+                x = -20f,
+                y = -1f,
+                width = 40f,
+                height = 1f
+            )
+            if (ledge) world.wall(
+                x = -20f,
+                y = 0f,
+                width = 20f,
+                height = 3f
+            )
+            world.wall(
+                x = 3f,
+                y = 0f,
+                width = 1f,
+                height = 20f
+            )
+        }
+
+        it("kicks away from the wall when only the kick reaches the goal") {
+            room()
+            planKickAt(2f) shouldBe true
+            plan.facing shouldBe Facing.LEFT
+            plan.worldVelocity shouldBe Vector2(-8f * ppm, 14f * ppm)
+        }
+
+        it("gives no kick when no chain reaches the goal") {
+            room(ledge = false)
+            planKickAt(2f) shouldBe false
+        }
+
+        it("gives no kick when the slide down the face still lands on a goal") {
+            room()
+            world.block(
+                x = 2f,
+                y = 0f,
+                width = 1f,
+                height = 1.2f
+            )
+            planKickAt(2f) shouldBe false
+            withClue("the same slide, onto a place that is no goal") {
+                planKickAt(
+                    y = 2f,
+                    goal = { it.getY() == 3f * ppm }
+                ) shouldBe true
+            }
+        }
+
+        listOf(BodyLabel.COLLIDE_DOWN_ONLY, BodyLabel.SLOPE, null).forEach { label ->
+            it("gives no kick when the cling would slide onto ground (label=$label)") {
+                room()
+                world.block(
+                    x = 1.5f,
+                    y = 0.9f,
+                    width = 1.5f,
+                    height = 0.5f,
+                    label = label
+                )
+                val ledgeOnly: (GameRectangle) -> Boolean = { it.getY() == 3f * ppm }
+                planKickAt(
+                    y = 1.6f,
+                    goal = ledgeOnly
+                ) shouldBe false
+                withClue("higher than the slide of the cling") {
+                    planKickAt(
+                        y = 1.75f,
+                        goal = ledgeOnly
+                    ) shouldBe true
+                }
+            }
         }
     }
 })
