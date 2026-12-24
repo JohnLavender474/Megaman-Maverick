@@ -420,7 +420,8 @@ stateDiagram-v2
   - The rocket is cut in all of these moves, from the draw-back until the fist arrives (`WilyMechFist.rocketCut`): no
     glow, no flame and no flame damager. The flame points straight back from the knuckles, so its thrust would point
     against the motion, and the one harmful part would lead. The fist stays a block, so a squeeze hurts on these moves
-    too. The rocket lights again at the rest place, at the moved-away place and at the start of a hold.
+    too. The rocket lights again at the rest place and at the moved-away place, where it first sputters for 0.3 s
+    and hurts nobody (`WilyMechFistPowerOn.RELIGHT_DUR`), and at the start of a hold.
 - A hit on a wall or the ground shows (owner, 2026-12-23: a fist seemed to clip into the blocks, which looked cheap;
   `WilyMechFistImpact`, drawn by a `WilyMechFistRubble` per fist). The fist is behind the room's tiles, which cut its
   sunken edge in a straight line; the effects are in front of the tiles, on that line, and under Mega Man, so they never
@@ -582,6 +583,7 @@ stateDiagram-v2
   |---|---|---|---|---|
   | Blue glow: rest, moved away, tells and holds until the ignition | all sides | no | yes | yes |
   | Blue, rocket cut: moving away, line-up, a slam's rise and track, return | all sides; no top after the draw-back, or on the way home from a wall or the ground | no | no flame | yes |
+  | Blue, rocket sputters: the first 0.3 s at the rest place or the moved-away place | all sides | no | no | yes |
   | Red: from the ignition, 0.1 s before the launch, until it sticks | all sides | each touch, its top too | yes | yes |
   | Stuck | top of a side fist | no | no | yes |
   | Stand-up | no | no | no | yes, from the half light on |
@@ -614,7 +616,8 @@ stateDiagram-v2
   the palm attack has its own boxes (`WilyMechPalmPose`), which leave its open eye free.
 - The flame damager (owner, 2026-12-23: "the booster-flame part of each fist should always damage the player", and
   "the red parts of the flame should also be damagers too"; `WilyMechFist.flameFixtures`, `WilyMechFistFlame`) is a set
-  of up to 3 `DAMAGER` fixtures that are on exactly while a flame is drawn: the blue glow or the red jet.
+  of up to 3 `DAMAGER` fixtures that are on exactly while a steady flame is drawn: the blue glow or the red jet. A rocket
+  that coughs in the power-on beat, or sputters as it lights again after a move, is harmless.
   They are no block, no push and no target, and they hurt with the fist's normal contact damage and invulnerability, in
   either color, also while a squeezed player passes through the fist. The boxes are traced from `fist/glow` (the calm
   frames and the flare frames of a hold, each with its own boxes) and the steady frames of `fist/jet`; a new flame
