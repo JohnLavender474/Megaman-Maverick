@@ -124,7 +124,9 @@ class WilyMechMouthOrbs(
      * Starts [WilyMechMouthPattern.ELECTRIC_AND_FAN] with [shots] orbs and volleys in all, an orb first.
      *
      * @param interval From an orb to the volley, and from that to the next orb. Two pillars never burn at once while it is
-     * at least 0.6 s, or 0.5 s in hard mode.
+     * at least 0.6 s, or 0.5 s in hard mode. The next orb leaves after the last pillar has burned out (no third threat
+     * beside the volley) when twice the interval is at least 1.75 s, or 1.52 s in hard mode: the longest flight, the
+     * warning and the burn of a pillar.
      */
     fun startElectric(shots: Int, interval: Float, hardMode: Boolean) {
         start(

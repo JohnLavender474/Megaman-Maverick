@@ -604,13 +604,17 @@ stateDiagram-v2
   in turn with a "volley" in the same attack; card `ELECTRIC_ORBS`, state `MOUTH_ORBS`; `WilyMechElectricOrb`,
   `WilyMechElectricAim`; art `phase_3/electric_orb/`): the plate opens as for the mouth orbs, and an electric orb and a volley
   of the aimed fan take turns, an orb first.
-  - Shots in all: 3, 4 and 5 by stage (hard one more), 0.85, 0.85 and 0.65 s apart (hard 0.6, 0.6 and 0.55 s). The plate
-    is open as for every mouth pattern (`WilyMechMouthOrbs.openDuration`): 2.6, 3.25 and 3.3 s (hard 2.5, 3.1 and
-    3.45 s). Wily is open to hits all along; the owner wants him exposed for no longer than about 3.4 s in normal mode.
+  - Shots in all: 3, 4 and 5 by stage (hard one more), 1.1, 1.1 and 0.9 s apart (hard 0.9, 0.9 and 0.8 s; owner,
+    2026-12-24, after a play test: "a bit more delay between electric-pillar orbs and volleys", 0.25 to 0.3 s on each).
+    The plate is open as for every mouth pattern (`WilyMechMouthOrbs.openDuration`, nothing caps it): 2.9, 4.0 and 4.3 s
+    (hard 3.4, 4.3 and 4.7 s). Wily is open to hits all along. Stages 2 and 3 pass the 3.4 s that the owner earlier
+    wanted as the most in normal mode; the later wish for more delay wins, and the shot counts stay.
   - The orb (18 art px) flies straight at 12 tiles per second (hard 14.5), 0.5 to 0.75 s, and hurts. At the surface a
     thin line crackles over the pillar's whole length for 0.5 s (hard 0.4 s), harmless: it is the only warning. Then the
-    pillar burns for 0.5 s and fades for 0.2 s, harmless again. Two pillars never burn at once. In stage 3 and in hard
-    mode the next orb flies while the last pillar still burns.
+    pillar burns for 0.5 s and fades for 0.2 s, harmless again. Two pillars never burn at once. The next orb leaves after
+    the last pillar has burned out, in every stage and mode, also at the longest flight (0.75 s, hard 0.62 s): twice the
+    interval (at least 1.8 s, hard 1.6 s) is more than the flight, warning and burn of
+    a pillar, at most 1.75 s (hard 1.52 s).
   - A pillar is drawn 46 art px thick and hurts over 40. From the floor or the ceiling it covers the full height, from a
     wall the full width. The direction alternates: Mega Man down low gets one out of the floor at his place, then one
     across; high on a wall (center over art y 136) he gets the one across at his height, then one out of the ceiling
@@ -1015,12 +1019,12 @@ stateDiagram-v2
 
   | Stage | Attacks a minute | Mean pause | Mean without the overlaps | Idle per attack | Head open in a round |
   |---|---|---|---|---|---|
-  | 1, normal | 10.6 | 1.5 s | 2.1 s | 0.7 s | 16.8 s of 57 |
-  | 2, normal | 12.5 | 1.1 s | 1.6 s | 0.5 s | 18.5 s of 64 |
-  | 3, normal | 13.9 | 0.8 s | 1.4 s | 0.5 s | 19.7 s of 65 |
-  | 1, hard | 12.2 | 1.3 s | 2.0 s | 0.7 s | 15.7 s of 59 |
-  | 2, hard | 14.2 | 0.9 s | 1.2 s | 0.6 s | 17.6 s of 68 |
-  | 3, hard | 16.8 | 0.5 s | 0.8 s | 0.5 s | 19.2 s of 64 |
+  | 1, normal | 10.5 | 1.5 s | 2.1 s | 0.7 s | 17.1 s of 57 |
+  | 2, normal | 12.4 | 1.1 s | 1.6 s | 0.5 s | 19.3 s of 65 |
+  | 3, normal | 13.7 | 0.8 s | 1.4 s | 0.5 s | 20.7 s of 66 |
+  | 1, hard | 12.0 | 1.3 s | 2.0 s | 0.7 s | 16.6 s of 60 |
+  | 2, hard | 14.0 | 0.9 s | 1.2 s | 0.6 s | 18.8 s of 69 |
+  | 3, hard | 16.5 | 0.5 s | 0.8 s | 0.5 s | 20.5 s of 65 |
 - The sortie: the plate drops with no volley and no charge-up, and holds open; the head shakes 0.3 s on its dock, leaves
   to the side with no fist, swings down over the floor to the middle of the room and back
   (`WilyMechSortie`), redocks with a clunk and a shake, and the plate closes. Its ways out and back are curves that meet
@@ -1229,7 +1233,7 @@ stateDiagram-v2
 - While the plate is open over the docked head, no fist that hurts or is solid covers a wall or the line of fire from
   it. A new card keeps the tells of the punch it uses (hard mode too).
 - A phase 3 card ends by itself and has a tell of 0.6 s or more and a way out from every place, and normal mode has at
-  most two threats at once; only the electric orbs of stage 3 add the end of a volley for about 0.3 s.
+  most two threats at once.
   Hard mode is faster and adds one more ram, cube or volley, but keeps the tells. A
   head window leaves time for two hits (1.7 s or more). A mouth pattern's last shot leaves while the plate is open; lobbed
   orbs may end later. A floor orb and its pieces stay below the line of fire to the open head at the walls; only the wall

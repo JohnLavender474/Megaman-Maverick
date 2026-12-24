@@ -67,8 +67,8 @@ enum class WilyMechHealthStage(
         cubes = 3,
         palmShots = 3,
         electricShots = 3,
-        electricInterval = 0.85f,
-        electricIntervalHard = 0.6f,
+        electricInterval = 1.1f,
+        electricIntervalHard = 0.9f,
         mouthPatterns = gdxArrayOf(WilyMechMouthPattern.LOB_PAIR, WilyMechMouthPattern.AIMED_FAN),
         round = gdxArrayOf(
             WilyMechCard.PUNCH,
@@ -99,8 +99,8 @@ enum class WilyMechHealthStage(
         cubes = 4,
         palmShots = 4,
         electricShots = 4,
-        electricInterval = 0.85f,
-        electricIntervalHard = 0.6f,
+        electricInterval = 1.1f,
+        electricIntervalHard = 0.9f,
         mouthPatterns = gdxArrayOf(
             WilyMechMouthPattern.LOB_WALK,
             WilyMechMouthPattern.ALTERNATING_GAPS,
@@ -137,8 +137,8 @@ enum class WilyMechHealthStage(
         cubes = 4,
         palmShots = 4,
         electricShots = 5,
-        electricInterval = 0.65f,
-        electricIntervalHard = 0.55f,
+        electricInterval = 0.9f,
+        electricIntervalHard = 0.8f,
         mouthPatterns = gdxArrayOf(
             WilyMechMouthPattern.LOB_SPLITTER,
             WilyMechMouthPattern.SWEEP,
