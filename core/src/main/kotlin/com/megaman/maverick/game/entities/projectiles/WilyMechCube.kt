@@ -64,7 +64,7 @@ enum class WilyMechCubeState { PRINTING, HOLDING, AIMING, FLYING, BREAKING }
  * prints it in the air ([WilyMechCubePrintSprite]; harmless, and no shot hits it). It hovers until
  * [ConstKeys.DELAY] after its spawn, locks its aim on the [ConstKeys.PLAYER]'s center, flashes and draws back for
  * [AIM_DUR], then speeds up and flies straight there. It breaks on a player, on a block, when it leaves the room
- * ([ConstKeys.ROOM]; the walls let boss shots pass), and when Mega Man's shots take its [MAX_HEALTH].
+ * ([ConstKeys.ROOM]), and when Mega Man's shots take its [MAX_HEALTH].
  *
  * Each break throws junk ([WilyMechCubeBurst], thrown by a [WilyMechCubeDebris] that outlives the cube): the crash on a
  * block is the heavy one, with dust on the surface, a short camera shake and the deep crash sound; the other breaks
@@ -121,8 +121,8 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
         private const val CRASH_SHAKE_INTERVAL = 0.05f
         private const val CRASH_SHAKE = 0.002f
 
-        /** How far past a side of the cube a block counts as the surface that it hit, in art px. */
-        private const val SURFACE_REACH_ART_PX = 4f
+        /** Halvings of one world step to find where the cube touched a block: under 0.03 game px at any speed. */
+        private const val CONTACT_SEARCH_STEPS = 8
 
         /** How much the junk of a crash follows the cube's bounce off the surface, next to straight away from it. */
         private const val CRASH_BOUNCE_WEIGHT = 0.5f
@@ -236,7 +236,7 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
     }
 
     override fun hitBlock(blockFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
-        if (state == WilyMechCubeState.FLYING) crash()
+        crash()
     }
 
     override fun canDamage(damageable: IDamageableEntity) = solid && super.canDamage(damageable)
@@ -312,12 +312,13 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
     }
 
     /**
-     * The crash on a block: the junk flies away from the surface and partly along the cube's bounce off it, the dust
-     * lies on the surface, and the camera shakes along the hit.
+     * The crash on a block, at the point where the cube touches it: the junk flies away from the surface and partly
+     * along the cube's bounce off it, the dust lies on the surface, and the camera shakes along the hit.
      */
     private fun crash() {
-        val surface = surfaceHit()
-        if (!startBreak()) return
+        if (state != WilyMechCubeState.FLYING) return
+        val surface = moveToContact()
+        startBreak()
         val normal = GameObjectPools.fetch(Vector2::class).set(
             if (surface == Direction.LEFT) -1f else if (surface == Direction.RIGHT) 1f else 0f,
             if (surface == Direction.DOWN) -1f else if (surface == Direction.UP) 1f else 0f
@@ -362,35 +363,48 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
     }
 
     /**
-     * The side that the surface which the cube hit faces: UP for a floor. A block just past the middle of the side
-     * that leads on an axis of the course decides it, the vertical axis first; the middle only, so the next tile of a
-     * flat floor does not read as a wall.
+     * True when the last world step took the cube from free space into a solid. The contact rules do not report every
+     * surface of the arena: `BossArenaWall` and the `AbstractBlock` in the ceiling let a boss's shots pass.
      */
-    private fun surfaceHit(): Direction {
-        val bounds = body.getBounds()
-        val reach = SURFACE_REACH_ART_PX * ConstVals.GAME_PX_PER_NES_PX
-        if (course.y != 0f) {
-            probeArea.set(
-                x = bounds.getX() + bounds.getWidth() / 4f,
-                y = if (course.y < 0f) bounds.getY() - reach else bounds.getMaxY(),
-                width = bounds.getWidth() / 2f,
-                height = reach
-            )
-            if (groundProbe.overlapsBlockingSolid(probeArea)) return if (course.y < 0f) Direction.UP else Direction.DOWN
+    private fun enteredSolid(): Boolean {
+        if (!overlapsSolidAt(body.getX(), body.getY())) return false
+        val start = body.getStepStart(GameObjectPools.fetch(Vector2::class))
+        return !overlapsSolidAt(start.x, start.y)
+    }
+
+    private fun overlapsSolidAt(x: Float, y: Float): Boolean {
+        probeArea.set(
+            x = x,
+            y = y,
+            width = body.getWidth(),
+            height = body.getHeight()
+        )
+        return groundProbe.overlapsBlockingSolid(probeArea)
+    }
+
+    /**
+     * Takes the cube back along its last world step to where it touches the solid that it entered.
+     *
+     * @return the side that the surface faces: UP for a floor.
+     */
+    private fun moveToContact(): Direction {
+        val vertical = if (course.y < 0f) Direction.UP else Direction.DOWN
+        val horizontal = if (course.x < 0f) Direction.RIGHT else Direction.LEFT
+        val steepest = if (abs(course.y) >= abs(course.x)) vertical else horizontal
+        if (!enteredSolid()) return steepest
+        val free = body.getStepStart(GameObjectPools.fetch(Vector2::class))
+        val inside = GameObjectPools.fetch(Vector2::class).set(body.getX(), body.getY())
+        val middle = GameObjectPools.fetch(Vector2::class)
+        repeat(CONTACT_SEARCH_STEPS) {
+            middle.set(free).lerp(inside, 0.5f)
+            if (overlapsSolidAt(middle.x, middle.y)) inside.set(middle) else free.set(middle)
         }
-        if (course.x != 0f) {
-            probeArea.set(
-                x = if (course.x < 0f) bounds.getX() - reach else bounds.getMaxX(),
-                y = bounds.getY() + bounds.getHeight() / 4f,
-                width = reach,
-                height = bounds.getHeight() / 2f
-            )
-            if (groundProbe.overlapsBlockingSolid(probeArea)) return if (course.x < 0f) Direction.RIGHT else Direction.LEFT
-        }
+        body.setPosition(free)
+        body.restartStep()
         return when {
-            abs(course.y) >= abs(course.x) -> if (course.y < 0f) Direction.UP else Direction.DOWN
-            course.x < 0f -> Direction.RIGHT
-            else -> Direction.LEFT
+            overlapsSolidAt(free.x, inside.y) -> vertical
+            overlapsSolidAt(inside.x, free.y) -> horizontal
+            else -> steepest
         }
     }
 
@@ -507,6 +521,9 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
         body.addFixture(damageable)
 
         body.preProcess.put(ConstKeys.DEFAULT) { body.forEachFixture { it.setActive(solid) } }
+        body.postProcess.put(ConstKeys.DEFAULT) {
+            if (state == WilyMechCubeState.FLYING && enteredSolid()) crash()
+        }
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
         return BodyComponentCreator.create(this, body)

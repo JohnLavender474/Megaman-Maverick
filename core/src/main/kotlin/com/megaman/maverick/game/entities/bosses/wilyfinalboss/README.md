@@ -510,6 +510,10 @@ stateDiagram-v2
   that it meets. Behind a slam, 2 cubes hang
   until the fist has landed. A cube runs on its own clock, so it always ends; a freeze of the boss holds the ones that
   have not flown.
+- A cube breaks as its edge touches a wall, the ceiling or the floor (owner, 2026-12-24: it went halfway into a wall
+  first). The walls (`BossArenaWall`) and the middle of the ceiling (`AbstractBlock`) let a boss's shots pass, so no
+  contact rule reports them: the cube looks for a solid itself after each world step, and goes back to the point of
+  contact before it breaks. The edge of the room is only the fallback.
 - The cube's breaks (owner, 2026-12-23: more weight in the crash, and junk pieces; then no spin, as with Junkroid's
   debris; `WilyMechCubeBurst` holds the tunings): each break throws junk, which blinks, keeps one fixed look (no turn
   of any kind), flies out, and falls through the floor and off the screen: no bounce, no roll, no rest on the ground,
