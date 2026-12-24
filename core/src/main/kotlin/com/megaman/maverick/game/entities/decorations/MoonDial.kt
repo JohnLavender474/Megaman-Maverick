@@ -3,6 +3,7 @@ package com.megaman.maverick.game.entities.decorations
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.utils.Array
+import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.extensions.objectMapOf
@@ -26,12 +27,11 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.utils.SpriteSkin
 import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
-import kotlin.math.max
 
 class MoonDial(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, ICullableEntity, IEventListener {
 
@@ -40,9 +40,10 @@ class MoonDial(services: MegaServices) : MegaGameEntity(services), ISpritesEntit
 
         private const val FILLING_FRAMES = 4
 
-        private var offRegion: TextureRegion? = null
-        private var onRegion: TextureRegion? = null
-        private val fillingRegions = Array<TextureRegion>()
+        private val SKINS = objectSetOf(SpriteSkin.YELLOW, SpriteSkin.ORANGE)
+        private val offRegions = ObjectMap<SpriteSkin, TextureRegion>()
+        private val onRegions = ObjectMap<SpriteSkin, TextureRegion>()
+        private val fillingRegions = ObjectMap<SpriteSkin, Array<TextureRegion>>()
     }
 
     override val eventKeyMask = objectSetOf<Any>(EventType.ACTIVATE_SWITCH, EventType.DEACTIVATE_SWITCH)
@@ -51,16 +52,20 @@ class MoonDial(services: MegaServices) : MegaGameEntity(services), ISpritesEntit
     private var key = -1
     private var charged = false
     private var chargeTime = 0f
-    private var fillDuration = 0f
+    private var skin = SpriteSkin.YELLOW
     private lateinit var spawnRoom: String
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (fillingRegions.isEmpty) {
             val atlas = services.assets.getTextureAtlas(TextureAsset.DECORATIONS_1.source)
-            offRegion = atlas.findRegion("$TAG/${ConstKeys.OFF}")
-            onRegion = atlas.findRegion("$TAG/${ConstKeys.ON}")
-            atlas.findRegion("$TAG/filling").splitAndFlatten(1, FILLING_FRAMES, fillingRegions)
+            SKINS.forEach {
+                offRegions.put(it, atlas.findRegion(it.regionName(TAG, ConstKeys.OFF)))
+                onRegions.put(it, atlas.findRegion(it.regionName(TAG, ConstKeys.ON)))
+                fillingRegions.put(
+                    it, atlas.findRegion(it.regionName(TAG, "filling")).splitAndFlatten(1, FILLING_FRAMES, Array())
+                )
+            }
         }
         super.init()
         addComponent(UpdatablesComponent({ delta -> if (charged) chargeTime += delta }))
@@ -75,6 +80,7 @@ class MoonDial(services: MegaServices) : MegaGameEntity(services), ISpritesEntit
 
         bounds.set(spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!)
         key = spawnProps.get(ConstKeys.KEY, Int::class)!!
+        skin = SpriteSkin.of(TAG, spawnProps, SKINS)
         spawnRoom = spawnProps.get(SpawnType.SPAWN_ROOM, String::class)!!
         charged = false
         chargeTime = 0f
@@ -90,11 +96,6 @@ class MoonDial(services: MegaServices) : MegaGameEntity(services), ISpritesEntit
         if (event.getProperty(ConstKeys.KEY, Int::class) != key) return
         charged = event.key == EventType.ACTIVATE_SWITCH
         chargeTime = 0f
-        fillDuration = 0f
-        MegaGameEntities.getOfTag(MoonCircuit.TAG).forEach {
-            val circuit = it as MoonCircuit
-            if (circuit.key == key) fillDuration = max(fillDuration, (circuit.index + 1) * MoonCircuit.PIECE_DUR)
-        }
     }
 
     private fun defineCullablesComponent() = CullablesComponent(
@@ -108,9 +109,10 @@ class MoonDial(services: MegaServices) : MegaGameEntity(services), ISpritesEntit
     )
 
     private fun currentRegion() = when {
-        !charged -> offRegion!!
-        chargeTime < fillDuration -> fillingRegions[(chargeTime / fillDuration * FILLING_FRAMES).toInt()]
-        else -> onRegion!!
+        !charged -> offRegions[skin]
+        chargeTime < MoonCircuit.CHARGE_DUR ->
+            fillingRegions[skin][(chargeTime / MoonCircuit.CHARGE_DUR * FILLING_FRAMES).toInt()]
+        else -> onRegions[skin]
     }
 
     private fun defineSpritesComponent(): SpritesComponent {

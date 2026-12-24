@@ -10,7 +10,6 @@ import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
-import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.cullables.CullablesComponent
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
@@ -28,30 +27,35 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
+import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.utils.SpriteSkin
 import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 
 /**
  * One tile of a wire. The charge starts at the piece with index 0 when `ACTIVATE_SWITCH` arrives with the key of the
- * wire, and it needs [PIECE_DUR] for each piece. The last piece has a `next_key`: it sends `ACTIVATE_SWITCH` with that
- * key when the charge has passed it. A wire whose first index is above 0 starts later, as if it continued another wire.
+ * wire, and it passes the last piece after [CHARGE_DUR], whatever the length of the wire.
  */
 class MoonCircuit(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, ICullableEntity, IEventListener {
 
     companion object {
         const val TAG = "MoonCircuit"
-        const val PIECE_DUR = 1f / 6f
+        const val CHARGE_DUR = 0.5f
 
         private const val CHARGE_FRAMES = 6
-        private const val CHARGE_FRAME_DUR = 1f / 24f
+        private const val CHARGE_FRAMES_TO_NEXT_PIECE = 4
         private const val ON_FRAMES = 4
         private const val ON_FRAME_DUR = 0.125f
 
-        private const val NEXT_KEY = "${ConstKeys.NEXT}_${ConstKeys.KEY}"
-
-        private val PIECES = arrayOf("horizontal", "corner_left_up", "end")
+        private val PIECES = objectMapOf(
+            SpriteSkin.YELLOW pairTo arrayOf("horizontal", "corner_left_up", "end"),
+            SpriteSkin.ORANGE pairTo arrayOf(
+                "horizontal", "vertical", "corner_left_up", "corner_left_down", "corner_up_right", "end"
+            )
+        )
+        private val SKINS = objectSetOf(SpriteSkin.YELLOW, SpriteSkin.ORANGE)
         private val offRegions = ObjectMap<String, TextureRegion>()
         private val chargeRegions = ObjectMap<String, Array<TextureRegion>>()
         private val onRegions = ObjectMap<String, Array<TextureRegion>>()
@@ -59,33 +63,34 @@ class MoonCircuit(services: MegaServices) : MegaGameEntity(services), ISpritesEn
 
     override val eventKeyMask = objectSetOf<Any>(EventType.ACTIVATE_SWITCH, EventType.DEACTIVATE_SWITCH)
 
-    var key = -1
-        private set
-    var index = 0
-        private set
-
     private val bounds = GameRectangle()
-    private var nextKey: Int? = null
-    private var nextKeyActivated = false
+    private var key = -1
+    private var index = 0
+    private var pieceDuration = 0f
     private var charged = false
     private var circuitTime = 0f
-    private lateinit var piece: String
+    private lateinit var regionKey: String
     private lateinit var spawnRoom: String
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (offRegions.isEmpty) {
             val atlas = services.assets.getTextureAtlas(TextureAsset.DECORATIONS_1.source)
-            PIECES.forEach {
-                offRegions.put(it, atlas.findRegion("$TAG/${it}_${ConstKeys.OFF}"))
-                chargeRegions.put(
-                    it, atlas.findRegion("$TAG/${it}_${ConstKeys.CHARGE}").splitAndFlatten(1, CHARGE_FRAMES, Array())
-                )
-                onRegions.put(it, atlas.findRegion("$TAG/${it}_${ConstKeys.ON}").splitAndFlatten(1, ON_FRAMES, Array()))
+            PIECES.forEach { entry ->
+                entry.value.forEach { piece ->
+                    val key = entry.key.regionName(TAG, piece)
+                    offRegions.put(key, atlas.findRegion("${key}_${ConstKeys.OFF}"))
+                    chargeRegions.put(
+                        key, atlas.findRegion("${key}_${ConstKeys.CHARGE}").splitAndFlatten(1, CHARGE_FRAMES, Array())
+                    )
+                    onRegions.put(
+                        key, atlas.findRegion("${key}_${ConstKeys.ON}").splitAndFlatten(1, ON_FRAMES, Array())
+                    )
+                }
             }
         }
         super.init()
-        addComponent(defineUpdatablesComponent())
+        addComponent(UpdatablesComponent({ delta -> if (charged) circuitTime += delta }))
         addComponent(defineCullablesComponent())
         addComponent(defineSpritesComponent())
     }
@@ -98,12 +103,14 @@ class MoonCircuit(services: MegaServices) : MegaGameEntity(services), ISpritesEn
         bounds.set(spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!)
         key = spawnProps.get(ConstKeys.KEY, Int::class)!!
         index = spawnProps.get(ConstKeys.INDEX, Int::class)!!
-        nextKey = spawnProps.get(NEXT_KEY, Int::class)
-        piece = spawnProps.get(ConstKeys.REGION, String::class)!!
+        regionKey = SpriteSkin.of(TAG, spawnProps, SKINS)
+            .regionName(TAG, spawnProps.get(ConstKeys.REGION, String::class)!!)
+        require(offRegions.containsKey(regionKey)) {
+            "$TAG has no art '$regionKey'. Add the piece to PIECES and to the atlas, or change '${ConstKeys.REGION}'."
+        }
         spawnRoom = spawnProps.get(SpawnType.SPAWN_ROOM, String::class)!!
         charged = false
         circuitTime = 0f
-        nextKeyActivated = false
     }
 
     override fun onDestroy() {
@@ -116,24 +123,8 @@ class MoonCircuit(services: MegaServices) : MegaGameEntity(services), ISpritesEn
         if (event.getProperty(ConstKeys.KEY, Int::class) != key) return
         charged = event.key == EventType.ACTIVATE_SWITCH
         circuitTime = 0f
-        if (!charged && nextKeyActivated) {
-            nextKeyActivated = false
-            submitNextKey(EventType.DEACTIVATE_SWITCH)
-        }
+        pieceDuration = CHARGE_DUR / MegaGameEntities.getOfTag(TAG).count { (it as MoonCircuit).key == key }
     }
-
-    private fun submitNextKey(type: EventType) =
-        services.events.submitEvent(Event(type, props(ConstKeys.KEY pairTo nextKey)))
-
-    private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
-        if (charged) {
-            circuitTime += delta
-            if (nextKey != null && !nextKeyActivated && circuitTime >= (index + 1) * PIECE_DUR) {
-                nextKeyActivated = true
-                submitNextKey(EventType.ACTIVATE_SWITCH)
-            }
-        }
-    })
 
     private fun defineCullablesComponent() = CullablesComponent(
         objectMapOf(
@@ -146,11 +137,11 @@ class MoonCircuit(services: MegaServices) : MegaGameEntity(services), ISpritesEn
     )
 
     private fun currentRegion(): TextureRegion {
-        val pieceTime = circuitTime - index * PIECE_DUR
-        if (!charged || pieceTime < 0f) return offRegions[piece]
-        val chargeFrame = (pieceTime / CHARGE_FRAME_DUR).toInt()
-        if (chargeFrame < CHARGE_FRAMES) return chargeRegions[piece][chargeFrame]
-        return onRegions[piece][(circuitTime / ON_FRAME_DUR).toInt() % ON_FRAMES]
+        val pieceTime = circuitTime - index * pieceDuration
+        if (!charged || pieceTime < 0f) return offRegions[regionKey]
+        val chargeFrame = (pieceTime / pieceDuration * CHARGE_FRAMES_TO_NEXT_PIECE).toInt()
+        if (chargeFrame < CHARGE_FRAMES) return chargeRegions[regionKey][chargeFrame]
+        return onRegions[regionKey][(circuitTime / ON_FRAME_DUR).toInt() % ON_FRAMES]
     }
 
     private fun defineSpritesComponent(): SpritesComponent {

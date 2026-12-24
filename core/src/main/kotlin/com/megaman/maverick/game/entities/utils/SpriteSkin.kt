@@ -8,7 +8,8 @@ enum class SpriteSkin {
     DEFAULT,
     WILY,
     LAB,
-    MOON;
+    YELLOW,
+    ORANGE;
 
     fun regionName(tag: String, key: String) = when (this) {
         DEFAULT -> "$tag/$key"
@@ -22,8 +23,8 @@ enum class SpriteSkin {
             return entries.firstOrNull { it.name.equals(value, ignoreCase = true) && skins.contains(it) }
                 ?: throw IllegalArgumentException(
                     "Bad sprite skin of $tag in property '${ConstKeys.COLOR}': '$value'. Use one of " +
-                        "${entries.filter { skins.contains(it) }.joinToString { it.name.lowercase() }} " +
-                        "or leave the property out."
+                        entries.filter { skins.contains(it) }.joinToString { it.name.lowercase() } +
+                        if (skins.contains(DEFAULT)) " or leave the property out." else "."
                 )
         }
     }
