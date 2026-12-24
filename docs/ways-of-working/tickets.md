@@ -150,13 +150,19 @@ gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=tr
   no branch ticket uses `Part of #<item ticket>`. GitHub closes the ticket only when the pull request merges into
   `master`; for a merge into a parent branch, close the ticket in the same step.
 - The rest of the body follows the template in `.github/pull_request_template.md`, and nothing more (owner,
-  2026-12-12: the owner reads no PR descriptions, only copies the play-test commands). Three parts:
+  2026-12-12: the owner reads no PR descriptions, only copies the play-test commands). Four parts:
 
   | Part | Holds |
   |---|---|
   | Summary | 2-3 sentences: what the pull request does. No list of new tests, files or classes; the owner reads the code. |
   | `## Notes` | Only on request: something specific the owner asked to have in the description. Otherwise the section does not exist. |
+  | Test maps | The path of each test map, in its own line (below). Left out when there is no test map. |
   | `## Play test` | One command per check, each followed by what to look at (`gameplay.md`). No worktree `cd`. Left out when the pull request has no play test. |
+
+  **Test map paths** (owner, 2026-12-24, PR #602). When the pull request adds, changes or is play-tested in a test
+  map, the description lists the path of each such map from the repo root, each in its own inline code span on its
+  own line, for example `assets/tiled_maps/tmx/RefactorTest209.tmx`. The owner opens the maps in Tiled, and finding
+  a map's name and path by hand is slow.
 
   Review findings, process notes, the CI result and the reasons for a design go in a PR comment or in
   `temp/<branch>/`, not in the body. Update the body when the play checks change.
