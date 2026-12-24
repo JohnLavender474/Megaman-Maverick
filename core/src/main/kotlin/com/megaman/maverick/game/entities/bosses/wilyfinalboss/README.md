@@ -43,6 +43,8 @@ flowchart LR
     Boss --> FistBlast["WilyMechFistBlast, WilyMechFistExplosion (decorations)<br/>crack, blast, embers and junk of a destroyed fist"]
     Boss --> Palm["WilyMechPalm, WilyMechPalmPose<br/>beats, hover and shots of the open palm; its art numbers"]
     Palm --> PalmOrb["WilyMechPalmOrb (projectiles)<br/>the orb of the eye in the palm"]
+    Boss --> HeadFall["WilyMechHeadFall<br/>fall of the head at a defeat in its sortie"]
+    Boss --> Wreck["WilyMechWreck (decorations)<br/>burnt body and plate after the defeat"]
     Boss --> MouthOrbs["WilyMechMouthOrbs<br/>clock and angles of the mouth patterns"]
     Boss --> Lobs["WilyMechLobs<br/>landing places and arcs of the lobbed burst orbs"]
     Boss --> MouthBarrel["WilyMechMouthBarrel<br/>the barrel the mouth orbs leave from: rise, lock, recoil, stow"]
@@ -344,8 +346,8 @@ stateDiagram-v2
   the whole beat. In the stand-up it runs for the last 0.5 s (7.31 to 7.81 s, both fists in
   step); a replacement's runs from 1.2 to 1.52 s, through its drop and recoil. The time at which a fist is live did
   not change.
-- Phase 3: the capsule docks as the head of the mech (`WilyMechPose.dockedHeadCenter`) and leaves it only in a
-  sortie. The plate of a chained punch drops the jaw plate (`WilyMechJawPlate`): the head takes damage only while
+- Phase 3: the capsule docks as the head of the mech (`WilyMechPose.dockedHeadCenter`) and leaves it only in a sortie
+  and a fall at the defeat. The plate of a chained punch drops the jaw plate (`WilyMechJawPlate`): the head takes damage only while
   `openToShots` (while the drawn plate is at frame 5 or lower: from frame 5 of the drop, and in the close until it is
   back above frame 5), and the closed plate's `SHIELD` boxes cover it the rest of the time. Those boxes
   (`WilyCapsuleHitShapes`) cover the whole drawn plate, its edges and its tapering chin (art x 97 to 159, y 50 to 113).
@@ -356,7 +358,7 @@ stateDiagram-v2
   of the ceiling and the walls when the mech stands), the head (in phase 3 and in the whole stand-up), its damage, the jaw plate
   and its sparks, and the fists with their glow and flame. The values are in `WilyMechPose`
   (`*_DRAW_VALUE`), in the order body, spikes, head, head damage, the carried-over barrels, the printer light or the mouth barrel, jaw plate, then
-  the fists (the jaw plate over every barrel in every plate state, `WilyCapsuleBarrelContactTest`): a fist draws over
+  the fists (on the docked head the jaw plate draws over every barrel in every plate state, `WilyCapsuleBarrelContactTest`; in the U of the sortie the plate and its sparks go under all of the head): a fist draws over
   the head and the jaw plate in every state (owner, 2026-12-20), its glow and flame just under it, so a punch, a slam's track or a move-away passes in front of the head, and no state change pops a
   fist from behind the head to in front of it. In front stay the cannons (their launch muzzle covers the orbs, and they
   show only at the docked head, clear of the tiles), the rubble of a fist's hit (`WilyMechFistRubble`: in front of the tiles, under Mega Man),
@@ -801,6 +803,9 @@ stateDiagram-v2
     on the ground, at a wall or the ceiling, on a hit and at the defeat. No shot destroys it, as with the mouth pellets.
   - A freeze holds the clock and stops the charge sound; so does every end of the fist.
   - With `debug` shapes on, the eye is green, its shields are cyan, the flame is yellow and the orb is magenta.
+- A health stage shows at the hit that starts it: three harmless blasts on the head and the shoulders, a shake and the
+  new cracks (`Phase3Handler.showDamageLevel`). Its round and its idles start at the next idle. The cracks of the head
+  blink with the head.
 - Rounds: stage 1 ram, taunt, palm, taunt, cubes, punch and plate, palm, ram, taunt, slam, mouth orbs; stage 2 dive, taunt,
   cubes, palm, mouth orbs, slam + punch, taunt, ram, taunt, palm, taunt, punch and plate; stage 3 double punch, taunt,
   cubes, taunt, palm, mouth orbs, dive, taunt, punch and sortie (Q5: only there), palm, taunt, cubes + slam. The double
@@ -812,7 +817,8 @@ stateDiagram-v2
   (`WilyMechSortie`), redocks with a clunk and a shake, and the plate closes. Its ways out and back are curves that meet
   the U at its speed, so the head never stops in the air. It burns two phase 1 thruster flames under its chin
   (`WilyShipThrusters`): small in the shake and the sweep, where Mega Man passes under it, medium on the way out and
-  back. The head takes damage the whole time the plate is open. The jaw plate clonks
+  back. The head takes damage the whole time the plate is open. In the U all of the head draws over the open plate
+  (`WilyMechSortie.sweeps`), so the plate never hides Dr. Wily at the lowest point. The jaw plate clonks
   (`WILY_JAW_OPEN_SOUND`) as it drops to its stop and bites (`WILY_JAW_SHUT_SOUND`) as it shuts, in every card and in
   the stand-up. The plate, the body and the cannons stay put, and the cannons do not show.
 - The taunt (`TAUNT`; owner, 2026-12-23: "Let's make him appear much more often, even when it serves no purpose other
@@ -839,9 +845,17 @@ stateDiagram-v2
   has no art of its own: it shows the side charge-up and launch muzzle turned a quarter turn to point down, and no
   idle smolder.
 - The phase 3 defeat (3 s, `Phase3Handler.startDefeat`): every attack ends, and the boss and its fists hurt nobody
-  from the last hit on; only launched orbs and pellets fly on. The jaw plate keeps its frame (a mouth barrel that is out sinks into it), the damage art stays, and the head stays where it is, also in the middle of a sortie (its
-  flames go out). The two fists explode, 0.15 s apart. The body turns to `body/wreck` at 1 s (burning) and 2 s (burnt).
-  `Phase3Handler.reset` clears all of it when the boss is destroyed: at the end of the defeat or at a level reset.
+  from the last hit on; only launched orbs and pellets fly on. The jaw plate keeps its frame (a mouth barrel that is out
+  sinks into it) and the damage art stays. The two fists explode, 0.15 s apart. The body turns to `body/wreck` at 1 s
+  (burning) and 2 s (burnt).
+  - A docked head stays on its dock, also one that only shakes for its sortie. A head in the air of its sortie falls
+    (`WilyMechHeadFall`): its engines sputter for 0.4 s, it drops to the floor with a thud and a room shake, and burns
+    there. Out of the U it falls straight down, over the plate; on the way out or back, still behind the plate, it falls
+    outward to an end of the U, clear of the plate. A bottom barrel (hard mode) goes into the floor under it.
+  - At the end the head bursts where it is (`Phase3Handler.burstHead`), its barrels with it, and Dr. Wily flies out of
+    the blast. The burnt body, its spikes and the plate stay behind him as a decoration (`WilyMechWreck`) that
+    outlives the boss; it goes on a level reset and with the level.
+  - `Phase3Handler.reset` clears the rest when the boss is destroyed: at the end of the defeat or at a level reset.
 - Dive (owner, 2026-12-20, round 3: a grab and slam): the tell raises both claws. At the dive start each claw takes
   a grab spot on the floor on its own side, toward its wall (`WilyCapsuleDiveGrab`): 4 tiles out from the hull center,
   at least 2, 2 tiles or more from the room's sides, and never within 2 tiles of Mega Man's center at that moment; a
@@ -1001,6 +1015,8 @@ stateDiagram-v2
   (`WilyPlayerSilhouette`; owner, 2026-12-22).
 - The boss spawns after the room transition, so the map object `WilyMechSilhouette` shows the lying mech from the start
   of the transition; the boss's spawn removes it.
+- The head and the open plate change their draw order only where no pixel of the two touches: at the ends of the U
+  (`WilyMechSortie.sweeps`). A change of the path, the barrels, the flames or the plate art keeps that.
 - Phase 2 draws, back to front: the ghosts of a slingshot snap (`PLAYGROUND` 0),
   the capsule's jets (`PLAYGROUND` 2), the capsule with its glass (3), its barrels and
   their debris and its steam (4), an orb that flies out of its hole (5), the cannon glow and the hit spark, smoke and

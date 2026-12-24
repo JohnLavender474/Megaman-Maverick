@@ -79,6 +79,13 @@ object WilyMechSortie {
     fun boosts(time: Float) = time >= SHAKE_DUR &&
         (time < SHAKE_DUR + DETACH_DUR || time >= SHAKE_DUR + DETACH_DUR + SWEEP_DUR)
 
+    /**
+     * True in the U, when the head draws over the open jaw plate. No drawn pixel of the head, its barrels and its flames
+     * touches the plate at the U's two ends, so the draw order changes there with no pop; a change of the path or of
+     * that art keeps this so.
+     */
+    fun sweeps(time: Float) = time >= SHAKE_DUR + DETACH_DUR && time < SHAKE_DUR + DETACH_DUR + SWEEP_DUR
+
     /** The point [s] (0 to 1) along the U, from its start end down through its bottom to its other end. */
     private fun sweepPoint(s: Float, room: GameRectangle, startsLeft: Boolean, out: Vector2): Vector2 {
         val ppm = ConstVals.PPM

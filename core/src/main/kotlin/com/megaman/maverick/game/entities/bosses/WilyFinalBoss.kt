@@ -109,6 +109,7 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipBreakupEf
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipBreakupEvent
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipBreakupEventType
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipBreakupTimeline
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipBurstDirection
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipBurstSoundGate
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipFlameStrip
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipFlameTier
@@ -130,6 +131,7 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistLane
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistMotion
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistRam
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechHangarSprite
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechHeadFall
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechHealthStage
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechJawPlate
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechJawPlatePhase
@@ -153,6 +155,7 @@ import com.megaman.maverick.game.entities.damaged
 import com.megaman.maverick.game.entities.decorations.WarningSign
 import com.megaman.maverick.game.entities.decorations.WilyFlightArrow
 import com.megaman.maverick.game.entities.decorations.WilyMechSilhouette
+import com.megaman.maverick.game.entities.decorations.WilyMechWreck
 import com.megaman.maverick.game.entities.decorations.WilyShipDebris
 import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.explosions.WilySwoopEruption
@@ -317,6 +320,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private const val MECH_SHAKE = 0.003f
 
         private val BREAKUP_FLAME_KEYS = Array(WilyShipBreakup.SHIP_FLAMES.size) { "breakup_flame_$it" }
+        private val FALLEN_HEAD_FLAME_KEYS = Array(WilyMechHeadFall.FLAMES.size / 2) { "fallen_head_flame_$it" }
         private val breakupFlameFrames = Array<TextureRegion>()
 
         /** Kept out of [animDefs]: the stage frames are indexed regions of one name ([WilyShipBreakup.STAGE_REGION]). */
@@ -833,6 +837,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
     override fun onDefeatEnd() {
         super.onDefeatEnd()
+        phase3Handler.burstHead()
         if (!targetPlayer.existenceState.liveAfterUpdate) return
 
         val wily = MegaEntityFactory.fetch(DrWily::class)!!
@@ -899,6 +904,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
             capsuleFx.hit(point.x, point.y)
         }
+        if (damaged && currentPhase == WilyFinalBossPhase.PHASE_3 && !phaseTransitionHandler.active && !defeated)
+            phase3Handler.showDamageLevel()
         return damaged
     }
 
@@ -1040,6 +1047,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 return@add
             }
 
+            phase3Handler.updateDamageBlasts(delta)
             freezeHandler.update(delta)
 
             if (frozen) {
@@ -1307,6 +1315,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         .preProcess { _, sprite -> placeJawPlate(sprite) }
         .sprite(JAW_SPARK, mechPartSprite(WilyMechPose.JAW_SPARK_DRAW_VALUE))
         .preProcess { _, sprite -> placeJawSpark(sprite) }
+        .also { builder -> addFallenHeadFlameSprites(builder) }
         .sprite(SCREEN_FLASH, GameSprite(DrawingPriority(DrawingSection.FOREGROUND, SCREEN_FLASH_PRIORITY)))
         .preProcess { _, sprite -> placeScreenFlash(sprite) }
         .also { builder -> addFlightFxSprites(builder) }
@@ -1487,10 +1496,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         )
     }
 
-    /** The damage on the docked head, under the plate; hidden while frozen (the frozen head has its own art). */
+    /** The damage on the head: it blinks with the head, and hides while frozen (the frozen head has its own art). */
     private fun placeHeadDamage(sprite: GameSprite) {
         val level = mechDamageLevel()
-        sprite.hidden = level == 0 || frozen
+        sprite.hidden = level == 0 || frozen || shipHidden()
         if (sprite.hidden) return
         sprite.setRegion(headDamageFrames[level - 1])
         placeMechPart(
@@ -1504,7 +1513,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         sprite.translate(offset.x, offset.y)
     }
 
-    /** Game px of the head away from its dock: zero but in the sortie ([WilyMechSortie]). */
+    /**
+     * Game px of the head away from its dock: zero but in the sortie ([WilyMechSortie]) and a fall at the defeat
+     * ([WilyMechHeadFall]).
+     */
     private fun headOffsetFromDock(out: Vector2): Vector2 {
         out.setZero()
         if (currentPhase != WilyFinalBossPhase.PHASE_3 || phaseTransitionHandler.active) return out
@@ -1536,6 +1548,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         )
         sprite.hidden = frame < 0
         if (sprite.hidden) return
+        sprite.priority.value = if (phase3Handler.headOverPlate()) WilyMechPose.JAW_SPARK_UNDER_HEAD_DRAW_VALUE
+        else WilyMechPose.JAW_SPARK_DRAW_VALUE
         sprite.setRegion(jawSparkFrames[frame])
         placeMechPart(
             sprite = sprite,
@@ -1575,19 +1589,20 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     }
 
     /**
-     * The jaw plate over the docked head: its frame is the plate's ([WilyMechJawPlate.frame]). The stand-up places it
-     * itself ([placeStandUpJawPlate]).
+     * The jaw plate: its frame is the plate's ([WilyMechJawPlate.frame]). It draws over the docked head, and under all of
+     * the head away from its dock ([Phase3Handler.headOverPlate]). The stand-up places it itself
+     * ([placeStandUpJawPlate]).
      */
     private fun placeJawPlate(sprite: GameSprite) {
         sprite.hidden = currentPhase != WilyFinalBossPhase.PHASE_3
         if (sprite.hidden) return
+        sprite.priority.value = if (phase3Handler.headOverPlate()) WilyMechPose.JAW_PLATE_UNDER_HEAD_DRAW_VALUE
+        else WilyMechPose.JAW_PLATE_DRAW_VALUE
         if (standUpShown()) {
             placeStandUpJawPlate(sprite)
             return
         }
-        sprite.setRegion(
-            jawPlateFrames[phase3Handler.damageLevel * WilyMechJawPlate.FRAMES + phase3Handler.jawPlate.frame]
-        )
+        sprite.setRegion(jawPlateRegion())
         placeMechPart(
             sprite = sprite,
             x = WilyMechJawPlate.CELL_X,
@@ -1629,6 +1644,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         )
     }
 
+    private fun jawPlateRegion() =
+        jawPlateFrames[phase3Handler.damageLevel * WilyMechJawPlate.FRAMES + phase3Handler.jawPlate.frame]
+
     /** Places a part of the mech: [mechDropY] art px under its standing place. */
     private fun placeMechPart(sprite: GameSprite, x: Int, y: Int, width: Int, height: Int) {
         sprite.setSize(width * ConstVals.GAME_PX_PER_NES_PX, height * ConstVals.GAME_PX_PER_NES_PX)
@@ -1658,6 +1676,32 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 val center = shipDrawCenter(GameObjectPools.fetch(Vector2::class))
                 val centerY = center.y + (anchor.y + breakupShakeY() + WilyShipBreakup.FLAME_CENTER_ABOVE_ANCHOR) * px
                 sprite.setPosition(center.x + anchor.x * px - size / 2f, centerY - size / 2f)
+            }
+        }
+    }
+
+    /** The fires on the head that fell to the floor at the defeat; they do not blink with it. */
+    private fun addFallenHeadFlameSprites(builder: SpritesComponentBuilder) {
+        for (i in FALLEN_HEAD_FLAME_KEYS.indices) {
+            builder.sprite(
+                FALLEN_HEAD_FLAME_KEYS[i],
+                mechPartSprite(
+                    value = WilyMechPose.FALLEN_HEAD_FLAME_DRAW_VALUE,
+                    followsHead = true
+                )
+            )
+            builder.preProcess { _, sprite ->
+                sprite.hidden = !phase3Handler.fallenHeadBurns()
+                if (sprite.hidden) return@preProcess
+                val px = ConstVals.GAME_PX_PER_NES_PX
+                val size = WilyShipBreakupEffect.FLAME.frameSize * px
+                sprite.setRegion(breakupFlameFrames[WilyShipBreakup.flameFrame(phase3Handler.clock, i)])
+                sprite.setSize(size, size)
+                val center = shipDrawCenter(GameObjectPools.fetch(Vector2::class))
+                sprite.setCenter(
+                    center.x + WilyMechHeadFall.FLAMES[2 * i] * px,
+                    center.y + WilyMechHeadFall.FLAMES[2 * i + 1] * px
+                )
             }
         }
     }
@@ -2106,7 +2150,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
     /**
      * Sets [out] to the draw priority of a barrel: over the hull in the playground in phase 2; in phase 3
-     * between the head damage and the jaw plate, which draws over every barrel in every plate state.
+     * between the head damage and the jaw plate, which draws over every barrel of the docked head in every plate state
+     * and under all of the head away from its dock ([Phase3Handler.headOverPlate]).
      */
     fun capsuleBarrelPriority(out: DrawingPriority) {
         if (!capsuleDocked()) {
@@ -6458,14 +6503,21 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val SLAM_CUBES_HARD = 3
         const val SLAM_CUBES_DELAY = 0.6f
 
-        /** A new damage level: harmless blasts over the body's new cracks (x and y in art px), one after another. */
-        val DAMAGE_BLASTS = floatArrayOf(180f, 66f, 76f, 122f, 170f, 140f)
+        /**
+         * A new damage level: harmless blasts over the head and the mech's shoulders (x and y in art px), one after
+         * another. They stay high over a jump from the floor, so that they do not look like an attack.
+         */
+        val DAMAGE_BLASTS = floatArrayOf(176f, 40f, 80f, 44f, 120f, 28f)
         const val DAMAGE_BLAST_INTERVAL = 0.12f
 
         /** The defeat: from one fist's explosion to the next, and when the body turns to its burning, then burnt wreck. */
         const val DEFEAT_FIST_INTERVAL = 0.15f
         const val WRECK_TIME = 1f
         const val BURNT_WRECK_TIME = 2f
+
+        /** The scraps that fly off the head as it hits the floor, and as it bursts at the end of the defeat. */
+        const val HEAD_LANDING_JUNK = 6
+        const val HEAD_BURST_JUNK = 12
     }
 
     private inner class Phase3Handler : PhaseHandler {
@@ -6481,7 +6533,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private val idleTimer = Timer()
         private val pattern = WilyMechAttackPattern()
 
-        /** The damage art level (0 clean, 1, 2): it changes with the stage, at an idle start. */
+        /** The damage art level (0 clean, 1, 2): it changes at the hit that starts a stage's health. */
         var damageLevel = 0
             private set
 
@@ -6528,6 +6580,13 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private var defeatClock = -1f
         private var fistsExploded = 0
 
+        /** Seconds since the last hit caught the head in its sortie, or -1 for a docked head. */
+        private var headFallClock = -1f
+        private val headFallStart = Vector2()
+        private val headLanding = Vector2()
+        private var headFallsOverPlate = false
+        private var defeatDebris: WilyShipDebris? = null
+
         /** Runs after the fist's own `preProcess`, which turns the fixtures on while the fist glows. */
         private val turnOffFixtures: (Body) -> Unit = { fistBody ->
             fistBody.forEachFixture { fixture -> fixture.setActive(false) }
@@ -6540,7 +6599,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private var toldFist: WilyMechSide? = null
         private var slamCubesOrdered = false
 
-        /** Seconds until the next blast of a new damage level, and how many are still to come ([startDamageBlasts]). */
+        /** Seconds until the next blast of a new damage level, and how many are still to come ([showDamageLevel]). */
         private var damageBlastClock = 0f
         private var damageBlastsLeft = 0
 
@@ -6656,8 +6715,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             .build()
 
         /**
-         * A stage, and with it the damage art, changes only at an idle start, never inside a card. [init] does not read
-         * the health: the phase's health is 0 there, until the phase start refills it.
+         * A stage changes only at an idle start, never inside a card; its damage art comes earlier, at the hit
+         * ([showDamageLevel]). [init] does not read the health: the phase's health is 0 there, until the phase start
+         * refills it.
          */
         private fun onChangeState(current: WilyPhase3State, previous: WilyPhase3State) {
             GameLogger.debug(TAG, "Phase3Handler: onChangeState(): current=$current, previous=$previous")
@@ -6665,8 +6725,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 WilyPhase3State.IDLE -> {
                     pattern.startStage(WilyMechHealthStage.of(getCurrentHealth()))
                     resetIdleTimer()
-                    if (pattern.stage.damageLevel > damageLevel) startDamageBlasts()
-                    damageLevel = pattern.stage.damageLevel
                 }
 
                 WilyPhase3State.ATTACK_TELL -> {
@@ -6709,14 +6767,21 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             return partTellTime >= duration
         }
 
-        /** The damage art changes under blasts and a shake, so that the new level does not pop in. */
-        private fun startDamageBlasts() {
+        /**
+         * After a hit: at the health of a new stage the damage art changes at once, under blasts and a shake, so that
+         * the new level does not pop in.
+         */
+        fun showDamageLevel() {
+            val level = WilyMechHealthStage.of(getCurrentHealth()).damageLevel
+            if (level <= damageLevel) return
+            damageLevel = level
             damageBlastsLeft = Phase3ConstVals.DAMAGE_BLASTS.size / 2
             damageBlastClock = 0f
             shakeVertically()
         }
 
-        private fun updateDamageBlasts(delta: Float) {
+        /** Runs in a freeze too, so that the blasts stay with the hit. */
+        fun updateDamageBlasts(delta: Float) {
             if (damageBlastsLeft == 0) return
             damageBlastClock -= delta
             if (damageBlastClock > 0f) return
@@ -7013,7 +7078,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         fun update(delta: Float) {
             clock += delta
-            updateDamageBlasts(delta)
             mouthBarrel.update(delta, WilyMechMouthBarrel.wanted(jawPlate, mouthOrbs))
             timeSinceVolley += delta
             breakFaceTimer.update(delta)
@@ -7980,8 +8044,15 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         fun taunting() = tauntChained ||
             stateMachines.get(WilyFinalBossPhase.PHASE_3).getCurrentElement() == WilyPhase3State.TAUNT
 
-        /** The head flies its sortie on the phase 1 thrusters: low in the shake and the sweep, higher out and back. */
+        /**
+         * The head flies its sortie on the phase 1 thrusters: low in the shake and the sweep, higher out and back. At the
+         * defeat they sputter and go out.
+         */
         fun headThrusterCase() = when {
+            defeatClock >= 0f ->
+                if (WilyMechHeadFall.flamesShown(headFallClock)) WilyShipThrusterCase.HEAD_HOVER
+                else WilyShipThrusterCase.NO_FLAMES
+
             sortieClock < 0f || sortieClock >= WilyMechSortie.DURATION -> WilyShipThrusterCase.NO_FLAMES
             WilyMechSortie.boosts(sortieClock) -> WilyShipThrusterCase.HEAD_BOOST
             else -> WilyShipThrusterCase.HEAD_HOVER
@@ -8138,10 +8209,15 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /**
          * The last hit: the attacks end and the fists hurt nobody at once, and explode one after the other. The plate, the
-         * damage art and the head stay as they are until [reset], which the boss's destroy calls.
+         * damage art and a docked head stay as they are until [reset], which the boss's destroy calls; a head in its
+         * sortie falls ([startHeadFall]).
          */
         fun startDefeat() {
             GameLogger.debug(TAG, "Phase3Handler: startDefeat()")
+            startHeadFall()
+            val debris = MegaEntityFactory.fetch(WilyShipDebris::class)!!
+            debris.spawn(props(ConstKeys.ROOM pairTo room))
+            defeatDebris = debris
             clearPunchCard()
             clearAirAttacks()
             defeatClock = 0f
@@ -8158,6 +8234,122 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             defeatClock += delta
             mouthBarrel.update(delta, false)
             explodeDueFists()
+            updateHeadFall(delta)
+        }
+
+        /**
+         * True while the head, its flames, its damage and its barrels draw over the jaw plate: in the sweep of the
+         * sortie, which starts and ends where the head and the plate do not touch, and in a fall out of the sweep.
+         */
+        fun headOverPlate() = headFallsOverPlate || WilyMechSortie.sweeps(sortieClock)
+
+        /** Reads the sortie's clock, so it runs before [clearPunchCard]. */
+        private fun startHeadFall() {
+            headFallClock = -1f
+            headFallsOverPlate = WilyMechSortie.sweeps(sortieClock)
+            if (sortieClock < 0f || sortieClock >= WilyMechSortie.DURATION) return
+            val dock = dockedBodyCenter(GameObjectPools.fetch(Vector2::class))
+            if (sortieClock < WilyMechSortie.SHAKE_DUR) {
+                body.setCenter(dock)
+                return
+            }
+            headFallClock = 0f
+            body.getCenter(headFallStart)
+            // Behind the plate, a fall straight down would leave the head on the floor behind it: it falls clear of it
+            val side = if (headFallStart.x < dock.x) -1f else 1f
+            headLanding.set(
+                if (headFallsOverPlate) headFallStart.x
+                else dock.x + side * WilyMechSortie.SWEEP_HALF_WIDTH * ConstVals.PPM,
+                dock.y - WilyMechHeadFall.LANDING_DROP * ConstVals.GAME_PX_PER_NES_PX
+            )
+        }
+
+        private fun updateHeadFall(delta: Float) {
+            if (headFallClock < 0f) return
+            val fallDuration = WilyMechHeadFall.duration(
+                start = headFallStart,
+                landing = headLanding
+            )
+            val before = headFallClock
+            headFallClock += delta
+            body.setCenter(
+                WilyMechHeadFall.center(
+                    time = headFallClock,
+                    start = headFallStart,
+                    landing = headLanding,
+                    out = GameObjectPools.fetch(Vector2::class)
+                )
+            )
+            val sparkInterval = WilyMechHeadFall.SPARK_INTERVAL
+            val sparks = headFallClock < WilyMechHeadFall.SPUTTER_DUR &&
+                (before / sparkInterval).toInt() != (headFallClock / sparkInterval).toInt()
+            if (sparks) sparkEngines()
+            if (before < fallDuration && headFallClock >= fallDuration) landHead()
+        }
+
+        private fun sparkEngines() {
+            val topLeft = capsuleFrameTopLeft(GameObjectPools.fetch(Vector2::class))
+            val px = ConstVals.GAME_PX_PER_NES_PX
+            for (nozzle in 0..1) defeatDebris!!.field.spawnEffect(
+                effect = WilyShipBreakupEffect.SPARK,
+                x = topLeft.x + WilyCapsuleFx.NOZZLES[nozzle * 2] * px,
+                y = topLeft.y - WilyCapsuleFx.NOZZLES[nozzle * 2 + 1] * px
+            )
+        }
+
+        private fun landHead() {
+            GameLogger.debug(TAG, "Phase3Handler: landHead()")
+            shakeVertically()
+            requestToPlaySound(SoundAsset.WILY_GROUND_SMASH_SOUND, false)
+            val floor = WilyMechFistMotion.toGame(
+                room = room,
+                artX = 0f,
+                artY = WilyMechHeadFall.FLOOR_Y,
+                out = GameObjectPools.fetch(Vector2::class)
+            )
+            val field = defeatDebris!!.field
+            field.spawnBurst(WilyShipBurstDirection.NW, headLanding.x, floor.y)
+            field.spawnBurst(WilyShipBurstDirection.NE, headLanding.x, floor.y)
+            field.spawnJunkBurst(
+                count = Phase3ConstVals.HEAD_LANDING_JUNK,
+                x = headLanding.x,
+                y = floor.y
+            )
+        }
+
+        fun fallenHeadBurns() = headFallClock >= 0f && headFallClock >= WilyMechHeadFall.duration(
+            start = headFallStart,
+            landing = headLanding
+        )
+
+        /**
+         * The end of the defeat: the head bursts, on its dock or on the floor, and Dr. Wily flies out of the blast. The
+         * burnt body and the plate stay as a [WilyMechWreck] when the boss goes.
+         */
+        fun burstHead() {
+            GameLogger.debug(TAG, "Phase3Handler: burstHead()")
+            val center = shipDrawCenter(GameObjectPools.fetch(Vector2::class))
+            val debris = defeatDebris!!
+            debris.field.spawnEffect(
+                effect = WilyShipBreakupEffect.FINAL_BLAST,
+                x = center.x,
+                y = center.y
+            )
+            debris.field.spawnJunkBurst(
+                count = Phase3ConstVals.HEAD_BURST_JUNK,
+                x = center.x,
+                y = center.y
+            )
+            debris.release()
+            defeatDebris = null
+            services.audio.playSound(SoundAsset.WILY_BOMB_BLAST_SOUND, false)
+            shakeVertically()
+            MegaEntityFactory.fetch(WilyMechWreck::class)!!.spawn(
+                props(
+                    ConstKeys.ROOM pairTo room,
+                    ConstKeys.REGION pairTo jawPlateRegion()
+                )
+            )
         }
 
         /**
@@ -8203,6 +8395,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             clock = 0f
             defeatClock = -1f
             cardStarted = false
+            headFallClock = -1f
+            headFallsOverPlate = false
+            defeatDebris?.let { if (it.existenceState.liveAfterUpdate) it.destroy() }
+            defeatDebris = null
             clearPunchCard()
             clearAirAttacks()
             mouthBarrel.reset()

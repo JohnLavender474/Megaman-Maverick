@@ -22,7 +22,8 @@ enum class WilyMechCard {
 
 /**
  * The stages of phase 3 by health (30 HP, one bar): each deals its [round] in order, and shows its [damageLevel] of the
- * damage art (0 clean, 1 and 2). A stage starts at the next idle, never inside a card ([WilyMechAttackPattern]).
+ * damage art (0 clean, 1 and 2). The damage shows at the hit; the round
+ * starts at the next idle, never inside a card ([WilyMechAttackPattern]).
  * [levelRams] (of [WilyMechCard.PUNCH]), [diveRams] (of [WilyMechCard.DIVE_PUNCH]), [cubes] and [palmShots] are the
  * counts of normal mode; hard mode adds one to each. [mouthPatterns] take turns; the count of mouth cards runs on over
  * the stages, so in each stage the even places are lobs and the odd ones pellets, and the two alternate through the

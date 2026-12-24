@@ -60,16 +60,26 @@ object WilyMechPose {
     const val BODY_DAMAGE_DRAW_VALUE = 2
     const val SPIKE_DRAW_VALUE = 3
 
+    /**
+     * The jaw plate and its sparks while the head is away from its dock: under all of the head, so that the plate does
+     * not hide Dr. Wily while he can be hit. The plate never touches a spike.
+     */
+    const val JAW_PLATE_UNDER_HEAD_DRAW_VALUE = 3
+    const val JAW_SPARK_UNDER_HEAD_DRAW_VALUE = 4
+
     /** The thruster flames of the head in its sortie: under the head. */
     const val HEAD_FLAME_DRAW_VALUE = 5
     const val HEAD_DRAW_VALUE = 6
     const val HEAD_DAMAGE_DRAW_VALUE = 7
 
     /**
-     * The barrels carried over from phase 2 (`WilyCapsuleBarrel`): over the head damage, under the jaw plate in every
-     * plate state (owner, 2026-12-21), the bottom barrel included.
+     * The barrels carried over from phase 2 (`WilyCapsuleBarrel`): over the head damage, on the docked head under the
+     * jaw plate in every plate state (owner, 2026-12-21), the bottom barrel included.
      */
     const val BARREL_DRAW_VALUE = 8
+
+    /** The fires on the head that fell to the floor at the defeat ([WilyMechHeadFall]). */
+    const val FALLEN_HEAD_FLAME_DRAW_VALUE = 9
 
     /** The light of the cube printer in the mouth: just under the jaw plate, so that it shows between its teeth. */
     const val PRINTER_GLOW_DRAW_VALUE = 9

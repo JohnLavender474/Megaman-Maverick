@@ -32,7 +32,7 @@ import com.megaman.maverick.game.events.EventType
 
 /**
  * Draws the cosmetic parts and effects of the Wily ship's break-up ([field]): the boss and its falling wreck spawn
- * into it. It goes on a level reset, and by itself once its owner has called [release] and the field is empty.
+ * into it, and so does the head of the phase 3 mech at its defeat. It goes on a level reset, and by itself once its owner has called [release] and the field is empty.
  */
 class WilyShipDebris(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, IEventListener {
 
