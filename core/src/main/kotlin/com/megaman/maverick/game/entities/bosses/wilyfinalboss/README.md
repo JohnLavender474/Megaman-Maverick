@@ -643,7 +643,8 @@ stateDiagram-v2
     he walks, jumps and wall-slides out of a stuck fist, and its top does not catch him while he is in it.
   - A player inside a fist that becomes solid passes through it in the same way, with no squeeze damage.
 - The top of a stuck side fist is stood on too (owner, 2026-12-23, over "no fist is a platform" of 2026-12-22;
-  `WilyMechFistTop`, `WilyMechFist.blockShape`), when it is not higher than at rest. No platform is drawn. The line is
+  `WilyMechFistTop`, `WilyMechFist.blockShape`), at every height (owner, 2026-12-24: every fist stuck in a wall holds a
+  player; a high one that looked the same let him fall through). No platform is drawn. The line is
   the fist's top art row, over its flat part (39 art px, from the same rocket end as the block), and the
   block is one-way there. A rider stays on it as it turns blue again, and rides it home. A rider of a red
   fist stays on it as it sticks, at the same height. When the block goes off under him in a turn, he falls through the
@@ -825,11 +826,12 @@ stateDiagram-v2
   After a hit he looks scared, then angry, and laughs again. There is no laugh sound.
   - With a step (`Phase3Handler.updateChainedTaunt`): a taunt that is due after a level ram, a slam + punch or a double
     punch runs inside that card. The fist that stuck in the wall holds there, and the plate drops 0.3 s after
-    the hit, so he laughs at the miss (or at the hit) while Mega Man climbs the fist and shoots from a jump. The
+    the hit, so he laughs at the miss (or at the hit) while Mega Man climbs the fist and shoots from a jump. A
+    ram may stick as high as its top at art y 91: he climbs the wall through the one-way top, or takes the other wall,
+    which is free, and at the open height he shoots in the climb or as he drops off the top. The
     double punch holds both fists, a step at each wall. The fist pulls out as the plate closes.
-  - Without a step: after a card that leaves no side fist in a wall (palm, cubes, a dive as the last ram), or when the
-    ram stuck higher than a step may be (`WilyMechFistTop.lowEnough`), the taunt is a card of its own. Both fists move
-    away, and the walls are free for the two wall jumps to the head's height.
+  - Without a step: after a card that leaves no side fist in a wall (palm, cubes, a dive as the last ram),
+    the taunt is a card of its own. Both fists move away, and the walls are free for the two wall jumps to the head's height.
   - A new hit on Mega Man makes a taunt due before the round's next card (`WilyMechAttackPattern.gloatNext`), never two in
     a row. Unlike the gloat of phase 2 it stops nothing: the attack that hit him runs to its end, or to its stuck fist,
     first.

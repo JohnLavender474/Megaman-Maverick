@@ -1588,15 +1588,13 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     }
 
     /**
-     * Solid while blue and while red: the ignition must not change the block, or a rider loses his footing. A stuck
-     * side fist that is not higher than at rest keeps a one-way platform on its top. Nothing in the stand-up, in a
+     * Solid while blue and while red: the ignition must not change the block, or a rider loses his footing. Every
+     * stuck side fist keeps a one-way platform on its top. Nothing in the stand-up, in a
      * replacement before it rests and in a turn.
      */
     fun blockShape() = when {
         solid -> WilyMechFistBlockShape.SOLID
-        pose == WilyMechFistPose.SIDE && state == WilyMechFistState.STUCK &&
-            WilyMechFistTop.lowEnough(center.y) -> WilyMechFistBlockShape.TOP
-
+        pose == WilyMechFistPose.SIDE && state == WilyMechFistState.STUCK -> WilyMechFistBlockShape.TOP
         else -> WilyMechFistBlockShape.OFF
     }
 

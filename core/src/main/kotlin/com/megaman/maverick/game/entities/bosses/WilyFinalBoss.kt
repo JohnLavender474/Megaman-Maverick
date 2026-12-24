@@ -7952,8 +7952,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /**
          * The taunt inside a ram or a punch card: when the card's last fist sticks in a wall as a step for Mega Man and a
-         * taunt is due ([WilyMechAttackPattern.takeTaunt]), the fist holds there and Wily laughs at once. A fist that
-         * sticks too high for a step, or in the ground, returns as usual, and the taunt comes as a card of its own.
+         * taunt is due ([WilyMechAttackPattern.takeTaunt]), the fist holds there and Wily laughs at once. A high
+         * ram is a step too: Mega Man climbs the wall through its one-way top. A fist that sticks in the ground returns as
+         * usual, and the taunt comes as a card of its own.
          *
          * @param step the fist that Mega Man climbs; it pulls out as the plate closes
          * @param other the card's other stuck fist, if any; it holds until the card calls `releaseStuck()`
