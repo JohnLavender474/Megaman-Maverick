@@ -367,7 +367,7 @@ stateDiagram-v2
   of the ceiling and the walls when the mech stands), the head (in phase 3 and in the whole stand-up), its damage, the jaw plate
   and its sparks, and the fists with their glow and flame. The values are in `WilyMechPose`
   (`*_DRAW_VALUE`), in the order body, spikes, head, head damage, the carried-over barrels, the printer light or the mouth barrel, jaw plate, then
-  the fists (on the docked head the jaw plate draws over every barrel in every plate state, `WilyCapsuleBarrelContactTest`; in the U of the sortie the plate and its sparks go under all of the head): a fist draws over
+  the fists (on the docked head the jaw plate draws over every barrel in every plate state, `WilyCapsuleBarrelContactTest`; in the swing of the sortie the plate and its sparks go under all of the head): a fist draws over
   the head and the jaw plate in every state (owner, 2026-12-20), its glow and flame just under it, so a punch, a slam's track or a move-away passes in front of the head, and no state change pops a
   fist from behind the head to in front of it. In front stay the cannons (their launch muzzle covers the orbs, and they
   show only at the docked head, clear of the tiles), the rubble of a fist's hit (`WilyMechFistRubble`: in front of the tiles, under Mega Man),
@@ -470,7 +470,7 @@ stateDiagram-v2
   So in each card that opens the plate over
   the docked head no fist that hurts or is solid blocks a wall: the punch and plate has one stuck (harmless) and one
   moved away, a taunt inside a ram or a punch card has one or two stuck, and the mouth orbs and a taunt on its own move
-  both away. The moved-away place leaves 26 art px free at the wall, and its
+  both away. The moved-away place leaves 26 art px free at the wall (10 in the sortie, 25 to the block), and its
   bottom (y 63) is over that line of fire.
 - The rams (`PUNCH`, `DIVE_PUNCH`; owner, 2026-12-22; `WilyMechFistRam`): the fist on the side away from Mega Man (the
   other one if that one is missing) draws back, follows him to its line-up place for 0.9 s at up to 10 tiles per
@@ -586,14 +586,15 @@ stateDiagram-v2
   | Blue, rocket cut: moving away, line-up, a slam's rise and track, return | all sides; no top after the draw-back, or on the way home from a wall or the ground | no | no flame | yes |
   | Blue, rocket sputters: the first 0.3 s at the rest place or the moved-away place | all sides | no | no | yes |
   | Red: from the ignition, 0.1 s before the launch, until it sticks | all sides | each touch, its top too | yes | yes |
-  | Stuck | top of a side fist | no | no | yes |
+  | Stuck in a wall | top | no | no | yes |
+  | Stuck in the floor | all sides | no | no | yes |
   | Stand-up | no | no | no | yes, from the half light on |
   | Replacement before it rests (its rocket coughs too), 0.08 s turn between the poses | no | no | no | no |
   | Upright, in the palm attack (blue glow; cut on the way out) | no | no | yes, when lit | yes, but at the open eye |
 
   A stuck fist rattles for its last 0.4 s, so that the return does not start with no warning. A stuck punch that holds
   for no head window stays 1.2 s (`STUCK_DUR`), but the first one of a double punch until the second one has left; a held one, also a ram held for a taunt, stays until the plate closes. A slam fist (stuck 1 s) turns
-  from down to side in place before its return, blinking, and is solid again only once the wider picture shows.
+  from down to side in place before its return, blinking: it is no block in the turn, and is solid again only once the wider picture shows.
 - The block of a live fist (owner, 2026-12-23: a player who walked to the flame "would appear to stand on the blue
   flame itself which is wrong, and it would not damage the player"; `WilyMechFistHull`) is the wide body only, in art
   px of the cell (left fist; the right fist is mirrored):
@@ -610,6 +611,17 @@ stateDiagram-v2
   steps off the block at the rocket end falls past them, through the flame. The side block starts 1 art px inside the
   hand, so that a fist at its launch place leaves 17 art px to its wall (29 at rest): Mega Man (16) falls through and is
   not wedged. The thumb of a down fist is under the line of its top, so it is no block, or he would stand on air over it.
+- A fist stuck in the floor, after a slam or a dive, is a block too (owner, 2026-12-24; `WilyMechFistHull.STUCK_DOWN_BLOCK`;
+  before, Mega Man walked through it): 2, 10 to 40, 60 of the cell. In art px:
+  - Its top is the top of the cuff, 40 over the floor, and a jump rises 56, so he gets on it and over it from the floor.
+    It is 8 higher than the top of the flying down fist, whose flame burns there; who stands on the fist as it sticks is
+    set on the new top. Only the nozzle (6) sticks out of it. The thumb (5) is left out, as on the flying fist.
+  - The gap to a wall is from 1 (left wall) and 6 (right wall) up. Where he (16) fits in, the way out is the jump; where he
+    does not, he can only be inside the fist from the hit, and then he passes through it until he is clear of it.
+  - It never hurts, not by a squeeze either (`WilyMechFist.crush`). The top gives way as it pulls out: it is no block in
+    the turn, and carries nobody on its way up.
+  - Cubes behind a slam pass through it, as through every fist, and it stands while the first one flies (hard: the first two): beside it, a jump is
+    the dodge. No ram of a dive card flies while the fist of the last one is stuck.
 - The shields (owner, 2026-12-23: "get rid of the existing damageable fixtures on the fists and replace them with
   shield fixtures"; `WilyMechFist.shieldFixtures`) are on all the drawn metal of a blue, red, stuck or stand-up fist (a stuck one
   only out to the surface it is in). They bounce Mega Man's shots as the other shields do, and meet no other shot. A
@@ -672,6 +684,8 @@ stateDiagram-v2
     while it sticks, returns or turns, until there is a gap of more than 1 game px between them (owner, 2026-12-23). So
     he walks, jumps and wall-slides out of a stuck fist, and its top does not catch him while he is in it.
   - A player inside a fist that becomes solid passes through it in the same way, with no squeeze damage.
+  - The punch fist of a slam + punch comes home over the slam fist, which is still stuck: who stands on that one near the
+    end of the way is pressed between the two, or beside it at the start. He passes through the punch fist unhurt.
 - The top of a stuck side fist is stood on too (owner, 2026-12-23, over "no fist is a platform" of 2026-12-22;
   `WilyMechFistTop`, `WilyMechFist.blockShape`), at every height (owner, 2026-12-24: every fist stuck in a wall holds a
   player; a high one that looked the same let him fall through). No platform is drawn. The line is
@@ -801,7 +815,7 @@ stateDiagram-v2
     0.4 s) and waits there 0.4 s more: no blink and no flare, which are the warning of a launch. It stops being a block as it turns
     upright, in 0.2 s; the first orb comes 2 to 2.9 s later, after a charge of 0.6 s (hard 0.5 s).
 
-  A fist that moved away for a card stays away when the next card clears the fists too (cubes, mouth orbs, a taunt), so
+  A fist that moved away for a card stays away, at its place, when the next card clears the fists too (cubes, mouth orbs, a taunt), so
   that it does not come home only to leave again. The idle previews that card each tick
   (`Phase3Handler.previewCard`, which counts a replacement that still comes out), sends the fists home as soon as it is
   another card, and then waits until they rest.
@@ -818,7 +832,7 @@ stateDiagram-v2
   highest ground within 8 art px of its center (`SLAM_GROUND_PROBE`) and sticks there.
   The other fist moves away for a plain slam. In a slam + punch
   the other fist punches the emptied wall on the low lane 0.5 s after the slam starts, and the slam fist stays stuck
-  until that punch has returned.
+  until that punch has returned: a block in the room that Mega Man can stand on (also through a taunt inside the card).
 - Two solid fists never go through each other (2026-12-24: two red fists merged into one blob):
   - Double punch: the first fist flies the low lane (metal from art y 144 down), the second one the overhead lane (metal
     to y 137, center y 115.5) 0.65 s later. The first one passes under the second one as that winds up at its wall, and
@@ -863,15 +877,26 @@ stateDiagram-v2
   the other fist along the overhead lane 0.65 s later; each leaves its wall in its own tell, before the other's punch
   arrives. With a fist missing, a plain punch goes.
 - The sortie: the plate drops with no volley and no charge-up, and holds open; the head shakes 0.3 s on its dock, leaves
-  to the side away from Mega Man (chosen at the end of the shake), flies a U over the floor to the other side
+  to the side with no fist, swings down over the floor to the middle of the room and back
   (`WilyMechSortie`), redocks with a clunk and a shake, and the plate closes. Its ways out and back are curves that meet
-  the U at its speed, so the head never stops in the air. It burns two phase 1 thruster flames under its chin
+  the swing at its speed, and it comes back a little higher than it went out, so the head never stops in the air.
+  - The empty side is the one that the punching fist has left: that fist holds in the other wall until the plate closes,
+    and the other fist is parked over it. No fist comes out of its socket or is missing here (the card needs two
+    resting fists, a replacement enters only in an idle, and no fist takes damage in a punch); with one or both gone the
+    side would still be free. So where the two fists are shows the side. The head stays 25 art px off the stuck fist.
+  - The other fist parks nearer to its wall than for the other cards (`WilyMechFistMotion.SORTIE_AWAY_X`, cell x 10, not
+    26): at 26 its knuckles lie 11 art px over the edge of the docked head, which would leave its dock through them. A
+    climber's way beside it is 25 art px to the block, with the calm flame in it, as at the rest place.
+  - The way out for a standing Mega Man, also under the bottom barrel of hard mode, in art px from the wall on the head's
+    side: the floor up to 61, and from 140 on.
+
+  It burns two phase 1 thruster flames under its chin
   (`WilyShipThrusters`): small in the shake and the sweep, where Mega Man passes under it, medium on the way out and
   back. The flames hurt on contact while they are drawn (owner, 2026-12-24; `WilyMechHeadFlame`). At the lowest point of
   the sweep the drawn tip ends at art y 183 and its damager at 178, over a standing Mega Man (184), and over the bottom
   of a whole bottom barrel (199). Under that barrel he slides (his top at 194) only while the head is
-  about 2.5 tiles or more off the middle of the room, as before the flames hurt. The head takes damage the whole time
-  the plate is open. In the U all of the head draws over the open plate (`WilyMechSortie.sweeps`), so the plate never
+  about 2 tiles or more off the middle of the room on its way out, or on its way back. The head takes damage the whole time
+  the plate is open. In the swing all of the head draws over the open plate (`WilyMechSortie.sweeps`), so the plate never
   hides Dr. Wily at the lowest point. The jaw plate clonks
   (`WILY_JAW_OPEN_SOUND`) as it drops to its stop and bites (`WILY_JAW_SHUT_SOUND`) as it shuts, in every card and in
   the stand-up. The plate, the body and the cannons stay put, and the cannons do not show.
@@ -905,8 +930,8 @@ stateDiagram-v2
   (burning) and 2 s (burnt).
   - A docked head stays on its dock, also one that only shakes for its sortie. A head in the air of its sortie falls
     (`WilyMechHeadFall`): its engines sputter for 0.4 s, it drops to the floor with a thud and a room shake, and burns
-    there. Out of the U it falls straight down, over the plate; on the way out or back, still behind the plate, it falls
-    outward to an end of the U, clear of the plate. A bottom barrel (hard mode) goes into the floor under it.
+    there. Out of the swing it falls straight down, over the plate; on the way out or back, still behind the plate, it falls
+    outward to the end of the swing, clear of the plate. A bottom barrel (hard mode) goes into the floor under it.
   - At the end the head bursts where it is (`Phase3Handler.burstHead`), its barrels with it, and Dr. Wily flies out of
     the blast. The burnt body, its spikes and the plate stay behind him as a decoration (`WilyMechWreck`) that
     outlives the boss; it goes on a level reset and with the level.
@@ -1043,7 +1068,8 @@ stateDiagram-v2
 - No two fists overlap, in an attack, stuck or on the way home: a change of a lane, a delay, a stuck time, a return or
   the slam's range beside a punch keeps the two apart in both modes.
 - The step from blue to red changes the body's damagers and the flame's boxes, never the block. A red fist has
-  no safe edge. A stuck side fist keeps the one-way top. No fist carries a rider into the head, and no move that is no
+  no safe edge. A fist stuck in a wall keeps the one-way top, and one stuck in the floor is a solid
+  block that a jump from the floor clears. No fist carries a rider into the head, and no move that is no
   attack carries one into the ceiling or a wall.
   The block of a fist hurts a player only by a squeeze, once, and then lets him pass until he is
   clear. The red look shows exactly while a fist hurts,
@@ -1080,8 +1106,9 @@ stateDiagram-v2
   (`WilyPlayerSilhouette`; owner, 2026-12-22).
 - The boss spawns after the room transition, so the map object `WilyMechSilhouette` shows the lying mech from the start
   of the transition; the boss's spawn removes it.
-- The head and the open plate change their draw order only where no pixel of the two touches: at the ends of the U
-  (`WilyMechSortie.sweeps`). A change of the path, the barrels, the flames or the plate art keeps that.
+- The head in its sortie never touches a fist: a change of its path, of a lane or of a parked place keeps that.
+- The head and the open plate change their draw order only where no pixel of the two touches: at the start and the end of the
+  swing (`WilyMechSortie.sweeps`). A change of the path, the barrels, the flames or the plate art keeps that.
 - Phase 2 draws, back to front: the ghosts of a slingshot snap (`PLAYGROUND` 0),
   the capsule's jets (`PLAYGROUND` 2), the capsule with its glass (3), its barrels and
   their debris and its steam (4), an orb that flies out of its hole (5), the cannon glow and the hit spark, smoke and

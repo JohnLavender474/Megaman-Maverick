@@ -65,6 +65,13 @@ object WilyMechFistMotion {
     const val MOVE_AWAY_X = 26f + SIDE_CENTER_IN_CELL_X
     const val MOVE_AWAY_Y = 17f + SIDE_CENTER_IN_CELL_Y
 
+    /**
+     * Where a fist moves away to for the sortie, at the height of [MOVE_AWAY_Y]: nearer to its wall, because at
+     * [MOVE_AWAY_X] its knuckles lie over the edge of the docked head. Here 5 art px are free between the two, 3 as the
+     * head shakes, and 25 between the block and the wall: Mega Man (16) is not wedged there.
+     */
+    const val SORTIE_AWAY_X = 10f + SIDE_CENTER_IN_CELL_X
+
     /** The highest center of a side fist, with its top at the ceiling (art y 16). */
     const val MIN_CENTER_Y = 16f + FIST_SHORT / 2f
 

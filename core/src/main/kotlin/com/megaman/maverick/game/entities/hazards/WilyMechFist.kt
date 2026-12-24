@@ -122,7 +122,8 @@ enum class WilyMechFistState {
  * that of `RocketPlatform` does ([flameFixtures], [WilyMechFistFlame]), for exactly as long as it is drawn, but for the
  * sputter of a rocket that lights again as the fist arrives ([relights]). A stuck fist, a turn, a dormant fist (also when its rocket coughs in the power-on beat) and a defeated boss's fists show no
  * flame and have no flame damage. A solid fist that squeezes Mega Man hurts him once, and he passes through it
- * ([WilyMechFistBlock]); the flame still reaches him. A stuck fist is neither solid nor harmful; it rattles for
+ * ([WilyMechFistBlock]); the flame still reaches him. A stuck fist never hurts ([crush]): one in a
+ * wall is a platform, one in the floor a block on all sides ([blockShape]). It rattles for
  * [PULL_OUT_DUR] before it pulls out, and then its top gives way under a rider ([carriesNobody]). A hit
  * and a pull-out throw dust and chunks, and rubble lies around the stuck fist
  * ([WilyMechFistRubble], which this fist spawns and tells; [hitSurface]). A fist whose health runs out [explode]s, and
@@ -143,8 +144,8 @@ enum class WilyMechFistState {
  * knuckles, so in these moves its thrust would be wrong and would lead the fist. A fist that comes home from a wall or
  * the ground goes over the heads of the players on the floor ([WilyMechFistReturn]).
  *
- * The top of a stuck side fist stays a platform ([WilyMechFistTop]). No platform is drawn. A down fist is stood on only
- * while it is [solid].
+ * The top of a stuck side fist stays a platform ([WilyMechFistTop]). No platform is drawn. A fist stuck in the floor is
+ * stood on and stops Mega Man with its sides ([WilyMechFistHull.STUCK_DOWN_BLOCK]).
  *
  * The look follows the rule ([WilyMechFistGlowLook]): violent while the fist [hurts], calm in every other live state;
  * the hold before each launch warns in blue and white, long enough for a rider to jump off
@@ -202,7 +203,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         /** A punch that holds for no head window sticks this long; one that holds ([holdsStuck]) stays until released. */
         const val STUCK_DUR = 1.2f
 
-        /** The end of each stuck time: the fist rattles, before it pulls out and is solid again. */
+        /** The end of each stuck time: the fist rattles, before it pulls out. */
         const val PULL_OUT_DUR = 0.4f
         private const val RATTLE_INTERVAL = 0.05f
 
@@ -362,9 +363,15 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     val hurts: Boolean
         get() = poweredOn() && flameShown()
 
-    /** Blue or red: the fist is a block on all sides, also while its rocket is cut ([rocketCut]). */
+    /**
+     * Blue or red: the fist is a block on all sides, also while its rocket is cut ([rocketCut]). False for a stuck fist,
+     * which has its own block ([blockShape]) and shields.
+     */
     val solid: Boolean
         get() = poweredOn() && pose != WilyMechFistPose.UPRIGHT && state != WilyMechFistState.STUCK && turnLeft <= 0f
+
+    val stuckInFloor: Boolean
+        get() = state == WilyMechFistState.STUCK && pose == WilyMechFistPose.DOWN
 
     /**
      * True on a way that would carry a rider into the ceiling, a wall or the head, though the fist does not attack: the
@@ -387,6 +394,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /** Where a move that is no attack leaves from: the fist draws back from [moveFrom] to here in [moveDelay]. */
     private val drawnBackPlace = Vector2()
+
+    /** The x of the left fist's moved-away place ([moveAway]). */
+    private var awayX = WilyMechFistMotion.MOVE_AWAY_X
 
     /** Seconds in [state]: its setter starts it again. */
     private var stateTime = 0f
@@ -832,11 +842,15 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         if (state == WilyMechFistState.STUCK) stateTimer.resetDuration(PULL_OUT_DUR)
     }
 
-    /** The resting fist moves up and out of its wall, so that a punch from the other side has the whole wall. */
-    fun moveAway() {
+    /**
+     * The resting fist moves up and out of its wall, so that a punch from the other side has the whole wall.
+     * [forSortie]: it stays nearer to the wall, clear of the head that shakes and leaves its dock.
+     */
+    fun moveAway(forSortie: Boolean = false) {
         check(state == WilyMechFistState.REST) { "$TAG: moveAway() in state $state" }
+        awayX = if (forSortie) WilyMechFistMotion.SORTIE_AWAY_X else WilyMechFistMotion.MOVE_AWAY_X
         drawBackFrom(
-            x = mirrorX(WilyMechFistMotion.MOVE_AWAY_X),
+            x = mirrorX(awayX),
             y = WilyMechFistMotion.MOVE_AWAY_Y
         )
         goTo(
@@ -890,14 +904,14 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             )
 
             WilyMechFistState.AWAY -> hoverAt(
-                x = mirrorX(WilyMechFistMotion.MOVE_AWAY_X),
+                x = mirrorX(awayX),
                 y = WilyMechFistMotion.MOVE_AWAY_Y
             )
 
             WilyMechFistState.MOVE_AWAY -> {
                 easeFromTo(
                     from = drawnBackPlace,
-                    x = mirrorX(WilyMechFistMotion.MOVE_AWAY_X),
+                    x = mirrorX(awayX),
                     y = WilyMechFistMotion.MOVE_AWAY_Y,
                     delay = moveDelay,
                     duration = MOVE_AWAY_DUR,
@@ -1641,12 +1655,12 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /**
      * Solid while blue and while red: the ignition must not change the block, or a rider loses his footing. Every
-     * stuck side fist keeps a one-way platform on its top. Nothing in the stand-up, in a
-     * replacement before it rests and in a turn.
+     * stuck side fist keeps a one-way platform on its top, and one stuck in the floor is solid. Nothing in the stand-up,
+     * in a replacement before it rests and in a turn.
      */
     fun blockShape() = when {
-        solid -> WilyMechFistBlockShape.SOLID
-        pose == WilyMechFistPose.SIDE && state == WilyMechFistState.STUCK -> WilyMechFistBlockShape.TOP
+        solid || stuckInFloor -> WilyMechFistBlockShape.SOLID
+        state == WilyMechFistState.STUCK -> WilyMechFistBlockShape.TOP
         else -> WilyMechFistBlockShape.OFF
     }
 
@@ -1656,7 +1670,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
      */
     fun blockBounds(out: GameRectangle): GameRectangle {
         if (blockShape() != WilyMechFistBlockShape.SOLID) return topBounds(out)
-        val box = WilyMechFistHull.block(
+        val box = if (stuckInFloor) WilyMechFistHull.STUCK_DOWN_BLOCK else WilyMechFistHull.block(
             pose = pose,
             side = side
         )
@@ -1696,10 +1710,13 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         )
     }
 
-    /** The solid fist squeezes [player]: the damage of a touch, unless he is invulnerable or the boss is defeated. */
+    /**
+     * The solid fist squeezes [player]: the damage of a touch, unless he is invulnerable or the boss is defeated. A
+     * stuck fist hurts nobody, also as it springs back from its hit.
+     */
     fun crush(player: IPlayer) {
         val damageable = player as IDamageableEntity
-        if (owner!!.defeated || !damageable.canBeDamagedBy(this)) return
+        if (state == WilyMechFistState.STUCK || owner!!.defeated || !damageable.canBeDamagedBy(this)) return
         GameLogger.debug(TAG, "crush(): side=$side, state=$state")
         if (damageable.takeDamageFrom(this)) onDamageInflictedTo(damageable)
     }
