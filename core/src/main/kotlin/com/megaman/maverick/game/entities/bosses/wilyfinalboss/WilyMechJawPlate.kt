@@ -94,6 +94,7 @@ class WilyMechJawPlate {
         private set
 
     private var opensToTaunt = false
+    private var openDuration = OPEN_DUR
 
     /** The frame of the closed plate: the cube printer ([WilyMechCubePrinter]) parts it, and the head stays covered. */
     var partedFrame = CLOSED_FRAME
@@ -112,9 +113,10 @@ class WilyMechJawPlate {
             ((phase == WilyMechJawPlatePhase.DROP || phase == WilyMechJawPlatePhase.CLOSE) &&
                 frame >= FIRST_OPEN_TO_SHOTS_FRAME)
 
-    /** Starts the tell; the plate then drops, stays open [OPEN_DUR] seconds and closes by itself. */
-    fun open() {
+    /** Starts the tell; the plate then drops, stays open [duration] seconds and closes by itself. */
+    fun open(duration: Float = OPEN_DUR) {
         opensToTaunt = false
+        openDuration = duration
         startTell()
     }
 
@@ -124,6 +126,7 @@ class WilyMechJawPlate {
      */
     fun openToTaunt() {
         opensToTaunt = true
+        openDuration = TAUNT_OPEN_DUR
         startTell()
     }
 
@@ -158,7 +161,7 @@ class WilyMechJawPlate {
         WilyMechJawPlatePhase.CLOSED -> Float.MAX_VALUE
         WilyMechJawPlatePhase.TELL -> TELL_DUR
         WilyMechJawPlatePhase.DROP -> DROP_DUR
-        WilyMechJawPlatePhase.OPEN -> if (opensToTaunt) TAUNT_OPEN_DUR else OPEN_DUR
+        WilyMechJawPlatePhase.OPEN -> openDuration
         WilyMechJawPlatePhase.CLOSE -> CLOSE_DUR
     }
 }
