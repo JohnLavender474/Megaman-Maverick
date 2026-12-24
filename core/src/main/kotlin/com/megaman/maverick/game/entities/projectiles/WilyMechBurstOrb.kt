@@ -46,6 +46,7 @@ import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 import kotlin.math.abs
+import kotlin.math.round
 
 /**
  * [LOBBED] comes out of the mouth, bounces and bursts into pieces. [BIG] bursts into two [SPLIT] orbs, which bounce on and
@@ -156,10 +157,9 @@ enum class WilyMechBurstOrbState { FLYING, LANDED, BURSTING, POPPING }
 
 /**
  * A heavy orb that the phase 3 mech lobs out of its mouth. It comes down on the floor at [ConstKeys.TARGET], bounces on
- * from there in equal arcs and off the walls, blinks in its last arc, swells for its fuse where it lands, and bursts: two
- * pieces skim the floor to both sides, two fly out in an arc over them ([WilyMechBurstPiece]). A
- * [WilyMechBurstOrbKind.BIG] one breaks into two more orbs instead, and the pieces of a [WilyMechBurstOrbKind.WALL] one
- * go up and down its wall.
+ * from there in equal arcs and off the walls, blinks in its last arc and for its fuse where it lands, and bursts: two pieces
+ * skim the floor to both sides, two fly out in an arc over them ([WilyMechBurstPiece]). A [WilyMechBurstOrbKind.BIG] one
+ * breaks into two more orbs instead, and the pieces of a [WilyMechBurstOrbKind.WALL] one go up and down its wall.
  *
  * It runs on its own clock from its spawn, so it always ends, and it moves by that clock: it passes through blocks, a
  * solid fist too, and touches down where its arc ends. It is iron: one that has landed on the floor bounces shots off
@@ -182,11 +182,6 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         /** The orbs together sound at most one bounce per this many seconds. */
         private const val BOUNCE_SOUND_INTERVAL = 0.2f
 
-        /** The last part of the fuse, in which the orb is swollen. */
-        private const val SWELL_DUR = 0.18f
-        private const val SQUASH_DUR = 0.08f
-        private const val BOUNCE_SQUASH_DUR = 0.05f
-
         private const val SKIM_SPEED = 112f
         private const val SKIM_DUR = 0.75f
         private const val SKIM_HEIGHT = 5f
@@ -199,15 +194,15 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         private const val SHAKE_INTERVAL = 0.05f
         private const val SHAKE = 0.002f
 
-        /** Frames of an orb strip: out of the slot, the pulse, the landing's squash, the blink, the swollen blink. */
-        private const val PULSE_FRAME = 2
-        private const val PULSE_FRAMES = 4
-        private const val PULSE_FRAME_DUR = 0.08f
-        private const val SQUASH_FRAME = 6
+        /**
+         * Frames of an orb strip after the [EMERGE_FRAMES]: all with the same outline and the skull in the same place, so
+         * that the ball looks rigid (owner, 2026-12-24). No code draws the strip's frames 2, 4 to 6, 9 and 10.
+         */
+        private const val FLIGHT_FRAME = 3
         private const val BLINK_FRAME = 7
-        private const val SWOLLEN_FRAME = 9
+        private const val BLINK_FRAMES = 2
         private const val BLINK_FRAME_DUR = 0.06f
-        private const val ORB_FRAMES = 11
+        private const val ORB_FRAMES = BLINK_FRAME + BLINK_FRAMES
 
         private const val BURST_FRAMES = 6
         private const val POP_FRAMES = 5
@@ -597,7 +592,15 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
     override fun defineSpritesComponent() = SpritesComponentBuilder()
         .sprite(TAG, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, DRAW_VALUE)))
         .preProcess { _, sprite -> placeOrb(sprite) }
+        .postProcess { _, sprite -> snapToPixelGrid(sprite) }
         .build()
+
+    /** Runs after the sprites system has set the draw offset: the snap must include it. */
+    private fun snapToPixelGrid(sprite: GameSprite) {
+        val px = ConstVals.GAME_PX_PER_NES_PX
+        sprite.drawOffsetX = round((sprite.x + sprite.drawOffsetX) / px) * px - sprite.x
+        sprite.drawOffsetY = round((sprite.y + sprite.drawOffsetY) / px) * px - sprite.y
+    }
 
     private fun placeOrb(sprite: GameSprite) {
         val step = (stateTime / BURST_FRAME_DUR).toInt()
@@ -628,13 +631,8 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         if (state == WilyMechBurstOrbState.FLYING) {
             val emerges = kind != WilyMechBurstOrbKind.SPLIT && stateTime < EMERGE_DUR
             if (emerges) return (stateTime / EMERGE_DUR * EMERGE_FRAMES).toInt()
-            if (touchedDown && arcTime < BOUNCE_SQUASH_DUR) return SQUASH_FRAME
-            if (touchedDown && bouncesLeft == 0) return BLINK_FRAME + blinkStep()
-            return PULSE_FRAME + (stateTime / PULSE_FRAME_DUR).toInt() % PULSE_FRAMES
+            if (!touchedDown || bouncesLeft > 0) return FLIGHT_FRAME
         }
-        if (stateTime < SQUASH_DUR && kind != WilyMechBurstOrbKind.WALL) return SQUASH_FRAME
-        return blinkStep() + if (stateTime >= fuse() - SWELL_DUR) SWOLLEN_FRAME else BLINK_FRAME
+        return BLINK_FRAME + (stateTime / BLINK_FRAME_DUR).toInt() % BLINK_FRAMES
     }
-
-    private fun blinkStep() = (stateTime / BLINK_FRAME_DUR).toInt() % 2
 }
