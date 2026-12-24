@@ -5,9 +5,10 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
  * on him. [ALTERNATING_GAPS]: a fixed curtain whose gaps move by half a step each volley. [SWEEP]: one orb after another
  * from one side to the other, and back between the first ones in hard mode.
  *
- * The other patterns lob heavy orbs that land and burst (`WilyMechBurstOrb`, [WilyMechLobs]). [LOB_PAIR]: two at once,
- * one on Mega Man and one on the other side of the room. [LOB_WALK]: a line of landings from the side away from him to
- * the other wall. [LOB_SPLITTER]: a big one on him that breaks into two more orbs, and one more aimed orb in hard mode.
+ * The other patterns lob heavy orbs that bounce across the room and burst (`WilyMechBurstOrb`, [WilyMechLobs]).
+ * [LOB_PAIR]: two at once, one on Mega Man and one on the other side of the room, which cross. [LOB_WALK]: a train that
+ * bounces from the side away from him to the other wall. [LOB_SPLITTER]: a big one on him that breaks into two more orbs,
+ * and one more aimed orb in hard mode. Each ends with shots at both walls at once, so that nobody waits high on a wall.
  */
 enum class WilyMechMouthPattern(val lobs: Boolean) {
     AIMED_FAN(lobs = false),
@@ -25,12 +26,14 @@ enum class WilyMechMouthPattern(val lobs: Boolean) {
  *
  * @param fire Shoots one orb: its angle in degrees to the right of straight down, or of the line to Mega Man when the
  * second value is true.
- * @param lob Lobs the orbs of one shot of a lob pattern: the shot's index, the count of shots, and true when the
- * pattern starts at the left wall.
+ * @param lob Lobs the floor orbs of one shot of a lob pattern: the shot's index, and true when the pattern starts at the
+ * left wall.
+ * @param lobAtWalls Lobs one orb at each wall.
  */
 class WilyMechMouthOrbs(
     private val fire: (Float, Boolean) -> Unit,
-    private val lob: (Int, Int, Boolean) -> Unit
+    private val lob: (Int, Boolean) -> Unit,
+    private val lobAtWalls: () -> Unit
 ) {
 
     companion object {
@@ -56,19 +59,28 @@ class WilyMechMouthOrbs(
         private const val SWEEP_INTERVAL = 0.2f
         private const val SWEEP_INTERVAL_HARD = 0.12f
 
-        private const val PAIRS = 2
-        private const val PAIRS_HARD = 3
-        private const val PAIR_INTERVAL = 1.5f
-        private const val PAIR_INTERVAL_HARD = 1.1f
+        private const val PAIRS = 1
+        private const val PAIR_WALL_SHOTS = 1
+        private const val PAIR_WALL_SHOTS_HARD = 2
 
-        private const val WALK_ORBS = 4
-        private const val WALK_ORBS_HARD = 5
-        private const val WALK_INTERVAL = 0.55f
-        private const val WALK_INTERVAL_HARD = 0.45f
+        private const val WALK_ORBS = 3
+        private const val WALK_ORBS_HARD = 4
+        private const val WALK_INTERVAL = 0.3f
+        private const val WALK_INTERVAL_HARD = 0.25f
+        private const val WALK_WALL_SHOTS = 1
+        private const val WALK_WALL_SHOTS_HARD = 2
 
-        private const val SPLITTER_SHOTS = 1
-        private const val SPLITTER_SHOTS_HARD = 2
-        private const val SPLITTER_INTERVAL = 1.3f
+        private const val SPLITTER_ORBS = 1
+        private const val SPLITTER_ORBS_HARD = 2
+        private const val SPLITTER_INTERVAL = 0.4f
+        private const val SPLITTER_WALL_SHOTS = 2
+
+        /**
+         * From the last floor orb to the first shot at the walls, and between two of them. The walls come last, because a
+         * floor orb lives longer: so the card ends soon after the plate has closed.
+         */
+        private const val WALL_INTERVAL = 0.8f
+        private const val WALL_INTERVAL_HARD = 0.65f
     }
 
     var active = false
@@ -111,11 +123,13 @@ class WilyMechMouthOrbs(
     /** True with no pattern set, and once the pattern's last orb left [delay] seconds ago. */
     fun spent(delay: Float) = !active || (shotsFired >= shotCount() && clock - shotTime(shotsFired - 1) >= delay)
 
-    /** The time of the mouth glow ([WilyVolleyWarmUp]); it stays bright through a sweep. */
+    /** The time of the mouth glow ([WilyVolleyWarmUp]); it stays bright through a sweep and the train of a walk. */
     fun warmUpTime(): Float {
         if (!active) return WilyVolleyWarmUp.NONE
         if (shotsFired < shotCount()) {
-            if (pattern == WilyMechMouthPattern.SWEEP && shotsFired > 0) return WilyVolleyWarmUp.LEAD
+            val inStream = pattern == WilyMechMouthPattern.SWEEP ||
+                (pattern == WilyMechMouthPattern.LOB_WALK && shotsFired < floorShotCount())
+            if (inStream && shotsFired > 0) return WilyVolleyWarmUp.LEAD
             val time = WilyVolleyWarmUp.beforeShot(shotTime(shotsFired) - clock)
             if (time != WilyVolleyWarmUp.NONE) return time
         }
@@ -127,16 +141,36 @@ class WilyMechMouthOrbs(
         WilyMechMouthPattern.AIMED_FAN -> if (firesHardVersion) FAN_VOLLEYS_HARD else FAN_VOLLEYS
         WilyMechMouthPattern.ALTERNATING_GAPS -> if (firesHardVersion) GAPS_VOLLEYS_HARD else GAPS_VOLLEYS
         WilyMechMouthPattern.SWEEP -> if (firesHardVersion) 2 * SWEEP_ORBS else SWEEP_ORBS
-        WilyMechMouthPattern.LOB_PAIR -> if (firesHardVersion) PAIRS_HARD else PAIRS
-        WilyMechMouthPattern.LOB_WALK -> if (firesHardVersion) WALK_ORBS_HARD else WALK_ORBS
-        WilyMechMouthPattern.LOB_SPLITTER -> if (firesHardVersion) SPLITTER_SHOTS_HARD else SPLITTER_SHOTS
+        WilyMechMouthPattern.LOB_PAIR ->
+            floorShotCount() + if (firesHardVersion) PAIR_WALL_SHOTS_HARD else PAIR_WALL_SHOTS
+
+        WilyMechMouthPattern.LOB_WALK ->
+            floorShotCount() + if (firesHardVersion) WALK_WALL_SHOTS_HARD else WALK_WALL_SHOTS
+
+        WilyMechMouthPattern.LOB_SPLITTER -> floorShotCount() + SPLITTER_WALL_SHOTS
     }
 
-    private fun shotTime(shot: Int) = WilyVolleyWarmUp.LEAD + shot * when (pattern) {
+    /** The shots of a lob pattern before those at the walls. */
+    private fun floorShotCount() = when (pattern) {
+        WilyMechMouthPattern.LOB_PAIR -> PAIRS
+        WilyMechMouthPattern.LOB_WALK -> if (firesHardVersion) WALK_ORBS_HARD else WALK_ORBS
+        WilyMechMouthPattern.LOB_SPLITTER -> if (firesHardVersion) SPLITTER_ORBS_HARD else SPLITTER_ORBS
+        WilyMechMouthPattern.AIMED_FAN, WilyMechMouthPattern.ALTERNATING_GAPS, WilyMechMouthPattern.SWEEP -> 0
+    }
+
+    private fun shotTime(shot: Int): Float {
+        if (!pattern.lobs) return WilyVolleyWarmUp.LEAD + shot * shotInterval()
+        val lastFloorShot = floorShotCount() - 1
+        val floorTime = minOf(shot, lastFloorShot) * shotInterval()
+        val wallInterval = if (firesHardVersion) WALL_INTERVAL_HARD else WALL_INTERVAL
+        return WilyVolleyWarmUp.LEAD + floorTime + maxOf(shot - lastFloorShot, 0) * wallInterval
+    }
+
+    private fun shotInterval() = when (pattern) {
         WilyMechMouthPattern.AIMED_FAN -> if (firesHardVersion) FAN_INTERVAL_HARD else FAN_INTERVAL
         WilyMechMouthPattern.ALTERNATING_GAPS -> if (firesHardVersion) GAPS_INTERVAL_HARD else GAPS_INTERVAL
         WilyMechMouthPattern.SWEEP -> if (firesHardVersion) SWEEP_INTERVAL_HARD else SWEEP_INTERVAL
-        WilyMechMouthPattern.LOB_PAIR -> if (firesHardVersion) PAIR_INTERVAL_HARD else PAIR_INTERVAL
+        WilyMechMouthPattern.LOB_PAIR -> 0f
         WilyMechMouthPattern.LOB_WALK -> if (firesHardVersion) WALK_INTERVAL_HARD else WALK_INTERVAL
         WilyMechMouthPattern.LOB_SPLITTER -> SPLITTER_INTERVAL
     }
@@ -164,7 +198,7 @@ class WilyMechMouthOrbs(
             }
 
             WilyMechMouthPattern.LOB_PAIR, WilyMechMouthPattern.LOB_WALK, WilyMechMouthPattern.LOB_SPLITTER ->
-                lob(shot, shotCount(), sweepSign > 0f)
+                if (shot < floorShotCount()) lob(shot, sweepSign > 0f) else lobAtWalls()
         }
     }
 

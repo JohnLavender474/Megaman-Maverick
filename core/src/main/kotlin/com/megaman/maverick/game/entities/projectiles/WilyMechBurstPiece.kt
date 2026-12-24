@@ -37,9 +37,9 @@ import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 
 /**
- * A piece of a [WilyMechBurstOrb]. It flies its [ConstKeys.DURATION], straight or, with a [ConstKeys.GRAVITY], in an
- * arc that ends on the floor, and fizzles out there, on a wall of the [ConstKeys.ROOM] or on a hit. It passes through
- * blocks, so a fist's top does not stop it.
+ * A piece of a [WilyMechBurstOrb]. It flies its [ConstKeys.DURATION], straight along the floor or a wall or, with a
+ * [ConstKeys.GRAVITY], in an arc that ends on the floor, and fizzles out there, on a wall of the [ConstKeys.ROOM] or on
+ * a hit. It passes through blocks, so a fist's top does not stop it.
  */
 class WilyMechBurstPiece(services: MegaServices) : AbstractProjectile(services, size = Size.SMALL) {
 

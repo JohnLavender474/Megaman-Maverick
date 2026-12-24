@@ -6672,13 +6672,13 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     aimed = aimed
                 )
             },
-            lob = { shot, shots, fromLeft ->
+            lob = { shot, fromLeft ->
                 lobMouthOrbs(
                     shot = shot,
-                    shots = shots,
                     fromLeft = fromLeft
                 )
-            }
+            },
+            lobAtWalls = { lobMouthOrbsAtWalls() }
         )
         private var mouthCards = 0
 
@@ -7786,32 +7786,28 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             )
         }
 
-        /** One shot of a lob pattern ([WilyMechMouthPattern]); an aimed orb takes Mega Man's place at the shot. */
-        private fun lobMouthOrbs(shot: Int, shots: Int, fromLeft: Boolean) {
+        /** One floor shot of a lob pattern ([WilyMechMouthPattern]); an aimed orb takes Mega Man's place at the shot. */
+        private fun lobMouthOrbs(shot: Int, fromLeft: Boolean) {
             val playerX = WilyMechFistMotion.toArtX(
                 room = room,
                 gameX = targetPlayer.body.getCenter().x
             )
             if (mouthOrbs.pattern == WilyMechMouthPattern.LOB_WALK) {
-                lobMouthOrb(
+                lobMouthOrbOnFloor(
                     kind = WilyMechBurstOrbKind.LOBBED,
-                    artX = WilyMechLobs.walkX(
-                        orb = shot,
-                        orbs = shots,
-                        fromLeft = fromLeft
-                    )
+                    artX = WilyMechLobs.walkX(fromLeft)
                 )
                 return
             }
             val splitter = mouthOrbs.pattern == WilyMechMouthPattern.LOB_SPLITTER
-            lobMouthOrb(
+            lobMouthOrbOnFloor(
                 kind = if (splitter && shot == 0) WilyMechBurstOrbKind.BIG else WilyMechBurstOrbKind.LOBBED,
                 artX = WilyMechLobs.pairX(
                     playerX = playerX,
                     second = false
                 )
             )
-            if (!splitter) lobMouthOrb(
+            if (!splitter) lobMouthOrbOnFloor(
                 kind = WilyMechBurstOrbKind.LOBBED,
                 artX = WilyMechLobs.pairX(
                     playerX = playerX,
@@ -7820,18 +7816,62 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             )
         }
 
-        private fun lobMouthOrb(kind: WilyMechBurstOrbKind, artX: Float) {
+        /** One orb at each wall, at Mega Man's height at the shot ([WilyMechLobs.wallY]). */
+        private fun lobMouthOrbsAtWalls() {
+            val artY = WilyMechLobs.wallY(
+                WilyMechFistMotion.toArtY(
+                    room = room,
+                    gameY = targetPlayer.body.getCenter().y
+                )
+            )
+            lobMouthOrbAtWall(
+                left = true,
+                artY = artY
+            )
+            lobMouthOrbAtWall(
+                left = false,
+                artY = artY
+            )
+        }
+
+        private fun lobMouthOrbAtWall(left: Boolean, artY: Float) {
+            val kind = WilyMechBurstOrbKind.WALL
+            lobMouthOrb(
+                kind = kind,
+                target = WilyMechFistMotion.toGame(
+                    room = room,
+                    artX = WilyMechLobs.wallX(
+                        left = left,
+                        radius = kind.radius
+                    ),
+                    artY = artY,
+                    out = GameObjectPools.fetch(Vector2::class)
+                ),
+                bouncesRight = left
+            )
+        }
+
+        private fun lobMouthOrbOnFloor(kind: WilyMechBurstOrbKind, artX: Float) {
             val px = ConstVals.GAME_PX_PER_NES_PX
+            lobMouthOrb(
+                kind = kind,
+                target = GameObjectPools.fetch(Vector2::class).set(
+                    room.getX() + artX * px,
+                    WilyCapsuleWalkGait.baseFloorY(groundBlocks) + kind.radius * px
+                ),
+                bouncesRight = WilyMechLobs.bouncesRight(artX)
+            )
+        }
+
+        private fun lobMouthOrb(kind: WilyMechBurstOrbKind, target: Vector2, bouncesRight: Boolean) {
             val orb = MegaEntityFactory.fetch(WilyMechBurstOrb::class)!!
             orb.spawn(
                 props(
                     ConstKeys.OWNER pairTo this@WilyFinalBoss,
                     ConstKeys.TYPE pairTo kind,
                     ConstKeys.POSITION pairTo mouthCenter(GameObjectPools.fetch(Vector2::class)),
-                    ConstKeys.TARGET pairTo GameObjectPools.fetch(Vector2::class).set(
-                        room.getX() + artX * px,
-                        WilyCapsuleWalkGait.baseFloorY(groundBlocks) + kind.radius * px
-                    ),
+                    ConstKeys.TARGET pairTo target,
+                    ConstKeys.RIGHT pairTo bouncesRight,
                     ConstKeys.ROOM pairTo room,
                     ConstKeys.CULL_OUT_OF_BOUNDS pairTo false
                 )
