@@ -10,6 +10,7 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
  * bounces from the side away from him to the other wall. [LOB_SPLITTER]: a big one on him that breaks into two more orbs,
  * and one more aimed orb in hard mode. Each ends with shots at both walls at once, so that nobody waits high on a wall.
  *
+ * [LOB_TAUNT] is one orb to the side of the room away from Mega Man, in some of the taunts, with no shots at the walls.
  * [ELECTRIC_AND_FAN] has its own card: an electric orb (`WilyMechElectricOrb`) and a volley of the [AIMED_FAN] take turns.
  */
 enum class WilyMechMouthPattern(val lobs: Boolean) {
@@ -19,6 +20,7 @@ enum class WilyMechMouthPattern(val lobs: Boolean) {
     LOB_PAIR(lobs = true),
     LOB_WALK(lobs = true),
     LOB_SPLITTER(lobs = true),
+    LOB_TAUNT(lobs = true),
     ELECTRIC_AND_FAN(lobs = false)
 }
 
@@ -82,6 +84,8 @@ class WilyMechMouthOrbs(
         private const val SPLITTER_ORBS_HARD = 2
         private const val SPLITTER_INTERVAL = 0.4f
         private const val SPLITTER_WALL_SHOTS = 2
+
+        private const val TAUNT_ORBS = 1
 
         /**
          * From the last floor orb to the first shot at the walls, and between two of them. The walls come last, because a
@@ -190,7 +194,7 @@ class WilyMechMouthOrbs(
             floorShotCount() + if (firesHardVersion) WALK_WALL_SHOTS_HARD else WALK_WALL_SHOTS
 
         WilyMechMouthPattern.LOB_SPLITTER -> floorShotCount() + SPLITTER_WALL_SHOTS
-
+        WilyMechMouthPattern.LOB_TAUNT -> floorShotCount()
         WilyMechMouthPattern.ELECTRIC_AND_FAN -> electricShots
     }
 
@@ -201,6 +205,7 @@ class WilyMechMouthOrbs(
         WilyMechMouthPattern.LOB_PAIR -> PAIRS
         WilyMechMouthPattern.LOB_WALK -> if (firesHardVersion) WALK_ORBS_HARD else WALK_ORBS
         WilyMechMouthPattern.LOB_SPLITTER -> if (firesHardVersion) SPLITTER_ORBS_HARD else SPLITTER_ORBS
+        WilyMechMouthPattern.LOB_TAUNT -> TAUNT_ORBS
         WilyMechMouthPattern.AIMED_FAN, WilyMechMouthPattern.ALTERNATING_GAPS, WilyMechMouthPattern.SWEEP,
         WilyMechMouthPattern.ELECTRIC_AND_FAN -> 0
     }
@@ -217,7 +222,7 @@ class WilyMechMouthOrbs(
         WilyMechMouthPattern.AIMED_FAN -> if (firesHardVersion) FAN_INTERVAL_HARD else FAN_INTERVAL
         WilyMechMouthPattern.ALTERNATING_GAPS -> if (firesHardVersion) GAPS_INTERVAL_HARD else GAPS_INTERVAL
         WilyMechMouthPattern.SWEEP -> if (firesHardVersion) SWEEP_INTERVAL_HARD else SWEEP_INTERVAL
-        WilyMechMouthPattern.LOB_PAIR -> 0f
+        WilyMechMouthPattern.LOB_PAIR, WilyMechMouthPattern.LOB_TAUNT -> 0f
         WilyMechMouthPattern.LOB_WALK -> if (firesHardVersion) WALK_INTERVAL_HARD else WALK_INTERVAL
         WilyMechMouthPattern.LOB_SPLITTER -> SPLITTER_INTERVAL
         WilyMechMouthPattern.ELECTRIC_AND_FAN -> electricInterval
@@ -241,7 +246,8 @@ class WilyMechMouthOrbs(
                 fire(sweepSign * angle, false)
             }
 
-            WilyMechMouthPattern.LOB_PAIR, WilyMechMouthPattern.LOB_WALK, WilyMechMouthPattern.LOB_SPLITTER ->
+            WilyMechMouthPattern.LOB_PAIR, WilyMechMouthPattern.LOB_WALK, WilyMechMouthPattern.LOB_SPLITTER,
+            WilyMechMouthPattern.LOB_TAUNT ->
                 if (shot < floorShotCount()) lob(shot, sweepSign > 0f) else lobAtWalls()
 
             WilyMechMouthPattern.ELECTRIC_AND_FAN ->

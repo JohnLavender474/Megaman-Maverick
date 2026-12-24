@@ -441,6 +441,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private val flightEnd = Vector2()
     private val returnPath = WilyMechFistReturn()
 
+    /** True when the way home ends at the moved-away place, not at rest ([chooseHome]). */
+    var returnsAway = false
+        private set
+
     /** Seconds in [state] before the fist leaves its place, in the states of a move that is no attack. */
     private var moveDelay = 0f
 
@@ -726,6 +730,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         holdsStuck = false
         slamsBesidePunch = false
         punchedOverhead = false
+        returnsAway = false
         turnLeft = 0f
         pace = 1f
         diveLandingLeft = 0f
@@ -826,12 +831,12 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     }
 
     /**
-     * Starts a slam from rest: the fist draws back, turns knuckles down as it rises, tracks Mega Man, holds (the aim
-     * locks), slams into the floor under it and sticks there. [besidePunch] is for the slam while the other fist
-     * punches: it lands clear of that fist's ways and stays stuck until [releaseStuck].
+     * Starts a slam from rest or from the moved-away place: the fist draws back, turns knuckles down as it rises,
+     * tracks Mega Man, holds (the aim locks), slams into the floor under it and sticks there. [besidePunch] is for the
+     * slam while the other fist punches: it lands clear of that fist's ways and stays stuck until [releaseStuck].
      */
     fun slam(besidePunch: Boolean) {
-        check(state == WilyMechFistState.REST) { "$TAG: slam() in state $state; a fist slams only from rest" }
+        check(isFree()) { "$TAG: slam() in state $state; a fist slams only from rest or from its moved-away place" }
         holdsStuck = besidePunch
         slamsBesidePunch = besidePunch
         drawBackFrom(
@@ -851,7 +856,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
      * [stuckDuration].
      */
     fun ram(kind: WilyMechRamKind, stuckDuration: Float) {
-        check(canRam()) { "$TAG: ram() in state $state; a fist rams only from rest or from its moved-away place" }
+        check(isFree()) { "$TAG: ram() in state $state; a fist rams only from rest or from its moved-away place" }
         holdsStuck = false
         punchedOverhead = false
         ramStuckDuration = stuckDuration
@@ -869,11 +874,12 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     }
 
     /**
-     * Starts the palm attack from rest ([WilyMechPalm]): the draw-back, the turn, the flight to the hover place at the
-     * fist's own wall, the open hand whose eye shoots [shots] orbs and takes hits, and the way back.
+     * Starts the palm attack from rest or from the moved-away place ([WilyMechPalm]): the draw-back, the turn, the
+     * flight to the hover place at the fist's own wall, the open hand whose eye shoots [shots] orbs and takes hits, and
+     * the way back.
      */
     fun palmAttack(shots: Int) {
-        check(state == WilyMechFistState.REST) { "$TAG: palmAttack() in state $state; it starts only from rest" }
+        check(isFree()) { "$TAG: palmAttack() in state $state; it starts only from rest or from the moved-away place" }
         palm.start(
             shots = shots,
             inHardMode = services.gameState.hardMode
@@ -889,7 +895,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         state = WilyMechFistState.PALM
     }
 
-    fun canRam() = state == WilyMechFistState.REST || state == WilyMechFistState.AWAY
+    /** True at rest and at the moved-away place: a ram, a slam and the palm attack start from both. */
+    fun isFree() = state == WilyMechFistState.REST || state == WilyMechFistState.AWAY
 
     /** The stuck fist stays where it is, with no rattle, until [releaseStuck]. */
     fun holdStuck() {
@@ -905,11 +912,11 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     }
 
     /**
-     * The resting fist moves up and out of its wall, so that a punch from the other side has the whole wall.
+     * The free fist moves up and out of its wall, so that a punch from the other side has the whole wall.
      * [forSortie]: it stays nearer to the wall, clear of the head that shakes and leaves its dock.
      */
     fun moveAway(forSortie: Boolean = false) {
-        check(state == WilyMechFistState.REST) { "$TAG: moveAway() in state $state" }
+        check(isFree()) { "$TAG: moveAway() in state $state" }
         awayX = if (forSortie) WilyMechFistMotion.SORTIE_AWAY_X else WilyMechFistMotion.MOVE_AWAY_X
         drawBackFrom(
             x = mirrorX(awayX),
@@ -923,15 +930,28 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /** A fist that moved away returns to its rest place. */
     fun returnToRest() {
-        if (state == WilyMechFistState.MOVE_AWAY || state == WilyMechFistState.AWAY) startReturn()
+        if (state != WilyMechFistState.MOVE_AWAY && state != WilyMechFistState.AWAY) return
+        returnsAway = false
+        startReturn()
+    }
+
+    /** Sets where the next way home ends: at the moved-away place ([away]) or at rest. One that has started stays. */
+    fun chooseHome(away: Boolean) {
+        if (state != WilyMechFistState.RETURN) returnsAway = away
     }
 
     /** True while the fist is out of the space of its wall: moved away, or not on its side's wall at all. */
     fun clearOfWall() = state == WilyMechFistState.AWAY
 
-    /** Seconds until a fist on its way home is at rest; 0 for one that is not on its way. */
-    fun timeToRest() =
-        if (state == WilyMechFistState.RETURN) maxOf(0f, moveDelay + returnPath.duration() - stateTime) else 0f
+    /**
+     * The most seconds until a fist on its way home is there; 0 for one that is not on its way. A rider can slow it
+     * down ([pace]), so with one all the time that it may still lose counts.
+     */
+    fun timeToHome(): Float {
+        if (state != WilyMechFistState.RETURN) return 0f
+        val wait = if (block.ridden || pace < 1f) maxOf(0f, MAX_RIDER_WAIT - riderWait) else 0f
+        return maxOf(0f, moveDelay + returnPath.duration() - stateTime) + wait
+    }
 
     /** True once the eye of the palm attack goes in: the fist is no threat until its next command. */
     fun closesPalm() = state == WilyMechFistState.PALM && palm.beat > WilyMechPalmBeat.WATCH
@@ -1076,7 +1096,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                     out = center
                 )
                 if (arrived) {
-                    arriveAt(WilyMechFistState.REST)
+                    arriveAt(if (returnsAway) WilyMechFistState.AWAY else WilyMechFistState.REST)
                     services.audio.playSound(SoundAsset.WILY_FIST_HOME_SOUND, false)
                 }
             }
@@ -1619,10 +1639,11 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             x = restX(),
             y = WilyMechFistMotion.REST_Y
         )
+        if (returnsAway) awayX = WilyMechFistMotion.MOVE_AWAY_X
         returnPath.start(
             from = drawnBackPlace,
-            toX = restX(),
-            toY = WilyMechFistMotion.REST_Y,
+            toX = if (returnsAway) mirrorX(awayX) else restX(),
+            toY = if (returnsAway) WilyMechFistMotion.MOVE_AWAY_Y else WilyMechFistMotion.REST_Y,
             route = returnRoute
         )
         state = WilyMechFistState.RETURN

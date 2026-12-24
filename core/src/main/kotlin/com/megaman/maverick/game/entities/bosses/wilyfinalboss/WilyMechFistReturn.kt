@@ -5,7 +5,7 @@ import com.megaman.maverick.game.ConstVals
 import kotlin.math.abs
 
 /**
- * Where a fist comes home from: a place near its rest place ([STRAIGHT]), the far wall, or the ground.
+ * Where a fist comes home from: a place near its home ([STRAIGHT]), the far wall, or the ground.
  * [FROM_WALL_UNDER_CEILING] is the way from the wall over another fist that comes home at the same time.
  */
 enum class WilyMechFistReturnRoute { STRAIGHT, FROM_WALL, FROM_WALL_UNDER_CEILING, FROM_GROUND }
@@ -16,13 +16,18 @@ enum class WilyMechFistReturnRoute { STRAIGHT, FROM_WALL, FROM_WALL_UNDER_CEILIN
  * [WilyMechFistMotion.CROSSING_CENTER_Y] and comes down at 45 degrees to its rest place, with rounded corners. From the
  * ground it climbs straight up; from a wall at 45 degrees, so that its knuckles do not drag through the wall. From a
  * landing near its rest place it climbs only as high as the way down needs. Under the ceiling it crosses at the height of
- * a moved-away fist, and comes down along its own wall as that one does.
+ * a moved-away fist, and comes down along its own wall as that one does. The home of a fist can also be its moved-away
+ * place, for a card that starts from there: then it climbs to it on its own side of the room.
  */
 class WilyMechFistReturn {
 
     companion object {
         /** Art px per second at its fastest: a return across the room takes about 1.6 s. */
         private const val SPEED = 13f * ConstVals.PPM / ConstVals.GAME_PX_PER_NES_PX
+
+        /** From the moved-away place to the rest place: down, and to the wall. */
+        private const val REST_DROP = WilyMechFistMotion.REST_Y - WilyMechFistMotion.MOVE_AWAY_Y
+        private const val REST_SHIFT = WilyMechFistMotion.MOVE_AWAY_X - WilyMechFistMotion.REST_X
 
         /** A corner is rounded from this many art px before it to as many after it. */
         private const val CORNER_LEG = 24f
@@ -42,7 +47,17 @@ class WilyMechFistReturn {
             val towardHome = if (toX < from.x) -1f else 1f
             val crossingY = WilyMechFistMotion.MOVE_AWAY_Y
             points[1].set(from.x + towardHome * (from.y - crossingY), crossingY)
-            points[2].set(toX - towardHome * (WilyMechFistMotion.MOVE_AWAY_X - WilyMechFistMotion.REST_X), crossingY)
+            points[2].set(
+                toX - towardHome * maxOf(0f, toY - crossingY) / REST_DROP * REST_SHIFT,
+                crossingY
+            )
+        } else if (toY < WilyMechFistMotion.CROSSING_CENTER_Y) {
+            val towardHome = if (toX < from.x) -1f else 1f
+            val crossingY = WilyMechFistMotion.CROSSING_CENTER_Y
+            val climbX = if (route == WilyMechFistReturnRoute.FROM_WALL) towardHome * (from.y - crossingY) else 0f
+            val rise = minOf(crossingY - toY, abs(toX - from.x - climbX))
+            points[1].set(from.x + climbX, crossingY)
+            points[2].set(toX - towardHome * rise, crossingY)
         } else {
             val towardHome = if (toX < from.x) -1f else 1f
             val drop = minOf(toY - WilyMechFistMotion.CROSSING_CENTER_Y, abs(toX - from.x))
