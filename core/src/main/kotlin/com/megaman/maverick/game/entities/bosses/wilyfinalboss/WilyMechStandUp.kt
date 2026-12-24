@@ -6,18 +6,32 @@ import com.megaman.maverick.game.entities.hazards.WilyCapsuleBarrel
 import kotlin.math.sqrt
 
 /**
- * The timeline of the phase 2 to 3 transition, in seconds from its start: the capsule drifts to the dock, the mech
+ * The timeline of the phase 2 to 3 transition, in seconds from its start: the capsule drifts to the dock, and on the way
+ * the mech's jaw plate comes up and shuts over Dr. Wily ([PLATE_SHUT_TIME]), where it stays; the mech
  * rises in 3 heaves (lying silhouette to standing in shadow), the capsule docks and its broken barrels blink in whole,
  * the light levels step up to lit with the reactor's glow and a white screen flash, the fists smash the room flat (the
- * two arena platforms, the bumps of the floor and the wall steps) and return to rest, and the jaw plate closes. Nothing
- * in it hurts: the boss and the fists keep every fixture off until [END]. The fists stay dormant in the lit mech, also
- * for the smash, and power on while the plate closes ([FIST_POWER_ON_TIME]).
+ * two arena platforms, the bumps of the floor and the wall steps) and return to rest. The capsule and its barrels hurt
+ * on contact and bounce every shot all the time (owner, 2026-12-24); no shot costs them health. The fists hurt nobody
+ * until [END]: they stay dormant in the lit mech, also for the smash, and power on last ([FIST_POWER_ON_TIME]).
  */
 object WilyMechStandUp {
 
+    /**
+     * The capsule hurts while it drifts, so its way is one that Mega Man can keep clear of: first to the middle of the
+     * room ([driftXRatio]), then up or down to the dock ([driftYRatio]). So a capsule that starts low comes out from
+     * under a platform before it rises, and never sweeps who stands on one. Both parts start slowly, and from the
+     * side walls the way to the middle stays slower than his run (6 tiles/s).
+     */
+    const val DRIFT_X_DUR = 1.2f
+    const val DRIFT_Y_START = 0.7f
     const val DRIFT_DUR = 2f
 
     const val RISE_START = 0.5f
+
+    /** The jaw plate leaves the rising mech and flies up to the capsule, which still drifts; from its shut it rides on it. */
+    const val PLATE_UP_START = RISE_START
+    const val PLATE_SHUT_TIME = PLATE_UP_START + 0.8f
+
     const val HEAVES = 3
     const val HEAVE_DUR = 1f
     const val RISE_END = RISE_START + HEAVES * HEAVE_DUR
@@ -82,18 +96,22 @@ object WilyMechStandUp {
     val PLATFORM_HIT_TIME = SMASH_FALL_START +
         SMASH_FALL_DUR * sqrt((SMASH_PLATFORM_Y - SMASH_HOVER_Y) / (SMASH_FLOOR_Y - SMASH_HOVER_Y))
 
-    const val PLATE_CLOSE_TIME = SMASH_END
-
-    const val END = PLATE_CLOSE_TIME + 0.5f
+    const val END = SMASH_END + 0.5f
 
     /** The start of the fists' power-on beat ([WilyMechFistPowerOn]): it ends, and the fists are live, at [END]. */
     const val FIST_POWER_ON_TIME = END - WilyMechFistPowerOn.STAND_UP_DUR
 
-    /** The capsule's way from where phase 2 ended to the dock, 0 to 1, eased in and out. */
-    fun driftRatio(time: Float): Float {
-        val t = (time / DRIFT_DUR).coerceIn(0f, 1f)
-        return t * t * (3f - 2f * t)
-    }
+    /** The capsule's way across from where phase 2 ended to the dock, 0 to 1, eased in and out. */
+    fun driftXRatio(time: Float) = eased((time / DRIFT_X_DUR).coerceIn(0f, 1f))
+
+    /** The capsule's way up or down to the dock, as [driftXRatio]. */
+    fun driftYRatio(time: Float) = eased(((time - DRIFT_Y_START) / (DRIFT_DUR - DRIFT_Y_START)).coerceIn(0f, 1f))
+
+    /** The jaw plate's way from the mech, where it hangs open, to its shut place on the capsule, 0 to 1. */
+    fun plateUpRatio(time: Float) =
+        eased(((time - PLATE_UP_START) / (PLATE_SHUT_TIME - PLATE_UP_START)).coerceIn(0f, 1f))
+
+    fun plateShut(time: Float) = time >= PLATE_SHUT_TIME
 
     /** The start time of heave [index] (0 to [HEAVES] - 1): each one shakes the camera. */
     fun heaveStart(index: Int) = RISE_START + index * HEAVE_DUR

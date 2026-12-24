@@ -81,7 +81,8 @@ import com.megaman.maverick.game.world.body.setReceiver
  * In phase 3 the barrels draw on the docked capsule, respawn too, and take hits as in phase 2 (owner, 2026-12-22): a
  * whole barrel's shields bounce shots (an axe and a moon scythe cut through, a charged shot bursts) and cost it health,
  * docked, in the sortie or in a taunt, with the jaw plate open or closed. A broken stub has no shield, and the damagers, whole or
- * stub, hurt on contact ([WilyFinalBoss.capsuleBarrelDamagersOn]). The stand-up has neither shields nor damagers. A
+ * stub, hurt on contact ([WilyFinalBoss.capsuleBarrelDamagersOn]). In the stand-up the barrels hurt and bounce shots
+ * too, but no shot costs them health, so an axe and a moon scythe bounce as well (owner, 2026-12-24). A
  * break in phase 3 only changes Wily's face ([WilyFinalBoss.onCapsuleBarrelBroken]).
  *
  * The fight of phase 3 starts with whole barrels (owner, 2026-12-23: "The barrels should always become fixed at the
@@ -135,10 +136,12 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
          * True when an axe or a moon scythe at [shot] passes [shieldFixture] by: a shield of a barrel, and also a shield
          * of the capsule while the shot touches a shield box of a barrel, since the capsule's boxes meet the barrel's
          * (the skull's rows over a barrel and next to its inner end) and a shot as big as a tile touches both at once.
+         * Never in the stand-up of phase 3: a barrel takes no hit there, so a cut would show no reaction.
          */
         fun cutsThrough(shieldFixture: IFixture, shot: IGameShape2D): Boolean {
             val entity = shieldFixture.getEntity()
-            return entity is WilyCapsuleBarrel || (entity is WilyFinalBoss && entity.capsuleBarrelTouches(shot))
+            if (entity is WilyCapsuleBarrel) return entity.owner?.standUpShown() != true
+            return entity is WilyFinalBoss && !entity.standUpShown() && entity.capsuleBarrelTouches(shot)
         }
 
         private const val SIDE_PREFIX = "phase_2/barrel/"
@@ -334,8 +337,8 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
 
     /**
      * The stand-up of phase 3 shows the new barrel of a broken one at [time] seconds into the blink: the blink of the
-     * fight (same steps, [BLINK_IN_DURATION]), whatever the broken time was, with no wait for a player. A barrel that
-     * is not broken shows nothing until [completeMend]. The boss sets the time each tick.
+     * fight (same steps, [BLINK_IN_DURATION]), whatever the broken time was, with no wait for a player: the blink warns,
+     * and nobody can stand at the docked capsule. A barrel that is not broken shows nothing until [completeMend]. The boss sets the time each tick.
      */
     fun mendBlink(time: Float) {
         if (!broken) return

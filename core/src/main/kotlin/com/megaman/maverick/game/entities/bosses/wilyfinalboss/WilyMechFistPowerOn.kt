@@ -26,7 +26,7 @@ object WilyMechFistPowerOn {
     private const val SWEEP_FRAME_DUR = 0.06f
     const val SWEEP_DUR = SWEEP_FRAMES * SWEEP_FRAME_DUR
 
-    /** The length of the beat at the end of the stand-up: the time that the jaw plate takes to close. */
+    /** The length of the beat at the end of the stand-up, once the fists are back at rest. */
     const val STAND_UP_DUR = 0.5f
 
     private const val SPUTTER_INTERVAL = 0.04f

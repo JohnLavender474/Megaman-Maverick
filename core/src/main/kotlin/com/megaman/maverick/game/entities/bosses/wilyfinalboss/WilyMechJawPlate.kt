@@ -22,7 +22,10 @@ class WilyMechJawPlate {
             "phase_3/mech/jaw_plate/open_damage1",
             "phase_3/mech/jaw_plate/open_damage2"
         )
-        /** The plate hanging open in the light levels of the stand-up ([WilyMechStandUp.lightFrame]), one frame each. */
+        /**
+         * The plate in the light levels of the stand-up ([WilyMechStandUp.lightFrame]), one frame each, all drawn at the
+         * drop of [OPEN_FRAME]; the last one (lit) has its rails out.
+         */
         const val LIGHT_REGION = "phase_3/mech/jaw_plate/light"
         const val LIGHT_FRAMES = 5
 
@@ -109,7 +112,7 @@ class WilyMechJawPlate {
         time = 0f
     }
 
-    /** Closes the plate from open (the end of the stand-up): the close frames, then closed. */
+    /** Closes the plate from open: the close frames, then closed. */
     fun close() {
         phase = WilyMechJawPlatePhase.CLOSE
         time = 0f
