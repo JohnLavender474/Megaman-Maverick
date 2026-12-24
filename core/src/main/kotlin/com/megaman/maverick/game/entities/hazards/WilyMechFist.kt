@@ -124,7 +124,7 @@ enum class WilyMechFistState {
  * flame and have no flame damage. A solid fist that squeezes Mega Man hurts him once, and he passes through it
  * ([WilyMechFistBlock]); the flame still reaches him. A stuck fist never hurts ([crush]): one in a
  * wall is a platform, one in the floor a block on all sides ([blockShape]). It rattles for
- * [PULL_OUT_DUR] before it pulls out, and then its top gives way under a rider ([carriesNobody]). A hit
+ * [PULL_OUT_DUR] before it pulls out, and then it takes a rider along. A hit
  * and a pull-out throw dust and chunks, and rubble lies around the stuck fist
  * ([WilyMechFistRubble], which this fist spawns and tells; [hitSurface]). A fist whose health runs out [explode]s, and
  * so does one that the boss defeats (its own [WilyMechFistExplosion], which outlives it); a plain `destroy()` is
@@ -138,8 +138,8 @@ enum class WilyMechFistState {
  * flame hurts, its metal does not, and it is no block, so that nobody is wedged behind it.
  *
  * The fist's own body tells where it goes next, with no marker at the place. A fist that changes its place with no
- * attack first draws back from its way ([drawBackFrom]), then starts slowly, and its top gives way under a rider
- * ([carriesNobody]); it hurts on the way as any blue fist does.
+ * attack first draws back from its way ([drawBackFrom]), then starts slowly. It carries a rider along, slows down where
+ * he has no room while he slips off its end ([pace]), and hurts nobody, not by a squeeze either ([changesPlace]).
  * Its rocket is cut from the draw-back until it arrives ([rocketCut]): the flame points straight back from the
  * knuckles, so in these moves its thrust would be wrong and would lead the fist. A fist that comes home from a wall or
  * the ground goes over the heads of the players on the floor ([WilyMechFistReturn]).
@@ -270,11 +270,18 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         /**
          * The turn of a fist from down to side, as it pulls out of the floor after a slam or a dive: 0.08 s of blink in
          * the side pose, which is 5.5 art px wider per side, and neither solid nor harmful, so that the wider body is
-         * solid only once its picture has shown. A turn from side to down, as a slam starts to rise and at the start of
+         * solid only once its picture has shown; only its one-way top goes on
+         * carrying a rider ([turnBounds]). A turn from side to down, as a slam starts to rise and at the start of
          * a dive's hold, is the same. The fist's top stays at its height in each turn ([turnTo]).
          */
         private const val TURN_DUR = 0.08f
         private const val TURN_BLINK_INTERVAL = 0.04f
+
+        /** A fist that slowed down for a rider ([pace]) is at its full speed again in this time. */
+        private const val PACE_RECOVER_DUR = 0.15f
+
+        /** The longest time that a fist waits for riders in one state: then it goes on, and they pass through it. */
+        private const val MAX_RIDER_WAIT = 1f
 
         /**
          * The shake of a destroyed fist ([explode]), on both axes: stronger than a hit's first step and shorter than
@@ -351,6 +358,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private set(value) {
             field = value
             stateTime = 0f
+            riderWait = 0f
         }
     var lane = WilyMechFistLane.HIGH
         private set
@@ -373,16 +381,16 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     val stuckInFloor: Boolean
         get() = state == WilyMechFistState.STUCK && pose == WilyMechFistPose.DOWN
 
+    /** The fist turns upright for the palm attack: a rider slips off its top as it tips. */
+    val tipsRiders: Boolean
+        get() = state == WilyMechFistState.PALM && palm.beat == WilyMechPalmBeat.TURN
+
     /**
-     * True on a way that would carry a rider into the ceiling, a wall or the head, though the fist does not attack: the
-     * top gives way once the fist has drawn back or pulled out.
+     * The share of its speed that a fist has while it changes its place: under 1 while a rider has no room over his
+     * head ([WilyMechFistBlock.riderRoom]) and slips off.
      */
-    val carriesNobody: Boolean
-        get() = when (state) {
-            WilyMechFistState.MOVE_AWAY, WilyMechFistState.RISE_TRACK, WilyMechFistState.LINE_UP -> !waitsToMove()
-            WilyMechFistState.RETURN -> returnRoute != WilyMechFistReturnRoute.STRAIGHT
-            else -> false
-        }
+    var pace = 1f
+        private set
 
     /** Only the eye in the open palm takes hits. */
     override val invincible: Boolean
@@ -401,6 +409,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     /** Seconds in [state]: its setter starts it again. */
     private var stateTime = 0f
 
+    /** Seconds in [state] that the fist has lost to riders ([pace]). */
+    private var riderWait = 0f
+
     /** Where the fist is without its wind-up; it follows Mega Man, then [aimPlace] once the aim is locked. */
     private val aim = Vector2()
     private val aimVelocity = Vector2()
@@ -410,7 +421,6 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private val course = Vector2()
     private val flightEnd = Vector2()
     private val returnPath = WilyMechFistReturn()
-    private var returnRoute = WilyMechFistReturnRoute.STRAIGHT
 
     /** Seconds in [state] before the fist leaves its place, in the states of a move that is no attack. */
     private var moveDelay = 0f
@@ -436,6 +446,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /** Seconds left of a turn between side and down ([TURN_DUR]): in a slam's rise, a dive's lock or a return. */
     private var turnLeft = 0f
+
+    /** How much lower the top of the block is in the new pose than before the turn, in art px. */
+    private var turnTopDrop = 0f
 
     /** Seconds left of the sputter of the rocket after the fist came to its rest or its moved-away place. */
     private var relightLeft = 0f
@@ -667,6 +680,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         slamsBesidePunch = false
         punchedOverhead = false
         turnLeft = 0f
+        pace = 1f
         relightLeft = 0f
         moveDelay = 0f
         clock = 0f
@@ -880,9 +894,11 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         clock += delta
         smoke.update(delta)
         damageBlinkTimer.update(delta)
-        stateTime += delta
+        updatePace(delta)
+        val moveDelta = delta * pace
+        stateTime += moveDelta
         val ignitedBefore = ignited()
-        stateTimer.update(delta)
+        stateTimer.update(moveDelta)
         if (ignited() && !ignitedBefore) services.audio.playSound(SoundAsset.WILY_FIST_LAUNCH_SOUND, false)
         if (turnLeft > 0f) turnLeft = maxOf(0f, turnLeft - delta)
         if (relightLeft > 0f) relightLeft = maxOf(0f, relightLeft - delta)
@@ -943,7 +959,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             }
 
             WilyMechFistState.RISE_TRACK -> {
-                riseAndTrack(delta)
+                riseAndTrack(moveDelta)
                 if (stateTimer.isFinished()) {
                     course.set(0f, 1f)
                     goTo(
@@ -969,7 +985,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             WilyMechFistState.SLAM ->
                 if (fly(tilesPerSecond = SLAM_SPEED, delta = delta)) stick(FLOOR_STUCK_DUR)
 
-            WilyMechFistState.LINE_UP -> lineUpRam(delta)
+            WilyMechFistState.LINE_UP -> lineUpRam(moveDelta)
 
             WilyMechFistState.RAM_HOLD -> {
                 followAimPlace(
@@ -1010,6 +1026,16 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         }
         placeBody()
         applyFixtures()
+    }
+
+    /** The fist slows down at once as the room over a rider runs out, and speeds up again softly. */
+    private fun updatePace(delta: Float) {
+        if (!changesPlace() || riderWait >= MAX_RIDER_WAIT) {
+            pace = 1f
+            return
+        }
+        pace = minOf(pace + delta / PACE_RECOVER_DUR, 1f, block.riderRoom)
+        riderWait += (1f - pace) * delta
     }
 
     /** The hand opens, closes and turns about its center, so no change of the pose moves the fist. */
@@ -1168,8 +1194,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private fun turnTo(pose: WilyMechFistPose) {
         if (pose == this.pose) return
         val drop = WilyMechFistMotion.DOWN_CENTER_DROP
+        val topBefore = blockTopY()
         center.y += if (pose == WilyMechFistPose.DOWN) drop else -drop
         this.pose = pose
+        turnTopDrop = blockTopY() - topBefore
         turnLeft = TURN_DUR
     }
 
@@ -1226,7 +1254,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /**
      * The rise of a slam goes straight up, and the fist turns knuckles down once the longer pose clears a standing Mega
-     * Man. It starts to track him only over the reach of his jump, so that it never comes at him from the side.
+     * Man. It starts to track him only over the reach of his jump, so that it never comes at him from the side. With a
+     * rider it stays where it is ([trackX]), or it would run after him, who moves along with it, to the wall.
      */
     private fun riseAndTrack(delta: Float) {
         if (pose == WilyMechFistPose.SIDE && aim.y <= WilyMechFistMotion.SLAM_TURN_CENTER_Y) {
@@ -1339,13 +1368,17 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         gameX = targetPlayer.body.getCenter().x
     )
 
-    /** Mega Man's x in art px, between the walls, or clear of the punch fist: the slam tracks him. */
+    /**
+     * Mega Man's x in art px, between the walls, or clear of the punch fist: the slam tracks him. While somebody rides
+     * the fist, its own x.
+     */
     private fun trackX(): Float {
+        val x = if (block.ridden) aim.x else playerArtX()
         if (!slamsBesidePunch)
-            return playerArtX().coerceIn(WilyMechFistMotion.SLAM_MIN_X, WilyMechFistMotion.SLAM_MAX_X)
+            return x.coerceIn(WilyMechFistMotion.SLAM_MIN_X, WilyMechFistMotion.SLAM_MAX_X)
         val near = mirrorX(WilyMechFistMotion.SLAM_BESIDE_PUNCH_MIN_X)
         val far = mirrorX(WilyMechFistMotion.SLAM_BESIDE_PUNCH_MAX_X)
-        return playerArtX().coerceIn(minOf(near, far), maxOf(near, far))
+        return x.coerceIn(minOf(near, far), maxOf(near, far))
     }
 
     /**
@@ -1493,7 +1526,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
      * ([drawBackFrom]); a stuck one has rattled, and the open hand has closed and turned.
      */
     private fun startReturn() {
-        returnRoute = when {
+        val returnRoute = when {
             state != WilyMechFistState.STUCK -> WilyMechFistReturnRoute.STRAIGHT
             pose == WilyMechFistPose.DOWN -> WilyMechFistReturnRoute.FROM_GROUND
             punchedOverhead -> WilyMechFistReturnRoute.FROM_WALL_UNDER_CEILING
@@ -1530,7 +1563,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         state == WilyMechFistState.RAM_HOLD
 
     /**
-     * True in the moves that are no attack: the fist shows no flame, so nothing of it hurts but a squeeze. The rocket
+     * True in the moves that are no attack: the fist shows no flame, so nothing of it hurts. The rocket
      * lights again where the move ends.
      */
     private fun rocketCut() = when (state) {
@@ -1653,14 +1686,24 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         body.setCenter(bounds.getCenter(GameObjectPools.fetch(Vector2::class)))
     }
 
+    /** True on the moves that are no attack, and in the palm attack, whose metal is harmless too. */
+    private fun changesPlace() = when (state) {
+        WilyMechFistState.MOVE_AWAY, WilyMechFistState.RISE_TRACK, WilyMechFistState.LINE_UP,
+        WilyMechFistState.RETURN, WilyMechFistState.PALM -> true
+
+        else -> false
+    }
+
     /**
      * Solid while blue and while red: the ignition must not change the block, or a rider loses his footing. Every
-     * stuck side fist keeps a one-way platform on its top, and one stuck in the floor is solid. Nothing in the stand-up,
-     * in a replacement before it rests and in a turn.
+     * stuck side fist keeps a one-way platform on its top, and one stuck in the floor is solid. In a turn only a
+     * one-way top is left, for a rider. Nothing in the stand-up, in a replacement before it rests and in an upright
+     * hand.
      */
     fun blockShape() = when {
         solid || stuckInFloor -> WilyMechFistBlockShape.SOLID
         state == WilyMechFistState.STUCK -> WilyMechFistBlockShape.TOP
+        turnLeft > 0f || tipsRiders -> WilyMechFistBlockShape.TURNING
         else -> WilyMechFistBlockShape.OFF
     }
 
@@ -1669,16 +1712,72 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
      * on, so that a change between it and the platform keeps a rider at his height.
      */
     fun blockBounds(out: GameRectangle): GameRectangle {
-        if (blockShape() != WilyMechFistBlockShape.SOLID) return topBounds(out)
-        val box = if (stuckInFloor) WilyMechFistHull.STUCK_DOWN_BLOCK else WilyMechFistHull.block(
-            pose = pose,
-            side = side
-        )
+        when (blockShape()) {
+            WilyMechFistBlockShape.SOLID -> {}
+            WilyMechFistBlockShape.TURNING -> return turnBounds(out)
+            else -> return topBounds(out)
+        }
+        val box = blockBox()
         val px = ConstVals.GAME_PX_PER_NES_PX
         val boxCenter = boxCenter(box)
         return out
             .setSize((box.right - box.left) * px, (box.bottom - box.top) * px)
             .setCenter(boxCenter.x, boxCenter.y)
+    }
+
+    private fun blockBox() = if (stuckInFloor) WilyMechFistHull.STUCK_DOWN_BLOCK else WilyMechFistHull.block(
+        pose = pose,
+        side = side
+    )
+
+    /** The art y of the top of the block, for the fist's pose and place. */
+    private fun blockTopY() = cellTopLeft(GameObjectPools.fetch(Vector2::class)).y + blockBox().top
+
+    /**
+     * The one-way top of a fist that turns: as wide as the block of the new pose, it goes from the height of the old
+     * top to that of the new one. The top of a fist that turns upright stays that of the side fist.
+     */
+    private fun turnBounds(out: GameRectangle): GameRectangle {
+        val turnPose = if (pose == WilyMechFistPose.UPRIGHT) WilyMechFistPose.SIDE else pose
+        val box = WilyMechFistHull.block(
+            pose = turnPose,
+            side = side
+        )
+        val cell = cellTopLeftOf(
+            pose = turnPose,
+            out = GameObjectPools.fetch(Vector2::class)
+        )
+        val top = cell.y + box.top - turnTopDrop * turnLeft / TURN_DUR
+        val bottomLeft = WilyMechFistMotion.toGame(
+            room = room,
+            artX = cell.x + box.left,
+            artY = top + WilyMechFistTop.PLATFORM_HEIGHT,
+            out = GameObjectPools.fetch(Vector2::class)
+        )
+        val px = ConstVals.GAME_PX_PER_NES_PX
+        return out.set(
+            bottomLeft.x,
+            bottomLeft.y,
+            (box.right - box.left) * px,
+            WilyMechFistTop.PLATFORM_HEIGHT * px
+        )
+    }
+
+    /** [box], in art px of the room, in game px. */
+    fun roomBox(box: WilyMechFistBox, out: GameRectangle): GameRectangle {
+        val px = ConstVals.GAME_PX_PER_NES_PX
+        val bottomLeft = WilyMechFistMotion.toGame(
+            room = room,
+            artX = box.left,
+            artY = box.bottom,
+            out = GameObjectPools.fetch(Vector2::class)
+        )
+        return out.set(
+            bottomLeft.x,
+            bottomLeft.y,
+            (box.right - box.left) * px,
+            (box.bottom - box.top) * px
+        )
     }
 
     /** The center of [box] in game px, for the fist's place. */
@@ -1712,11 +1811,12 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /**
      * The solid fist squeezes [player]: the damage of a touch, unless he is invulnerable or the boss is defeated. A
-     * stuck fist hurts nobody, also as it springs back from its hit.
+     * stuck fist hurts nobody, also as it springs back from its hit, and neither does one that [changesPlace].
      */
     fun crush(player: IPlayer) {
         val damageable = player as IDamageableEntity
-        if (state == WilyMechFistState.STUCK || owner!!.defeated || !damageable.canBeDamagedBy(this)) return
+        if (state == WilyMechFistState.STUCK || changesPlace()) return
+        if (owner!!.defeated || !damageable.canBeDamagedBy(this)) return
         GameLogger.debug(TAG, "crush(): side=$side, state=$state")
         if (damageable.takeDamageFrom(this)) onDamageInflictedTo(damageable)
     }
@@ -1862,7 +1962,12 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     }
 
     /** The fist cell's top left in art px, for the fist's center and pose. */
-    private fun cellTopLeft(out: Vector2): Vector2 = when (pose) {
+    private fun cellTopLeft(out: Vector2) = cellTopLeftOf(
+        pose = pose,
+        out = out
+    )
+
+    private fun cellTopLeftOf(pose: WilyMechFistPose, out: Vector2): Vector2 = when (pose) {
         WilyMechFistPose.SIDE -> out.set(
             center.x - WilyMechFistMotion.SIDE_CENTER_IN_CELL_X,
             center.y - WilyMechFistMotion.SIDE_CENTER_IN_CELL_Y
