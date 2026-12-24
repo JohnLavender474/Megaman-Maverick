@@ -473,7 +473,7 @@ stateDiagram-v2
     | Wave | Harmless for | Way | Gone after the crash, at most |
     |---|---|---|---|
     | Up the wall | 0.3 s (hard 0.2 s) | from the fist's top to the ceiling | 0.95 s (0.7 s) |
-    | Down the wall | 0.45 to 0.6 s (0.35 to 0.46 s), as far as it is under the fist | around the corner to the middle of the floor | 0.95 s (0.75 s) |
+    | Down the wall | 0.45 to 0.6 s (0.35 to 0.46 s), as far as it is under the fist | around the corner and along the floor, to the other wall at most | 1.75 s (1.35 s) |
     | Left and right on the ground | 0.45 s (0.35 s) | to the wall and up it, 13 tiles in all | 1.75 s (1.35 s) |
 
   - Under a stuck side fist he cannot jump, and the way to duck the low fist can end there. So the wave that comes down
@@ -481,8 +481,21 @@ stateDiagram-v2
     left the top before he can jump there from the floor.
   - The way out: a jump over a wave, or, beside a slam or a dive, the top of the stuck fist (40 art px over the floor). A
     player on the wall over a level ram leaves it before the crash.
-  - The middle of the floor is the end of a wall's wave, so that the waves of a double punch never meet, and none runs
-    under the head on its way out or into the empty side of a sortie.
+  - A hit never ends, stops or slows a wave: it runs on through Mega Man to the end of its way (owner, 2026-12-24: "When
+    Mega Man is hit by a red shock wave (spawned from the red fist), the shock wave should continue moving instead of
+    dissipating."). Nothing in the code ended it at a hit; the wave down a wall used to end in the middle of the floor,
+    just behind most players that it hit, which looked the same. So it runs as far as its card leaves the floor free
+    (`Phase3Handler.fistWaveFloorReach`), its front in art px from its wall:
+
+    | Card | Reach | Gone after its crash (hard) | Why no farther |
+    |---|---|---|---|
+    | Rams, punch and plate | 248, the other wall | 1.75 s (1.35 s) at most | |
+    | Double punch, the first fist | 160 | 1.05 s (0.8 s) | gone before the second wave leaves its fist, so the two never meet |
+    | Double punch, the second fist | 192 | 1.35 s (1.05 s) | the first fist is still stuck there, and he may duck under it |
+    | Sortie | 192 | 1.25 s (0.95 s) | gone before the head leaves its dock (1.32 s), so none runs under the flying head |
+    | Slam + punch | 124, the middle | 0.8 s (0.65 s) | the slam's wave runs the same way just ahead: no jump clears both |
+
+    The fade at the end takes 0.3 s more and is harmless.
   - With less than 48 art px of floor between the fist and a wall there is no wave to that side: a player who dodged into
     that corner would be inside it. With less than 96 the wave ends at the wall, so that a jump in the corner clears it.
   - A slam beside a punch throws only the wave away from the punched wall; the punch throws its own there. A slam before

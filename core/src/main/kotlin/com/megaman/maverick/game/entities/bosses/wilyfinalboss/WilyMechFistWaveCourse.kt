@@ -8,7 +8,7 @@ import com.megaman.maverick.game.entities.projectiles.ReactorShockwave
  * The way of one red wave of a phase 3 fist's crash (`WilyMechFistWave`), in art px of the room ([WilyMechFistMotion]: y
  * down). The room is flat in phase 3, so the way is known at the crash and needs no contacts:
  * - up a wall to the ceiling;
- * - down a wall, around the corner, and under the stuck fist to the middle of the floor;
+ * - down a wall, around the corner, and under the stuck fist along the floor, as far as the card leaves it free;
  * - along the floor to the wall, and up it with what is left of its reach.
  *
  * A wave turns one corner at most, as Reactor Man's does. It first grows, and hurts nobody: at the fist's edge, or on the
@@ -28,6 +28,23 @@ class WilyMechFistWaveCourse {
         /** The longest way of a wave that starts on the floor, its climb included, and that of one before cubes. */
         const val REACH = 208f
         const val REACH_BEFORE_CUBES = 112f
+
+        /**
+         * How far from its wall a wave that comes down it runs along the floor, its front edge: to the other wall.
+         */
+        const val FLOOR_REACH = WilyMechElectricAim.WIDTH
+
+        /** Beside a slam, whose own wave runs ahead the same way: two so near to each other leave no jump over both. */
+        const val FLOOR_REACH_BESIDE_SLAM = WilyMechElectricAim.WIDTH / 2f
+
+        /** For the first fist of a double punch: gone before the second one's wave comes out from under its fist. */
+        const val FLOOR_REACH_BEFORE_SECOND_PUNCH = 160f
+
+        /**
+         * For the second fist of a double punch: it ends before the first one, which is still stuck and may hide a
+         * player. In a sortie the wave is gone before the head leaves its dock.
+         */
+        const val FLOOR_REACH_SHORT_OF_FAR_FIST = 192f
 
         /**
          * The harmless start. On the floor it leaves a player beside the fist the time to jump; up a wall it is shorter,
@@ -84,7 +101,8 @@ class WilyMechFistWaveCourse {
      * @param fromX the point of the surface at the fist's edge
      * @param headingX 1 or -1 on the floor, 0 on a wall
      * @param headingY 1 up a wall, -1 down it, 0 on the floor
-     * @param reach the longest way of a wave that starts on the floor
+     * @param reach the longest way of a wave that starts on the floor, or how far from its wall one that comes down
+     * runs along the floor
      * @param tilesPerSecond the speed of the grown wave
      */
     fun start(
@@ -119,7 +137,7 @@ class WilyMechFistWaveCourse {
                 wallOnRight = fromX > WilyMechPose.BODY_CELL_WIDTH / 2f
                 movingRight = !wallOnRight
                 cornerDistance = maxOf(0f, WilyMechElectricAim.FLOOR_Y - fromY - LENGTH)
-                endDistance = cornerDistance + WilyMechElectricAim.WIDTH / 2f - LENGTH
+                endDistance = cornerDistance + reach - LENGTH
                 growDistance = cornerDistance + STUCK_FIST_OUT
                 growDuration = maxOf(growDuration, growDistance / speed)
             }

@@ -137,6 +137,7 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechHealthSta
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechJawPlate
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechJawPlatePhase
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechElectricAim
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistWaveCourse
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechMouthBarrel
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechLobs
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechMouthOrbs
@@ -1485,6 +1486,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     }
 
     internal fun fistTellBlinks(side: WilyMechSide) = phase3Handler.fistTellBlinks(side)
+
+    internal fun fistWaveFloorReach(fist: WilyMechFist) = phase3Handler.fistWaveFloorReach(fist)
 
     private fun mechDamageLevel() = if (currentPhase == WilyFinalBossPhase.PHASE_3) phase3Handler.damageLevel else 0
 
@@ -6844,6 +6847,17 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /** True while the fist of [side] shows its bright frame in the tell of its punch. */
         fun fistTellBlinks(side: WilyMechSide) = currentPhase == WilyFinalBossPhase.PHASE_3 && !defeated &&
             tellPart == side.tellPart() && WilyMechPartTell.blinks(partTellTime)
+
+        /** How far along the floor the red wave runs that comes down the wall which [fist] hits ([WilyMechFistWaveCourse]). */
+        fun fistWaveFloorReach(fist: WilyMechFist) = when (card) {
+            WilyMechCard.SLAM_PUNCH -> WilyMechFistWaveCourse.FLOOR_REACH_BESIDE_SLAM
+            WilyMechCard.DOUBLE_PUNCH ->
+                if (fist === punchFist) WilyMechFistWaveCourse.FLOOR_REACH_BEFORE_SECOND_PUNCH
+                else WilyMechFistWaveCourse.FLOOR_REACH_SHORT_OF_FAR_FIST
+
+            WilyMechCard.PUNCH_SORTIE -> WilyMechFistWaveCourse.FLOOR_REACH_SHORT_OF_FAR_FIST
+            else -> WilyMechFistWaveCourse.FLOOR_REACH
+        }
 
         private fun WilyMechSide.tellPart() =
             if (this == WilyMechSide.LEFT) WilyMechTellPart.LEFT_FIST else WilyMechTellPart.RIGHT_FIST
