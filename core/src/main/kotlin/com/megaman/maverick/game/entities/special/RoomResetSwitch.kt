@@ -90,9 +90,6 @@ class RoomResetSwitch(services: MegaServices) : MegaGameEntity(services), ISprit
         frameTime = 0f
     }
 
-    private fun isRoomSolved() =
-        MegaGameEntities.getOfTag(MoonPowerSocket.TAG).any { (it as MoonPowerSocket).powered }
-
     private fun isRoomChanged() = services.gravity.direction != direction ||
         MegaGameEntities.getOfTag(GravityBlock.TAG).any { (it as GravityBlock).movedFromSpawn }
 
@@ -114,7 +111,7 @@ class RoomResetSwitch(services: MegaServices) : MegaGameEntity(services), ISprit
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
         frameTime += delta
         darkTimer.update(delta)
-        val solved = isRoomSolved()
+        val solved = MoonPowerSocket.areAllFilled()
         val changed = !solved && isRoomChanged()
         when {
             solved -> darkTimer.setToEnd()

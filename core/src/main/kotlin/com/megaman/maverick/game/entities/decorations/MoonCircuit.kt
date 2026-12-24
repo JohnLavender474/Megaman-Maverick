@@ -36,7 +36,7 @@ import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 /**
  * One tile of a wire. The charge starts at the piece with index 0 when `ACTIVATE_SWITCH` arrives with the key of the
  * wire, and it needs [PIECE_DUR] for each piece. The last piece has a `next_key`: it sends `ACTIVATE_SWITCH` with that
- * key when the charge has passed it.
+ * key when the charge has passed it. A wire whose first index is above 0 starts later, as if it continued another wire.
  */
 class MoonCircuit(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, ICullableEntity, IEventListener {
 
@@ -61,9 +61,10 @@ class MoonCircuit(services: MegaServices) : MegaGameEntity(services), ISpritesEn
 
     var key = -1
         private set
+    var index = 0
+        private set
 
     private val bounds = GameRectangle()
-    private var index = 0
     private var nextKey: Int? = null
     private var nextKeyActivated = false
     private var charged = false

@@ -31,6 +31,7 @@ import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
+import kotlin.math.max
 
 class MoonDial(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, ICullableEntity, IEventListener {
 
@@ -89,8 +90,11 @@ class MoonDial(services: MegaServices) : MegaGameEntity(services), ISpritesEntit
         if (event.getProperty(ConstKeys.KEY, Int::class) != key) return
         charged = event.key == EventType.ACTIVATE_SWITCH
         chargeTime = 0f
-        val pieces = MegaGameEntities.getOfTag(MoonCircuit.TAG).count { (it as MoonCircuit).key == key }
-        fillDuration = pieces * MoonCircuit.PIECE_DUR
+        fillDuration = 0f
+        MegaGameEntities.getOfTag(MoonCircuit.TAG).forEach {
+            val circuit = it as MoonCircuit
+            if (circuit.key == key) fillDuration = max(fillDuration, (circuit.index + 1) * MoonCircuit.PIECE_DUR)
+        }
     }
 
     private fun defineCullablesComponent() = CullablesComponent(
