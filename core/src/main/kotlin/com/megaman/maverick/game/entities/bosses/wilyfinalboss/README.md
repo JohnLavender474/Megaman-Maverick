@@ -249,9 +249,10 @@ stateDiagram-v2
   (owner, 2026-12-22: "the barrel on each side of the capsule doesn't appear to be damageable like in the phase 2
   fight"): docked, in the sortie, with the plate open or closed, at the same costs, hit pause, blink, sound, `damaged`
   look, break and debris; its shields bounce shots (the axe and the moon scythe cut through, a charged shot bursts);
-  the stand-up has no shields and takes no hit, and a defeated boss takes none. A broken barrel's stub has no shield
-  and its hole fires no orb, and once docked their damagers, whole or stub, are the head's cannon damagers (the
-  stand-up is harmless). A break in phase 3 costs the boss no health and changes only Wily's face (scared 0.4 s, then
+  in the stand-up its shields bounce every shot, the axe and the moon scythe too, at no cost, and a defeated boss takes
+  no hit. A broken barrel's stub has no shield
+  and its hole fires no orb, and once docked their damagers, whole or stub, are the head's cannon damagers (in
+  the stand-up too). A break in phase 3 costs the boss no health and changes only Wily's face (scared 0.4 s, then
   angry, 1 s in all; `Phase3Handler.startBreakFace`): the state machine, the fists, the cubes and the jaw plate run
   on. A volley that charges when a barrel breaks fires from the barrels that are whole when it flies out; with every
   barrel broken by then the aimed fan comes from the mouth.
@@ -267,7 +268,7 @@ stateDiagram-v2
   - The stand-up mends the barrels (`WilyMechStandUp.BARRELS_BLINK_TIME`, 3.5 s, as the neck meets the capsule: the
     capsule has sat still at the dock since 2 s, the last heave's shake is over, and the lit mech and the smash come
     later). Each broken barrel blinks in with the blink above (1 s, whatever was left of the broken time, with no wait
-    for a player, since the stand-up has no damagers). At `BARRELS_MENDED_TIME` (4.5 s) every barrel is whole with full
+    for a player: the blink warns, and nobody can stand at the docked capsule). At `BARRELS_MENDED_TIME` (4.5 s) every barrel is whole with full
     health, one that was only damaged too, with one complete sound for all barrels
     (`PhaseTransitionHandler.updateBarrels`). The fight of phase 3 begins 3.3 s later with whole barrels. A phase 2
     start, a level reset, a respawn and a direct start (`startPhase` 2 or 3) have whole barrels too:
@@ -292,14 +293,27 @@ stateDiagram-v2
   pause point can be outside the room), on a pop and at a defeat. The explosion plays 0.45 s and hurts only for its
   first 0.2 s. One looped hum plays while any launched orb flies, in phases 2 and 3; a defeat or a phase change stops
   it.
-- The phase 2 to 3 transition is the stand-up (`WilyMechStandUp`, about 8 s): the capsule drifts to the dock, the mech
+- The phase 2 to 3 transition is the stand-up (`WilyMechStandUp`, about 8 s): the capsule drifts to the dock, the jaw
+  plate comes up and shuts over Dr. Wily, the mech
   rises in 3 heaves with a shake each, the neck meets the capsule and its broken barrels blink in whole (3.5 to
   4.5 s) while the mech stands still in its shadow, the light steps up (rim, half, lit) with the reactor's glow and one
   short white screen flash at lit, the fists smash the
-  room flat and return to rest, and the jaw plate closes while the fists power on; then the phase 3 bar starts and the
-  fists are live. The boss is in phase 3 from the stand-up's start, with every fixture off; no lock, no
+  room flat and return to rest, and the fists power on; then the phase 3 bar starts and the
+  fists are live. The boss is in phase 3 from the stand-up's start; no lock, no
   controller change, no music call (owner, 2026-12-18). The flash is a `FOREGROUND` sprite over
   the game camera's view.
+- The capsule in the stand-up (owner, 2026-12-24: "Let's make it so that the jaw is up, covering Wily, so that he's
+  shielded, and the capsule remains a damager through the intro"):
+  - The hull and the barrels hurt on contact from the end of phase 2 on, with no gap.
+  - Every shot bounces and none costs health. The jaw plate leaves the lying mech at 0.5 s, flies up to the drifting
+    capsule and shuts over Dr. Wily at 1.3 s (`PLATE_SHUT_TIME`), with its bite sound; from then on the closed plate's
+    shields cover him, and the plate stays shut into the fight. Before that the bare capsule blinks, and shields on the
+    enclosure and the skirt bounce the shots (`Phase3Handler.setStandUpFixtures`). The `BODY` fixtures stay off, since a
+    bullet is destroyed at the body of an entity that it cannot damage.
+  - The contact is fair: the capsule goes to the middle of the room first (1.2 s, slower than Mega Man's run) and up or
+    down to the dock from 0.7 to 2 s, both with a slow start. So it does not rise through a platform with him on it, and
+    at the dock it is out of reach of the floor and the platforms except in a jump.
+  - His face shows only until the plate shuts, scared.
 - The smash (owner, 2026-12-23): phase 3 is fought in a perfect rectangle, a flat floor and straight walls. Both fists
   go in step: they rise knuckles down (from 5.6 s), fall through the two `WilyArenaPlatform`s (6.1 s) on down into the
   floor, where the bumps beside them break (6.24 s), hop over to the walls and come down there, where the wall steps
@@ -328,7 +342,7 @@ stateDiagram-v2
 - The power-on beat is the same for both: the power-on sound, and the rocket coughs (the short flame frames, a rattle of
   1 art px) while a white band sweeps from the rocket to the knuckles in 0.18 s and leaves the lit art behind it;
   then the glow sputters, and at the end of the beat it burns steadily and the fist is live. The fist is harmless for
-  the whole beat. In the stand-up it runs for the 0.5 s in which the jaw plate closes (7.31 to 7.81 s, both fists in
+  the whole beat. In the stand-up it runs for the last 0.5 s (7.31 to 7.81 s, both fists in
   step); a replacement's runs from 1.2 to 1.52 s, through its drop and recoil. The time at which a fist is live did
   not change.
 - Phase 3: the capsule docks as the head of the mech (`WilyMechPose.dockedHeadCenter`) and leaves it only in a sortie

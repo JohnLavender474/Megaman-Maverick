@@ -1401,7 +1401,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     )
 
     /** True in the phase 2 to 3 transition: the mech stands up ([WilyMechStandUp]). */
-    private fun standUpShown() = phaseTransitionHandler.active && phaseTransitionHandler.standUp
+    fun standUpShown() = phaseTransitionHandler.active && phaseTransitionHandler.standUp
 
     /** Art px of the mech under its standing place: lying until phase 3, rising in the stand-up, then standing. */
     private fun mechDropY() = when {
@@ -1574,16 +1574,18 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         )
     }
 
-    /** The jaw plate over the docked head: its frame is the plate's ([WilyMechJawPlate.frame]). */
+    /**
+     * The jaw plate over the docked head: its frame is the plate's ([WilyMechJawPlate.frame]). The stand-up places it
+     * itself ([placeStandUpJawPlate]).
+     */
     private fun placeJawPlate(sprite: GameSprite) {
         sprite.hidden = currentPhase != WilyFinalBossPhase.PHASE_3
         if (sprite.hidden) return
-        val hangsOpen = standUpShown() && phaseTransitionHandler.standUpClock < WilyMechStandUp.PLATE_CLOSE_TIME
-        if (hangsOpen) {
-            val frame = mechLightFrame()
-            sprite.hidden = frame == WilyMechPose.LYING_SILHOUETTE_FRAME
-            sprite.setRegion(jawPlateLightFrames[frame])
-        } else sprite.setRegion(
+        if (standUpShown()) {
+            placeStandUpJawPlate(sprite)
+            return
+        }
+        sprite.setRegion(
             jawPlateFrames[phase3Handler.damageLevel * WilyMechJawPlate.FRAMES + phase3Handler.jawPlate.frame]
         )
         placeMechPart(
@@ -1592,6 +1594,38 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             y = WilyMechJawPlate.CELL_Y,
             width = WilyMechJawPlate.CELL_WIDTH,
             height = WilyMechJawPlate.CELL_HEIGHT
+        )
+    }
+
+    /**
+     * The jaw plate in the stand-up: it shows with the rising mech, where it hangs open, flies up to the capsule, and
+     * from [WilyMechStandUp.PLATE_SHUT_TIME] is shut over Dr. Wily and moves with the capsule. Its light is the mech's.
+     */
+    private fun placeStandUpJawPlate(sprite: GameSprite) {
+        val lightFrame = mechLightFrame()
+        sprite.hidden = lightFrame == WilyMechPose.LYING_SILHOUETTE_FRAME
+        if (sprite.hidden) return
+        val lit = lightFrame == WilyMechPose.LIT_FRAME
+        sprite.setRegion(
+            if (lit) jawPlateFrames[WilyMechJawPlate.CLOSED_FRAME] else jawPlateLightFrames[lightFrame]
+        )
+        placeMechPart(
+            sprite = sprite,
+            x = WilyMechJawPlate.CELL_X,
+            y = WilyMechJawPlate.CELL_Y,
+            width = WilyMechJawPlate.CELL_WIDTH,
+            height = WilyMechJawPlate.CELL_HEIGHT
+        )
+        val px = ConstVals.GAME_PX_PER_NES_PX
+        val artDrop = if (lit) 0 else WilyMechJawPlate.dropOf(WilyMechJawPlate.OPEN_FRAME)
+        val capsule = capsuleFrameTopLeft(GameObjectPools.fetch(Vector2::class))
+        val shutX = capsule.x + (WilyMechJawPlate.CELL_X - WilyMechPose.HEAD_CELL_X) * px
+        val shutY = capsule.y -
+            (WilyMechJawPlate.CELL_Y - WilyMechPose.HEAD_CELL_Y + WilyMechJawPlate.CELL_HEIGHT - artDrop) * px
+        val up = WilyMechStandUp.plateUpRatio(phaseTransitionHandler.standUpClock)
+        sprite.setPosition(
+            sprite.x + (shutX - sprite.x) * up,
+            sprite.y + (shutY - sprite.y) * up
         )
     }
 
@@ -2057,18 +2091,18 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     fun capsuleBarrelHidden() = currentPhase == WilyFinalBossPhase.PHASE_1 || shipHidden()
 
     /**
-     * A whole barrel's shields work in phase 2 and on the docked phase 3 capsule, not in the stand-up. They bounce
-     * shots, and a shot of Mega Man that touches one costs the barrel health ([capsuleBarrelsTakeHits]).
+     * A whole barrel's shields work in phases 2 and 3, also in the stand-up. They bounce shots, and in the fight a shot
+     * of Mega Man that touches one costs the barrel health ([capsuleBarrelsTakeHits]).
      */
     fun capsuleBarrelShieldsOn() = currentPhase == WilyFinalBossPhase.PHASE_2 ||
-        (currentPhase == WilyFinalBossPhase.PHASE_3 && !phaseTransitionHandler.active)
+        currentPhase == WilyFinalBossPhase.PHASE_3
 
     /**
-     * A barrel's damagers (whole or stub) work in phase 2 and on the docked phase 3 capsule, in place of fixed cannon
-     * circles; the stand-up is harmless.
+     * A barrel's damagers (whole or stub) work in phases 2 and 3, also in the stand-up, in place of fixed cannon
+     * circles.
      */
     fun capsuleBarrelDamagersOn() = currentPhase == WilyFinalBossPhase.PHASE_2 ||
-        (currentPhase == WilyFinalBossPhase.PHASE_3 && !phaseTransitionHandler.active)
+        currentPhase == WilyFinalBossPhase.PHASE_3
 
     /**
      * Sets [out] to the draw priority of a barrel: over the hull in the playground in phase 2; in phase 3
@@ -6441,6 +6475,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /** The shield boxes of the closed jaw plate: on while the plate covers the head, unlike the skull's shields. */
         private val closedPlateShields = Array<IFixture>()
 
+        /** Shields over the enclosure and the skirt: on in the stand-up until the jaw plate shuts over Dr. Wily. */
+        private val uncoveredCapsuleShields = Array<IFixture>()
+
         private val idleTimer = Timer()
         private val pattern = WilyMechAttackPattern()
 
@@ -6850,6 +6887,46 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             val frameAboveBody = SHIP_DRAW_ABOVE_BODY * ConstVals.PPM
 
             closedPlateShields.clear()
+            uncoveredCapsuleShields.clear()
+            for (index in 0 until WilyCapsuleHitShapes.seatBoxCount) {
+                val box = GameRectangle()
+                val seatShield = Fixture(
+                    body = body,
+                    type = FixtureType.SHIELD,
+                    rawShape = box
+                )
+                WilyCapsuleHitShapes.placeSeatBox(
+                    index = index,
+                    frameAboveBody = frameAboveBody,
+                    box = box,
+                    offset = seatShield.offsetFromBodyAttachment
+                )
+                addUncoveredCapsuleShield(
+                    body = body,
+                    shield = seatShield,
+                    debugShapes = debugShapes
+                )
+            }
+            for (index in 0 until WilyCapsuleHitShapes.skirtShieldCount) {
+                val box = GameRectangle()
+                val skirtShield = Fixture(
+                    body = body,
+                    type = FixtureType.SHIELD,
+                    rawShape = box
+                )
+                WilyCapsuleHitShapes.placeSkirtShield(
+                    index = index,
+                    frameAboveBody = frameAboveBody,
+                    box = box,
+                    offset = skirtShield.offsetFromBodyAttachment
+                )
+                addUncoveredCapsuleShield(
+                    body = body,
+                    shield = skirtShield,
+                    debugShapes = debugShapes
+                )
+            }
+
             for (index in 0 until WilyCapsuleHitShapes.jawPlateShieldCount) {
                 val box = GameRectangle()
                 val plateShield = Fixture(
@@ -6921,6 +6998,17 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             body.preProcess.put(ConstKeys.DEFAULT) { setHeadFixtures() }
 
             BodyComponentCreator.amend(this@WilyFinalBoss, bodyComponent)
+        }
+
+        private fun addUncoveredCapsuleShield(
+            body: Body,
+            shield: Fixture,
+            debugShapes: Array<() -> IDrawableShape?>
+        ) {
+            body.addFixture(shield)
+            uncoveredCapsuleShields.add(shield)
+            shield.drawingColor = Color.CYAN
+            debugShapes.add { if (shield.isActive()) shield else null }
         }
 
         fun update(delta: Float) {
@@ -7898,20 +7986,39 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /**
          * The head's damageable fixture is on only while the plate leaves it open to shots, the closed plate's shield
-         * otherwise. The skull's shields stay on, in the sortie too: they end above the damageable box. In the stand-up
-         * every fixture is off: the transition is harmless.
+         * otherwise. The skull's shields stay on, in the sortie too: they end above the damageable box. The stand-up
+         * has its own rule ([setStandUpFixtures]).
          */
         private fun setHeadFixtures() {
-            val standingUp = phaseTransitionHandler.active
+            if (standUpShown()) {
+                setStandUpFixtures()
+                return
+            }
             val headOpen = jawPlate.openToShots
             body.forEachFixture { fixture ->
                 when {
-                    standingUp -> fixture.setActive(false)
                     fixture.getType() == FixtureType.DAMAGEABLE -> fixture.setActive(headOpen)
-                    fixture.getType() == FixtureType.SHIELD && closedPlateShields.contains(fixture, true) ->
-                        fixture.setActive(!headOpen)
-
+                    closedPlateShields.contains(fixture, true) -> fixture.setActive(!headOpen)
+                    uncoveredCapsuleShields.contains(fixture, true) -> fixture.setActive(false)
                     else -> fixture.setActive(true)
+                }
+            }
+        }
+
+        /**
+         * In the stand-up the capsule hurts on contact and bounces every shot (owner, 2026-12-24): off the jaw plate
+         * once it is shut, off the bare capsule before. The `BODY` fixtures stay off: the boss takes no damage here, and
+         * a bullet that touches the body of an entity it cannot damage is destroyed instead of bounced.
+         */
+        private fun setStandUpFixtures() {
+            val plateShut = WilyMechStandUp.plateShut(phaseTransitionHandler.standUpClock)
+            body.forEachFixture { fixture ->
+                when {
+                    closedPlateShields.contains(fixture, true) -> fixture.setActive(plateShut)
+                    uncoveredCapsuleShields.contains(fixture, true) -> fixture.setActive(!plateShut)
+                    else -> fixture.setActive(
+                        fixture.getType() == FixtureType.SHIELD || fixture.getType() == FixtureType.DAMAGER
+                    )
                 }
             }
         }
@@ -8138,7 +8245,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /**
          * True in the transition out of phase 2: the mech stands up ([WilyMechStandUp]). The boss is in phase 3 from
-         * its start, with every fixture off; no lock, no controller change and no music call (owner, 2026-12-18).
+         * its start; the capsule hurts and bounces shots all the time, and nothing damages it. No lock, no controller change and no music call (owner, 2026-12-18).
          */
         var standUp = false
             private set
@@ -8178,15 +8285,17 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             val to = standUpClock
             body.physics.velocity.setZero()
 
-            if (to < WilyMechStandUp.DRIFT_DUR) {
-                // The damage blink while the capsule drifts
+            if (!WilyMechStandUp.plateShut(to)) {
+                // The damage blink until the jaw plate covers the capsule
                 if (damageTimer.isFinished()) damageTimer.reset()
-            } else if (WilyMechStandUp.beatIn(WilyMechStandUp.DRIFT_DUR, from, to)) damageTimer.setToEnd()
+            } else if (WilyMechStandUp.beatIn(WilyMechStandUp.PLATE_SHUT_TIME, from, to)) {
+                damageTimer.setToEnd()
+                requestToPlaySound(SoundAsset.WILY_JAW_SHUT_SOUND, false)
+            }
 
-            val drift = WilyMechStandUp.driftRatio(to)
             body.setCenter(
-                driftFrom.x + (dockCenter.x - driftFrom.x) * drift,
-                driftFrom.y + (dockCenter.y - driftFrom.y) * drift
+                driftFrom.x + (dockCenter.x - driftFrom.x) * WilyMechStandUp.driftXRatio(to),
+                driftFrom.y + (dockCenter.y - driftFrom.y) * WilyMechStandUp.driftYRatio(to)
             )
 
             for (heave in 0 until WilyMechStandUp.HEAVES)
@@ -8204,8 +8313,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             updateSmash(from, to)
             if (WilyMechStandUp.beatIn(WilyMechStandUp.FIST_POWER_ON_TIME, from, to))
                 requestToPlaySound(SoundAsset.WILY_FIST_POWER_ON_SOUND, false)
-            if (WilyMechStandUp.beatIn(WilyMechStandUp.PLATE_CLOSE_TIME, from, to)) phase3Handler.jawPlate.close()
-            if (to > WilyMechStandUp.PLATE_CLOSE_TIME) phase3Handler.updateJawPlate(delta)
 
             if (to >= WilyMechStandUp.END) state = WilyPhaseTransState.END
         }
@@ -8226,7 +8333,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /**
          * The blows of the fists, after the fists are placed for this tick. Each one breaks what is in the room at that
          * moment, so a platform that is gone already changes nothing, and nothing has to be kept or reset. What breaks
-         * drops whoever stands on it; nothing hurts.
+         * drops whoever stands on it; no blow hurts.
          */
         private fun updateSmash(from: Float, to: Float) {
             if (WilyMechStandUp.beatIn(WilyMechStandUp.PLATFORM_HIT_TIME, from, to) && breakPlatforms())
