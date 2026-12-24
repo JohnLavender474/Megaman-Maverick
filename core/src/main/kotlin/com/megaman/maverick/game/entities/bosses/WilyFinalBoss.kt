@@ -126,7 +126,6 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCard
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCubeFormation
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCubePrinter
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCubePrinterPhase
-import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistBlockShape
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistLane
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistMotion
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistRam
@@ -8450,7 +8449,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /**
          * The taunt inside a ram or a punch card: when the card's last fist sticks in a wall as a step for Mega Man and a
          * taunt is due ([WilyMechAttackPattern.takeTaunt]), the fist holds there and Wily laughs at once. A high
-         * ram is a step too: Mega Man climbs the wall through its one-way top. A fist that sticks in the ground returns as
+         * ram is a step too: Mega Man wall-jumps up its free end. A fist that sticks in the ground returns as
          * usual, and the taunt comes as a card of its own.
          *
          * @param step the fist that Mega Man climbs; it pulls out as the plate closes
@@ -8459,7 +8458,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
          */
         private fun updateChainedTaunt(delta: Float, step: WilyMechFist?, other: WilyMechFist?): Boolean {
             if (!tauntChained) {
-                if (step?.blockShape() != WilyMechFistBlockShape.TOP) return false
+                if (step?.stuckInWall != true) return false
                 if (other != null && other.state != WilyMechFistState.STUCK) return false
                 if (!pattern.takeTaunt()) return false
                 tauntChained = true

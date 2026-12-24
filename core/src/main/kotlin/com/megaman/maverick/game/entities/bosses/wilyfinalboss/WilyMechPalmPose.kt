@@ -171,6 +171,19 @@ object WilyMechPalmPose {
         STANDING_FINGERS, OUTER_FINGERS, *OPEN_THUMB, PALM, PALM_UNDER_EYE, WRIST, CUFF, NOZZLE
     )
 
+    /**
+     * The block of the hand in each of the [OPEN_FRAMES]: the fingers, the palm, the wrist and the cuff. The thumb is
+     * no part of it: with it nobody would fit between the hand and its wall at the hover place. As it is, 18 art px
+     * are free there, 16.5 at the end of the drift, so Mega Man (16) climbs out between the two. The eye sticks out of
+     * the front by 5.
+     */
+    private val BLOCKS = gdxArrayOf(
+        bothSides(WilyMechFistBox(14f, 16f, 51f, 73f)),
+        bothSides(WilyMechFistBox(14f, 11f, 51f, 73f)),
+        bothSides(WilyMechFistBox(14f, 2f, 51f, 73f)),
+        bothSides(WilyMechFistBox(14f, 2f, 51f, 73f))
+    )
+
     /** The most shields of one frame. */
     const val MAX_SHIELDS = 11
 
@@ -180,6 +193,9 @@ object WilyMechPalmPose {
 
     /** The x of the flipped cell of the right fist. */
     fun mirrored(x: Float, side: WilyMechSide) = if (side == WilyMechSide.LEFT) x else CELL_WIDTH - x
+
+    /** The block of the hand in frame [openFrame] of its opening (0: the closed fist). */
+    fun block(openFrame: Int, side: WilyMechSide): WilyMechFistBox = BLOCKS[openFrame].of(side)[0]
 
     /** The shields of the hand in frame [openFrame] of its opening (0: the closed fist). */
     fun openingShields(openFrame: Int, side: WilyMechSide): Array<WilyMechFistBox> =
