@@ -78,12 +78,15 @@ Merges are in `tickets.md` ("Merge").
 
 - **Worktrees.** The main checkout stays on `master`. Never switch branches in it (`git switch`,
   `git checkout <branch>`). Every other branch, whatever its type, goes in its own worktree in
-  `.worktrees/<branch>/` (git-ignored): `git worktree add -b <branch> .worktrees/<branch> master`. A worktree that
-  T3 Code makes for a session is also fine (owner, 2026-12-16, `fix/grounded-friction-y-sink`): it is in
-  `~/.t3/worktrees/Megaman-Maverick/`, and its folder name is the branch name, with `/` as `-` and maybe shortened,
-  plus a random id suffix (for example `fix-grounded-friction-y-92b9f231eb6d6739`). `master` itself never goes in a
-  worktree: work that belongs on `master`, such as a merge or an ad-hoc change, is done in the main
-  checkout.
+  `.worktrees/<branch>/` (git-ignored): `git worktree add -b <branch> .worktrees/<branch> master`. `master`
+  itself never goes in a worktree: work that belongs on `master`, such as a merge or an ad-hoc change, is done in the
+  main checkout.
+- **T3 Code worktrees.** T3 Code makes its own worktrees in `~/.t3/worktrees/Megaman-Maverick/`, with folder names that
+  hide the branch. They are fine for the temporary checkouts of agents. Before you hand a branch to the owner to play
+  or review, give it its worktree in `.worktrees/<branch>/` (owner, 2026-12-24): commit all work, run
+  `git switch --detach` in the T3 checkout, then `git worktree add .worktrees/<branch> <branch>` in the main checkout,
+  and copy the `temp/` files that the owner needs (for example play scripts). All later work on the branch happens
+  there.
 - **Names.** A branch of an item has the item ID plus a letter (`001a`, `001b`, ...) and is named
   `mega-refactor-<id><letter>-<slug>`, for example `mega-refactor-001a-package-rename`. A fix cut from an item's
   parent branch is `mega-refactor-<id>-fix-<slug>`, with no letter, and merges back into the parent (owner,
