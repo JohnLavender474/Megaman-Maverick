@@ -231,6 +231,10 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
     var state = WilyMechBurstOrbState.FLYING
         private set
 
+    /** True from the last arc on, which it shows by its blink; never for a big one, whose two orbs still come. */
+    val ends: Boolean
+        get() = kind != WilyMechBurstOrbKind.BIG && (state != WilyMechBurstOrbState.FLYING || bouncesLeft == 0)
+
     private val hurts: Boolean
         get() = when (state) {
             WilyMechBurstOrbState.FLYING -> stateTime >= EMERGE_DUR
