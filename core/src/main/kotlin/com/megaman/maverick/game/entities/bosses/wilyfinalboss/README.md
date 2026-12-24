@@ -398,7 +398,7 @@ stateDiagram-v2
   the rocket. A stuck fist rattles, twice as wide in the second half, before it pulls out with a scrape; its return
   (`WilyMechFistReturn`) speeds up for 0.5 s, cruises at 11 tiles per second and slows down. A fist that tracks or lines up
   follows its target as a damped spring, and closes the last few art px to the locked aim in its hold. A turn between
-  side and down keeps the fist's top at its height.
+  side and down, or side and the slant of a dive, keeps the fist's top at its height (the dive's is 1 art px higher).
 - The fist's own body tells where it goes next (owner, 2026-12-23: "Too often, I was hit by a fist quickly moving from
   one idle position to another"; then, of a blinking ghost of the fist at its next place: "weird", "something less
   gimmicky looking"). There is no marker at the next place.
@@ -478,12 +478,19 @@ stateDiagram-v2
   its aim locked and blinks (the warning of the red fist, below), and rams. A level ram flies across at his height, between a center at art
   y 112.5 and the low lane.
 - A dive lines up at the upper corner, 18 art px lower than a moved-away fist, pulls back 20 art px along its course in
-  the last 0.5 s of its hold, eased (it waits knuckles straight down as a slam does, and there is no slanted art, so the
-  slant of the pull-back tells the two apart; its top stays under the ceiling), and goes in one straight diagonal into
+  the last 0.5 s of its hold, eased (its top stays under the ceiling), and goes in one straight diagonal into
   the ground under Mega Man's x at the lock (`WilyMechFistRam.diveLandingX`), also when he is in the air or on a wall.
   It goes at least 48 art px sideways and stays inside the far wall; the ground is found as a slam finds it. At the lock
-  the fist turns knuckles down, harmless for 0.08 s (`TURN_DUR`). It sticks and hits as a slam does, for the stuck times
+  the fist turns to a slant of 45 degrees (`WilyMechFistPose.DIVE`, `fist_dive/`), harmless for 0.08 s (`TURN_DUR`), and
+  keeps it to the hit. It hits as a slam does and sticks upright, for the stuck times
   of a ram. Its return goes over his head, as each return from the ground does.
+  - The course is 36 (to the far wall) to 69 degrees steep (48 art px sideways), and 61 or less when Mega Man stays in the
+    far half of the room, where he is as a dive of the far fist starts. The art does not turn with it, as no pixels are rotated
+    here: it is up to 24 degrees off in the steepest dive. A least way of 73 art px would keep the course under 60
+    degrees, but would leave a free place at the fist's own wall.
+  - The change to the upright stuck pose: both poses have the same center, and their knuckles are 28 and 29 art px under
+    it, so nothing jumps. The block and the shields change at the hit; the picture keeps its slant for 0.1 s more
+    (`DIVE_LANDING_DUR`), first in a white flash of 0.04 s, while it sinks in, and changes under the dust.
 - In every ram the other fist moves away. A level card has 1 ram in stages 1 and 2 and 2 in stage 3; a dive card has 2,
   a dive and then a level ram. Hard mode adds one to each. A ram sticks 0.4 s when another one follows, the last one
   0.7 s.
@@ -611,6 +618,18 @@ stateDiagram-v2
   steps off the block at the rocket end falls past them, through the flame. The side block starts 1 art px inside the
   hand, so that a fist at its launch place leaves 17 art px to its wall (29 at rest): Mega Man (16) falls through and is
   not wedged. The thumb of a down fist is under the line of its top, so it is no block, or he would stand on air over it.
+- The boxes of a dive fist, in art px of its 112 x 112 cell with the center at 56, 56 (left fist; the right one is
+  mirrored). Its metal is slanted and a block is not, so the block is a compromise of the size of a down fist's: it has
+  at most 6 art px of air in its corners, and the corners of the metal stick out of it by 8 to 13 and are not solid. The
+  other boxes cover them:
+
+  | Fixture | x, y to x, y |
+  |---|---|
+  | Block; shield, and red damager with its reach of 2 | 39, 38 to 76, 74 |
+  | Shield and red damager: rocket end | 41, 30 to 61, 38 |
+  | Shield and red damager: cuff corner | 33, 37 to 39, 56 |
+  | Shield and red damager: upper knuckle | 76, 51 to 87, 64 |
+  | Shield and red damager: lower knuckle | 51, 74 to 68, 84 |
 - A fist stuck in the floor, after a slam or a dive, is a block too (owner, 2026-12-24; `WilyMechFistHull.STUCK_DOWN_BLOCK`;
   before, Mega Man walked through it): 2, 10 to 40, 60 of the cell. In art px:
   - Its top is the top of the cuff, 40 over the floor, and a jump rises 56, so he gets on it and over it from the floor.
@@ -629,7 +648,7 @@ stateDiagram-v2
   the palm attack has its own boxes (`WilyMechPalmPose`), which leave its open eye free.
 - The flame damager (owner, 2026-12-23: "the booster-flame part of each fist should always damage the player", and
   "the red parts of the flame should also be damagers too"; `WilyMechFist.flameFixtures`, `WilyMechFistFlame`) is a set
-  of up to 3 `DAMAGER` fixtures that are on exactly while a steady flame is drawn: the blue glow or the red jet. A rocket
+  of up to 6 `DAMAGER` fixtures that are on exactly while a steady flame is drawn: the blue glow or the red jet. A rocket
   that coughs in the power-on beat, or sputters as it lights again after a move, is harmless.
   They are no block, no push and no target, and they hurt with the fist's normal contact damage and invulnerability, in
   either color, also while a squeezed player passes through the fist. The boxes are traced from `fist/glow` (the calm
@@ -645,6 +664,18 @@ stateDiagram-v2
   | Jet nozzle | -14, 9 to 4, 40 | 8, -14 to 39, 4 |
   | Jet body | -26, 16 to -14, 32 | 16, -26 to 32, -14 |
   | Jet tongue | -38, 22 to -26, 26 | 22, -38 to 26, -26 |
+
+  A dive fist shows no calm glow. Its boxes, in its own cell, go down the slant of the flame in steps:
+
+  | Box | Dive (x, y to x, y) |
+  |---|---|
+  | Flare, root | 30, 26 to 44, 38 |
+  | Flare, tongues | 27, 22 to 36, 30 |
+  | Flare, low corner of the nozzle | 34, 38 to 40, 41 |
+  | Jet body | 22, 18 to 46, 40 |
+  | Jet, low corner of the nozzle | 31, 32 to 42, 42 |
+  | Jet edges | 46, 22 to 49, 28 and 26, 34 to 32, 45 |
+  | Jet tongue | 18, 14 to 32, 19 and 13, 9 to 19, 14 |
 
   The whole top of a blue side fist is safe: the flame is under its line. A player who walks off the rocket end leaves
   the block and falls past the cuff into the flame, 12 art px lower; the glow's boxes reach 2 art px into the nozzle, so
@@ -720,7 +751,8 @@ stateDiagram-v2
     (`WilyMechFist.hurts`). One step is 0.03 s. The body strobes white-hot, red, hot, red (`fist/red`,
     `fist_down/red`); an aura of 4 shapes burns around it, with heat streaks and embers behind it (`fist/aura`,
     `fist_down/aura`, drawn under the fist in a cell with a margin of 24 art px along the fist and 16 across); the
-    jet (`fist/jet`, 48 x 48, turned a quarter for a down fist) takes the place of the glow. Red starts with the
+    jet (`fist/jet`, 48 x 48, turned a quarter for a down fist) takes the place of the glow. A dive fist has its own strips of
+    all of these (`fist_dive/tell`, `glow`, `red`, `jet`, `aura`), on the same clocks, in one cell of 112 x 112. Red starts with the
     white-hot frame and the 2 burst frames of the jet, so the ignition is one clear moment.
   - Red covers the whole fist, and the aura burns on every side, over the top too.
   - A stuck fist shows none of it: the red look ends in the frame of the hit. A turn, the stand-up and a
@@ -735,9 +767,10 @@ stateDiagram-v2
   than the low lane, so a crouch clears it too. The high lane and the overhead lane pass over Mega Man on the
   floor. From a wall, he drops
   off under a level ram. A dive or a slam is not ducked: he leaves its landing place, best away from the fist's wall. In
-  the far corner he climbs the wall with one wall jump: the damager of a diving fist is at about art y 147 when it
-  reaches his column, and its red jet reaches up to about y 130 there, so a player with his feet above that is out of
-  its reach.
+  the far corner he climbs the wall with one wall jump: the damager of a diving fist is at about art y 158 when it
+  reaches his column, and its jet does not reach it, so a player with his feet above that is out of its reach. On the
+  floor, standing, he is safe with his center 39 art px or more past the landing place, or 37 (steepest dive) to 62
+  (flattest) short of it, toward the fist's wall; a crouch needs 3 to 11 less there.
 - A destroyed fist (`WilyMechFist.explode()`: no health left, or the boss calls it at the mech's defeat) has its own
   explosion (owner, 2026-12-23: a cooler one, with blinking junk; `WilyMechFistBlast` holds the tunings). It takes the
   place of the stock `Explosion` and its 3 small blasts. The beats, in seconds from the fist's end:
@@ -745,13 +778,14 @@ stateDiagram-v2
     then its 4 parts stand 2 art px apart, glowing, on the seams that a replacement locks together on.
   - 0.033 to 0.433: the blast (`fx/fist_blast`, 8 frames of 96 x 96 art px, 0.05 s each): a white star, the fireball,
     the largest ball in lobes, rings of fire around a core of smoke, tatters, then smoke that rises and thins. A
-    right fist mirrors it, and a down fist or an upright hand turns it a quarter turn. An upright hand (a palm
+    right fist mirrors it, and a down fist or an upright hand turns it a quarter turn. A dive fist has the side blast and no
+    crack art: it stays white-hot (`fist_dive/red`), and its junk starts on the places of a side fist turned 45 degrees. An upright hand (a palm
     destroyed by its eye) has the crack and the junk places of a down fist turned over, so the wrist stays below.
   - 0.13 to 0.68: 6 embers leave the blast one after another, rise and turn to smoke (`breakup/fx/smoke`).
   - From 0.067: 13 junk pieces show (`WilyMechFistJunkPiece`, `fist_junk/`: 4 fingers, the skull plate, the vent
     plate, the cuff ring, a white and an orange armor plate, the rocket nozzle and 3 bolts), cut from the fist's art
     with a closed outline. Each starts where it sits on the fist and flies away from its center with a lift, blinks,
-    keeps the look of its fist (left, right or down: the 3 frames of its strip), and falls through the floor and off
+    keeps the look of its fist (left, right or down: the 3 frames of its strip; a dive fist's look is that of its side), and falls through the floor and off
     the screen (`FallingPieceDef.WILY_FIST_JUNK`): no spin, no bounce, no rest, no collision. A stuck fist throws no
     piece into the wall or the floor that holds it.
   - The weight: `WILY_FIST_EXPLOSION_SOUND`, and a shake on both axes of 4, then 2 art px
@@ -1074,7 +1108,7 @@ stateDiagram-v2
   The block of a fist hurts a player only by a squeeze, once, and then lets him pass until he is
   clear. The red look shows exactly while a fist hurts,
   and no warm color shows on a blue fist. A change of the lit fist art is repeated in `fist/red`, `fist_down/red` and
-  the two `aura` strips.
+  the two `aura` strips, and in the `fist_dive` strips.
 - While the plate is open over the docked head, no fist that hurts or is solid covers a wall or the line of fire from
   it. A new card keeps the tells of the punch it uses (hard mode too).
 - A phase 3 card ends by itself and has a tell of 0.6 s or more and a way out from every place, and normal mode has at

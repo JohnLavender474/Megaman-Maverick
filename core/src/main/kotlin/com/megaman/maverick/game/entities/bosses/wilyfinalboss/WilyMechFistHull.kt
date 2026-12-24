@@ -43,17 +43,24 @@ class WilyMechFistBox(val left: Float, val top: Float, val right: Float, val bot
 }
 
 /**
- * The boxes of one part of a fist for its 3 drawn cells: the left, the right and the down fist. The upright hand has
- * its own ([WilyMechPalmPose]).
+ * The boxes of one part of a fist for its drawn cells: the left, the right and the down fist, and the left [dive] fist,
+ * whose cell is flipped for the right one. A part that no dive fist has leaves [dive] out. The upright hand has its own
+ * boxes ([WilyMechPalmPose]).
  */
 class WilyMechFistBoxes(
     private val left: Array<WilyMechFistBox>,
     private val right: Array<WilyMechFistBox>,
-    private val down: Array<WilyMechFistBox>
+    private val down: Array<WilyMechFistBox>,
+    private val dive: Array<WilyMechFistBox>? = null
 ) {
 
-    fun of(pose: WilyMechFistPose, side: WilyMechSide) = when {
+    private val diveRight = dive?.mapBoxes { it.mirrored(WilyMechFistMotion.DIVE_CELL_SIZE) }
+
+    fun of(pose: WilyMechFistPose, side: WilyMechSide): Array<WilyMechFistBox> = when {
         pose == WilyMechFistPose.DOWN -> down
+        pose == WilyMechFistPose.DIVE ->
+            checkNotNull(if (side == WilyMechSide.LEFT) dive else diveRight) { "These boxes have no dive pose" }
+
         side == WilyMechSide.LEFT -> left
         else -> right
     }
@@ -61,14 +68,17 @@ class WilyMechFistBoxes(
 
 /**
  * The metal of a phase 3 fist, traced from the lit art (`fist/light`, `fist_down/tell`, `stuck_wall`,
- * `stuck_floor`), and the fixtures that sit on it. From the rocket end: the nozzle, the cuff, the wide body (the
- * hand) and the thumb.
+ * `stuck_floor`, `fist_dive/tell`), and the fixtures that sit on it. From the rocket end: the nozzle, the cuff,
+ * the wide body (the hand) and the thumb.
  *
  * The block is only the wide body, one box with a flat top: the nozzle and the cuff are drawn under the line of the
  * top, so a player there would stand on air, and a second block for them would be a step of 3 art px that stops his
  * feet and his head. They are not solid: behind the block he falls past them, through the rocket's flame
  * ([WilyMechFistFlame]). The blue and the red fist have the same block; a fist stuck in the floor has a higher one
  * ([STUCK_DOWN_BLOCK]).
+ *
+ * The metal of a dive fist is slanted, and a box is not: its block ([DIVE_BLOCK]) is a compromise, and 4 boxes cover
+ * the corners of the metal that stick out of it.
  */
 object WilyMechFistHull {
 
@@ -98,6 +108,18 @@ object WilyMechFistHull {
     private val SIDE_BLOCK_RIGHT = SIDE_BLOCK.mirrored()
 
     /**
+     * The block of the left dive fist, about as large as that of a down fist. At most 6 art px of air are in its
+     * corners, so that nobody stands on air. The corners of the metal stick out of it by 8 to 13 art px, and are not
+     * solid: [DIVE_ROCKET_END], [DIVE_CUFF_CORNER], [DIVE_UPPER_KNUCKLE] and [DIVE_LOWER_KNUCKLE].
+     */
+    private val DIVE_BLOCK = WilyMechFistBox(39f, 38f, 76f, 74f)
+    private val DIVE_ROCKET_END = WilyMechFistBox(41f, 30f, 61f, 38f)
+    private val DIVE_CUFF_CORNER = WilyMechFistBox(33f, 37f, 39f, 56f)
+    private val DIVE_UPPER_KNUCKLE = WilyMechFistBox(76f, 51f, 87f, 64f)
+    private val DIVE_LOWER_KNUCKLE = WilyMechFistBox(51f, 74f, 68f, 84f)
+    private val DIVE_BLOCK_RIGHT = DIVE_BLOCK.mirrored(WilyMechFistMotion.DIVE_CELL_SIZE)
+
+    /**
      * How far the red damager reaches past each face of the block, in art px. The block keeps a player's body outside,
      * so a damager of the same bounds would never reach him. His feet and his head touch a block from up to 2 art px
      * away, his sides from 1.6, so the damager reaches all that touches the fist. A crouch or a slide under the low
@@ -109,7 +131,8 @@ object WilyMechFistHull {
     val SHIELDS = WilyMechFistBoxes(
         left = METAL,
         right = METAL.mapBoxes { it.mirrored() },
-        down = METAL.mapBoxes { it.transposed() }
+        down = METAL.mapBoxes { it.transposed() },
+        dive = gdxArrayOf(DIVE_BLOCK, DIVE_ROCKET_END, DIVE_CUFF_CORNER, DIVE_UPPER_KNUCKLE, DIVE_LOWER_KNUCKLE)
     )
 
     /** The shields of a stuck fist: the metal that is out of the wall or the ground. */
@@ -130,14 +153,22 @@ object WilyMechFistHull {
             CUFF.transposed(),
             NOZZLE.transposed(),
             THUMB.transposed()
+        ),
+        dive = gdxArrayOf(
+            DIVE_BLOCK.grown(DAMAGER_REACH),
+            DIVE_ROCKET_END,
+            DIVE_CUFF_CORNER,
+            DIVE_UPPER_KNUCKLE,
+            DIVE_LOWER_KNUCKLE
         )
     )
 
-    const val MAX_SHIELDS = 4
-    const val MAX_RED_DAMAGERS = 4
+    const val MAX_SHIELDS = 5
+    const val MAX_RED_DAMAGERS = 5
 
     fun block(pose: WilyMechFistPose, side: WilyMechSide) = when {
         pose == WilyMechFistPose.DOWN -> DOWN_BLOCK
+        pose == WilyMechFistPose.DIVE -> if (side == WilyMechSide.LEFT) DIVE_BLOCK else DIVE_BLOCK_RIGHT
         side == WilyMechSide.LEFT -> SIDE_BLOCK
         else -> SIDE_BLOCK_RIGHT
     }

@@ -17,21 +17,30 @@ object WilyMechFistGlowLook {
     /** The red body, cells of the fist: [WHITE_HOT_FRAME], [RED_FRAME], [HOT_FRAME]. */
     const val SIDE_BODY_REGION = "phase_3/mech/fist/red"
     const val DOWN_BODY_REGION = "phase_3/mech/fist_down/red"
+    const val DIVE_BODY_REGION = "phase_3/mech/fist_dive/red"
     const val BODY_FRAMES = 3
     private const val WHITE_HOT_FRAME = 0
     private const val RED_FRAME = 1
     private const val HOT_FRAME = 2
     private val STROBE = intArrayOf(WHITE_HOT_FRAME, RED_FRAME, HOT_FRAME, RED_FRAME)
 
-    /** The aura, under the fist: the fist's cell with [AURA_MARGIN_LONG] more along its axis per end. */
+    /**
+     * The aura, under the fist: the fist's cell with [AURA_MARGIN_LONG] more along its axis per end. That of a dive
+     * fist has the fist's cell.
+     */
     const val SIDE_AURA_REGION = "phase_3/mech/fist/aura"
     const val DOWN_AURA_REGION = "phase_3/mech/fist_down/aura"
+    const val DIVE_AURA_REGION = "phase_3/mech/fist_dive/aura"
     const val AURA_FRAMES = 4
     const val AURA_MARGIN_LONG = 24
     const val AURA_MARGIN_SHORT = 16
 
-    /** The jet of a red fist, with the nozzle on its right edge: [JET_BURST_FRAMES] of the ignition, then a loop. */
+    /**
+     * The jet of a red fist, with the nozzle on its right edge: [JET_BURST_FRAMES] of the ignition, then a loop. That
+     * of a dive fist is slanted, in the fist's cell.
+     */
     const val JET_REGION = "phase_3/mech/fist/jet"
+    const val DIVE_JET_REGION = "phase_3/mech/fist_dive/jet"
     const val JET_FRAMES = 6
     const val JET_CELL_SIZE = 48
     private const val JET_BURST_FRAMES = 2
