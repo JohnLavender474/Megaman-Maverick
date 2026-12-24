@@ -412,7 +412,7 @@ stateDiagram-v2
     falls through it. Its top holds again at the moved-away place and in the hold.
   - The way home from a wall or the ground (`WilyMechFistReturn`): the stuck fist rattles for its last 0.4 s, climbs, crosses
     over the reach of a jump from the floor (its bottom at art y 118.5) and comes down at 45 degrees to its rest place,
-    about 1.8 s in all across the room. From the ground it climbs straight up, from a wall at 45 degrees. The
+    about 1.6 s in all across the room. From the ground it climbs straight up, from a wall at 45 degrees. The
     second fist of a double punch crosses under the ceiling, over the first one, and comes down along its wall. Its way
     leads past the head, which hurts, so it carries nobody: as it pulls out, after the rattle, its top gives way and a
     rider drops off at the wall, unhurt; who comes down on it on its way falls through it (`WilyMechFist.carriesNobody`).
@@ -486,7 +486,8 @@ stateDiagram-v2
   of a ram. Its return goes over his head, as each return from the ground does.
 - In every ram the other fist moves away. A level card has 1 ram in stages 1 and 2 and 2 in stage 3; a dive card has 2,
   a dive and then a level ram. Hard mode adds one to each. A ram sticks 0.4 s when another one follows, the last one
-  0.7 s.
+  0.7 s. The next ram starts once the last fist is near home (`Phase3ConstVals.NEAR_HOME_DUR`) and the fist away from
+  Mega Man can go; the first one then moves away before the launch. Else it starts when the last fist rests.
 - A ram never lines up on top of Mega Man: when only the fist on his side is there and he is within 44 art px of its
   launch place, it slams in place of the ram, and the card ends with the slam; the other fist moves away if one is at
   rest. A fist that had moved away for an earlier
@@ -593,7 +594,7 @@ stateDiagram-v2
   | Upright, in the palm attack (blue glow; cut on the way out) | no | no | yes, when lit | yes, but at the open eye |
 
   A stuck fist rattles for its last 0.4 s, so that the return does not start with no warning. A stuck punch that holds
-  for no head window stays 1.2 s (`STUCK_DUR`), but the first one of a double punch until the second one has left; a held one, also a ram held for a taunt, stays until the plate closes. A slam fist (stuck 1 s) turns
+  for no head window stays 0.8 s (`STUCK_DUR`), but the first one of a double punch until the second one has left; a held one, also a ram held for a taunt, stays until the plate closes. A slam fist (stuck 1 s) turns
   from down to side in place before its return, blinking: it is no block in the turn, and is solid again only once the wider picture shows.
 - The block of a live fist (owner, 2026-12-23: a player who walked to the flame "would appear to stand on the blue
   flame itself which is wrong, and it would not damage the player"; `WilyMechFistHull`) is the wide body only, in art
@@ -813,18 +814,20 @@ stateDiagram-v2
   - Mouth orbs: the plate's tell frame and drop, the charge-up sound and the mouth glow (0.4 s), 1 s in all.
   - Palm eye: the fist, in its plain look with the calm flame, slowly draws back from its hover place for 0.5 s (hard
     0.4 s) and waits there 0.4 s more: no blink and no flare, which are the warning of a launch. It stops being a block as it turns
-    upright, in 0.2 s; the first orb comes 2 to 2.9 s later, after a charge of 0.6 s (hard 0.5 s).
+    upright, in 0.2 s; the first orb comes 1.7 to 2.4 s later, after a charge of 0.6 s (hard 0.5 s).
 
-  A fist that moved away for a card stays away, at its place, when the next card clears the fists too (cubes, mouth orbs, a taunt), so
-  that it does not come home only to leave again. The idle previews that card each tick
-  (`Phase3Handler.previewCard`, which counts a replacement that still comes out), sends the fists home as soon as it is
-  another card, and then waits until they rest.
+  A card ends when its last fist starts home, or as the eye of the palm goes in, so the idle runs with the way home. The
+  next tell still waits until the fists rest. A fist that moved away for a card stays away, at its place, when the next
+  card clears the fists too (cubes, mouth orbs, a taunt) or is a ram, which can start from there. The close of the plate
+  and the idle preview that card each tick (`Phase3Handler.previewCard`, which counts a replacement that still comes
+  out) and send the fists home when it is another card. A moved-away fist and a replacement wait until no other fist
+  crosses their side (`Phase3Handler.fistCrosses`).
 
   The card is dealt by `WilyMechAttackPattern` from the round of the
   `WilyMechHealthStage`. The card is dealt at the end of the tell, for
   the fists as they are then (owner, 2026-12-20), so a fist lost in the tell turns the plate card into a filler and the
   plate stays next. A card that cannot start goes back to the idle and stays the round's next card. No card comes twice
-  in a row. The idle is 0.8, 0.6 and 0.45 s by stage (hard 0.5, 0.4 and 0.3 s). The stage, and with it the damage art
+  in a row. The idle is at least 0.5, 0.35 and 0.2 s by stage (hard 0.35, 0.2 and 0.1 s). The stage, and with it the damage art
   level (the body and head overlays, the plate strip and its seam sparks), changes only at an idle start, under 3
   harmless blasts on the body and a shake.
 - A slam: the fist on Mega Man's side draws back, rises straight up and turns knuckles down on the way, tracks him from
@@ -832,7 +835,7 @@ stateDiagram-v2
   highest ground within 8 art px of its center (`SLAM_GROUND_PROBE`) and sticks there.
   The other fist moves away for a plain slam. In a slam + punch
   the other fist punches the emptied wall on the low lane 0.5 s after the slam starts, and the slam fist stays stuck
-  until that punch has returned: a block in the room that Mega Man can stand on (also through a taunt inside the card).
+  until that punch is near its rest place: a block in the room that Mega Man can stand on (also through a taunt inside the card).
 - Two solid fists never go through each other (2026-12-24: two red fists merged into one blob):
   - Double punch: the first fist flies the low lane (metal from art y 144 down), the second one the overhead lane (metal
     to y 137, center y 115.5) 0.65 s later. The first one passes under the second one as that winds up at its wall, and
@@ -854,7 +857,7 @@ stateDiagram-v2
     passes the eye's height twice; a shot from the floor (y 197) is too low.
   - The hand is no block and its metal hurts nobody, so no place under or behind it holds him: he jumps through
     it to the front, over its calm flame, which hurts and nearly reaches the floor. The palm always faces the room.
-  - The eye: a damageable circle, on from the first look after the pop until the shutter closes: 5.5 s, hard 4.5 s.
+  - The eye: a damageable circle, on from the first look after the pop until the shutter closes: 4.4 s, hard 4 s.
     The shut shutter, in the pop and on the way in, is a shield. The metal boxes leave the ball free, and a shot of
     Mega Man within 3 art px of the open eye meets no shield (`WilyMechFist.meetsPalmEye`), so the eye wins a tie, also
     for the wide shots.

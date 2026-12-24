@@ -21,8 +21,8 @@ enum class WilyMechFistReturnRoute { STRAIGHT, FROM_WALL, FROM_WALL_UNDER_CEILIN
 class WilyMechFistReturn {
 
     companion object {
-        /** Art px per second at its fastest: a return across the room takes about 1.8 s. */
-        private const val SPEED = 11f * ConstVals.PPM / ConstVals.GAME_PX_PER_NES_PX
+        /** Art px per second at its fastest: a return across the room takes about 1.6 s. */
+        private const val SPEED = 13f * ConstVals.PPM / ConstVals.GAME_PX_PER_NES_PX
 
         /** A corner is rounded from this many art px before it to as many after it. */
         private const val CORNER_LEG = 24f
@@ -52,6 +52,12 @@ class WilyMechFistReturn {
             points[2].set(toX - towardHome * drop, crossingY)
         }
         for (i in lengths.indices) lengths[i] = points[i].dst(points[i + 1])
+    }
+
+    /** Seconds that the whole way takes. */
+    fun duration(): Float {
+        val length = lengths.sum()
+        return if (length <= 0f) 0f else WilyMechFistCurves.returnDuration(length = length, speed = SPEED)
     }
 
     /** Puts the fist's place after [time] seconds in [out]; true when it is at the rest place. */

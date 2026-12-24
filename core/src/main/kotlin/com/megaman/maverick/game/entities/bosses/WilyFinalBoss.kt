@@ -6474,6 +6474,19 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val DOUBLE_PUNCH_DELAY = 0.65f
 
         /**
+         * A fist this near to its rest place, in seconds, is on its own side of the room, clear of the other fist's
+         * way. With its way out after it (0.9 s), it is off its wall before a ram that starts now launches (1.9 s, hard
+         * 1.7 s).
+         */
+        const val NEAR_HOME_DUR = 0.7f
+
+        /**
+         * A moved-away fist starts home once the other one is this near to its rest place, in seconds: it draws back
+         * over the other one's way for the first 0.25 s, and comes down only when that one is on its own side.
+         */
+        const val CROSSING_DONE_DUR = 0.95f
+
+        /**
          * The art px between Mega Man and the launch place of the only fist within which a ram becomes a slam:
          * closer, the fist would line up on top of him.
          */
@@ -7127,10 +7140,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             when (phase3StateMachine.getCurrentElement()) {
                 WilyPhase3State.IDLE -> {
                     idleTimer.update(delta)
-                    spawnDueFists()
-                    val nextClearsFists = previewCard().clearsFists()
-                    if (!nextClearsFists) returnMovedFists()
-                    if (idleTimer.isFinished() && fistsReady(nextClearsFists)) {
+                    if (!fistCrosses()) spawnDueFists()
+                    returnUnusedFists()
+                    if (idleTimer.isFinished() && fistsReady(previewCard().leavesFistsAway())) {
                         cardStarted = false
                         phase3StateMachine.next()
                     }
@@ -7185,15 +7197,20 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private fun WilyMechCard?.clearsFists() =
             this == WilyMechCard.CUBES || this == WilyMechCard.MOUTH_ORBS || this == WilyMechCard.TAUNT
 
-        /**
-         * The attack tell starts only when each fist that is there rests, or is away already for a card that clears the
-         * fists ([clearsFists]), or comes out of its socket and settles soon; with none, the cubes and the mouth attack.
-         */
-        private fun fistsReady(nextClearsFists: Boolean) =
-            leftFist.readyForTell(nextClearsFists) && rightFist.readyForTell(nextClearsFists)
+        /** True for the cards that a moved-away fist waits for in its place: a ram can start from there too. */
+        private fun WilyMechCard?.leavesFistsAway() =
+            clearsFists() || this == WilyMechCard.PUNCH || this == WilyMechCard.DIVE_PUNCH
 
-        private fun WilyMechFist?.readyForTell(nextClearsFists: Boolean) = this == null || resting() ||
-            (nextClearsFists && existenceState.liveNow && movedAway()) ||
+        /**
+         * The attack tell starts only when each fist that is there rests, or is away already for a card that leaves it
+         * there ([leavesFistsAway]), or comes out of its socket and settles soon; with none, the cubes and the mouth
+         * attack.
+         */
+        private fun fistsReady(nextLeavesFistsAway: Boolean) =
+            leftFist.readyForTell(nextLeavesFistsAway) && rightFist.readyForTell(nextLeavesFistsAway)
+
+        private fun WilyMechFist?.readyForTell(nextLeavesFistsAway: Boolean) = this == null || resting() ||
+            (nextLeavesFistsAway && existenceState.liveNow && clearOfWall()) ||
             (existenceState.liveNow && entering() && timeToSettle() <= WilyMechPartTell.DUR)
 
         private fun startCard() = when (card) {
@@ -7222,10 +7239,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             return true
         }
 
-        /** Returns true when the fist of the open palm is back at rest (or gone). */
+        /** Returns true when the eye of the palm goes in (or its fist is gone): the hand closes in the idle. */
         private fun updatePalmCard(): Boolean {
             val fist = palmFist?.takeIf { it.existenceState.liveAfterUpdate }
-            if (fist != null && fist.state != WilyMechFistState.REST) return false
+            if (fist != null && !fist.closesPalm() && !fist.goesHome()) return false
             clearPunchCard()
             return true
         }
@@ -7270,17 +7287,17 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             return true
         }
 
-        /** Returns true when the slam fist is back at rest (or gone). */
+        /** Returns true when the slam fist goes home (or is gone). */
         private fun updateSlamCard(): Boolean {
             val slam = slamFist?.takeIf { it.existenceState.liveAfterUpdate }
-            if (slam != null && slam.state != WilyMechFistState.REST) return false
+            if (slam != null && !slam.goesHome()) return false
             clearPunchCard()
             return true
         }
 
         /**
          * The slam + punch: the punch starts [Phase3ConstVals.SLAM_PUNCH_DELAY] after the slam; the slam fist stays
-         * stuck until the punch fist is back at rest. Returns true when both rest (or are gone).
+         * stuck until the punch fist is near its rest place. Returns true when both go home (or are gone).
          */
         private fun updateSlamPunchCard(delta: Float): Boolean {
             val slam = slamFist?.takeIf { it.existenceState.liveAfterUpdate }
@@ -7305,7 +7322,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 other = slam
             )
             if (taunts) return false
-            val punchDone = punch == null || (punchStarted && punch.state == WilyMechFistState.REST)
+            val punchDone = punch == null || (punchStarted && punch.nearHome())
             if (!punchDone) return false
             clearPartTell()
             slam?.releaseStuck()
@@ -7363,8 +7380,20 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private fun WilyMechFist?.entering() =
             this != null && (!existenceState.liveNow || state == WilyMechFistState.ENTERING)
 
-        private fun WilyMechFist.movedAway() =
-            state == WilyMechFistState.MOVE_AWAY || state == WilyMechFistState.AWAY
+        /** True from the start of its way home. The cards end there, so that the idle runs with the return. */
+        private fun WilyMechFist.goesHome() =
+            state == WilyMechFistState.RETURN || state == WilyMechFistState.REST
+
+        private fun WilyMechFist.nearHome() = goesHome() && timeToRest() <= Phase3ConstVals.NEAR_HOME_DUR
+
+        /**
+         * True while a fist flies home over the other one's side of the room. A fist that moved away, or a replacement,
+         * waits for it there: two solid fists must never meet.
+         */
+        private fun fistCrosses() = leftFist.crosses() || rightFist.crosses()
+
+        private fun WilyMechFist?.crosses() = this != null && existenceState.liveNow &&
+            state == WilyMechFistState.RETURN && timeToRest() > Phase3ConstVals.CROSSING_DONE_DUR
 
         /** True when the fist is there: not missing and not still coming out of its socket. */
         private fun WilyMechFist?.present() = this != null && !entering()
@@ -7461,7 +7490,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             return true
         }
 
-        /** Returns true when the last ram's fist is back at rest (or gone). */
+        /**
+         * Returns true when the last ram's fist goes home (or is gone). The next ram starts when the last one's fist
+         * rests, or is near home with the fist on the side away from Mega Man free to ram; the one that comes home then
+         * moves away.
+         */
         private fun updateRamCard(delta: Float): Boolean {
             val fist = ramFist?.takeIf { it.existenceState.liveAfterUpdate }
             val taunts = ramsLeft == 0 && updateChainedTaunt(
@@ -7470,10 +7503,22 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 other = null
             )
             if (taunts) return false
-            if (fist != null && fist.state != WilyMechFistState.REST) return false
-            if (ramsLeft > 0 && startRam(ramSide())) return false
+            if (fist != null && !fist.goesHome()) {
+                if (fist.state == WilyMechFistState.LINE_UP) moveRestingFistOutOfRam(fist)
+                return false
+            }
+            if (ramsLeft > 0) {
+                val nextRams = fist == null || fist.state == WilyMechFistState.REST ||
+                    (fist.nearHome() && canRam(playerSide().other()))
+                if (!nextRams || startRam(ramSide())) return false
+            }
             clearPunchCard()
             return true
+        }
+
+        private fun moveRestingFistOutOfRam(ram: WilyMechFist) {
+            val other = fistOf(ram.side.other())
+            if (other.resting()) other!!.moveAway()
         }
 
         private fun canRam(side: WilyMechSide) = fistOf(side)?.let { it.present() && it.canRam() } == true
@@ -7732,7 +7777,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             updateJawPlate(delta)
             setHeadFixtures()
             updateMouthOrbs(delta)
-            return jawPlate.phase == WilyMechJawPlatePhase.CLOSED && !burstOrbsLeft()
+            if (burstOrbsLeft()) return false
+            if (jawPlate.phase == WilyMechJawPlatePhase.CLOSE) returnUnusedFists()
+            return jawPlate.phase == WilyMechJawPlatePhase.CLOSED
         }
 
         /** The two orbs of a big one count too; the pieces do not. */
@@ -7742,8 +7789,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             return false
         }
 
-        /** The idle calls this in place of the card's end, so that no fist comes home only to leave for the next card. */
-        private fun returnMovedFists() {
+        /**
+         * Sends the moved-away fists home for the next card: at the close of the plate or in the idle. They stay for a
+         * card that they wait for in their place ([leavesFistsAway]), and while another fist crosses their side.
+         */
+        private fun returnUnusedFists() {
+            if (previewCard().leavesFistsAway() || fistCrosses()) return
             leftFist?.takeIf { it.existenceState.liveNow }?.returnToRest()
             rightFist?.takeIf { it.existenceState.liveNow }?.returnToRest()
         }
@@ -7909,7 +7960,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 return false
             }
 
-            if (punch != null && punch.state != WilyMechFistState.REST) return false
+            if (punch != null && !punch.goesHome()) return false
             clearPunchCard()
             return true
         }
@@ -7957,7 +8008,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             return true
         }
 
-        /** Returns true when both fists are back at rest (or gone) after the second punch started. */
+        /** Returns true when both fists go home (or are gone) after the second punch started. */
         private fun updateDoublePunchCard(delta: Float): Boolean {
             val first = punchFist?.takeIf { it.existenceState.liveAfterUpdate }
             val second = farFist?.takeIf { it.existenceState.liveAfterUpdate }
@@ -7983,11 +8034,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 other = first
             )
             if (taunts) return false
-            val secondLeftWall = second == null || second.state == WilyMechFistState.RETURN ||
-                second.state == WilyMechFistState.REST
-            if (secondLeftWall) first?.releaseStuck()
-            if (first != null && first.state != WilyMechFistState.REST) return false
-            if (second != null && second.state != WilyMechFistState.REST) return false
+            if (second != null && !second.goesHome()) return false
+            first?.releaseStuck()
+            if (first != null && !first.goesHome()) return false
             clearPunchCard()
             return true
         }
@@ -8048,6 +8097,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private fun updateTauntCard(delta: Float): Boolean {
             updateJawPlate(delta)
             setHeadFixtures()
+            if (jawPlate.phase == WilyMechJawPlatePhase.CLOSE) returnUnusedFists()
             return jawPlate.phase == WilyMechJawPlatePhase.CLOSED
         }
 
@@ -8110,7 +8160,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 jawPlate.time >= Phase3ConstVals.VOLLEY_DELAY
             ) {
                 // A barrel that broke while the volley charged fires no orb; with every barrel gone the fan comes.
-                if (firesFromBarrel()) spawnCannonOrbs() else startMouthOrbs(WilyMechMouthPattern.AIMED_FAN)
+                if (firesFromBarrel()) spawnCannonOrbs()
+                else {
+                    startMouthOrbs(WilyMechMouthPattern.AIMED_FAN)
+                    jawPlate.keepOpen(mouthOrbs.openDuration())
+                }
                 volleyFired = true
             }
         }

@@ -132,6 +132,11 @@ class WilyMechJawPlate {
         time = 0f
     }
 
+    /** Keeps the open plate open for at least [duration] more seconds. */
+    fun keepOpen(duration: Float) {
+        openDuration = maxOf(openDuration, time + duration)
+    }
+
     /** Closes the plate from open: the close frames, then closed. */
     fun close() {
         phase = WilyMechJawPlatePhase.CLOSE
