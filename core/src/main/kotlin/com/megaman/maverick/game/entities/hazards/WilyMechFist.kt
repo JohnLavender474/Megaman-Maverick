@@ -395,8 +395,14 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private val stateTimer = Timer()
     private val damageBlinkTimer = Timer(WilyMechPalm.HIT_DUR)
     private var holdsStuck = false
+
+    /** True in the slam of a slam + punch: it keeps clear of the punch fist. */
+    private var slamsBesidePunch = false
     private val ram = WilyMechFistRam()
     private var ramStuckDuration = 0f
+
+    /** [lane] stays that of the last punch in a ram, so the return reads this. */
+    private var punchedOverhead = false
     private val palm = WilyMechPalm(
         playSound = { sound -> services.audio.playSound(sound, false) },
         stopSound = { sound -> services.audio.stopSound(sound) },
@@ -630,6 +636,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         smoke.clear()
         damageBlinkTimer.setToEnd()
         holdsStuck = false
+        slamsBesidePunch = false
+        punchedOverhead = false
         turnLeft = 0f
         moveDelay = 0f
         clock = 0f
@@ -716,6 +724,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     fun punch(lane: WilyMechFistLane, holdsStuck: Boolean) {
         check(state == WilyMechFistState.REST) { "$TAG: punch() in state $state; a fist punches only from rest" }
         this.lane = lane
+        punchedOverhead = lane == WilyMechFistLane.OVERHEAD
         this.holdsStuck = holdsStuck
         moveFrom.set(center)
         course.set(if (side == WilyMechSide.LEFT) 1f else -1f, 0f)
@@ -727,11 +736,13 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /**
      * Starts a slam from rest: the fist draws back, turns knuckles down as it rises, tracks Mega Man, holds (the aim
-     * locks), slams into the floor under it and sticks there; [holdsStuck] keeps it stuck until [releaseStuck].
+     * locks), slams into the floor under it and sticks there. [besidePunch] is for the slam while the other fist
+     * punches: it lands clear of that fist's ways and stays stuck until [releaseStuck].
      */
-    fun slam(holdsStuck: Boolean) {
+    fun slam(besidePunch: Boolean) {
         check(state == WilyMechFistState.REST) { "$TAG: slam() in state $state; a fist slams only from rest" }
-        this.holdsStuck = holdsStuck
+        holdsStuck = besidePunch
+        slamsBesidePunch = besidePunch
         drawBackFrom(
             x = center.x,
             y = riseCenterY()
@@ -751,6 +762,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     fun ram(kind: WilyMechRamKind, stuckDuration: Float) {
         check(canRam()) { "$TAG: ram() in state $state; a fist rams only from rest or from its moved-away place" }
         holdsStuck = false
+        punchedOverhead = false
         ramStuckDuration = stuckDuration
         ram.start(kind)
         val place = ramLineUpPlace()
@@ -1287,8 +1299,14 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         gameX = targetPlayer.body.getCenter().x
     )
 
-    /** Mega Man's x in art px, between the walls: the slam tracks him. */
-    private fun trackX() = playerArtX().coerceIn(WilyMechFistMotion.SLAM_MIN_X, WilyMechFistMotion.SLAM_MAX_X)
+    /** Mega Man's x in art px, between the walls, or clear of the punch fist: the slam tracks him. */
+    private fun trackX(): Float {
+        if (!slamsBesidePunch)
+            return playerArtX().coerceIn(WilyMechFistMotion.SLAM_MIN_X, WilyMechFistMotion.SLAM_MAX_X)
+        val near = mirrorX(WilyMechFistMotion.SLAM_BESIDE_PUNCH_MIN_X)
+        val far = mirrorX(WilyMechFistMotion.SLAM_BESIDE_PUNCH_MAX_X)
+        return playerArtX().coerceIn(minOf(near, far), maxOf(near, far))
+    }
 
     /**
      * The art y of the highest ground top under a down fist with its center at [artX],
@@ -1438,6 +1456,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         val route = when {
             state != WilyMechFistState.STUCK -> WilyMechFistReturnRoute.STRAIGHT
             pose == WilyMechFistPose.DOWN -> WilyMechFistReturnRoute.FROM_GROUND
+            punchedOverhead -> WilyMechFistReturnRoute.FROM_WALL_UNDER_CEILING
             else -> WilyMechFistReturnRoute.FROM_WALL
         }
         val movedAway = state == WilyMechFistState.MOVE_AWAY || state == WilyMechFistState.AWAY

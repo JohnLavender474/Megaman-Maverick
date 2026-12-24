@@ -6417,8 +6417,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /** In the slam + punch card, the punch starts this long after the slam. */
         const val SLAM_PUNCH_DELAY = 0.5f
 
-        /** In the double punch, the high-lane punch starts this long after the low-lane one. */
-        const val DOUBLE_PUNCH_DELAY = 0.5f
+        /**
+         * In the double punch, the overhead punch starts this long after the low one: it has left its rest place before
+         * the low fist arrives under it, and flies off as that one sticks, so the two red fists do not meet in the room.
+         */
+        const val DOUBLE_PUNCH_DELAY = 0.65f
 
         /**
          * The art px between Mega Man and the launch place of the only fist within which a ram becomes a slam:
@@ -6494,9 +6497,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private val leftFistReplaceTimer = Timer(Phase3ConstVals.FIST_REPLACE_DELAY)
         private val rightFistReplaceTimer = Timer(Phase3ConstVals.FIST_REPLACE_DELAY)
 
-        /** The side of the next chained punch and the lane of the next slam + punch: both alternate. */
+        /** The side of the next chained punch: it alternates. */
         private var nextPunchSide = WilyMechSide.LEFT
-        private var nextPunchLane = WilyMechFistLane.LOW
 
         /**
          * The card dealt at the end of the attack tell, for the fists as they are then; [cardStarted] is false when no
@@ -6508,7 +6510,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         // The punch card: the fist that punches, the fist on the wall it hits, and the plate it may chain into
         private var punchFist: WilyMechFist? = null
         private var farFist: WilyMechFist? = null
-        private var punchLane = WilyMechFistLane.LOW
         private var punchStarted = false
         private var punchChainsHeadCard = false
         private var headCardStarted = false
@@ -6781,7 +6782,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             volleyFired = false
             plateClock = 0f
             nextPunchSide = WilyMechSide.LEFT
-            nextPunchLane = WilyMechFistLane.LOW
             pattern.reset()
             damageLevel = pattern.stage.damageLevel
             clock = 0f
@@ -7138,22 +7138,21 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /**
          * The slam: the fist on Mega Man's side slams (the other one if that one is missing). In a plain slam the other
          * fist moves away, out of the slam's path; in a slam + punch the slam holds stuck and the
-         * other fist punches the wall that the slam fist left.
+         * other fist punches the wall that the slam fist left, on the low lane: the slam lands clear of it
+         * ([WilyMechFist.slam]), so beside that wall Mega Man has only the punch to duck.
          */
         private fun startSlamCard(side: WilyMechSide?, withPunch: Boolean): Boolean {
             if (side == null) return false
             val slam = fistOf(side) ?: return false
             if (!slam.resting()) return false
             val other = fistOf(side.other())
-            slam.slam(holdsStuck = withPunch && other.resting())
+            slam.slam(besidePunch = withPunch && other.resting())
             slamFist = slam
             if (withPunch && other.resting()) {
                 punchFist = other
                 farFist = null
                 punchChainsHeadCard = false
                 punchStarted = false
-                punchLane = nextPunchLane
-                nextPunchLane = nextPunchLane.otherLane()
             } else {
                 punchFist = null
                 farFist = other
@@ -7188,7 +7187,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 if (!told) return false
                 clearPartTell()
                 punch.punch(
-                    lane = punchLane,
+                    lane = WilyMechFistLane.LOW,
                     holdsStuck = false
                 )
                 punchStarted = true
@@ -7205,9 +7204,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             slam?.releaseStuck()
             return updateSlamCard()
         }
-
-        private fun WilyMechFistLane.otherLane() =
-            if (this == WilyMechFistLane.LOW) WilyMechFistLane.HIGH else WilyMechFistLane.LOW
 
         private fun spawnFist(side: WilyMechSide, enters: Boolean): WilyMechFist {
             val fist = MegaEntityFactory.fetch(WilyMechFist::class)!!
@@ -7278,7 +7274,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             farFist = far
             punchChainsHeadCard = true
             punchChainsSortie = card == WilyMechCard.PUNCH_SORTIE
-            punchLane = WilyMechFistLane.HIGH
             punchStarted = false
             headCardStarted = false
             far!!.moveAway()
@@ -7347,7 +7342,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             ramFist = fist
             if (fist.resting()) {
                 ramsLeft = 0
-                fist.slam(holdsStuck = false)
+                fist.slam(besidePunch = false)
             } else fist.returnToRest()
             return true
         }
@@ -7783,7 +7778,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (!punchStarted && punch != null) {
                 if (!farClear) return false
                 punch.punch(
-                    lane = punchLane,
+                    lane = WilyMechFistLane.HIGH,
                     holdsStuck = punchChainsHeadCard
                 )
                 punchStarted = true
@@ -7837,9 +7832,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /**
          * The double punch (stage 3): the fist on the side away from Mega Man flies the low lane at once, since its tell
-         * goes down to a standing head; the other fist flies the high lane [Phase3ConstVals.DOUBLE_PUNCH_DELAY] later.
-         * Each leaves its wall in its own tell, before
-         * the other's punch arrives there. With a fist that does not rest, a plain punch goes instead.
+         * goes down to a standing head; the other fist flies the overhead lane, clear of the first one,
+         * [Phase3ConstVals.DOUBLE_PUNCH_DELAY] later.
+         * Each leaves its wall in its own tell, before the other's punch arrives there. The first one stays stuck until
+         * the second one has left its wall, so that they go home one after the other and at two heights.
+         * With a fist that does not rest, a plain punch goes instead.
          */
         private fun startDoublePunchCard(): Boolean {
             val side = toldFist ?: return false
@@ -7851,7 +7848,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
             first!!.punch(
                 lane = WilyMechFistLane.LOW,
-                holdsStuck = false
+                holdsStuck = true
             )
             punchFist = first
             farFist = second
@@ -7872,19 +7869,23 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                         duration = Phase3ConstVals.DOUBLE_PUNCH_DELAY
                     )
                     if (!told) return false
-                    second.punch(lane = WilyMechFistLane.HIGH, holdsStuck = false)
+                    second.punch(
+                        lane = WilyMechFistLane.OVERHEAD,
+                        holdsStuck = false
+                    )
                 }
                 clearPartTell()
                 punchStarted = true
             }
             val taunts = updateChainedTaunt(
                 delta = delta,
-                step = first,
-                other = second
+                step = second,
+                other = first
             )
             if (taunts) return false
-            // After a taunt the second fist still pulls out later than the first, as in a double punch with none.
-            if (first?.state != WilyMechFistState.STUCK) second?.releaseStuck()
+            val secondLeftWall = second == null || second.state == WilyMechFistState.RETURN ||
+                second.state == WilyMechFistState.REST
+            if (secondLeftWall) first?.releaseStuck()
             if (first != null && first.state != WilyMechFistState.REST) return false
             if (second != null && second.state != WilyMechFistState.REST) return false
             clearPunchCard()

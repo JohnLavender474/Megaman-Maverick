@@ -398,7 +398,8 @@ stateDiagram-v2
     stays over a standing Mega Man.
   - The way home from a wall or the ground (`WilyMechFistReturn`): the stuck fist rattles for its last 0.4 s, climbs, crosses
     over the reach of a jump from the floor (its bottom at art y 118.5) and comes down at 45 degrees to its rest place,
-    about 1.8 s in all across the room. From the ground it climbs straight up, from a wall at 45 degrees. A rider who
+    about 1.8 s in all across the room. From the ground it climbs straight up, from a wall at 45 degrees. The
+    second fist of a double punch crosses under the ceiling, over the first one, and comes down along its wall. A rider who
     stays on it meets the head in the middle of the room, which hurts: he has the rattle and the slow start to hop off.
   - The rocket is cut in all of these moves, from the draw-back until the fist arrives (`WilyMechFist.rocketCut`): no
     glow, no flame and no flame damager. The flame points straight back from the knuckles, so its thrust would point
@@ -445,7 +446,8 @@ stateDiagram-v2
   rises 3.5 tiles and its shot is at y 141, one wall jump (2.5 tiles) brings it to y 101: both too low. The second wall
   jump passes the height and a shot in it hits, about 0.8 s after the jump from the floor. The top of the fist that
   sticks in the wall on the high lane is at y 132, one wall jump over the floor: a shot from there is too low (y 121),
-  and one in a jump from there hits. The top of one that sticks on the
+  and one in a jump from there hits. The top on the overhead lane is at y 94, two wall jumps up (the wall is climbed
+  through the one-way top): a shot from there is at y 83 and hits with no jump. The top of one that sticks on the
   low lane is at y 144, one jump from the floor (`WilyMechFistTop.CATCH_DEPTH`): a shot from there is at y 133, and one
   in a jump from there goes up to y 77, so it passes the open height near the top of the jump, on the way up and down.
   So in each card that opens the plate over
@@ -567,7 +569,7 @@ stateDiagram-v2
   | Upright, in the palm attack (blue glow; cut on the way out) | no | no | yes, when lit | yes, but at the open eye |
 
   A stuck fist rattles for its last 0.4 s, so that the return does not start with no warning. A stuck punch that holds
-  for no head window stays 1.2 s (`STUCK_DUR`); a held one, also a ram held for a taunt, stays until the plate closes. A slam fist (stuck 1 s) turns
+  for no head window stays 1.2 s (`STUCK_DUR`), but the first one of a double punch until the second one has left; a held one, also a ram held for a taunt, stays until the plate closes. A slam fist (stuck 1 s) turns
   from down to side in place before its return, blinking, and is solid again only once the wider picture shows.
 - The block of a live fist (owner, 2026-12-23: a player who walked to the flame "would appear to stand on the blue
   flame itself which is wrong, and it would not damage the player"; `WilyMechFistHull`) is the wide body only, in art
@@ -633,7 +635,8 @@ stateDiagram-v2
     jump along the course stays in the fist's way and is safe only late in the blink. Over a slam or a dive each jump
     from 0.1 s on is safe: the fist falls away under him. Walking off is too slow, except near an edge.
   - The attacks that overlap (double punch, slam + punch) have the same hold in both fists, so their order holds for
-    each length. The cubes behind a slam count from its launch (`SLAM_CUBES_DELAY`).
+    each length. Their ways never overlap ("Two solid fists", below). The cubes
+    behind a slam count from its launch (`SLAM_CUBES_DELAY`).
 - The block of a fist (`WilyMechFistBlock`) stops players only: no shot, cube, orb or piece touches it. It follows the
   fist with the velocity that brings it there in one world step, so `FeetBlockRule` carries a rider.
   - Push: before the bodies move, a solid fist sets a player in its way out on the side where he was. A punch that hits
@@ -691,7 +694,8 @@ stateDiagram-v2
   a crouch or a slide with 3 art px to spare, and its block hits a standing Mega Man by 3; it is not jumped over.
   The same height clears him under the blue fist of the wind-up, which crushes a standing player under it. A slide
   toward the fist passes under it; one that runs with it ends too early, so he crouches then. A level ram goes no lower
-  than the low lane, so a crouch clears it too. The high lane passes over Mega Man on the floor. From a wall, he drops
+  than the low lane, so a crouch clears it too. The high lane and the overhead lane pass over Mega Man on the
+  floor. From a wall, he drops
   off under a level ram. A dive or a slam is not ducked: he leaves its landing place, best away from the fist's wall. In
   the far corner he climbs the wall with one wall jump: the damager of a diving fist is at about art y 147 when it
   reaches his column, and its red jet reaches up to about y 130 there, so a player with his feet above that is out of
@@ -753,7 +757,7 @@ stateDiagram-v2
   warning. A fist blinks white for 0.4 s. The mouth waits 0.4 s before it opens the plate (for the mouth orbs and a taunt the fists
   start to move away in it), or warms its
   printer up for 0.6 s before it prints cubes (the fists start to move away in that too). A repeat ram and a chained plate or sortie have this tell too; the second
-  punch of the slam + punch and of the double punch blinks for the 0.5 s of its delay. What warns after it:
+  punch of the slam + punch and of the double punch blinks for its delay (0.5 s and 0.65 s). What warns after it:
 
   - Punch and dive punch (rams): the fist draws back for 0.3 s (hard 0.25 s) and lines up for 0.9 s; its hold blinks white and flares for 0.6 s (hard 0.45 s),
     silent; then it is red, with the jet sound, for 0.1 s.
@@ -779,8 +783,18 @@ stateDiagram-v2
   over the reach of a jump, holds (the aim locks), slams into the
   highest ground within 8 art px of its center (`SLAM_GROUND_PROBE`) and sticks there.
   The other fist moves away for a plain slam. In a slam + punch
-  the other fist punches the emptied wall 0.5 s after the slam starts, and the slam fist stays stuck until that punch
-  has returned.
+  the other fist punches the emptied wall on the low lane 0.5 s after the slam starts, and the slam fist stays stuck
+  until that punch has returned.
+- Two solid fists never go through each other (2026-12-24: two red fists merged into one blob):
+  - Double punch: the first fist flies the low lane (metal from art y 144 down), the second one the overhead lane (metal
+    to y 137, center y 115.5) 0.65 s later. The first one passes under the second one as that winds up at its wall, and
+    sticks at about the time that the second one launches. The answer: duck the first fist (a crouch or a slide), then
+    stay on the floor, where the second one passes over a standing Mega Man; a jump goes into it. From a wall: drop
+    to the floor in the first fist's blink, and duck. The way home: the first one stays stuck until the second one has
+    pulled out (0.4 s of rattle later), which crosses under the ceiling (center y 40.5) while the first one crosses at y 96.
+  - Slam + punch: the slam tracks Mega Man only between art x 106 and 174 (a right slam fist; the left one mirrored,
+    `WilyMechFistMotion.SLAM_BESIDE_PUNCH_MIN_X`), clear of the punch fist in the wall and at its rest place. The punch
+    is past the slam before that comes down to its height. The punch is always on the low lane, so the corner beside the slam is no free place: he ducks there.
 - The palm attack (`PALM_EYE`; `WilyMechPalm` its clock, `WilyMechPalmPose` its art numbers, `WilyMechPalmOrb`; art
   `fist_palm/`, `palm_orb/`): one fist turns upright at its own wall, flies 0.55 s to its hover place, opens its hand,
   and an eye pops out of the palm, looks at Mega Man and shoots. The other fist moves away and the head stays closed,
@@ -809,7 +823,7 @@ stateDiagram-v2
   cubes, palm, mouth orbs, slam + punch, taunt, ram, taunt, palm, taunt, punch and plate; stage 3 double punch, taunt,
   cubes, taunt, palm, mouth orbs, dive, taunt, punch and sortie (Q5: only there), palm, taunt, cubes + slam. The double
   punch sends the fist on the side away from Mega Man along the low lane (its tell goes down to a standing head), and
-  the other fist along the high lane 0.5 s later; each leaves its wall in its own tell, before the other's punch
+  the other fist along the overhead lane 0.65 s later; each leaves its wall in its own tell, before the other's punch
   arrives. With a fist missing, a plain punch goes.
 - The sortie: the plate drops with no volley and no charge-up, and holds open; the head shakes 0.3 s on its dock, leaves
   to the side away from Mega Man (chosen at the end of the shake), flies a U over the floor to the other side
@@ -975,6 +989,8 @@ stateDiagram-v2
   fist's position never jumps in one frame. A free fist draws back before a move that is no attack,
   and a stuck one rattles. No fist crosses the room low but in an attack. No marker shows where a fist goes.
   A move that is no attack shows no flame.
+- No two fists overlap, in an attack, stuck or on the way home: a change of a lane, a delay, a stuck time, a return or
+  the slam's range beside a punch keeps the two apart in both modes.
 - The step from blue to red changes the body's damagers and the flame's boxes, never the block. A red fist has
   no safe edge. A stuck side fist keeps the one-way top. The block of a fist hurts a player only by a squeeze, once, and then lets him pass until he is
   clear. The red look shows exactly while a fist hurts,

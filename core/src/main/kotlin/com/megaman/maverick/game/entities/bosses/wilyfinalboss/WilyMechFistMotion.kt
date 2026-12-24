@@ -8,10 +8,10 @@ import com.megaman.maverick.game.ConstVals
 enum class WilyMechSide { LEFT, RIGHT }
 
 /**
- * The heights a punch flies at: the low lane is ducked, by a crouch or a slide; the high lane is passed under. Neither
- * is jumped over from the floor.
+ * The heights a punch flies at: the low lane is ducked, by a crouch or a slide; the high lane and the overhead lane, that
+ * of the second fist of a double punch, are passed under. None is jumped over from the floor.
  */
-enum class WilyMechFistLane { LOW, HIGH }
+enum class WilyMechFistLane { LOW, HIGH, OVERHEAD }
 
 /**
  * The fist's art: knuckles inward ([SIDE], `fist/`), knuckles down for a slam ([DOWN], `fist_down/`), or the upright
@@ -83,6 +83,12 @@ object WilyMechFistMotion {
     const val HIGH_LANE_BOTTOM_Y = 176f
     const val LOW_LANE_BOTTOM_Y = 188f
 
+    /**
+     * Clear of a fist on the low lane, whose metal starts at art y 144: 7 art px of air, so two solid fists pass over
+     * each other. The stuck fist's top is at art y 94, so a shot of who stands on it meets the open head.
+     */
+    const val OVERHEAD_LANE_BOTTOM_Y = 138f
+
     /** The art px of the knuckles that the wall or the floor covers on a stuck fist (`stuck_wall`, `stuck_floor`). */
     const val STUCK_DEPTH = 10f
 
@@ -109,6 +115,13 @@ object WilyMechFistMotion {
     const val SLAM_MIN_X = 4f + FIST_SHORT / 2f
     const val SLAM_MAX_X = FAR_WALL_X - FIST_SHORT / 2f
 
+    /**
+     * The left fist's slam beside a punch lands between these. Farther out it would go into the punch fist: stuck in
+     * the wall over the slam fist's own side, or at rest on the other side.
+     */
+    const val SLAM_BESIDE_PUNCH_MIN_X = 82f
+    const val SLAM_BESIDE_PUNCH_MAX_X = 150f
+
     /** A slam sticks in the highest ground within this many art px of the fist's center, to each side. */
     const val SLAM_GROUND_PROBE = 8f
 
@@ -119,6 +132,7 @@ object WilyMechFistMotion {
     fun laneCenterY(lane: WilyMechFistLane) = when (lane) {
         WilyMechFistLane.HIGH -> HIGH_LANE_BOTTOM_Y
         WilyMechFistLane.LOW -> LOW_LANE_BOTTOM_Y
+        WilyMechFistLane.OVERHEAD -> OVERHEAD_LANE_BOTTOM_Y
     } - FIST_SHORT / 2f
 
     /** The center y of a down fist that tracks Mega Man before a slam. */
