@@ -390,6 +390,14 @@ object MaverickLevels {
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
+    val FIX_TEST_BLOCK_SEAMS = LevelDefinition(
+        name = "FIX_TEST_BLOCK_SEAMS",
+        type = LevelType.TEST_LEVEL,
+        tmxMapSource = "FixTestBlockSeams.tmx",
+        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
+    )
+
     val SMB3_1 = LevelDefinition(
         name = "SMB3_1",
         type = LevelType.MARIO_LEVEL,
@@ -511,6 +519,7 @@ object MaverickLevels {
         FIX_TEST_LAVA_DROP_CULL,
         FIX_TEST_GRAVITY_OFFSETS,
         FIX_TEST_GRAVITY_TURN,
+        FIX_TEST_BLOCK_SEAMS,
         SMB3_1,
         GAUNTLET_1,
         X6_INTRO

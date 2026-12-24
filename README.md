@@ -325,6 +325,9 @@ comprehensive listing of the credits for the artwork used in this game.
 - Met and Snow Met: jump crouch and jump; Met blown away by the sandstorm (cry and tumble)
   - Original by Capcom, sourced from https://www.spriters-resource.com/
   - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Met and Snow Met: wall cling
+  - Original by Capcom, sourced from https://www.spriters-resource.com/
+  - Updated by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
 - All other enemy sprites made by Capcom and sourced from https://www.spriters-resource.com/
 
 #### Hazards and Effects
