@@ -6753,7 +6753,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (services.gameState.hardMode) pattern.stage.idleDurationHard else pattern.stage.idleDuration
         )
 
-        /** True while the fist of [side] shows its bright frame in the tell of its attack. */
+        /** True while the fist of [side] shows its bright frame in the tell of its punch. */
         fun fistTellBlinks(side: WilyMechSide) = currentPhase == WilyFinalBossPhase.PHASE_3 && !defeated &&
             tellPart == side.tellPart() && WilyMechPartTell.blinks(partTellTime)
 
@@ -7449,18 +7449,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             )
             if (taunts) return false
             if (fist != null && fist.state != WilyMechFistState.REST) return false
-            if (ramsLeft > 0) {
-                val side = tellingFist()?.takeIf(::canRam) ?: ramSide()
-                if (side != null) {
-                    val told = updatePartTell(
-                        part = side.tellPart(),
-                        delta = delta
-                    )
-                    if (!told) return false
-                    clearPartTell()
-                    if (startRam(side)) return false
-                }
-            }
+            if (ramsLeft > 0 && startRam(ramSide())) return false
             returnMovedFists()
             clearPunchCard()
             return true
@@ -7475,12 +7464,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 canRam(far.other()) -> far.other()
                 else -> null
             }
-        }
-
-        private fun tellingFist() = when (tellPart) {
-            WilyMechTellPart.LEFT_FIST -> WilyMechSide.LEFT
-            WilyMechTellPart.RIGHT_FIST -> WilyMechSide.RIGHT
-            else -> null
         }
 
         private fun preferredFist(next: WilyMechCard?) = when (next) {
@@ -7499,7 +7482,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             else -> null
         }
 
-        /** Keep the called side if the player moves. A lost fist or a new card starts a fresh warning. */
+        /**
+         * Keep the called side if the player moves. A lost fist or a new card starts a fresh warning. A fist card with no
+         * blink ([WilyMechPartTell]) is dealt at once, and the fist's own motion warns.
+         */
         private fun updateAttackTell(delta: Float): Boolean {
             expectedCard = null
             // A replacement may still be settling. Preview with it only once it rests.
@@ -7512,7 +7498,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 toldCard = next
                 toldFist = side
             }
-            val part = side?.tellPart() ?: when (next) {
+            val part = when (next) {
+                WilyMechCard.DOUBLE_PUNCH -> side?.tellPart()
                 WilyMechCard.CUBES, WilyMechCard.MOUTH_ORBS, WilyMechCard.TAUNT -> WilyMechTellPart.MOUTH
                 else -> null
             }
@@ -7523,7 +7510,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             val done = updatePartTell(
                 part = part,
                 delta = delta,
-                duration = if (cubes) WilyMechCubePrinter.TELL_DUR else WilyMechPartTell.DUR
+                duration = when {
+                    part == null -> 0f
+                    cubes -> WilyMechCubePrinter.TELL_DUR
+                    else -> WilyMechPartTell.DUR
+                }
             )
             if (!done || leftFist.entering() || rightFist.entering()) return false
             clearPartTell()

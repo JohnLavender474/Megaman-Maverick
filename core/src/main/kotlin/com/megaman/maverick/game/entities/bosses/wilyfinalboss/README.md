@@ -776,23 +776,27 @@ stateDiagram-v2
   and glows. The attack tell can start while it comes out, but the card is dealt only once it rests. A punch chained into the
   plate waits until both fists are present; cubes and plain punches go in turn until then. With no fist, the cubes and
   the mouth orbs take turns, so the boss never waits for a fist.
-- Phase 3 cards: an idle, then the tell of the part that attacks (`WilyMechPartTell`), then the attack with its own
-  warning. A fist blinks white for 0.4 s. The mouth waits 0.4 s before it opens the plate (for the mouth orbs and a taunt the fists
-  start to move away in it), or warms its
-  printer up for 0.6 s before it prints cubes (the fists start to move away in that too). A repeat ram and a chained plate or sortie have this tell too; the second
-  punch of the slam + punch and of the double punch blinks for its delay (0.5 s and 0.65 s). What warns after it:
+- Phase 3 cards: an idle, then the attack with its own warning. A fist blinks white only where the blink runs on into a
+  launch: in its hold, and just before the hold of a punch in the double punch (0.4 s, the second fist 0.65 s) and of
+  the second punch of the slam + punch (0.5 s; `WilyMechPartTell`). In each other fist card the first sign is a fist that
+  draws back at once. The mouth has a tell before its attack: it waits 0.4 s before it opens the plate (for
+  the mouth orbs and a taunt the fists start to move away in it), or warms its printer up for 0.6 s before it prints
+  cubes (the fists start to move away in that too). A chained plate or sortie has this tell too. What warns in each
+  attack:
 
   - Punch and dive punch (rams): the fist draws back for 0.3 s (hard 0.25 s) and lines up for 0.9 s; its hold blinks white and flares for 0.6 s (hard 0.45 s),
     silent; then it is red, with the jet sound, for 0.1 s.
   - Slam, also in slam + punch and cubes + slam: the fist draws back, rises and tracks for 1.2 s in all, then the same hold and red.
   - The punches of slam + punch, double punch, plate and sortie: the fist goes to its lane in the same hold, then red.
+    Before a plate or a sortie, the first sign is the other fist, which moves away for 0.9 s (hard 0.85 s); the punching
+    fist waits in its plain look until then.
   - Plate: its tell frame (0.3 s) and drop (0.32 s, a pound), under the cannon charge-up with its sound, 1.1 s in all.
   - Sortie: the plate's tell frame and drop, then the head shakes for 0.3 s.
   - Cubes: the parted plate, the light in the slit and the charge sound (the tell), then the print and a 0.5 s hang.
   - Taunt: no attack comes, so the plate shows no white flash: it waits 0.3 s and drops (0.32 s).
   - Mouth orbs: the plate's tell frame and drop, the charge-up sound and the mouth glow (0.4 s), 1 s in all.
-  - Palm eye: the fist, in its plain look with the calm flame, slowly draws back from its hover place for 0.5 s more
-    (hard 0.4 s): no blink and no flare, which are the warning of a launch. It stops being a block as it turns
+  - Palm eye: the fist, in its plain look with the calm flame, slowly draws back from its hover place for 0.5 s (hard
+    0.4 s) and waits there 0.4 s more: no blink and no flare, which are the warning of a launch. It stops being a block as it turns
     upright, in 0.2 s; the first orb comes 2 to 2.9 s later, after a charge of 0.6 s (hard 0.5 s).
 
   The card is dealt by `WilyMechAttackPattern` from the round of the
@@ -1027,6 +1031,7 @@ stateDiagram-v2
   (punch 14, hard 16; ram 14, hard 17; slam 18 tiles per second): a slower start pays for a higher top speed. The
   fist's position never jumps in one frame. A free fist draws back before a move that is no attack,
   and a stuck one rattles. No fist crosses the room low but in an attack. No marker shows where a fist goes.
+  A white blink of 0.1 s or more on a live fist always runs on into a launch.
   A move that is no attack shows no flame.
 - No two fists overlap, in an attack, stuck or on the way home: a change of a lane, a delay, a stuck time, a return or
   the slam's range beside a punch keeps the two apart in both modes.
