@@ -918,7 +918,8 @@ stateDiagram-v2
   - Plate: its tell frame (0.3 s) and drop (0.32 s, a pound), under the cannon charge-up with its sound, 1.1 s in all.
   - Sortie: the plate's tell frame and drop, then the head shakes for 0.3 s.
   - Cubes: the parted plate, the barrel, the light in its slot and the charge sound (the tell), then the print and a 0.5 s hang.
-  - Taunt: no attack comes, so the plate shows no white flash: it waits 0.3 s and drops (0.32 s).
+  - Taunt: no attack comes, so the plate shows no white flash: it waits 0.3 s and drops (0.32 s). A taunt with an orb warns
+    as the mouth orbs do.
   - Mouth orbs: the plate's tell frame and drop, the charge-up sound and the mouth glow (0.4 s), 1 s in all.
   - Palm eye: the fist, in its plain look with the calm flame, slowly draws back from its hover place for 0.5 s (hard
     0.4 s) and waits there 0.4 s more: no blink and no flare, which are the warning of a launch. It stops being a block as it turns
@@ -933,6 +934,7 @@ stateDiagram-v2
   - A fist on the last 0.95 s of its way home, on its own side of the room (`Phase3Handler.fistCrosses`), and the hand of a
     palm that closes, before a ram of the other fist.
   - The last cube in flight (0.6 s), the last pellets (1.3 s), a lobbed orb in its last arc and the last electric pillar.
+  - The orb of a taunt ("With an orb", below), up to 1.8 s after the plate starts to close.
 
   Every card but the double punch and the slam + punch starts with the fists at their moved-away places
   (`startsFromAway`), so a fist flies there from the wall or the ground (`chooseFistHomes`, `WilyMechFist.chooseHome`),
@@ -1006,17 +1008,19 @@ stateDiagram-v2
   starts by the time the head opens; the fists leave the walls 0.9 s before that. After a stuck fist, a player who starts
   at the drop is in place 0.6 s into the window, in time for two hits in the shortest one too.
 - The pace of phase 3, by stage, computed from the constants (one round, no hit on Mega Man, typical flight lengths). An
-  attack is a threat with its own warning. The gap runs from the last moment that a threat can hurt to the first sign of
-  the next attack, openings included; the idle is the part with no warning, no threat and no open head.
+  attack is a threat with its own warning, the orb of a taunt included. The pause runs from the last moment that a
+  threat can hurt to the first sign of the next attack, openings included. Its mean is over all attacks, with 0 for one
+  that starts before the last one ends, and then only over the pauses there are. The idle is the part with no warning, no
+  threat and no open head.
 
-  | Stage | Attacks a minute | Gap | Idle per attack | Head open in a round |
-  |---|---|---|---|---|
-  | 1, normal | 9.0 | 2.5 s | 1.5 s | 14.0 s of 60 |
-  | 2, normal | 9.9 | 2.9 s | 1.5 s | 15.1 s of 67 |
-  | 3, normal | 10.6 | 2.8 s | 1.4 s | 16.2 s of 68 |
-  | 1, hard | 10.3 | 2.2 s | 1.4 s | 13.2 s of 64 |
-  | 2, hard | 10.9 | 2.6 s | 1.5 s | 14.2 s of 72 |
-  | 3, hard | 11.1 | 2.7 s | 1.5 s | 15.5 s of 70 |
+  | Stage | Attacks a minute | Mean pause | Mean without the overlaps | Idle per attack | Head open in a round |
+  |---|---|---|---|---|---|
+  | 1, normal | 10.6 | 1.5 s | 2.1 s | 0.7 s | 16.8 s of 57 |
+  | 2, normal | 12.5 | 1.1 s | 1.6 s | 0.5 s | 18.5 s of 64 |
+  | 3, normal | 13.9 | 0.8 s | 1.4 s | 0.5 s | 19.7 s of 65 |
+  | 1, hard | 12.2 | 1.3 s | 2.0 s | 0.7 s | 15.7 s of 59 |
+  | 2, hard | 14.2 | 0.9 s | 1.2 s | 0.6 s | 17.6 s of 68 |
+  | 3, hard | 16.8 | 0.5 s | 0.8 s | 0.5 s | 19.2 s of 64 |
 - The sortie: the plate drops with no volley and no charge-up, and holds open; the head shakes 0.3 s on its dock, leaves
   to the side with no fist, swings down over the floor to the middle of the room and back
   (`WilyMechSortie`), redocks with a clunk and a shake, and the plate closes. Its ways out and back are curves that meet
@@ -1042,13 +1046,19 @@ stateDiagram-v2
   (`WILY_JAW_OPEN_SOUND`) as it drops to its stop and bites (`WILY_JAW_SHUT_SOUND`) as it shuts, in every card and in
   the stand-up. The plate, the body and the cannons stay put, and the cannons do not show.
 - The taunt (`TAUNT`; owner, 2026-12-23: "Let's make him appear much more often, even when it serves no purpose other
-  than to let the player hit him. He can do it just for gloating and being cocky, i.e. laughing at the player"): no
-  attack. The plate drops, Wily laughs on his dock for the stage's window (below),
+  than to let the player hit him. He can do it just for gloating and being cocky, i.e. laughing at the player"): an
+  opening. The plate drops, Wily laughs on his dock for the stage's window (below),
   and the plate shuts. The head never leaves its dock for it (owner, 2026-12-24, on a head that came down through the
   open jaw: "it looks super weird. I don't understand why he's doing this"). The plate drops with no white
   flash, which always means an attack (`WilyMechJawPlate.openToTaunt`); no cannon, glow or charge sound comes, and he
   laughs from the first frame that shows him.
   After a hit he looks scared, then angry, and laughs again. There is no laugh sound.
+  - With an orb (`WilyMechMouthPattern.LOB_TAUNT`; owner, 2026-12-24: phase 3 "ought to be the most difficult of all"):
+    each third taunt in stage 2 and each second one in stage 3 (hard each second one and each one;
+    `WilyMechHealthStage.tauntOrbInterval`) opens as for an attack, with the flash, the charge sound and the mouth glow,
+    and one lobbed orb leaves the mouth 0.4 s later. It lands on the side of the room away from Mega Man and bounces to his
+    wall in about 3 s, after the plate has shut. So the window keeps its length and its two safe hits, and the way
+    down is what he must watch. The taunts of stage 1 are always free.
   - With a step (`Phase3Handler.updateChainedTaunt`): a taunt that is due after a level ram, a slam + punch or a double
     punch runs inside that card. The fist that stuck in the wall holds there, and the plate drops 0.3 s after
     the hit, so he laughs at the miss (or at the hit) while Mega Man climbs the fist and shoots from a jump. A
@@ -1230,7 +1240,8 @@ stateDiagram-v2
 - The whole drawn jaw plate hurts in every frame of the fight: a change of its drops or its art keeps the boxes
   of `WilyCapsuleHitShapes` on it.
 - Each round of phase 3 has its taunts spread so that, with both fists there, at most two attacks come between two
-  openings of the head. The head stays on its dock in a taunt, no attack runs in it, and it never looks like one (no
+  openings of the head. The head stays on its dock in a taunt. No attack runs in it but the single orb of some taunts in
+  stages 2 and 3, which reaches Mega Man's side only after the window; a taunt with no orb never looks like an attack (no
   white flash, cannon, glow or charge sound). Mega Man always has a way up to the head: a stuck fist as a step, or both walls free.
 - The ship frames keep the hull registered (top row 75, cols 5-251); art animates only local parts. Whole-hull motion
   comes from `WilyShipMotion`, never from the frames.

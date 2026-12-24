@@ -6640,6 +6640,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /** True from a taunt's opening of the plate until the plate opens for something else. */
         private var plateTaunts = false
 
+        /** The taunts of this phase: each few of them comes with an orb ([WilyMechHealthStage.tauntOrbInterval]). */
+        private var tauntsOpened = 0
+
         /** Seconds since the defeat, or -1 before it. */
         private var defeatClock = -1f
         private var fistsExploded = 0
@@ -6916,6 +6919,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             nextPunchSide = WilyMechSide.LEFT
             pattern.reset()
             plateTaunts = false
+            tauntsOpened = 0
             damageLevel = pattern.stage.damageLevel
             clock = 0f
             defeatClock = -1f
@@ -8082,6 +8086,16 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 )
                 return
             }
+            if (mouthOrbs.pattern == WilyMechMouthPattern.LOB_TAUNT) {
+                lobMouthOrbOnFloor(
+                    kind = WilyMechBurstOrbKind.LOBBED,
+                    artX = WilyMechLobs.pairX(
+                        playerX = playerX,
+                        second = true
+                    )
+                )
+                return
+            }
             val splitter = mouthOrbs.pattern == WilyMechMouthPattern.LOB_SPLITTER
             lobMouthOrbOnFloor(
                 kind = if (splitter && shot == 0) WilyMechBurstOrbKind.BIG else WilyMechBurstOrbKind.LOBBED,
@@ -8365,9 +8379,19 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /** Returns true when the plate closes. */
         private fun updateTauntCard(delta: Float) = updateOpenPlate(delta)
 
+        /**
+         * With a lobbed orb the plate opens with the flash and the sound of an attack. The window is the same: the orb
+         * goes to the other side of the room, and bounces to Mega Man's wall only after the close.
+         */
         private fun openPlateToTaunt() {
             volleyFired = true
-            jawPlate.openToTaunt(headWindow())
+            tauntsOpened++
+            val interval = if (services.gameState.hardMode) pattern.stage.tauntOrbIntervalHard
+            else pattern.stage.tauntOrbInterval
+            if (interval > 0 && tauntsOpened % interval == 0) {
+                openPlateForMouthOrbs(WilyMechMouthPattern.LOB_TAUNT)
+                requestToPlaySound(SoundAsset.WILY_MOUTH_WARM_UP_SOUND, false)
+            } else jawPlate.openToTaunt(headWindow())
             plateTaunts = true
         }
 
@@ -8394,6 +8418,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (jawPlate.phase == WilyMechJawPlatePhase.CLOSED) return false
             updateJawPlate(delta)
             setHeadFixtures()
+            updateMouthOrbs(delta)
             if (plateCloses()) step?.releaseStuck()
             return true
         }
@@ -8866,6 +8891,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             plateClock = 0f
             pattern.reset()
             plateTaunts = false
+            tauntsOpened = 0
             damageLevel = 0
             clock = 0f
             defeatClock = -1f

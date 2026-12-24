@@ -11,7 +11,7 @@ import com.maverick.game.engine.common.extensions.gdxArrayOf
  * fewer of them behind a slam, and [MOUTH_ORBS] the plate opened for a pattern of [WilyMechMouthOrbs]. [ELECTRIC_ORBS]
  * opens it for electric orbs that become pillars, in turn with pellet volleys. [PALM_EYE] is one fist that opens
  * its hand at its wall and shoots orbs from the eye in its palm ([WilyMechPalm]); that eye is the only part of a fist
- * that takes damage, so every round has the card twice. [TAUNT] is no attack: the plate opens and Wily laughs at Mega
+ * that takes damage, so every round has the card twice. [TAUNT] is an opening: the plate opens and Wily laughs at Mega
  * Man on his dock. The taunts stand in each round so that, with both fists there, at most two attacks come between
  * two openings of the head, and as many as fit follow a card that ends with a fist stuck in a wall ([PUNCH],
  * [DIVE_PUNCH] in normal mode, [SLAM_PUNCH], [DOUBLE_PUNCH]): that fist stays as a step for the laugh.
@@ -27,6 +27,7 @@ enum class WilyMechCard {
  * starts at the next idle, never inside a card ([WilyMechAttackPattern]).
  * The idle runs while the fists fly home, so it is only the least pause between two cards. [headWindow] is how long the
  * jaw plate stays open; a mouth pattern can hold it open for longer ([WilyMechMouthOrbs.openDuration]).
+ * Each [tauntOrbInterval]th taunt comes with one lobbed orb ([WilyMechMouthPattern.LOB_TAUNT]); 0 for none.
  * [levelRams] (of [WilyMechCard.PUNCH]), [diveRams] (of [WilyMechCard.DIVE_PUNCH]), [cubes], [palmShots] and
  * [electricShots] (orbs and volleys of [WilyMechCard.ELECTRIC_ORBS] in all, one each [electricInterval]) are the counts
  * of normal mode; hard mode adds one to each. [mouthPatterns] take turns; the count of mouth cards runs on over the
@@ -40,6 +41,8 @@ enum class WilyMechHealthStage(
     val idleDurationHard: Float,
     val headWindow: Float,
     val headWindowHard: Float,
+    val tauntOrbInterval: Int,
+    val tauntOrbIntervalHard: Int,
     val levelRams: Int,
     val diveRams: Int,
     val cubes: Int,
@@ -57,6 +60,8 @@ enum class WilyMechHealthStage(
         idleDurationHard = 0.35f,
         headWindow = 2.6f,
         headWindowHard = 2.4f,
+        tauntOrbInterval = 0,
+        tauntOrbIntervalHard = 0,
         levelRams = 1,
         diveRams = 1,
         cubes = 3,
@@ -87,6 +92,8 @@ enum class WilyMechHealthStage(
         idleDurationHard = 0.2f,
         headWindow = 2.3f,
         headWindowHard = 2.1f,
+        tauntOrbInterval = 3,
+        tauntOrbIntervalHard = 2,
         levelRams = 1,
         diveRams = 2,
         cubes = 4,
@@ -123,6 +130,8 @@ enum class WilyMechHealthStage(
         idleDurationHard = 0.1f,
         headWindow = 2f,
         headWindowHard = 1.8f,
+        tauntOrbInterval = 2,
+        tauntOrbIntervalHard = 1,
         levelRams = 2,
         diveRams = 2,
         cubes = 4,
