@@ -53,7 +53,7 @@ class WilyMechFistWave(services: MegaServices) : ReactorShockwave(services) {
     /**
      * @param spawnProps [ConstKeys.OWNER] the boss, [ConstKeys.POSITION] the point of the surface at the fist's edge,
      * [ConstKeys.TRAJECTORY] the velocity along the surface in game px, [ConstKeys.ROOM], [ConstKeys.LENGTH] the reach on
-     * the floor in art px.
+     * the floor in art px ([WilyMechFistWaveCourse.start]).
      */
     override fun onSpawn(spawnProps: Properties) {
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
