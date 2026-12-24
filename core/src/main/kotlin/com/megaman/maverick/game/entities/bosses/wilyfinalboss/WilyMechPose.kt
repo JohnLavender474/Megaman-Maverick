@@ -81,42 +81,42 @@ object WilyMechPose {
     /** The fires on the head that fell to the floor at the defeat ([WilyMechHeadFall]). */
     const val FALLEN_HEAD_FLAME_DRAW_VALUE = 9
 
-    /** The light of the cube printer in the mouth: just under the jaw plate, so that it shows between its teeth. */
-    const val PRINTER_GLOW_DRAW_VALUE = 9
-
-    /** The pellet barrel ([WilyMechMouthBarrel]): behind the plate's teeth. It never shows with the printer's light. */
+    /** The barrel in the mouth ([WilyMechMouthBarrel]): behind the plate's teeth. */
     const val MOUTH_BARREL_DRAW_VALUE = 9
-    const val JAW_PLATE_DRAW_VALUE = 10
-    const val JAW_SPARK_DRAW_VALUE = 11
+
+    /** The light of the cube printer: over the slot of the mouth barrel, under the jaw plate. */
+    const val PRINTER_GLOW_DRAW_VALUE = 10
+    const val JAW_PLATE_DRAW_VALUE = 11
+    const val JAW_SPARK_DRAW_VALUE = 12
 
     /** A fist's glow and flame: over the head and the jaw plate, under the fist (owner, 2026-12-20). */
-    const val FIST_PARTS_DRAW_VALUE = 12
+    const val FIST_PARTS_DRAW_VALUE = 13
 
     /**
      * The fist entities, also in the stand-up: over the head and the jaw plate in every state, so that a punch,
      * a slam's track or a move-away that crosses the head passes in front of it (owner, 2026-12-20).
      */
-    const val FIST_DRAW_VALUE = 13
+    const val FIST_DRAW_VALUE = 14
 
     /**
      * The skull cube of a replacement fist ([WilyMechFistPiece]): over the lower cube, whose closed top row it covers
      * with the fist's own row. The other pieces draw as the fist.
      */
-    const val FIST_SKULL_CUBE_DRAW_VALUE = 14
+    const val FIST_SKULL_CUBE_DRAW_VALUE = 15
 
     /** The layers of the eye in an open palm, over the hand: ball, cracks, shutter or spark, a shot's flash. */
-    const val PALM_EYE_DRAW_VALUE = 14
-    const val PALM_EYE_DAMAGE_DRAW_VALUE = 15
-    const val PALM_EYE_TOP_DRAW_VALUE = 16
-    const val PALM_MUZZLE_DRAW_VALUE = 17
+    const val PALM_EYE_DRAW_VALUE = 15
+    const val PALM_EYE_DAMAGE_DRAW_VALUE = 16
+    const val PALM_EYE_TOP_DRAW_VALUE = 17
+    const val PALM_MUZZLE_DRAW_VALUE = 18
 
     /**
      * The open hatch of the socket that a replacement fist comes out of; then the part of a piece that is in its hole;
      * then its lamp, sparks and steam, and the seam flash of the fist.
      */
-    const val SOCKET_HATCH_DRAW_VALUE = 15
-    const val SOCKET_PIECE_DRAW_VALUE = 16
-    const val SOCKET_FX_DRAW_VALUE = 17
+    const val SOCKET_HATCH_DRAW_VALUE = 16
+    const val SOCKET_PIECE_DRAW_VALUE = 17
+    const val SOCKET_FX_DRAW_VALUE = 18
 
     /**
      * The bottom left in game px of a part's cell whose top left is at art px ([x], [y]) of the standing mech and whose

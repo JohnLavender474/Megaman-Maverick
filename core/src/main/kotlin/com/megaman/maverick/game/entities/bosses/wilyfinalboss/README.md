@@ -371,7 +371,7 @@ stateDiagram-v2
   and `PLAYGROUND`) cover it, the ceiling, the walls and the floor included: the body and its overlays, the spikes (clear
   of the ceiling and the walls when the mech stands), the head (in phase 3 and in the whole stand-up), its damage, the jaw plate
   and its sparks, and the fists with their glow and flame. The values are in `WilyMechPose`
-  (`*_DRAW_VALUE`), in the order body, spikes, head, head damage, the carried-over barrels, the printer light or the mouth barrel, jaw plate, then
+  (`*_DRAW_VALUE`), in the order body, spikes, head, head damage, the carried-over barrels, the mouth barrel, the printer light in its slot, jaw plate, then
   the fists (on the docked head the jaw plate draws over every barrel in every plate state, `WilyCapsuleBarrelContactTest`; in the swing of the sortie the plate and its sparks go under all of the head): a fist draws over
   the head and the jaw plate in every state (owner, 2026-12-20), its glow and flame just under it, so a punch, a slam's track or a move-away passes in front of the head, and no state change pops a
   fist from behind the head to in front of it. In front stay the cannons (their launch muzzle covers the orbs, and they
@@ -520,14 +520,19 @@ stateDiagram-v2
   last effect has ended, or at once on a level reset, a room change and a gate. A piece ends by its 2 s life, a room
   change, or when it has been out of the camera for 1 s. All of it is drawn only: the cube's body, speeds, health and
   timings do not change with it.
-- The cube print (`WilyMechCubePrinter`): in the 0.6 s tell of the card, the plate parts to frame 3 and the slit
-  fills with light and plays the printer sound. The head stays covered while the plate is `CLOSED`. The boss
+- The cube print (`WilyMechCubePrinter`): in the 0.6 s tell of the card, the plate parts to frame 4
+  (0.16 s), the mouth barrel rises out of it (0.17 s) and its slot fills with light, with the printer sound (owner,
+  2026-12-24: the light and the lines came "directly over Wily"). The slot (art 128, 82) is under Dr. Wily (his art ends
+  at y 70, the barrel starts at y 75), and the light and the lines to every place of a cube stay under him. The barrel
+  covers his console. The head stays covered while the plate is `CLOSED`, as at frame 4 of a drop; from frame 5 on it
+  would be open to shots. The parted plate's chin is at art y 141, 67 over the floor (open: 51, overshoot 50; Mega Man
+  stands 24 high and jumps 56), so he walks and stands under it and hits it in a high jump. The boss
   previews the card each tick with `WilyMechAttackPattern.deal`. A changed card starts a fresh tell, including when
   a lost fist makes it a cube card. Then the corners of every place show at once, and the cubes print one after
   another, each in 0.6 s, 0.25 s apart (hard 0.4 s, 0.15 s), so that the last one is done before the first one flies.
   Each cube draws its own print and beam (`WilyMechCubePrintSprite`: 5 layers from the bottom, whole art px, no alpha),
   so a cube that goes takes its beam with it, and an unfinished cube goes at once, with no break. The print tick and
-  the light last until no cube prints; then the plate closes. A freeze holds the print and turns the light and the
+  the light last until no cube prints; then the barrel sinks and the plate closes (0.33 s in all). A freeze holds the print and turns the light and the
   beams off.
 - The sounds of phase 3 (owner, 2026-12-23: "unique sound effects for the SFX in this fight"): no attack plays a stock
   sound; only the hit on a cube, barrel or orb (`ENEMY_DAMAGE_SOUND`) and the shield ding are shared with the game.
@@ -571,13 +576,12 @@ stateDiagram-v2
   - At the mech's defeat an orb pops with a harmless spark and no pieces, and a piece fizzles.
 - The mouth barrel (owner, 2026-12-23: the glow and the pellets came "from seemingly just mid-air";
   `WilyMechMouthBarrel`, `jaw_plate/barrel`): a block with a wide slot muzzle that rides on the jaw plate, behind its
-  teeth. It shows only for a mouth pattern: it rises as the plate reaches frame 5 (0.17 s, a step each 1/30 s, 1 art
+  teeth. It shows for a mouth pattern and for the cube print (above). For a pattern it rises as the plate reaches frame 5 (0.17 s, a step each 1/30 s, 1 art
   px past its place), locks its lugs on the plate's rails, and sinks back 0.1 s after the pattern's last orb, so it is
   down before the plate closes; if the plate moves first, the barrel rides with it and the plate covers it. The middle
   of the slot is the mouth (art 128, 98): the orbs spawn where they did, so no pattern, angle or gap changed. The slot
   is as wide as the glow and faces the room, so it does not turn. The slot warms, turns hot 0.2 s before a shot and
-  white at the shot, when the barrel kicks 2 art px down; the glow moves with it. The cube printer (the plate only
-  parts), the barrel orbs of the punch and plate and the sortie show no barrel. It has no fixture and sets no clock;
+  white at the shot, when the barrel kicks 2 art px down; the glow moves with it. The barrel orbs of the punch and plate and the sortie show no barrel. It has no fixture and sets no clock;
   its top is at art y 91, under the cockpit, and the head's damageable box (to y 94) is as it was. A freeze holds it
   dark, the defeat sinks it into the open plate, and `Phase3Handler.init` and `reset` stow it at once. In hard mode it
   draws over the mount of the bottom barrel.
@@ -813,7 +817,7 @@ stateDiagram-v2
     fist waits in its plain look until then.
   - Plate: its tell frame (0.3 s) and drop (0.32 s, a pound), under the cannon charge-up with its sound, 1.1 s in all.
   - Sortie: the plate's tell frame and drop, then the head shakes for 0.3 s.
-  - Cubes: the parted plate, the light in the slit and the charge sound (the tell), then the print and a 0.5 s hang.
+  - Cubes: the parted plate, the barrel, the light in its slot and the charge sound (the tell), then the print and a 0.5 s hang.
   - Taunt: no attack comes, so the plate shows no white flash: it waits 0.3 s and drops (0.32 s).
   - Mouth orbs: the plate's tell frame and drop, the charge-up sound and the mouth glow (0.4 s), 1 s in all.
   - Palm eye: the fist, in its plain look with the calm flame, slowly draws back from its hover place for 0.5 s (hard

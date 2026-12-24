@@ -1531,7 +1531,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         white = regions[SCREEN_FLASH_REGION]
     ).apply { usesBodyDrawOffset = false }
 
-    /** The light in the slit of the parted jaw plate before and while the mouth prints cubes. */
+    /** The light in the slot of the mouth barrel before and while it prints cubes. */
     private fun placePrinterGlow(sprite: WilyMechPrinterGlowSprite) {
         val glow = phase3Handler.cubePrinter.glow
         sprite.hidden = glow <= 0f || defeated || frozen
@@ -1574,13 +1574,17 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         sprite.setAlpha(alpha)
     }
 
-    /** The pellet barrel behind the teeth of the open plate ([WilyMechMouthBarrel]); a freeze holds it dark. */
+    /** The barrel behind the teeth of the open or parted plate ([WilyMechMouthBarrel]); a freeze holds it dark. */
     private fun placeMouthBarrel(sprite: GameSprite) {
         val barrel = phase3Handler.mouthBarrel
         sprite.hidden = currentPhase != WilyFinalBossPhase.PHASE_3 || !barrel.shown
         if (sprite.hidden) return
-        val warmUpTime = if (frozen || defeated) WilyVolleyWarmUp.NONE else phase3Handler.mouthWarmUpTime()
-        sprite.setRegion(mouthBarrelFrames[barrel.frame(warmUpTime)])
+        val dark = frozen || defeated
+        val printer = phase3Handler.cubePrinter
+        val frame = if (printer.phase == WilyMechCubePrinterPhase.OFF)
+            barrel.frame(if (dark) WilyVolleyWarmUp.NONE else phase3Handler.mouthWarmUpTime())
+        else barrel.printFrame(if (dark) 0f else printer.glow)
+        sprite.setRegion(mouthBarrelFrames[frame])
         placeMechPart(
             sprite = sprite,
             x = WilyMechMouthBarrel.CELL_X,
@@ -6686,7 +6690,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         )
         private var mouthCards = 0
 
-        /** The barrel that the mouth orbs leave from; it only draws. */
+        /** The barrel that the mouth orbs and the light of the cube printer leave from; it only draws. */
         val mouthBarrel = WilyMechMouthBarrel()
 
         private val startDealtCard: (WilyMechCard) -> Boolean = {
@@ -7130,7 +7134,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         fun update(delta: Float) {
             clock += delta
-            mouthBarrel.update(delta, WilyMechMouthBarrel.wanted(jawPlate, mouthOrbs))
+            mouthBarrel.update(
+                delta = delta,
+                wanted = cubePrinter.barrelWanted || WilyMechMouthBarrel.wanted(jawPlate, mouthOrbs)
+            )
             timeSinceVolley += delta
             breakFaceTimer.update(delta)
             if (!leftOrb.waitsToLaunch()) leftOrb = null
@@ -7875,6 +7882,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             toldFist = null
             slamCubesOrdered = false
             damageBlastsLeft = 0
+            if (cubePrinter.phase != WilyMechCubePrinterPhase.OFF) mouthBarrel.reset()
             cubePrinter.reset()
             jawPlate.partedFrame = cubePrinter.plateFrame
             mouthOrbs.stop()
