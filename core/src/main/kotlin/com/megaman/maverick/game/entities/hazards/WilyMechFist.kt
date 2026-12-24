@@ -44,6 +44,7 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechElectricAim
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistBlock
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistBlockShape
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistBox
@@ -62,6 +63,7 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistRetur
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistReturnRoute
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistSmoke
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistTop
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistWaveCourse
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechImpactFacing
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechPalm
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechPalmBeat
@@ -78,6 +80,7 @@ import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.decorations.WilyMechFistExplosion
 import com.megaman.maverick.game.entities.decorations.WilyMechFistRubble
 import com.megaman.maverick.game.entities.projectiles.Bullet
+import com.megaman.maverick.game.entities.projectiles.WilyMechFistWave
 import com.megaman.maverick.game.entities.projectiles.WilyMechPalmOrb
 import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.events.EventType
@@ -456,6 +459,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /** True in the slam of a slam + punch: it keeps clear of the punch fist. */
     private var slamsBesidePunch = false
+
+    /** True in the slam of a cubes + slam: its waves are over before the second cube flies. */
+    private var slamsBeforeCubes = false
     private val ram = WilyMechFistRam()
     private var ramStuckDuration = 0f
 
@@ -729,6 +735,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         damageBlinkTimer.setToEnd()
         holdsStuck = false
         slamsBesidePunch = false
+        slamsBeforeCubes = false
         punchedOverhead = false
         returnsAway = false
         turnLeft = 0f
@@ -834,11 +841,13 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
      * Starts a slam from rest or from the moved-away place: the fist draws back, turns knuckles down as it rises,
      * tracks Mega Man, holds (the aim locks), slams into the floor under it and sticks there. [besidePunch] is for the
      * slam while the other fist punches: it lands clear of that fist's ways and stays stuck until [releaseStuck].
+     * [beforeCubes] is for the slam that cubes follow: its waves run less far.
      */
-    fun slam(besidePunch: Boolean) {
+    fun slam(besidePunch: Boolean, beforeCubes: Boolean) {
         check(isFree()) { "$TAG: slam() in state $state; a fist slams only from rest or from its moved-away place" }
         holdsStuck = besidePunch
         slamsBesidePunch = besidePunch
+        slamsBeforeCubes = beforeCubes
         drawBackFrom(
             x = center.x,
             y = riseCenterY()
@@ -858,6 +867,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     fun ram(kind: WilyMechRamKind, stuckDuration: Float) {
         check(isFree()) { "$TAG: ram() in state $state; a fist rams only from rest or from its moved-away place" }
         holdsStuck = false
+        slamsBesidePunch = false
+        slamsBeforeCubes = false
         punchedOverhead = false
         ramStuckDuration = stuckDuration
         ram.start(kind)
@@ -1506,8 +1517,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /**
      * The wall or the ground hit: a clang on the wall or a boom on the ground, a shake that dies out
-     * ([HIT_SHAKE_STEPS]), the dust, chunks and rubble at the surface ([hitSurface]), and the rocket goes out in a
-     * puff.
+     * ([HIT_SHAKE_STEPS]), the dust, chunks and rubble at the surface ([hitSurface]), the red waves ([throwWaves]), and
+     * the rocket goes out in a puff.
      */
     private fun stick(duration: Float) {
         goTo(
@@ -1515,6 +1526,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             duration = duration
         )
         hitSurface()
+        throwWaves()
         puffSmoke(
             behind = ROCKET_BEHIND_CENTER,
             across = 0f
@@ -1550,6 +1562,71 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 centerY = flightEnd.y
             )
         }
+    }
+
+    /**
+     * The red waves of the crash, one to each side of the fist, from its drawn edges at the surface: up and down a wall,
+     * left and right on the ground. On the ground a side with no room for Mega Man beside the wave gets none
+     * ([WilyMechFistWaveCourse.fitsOnFloor]), and a slam beside a punch throws none toward the wall that the punch hits,
+     * which is the slam fist's own: that fist throws its own waves there.
+     */
+    private fun throwWaves() {
+        val half = WilyMechFistMotion.FIST_SHORT / 2f
+        if (pose != WilyMechFistPose.DOWN) {
+            val wallX = mirrorX(WilyMechFistMotion.FAR_WALL_X)
+            throwWave(
+                artX = wallX,
+                artY = flightEnd.y - half,
+                headingX = 0f,
+                headingY = 1f
+            )
+            throwWave(
+                artX = wallX,
+                artY = flightEnd.y + half,
+                headingX = 0f,
+                headingY = -1f
+            )
+        } else for (i in 0..1) {
+            val headingX = if (i == 0) -1f else 1f
+            val ownWallHeadingX = if (side == WilyMechSide.LEFT) -1f else 1f
+            if (slamsBesidePunch && headingX == ownWallHeadingX) continue
+            val edgeX = flightEnd.x + headingX * half
+            val fits = WilyMechFistWaveCourse.fitsOnFloor(
+                fromX = edgeX,
+                headingX = headingX
+            )
+            if (fits) throwWave(
+                artX = edgeX,
+                artY = WilyMechElectricAim.FLOOR_Y,
+                headingX = headingX,
+                headingY = 0f
+            )
+        }
+        services.audio.playSound(SoundAsset.REACTOR_SHOCKWAVE_SOUND, false)
+    }
+
+    /** @param headingY 1 for up. */
+    private fun throwWave(artX: Float, artY: Float, headingX: Float, headingY: Float) {
+        val speed =
+            if (services.gameState.hardMode) WilyMechFistWaveCourse.SPEED_HARD else WilyMechFistWaveCourse.SPEED
+        MegaEntityFactory.fetch(WilyMechFistWave::class)!!.spawn(
+            props(
+                ConstKeys.OWNER pairTo owner,
+                ConstKeys.POSITION pairTo WilyMechFistMotion.toGame(
+                    room = room,
+                    artX = artX,
+                    artY = artY,
+                    out = GameObjectPools.fetch(Vector2::class)
+                ),
+                ConstKeys.TRAJECTORY pairTo GameObjectPools.fetch(Vector2::class)
+                    .set(headingX, headingY)
+                    .scl(speed * ConstVals.PPM),
+                ConstKeys.ROOM pairTo room,
+                ConstKeys.LENGTH pairTo if (slamsBeforeCubes) WilyMechFistWaveCourse.REACH_BEFORE_CUBES
+                else WilyMechFistWaveCourse.REACH,
+                ConstKeys.CULL_OUT_OF_BOUNDS pairTo false
+            )
+        )
     }
 
     /**

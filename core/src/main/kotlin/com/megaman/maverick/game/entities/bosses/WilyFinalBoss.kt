@@ -7448,7 +7448,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             val slam = fistOf(side) ?: return false
             if (!isFree(side)) return false
             val other = fistOf(side.other())
-            slam.slam(besidePunch = withPunch && other.resting())
+            slam.slam(
+                besidePunch = withPunch && other.resting(),
+                beforeCubes = card == WilyMechCard.CUBES_SLAM
+            )
             slamFist = slam
             if (withPunch && other.resting()) {
                 punchFist = other
@@ -7658,7 +7661,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             GameLogger.debug(TAG, "Phase3Handler: startSlamInPlaceOfRam(): side=${fist.side}, state=${fist.state}")
             ramFist = fist
             ramsLeft = 0
-            fist.slam(besidePunch = false)
+            fist.slam(
+                besidePunch = false,
+                beforeCubes = false
+            )
             val other = fistOf(fist.side.other())
             if (other.resting()) other!!.moveAway()
             return true

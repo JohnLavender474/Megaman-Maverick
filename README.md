@@ -266,6 +266,10 @@ comprehensive listing of the credits for the artwork used in this game.
 - Wily Mech Dive Fist (the slanted rocket fist of phase 3, its flames and its aura)
   - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
   - Inspired by the Wily Mech rocket fists: the shape and the colors
+- Wily Mech Crash Waves (the red waves of a fist's crash in phase 3)
+  - A red palette of Reactor Man's slam shockwave and its dissipation, made by Claude Fable 5.2, an AI model by
+    [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Recolored by Claude Opus 5.6, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Wily Mech Burst Orbs (the lobbed orbs of phase 3, their bursts and pieces)
   - Made by Claude Opus 5.6, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by the Wily Capsule Cannon Orbs: the colors; the skulls are taken from their frames
