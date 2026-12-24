@@ -47,9 +47,9 @@ class WilyMechPalmOrb(services: MegaServices) : AbstractProjectile(services) {
     companion object {
         const val TAG = "WilyMechPalmOrb"
 
-        /** Tiles per second: from half the room away an orb is 0.6 s on its way (hard 0.5 s). */
-        const val SPEED = 6.5f
-        const val SPEED_HARD = 8f
+        /** Tiles per second: from half the room (8 tiles) away an orb is about 0.7 s on its way (hard 0.6 s). */
+        const val SPEED = 11f
+        const val SPEED_HARD = 13.5f
 
         /** The drawn radius, in art px. */
         const val RADIUS = 6f
