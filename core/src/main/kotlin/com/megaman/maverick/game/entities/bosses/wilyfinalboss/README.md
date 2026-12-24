@@ -474,7 +474,10 @@ stateDiagram-v2
 - The cubes (`CUBES`, `CUBES_SLAM`; `WilyMechCube`): the mouth prints them in the air at places 3.5 tiles or more
   from Mega Man (`WilyMechCubeFormation`; harmless, and no shot hits an unfinished one), they hover, then one by one lock
   on him, flash and draw back 6 art px for 0.3 s, and speed up in 0.1 s on a straight course. They
-  break on him, on a block, out of the room, or by 3 buster shots (any other shot at once). Behind a slam, 2 cubes hang
+  break on him, on a block, out of the room, or by 3 buster shots (any other shot at once). In a cube card both fists
+  move away from the start of its tell and come back when the last cube has gone (owner, 2026-12-24: the cubes flew
+  through solid fists that rested in their way); no place is on a moved-away fist. A cube still passes through a fist
+  that it meets. Behind a slam, 2 cubes hang
   until the fist has landed. A cube runs on its own clock, so it always ends; a freeze of the boss holds the ones that
   have not flown.
 - The cube's breaks (owner, 2026-12-23: more weight in the crash, and junk pieces; then no spin, as with Junkroid's
@@ -749,7 +752,7 @@ stateDiagram-v2
 - Phase 3 cards: an idle, then the tell of the part that attacks (`WilyMechPartTell`), then the attack with its own
   warning. A fist blinks white for 0.4 s. The mouth waits 0.4 s before it opens the plate (for the mouth orbs and a taunt the fists
   start to move away in it), or warms its
-  printer up for 0.6 s before it prints cubes. A repeat ram and a chained plate or sortie have this tell too; the second
+  printer up for 0.6 s before it prints cubes (the fists start to move away in that too). A repeat ram and a chained plate or sortie have this tell too; the second
   punch of the slam + punch and of the double punch blinks for the 0.5 s of its delay. What warns after it:
 
   - Punch and dive punch (rams): the fist draws back for 0.3 s (hard 0.25 s) and lines up for 0.9 s; its hold blinks white and flares for 0.6 s (hard 0.45 s),

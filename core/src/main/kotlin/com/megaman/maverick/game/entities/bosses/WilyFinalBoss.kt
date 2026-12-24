@@ -7043,7 +7043,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
                 WilyPhase3State.PUNCH -> if (updatePunchCard(delta)) phase3StateMachine.next()
                 WilyPhase3State.RAM -> if (updateRamCard(delta)) phase3StateMachine.next()
-                WilyPhase3State.CUBES -> if (cubesLaunched()) phase3StateMachine.next()
+                WilyPhase3State.CUBES -> if (updateCubesCard()) phase3StateMachine.next()
                 WilyPhase3State.CUBES_SLAM -> if (updateCubesSlamCard(delta)) phase3StateMachine.next()
                 WilyPhase3State.MOUTH_ORBS -> if (updateMouthCard(delta)) phase3StateMachine.next()
                 WilyPhase3State.SLAM -> if (updateSlamCard()) phase3StateMachine.next()
@@ -7431,8 +7431,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
             val cubes = next == WilyMechCard.CUBES
             if (cubes) startCubeTell()
-            val opensHead = next == WilyMechCard.MOUTH_ORBS || next == WilyMechCard.TAUNT
-            if (opensHead && !leftFist.entering() && !rightFist.entering()) moveRestingFistsAway()
+            val clearsFists = cubes || next == WilyMechCard.MOUTH_ORBS || next == WilyMechCard.TAUNT
+            if (clearsFists && !leftFist.entering() && !rightFist.entering()) moveRestingFistsAway()
             val done = updatePartTell(
                 part = part,
                 delta = delta,
@@ -7478,13 +7478,25 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             out = out
         )
 
+        /**
+         * The fists have moved out of the cubes' way since the card's tell, but for a replacement that came to rest in
+         * it. Cubes still pass through a fist.
+         */
         private fun startCubesCard(): Boolean {
+            moveRestingFistsAway()
             val hardMode = services.gameState.hardMode
             val printDuration = if (hardMode) Phase3ConstVals.CUBE_PRINT_DUR_HARD else Phase3ConstVals.CUBE_PRINT_DUR
             spawnCubes(
                 count = pattern.stage.cubes + if (hardMode) 1 else 0,
                 firstDelay = printDuration + Phase3ConstVals.CUBE_HOLD_DUR
             )
+            return true
+        }
+
+        /** Returns true when the last cube has gone; the fists then return, so no cube in flight crosses them. */
+        private fun updateCubesCard(): Boolean {
+            if (cubes.notEmpty()) return false
+            returnMovedFists()
             return true
         }
 
@@ -7516,7 +7528,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 )
                 slamCubesOrdered = true
             }
-            if (!cubesLaunched()) return false
+            if (cubes.notEmpty()) return false
             return updateSlamCard()
         }
 
@@ -7575,13 +7587,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             for (i in cubes.size - 1 downTo 0) if (!cubes[i].existenceState.liveAfterUpdate) cubes.removeIndex(i)
         }
 
-        /** A cube whose spawn is still queued has the state of its last life, so it counts as not launched. */
-        private fun cubesLaunched(): Boolean {
-            for (i in 0 until cubes.size) if (!cubes[i].existenceState.liveNow || cubes[i].launchPending) return false
-            return true
-        }
-
-        /** As [cubesLaunched], a cube whose spawn is still queued counts as not finished. */
+        /** A cube whose spawn is still queued has the state of its last life, so it counts as not finished. */
         private fun cubesPrinting(): Boolean {
             for (i in 0 until cubes.size)
                 if (!cubes[i].existenceState.liveNow || cubes[i].state == WilyMechCubeState.PRINTING) return true
@@ -7602,7 +7608,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             return true
         }
 
-        /** The resting fists cover the walls that Mega Man climbs to shoot at the open head. */
+        /**
+         * The resting fists cover the walls that Mega Man climbs to shoot at the open head, and they are in the way of
+         * the cubes.
+         */
         private fun moveRestingFistsAway() {
             if (leftFist.resting()) leftFist!!.moveAway()
             if (rightFist.resting()) rightFist!!.moveAway()
