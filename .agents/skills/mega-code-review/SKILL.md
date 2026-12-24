@@ -100,9 +100,8 @@ Rules for the result:
 - **A call can take names when its target is a Kotlin declaration.** `calls.txt` sorts by the name of the target only,
   so check each one: `set`, `put` or `contains` can be a Java method. A Java method, a lambda and a `vararg` cannot
   take names.
-- **When the doc itself does not settle a case** (its own example uses the form, or the target is a function of the
-  Kotlin library such as `maxOf(a, b)`), make it one question for the owner, with every place. Do not drop it, and do
-  not decide it.
+- **When the doc itself does not settle a case** (for example, its own example uses the form), make it one question for
+  the owner, with every place. Do not drop it, and do not decide it.
 - **Unchanged lines** of the changed files go under "Older code", never under must-fix. Give the calls from the last
   part of `calls.txt` that you confirmed, and what you saw while you read; make no extra search for old lines.
 

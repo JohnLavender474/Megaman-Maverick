@@ -12,7 +12,7 @@ them.
 
 - **LibGDX collections** for fields, parameters, return types and data types: `Array`, `ObjectMap`, `OrderedMap`,
   `ObjectSet`, not Kotlin's `List`, `Map` or `Set`. Helpers: `gdxArrayOf`, `objectMapOf`, `objectSetOf`,
-  `orderedMapOf`.
+  `orderedMapOf`. Test code is exempt: it may use Kotlin's `listOf`, `mapOf` and `setOf` (owner, 2026-12-24, PR #615).
 
   ```kotlin
   class SabreParams(val moves: ObjectMap<SabreState, Array<SabreMove>>)   // not Map<SabreState, List<SabreMove>>
@@ -102,6 +102,8 @@ them.
   Kotlin function or constructor gets two or more arguments, name each argument and put each on its own line. A call
   with one argument needs no name. Kotlin cannot name the arguments of a Java method (for example LibGDX
   `Vector2.set(x, y)` or `OrderedMap.put(key, value)`) or of a lambda, so those calls stay positional.
+  A call of a Kotlin standard library function, such as `maxOf(a, b)`, may also stay positional on one line (owner,
+  2026-12-24, PR #615).
 
   ```kotlin
   spawnShot(
