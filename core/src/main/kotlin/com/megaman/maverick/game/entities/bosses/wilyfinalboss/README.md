@@ -615,9 +615,12 @@ stateDiagram-v2
     its height nor its time. Nothing steers after the throw. All orbs of a walk bounce in the same places.
   - The way through: under an arc's middle (14 art px wide for a standing Mega Man, 20 for a crouch), or a jump over an
     orb near the floor.
-  - The fuse look: an orb blinks white all through its last arc, lands, and swells for its rest (0.3 s, hard 0.25 s; the
-    big one 0.25 s and 0.2 s, its two orbs 0.2 s). Then it bursts. It hurts from 0.1 s after the shot; its burst hurts for
-    0.15 s, 13 art px around it (20 for the big one).
+  - The look is rigid (owner, 2026-12-24: "The skull balls that bounce across the room 'jiggle' too much. Remove this
+    look."): once out of the slot, a ball of any kind keeps one outline, with the skull in one place in it, in the
+    flight, in each bounce and at rest. It has no pulse and no squash, and it is drawn on the pixel grid of 2 game px.
+  - The fuse look, a change of color only: an orb blinks white all through its last arc, lands, and blinks on for its rest
+    (0.3 s, hard 0.25 s; the big one 0.25 s and 0.2 s, its two orbs 0.2 s). Then it bursts. It hurts from
+    0.1 s after the shot; its burst hurts for 0.15 s, 13 art px around it (20 for the big one).
   - The pieces: two skim the floor to both sides for 84 art px (to jump), and two fly an arc that goes over a standing
     Mega Man and lands 62 art px out.
   - A wall orb flies 0.8 s (0.7 s) to its wall, at Mega Man's height at the shot, kept between art y 84 and 110: so it
