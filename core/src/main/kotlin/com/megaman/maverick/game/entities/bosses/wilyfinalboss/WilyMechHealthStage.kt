@@ -7,7 +7,7 @@ import com.maverick.game.engine.common.extensions.gdxArrayOf
  * The attack cards of phase 3. [PUNCH] is a ram at Mega Man's height, [DIVE_PUNCH] one from the upper corner into
  * the ground under him ([WilyMechFistRam]); a stage can chain more rams to both. [PUNCH_PLATE] is a punch on the high
  * lane chained into the plate; [PUNCH_SORTIE] the same punch chained into the head's sortie (stage 3); [DOUBLE_PUNCH]
- * both fists punch, low lane then high lane. [CUBES] are cubes that form and hurl themselves at Mega Man, [CUBES_SLAM]
+ * both fists punch, low lane then overhead lane. [CUBES] are cubes that form and hurl themselves at Mega Man, [CUBES_SLAM]
  * fewer of them behind a slam, and [MOUTH_ORBS] the plate opened for a pattern of [WilyMechMouthOrbs]. [PALM_EYE] is
  * one fist that opens its hand at its wall and shoots orbs from the eye in its palm ([WilyMechPalm]); that eye is the
  * only part of a fist that takes damage, so every round has the card twice. [TAUNT] is no attack: the

@@ -6466,8 +6466,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /** In the slam + punch card, the punch starts this long after the slam. */
         const val SLAM_PUNCH_DELAY = 0.5f
 
-        /** In the double punch, the high-lane punch starts this long after the low-lane one. */
-        const val DOUBLE_PUNCH_DELAY = 0.5f
+        /**
+         * In the double punch, the overhead punch starts this long after the low one: it has left its rest place before
+         * the low fist arrives under it, and flies off as that one sticks, so the two red fists do not meet in the room.
+         */
+        const val DOUBLE_PUNCH_DELAY = 0.65f
 
         /**
          * The art px between Mega Man and the launch place of the only fist within which a ram becomes a slam:
@@ -6556,9 +6559,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private val leftFistReplaceTimer = Timer(Phase3ConstVals.FIST_REPLACE_DELAY)
         private val rightFistReplaceTimer = Timer(Phase3ConstVals.FIST_REPLACE_DELAY)
 
-        /** The side of the next chained punch and the lane of the next slam + punch: both alternate. */
+        /** The side of the next chained punch: it alternates. */
         private var nextPunchSide = WilyMechSide.LEFT
-        private var nextPunchLane = WilyMechFistLane.LOW
 
         /**
          * The card dealt at the end of the attack tell, for the fists as they are then; [cardStarted] is false when no
@@ -6570,7 +6572,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         // The punch card: the fist that punches, the fist on the wall it hits, and the plate it may chain into
         private var punchFist: WilyMechFist? = null
         private var farFist: WilyMechFist? = null
-        private var punchLane = WilyMechFistLane.LOW
         private var punchStarted = false
         private var punchChainsHeadCard = false
         private var headCardStarted = false
@@ -6856,7 +6857,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             volleyFired = false
             plateClock = 0f
             nextPunchSide = WilyMechSide.LEFT
-            nextPunchLane = WilyMechFistLane.LOW
             pattern.reset()
             damageLevel = pattern.stage.damageLevel
             clock = 0f
@@ -7134,7 +7134,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
                 WilyPhase3State.PUNCH -> if (updatePunchCard(delta)) phase3StateMachine.next()
                 WilyPhase3State.RAM -> if (updateRamCard(delta)) phase3StateMachine.next()
-                WilyPhase3State.CUBES -> if (cubesLaunched()) phase3StateMachine.next()
+                WilyPhase3State.CUBES -> if (updateCubesCard()) phase3StateMachine.next()
                 WilyPhase3State.CUBES_SLAM -> if (updateCubesSlamCard(delta)) phase3StateMachine.next()
                 WilyPhase3State.MOUTH_ORBS -> if (updateMouthCard(delta)) phase3StateMachine.next()
                 WilyPhase3State.SLAM -> if (updateSlamCard()) phase3StateMachine.next()
@@ -7229,22 +7229,21 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /**
          * The slam: the fist on Mega Man's side slams (the other one if that one is missing). In a plain slam the other
          * fist moves away, out of the slam's path; in a slam + punch the slam holds stuck and the
-         * other fist punches the wall that the slam fist left.
+         * other fist punches the wall that the slam fist left, on the low lane: the slam lands clear of it
+         * ([WilyMechFist.slam]), so beside that wall Mega Man has only the punch to duck.
          */
         private fun startSlamCard(side: WilyMechSide?, withPunch: Boolean): Boolean {
             if (side == null) return false
             val slam = fistOf(side) ?: return false
             if (!slam.resting()) return false
             val other = fistOf(side.other())
-            slam.slam(holdsStuck = withPunch && other.resting())
+            slam.slam(besidePunch = withPunch && other.resting())
             slamFist = slam
             if (withPunch && other.resting()) {
                 punchFist = other
                 farFist = null
                 punchChainsHeadCard = false
                 punchStarted = false
-                punchLane = nextPunchLane
-                nextPunchLane = nextPunchLane.otherLane()
             } else {
                 punchFist = null
                 farFist = other
@@ -7279,7 +7278,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 if (!told) return false
                 clearPartTell()
                 punch.punch(
-                    lane = punchLane,
+                    lane = WilyMechFistLane.LOW,
                     holdsStuck = false
                 )
                 punchStarted = true
@@ -7296,9 +7295,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             slam?.releaseStuck()
             return updateSlamCard()
         }
-
-        private fun WilyMechFistLane.otherLane() =
-            if (this == WilyMechFistLane.LOW) WilyMechFistLane.HIGH else WilyMechFistLane.LOW
 
         private fun spawnFist(side: WilyMechSide, enters: Boolean): WilyMechFist {
             val fist = MegaEntityFactory.fetch(WilyMechFist::class)!!
@@ -7369,7 +7365,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             farFist = far
             punchChainsHeadCard = true
             punchChainsSortie = card == WilyMechCard.PUNCH_SORTIE
-            punchLane = WilyMechFistLane.HIGH
             punchStarted = false
             headCardStarted = false
             far!!.moveAway()
@@ -7438,7 +7433,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             ramFist = fist
             if (fist.resting()) {
                 ramsLeft = 0
-                fist.slam(holdsStuck = false)
+                fist.slam(besidePunch = false)
             } else fist.returnToRest()
             return true
         }
@@ -7522,8 +7517,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
             val cubes = next == WilyMechCard.CUBES
             if (cubes) startCubeTell()
-            val opensHead = next == WilyMechCard.MOUTH_ORBS || next == WilyMechCard.TAUNT
-            if (opensHead && !leftFist.entering() && !rightFist.entering()) moveRestingFistsAway()
+            val clearsFists = cubes || next == WilyMechCard.MOUTH_ORBS || next == WilyMechCard.TAUNT
+            if (clearsFists && !leftFist.entering() && !rightFist.entering()) moveRestingFistsAway()
             val done = updatePartTell(
                 part = part,
                 delta = delta,
@@ -7569,13 +7564,25 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             out = out
         )
 
+        /**
+         * The fists have moved out of the cubes' way since the card's tell, but for a replacement that came to rest in
+         * it. Cubes still pass through a fist.
+         */
         private fun startCubesCard(): Boolean {
+            moveRestingFistsAway()
             val hardMode = services.gameState.hardMode
             val printDuration = if (hardMode) Phase3ConstVals.CUBE_PRINT_DUR_HARD else Phase3ConstVals.CUBE_PRINT_DUR
             spawnCubes(
                 count = pattern.stage.cubes + if (hardMode) 1 else 0,
                 firstDelay = printDuration + Phase3ConstVals.CUBE_HOLD_DUR
             )
+            return true
+        }
+
+        /** Returns true when the last cube has gone; the fists then return, so no cube in flight crosses them. */
+        private fun updateCubesCard(): Boolean {
+            if (cubes.notEmpty()) return false
+            returnMovedFists()
             return true
         }
 
@@ -7607,7 +7614,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 )
                 slamCubesOrdered = true
             }
-            if (!cubesLaunched()) return false
+            if (cubes.notEmpty()) return false
             return updateSlamCard()
         }
 
@@ -7666,13 +7673,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             for (i in cubes.size - 1 downTo 0) if (!cubes[i].existenceState.liveAfterUpdate) cubes.removeIndex(i)
         }
 
-        /** A cube whose spawn is still queued has the state of its last life, so it counts as not launched. */
-        private fun cubesLaunched(): Boolean {
-            for (i in 0 until cubes.size) if (!cubes[i].existenceState.liveNow || cubes[i].launchPending) return false
-            return true
-        }
-
-        /** As [cubesLaunched], a cube whose spawn is still queued counts as not finished. */
+        /** A cube whose spawn is still queued has the state of its last life, so it counts as not finished. */
         private fun cubesPrinting(): Boolean {
             for (i in 0 until cubes.size)
                 if (!cubes[i].existenceState.liveNow || cubes[i].state == WilyMechCubeState.PRINTING) return true
@@ -7693,7 +7694,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             return true
         }
 
-        /** The resting fists cover the walls that Mega Man climbs to shoot at the open head. */
+        /**
+         * The resting fists cover the walls that Mega Man climbs to shoot at the open head, and they are in the way of
+         * the cubes.
+         */
         private fun moveRestingFistsAway() {
             if (leftFist.resting()) leftFist!!.moveAway()
             if (rightFist.resting()) rightFist!!.moveAway()
@@ -7865,7 +7869,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (!punchStarted && punch != null) {
                 if (!farClear) return false
                 punch.punch(
-                    lane = punchLane,
+                    lane = WilyMechFistLane.HIGH,
                     holdsStuck = punchChainsHeadCard
                 )
                 punchStarted = true
@@ -7919,9 +7923,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /**
          * The double punch (stage 3): the fist on the side away from Mega Man flies the low lane at once, since its tell
-         * goes down to a standing head; the other fist flies the high lane [Phase3ConstVals.DOUBLE_PUNCH_DELAY] later.
-         * Each leaves its wall in its own tell, before
-         * the other's punch arrives there. With a fist that does not rest, a plain punch goes instead.
+         * goes down to a standing head; the other fist flies the overhead lane, clear of the first one,
+         * [Phase3ConstVals.DOUBLE_PUNCH_DELAY] later.
+         * Each leaves its wall in its own tell, before the other's punch arrives there. The first one stays stuck until
+         * the second one has left its wall, so that they go home one after the other and at two heights.
+         * With a fist that does not rest, a plain punch goes instead.
          */
         private fun startDoublePunchCard(): Boolean {
             val side = toldFist ?: return false
@@ -7933,7 +7939,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
             first!!.punch(
                 lane = WilyMechFistLane.LOW,
-                holdsStuck = false
+                holdsStuck = true
             )
             punchFist = first
             farFist = second
@@ -7954,19 +7960,23 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                         duration = Phase3ConstVals.DOUBLE_PUNCH_DELAY
                     )
                     if (!told) return false
-                    second.punch(lane = WilyMechFistLane.HIGH, holdsStuck = false)
+                    second.punch(
+                        lane = WilyMechFistLane.OVERHEAD,
+                        holdsStuck = false
+                    )
                 }
                 clearPartTell()
                 punchStarted = true
             }
             val taunts = updateChainedTaunt(
                 delta = delta,
-                step = first,
-                other = second
+                step = second,
+                other = first
             )
             if (taunts) return false
-            // After a taunt the second fist still pulls out later than the first, as in a double punch with none.
-            if (first?.state != WilyMechFistState.STUCK) second?.releaseStuck()
+            val secondLeftWall = second == null || second.state == WilyMechFistState.RETURN ||
+                second.state == WilyMechFistState.REST
+            if (secondLeftWall) first?.releaseStuck()
             if (first != null && first.state != WilyMechFistState.REST) return false
             if (second != null && second.state != WilyMechFistState.REST) return false
             clearPunchCard()
@@ -8043,8 +8053,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /**
          * The taunt inside a ram or a punch card: when the card's last fist sticks in a wall as a step for Mega Man and a
-         * taunt is due ([WilyMechAttackPattern.takeTaunt]), the fist holds there and Wily laughs at once. A fist that
-         * sticks too high for a step, or in the ground, returns as usual, and the taunt comes as a card of its own.
+         * taunt is due ([WilyMechAttackPattern.takeTaunt]), the fist holds there and Wily laughs at once. A high
+         * ram is a step too: Mega Man climbs the wall through its one-way top. A fist that sticks in the ground returns as
+         * usual, and the taunt comes as a card of its own.
          *
          * @param step the fist that Mega Man climbs; it pulls out as the plate closes
          * @param other the card's other stuck fist, if any; it holds until the card calls `releaseStuck()`

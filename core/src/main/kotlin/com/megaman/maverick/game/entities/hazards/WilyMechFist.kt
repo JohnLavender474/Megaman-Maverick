@@ -106,7 +106,8 @@ enum class WilyMechFistState {
  * motion of each command.
  *
  * The first pair rises with the mech: in [WilyMechFistState.STAND_UP] the boss places the fist ([standUp]), it hurts
- * nobody and takes no damage; [startFight] then makes it live. A replacement comes out of the socket under the
+ * nobody and takes no damage, but its metal bounces shots ([dormantMetalShown]); [startFight] then makes it live. A
+ * replacement comes out of the socket under the
  * shoulder pod as 4 pieces that lock together ([WilyMechFistState.ENTERING], [WilyMechFistRespawn]), as harmless, and
  * rests when it has settled. In both states the fist shows the dormant art, dark as the mech's body, with no glow, and
  * ends with the same power-on beat ([WilyMechFistPowerOn], [offFrame]): a fist that looks dormant is harmless.
@@ -122,13 +123,14 @@ enum class WilyMechFistState {
  * fist, a turn, a dormant fist (also when its rocket coughs in the power-on beat) and a defeated boss's fists show no
  * flame and have no flame damage. A solid fist that squeezes Mega Man hurts him once, and he passes through it
  * ([WilyMechFistBlock]); the flame still reaches him. A stuck fist is neither solid nor harmful; it rattles for
- * [PULL_OUT_DUR] before it pulls out. A hit and a pull-out throw dust and chunks, and rubble lies around the stuck fist
+ * [PULL_OUT_DUR] before it pulls out, and then its top gives way under a rider ([carriesNobody]). A hit
+ * and a pull-out throw dust and chunks, and rubble lies around the stuck fist
  * ([WilyMechFistRubble], which this fist spawns and tells; [hitSurface]). A fist whose health runs out [explode]s, and
  * so does one that the boss defeats (its own [WilyMechFistExplosion], which outlives it); a plain `destroy()` is
  * silent.
  *
- * Mega Man's shots bounce off the metal of a blue, red or stuck fist ([shieldFixtures]; owner, 2026-12-23) and cost it
- * nothing. The shields meet only his shots, so the boss's own orbs and cubes pass.
+ * Mega Man's shots bounce off the metal of a blue, red, stuck or stand-up fist ([shieldFixtures]; owner,
+ * 2026-12-23) and cost it nothing. The shields meet only his shots, so the boss's own orbs and cubes pass.
  *
  * In the palm attack ([WilyMechFistState.PALM], [WilyMechPalm]) the fist turns upright at its wall and opens. The eye
  * in its palm is the only part of a fist that takes damage, while its shutter is open. The upright hand is blue: its
@@ -363,6 +365,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     val solid: Boolean
         get() = poweredOn() && pose != WilyMechFistPose.UPRIGHT && state != WilyMechFistState.STUCK && turnLeft <= 0f
 
+    /** True on the way home from a wall or the ground: a rider would be carried into the head, so the top gives way. */
+    val carriesNobody: Boolean
+        get() = state == WilyMechFistState.RETURN && returnRoute != WilyMechFistReturnRoute.STRAIGHT
+
     /** Only the eye in the open palm takes hits. */
     override val invincible: Boolean
         get() = !palmEyeOut() || !damageBlinkTimer.isFinished()
@@ -386,6 +392,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private val course = Vector2()
     private val flightEnd = Vector2()
     private val returnPath = WilyMechFistReturn()
+    private var returnRoute = WilyMechFistReturnRoute.STRAIGHT
 
     /** Seconds in [state] before the fist leaves its place, in the states of a move that is no attack. */
     private var moveDelay = 0f
@@ -395,8 +402,14 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private val stateTimer = Timer()
     private val damageBlinkTimer = Timer(WilyMechPalm.HIT_DUR)
     private var holdsStuck = false
+
+    /** True in the slam of a slam + punch: it keeps clear of the punch fist. */
+    private var slamsBesidePunch = false
     private val ram = WilyMechFistRam()
     private var ramStuckDuration = 0f
+
+    /** [lane] stays that of the last punch in a ram, so the return reads this. */
+    private var punchedOverhead = false
     private val palm = WilyMechPalm(
         playSound = { sound -> services.audio.playSound(sound, false) },
         stopSound = { sound -> services.audio.stopSound(sound) },
@@ -630,6 +643,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         smoke.clear()
         damageBlinkTimer.setToEnd()
         holdsStuck = false
+        slamsBesidePunch = false
+        punchedOverhead = false
         turnLeft = 0f
         moveDelay = 0f
         clock = 0f
@@ -716,6 +731,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     fun punch(lane: WilyMechFistLane, holdsStuck: Boolean) {
         check(state == WilyMechFistState.REST) { "$TAG: punch() in state $state; a fist punches only from rest" }
         this.lane = lane
+        punchedOverhead = lane == WilyMechFistLane.OVERHEAD
         this.holdsStuck = holdsStuck
         moveFrom.set(center)
         course.set(if (side == WilyMechSide.LEFT) 1f else -1f, 0f)
@@ -727,11 +743,13 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /**
      * Starts a slam from rest: the fist draws back, turns knuckles down as it rises, tracks Mega Man, holds (the aim
-     * locks), slams into the floor under it and sticks there; [holdsStuck] keeps it stuck until [releaseStuck].
+     * locks), slams into the floor under it and sticks there. [besidePunch] is for the slam while the other fist
+     * punches: it lands clear of that fist's ways and stays stuck until [releaseStuck].
      */
-    fun slam(holdsStuck: Boolean) {
+    fun slam(besidePunch: Boolean) {
         check(state == WilyMechFistState.REST) { "$TAG: slam() in state $state; a fist slams only from rest" }
-        this.holdsStuck = holdsStuck
+        holdsStuck = besidePunch
+        slamsBesidePunch = besidePunch
         drawBackFrom(
             x = center.x,
             y = riseCenterY()
@@ -751,6 +769,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     fun ram(kind: WilyMechRamKind, stuckDuration: Float) {
         check(canRam()) { "$TAG: ram() in state $state; a fist rams only from rest or from its moved-away place" }
         holdsStuck = false
+        punchedOverhead = false
         ramStuckDuration = stuckDuration
         ram.start(kind)
         val place = ramLineUpPlace()
@@ -1287,8 +1306,14 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         gameX = targetPlayer.body.getCenter().x
     )
 
-    /** Mega Man's x in art px, between the walls: the slam tracks him. */
-    private fun trackX() = playerArtX().coerceIn(WilyMechFistMotion.SLAM_MIN_X, WilyMechFistMotion.SLAM_MAX_X)
+    /** Mega Man's x in art px, between the walls, or clear of the punch fist: the slam tracks him. */
+    private fun trackX(): Float {
+        if (!slamsBesidePunch)
+            return playerArtX().coerceIn(WilyMechFistMotion.SLAM_MIN_X, WilyMechFistMotion.SLAM_MAX_X)
+        val near = mirrorX(WilyMechFistMotion.SLAM_BESIDE_PUNCH_MIN_X)
+        val far = mirrorX(WilyMechFistMotion.SLAM_BESIDE_PUNCH_MAX_X)
+        return playerArtX().coerceIn(minOf(near, far), maxOf(near, far))
+    }
 
     /**
      * The art y of the highest ground top under a down fist with its center at [artX],
@@ -1435,9 +1460,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
      * ([drawBackFrom]); a stuck one has rattled, and the open hand has closed and turned.
      */
     private fun startReturn() {
-        val route = when {
+        returnRoute = when {
             state != WilyMechFistState.STUCK -> WilyMechFistReturnRoute.STRAIGHT
             pose == WilyMechFistPose.DOWN -> WilyMechFistReturnRoute.FROM_GROUND
+            punchedOverhead -> WilyMechFistReturnRoute.FROM_WALL_UNDER_CEILING
             else -> WilyMechFistReturnRoute.FROM_WALL
         }
         val movedAway = state == WilyMechFistState.MOVE_AWAY || state == WilyMechFistState.AWAY
@@ -1459,7 +1485,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             from = drawnBackPlace,
             toX = restX(),
             toY = WilyMechFistMotion.REST_Y,
-            route = route
+            route = returnRoute
         )
         state = WilyMechFistState.RETURN
     }
@@ -1514,6 +1540,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
         else -> -1
     }
+
+    /** True from the mech's half light on: the fist of the stand-up is then drawn as metal, not as a dark shape. */
+    private fun dormantMetalShown() = state == WilyMechFistState.STAND_UP && lightFrame >= LIT_FRAME - 1
 
     private fun piecesShown() = state == WilyMechFistState.ENTERING && WilyMechFistRespawn.piecesShown(respawnTime)
 
@@ -1588,15 +1617,13 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     }
 
     /**
-     * Solid while blue and while red: the ignition must not change the block, or a rider loses his footing. A stuck
-     * side fist that is not higher than at rest keeps a one-way platform on its top. Nothing in the stand-up, in a
+     * Solid while blue and while red: the ignition must not change the block, or a rider loses his footing. Every
+     * stuck side fist keeps a one-way platform on its top. Nothing in the stand-up, in a
      * replacement before it rests and in a turn.
      */
     fun blockShape() = when {
         solid -> WilyMechFistBlockShape.SOLID
-        pose == WilyMechFistPose.SIDE && state == WilyMechFistState.STUCK &&
-            WilyMechFistTop.lowEnough(center.y) -> WilyMechFistBlockShape.TOP
-
+        pose == WilyMechFistPose.SIDE && state == WilyMechFistState.STUCK -> WilyMechFistBlockShape.TOP
         else -> WilyMechFistBlockShape.OFF
     }
 
@@ -1657,7 +1684,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     /**
      * The body's damagers are on while the fist [hurts]. The flame's damagers are on while a flame is drawn: the boxes
      * of the red jet while it [hurts], else those of the blue glow, calm or flaring ([flares]). The shields are on
-     * while the fist is [solid], and on the part of a stuck fist that is out of the wall or the ground. An upright hand
+     * while the fist is [solid] or a dormant one of the stand-up ([dormantMetalShown]), and on the part
+     * of a stuck fist that is out of the wall or the ground. An upright hand
      * has its own flame and shields, off in its turns; while its eye takes hits, the eye's circle is on and no shield
      * covers it.
      */
@@ -1686,7 +1714,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         placeBoxes(
             fixtures = shieldFixtures,
             boxes = when {
-                solid -> WilyMechFistHull.SHIELDS.of(
+                solid || dormantMetalShown() -> WilyMechFistHull.SHIELDS.of(
                     pose = pose,
                     side = side
                 )

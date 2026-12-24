@@ -6,7 +6,8 @@ import com.maverick.game.engine.common.extensions.gdxArrayOf
 
 /**
  * Where the cubes of phase 3 (`WilyMechCube`) form: centers in art px of the standing mech ([WilyMechPose]), in pairs
- * left and right, clear of the resting fists. Two orders take turns. A place too near Mega Man is left out, so a cube
+ * left and right, clear of the fists that moved away ([WilyMechFistMotion.MOVE_AWAY_X]). The last pair, a fallback for a
+ * card with many cubes, is where the fists rest between the cards. Two orders take turns. A place too near Mega Man is left out, so a cube
  * never forms on him and always has a flight that he can read.
  */
 object WilyMechCubeFormation {
@@ -16,12 +17,12 @@ object WilyMechCubeFormation {
 
     private val ORDERS = gdxArrayOf(
         gdxArrayOf(
-            Vector2(24f, 36f), Vector2(232f, 36f), Vector2(92f, 132f), Vector2(164f, 132f),
-            Vector2(24f, 100f), Vector2(232f, 100f), Vector2(56f, 80f), Vector2(200f, 80f)
+            Vector2(92f, 132f), Vector2(164f, 132f), Vector2(56f, 80f), Vector2(200f, 80f),
+            Vector2(24f, 100f), Vector2(232f, 100f), Vector2(40f, 144f), Vector2(216f, 144f)
         ),
         gdxArrayOf(
             Vector2(232f, 100f), Vector2(24f, 100f), Vector2(164f, 132f), Vector2(92f, 132f),
-            Vector2(232f, 36f), Vector2(24f, 36f), Vector2(200f, 80f), Vector2(56f, 80f)
+            Vector2(200f, 80f), Vector2(56f, 80f), Vector2(216f, 144f), Vector2(40f, 144f)
         )
     )
 

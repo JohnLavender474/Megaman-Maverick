@@ -4,15 +4,19 @@ import com.badlogic.gdx.math.Vector2
 import com.megaman.maverick.game.ConstVals
 import kotlin.math.abs
 
-/** Where a fist comes home from: a place near its rest place ([STRAIGHT]), the far wall, or the ground. */
-enum class WilyMechFistReturnRoute { STRAIGHT, FROM_WALL, FROM_GROUND }
+/**
+ * Where a fist comes home from: a place near its rest place ([STRAIGHT]), the far wall, or the ground.
+ * [FROM_WALL_UNDER_CEILING] is the way from the wall over another fist that comes home at the same time.
+ */
+enum class WilyMechFistReturnRoute { STRAIGHT, FROM_WALL, FROM_WALL_UNDER_CEILING, FROM_GROUND }
 
 /**
  * The way of a phase 3 fist back to its rest place, in art px ([WilyMechFistMotion]). A solid fist pushes
  * and squeezes, so from a wall or the ground it goes over the players on the floor: it climbs, crosses at
  * [WilyMechFistMotion.CROSSING_CENTER_Y] and comes down at 45 degrees to its rest place, with rounded corners. From the
  * ground it climbs straight up; from a wall at 45 degrees, so that its knuckles do not drag through the wall. From a
- * landing near its rest place it climbs only as high as the way down needs.
+ * landing near its rest place it climbs only as high as the way down needs. Under the ceiling it crosses at the height of
+ * a moved-away fist, and comes down along its own wall as that one does.
  */
 class WilyMechFistReturn {
 
@@ -34,6 +38,11 @@ class WilyMechFistReturn {
         if (route == WilyMechFistReturnRoute.STRAIGHT) {
             points[1].set(from)
             points[2].set(from)
+        } else if (route == WilyMechFistReturnRoute.FROM_WALL_UNDER_CEILING) {
+            val towardHome = if (toX < from.x) -1f else 1f
+            val crossingY = WilyMechFistMotion.MOVE_AWAY_Y
+            points[1].set(from.x + towardHome * (from.y - crossingY), crossingY)
+            points[2].set(toX - towardHome * (WilyMechFistMotion.MOVE_AWAY_X - WilyMechFistMotion.REST_X), crossingY)
         } else {
             val towardHome = if (toX < from.x) -1f else 1f
             val drop = minOf(toY - WilyMechFistMotion.CROSSING_CENTER_Y, abs(toX - from.x))
