@@ -84,11 +84,6 @@ class WilyMechJawPlate {
         const val DROP_FRAME_DUR = 0.08f
         const val DROP_DUR = (OPEN_FRAME - FIRST_DROP_FRAME) * DROP_FRAME_DUR
 
-        /** The same in both modes: hard mode never shortens a punish window. */
-        const val OPEN_DUR = 3f
-
-        /** Open for a taunt: the way up the step or the wall, then three hits, with 1.25 s between two of them. */
-        const val TAUNT_OPEN_DUR = 4f
         const val CLOSE_DUR = 0.4f
     }
 
@@ -100,7 +95,7 @@ class WilyMechJawPlate {
         private set
 
     private var opensToTaunt = false
-    private var openDuration = OPEN_DUR
+    private var openDuration = 0f
 
     /** The frame of the closed plate: the cube printer ([WilyMechCubePrinter]) parts it. */
     var partedFrame = CLOSED_FRAME
@@ -123,26 +118,33 @@ class WilyMechJawPlate {
             ((phase == WilyMechJawPlatePhase.DROP || phase == WilyMechJawPlatePhase.CLOSE) &&
                 frame >= FIRST_OPEN_TO_SHOTS_FRAME)
 
-    /** Starts the tell; the plate then drops, stays open [duration] seconds and closes by itself. */
-    fun open(duration: Float = OPEN_DUR) {
+    /**
+     * Starts the tell; the plate then drops, stays open [duration] seconds and closes by itself. The boss takes one hit
+     * each 1.25 s, and Mega Man needs up to 0.6 s of the window to climb to the head: under 1.7 s only one hit fits.
+     */
+    fun open(duration: Float) {
         opensToTaunt = false
-        openDuration = duration
-        startTell()
+        startTell(duration)
     }
 
     /**
-     * As [open], but it stays open [TAUNT_OPEN_DUR] seconds, and there is no white flash in the tell: the flash always
-     * means an attack. The tell keeps its length, in which the fists clear the walls.
+     * As [open], but there is no white flash in the tell: the flash always means an attack. The tell keeps its length,
+     * in which the fists clear the walls.
      */
-    fun openToTaunt() {
+    fun openToTaunt(duration: Float) {
         opensToTaunt = true
-        openDuration = TAUNT_OPEN_DUR
-        startTell()
+        startTell(duration)
     }
 
-    private fun startTell() {
+    private fun startTell(openDuration: Float) {
+        this.openDuration = openDuration
         phase = WilyMechJawPlatePhase.TELL
         time = 0f
+    }
+
+    /** Keeps the open plate open for at least [duration] more seconds. */
+    fun keepOpen(duration: Float) {
+        openDuration = maxOf(openDuration, time + duration)
     }
 
     /** Closes the plate from open: the close frames, then closed. */

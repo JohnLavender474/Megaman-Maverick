@@ -52,9 +52,8 @@ class WilyMechMouthBarrel {
         const val COOL_DUR = 0.2f
 
         /**
-         * Seconds from the last orb to the stow. The longest pattern (the hard sweep) has its last orb 2.68 s into the
-         * open plate, so the barrel is down before [WilyMechJawPlate.OPEN_DUR] ends. The
-         * electric pattern opens the plate for longer and keeps the same margin.
+         * Seconds from the last orb to the stow. With [DEPLOY_DUR] it is shorter than the time that
+         * [WilyMechMouthOrbs.openDuration] leaves after the last orb, so the barrel is down before the plate closes.
          */
         const val STOW_DELAY = 0.1f
 

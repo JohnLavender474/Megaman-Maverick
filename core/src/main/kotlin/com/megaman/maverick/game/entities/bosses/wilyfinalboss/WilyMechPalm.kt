@@ -39,9 +39,9 @@ class WilyMechPalm(
         private val POP_DUR = WilyMechPalmPose.POP_FRAME_DURS.sum()
         private val RETRACT_DUR = WilyMechPalmPose.SHUTTER_MOVE_DUR + WilyMechPalmPose.RETRACT_FRAME_DURS.sum()
 
-        /** The window: the eye takes hits for this long. */
-        const val WATCH_DUR = 5.5f
-        const val WATCH_DUR_HARD = 4.5f
+        /** The window: the eye takes hits for this long. With 5 shots, under 4 s cuts the charge of the first one. */
+        const val WATCH_DUR = 4.4f
+        const val WATCH_DUR_HARD = 4f
 
         /**
          * The eye takes no hit for this long after one. A jump passes the eye's height twice, about 0.3 s apart, so

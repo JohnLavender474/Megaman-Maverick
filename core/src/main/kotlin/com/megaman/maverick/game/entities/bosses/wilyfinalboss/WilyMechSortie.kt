@@ -20,7 +20,7 @@ object WilyMechSortie {
 
     const val SHAKE_DUR = 0.3f
     const val DETACH_DUR = 0.5f
-    const val SWEEP_DUR = 3.5f
+    const val SWEEP_DUR = 3f
     const val REDOCK_DUR = 0.8f
     const val DURATION = SHAKE_DUR + DETACH_DUR + SWEEP_DUR + REDOCK_DUR
 
