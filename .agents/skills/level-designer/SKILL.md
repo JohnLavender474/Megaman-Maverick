@@ -258,6 +258,14 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
     make a seam, and the player can catch on it. A step in the wall (a face at a different `x`) is
     not a seam. A short face that the player must not grab (for example the edge of a ceiling
     lip) can take `fixture_labels=no_side_touchie`.
+20. **Parts that must persist live by room, with their floors.** This applies when a room is larger than
+    one camera view and holds crates, gravity blocks or other parts that must stay. A plain block goes
+    about 1 s after it leaves the view, but a crate does not, so the crate falls out of the map. Give
+    each floor, wall and platform of such a room these four properties:
+    `spawn_type=spawn_room`, `spawn_room=<room>`, `cull_room=<room>` and `cull_out_of_bounds=false` (bool).
+    `cull_room` takes one room name, so a block must not span two such rooms: cut it at the room
+    border. An entity that culls itself by its spawn room (`GravityBlock`, `PushableBlock`) needs only
+    `spawn_type` and `spawn_room`. Example: `room9` of `MoonMan_16x14_v6.tmx`.
 
 ## Notes Block Format
 

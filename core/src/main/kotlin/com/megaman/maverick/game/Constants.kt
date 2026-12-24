@@ -177,6 +177,7 @@ object ConstKeys {
     const val BEAMER = "beamer"
     const val SCREEN = "screen"
     const val SPRITE = "sprite"
+    const val RAIL = "rail"
     const val SUPPLIER = "supplier"
     const val DAMAGER = "damager"
     const val SHIELD = "shield"

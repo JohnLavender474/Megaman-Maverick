@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.GameLogger
+import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.enums.Position
 import com.maverick.game.engine.common.extensions.*
@@ -36,8 +37,10 @@ import com.megaman.maverick.game.entities.projectiles.Axe
 import com.megaman.maverick.game.entities.projectiles.PreciousGem
 import com.megaman.maverick.game.entities.projectiles.PreciousShard
 import com.megaman.maverick.game.entities.rightSideFixture
+import com.megaman.maverick.game.entities.state.CrusherComponent
 import com.megaman.maverick.game.entities.state.SandReactionComponent
 import com.megaman.maverick.game.entities.state.SandReaction
+import com.megaman.maverick.game.entities.state.worldToBodySide
 import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
@@ -251,6 +254,14 @@ class PushableBlock(services: MegaServices) : MegaGameEntity(services), IBodyEnt
                 }
             ) velocity.x = 0f
         }
+
+        val crusher = CrusherComponent(
+            bounds = { body.getBounds() },
+            side = { worldToBodySide(worldSide = Direction.UP, bodyDirection = it.body.direction) },
+            active = { body.physics.velocity.y < 0f }
+        )
+        addComponent(crusher)
+        body.preProcess.put(ConstKeys.DEATH) { players.forEachLive { crusher.crush(it) } }
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
 
