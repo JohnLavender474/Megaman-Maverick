@@ -11,9 +11,9 @@ import kotlin.math.sqrt
  * rises in 3 heaves (lying silhouette to standing in shadow), the capsule docks and its broken barrels blink in whole,
  * the light levels step up to lit with the reactor's glow and a white screen flash, the fists smash the room flat (the
  * two arena platforms, the bumps of the floor and the wall steps) and return to rest. The capsule and its barrels hurt
- * on contact and bounce every shot all the time (owner, 2026-12-24); no shot costs them health. The fists hurt nobody
- * until [END]: they stay dormant in the lit mech, also for the smash, and power on last ([FIST_POWER_ON_TIME]). They
- * bounce shots from [LEVEL_3_TIME], where they show as metal.
+ * on contact and bounce every shot all the time (owner, 2026-12-24); no shot costs Dr. Wily health, and the barrels
+ * take hits and break as in the fight. The fists hurt nobody until [END]: they stay dormant in the lit mech, also for
+ * the smash, and power on last ([FIST_POWER_ON_TIME]). They bounce shots from [RISE_START], where they show.
  */
 object WilyMechStandUp {
 
@@ -44,9 +44,9 @@ object WilyMechStandUp {
      * The barrels of the capsule blink in as the neck meets the capsule (owner, 2026-12-23: "The barrels should always
      * become fixed at the beginning of a phase"): the capsule sits at the dock, still, from [DRIFT_DUR], and no heave
      * shakes the camera any more. The blink is the one of the fight ([WilyCapsuleBarrel.BLINK_IN_DURATION]). At its
-     * end, [BARRELS_MENDED_TIME], every barrel is whole with full health, also one that was only damaged, and the
-     * complete sound plays once. The mech stands still in its shadow meanwhile; the light steps up and the smash draw
-     * the eye only after it, and [END] is 3.3 s later.
+     * end, [BARRELS_MENDED_TIME], the damage of phase 2 is gone, also from a barrel that was only damaged, and the
+     * complete sound plays once; the hits of the stand-up stay. The mech stands still in its shadow meanwhile; the
+     * light steps up and the smash draw the eye only after it, and [END] is 3.3 s later.
      */
     const val BARRELS_BLINK_TIME = DOCK_TIME
     const val BARRELS_MENDED_TIME = BARRELS_BLINK_TIME + WilyCapsuleBarrel.BLINK_IN_DURATION

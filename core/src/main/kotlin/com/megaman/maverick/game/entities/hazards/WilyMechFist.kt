@@ -106,7 +106,7 @@ enum class WilyMechFistState {
  * motion of each command.
  *
  * The first pair rises with the mech: in [WilyMechFistState.STAND_UP] the boss places the fist ([standUp]), it hurts
- * nobody and takes no damage, but its metal bounces shots ([dormantMetalShown]); [startFight] then makes it live. A
+ * nobody and takes no damage, but it bounces shots ([dormantFistShown]); [startFight] then makes it live. A
  * replacement comes out of the socket under the
  * shoulder pod as 4 pieces that lock together ([WilyMechFistState.ENTERING], [WilyMechFistRespawn]), as harmless, and
  * rests when it has settled. In both states the fist shows the dormant art, dark as the mech's body, with no glow, and
@@ -1704,8 +1704,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         else -> -1
     }
 
-    /** True from the mech's half light on: the fist of the stand-up is then drawn as metal, not as a dark shape. */
-    private fun dormantMetalShown() = state == WilyMechFistState.STAND_UP && lightFrame >= LIT_FRAME - 1
+    /** True from the rise on: the fist of the stand-up is drawn, first as a dark shape, and bounces shots. */
+    private fun dormantFistShown() =
+        state == WilyMechFistState.STAND_UP && lightFrame != WilyMechPose.LYING_SILHOUETTE_FRAME
 
     private fun piecesShown() = state == WilyMechFistState.ENTERING && WilyMechFistRespawn.piecesShown(respawnTime)
 
@@ -1924,10 +1925,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     /**
      * The body's damagers are on while the fist [hurts]. The flame's damagers are on while a flame is drawn: the boxes
      * of the red jet while it [hurts], else those of the blue glow, calm or flaring ([flares]); a rocket that [relights]
-     * hurts nobody. The shields are on while the fist is [solid] or a dormant one of the stand-up ([dormantMetalShown]), and on the part
-     * of a stuck fist that is out of the wall or the ground. An upright hand
-     * has its own flame and shields, off in its turns; while its eye takes hits, the eye's circle is on and no shield
-     * covers it.
+     * hurts nobody. The shields are on while the fist is [solid] or a dormant one of the stand-up ([dormantFistShown]),
+     * and on the part of a stuck fist that is out of the wall or the ground. An upright hand has its own flame and
+     * shields, off in its turns; while its eye takes hits, the eye's circle is on and no shield covers it.
      */
     private fun applyFixtures() {
         placeBoxes(
@@ -1954,7 +1954,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         placeBoxes(
             fixtures = shieldFixtures,
             boxes = when {
-                solid || dormantMetalShown() -> WilyMechFistHull.SHIELDS.of(
+                solid || dormantFistShown() -> WilyMechFistHull.SHIELDS.of(
                     pose = pose,
                     side = side
                 )

@@ -245,20 +245,19 @@ stateDiagram-v2
   above the barrels, and its body damagers follow the art down to the skirt's bottom corners
   (`WilyCapsuleHitShapes.placeHullDamager`). The bottom barrel stays out in a dive and a slingshot, and overlaps the
   floor for the moment of a slam (owner, 2026-12-21). The boss places the barrels each time it moves the body. A level
-  reset or a respawn brings them back whole. Phase 3 starts with them whole (owner, 2026-12-23: "The barrels should
-  always become fixed at the beginning of a phase"): the stand-up makes them so, see the barrel respawn below. They are
-  drawn on the docked head between the head damage and the jaw plate, which
-  draws over every barrel in every plate state (owner, 2026-12-21). There a whole barrel takes hits as in phase 2
-  (owner, 2026-12-22: "the barrel on each side of the capsule doesn't appear to be damageable like in the phase 2
-  fight"): docked, in the sortie, with the plate open or closed, at the same costs, hit pause, blink, sound, `damaged`
-  look, break and debris; its shields bounce shots (the axe and the moon scythe cut through, a charged shot bursts);
-  in the stand-up its shields bounce every shot, the axe and the moon scythe too, at no cost, and a defeated boss takes
-  no hit. A broken barrel's stub has no shield
-  and its hole fires no orb, and once docked their damagers, whole or stub, are the head's cannon damagers (in
-  the stand-up too). A break in phase 3 costs the boss no health and changes only Wily's face (scared 0.4 s, then
-  angry, 1 s in all; `Phase3Handler.startBreakFace`): the state machine, the fists, the cubes and the jaw plate run
-  on. A volley that charges when a barrel breaks fires from the barrels that are whole when it flies out; with every
-  barrel broken by then the aimed fan comes from the mouth.
+  reset or a respawn brings them back whole. No damage of phase 2 comes into the fight of phase 3 (owner, 2026-12-23:
+  "The barrels should always become fixed at the beginning of a phase"): the stand-up takes it off, see the barrel
+  respawn below. They are drawn on the docked head between the head damage and the jaw plate, which draws over every
+  barrel in every plate state (owner, 2026-12-21). There a whole barrel takes hits as in phase 2 (owner, 2026-12-22:
+  "the barrel on each side of the capsule doesn't appear to be damageable like in the phase 2 fight"): docked, in the
+  sortie, with the plate open or closed, at the same costs, hit pause, blink, sound, `damaged` look, break and debris;
+  its shields bounce shots (the axe and the moon scythe cut through, a charged shot bursts); in the stand-up it takes
+  hits and breaks in the same way (owner, 2026-12-24), and a defeated boss takes no hit. A broken barrel's stub has no
+  shield and its hole fires no orb, and once docked their damagers, whole or stub, are the head's cannon damagers (in
+  the stand-up too). A break in phase 3 costs the boss no health and changes only Wily's face (scared 0.4 s, then angry,
+  1 s in all; `Phase3Handler.startBreakFace`): the state machine, the fists, the cubes and the jaw plate run on. A
+  volley that charges when a barrel breaks fires from the barrels that are whole when it flies out; with every barrel
+  broken by then the aimed fan comes from the mouth.
 - The barrel respawn, in phases 2 and 3 (owner, 2026-12-23: "blink in and respawn after being destroyed"): a barrel
   stays a stub for `WilyCapsuleBarrel.BROKEN_DURATION` (15 s, hard 10 s; a break takes 5 to 7 s of hits), then a new one
   blinks in over the stub for 1 s, faster in the last 0.4 s, and is whole with full health and a power-up sound
@@ -266,16 +265,20 @@ stateDiagram-v2
   drawn.
   The hole, the volley hovers, the spot pick and the slingshot's clearance ask `barrelBroken` each time, so they recover
   with it.
-  - The broken time runs through every move, a gloat and a break reaction; it holds in a freeze and in the phase 1 to 2
-    transition. A defeated boss gets no barrel.
+  - The broken time runs through every move, a gloat and a break reaction; it holds in a freeze and in both
+    transitions. A defeated boss gets no barrel.
   - The stand-up mends the barrels (`WilyMechStandUp.BARRELS_BLINK_TIME`, 3.5 s, as the neck meets the capsule: the
     capsule has sat still at the dock since 2 s, the last heave's shake is over, and the lit mech and the smash come
-    later). Each broken barrel blinks in with the blink above (1 s, whatever was left of the broken time, with no wait
-    for a player: the blink warns, and nobody can stand at the docked capsule). At `BARRELS_MENDED_TIME` (4.5 s) every barrel is whole with full
-    health, one that was only damaged too, with one complete sound for all barrels
-    (`PhaseTransitionHandler.updateBarrels`). The fight of phase 3 begins 3.3 s later with whole barrels. A phase 2
-    start, a level reset, a respawn and a direct start (`startPhase` 2 or 3) have whole barrels too:
+    later). Each barrel that phase 2 broke blinks in with the blink above (1 s, whatever was left of the broken time,
+    with no wait for a player: the blink warns, and nobody can stand at the docked capsule). At `BARRELS_MENDED_TIME`
+    (4.5 s) the damage of phase 2 is gone from every barrel, one that was only damaged too, with one complete sound for
+    all barrels (`PhaseTransitionHandler.updateBarrels`). The fight of phase 3 begins 3.3 s later. A phase 2 start, a
+    level reset, a respawn and a direct start (`startPhase` 2 or 3) have whole barrels:
     `Phase2Handler.spawnBarrels` spawns them.
+  - The hits of the stand-up itself stay (`WilyCapsuleBarrel.standUpDamage`): the mend gives back only what phase 2
+    took, and a barrel that breaks in the stand-up, before or after the mend, is broken when the fight starts. Its
+    broken time starts to run there. 10 hits in 7.8 s break a whole barrel; one that phase 2 damaged can break sooner, until the
+    mend.
   - The blink runs, and the barrel completes, only between moves that it would change
     (`WilyFinalBoss.capsuleBarrelsMayRespawn`). Phase 2: not in a dive, a charge, a slingshot, a walk or a collapse, nor
     from the start of a volley hover to the end of the launch muzzle. Phase 3: only while the jaw plate is closed (not in a cube print), so a
@@ -308,11 +311,15 @@ stateDiagram-v2
 - The capsule in the stand-up (owner, 2026-12-24: "Let's make it so that the jaw is up, covering Wily, so that he's
   shielded, and the capsule remains a damager through the intro"):
   - The hull and the barrels hurt on contact from the end of phase 2 on, with no gap.
-  - Every shot bounces and none costs health. The jaw plate leaves the lying mech at 0.5 s, flies up to the drifting
-    capsule and shuts over Dr. Wily at 1.3 s (`PLATE_SHUT_TIME`), with its bite sound. It flies up in the
-    mech's shadow, and from the bite on it is lit as the capsule is, its shields cover him, and it stays shut into the
-    fight. Before that the bare capsule blinks, and shields on the enclosure and the skirt bounce the shots (`Phase3Handler.setStandUpFixtures`). The `BODY` fixtures stay off, since a
-    bullet is destroyed at the body of an entity that it cannot damage.
+  - No shot costs Dr. Wily health. The barrels take hits, blink and break as in the fight, with the same costs and
+    sounds; the axe and the moon scythe cut through them, and a charged shot bursts. The other shapes bounce shots. The
+    jaw plate leaves the lying mech at 0.5 s, flies up to the drifting capsule and shuts over Dr. Wily at 1.3 s
+    (`PLATE_SHUT_TIME`), with its bite sound. It flies up in the mech's shadow, and from the bite on it is lit as the
+    capsule is, its shields cover him, and it stays shut into the fight. Its shields and its damagers are on it from its
+    first drawn frame (0.5 s), and fly up with it (`standUpPlateFromShut`). Before the bite the bare capsule blinks, and
+    shields on the enclosure and the skirt bounce the shots (`Phase3Handler.setStandUpFixtures`), also an axe or a moon
+    scythe that has cut through a barrel. The `BODY` fixtures stay off, since a bullet is destroyed at the body of an
+    entity that it cannot damage.
   - The contact is fair: the capsule goes to the middle of the room first (1.2 s, slower than Mega Man's run) and up or
     down to the dock from 0.7 to 2 s, both with a slow start. So it does not rise through a platform with him on it, and
     at the dock it is out of reach of the floor and the platforms except in a jump.
@@ -339,8 +346,7 @@ stateDiagram-v2
   `WilyMechFistPowerOn`). Dormant is the lit fist in the dark navy and rust of the mech's background body, with dark
   knuckle gems and no glow (`fist/off`, `fist_down/off`, the `fist_piece` art, all made from the lit art by one
   palette map). A fist that looks dormant hurts nobody and is no block; the bright fist with a steady
-  glow is solid. Shots bounce off the metal of the dormant fists of the stand-up too, from the mech's half light on
-  (light level 3), where they are no dark shapes any more. The
+  glow is solid. Shots bounce off the dormant fists of the stand-up too, from the rise on, where they show. The
   fists of the stand-up stay dormant in the lit mech and for the smash: the mech
   swings them as dead weights, so nobody is hit in the transition, on a block or under a fist. A replacement's pieces
   are dormant too.
@@ -364,7 +370,7 @@ stateDiagram-v2
 - The jaw plate hurts on contact (owner, 2026-12-24: "make sure the jaw is a damager and shield when the mouth opens"; an
   air dash went through the open plate, since the only damagers were those of the hull, down to art y 101). Its `DAMAGER`
   boxes are the shield boxes with no cap, no inset and no free rows: the whole drawn plate in every frame, also with the
-  head away, and in the stand-up from the bite on.
+  head away, and in the stand-up from its first drawn frame on, on the way up too.
   The skull's phase 2 shield boxes are on the head for the whole phase, in the sortie too, and so are
   the skirt's under the damageable box (frame y 96 to 103): they meet that box on an
   edge, so they never cover an open head.
