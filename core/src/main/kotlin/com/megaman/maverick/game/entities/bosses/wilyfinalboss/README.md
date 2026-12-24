@@ -488,7 +488,8 @@ stateDiagram-v2
   a dive and then a level ram. Hard mode adds one to each. A ram sticks 0.4 s when another one follows, the last one
   0.7 s.
 - A ram never lines up on top of Mega Man: when only the fist on his side is there and he is within 44 art px of its
-  launch place, it slams in place of the ram, and the card ends with the slam. A fist that had moved away for an earlier
+  launch place, it slams in place of the ram, and the card ends with the slam; the other fist moves away if one is at
+  rest. A fist that had moved away for an earlier
   ram returns to rest first, and then it rams or slams by where he is.
 - The cubes (`CUBES`, `CUBES_SLAM`; `WilyMechCube`): the mouth prints them in the air at places 3.5 tiles or more
   from Mega Man (`WilyMechCubeFormation`; harmless, and no shot hits an unfinished one), they hover, then one by one lock

@@ -7441,7 +7441,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         /**
-         * A slam ends the ram card. It starts from rest only, so a fist that moved away for an earlier ram returns first;
+         * A slam ends the ram card; the other fist moves out of its way. It starts from rest only, so a fist that moved away for an earlier ram returns first;
          * then [updateRamCard] calls [startRam] again, which chooses anew for where Mega Man is by then.
          */
         private fun startSlamInPlaceOfRam(fist: WilyMechFist): Boolean {
@@ -7450,6 +7450,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (fist.resting()) {
                 ramsLeft = 0
                 fist.slam(besidePunch = false)
+                val other = fistOf(fist.side.other())
+                if (other.resting()) other!!.moveAway()
             } else fist.returnToRest()
             return true
         }
