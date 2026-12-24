@@ -308,9 +308,9 @@ stateDiagram-v2
   shielded, and the capsule remains a damager through the intro"):
   - The hull and the barrels hurt on contact from the end of phase 2 on, with no gap.
   - Every shot bounces and none costs health. The jaw plate leaves the lying mech at 0.5 s, flies up to the drifting
-    capsule and shuts over Dr. Wily at 1.3 s (`PLATE_SHUT_TIME`), with its bite sound; from then on the closed plate's
-    shields cover him, and the plate stays shut into the fight. Before that the bare capsule blinks, and shields on the
-    enclosure and the skirt bounce the shots (`Phase3Handler.setStandUpFixtures`). The `BODY` fixtures stay off, since a
+    capsule and shuts over Dr. Wily at 1.3 s (`PLATE_SHUT_TIME`), with its bite sound. It flies up in the
+    mech's shadow, and from the bite on it is lit as the capsule is, its shields cover him, and it stays shut into the
+    fight. Before that the bare capsule blinks, and shields on the enclosure and the skirt bounce the shots (`Phase3Handler.setStandUpFixtures`). The `BODY` fixtures stay off, since a
     bullet is destroyed at the body of an entity that it cannot damage.
   - The contact is fair: the capsule goes to the middle of the room first (1.2 s, slower than Mega Man's run) and up or
     down to the dock from 0.7 to 2 s, both with a slow start. So it does not rise through a platform with him on it, and

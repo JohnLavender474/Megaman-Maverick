@@ -1615,15 +1615,16 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
     /**
      * The jaw plate in the stand-up: it shows with the rising mech, where it hangs open, flies up to the capsule, and
-     * from [WilyMechStandUp.PLATE_SHUT_TIME] is shut over Dr. Wily and moves with the capsule. Its light is the mech's.
+     * from [WilyMechStandUp.PLATE_SHUT_TIME] is shut over Dr. Wily and moves with the capsule. Its light is the mech's on
+     * the way up, and the lit capsule's from its bite on.
      */
     private fun placeStandUpJawPlate(sprite: GameSprite) {
         val lightFrame = mechLightFrame()
         sprite.hidden = lightFrame == WilyMechPose.LYING_SILHOUETTE_FRAME
         if (sprite.hidden) return
-        val lit = lightFrame == WilyMechPose.LIT_FRAME
+        val shut = WilyMechStandUp.plateShut(phaseTransitionHandler.standUpClock)
         sprite.setRegion(
-            if (lit) jawPlateFrames[WilyMechJawPlate.CLOSED_FRAME] else jawPlateLightFrames[lightFrame]
+            if (shut) jawPlateFrames[WilyMechJawPlate.CLOSED_FRAME] else jawPlateLightFrames[lightFrame]
         )
         placeMechPart(
             sprite = sprite,
@@ -1633,7 +1634,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             height = WilyMechJawPlate.CELL_HEIGHT
         )
         val px = ConstVals.GAME_PX_PER_NES_PX
-        val artDrop = if (lit) 0 else WilyMechJawPlate.dropOf(WilyMechJawPlate.OPEN_FRAME)
+        val artDrop = if (shut) 0 else WilyMechJawPlate.dropOf(WilyMechJawPlate.OPEN_FRAME)
         val capsule = capsuleFrameTopLeft(GameObjectPools.fetch(Vector2::class))
         val shutX = capsule.x + (WilyMechJawPlate.CELL_X - WilyMechPose.HEAD_CELL_X) * px
         val shutY = capsule.y -
