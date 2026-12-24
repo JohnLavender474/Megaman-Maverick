@@ -8,8 +8,8 @@ import kotlin.math.abs
 enum class WilyMechFistReturnRoute { STRAIGHT, FROM_WALL, FROM_GROUND }
 
 /**
- * The way of a phase 3 fist back to its rest place, in art px ([WilyMechFistMotion]). The fist flies home flame first,
- * so from a wall or the ground it goes over the players on the floor: it climbs, crosses at
+ * The way of a phase 3 fist back to its rest place, in art px ([WilyMechFistMotion]). A solid fist pushes
+ * and squeezes, so from a wall or the ground it goes over the players on the floor: it climbs, crosses at
  * [WilyMechFistMotion.CROSSING_CENTER_Y] and comes down at 45 degrees to its rest place, with rounded corners. From the
  * ground it climbs straight up; from a wall at 45 degrees, so that its knuckles do not drag through the wall. From a
  * landing near its rest place it climbs only as high as the way down needs.

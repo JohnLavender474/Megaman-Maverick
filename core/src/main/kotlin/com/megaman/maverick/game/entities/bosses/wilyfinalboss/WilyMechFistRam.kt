@@ -31,6 +31,9 @@ class WilyMechFistRam {
 
         private const val MIN_CENTER_Y = 112.5f
 
+        /** A dive waits this much lower than a moved-away fist, so that its wind-up keeps it under the ceiling. */
+        private const val DIVE_DROP = 18f
+
         /**
          * The least art px that a dive goes sideways, so that it never falls straight down as a slam does. It still
          * hits the nearest place where Mega Man can be when a ram starts (44 art px from the fist's launch place).
@@ -63,7 +66,7 @@ class WilyMechFistRam {
                 x = WilyMechFistMotion.MOVE_AWAY_X,
                 side = side
             ),
-            WilyMechFistMotion.MOVE_AWAY_Y
+            WilyMechFistMotion.MOVE_AWAY_Y + DIVE_DROP
         )
     }
 

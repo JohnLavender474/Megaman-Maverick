@@ -53,7 +53,7 @@ object WilyMechPalmPose {
     /** The side fist at 45 degrees, then the closed upright fist, both white. */
     const val TURN_REGION = "${PREFIX}turn"
     const val TURN_FRAMES = 2
-    const val TURN_FRAME_DUR = 0.04f
+    const val TURN_FRAME_DUR = 0.1f
 
     /** From the closed fist to the open palm, whose eye is flush behind its shut shutter. */
     const val OPEN_REGION = "${PREFIX}open"
