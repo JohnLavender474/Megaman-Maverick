@@ -78,6 +78,7 @@ import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.pathfinding.ground.GroundGraphBuilder
 import com.megaman.maverick.game.entities.sensors.Gate
 import com.megaman.maverick.game.entities.state.inPlay
+import com.megaman.maverick.game.entities.state.teleporting
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.events.RoomTransitionEventKeys
 import com.megaman.maverick.game.fights.FightDirector
@@ -105,6 +106,7 @@ import com.megaman.maverick.game.screens.levels.camera.PartnerSpot
 import com.megaman.maverick.game.screens.levels.camera.WarpSpotTest
 import com.megaman.maverick.game.screens.levels.events.BossSpawnEventHandler
 import com.megaman.maverick.game.screens.levels.events.EndLevelEventHandler
+import com.megaman.maverick.game.screens.levels.reset.RoomReset
 import com.megaman.maverick.game.screens.levels.respawn.BeamDown
 import com.megaman.maverick.game.screens.levels.respawn.BeamInView
 import com.megaman.maverick.game.screens.levels.respawn.DeathFadeOut
@@ -173,6 +175,8 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
 
         EventType.START_GAME_CAM_ROTATION,
         EventType.SHAKE_CAM,
+
+        EventType.ROOM_RESET_REQ,
     )
 
     val engine: GameEngine
@@ -210,6 +214,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
     private lateinit var beamIn: BeamInView
     private lateinit var deathFade: DeathFadeOut
     private lateinit var respawn: RespawnRoutine
+    private lateinit var roomReset: RoomReset
 
     private lateinit var bossSpawnEventHandler: BossSpawnEventHandler
 
@@ -301,6 +306,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         respawn = RespawnRoutine(
             RespawnContext(game, deathFade, beamIn, resetLevel = { resetLevelForRespawn() }, levelMusic = { music })
         )
+        roomReset = RoomReset(game, levelStateHandler, spawnsMan) { backgrounds }
         bossSpawnEventHandler = BossSpawnEventHandler(game)
 
         playerStatsHandler = PlayerStatsHandler(game, levelStateHandler)
@@ -365,7 +371,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         //  ticket #87)
         val viewEdgesOn = {
             anyInPlay && !roomTransition.transitioning && !game.cameraView.rotating &&
-                game.cameraRotation.direction == Direction.UP && !roomHasCameraSection()
+                game.cameraRotation.direction == Direction.UP && !roomHasCameraSection() && !roomReset.running
         }
         val partnerSpot = PartnerSpot(
             WarpSpotTest(ConstVals.PPM.toFloat(), game.services.rules) { game.levelState.worldContainer },
@@ -395,7 +401,8 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
             Array(game.players.capacity) { BeamDown(game.assets) { game.addDrawable(it) } },
             ::slotRespawnProps
         ) {
-            !respawn.finished || game.levelState.roomTransition || game.cameraView.rotating || gateRunning
+            !respawn.finished || game.levelState.roomTransition || game.cameraView.rotating || gateRunning ||
+                roomReset.running
         } else null
         val playersFocus = viewEdges?.let { edges ->
             PlayersFocus(game.players, game.cameraView, game.services.rules.viewEdges, viewEdgesOn) { edges.isHeld(it) }
@@ -685,7 +692,10 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
                 val startRoutine =
                     slotRespawn?.onDeath(game.players.get(slot)!!, !respawn.finished, respawn.defeatRunning)
                         ?: (slot == PlayerSlot(0))
-                if (startRoutine) respawn.startAtDeath()
+                if (startRoutine) {
+                    roomReset.cancel()
+                    respawn.startAtDeath()
+                }
             }
 
             EventType.ADD_WEAPON_ENERGY -> {
@@ -861,7 +871,27 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
                     )
                 }
             }
+
+            EventType.ROOM_RESET_REQ -> {
+                val canReset = canResetRoom()
+                GameLogger.debug(
+                    MEGA_LEVEL_SCREEN_EVENT_LISTENER_TAG, "onEvent(): room reset req: canReset=$canReset"
+                )
+                if (canReset) roomReset.start(
+                    feet = event.getProperty(ConstKeys.POSITION, Vector2::class)!!,
+                    direction = event.getProperty(ConstKeys.DIRECTION, Direction::class)!!
+                )
+            }
         }
+    }
+
+    private fun canResetRoom(): Boolean {
+        val playersReady = anyAlive && !game.players.any {
+            it.existenceState.liveAfterUpdate && (!it.inPlay || it.teleporting)
+        }
+        return playersReady && !roomReset.running && respawn.finished && !roomTransition.transitioning &&
+            !game.levelState.roomTransition && !game.cameraView.rotating && !gateRunning &&
+            playerStatsHandler.finished && endLevelEventHandler.finished
     }
 
     override fun render(delta: Float) {
@@ -878,7 +908,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
                 paused = game.clock.paused,
                 alive = anyAlive,
                 inPlay = anyInPlay,
-                locked = game.inputLocked,
+                locked = game.inputLocked || roomReset.running,
                 playerFrame = player.input,
                 // TODO: Esc is pause in gameplay for now; consider another action for Esc in gameplay later (031
                 //  decision of 2026-10-25)
@@ -890,7 +920,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
             )
         ) {
             GameLogger.debug(TAG, "render(): pause game")
-            queuePause(game.runQueue, { game.inputLocked }, { game.pause() })
+            queuePause(game.runQueue, { game.inputLocked || roomReset.running }, { game.pause() })
         }
 
         // force resume game if megaman is dead
@@ -906,6 +936,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
 
             spawnCameraBounds.set(game.cameraView.getRotatedBounds())
             spawnsMan.update(delta)
+            roomReset.update(delta)
 
             fights.update(delta)
 
@@ -993,6 +1024,8 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
             levelPointsText.draw(batch)
             coinsText.draw(batch)
         }
+
+        roomReset.draw(drawer)
 
         bossHealthHandler.draw(drawer)
         playerStatsHandler.draw(drawer)
@@ -1099,6 +1132,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         playerCheckpointMan.reset()
 
         respawn.cancel()
+        roomReset.cancel()
         slotRespawn?.reset()
         beamIn.reset()
         deathFade.setToEnd()

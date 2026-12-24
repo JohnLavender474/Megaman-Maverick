@@ -358,6 +358,14 @@ object MaverickLevels {
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
+    val REFACTOR_TEST_209 = LevelDefinition(
+        name = "REFACTOR_TEST_209",
+        type = LevelType.TEST_LEVEL,
+        tmxMapSource = "RefactorTest209.tmx",
+        music = MusicAsset.MMX5_DARK_DIZZY_MUSIC,
+        screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
+    )
+
     val FIX_TEST_SPAWNER_REARM = LevelDefinition(
         name = "FIX_TEST_SPAWNER_REARM",
         type = LevelType.TEST_LEVEL,
@@ -507,6 +515,7 @@ object MaverickLevels {
         REFACTOR_TEST_204,
         REFACTOR_TEST_017,
         REFACTOR_TEST_078J,
+        REFACTOR_TEST_209,
         FIX_TEST_SPAWNER_REARM,
         FIX_TEST_LAVA_DROP_CULL,
         FIX_TEST_GRAVITY_OFFSETS,

@@ -18,6 +18,8 @@ fun Direction.upSign() = when (this) {
     Direction.DOWN, Direction.LEFT -> -1f
 }
 
+fun Direction.toCameraDirection() = if (isVertical()) this else getOpposite()
+
 fun Vector2.movesAwayFromGround(direction: Direction) = when (direction) {
     Direction.UP -> y > 0f
     Direction.DOWN -> y < 0f
@@ -66,7 +68,7 @@ fun MegaPlayer.turnBodyAndCamera(value: Direction, onCameraTurnStart: () -> Unit
     if (value == body.direction) return
     body.direction = value
     services.cameraController.startSmoothFollow()
-    val cameraDirection = if (value.isVertical()) value else value.getOpposite()
+    val cameraDirection = value.toCameraDirection()
     if (services.gameCamera.direction == cameraDirection) return
     services.events.submitEvent(
         Event(EventType.START_GAME_CAM_ROTATION, props(ConstKeys.DIRECTION pairTo cameraDirection))

@@ -103,6 +103,8 @@ decorations.MapSprite: MapSprite
 decorations.MechaDragonDebris: MechaDragonDebris
 decorations.MechaDragonFx: MechaDragonFx
 decorations.MockingByteNest: MockingByteNest
+decorations.MoonCircuit: MoonCircuit
+decorations.MoonDial: MoonDial
 decorations.MuzzleFlash: MuzzleFlash
 decorations.PipiEggShatter: PipiEggShatter
 decorations.PunkCityLampPostBlock: PunkCityLampPostBlock,Block
@@ -462,6 +464,7 @@ special.GrowingVine: GrowingVine
 special.Ladder: Ladder
 special.LilyPad: LilyPad
 special.MegaPreciousCluster: PreciousCluster
+special.MoonPowerSocket: MoonPowerSocket
 special.Mud: Mud
 special.PipePortal: PipePortal
 special.PolygonWater: PolygonWater
@@ -469,6 +472,7 @@ special.PortalHopper: PortalHopper
 special.QuickSand: QuickSand
 special.RailTrackPlatform: RailTrackPlatform,Block
 special.RailTrack: RailTrack
+special.RoomResetSwitch: RoomResetSwitch
 special.RoomShaker: RoomShaker
 special.RotationAnchor: RotationAnchor
 special.SandstormZone: SandstormZone

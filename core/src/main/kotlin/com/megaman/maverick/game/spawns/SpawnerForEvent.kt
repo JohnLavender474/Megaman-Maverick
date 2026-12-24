@@ -13,19 +13,28 @@ class SpawnerForEvent(
     shouldBeCulled: UpdatePredicate = UpdatePredicate { false },
     onCull: () -> Unit = {},
     respawnable: Boolean = true,
-    shouldTestPred: UpdatePredicate = UpdatePredicate.ALWAYS_TRUE
+    shouldTestPred: UpdatePredicate = UpdatePredicate.ALWAYS_TRUE,
+    private val resetRooms: ObjectSet<String> = ObjectSet()
 ) : Spawner(shouldBeCulled, onCull, respawnable, shouldTestPred), IEventListener {
 
     private val events = Array<Event>()
+    private var respawnQueued = false
 
     override fun trySpawn(delta: Float): Spawn? {
-        val spawn = if (events.any { predicate(it) }) spawnSupplier() else null
+        val spawn = if (respawnQueued || events.any { predicate(it) }) spawnSupplier() else null
+        respawnQueued = false
         events.clear()
         return spawn
     }
 
     override fun onEvent(event: Event) {
         if (!spawned) events.add(event)
+    }
+
+    override fun resetRoom(room: String) {
+        if (!resetRooms.contains(room)) return
+        get()?.entity?.destroy()
+        respawnQueued = true
     }
 
     override fun toString() = "SpawnerForEvent[eventKeyMask=$eventKeyMask]"
