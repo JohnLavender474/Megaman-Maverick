@@ -82,15 +82,16 @@ import com.megaman.maverick.game.world.body.setReceiver
  * whole barrel's shields bounce shots (an axe and a moon scythe cut through, a charged shot bursts) and cost it health,
  * docked or in the sortie, with the jaw plate open or closed; the open plate hangs over a docked bottom
  * barrel and bounces the shots at it. A broken stub has no shield, and the damagers, whole or
- * stub, hurt on contact ([WilyFinalBoss.capsuleBarrelDamagersOn]). In the stand-up the barrels hurt and bounce shots
- * too, but no shot costs them health, so an axe and a moon scythe bounce as well (owner, 2026-12-24). A
- * break in phase 3 only changes Wily's face ([WilyFinalBoss.onCapsuleBarrelBroken]).
+ * stub, hurt on contact ([WilyFinalBoss.capsuleBarrelDamagersOn]). In the stand-up they take hits, blink and break in
+ * the same way (owner, 2026-12-24), and a barrel that breaks there stays broken into the fight, where its broken time
+ * then runs. A break in phase 3 only changes Wily's face ([WilyFinalBoss.onCapsuleBarrelBroken]).
  *
- * The fight of phase 3 starts with whole barrels (owner, 2026-12-23: "The barrels should always become fixed at the
- * beginning of a phase"). The broken time does not carry into the stand-up: there the boss blinks in each broken
- * barrel ([mendBlink], the blink of a respawn, with no wait for a player), and at the end of the blink
- * ([WilyMechStandUp.BARRELS_MENDED_TIME]) makes every barrel whole ([completeMend]), also one that was only damaged. A
- * phase 2 start, a level reset and a start at phase 2 or 3 spawn the barrels whole.
+ * No damage of phase 2 comes into the fight of phase 3 (owner, 2026-12-23: "The barrels should always become fixed at
+ * the beginning of a phase"). The broken time does not carry into the stand-up: there the boss blinks in each barrel
+ * that phase 2 broke ([mendBlink], the blink of a respawn, with no wait for a player), and at the end of the blink
+ * ([WilyMechStandUp.BARRELS_MENDED_TIME]) every barrel is without the damage of phase 2 ([completeMend]), also one that
+ * was only damaged. The hits of the stand-up ([standUpDamage]) stay. A phase 2 start, a level reset and a start at
+ * phase 2 or 3 spawn the barrels whole.
  */
 class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, IHazard,
     IDamagerEntity, IOwnable<WilyFinalBoss> {
@@ -137,12 +138,13 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
          * True when an axe or a moon scythe at [shot] passes [shieldFixture] by: a shield of a barrel, and also a shield
          * of the capsule while the shot touches a shield box of a barrel, since the capsule's boxes meet the barrel's
          * (the skull's rows over a barrel and next to its inner end) and a shot as big as a tile touches both at once.
-         * Never in the stand-up of phase 3: a barrel takes no hit there, so a cut would show no reaction.
+         * Never a shield that stands in for the bare capsule of the stand-up: no shot may reach Dr. Wily there.
          */
         fun cutsThrough(shieldFixture: IFixture, shot: IGameShape2D): Boolean {
             val entity = shieldFixture.getEntity()
-            if (entity is WilyCapsuleBarrel) return entity.owner?.standUpShown() != true
-            return entity is WilyFinalBoss && !entity.standUpShown() && entity.capsuleBarrelTouches(shot)
+            if (entity is WilyCapsuleBarrel) return true
+            return entity is WilyFinalBoss && !entity.shieldsBareCapsule(shieldFixture) &&
+                entity.capsuleBarrelTouches(shot)
         }
 
         private const val SIDE_PREFIX = "phase_2/barrel/"
@@ -196,6 +198,12 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
     /** True while the stand-up of phase 3 mends this barrel: the boss sets the blink's time ([mendBlink]). */
     private var mending = false
 
+    /** The health lost to shots in the stand-up of phase 3: the mend leaves it off. */
+    private var standUpDamage = 0
+
+    private val brokenInStandUp: Boolean
+        get() = broken && standUpDamage > 0
+
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (sideRegions.isEmpty) loadRegions()
@@ -239,6 +247,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         timeSinceBreak = Float.MAX_VALUE
         blinkInTime = 0f
         mending = false
+        standUpDamage = 0
         followOwner()
         placeFixtures()
     }
@@ -269,11 +278,13 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         val owner = owner ?: return
         if (broken || !owner.capsuleBarrelsTakeHits() || projectile.owner.asPlayer == null) return
         if (!hitPauseTimer.isFinished()) return
-        health -= DAMAGE_BUMP + when {
+        val damage = DAMAGE_BUMP + when {
             projectile is Axe || projectile is MoonScythe -> 2
             projectile is ChargedShot && projectile.fullyCharged -> 2
             else -> 1
         }
+        health -= damage
+        if (owner.standUpShown()) standUpDamage += damage
         hitPauseTimer.reset()
         services.audio.playSound(SoundAsset.ENEMY_DAMAGE_SOUND, false)
         if (broken) breakOff()
@@ -333,27 +344,30 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         mending = false
     }
 
-    /** True when the barrel is broken or has lost health: the stand-up of phase 3 mends it. */
-    fun needsMending() = health < MAX_HEALTH
+    /** True when phase 2 broke the barrel or cost it health: the stand-up of phase 3 mends that. */
+    fun needsMending() = !brokenInStandUp && health < MAX_HEALTH - standUpDamage
 
     /**
-     * The stand-up of phase 3 shows the new barrel of a broken one at [time] seconds into the blink: the blink of the
-     * fight (same steps, [BLINK_IN_DURATION]), whatever the broken time was, with no wait for a player: the blink warns,
-     * and nobody can stand at the docked capsule. A barrel that is not broken shows nothing until [completeMend]. The boss sets the time each tick.
+     * The stand-up of phase 3 shows the new barrel of one that phase 2 broke at [time] seconds into the blink: the
+     * blink of the fight (same steps, [BLINK_IN_DURATION]), whatever the broken time was, with no wait for a player:
+     * the blink warns, and nobody can stand at the docked capsule. A barrel that is not broken shows nothing until
+     * [completeMend]. The boss sets the time each tick.
      */
     fun mendBlink(time: Float) {
-        if (!broken) return
+        if (!broken || brokenInStandUp) return
         mending = true
         blinkInTime = time
     }
 
     /**
-     * Makes the barrel whole at the end of the stand-up's blink: full health and the intact look, also if it was only
-     * damaged. It makes no sound; the boss plays the complete sound once for all barrels.
+     * Takes the damage of phase 2 off the barrel at the end of the stand-up's blink: a barrel that phase 2 broke is
+     * whole, another one keeps only the hits of the stand-up, and one that broke in the stand-up stays broken. It makes
+     * no sound; the boss plays the complete sound once for all barrels.
      */
     fun completeMend() {
-        GameLogger.debug(TAG, "completeMend(): mount=$mount")
-        makeWhole()
+        GameLogger.debug(TAG, "completeMend(): mount=$mount, standUpDamage=$standUpDamage")
+        if (brokenInStandUp) return
+        if (broken) makeWhole() else health = MAX_HEALTH - standUpDamage
     }
 
     /** True when a live player is within [RESPAWN_CLEARANCE] of a box of the whole barrel. */
