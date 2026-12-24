@@ -7441,8 +7441,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         /**
-         * A slam ends the ram card; the other fist moves out of its way. It starts from rest only, so a fist that moved away for an earlier ram returns first;
-         * then [updateRamCard] calls [startRam] again, which chooses anew for where Mega Man is by then.
+         * A slam ends the ram card; the other fist moves out of its way. It starts from rest only, so a fist that moved
+         * away for an earlier ram returns first; then [updateRamCard] calls [startRam] again, which chooses anew for where
+         * Mega Man is by then.
          */
         private fun startSlamInPlaceOfRam(fist: WilyMechFist): Boolean {
             GameLogger.debug(TAG, "Phase3Handler: startSlamInPlaceOfRam(): side=${fist.side}, state=${fist.state}")
