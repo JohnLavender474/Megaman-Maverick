@@ -363,7 +363,10 @@ class JumpPlanner(
 
             if (velocityY <= 0f) {
                 localArea.set(
-                    arc.getX() + tolerance, arc.getY(), arc.getWidth() - 2f * tolerance, oldFoot - arc.getY() + tolerance
+                    x = arc.getX() + tolerance,
+                    y = arc.getY(),
+                    width = arc.getWidth() - 2f * tolerance,
+                    height = oldFoot - arc.getY() + tolerance
                 )
                 val surface = probe.findGroundSurface(GravityFrame.toWorld(direction, localArea, worldArea), direction)
                 if (surface != GroundProbe.NO_GROUND) {

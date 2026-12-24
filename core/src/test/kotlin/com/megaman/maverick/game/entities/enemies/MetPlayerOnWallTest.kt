@@ -251,6 +251,23 @@ class MetPlayerOnWallTest : DescribeSpec({
             keysUntilGround(met) shouldNotContain "NoHelmetWallCling"
         }
 
+        it("ends at a touch during a cling: the Met still kicks, and then falls to the floor") {
+            val met = metAtFirstCling()
+            val wallX = player.centerX
+            player.moveTo(
+                centerX = met.tiles().x,
+                feetY = met.tiles().y
+            )
+            rig.tick()
+            met.key() shouldBe "NoHelmetWallCling"
+            player.moveTo(
+                centerX = wallX,
+                feetY = 18f
+            )
+            rig.ticksUntil(1f) { met.key() == "NoHelmetJump" } shouldBe true
+            keysUntilGround(met) shouldNotContain "NoHelmetWallCling"
+        }
+
         it("ends when the player leaves the wall: the Met falls to the floor after its present kick") {
             val met = metAtFirstCling()
             player.moveTo(
