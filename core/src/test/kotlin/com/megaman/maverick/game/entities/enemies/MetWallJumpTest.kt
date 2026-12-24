@@ -39,6 +39,7 @@ private const val JUMP_CAP = 2f
 private const val SHAFT_WIDTH = 3f
 private val FLOOR = floatArrayOf(-20f, -1f, 60f, 1f)
 private const val ON_LEDGE_X = -3.5f
+private const val NEAR_ON_LEDGE_X = -2f
 
 private class Cling(
     val startsAt: Float,
@@ -707,11 +708,11 @@ class MetWallJumpTest : DescribeSpec({
             KickRoom(
                 ahead = "FLOOR",
                 solids = shaftSolids(
-                    ledgeTop = 5f,
+                    ledgeTop = 4.5f,
                     width = 5f
                 ),
-                ledgeTop = 5f,
-                metX = 3.9f,
+                ledgeTop = 4.5f,
+                metX = 3f,
                 firstMove = "Run"
             )
         )
@@ -719,7 +720,7 @@ class MetWallJumpTest : DescribeSpec({
             it("with ${kickRoom.ahead} ahead: ${kickRoom.firstMove} comes first") {
                 room = MetWallRoom(
                     solids = kickRoom.solids,
-                    player = Vector2(ON_LEDGE_X, kickRoom.ledgeTop)
+                    player = Vector2(NEAR_ON_LEDGE_X, kickRoom.ledgeTop)
                 )
                 val met = room.met(x = kickRoom.metX)
                 waitFor(
