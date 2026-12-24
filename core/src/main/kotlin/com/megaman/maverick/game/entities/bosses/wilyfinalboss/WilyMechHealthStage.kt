@@ -11,9 +11,10 @@ import com.maverick.game.engine.common.extensions.gdxArrayOf
  * fewer of them behind a slam, and [MOUTH_ORBS] the plate opened for a pattern of [WilyMechMouthOrbs]. [ELECTRIC_ORBS]
  * opens it for electric orbs that become pillars, in turn with pellet volleys. [PALM_EYE] is one fist that opens
  * its hand at its wall and shoots orbs from the eye in its palm ([WilyMechPalm]); that eye is the only part of a fist
- * that takes damage, so every round has the card twice. [TAUNT] is no attack: the plate opens and Wily laughs at Mega Man on his dock. The taunts stand in each round so that, with both fists there, at
- * most two attacks come between two openings of the head, and as many as fit follow a card that ends with a fist stuck in
- * a wall ([PUNCH], [DIVE_PUNCH] in normal mode, [SLAM_PUNCH], [DOUBLE_PUNCH]): that fist stays as a step for the laugh.
+ * that takes damage, so every round has the card twice. [TAUNT] is no attack: the plate opens and Wily laughs at Mega
+ * Man on his dock. The taunts stand in each round so that, with both fists there, at most two attacks come between
+ * two openings of the head, and as many as fit follow a card that ends with a fist stuck in a wall ([PUNCH],
+ * [DIVE_PUNCH] in normal mode, [SLAM_PUNCH], [DOUBLE_PUNCH]): that fist stays as a step for the laugh.
  */
 enum class WilyMechCard {
     PUNCH, DIVE_PUNCH, SLAM, SLAM_PUNCH, PUNCH_PLATE, DOUBLE_PUNCH, PUNCH_SORTIE, CUBES, CUBES_SLAM, MOUTH_ORBS,
