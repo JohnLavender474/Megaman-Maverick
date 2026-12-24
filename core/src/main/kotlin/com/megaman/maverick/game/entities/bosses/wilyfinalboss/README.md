@@ -753,7 +753,7 @@ stateDiagram-v2
     cracked and sparks. At 0 the fist explodes as it hovers, and its replacement comes as after any other end.
   - The shots: 3 in stage 1, then 4, one more in hard mode, spread evenly over the time that the eye is out. The aim
     follows him, one of 5 looks each 28 degrees, and locks 0.12 s before the shot. It goes no steeper than 75 degrees.
-  - The orb flies straight at 6.5 tiles per second (hard 8), through blocks and fists, and ends with a harmless burst
+  - The orb flies straight at 11 tiles per second (hard 13.5), through blocks and fists, and ends with a harmless burst
     on the ground, at a wall or the ceiling, on a hit and at the defeat. No shot destroys it, as with the mouth pellets.
   - A freeze holds the clock and stops the charge sound; so does every end of the fist.
   - With `debug` shapes on, the eye is green, its shields are cyan, the flame is yellow and the orb is magenta.
