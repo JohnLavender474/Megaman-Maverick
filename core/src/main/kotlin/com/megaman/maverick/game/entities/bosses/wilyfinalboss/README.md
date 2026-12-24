@@ -357,8 +357,13 @@ stateDiagram-v2
   113), and move with it as it parts, drops, hangs (art y 101 to 157) and rises. While the head is covered, a cap closes
   the gap over a dropped plate. While it is open, the top 9 art px of the plate's boxes are narrower than the damageable
   box (art y 54 to 94), so that a shot as tall as a tile that touches both reaches Wily first. The boxes stay at the
-  dock with the plate, and are off while the head is away from it. The hanging plate covers the bottom barrel of hard
-  mode.
+  dock with the plate. While the head is away from it in the sortie, they leave the rows of the open head free, with a
+  tile over and under them: at the lowest point of the swing the head hangs in front of the plate, and a level shot at
+  it crosses the plate. The hanging plate covers the bottom barrel of hard mode.
+- The jaw plate hurts on contact (owner, 2026-12-24: "make sure the jaw is a damager and shield when the mouth opens"; an
+  air dash went through the open plate, since the only damagers were those of the hull, down to art y 101). Its `DAMAGER`
+  boxes are the shield boxes with no cap, no inset and no free rows: the whole drawn plate in every frame, also with the
+  head away, and in the stand-up from the bite on.
   The skull's phase 2 shield boxes are on the head for the whole phase, in the sortie too, and so are
   the skirt's under the damageable box (frame y 96 to 103): they meet that box on an
   edge, so they never cover an open head.
@@ -1082,8 +1087,10 @@ stateDiagram-v2
   head window. A mouth pattern's last shot leaves within `WilyMechJawPlate.OPEN_DUR`; lobbed orbs may land later. A
   lob or a piece stays below the line of fire to the open head at the walls, and leaves a way out on the floor alone.
   An orb bounces shots only once it has landed.
-- A shield of the jaw plate or of the chin never covers the damageable box of phase 3 or a level line of fire to it, and
-  the plate never protects a head that is off its dock.
+- A shield of the jaw plate or of the chin never covers the damageable box of phase 3 or a level line of fire to it, also
+  while the head is off its dock.
+- The whole drawn jaw plate hurts in every frame of the fight: a change of its drops or its art keeps the boxes
+  of `WilyCapsuleHitShapes` on it.
 - Each round of phase 3 has its taunts spread so that, with both fists there, at most two attacks come between two
   openings of the head. The head stays on its dock in a taunt, no attack runs in it, and it never looks like one (no
   white flash, cannon, glow or charge sound). Mega Man always has a way up to the head: a stuck fist as a step, or both walls free.

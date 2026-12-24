@@ -19,7 +19,7 @@ enum class WilyCapsuleBarrelMount { LEFT, RIGHT, BOTTOM }
  * (frame y 103), which the skirt's boxes cover.
  *
  * Phase 3 uses the skull's boxes too, and the skirt's boxes under its damageable box (from [FIRST_CHIN_SHIELD]), and adds
- * the shield of the jaw plate ([placeJawPlateShield]).
+ * the shield and the damagers of the jaw plate ([placeJawPlateShield], [placeJawPlateDamager]).
  */
 object WilyCapsuleHitShapes {
 
@@ -68,6 +68,13 @@ object WilyCapsuleHitShapes {
      * phase 3 (frame x 40 to 88, down to y 96), so that a shot as tall as a tile reaches that box first.
      */
     private const val JAW_PLATE_OPEN_INSET = 8
+
+    /** The rows of the damageable box of phase 3 in the capsule frame, NES px: the first one and the one past the last. */
+    private const val HEAD_OPEN_TOP = 56
+    private const val HEAD_OPEN_BOTTOM = 96
+
+    /** The height of the tallest shot that the rows of a flying head stay clear for, NES px: a tile. */
+    private const val SHOT_HEIGHT = 16
 
     /** The enclosure boxes, as [SKULL_SHIELD_BOXES]: top rail, posts, console, spikes, the lip between the spikes. */
     private val SEAT_BOXES = intArrayOf(
@@ -238,6 +245,55 @@ object WilyCapsuleHitShapes {
             offset = offset
         )
     }
+
+    /**
+     * As [placeJawPlateShield], for a head that is [headDrop] NES px under its dock (over it when negative) and away
+     * from the plate. A level shot at the open head can cross the hanging plate, so the box gives up the rows where such
+     * a shot flies. The box is less tall than that band, so at most one end of it is cut.
+     *
+     * @return false when no row of the box is left: its shield is to be off
+     */
+    fun placeJawPlateShieldBesideHead(
+        index: Int,
+        drop: Int,
+        headDrop: Int,
+        frameAboveBody: Float,
+        box: GameRectangle,
+        offset: Vector2
+    ): Boolean {
+        var top = JAW_PLATE_SHIELD_BOXES[index * 4 + 1] + drop
+        var bottom = JAW_PLATE_SHIELD_BOXES[index * 4 + 3] + drop
+        val fireTop = HEAD_OPEN_TOP + headDrop - SHOT_HEIGHT
+        val fireBottom = HEAD_OPEN_BOTTOM + headDrop + SHOT_HEIGHT
+        if (top < fireTop) bottom = minOf(bottom, fireTop) else top = maxOf(top, minOf(fireBottom, bottom))
+        if (index == JAW_PLATE_CAP || top >= bottom) return false
+        placeBox(
+            left = JAW_PLATE_SHIELD_BOXES[index * 4],
+            top = top,
+            right = JAW_PLATE_SHIELD_BOXES[index * 4 + 2],
+            bottom = bottom,
+            frameAboveBody = frameAboveBody,
+            box = box,
+            offset = offset
+        )
+        return true
+    }
+
+    /**
+     * Sets [box] and [offset] to jaw plate damager box [index], as [placeBox], for a plate that has dropped [drop] NES
+     * px: the drawn plate, so the shield's boxes with no inset. The cap ([JAW_PLATE_CAP]) is no part of the art and has
+     * no damager.
+     */
+    fun placeJawPlateDamager(index: Int, drop: Int, frameAboveBody: Float, box: GameRectangle, offset: Vector2) =
+        placeBox(
+            left = JAW_PLATE_SHIELD_BOXES[index * 4],
+            top = JAW_PLATE_SHIELD_BOXES[index * 4 + 1] + drop,
+            right = JAW_PLATE_SHIELD_BOXES[index * 4 + 2],
+            bottom = JAW_PLATE_SHIELD_BOXES[index * 4 + 3] + drop,
+            frameAboveBody = frameAboveBody,
+            box = box,
+            offset = offset
+        )
 
     /** Sets [box] and [offset] to enclosure box [index], as [placeBox]. */
     fun placeSeatBox(index: Int, frameAboveBody: Float, box: GameRectangle, offset: Vector2) = placeBox(
