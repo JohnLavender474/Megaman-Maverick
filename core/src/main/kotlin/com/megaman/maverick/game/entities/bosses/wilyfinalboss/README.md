@@ -40,6 +40,7 @@ flowchart LR
     Boss --> FistLook["WilyMechFistGlowLook<br/>the blue and the red look of a fist"]
     Boss --> Curves["WilyMechFistCurves, WilyMechFistReturn<br/>a fist's hover, wind-up, launch, impact, return"]
     Boss --> Impact["WilyMechFistImpact, WilyMechFistRubble (decorations)<br/>dust, chunks and rubble where a fist hits"]
+    Boss --> Waves["WilyMechFistWave (projectiles), WilyMechFistWaveCourse<br/>red waves of a fist's crash, and their way"]
     Boss --> FistBlast["WilyMechFistBlast, WilyMechFistExplosion (decorations)<br/>crack, blast, embers and junk of a destroyed fist"]
     Boss --> Palm["WilyMechPalm, WilyMechPalmPose<br/>beats, hover and shots of the open palm; its art numbers"]
     Palm --> PalmOrb["WilyMechPalmOrb (projectiles)<br/>the orb of the eye in the palm"]
@@ -461,6 +462,33 @@ stateDiagram-v2
   - Each fist has its own rubble entity, so the hits of two fists never take each other's slots. It runs on its own
     clock, also in a freeze of the boss; it goes on a level reset, and after its fist is gone (destroyed, defeat,
     player death) once its last piece has gone. The art turns only in quarter turns.
+- The red waves of a crash (owner, 2026-12-24: "When the red fist crashes, it should spawn red waves that run along the
+  walls and floor similar to the waves spawned by Reactor Man"; `WilyMechFist.throwWaves`, `WilyMechFistWave`,
+  `WilyMechFistWaveCourse`). They are Reactor Man's shockwave with a red palette, at his size: 32 art px off the surface
+  and 24 along it, so a jump from the floor (56) clears one. As his, a wave turns one corner at most, no shot destroys it,
+  and it ends in the harmless dissipation. It follows a way in the flat room, not contacts, since the arena's walls let a
+  boss's shots pass; it passes the fists and hurts players only.
+  - Each wave first grows, harmless, as the dissipation played backward; then it runs at 10 tiles per second (hard 13).
+
+    | Wave | Harmless for | Way | Gone after the crash, at most |
+    |---|---|---|---|
+    | Up the wall | 0.3 s (hard 0.2 s) | from the fist's top to the ceiling | 0.95 s (0.7 s) |
+    | Down the wall | 0.45 to 0.6 s (0.35 to 0.46 s), as far as it is under the fist | around the corner to the middle of the floor | 0.95 s (0.75 s) |
+    | Left and right on the ground | 0.45 s (0.35 s) | to the wall and up it, 13 tiles in all | 1.75 s (1.35 s) |
+
+  - Under a stuck side fist he cannot jump, and the way to duck the low fist can end there. So the wave that comes down
+    hurts only from the fist's rocket end on: the place under the fist is as safe as its top. The wave up the wall has
+    left the top before he can jump there from the floor.
+  - The way out: a jump over a wave, or, beside a slam or a dive, the top of the stuck fist (40 art px over the floor). A
+    player on the wall over a level ram leaves it before the crash.
+  - The middle of the floor is the end of a wall's wave, so that the waves of a double punch never meet, and none runs
+    under the head on its way out or into the empty side of a sortie.
+  - With less than 48 art px of floor between the fist and a wall there is no wave to that side: a player who dodged into
+    that corner would be inside it. With less than 96 the wave ends at the wall, so that a jump in the corner clears it.
+  - A slam beside a punch throws only the wave away from the punched wall; the punch throws its own there. A slam before
+    cubes has a reach of 7 tiles: its waves are gone 1.15 s (hard 0.9 s) after the crash, as the second cube flies.
+  - The sound is Reactor Man's shockwave, about 11 dB under the peak of the crash. The fists of the stand-up are not red and throw
+    no waves.
 - The punch cards: the
   punch before a plate moves the resting fist of the target wall up and out first, then tells (the lane locks), flies
   the high lane across, and holds stuck in the far wall until the plate closes. Its side alternates.
@@ -1231,6 +1259,9 @@ stateDiagram-v2
   and a stuck one rattles. No fist crosses the room low but in an attack. No marker shows where a fist goes.
   A white blink of 0.1 s or more on a live fist always runs on into a launch.
   A move that is no attack shows no flame.
+- The two waves of one crash run apart, so in one place they are one threat. A wave of a stuck side fist never hurts who
+  stands on the fist or ducks under it, two waves never meet with Mega Man between them, and every wave is gone before the next fist
+  launches. A change of a wave's speed, reach or growth, of a stuck time or of a delay between two fists keeps that.
 - No two fists overlap, in an attack, stuck or on the way home: a change of a lane, a delay, a stuck time, a return or
   the slam's range beside a punch keeps the two apart in both modes.
 - The step from blue to red changes the body's damagers and the flame's boxes, never the block. A red fist has
