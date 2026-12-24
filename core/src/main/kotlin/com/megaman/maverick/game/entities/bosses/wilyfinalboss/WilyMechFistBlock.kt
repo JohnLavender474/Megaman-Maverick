@@ -1,15 +1,21 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.math.MathUtils
+import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.common.enums.Direction
+import com.maverick.game.engine.common.enums.Facing
+import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.objectSetOf
+import com.maverick.game.engine.common.interfaces.IFaceable
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.entities.body
+import com.maverick.game.engine.entities.isBehaviorActive
 import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.IBody
@@ -17,16 +23,15 @@ import com.maverick.game.engine.world.container.IWorldContainer
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.hazards.WilyMechFist
+import com.megaman.maverick.game.entities.hazards.WilyMechFistState
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.world.body.BodyLabel
-import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.FixtureLabel
-import com.megaman.maverick.game.world.body.addBodyLabel
-import com.megaman.maverick.game.world.body.addFixtureLabel
 import com.megaman.maverick.game.world.body.getBlockFilters
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
@@ -34,38 +39,33 @@ import com.megaman.maverick.game.world.body.getEntity
 import com.megaman.maverick.game.world.body.getPosition
 import com.megaman.maverick.game.world.body.hasBodyLabel
 import com.megaman.maverick.game.world.body.hasFeetBlock
-import com.megaman.maverick.game.world.body.isSensing
-import com.megaman.maverick.game.world.body.removeBodyLabel
-import com.megaman.maverick.game.world.body.removeFixtureLabel
 import kotlin.math.abs
-
-/**
- * What a fist's block is: nothing, the one-way top of a stuck side fist ([WilyMechFistTop]), the one-way top of a fist
- * that turns, or the wide body of a free fist or of one stuck in the floor ([WilyMechFistHull]).
- */
-enum class WilyMechFistBlockShape { OFF, TOP, TURNING, SOLID }
 
 /**
  * The block of a phase 3 fist, which stops players only: no shot, cube, orb or piece touches it. It follows the fist
  * and keeps, per player, who passes through it.
  *
- * A [WilyMechFistBlockShape.SOLID] fist pushes a player itself ([meet]), before the bodies move. When there is no room
- * where it would put him, he is squeezed, in each move of the fist: it hurts him ([WilyMechFist.crush]) and he passes
- * through it until he is clear of it, so the collision step never gets an overlap that it can not resolve. Meanwhile he
- * is moved out of it on the nearest free side ([moveOut]). A player who is inside a fist that becomes solid passes
- * through it with no damage from the squeeze, and finds his own way out.
+ * A live fist is a block on all sides in every state (owner, 2026-12-24: "Mega Man should ALWAYS stand/collide with a
+ * fist EXCEPT when he's crushed"): he stands on it, bumps into it, and slides and jumps on its sides as on a wall.
+ *
+ * It pushes a player itself ([push]), before the bodies move. When there is no room where it would put him, he is
+ * squeezed, in each move of the fist: it hurts him ([WilyMechFist.crush]) and he passes through it until he is clear of
+ * it, so the collision step never gets an overlap that it can not resolve. Meanwhile he is moved out of it on the
+ * nearest free side ([moveOut]). A player whom the fist overlaps for another reason, because it becomes solid or
+ * changes its shape, is moved out in the same way, unhurt while he has a free side ([letOut]).
  *
  * When the block changes its shape or its size, who stood on it is set on the new top in that step, so that he never
- * drops into a gap.
+ * drops into a gap, and who slides on its side stays at that side.
  *
- * While he passes, this block has no collision and no contact with him (feet, sides, head), whatever the fist does: it
- * sticks, returns, turns or changes its [WilyMechFistBlockShape]. The damager of a red fist still reaches him.
+ * While he passes, this block has no collision and no contact with him (feet, sides, head), whatever the fist does. The
+ * damager of a red fist still reaches him.
  *
  * A stuck fist hurts nobody.
  *
  * A fist that is not red carries its rider up to the ceiling or the head ([makeRoom]): it slows down there for a moment
  * ([riderRoom]), so that he can jump or walk off, and then it squeezes him. A wall or the side of the head holds him
- * back ([holdBack]), and the fist slides on under him.
+ * back ([holdBack]), and the fist slides on under him. A fist of either color takes along who slides on its side
+ * ([takeAlong]).
  */
 class WilyMechFistBlock(private val fist: WilyMechFist, private val services: MegaServices) {
 
@@ -79,7 +79,7 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
         /** Tiles per second. A rider whom his fist carries into a wall no faster than this slides on its top. */
         private const val CARRY_SLIP_SPEED = 7.5f
 
-        /** Tiles per second at which a rider slips off a hand that turns, or off an edge that he is nearly over. */
+        /** Tiles per second at which a rider slips off an edge that he is nearly over. */
         private const val SLIP_OFF_SPEED = 10f
 
         /** Tiles per second at which a squeezed player leaves the fist: at most 0.2 s along the whole top. */
@@ -103,23 +103,36 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
          * another fist's block may be stored that far off.
          */
         private const val QUERY_MARGIN = 26f
+
+        /** A player's side touches a wall from up to this many game px away (the side fixture of `playerBody`). */
+        private const val SIDE_REACH = 0.1f * ConstVals.PPM
+
+        private val SIDEWAYS = gdxArrayOf(Direction.LEFT, Direction.RIGHT)
+        private val ALL_SIDES = gdxArrayOf(Direction.LEFT, Direction.RIGHT, Direction.DOWN, Direction.UP)
     }
 
     private var block: Block? = null
-    private var shape = WilyMechFistBlockShape.OFF
-    private val target = GameRectangle()
+    private var on = false
 
-    /** The solid body of the fist, whatever its [shape] is, in this step and in the last one. */
-    private val solid = GameRectangle()
-    private val lastSolid = GameRectangle()
+    /** The place of the block after this step and before it. */
+    private val target = GameRectangle()
+    private val from = GameRectangle()
+
+    /** The center of the fist, and its move in this step: a change of the block's shape is not in it. */
+    private val center = Vector2()
+    private val fistMove = Vector2()
 
     private val passing = ObjectSet<IPlayer>()
 
-    /** The side on which a squeezed player leaves the fist. One who passes and has none finds his own way. */
+    /** The side on which a passing player leaves the fist. One who has none gets one as soon as a side is free. */
     private val exits = ObjectMap<IPlayer, Direction>()
 
     /** True while a player stands on the fist. */
     var ridden = false
+        private set
+
+    /** True while a player slides on a side of the fist. */
+    var clungTo = false
         private set
 
     /** How much room the rising fist has over a rider's head, 0 (it presses him if it goes on) to 1. */
@@ -146,10 +159,11 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
     fun spawn() {
         passing.clear()
         exits.clear()
-        fist.solidBounds(solid)
+        fist.body.getCenter(center)
         ridden = false
+        clungTo = false
         riderRoom = 1f
-        shape = WilyMechFistBlockShape.OFF
+        on = false
         val block = MegaEntityFactory.fetch(Block::class)!!
         block.spawn(
             props(
@@ -180,116 +194,95 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
 
     /**
      * Runs in each world cycle, before the bodies move. The block takes the velocity that brings it to the fist in one
-     * step, so that `FeetBlockRule` carries a rider by the block's position delta. The end of a pass is read from the
-     * fist's body, which is already at its new place and holds the whole block.
+     * step, so that `FeetBlockRule` carries a rider by the block's position delta.
      */
     fun step() {
         val block = block ?: return
         val body = block.body
-        val newShape = fist.blockShape()
         fist.blockBounds(target)
-        lastSolid.set(solid)
-        fist.solidBounds(solid)
-        val from = body.getBounds()
+        body.getBounds(from)
+        fistMove.set(center)
+        fist.body.getCenter(center)
+        fistMove.sub(center).scl(-1f)
+        val turnsSolid = fist.solid && !on
         val resized = from.getWidth() != target.getWidth() || from.getHeight() != target.getHeight()
-        val changesTop = resized && shape == WilyMechFistBlockShape.SOLID && newShape == shape
-        val reshaped = newShape != shape || resized
-        if (reshaped) reshape(
-            block = block,
-            newShape = newShape
-        )
-        // A fist that hits the floor changes its top in the last step of its flight, and still pushes from where it was
-        if (!changesTop) body.getBounds(from)
+        val reshaped = turnsSolid || resized
+        if (reshaped) reshape(block)
+        // Who is in the place of a fist that becomes solid was never beside it
+        if (turnsSolid) from.set(target)
         val step = services.settings.performance.fixedStep
         body.physics.velocity.set(
             (target.getX() - body.getX()) / step,
             (target.getY() - body.getY()) / step
         )
-        val fistBounds = fist.body.getBounds()
         ridden = false
+        clungTo = false
         val moves = abs(target.getX() - from.getX()) + abs(target.getY() - from.getY()) > STILL
         if (moves || fist.pace < 1f) riderRoom = 1f
+        if (!on) return
         services.players.forEachLive { player ->
             if (passing.contains(player)) {
-                if (overlapDepth(player.body.getBounds(), fistBounds) < -SLACK) stopPassing(player)
+                if (overlapDepth(player.body.getBounds(), target) < -SLACK) stopPassing(player)
                 else if (player.body.physics.collisionOn) moveOut(player)
             }
-            if (!passing.contains(player) && player.body.physics.collisionOn) {
-                val rides = player.body.hasFeetBlock(block)
-                if (rides && shape != WilyMechFistBlockShape.OFF) ridden = true
-                when (shape) {
-                    WilyMechFistBlockShape.SOLID, WilyMechFistBlockShape.TURNING ->
-                        if (rides && reshaped) setOnTop(player)
-                        else {
-                            if (!fist.hurts) makeRoom(
-                                player = player,
-                                from = from,
-                                rides = rides
-                            )
-                            if (!passing.contains(player)) {
-                                if (rides) carry(
-                                    player = player,
-                                    from = from
-                                ) else if (shape == WilyMechFistBlockShape.SOLID) push(
-                                    player = player,
-                                    from = from
-                                )
-                            }
-                        }
-
-                    WilyMechFistBlockShape.TOP -> catchOnTop(
-                        player = player,
-                        top = from
-                    )
-
-                    WilyMechFistBlockShape.OFF -> {}
-                }
-            }
+            if (!passing.contains(player) && player.body.physics.collisionOn) meet(
+                player = player,
+                rides = player.body.hasFeetBlock(block),
+                reshaped = reshaped
+            )
         }
+    }
+
+    private fun meet(player: IPlayer, rides: Boolean, reshaped: Boolean) {
+        if (rides) ridden = true
+        if (rides && reshaped) {
+            setOnTop(player)
+            return
+        }
+        if (!fist.hurts) makeRoom(
+            player = player,
+            rides = rides
+        )
+        if (passing.contains(player)) return
+        if (rides) {
+            carry(player)
+            return
+        }
+        if (slidesOnSide(player)) {
+            clungTo = true
+            takeAlong(player)
+        }
+        // A fist that hits the wall or the floor changes its shape in the last step of its flight, and still pushes
+        if (!reshaped || fist.state == WilyMechFistState.STUCK) push(player)
+        else if (overlapDepth(player.body.getBounds(), target) > SLACK) letOut(player)
     }
 
     /**
      * The block jumps to its new place and size, so its prior position is set with it: `FeetBlockRule` would carry a
      * rider by the jump.
      */
-    private fun reshape(block: Block, newShape: WilyMechFistBlockShape) {
-        shape = newShape
+    private fun reshape(block: Block) {
+        on = fist.solid
         val body = block.body
         body.set(target)
         body.putProperty(ConstKeys.PRIOR, body.getPosition())
-        val on = newShape != WilyMechFistBlockShape.OFF
         body.physics.collisionOn = on
         block.blockFixture.setActive(on)
-        if (newShape == WilyMechFistBlockShape.TOP || newShape == WilyMechFistBlockShape.TURNING) {
-            body.addBodyLabel(BodyLabel.COLLIDE_DOWN_ONLY)
-            block.blockFixture.addFixtureLabel(FixtureLabel.NO_SIDE_TOUCHIE)
-        } else {
-            body.removeBodyLabel(BodyLabel.COLLIDE_DOWN_ONLY)
-            block.blockFixture.removeFixtureLabel(FixtureLabel.NO_SIDE_TOUCHIE)
-        }
     }
 
     /**
-     * A player in the air, at or after the top of his jump, with his feet in the band under the [top] line and over the
-     * block, is set on the top.
+     * The block has jumped to its new place and size, so it carries nobody in this step: a rider is set on its top, and
+     * goes along with the fist.
      */
-    private fun catchOnTop(player: IPlayer, top: GameRectangle) {
-        val body = player.body
-        val band = WilyMechFistTop.CATCH_DEPTH * ConstVals.GAME_PX_PER_NES_PX
-        val feetHalfWidth = ConstVals.PPM / 4f
-        val x = body.getCenter().x
-        val caught = body.physics.velocity.y <= 0f && !body.isSensing(BodySense.FEET_ON_GROUND) &&
-            body.getY() < top.getMaxY() && body.getY() >= top.getMaxY() - band &&
-            x >= top.getX() - feetHalfWidth && x <= top.getMaxX() + feetHalfWidth
-        if (!caught) return
-        body.setY(top.getMaxY())
-        body.physics.velocity.y = 0f
-    }
-
-    /** The block has jumped to its new place and size, so it carries nobody in this step: a rider is set on its top. */
     private fun setOnTop(player: IPlayer) {
         val rise = target.getMaxY() - player.body.getY()
-        val blocked = rise > 0f && isBlocked(
+        val goesAlong = !isBlocked(
+            player = player,
+            x = fistMove.x,
+            y = rise,
+            slack = SLACK
+        )
+        val blocked = !goesAlong && rise > 0f && isBlocked(
             player = player,
             x = 0f,
             y = rise,
@@ -299,20 +292,65 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
             player = player,
             upOrDown = true
         ) else player.body.translate(
-            x = 0f,
+            x = if (goesAlong) fistMove.x else 0f,
             y = rise
         )
     }
 
+    /** True for a player in a wall slide on a side of the fist: he touches it there, and faces away from it. */
+    private fun slidesOnSide(player: IPlayer): Boolean {
+        if (player !is IFaceable || !player.isBehaviorActive(BehaviorType.WALL_SLIDING)) return false
+        val bounds = player.body.getBounds()
+        if (bounds.getMaxY() <= from.getY() || bounds.getY() >= from.getMaxY()) return false
+        val gap = if (isLeftOfFist(bounds)) from.getX() - bounds.getMaxX() else bounds.getX() - from.getMaxX()
+        return abs(gap) <= SIDE_REACH && player.isFacing(if (isLeftOfFist(bounds)) Facing.LEFT else Facing.RIGHT)
+    }
+
+    private fun isLeftOfFist(bounds: GameRectangle) =
+        bounds.getX() + bounds.getMaxX() < from.getX() + from.getMaxX()
+
+    /**
+     * Moves a player who slides on a side of the fist as that side moves, so that he keeps his hold: a side fixture of
+     * his has less reach than a fast fist goes in a frame. The ceiling, the floor, a wall and the docked head hold him
+     * back. When only the shape changes in height, he stays where he is.
+     */
+    private fun takeAlong(player: IPlayer) {
+        val body = player.body
+        val sideMove = if (isLeftOfFist(body.getBounds())) target.getX() - from.getX()
+        else target.getMaxX() - from.getMaxX()
+        val topMove = target.getMaxY() - from.getMaxY()
+        val rise = if (abs(topMove) < abs(fistMove.y)) topMove else fistMove.y
+        if (hasRoomToMove(player = player, x = 0f, y = rise)) body.translate(
+            x = 0f,
+            y = rise
+        )
+        if (hasRoomToMove(player = player, x = sideMove, y = 0f)) body.translate(
+            x = sideMove,
+            y = 0f
+        )
+    }
+
+    private fun hasRoomToMove(player: IPlayer, x: Float, y: Float) = !isBlocked(
+        player = player,
+        x = x,
+        y = y,
+        slack = SLACK
+    ) && !meetsHead(
+        area = player.body.getBounds(),
+        x = x,
+        y = y,
+        ahead = x
+    )
+
     /**
      * Gives [player], who is over the top of a fist that is not red, a chance to leave as the fist goes up: near the
      * ceiling or the head the fist slows down ([riderRoom]). Who is still there when his body, as high as it is now,
-     * has no room left is squeezed. A hand that turns upright tips him off ([WilyMechFist.tipsRiders]).
+     * has no room left is squeezed.
      */
-    private fun makeRoom(player: IPlayer, from: GameRectangle, rides: Boolean) {
+    private fun makeRoom(player: IPlayer, rides: Boolean) {
         val body = player.body
         val lift = target.getMaxY() - from.getMaxY()
-        if (lift <= STILL && fist.pace >= 1f && !fist.tipsRiders) return
+        if (lift <= STILL && fist.pace >= 1f) return
         val over = (rides || body.getY() >= from.getMaxY() - SLACK) &&
             body.getX() < from.getMaxX() && body.getMaxX() > from.getX()
         if (!over) return
@@ -327,7 +365,7 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
             lift = maxOf(0f, lift)
         )
         riderRoom = minOf(riderRoom, room)
-        if (room >= 1f && !fist.tipsRiders) return
+        if (room >= 1f) return
         if (body.getY() <= from.getMaxY() + ROOM_PROBE) slipOff(
             player = player,
             lift = maxOf(0f, lift)
@@ -347,9 +385,8 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
     }
 
     /**
-     * Moves a rider one step along the top, to the nearer side where he gets free; his own run does not hold him. A
-     * hand that turns slips off everybody; else only one slips who is at least half over the edge of the top, or half
-     * out from under the head.
+     * Moves a rider one step along the top, to the nearer side where he gets free; his own run does not hold him. Only
+     * one slips who is at least half over the edge of the top, or half out from under the head.
      */
     private fun slipOff(player: IPlayer, lift: Float) {
         val left = slipDistance(
@@ -364,7 +401,7 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
         )
         val distance = minOf(left, right)
         val nearlyFree = distance <= riderArea.getWidth() / 2f + SLACK
-        if (distance == Float.MAX_VALUE || (!fist.tipsRiders && !nearlyFree)) return
+        if (!nearlyFree) return
         val direction = if (left < right) -1f else 1f
         val step = SLIP_OFF_SPEED * ConstVals.PPM * services.settings.performance.fixedStep
         val x = direction * minOf(distance, step)
@@ -387,7 +424,7 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
             direction = direction,
             lift = lift
         )
-        val fitsClearOfHead = clearOfHead > 0f && clearOfHead < offTop && !fist.tipsRiders && fits(
+        val fitsClearOfHead = clearOfHead > 0f && clearOfHead < offTop && fits(
             player = player,
             x = direction * clearOfHead,
             y = lift + ROOM_PROBES * ROOM_PROBE
@@ -447,13 +484,10 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
      * `FeetBlockRule` moves the rider with the block. A red fist squeezes one whom it carries into the ceiling, or fast
      * into a wall; any other fist slides on under him there.
      */
-    private fun carry(player: IPlayer, from: GameRectangle) {
+    private fun carry(player: IPlayer) {
         if (fist.hurts) {
-            val upBlocked = carryUpIsBlocked(
-                player = player,
-                from = from
-            )
-            if (upBlocked || carryAsideIsBlocked(player = player, from = from)) squeeze(
+            val upBlocked = carryUpIsBlocked(player)
+            if (upBlocked || carryAsideIsBlocked(player)) squeeze(
                 player = player,
                 upOrDown = upBlocked
             )
@@ -488,15 +522,15 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
     /**
      * The solid fist goes from [from] to [target] in this step, and pushes a player in its way, who does not ride it,
      * out on the side where he was. A player who is already inside it, for example one who stands up from a crouch
-     * under it, passes.
+     * under it, is let out.
      */
-    private fun push(player: IPlayer, from: GameRectangle) {
+    private fun push(player: IPlayer) {
         val bounds = player.body.getBounds()
         if (overlapDepth(bounds, target) <= 0f) return
         val beside = bounds.getMaxX() <= from.getX() + SLACK || bounds.getX() >= from.getMaxX() - SLACK
         val overOrUnder = bounds.getMaxY() <= from.getY() + SLACK || bounds.getY() >= from.getMaxY() - SLACK
         if (!beside && !overOrUnder) {
-            passing.add(player)
+            if (overlapDepth(bounds, target) > SLACK) letOut(player)
             return
         }
         val pushesRight = bounds.getX() + bounds.getMaxX() > target.getX() + target.getMaxX()
@@ -516,13 +550,13 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
     }
 
     /** True when the red fist carries its rider into the ceiling. */
-    private fun carryUpIsBlocked(player: IPlayer, from: GameRectangle): Boolean {
+    private fun carryUpIsBlocked(player: IPlayer): Boolean {
         val y = target.getY() - from.getY()
         return y > 0f && isBlocked(player = player, x = 0f, y = y, slack = SLACK)
     }
 
     /** True when the red fist carries its rider fast into a wall. */
-    private fun carryAsideIsBlocked(player: IPlayer, from: GameRectangle): Boolean {
+    private fun carryAsideIsBlocked(player: IPlayer): Boolean {
         val x = target.getX() - from.getX()
         val slip = CARRY_SLIP_SPEED * ConstVals.PPM * services.settings.performance.fixedStep
         return abs(x) > slip && isBlocked(player = player, x = x, y = 0f, slack = slip)
@@ -538,7 +572,20 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
             player = player,
             upOrDown = upOrDown
         )
-        fist.crush(player)
+        if (!fist.sparesSqueezed || !exits.containsKey(player)) fist.crush(player)
+    }
+
+    /** [player] is inside the fist with no squeeze: he leaves it from now on, and is hurt only with no free side. */
+    private fun letOut(player: IPlayer) {
+        passing.add(player)
+        val exit = nearestFreeExit(player, ALL_SIDES)
+        if (exit == null) {
+            exits.remove(player)
+            fist.crush(player)
+            return
+        }
+        exits.put(player, exit)
+        moveOut(player)
     }
 
     private fun stopPassing(player: IPlayer) {
@@ -547,38 +594,48 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
     }
 
     /**
-     * Who is pressed on the top or under the fist leaves it to the nearer side, or to the other one when that is not
-     * free. Who is pressed at a side leaves it over the top or under the bottom, but only the nearer way: the other one
-     * leads through the whole fist. With no free way he has no exit and falls or walks out of the fist.
+     * Who is pressed on the top or under the fist leaves it to the nearer free side. Who is pressed at a side leaves it
+     * over the top or under the bottom, whichever is nearer. When that is not free, he takes the nearest free side of
+     * all; with none he has no exit.
      */
     private fun chooseExit(player: IPlayer, upOrDown: Boolean) {
-        val one = if (upOrDown) Direction.LEFT else Direction.DOWN
-        val other = if (upOrDown) Direction.RIGHT else Direction.UP
-        val oneIsNearer = exitDistance(player, one) <= exitDistance(player, other)
-        val nearer = if (oneIsNearer) one else other
-        val farther = if (oneIsNearer) other else one
-        when {
-            exitIsFree(player, nearer) -> exits.put(player, nearer)
-            upOrDown && exitIsFree(player, farther) -> exits.put(player, farther)
-            else -> exits.remove(player)
-        }
+        val nearerEnd = if (exitDistance(player, Direction.DOWN) <= exitDistance(player, Direction.UP)) Direction.DOWN
+        else Direction.UP
+        val exit = when {
+            upOrDown -> nearestFreeExit(player, SIDEWAYS)
+            exitIsFree(player, nearerEnd) -> nearerEnd
+            else -> null
+        } ?: nearestFreeExit(player, ALL_SIDES)
+        if (exit == null) exits.remove(player) else exits.put(player, exit)
     }
 
-    /** Moves a squeezed player one step to his exit, faster than the fist follows; there it is solid to him again. */
+    private fun nearestFreeExit(player: IPlayer, sides: Array<Direction>): Direction? {
+        var nearest: Direction? = null
+        var nearestDistance = Float.MAX_VALUE
+        for (i in 0 until sides.size) {
+            val distance = exitDistance(player, sides[i])
+            if (distance >= nearestDistance || !exitIsFree(player, sides[i])) continue
+            nearest = sides[i]
+            nearestDistance = distance
+        }
+        return nearest
+    }
+
+    /** Moves a passing player one step to his exit, faster than the fist follows; there it is solid to him again. */
     private fun moveOut(player: IPlayer) {
-        val planned = exits.get(player) ?: return
-        if (!exitIsFree(player, planned)) chooseExit(
+        val planned = exits.get(player)
+        if (planned == null || !exitIsFree(player, planned)) chooseExit(
             player = player,
-            upOrDown = planned.isHorizontal()
+            upOrDown = planned?.isHorizontal() ?: true
         )
         val exit = exits.get(player) ?: return
-        val fistMove = when (exit) {
-            Direction.LEFT -> lastSolid.getX() - solid.getX()
-            Direction.RIGHT -> solid.getMaxX() - lastSolid.getMaxX()
-            Direction.UP -> solid.getMaxY() - lastSolid.getMaxY()
-            Direction.DOWN -> lastSolid.getY() - solid.getY()
+        val follows = when (exit) {
+            Direction.LEFT -> from.getX() - target.getX()
+            Direction.RIGHT -> target.getMaxX() - from.getMaxX()
+            Direction.UP -> target.getMaxY() - from.getMaxY()
+            Direction.DOWN -> from.getY() - target.getY()
         }
-        val step = MOVE_OUT_SPEED * ConstVals.PPM * services.settings.performance.fixedStep + maxOf(0f, fistMove)
+        val step = MOVE_OUT_SPEED * ConstVals.PPM * services.settings.performance.fixedStep + maxOf(0f, follows)
         val distance = exitDistance(player, exit)
         val move = minOf(step, distance)
         player.body.translate(
@@ -597,14 +654,14 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
         if (distance <= step) stopPassing(player)
     }
 
-    /** How far [player] is from being clear of the fist's solid body on the side [exit]. */
+    /** How far [player] is from being clear of the block on the side [exit]. */
     private fun exitDistance(player: IPlayer, exit: Direction): Float {
         val bounds = player.body.getBounds()
         val distance = when (exit) {
-            Direction.LEFT -> bounds.getMaxX() - solid.getX()
-            Direction.RIGHT -> solid.getMaxX() - bounds.getX()
-            Direction.UP -> solid.getMaxY() - bounds.getY()
-            Direction.DOWN -> bounds.getMaxY() - solid.getY()
+            Direction.LEFT -> bounds.getMaxX() - target.getX()
+            Direction.RIGHT -> target.getMaxX() - bounds.getX()
+            Direction.UP -> target.getMaxY() - bounds.getY()
+            Direction.DOWN -> bounds.getMaxY() - target.getY()
         }
         return maxOf(0f, distance + SLACK)
     }
@@ -670,7 +727,7 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
             body.hasBodyLabel(BodyLabel.COLLIDE_UP_ONLY)
         ) return false
         val otherFist = entity.getProperty(ConstKeys.OWNER) as? WilyMechFist
-        if (otherFist?.blockShape() == WilyMechFistBlockShape.OFF) return false
+        if (otherFist?.solid == false) return false
         if (otherFist != null) otherFist.blockBounds(obstacleBounds) else body.getBounds(obstacleBounds)
         if (body.hasBodyLabel(BodyLabel.COLLIDE_DOWN_ONLY) &&
             (!queryDownward || queryPlayer.body.getY() < obstacleBounds.getMaxY() - SLACK)
