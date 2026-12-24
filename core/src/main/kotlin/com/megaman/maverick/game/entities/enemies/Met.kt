@@ -619,7 +619,10 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
     /** The world velocity of the shot: [BULLET_TRAJECTORY_X] along the facing and [BULLET_TRAJECTORY_Y] up. */
     private fun shotTrajectory(): Vector2 = GravityFrame.velocityToWorld(
-        direction, BULLET_TRAJECTORY_X * facing.value, BULLET_TRAJECTORY_Y, GameObjectPools.fetch(Vector2::class)
+        direction = direction,
+        localX = BULLET_TRAJECTORY_X * facing.value,
+        localY = BULLET_TRAJECTORY_Y,
+        out = GameObjectPools.fetch(Vector2::class)
     ).scl(ConstVals.PPM.toFloat())
 
     /**
@@ -657,7 +660,12 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
         val offset = 0.1f * ConstVals.PPM
         val spawn = body.getCenter().add(
-            GravityFrame.velocityToWorld(direction, offset * facing.value, -offset, GameObjectPools.fetch(Vector2::class))
+            GravityFrame.velocityToWorld(
+                direction = direction,
+                localX = offset * facing.value,
+                localY = -offset,
+                out = GameObjectPools.fetch(Vector2::class)
+            )
         )
 
         val spawnProps = props(

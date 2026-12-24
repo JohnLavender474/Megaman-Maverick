@@ -15,42 +15,73 @@ import io.kotest.matchers.shouldBe
 private const val SHOT_FLOOR_LENGTH = 60f
 private const val SHOT_TOLERANCE = 0.001f
 
-/**
- * One case of the table: the world velocity of the bullet in tiles per second (the 15 tiles per second of the shot
- * are clamped to the 10 of `Bullet`), and the world offset of its spawn point from the center of the Met in tiles.
- * The shot rises 0.25 tiles per second off the floor, and the spawn point is 0.1 tiles ahead along the facing and
- * 0.1 tiles toward the floor. Facing RIGHT is +x with UP and DOWN gravity and +y with LEFT and RIGHT gravity.
- */
-private data class ShotCase(
+/** In tiles, in the world frame. [velocity] has the 10 tiles/s clamp of `Bullet`, not the 15 of the shot. */
+private class ShotCase(
     val direction: Direction,
     val facing: Facing,
-    val velocityX: Float,
-    val velocityY: Float,
-    val offsetX: Float,
-    val offsetY: Float
+    val velocity: Vector2,
+    val offset: Vector2
 )
 
 private val SHOT_CASES = listOf(
-    ShotCase(Direction.UP, Facing.RIGHT, velocityX = 10f, velocityY = 0.25f, offsetX = 0.1f, offsetY = -0.1f),
-    ShotCase(Direction.UP, Facing.LEFT, velocityX = -10f, velocityY = 0.25f, offsetX = -0.1f, offsetY = -0.1f),
-    ShotCase(Direction.DOWN, Facing.RIGHT, velocityX = 10f, velocityY = -0.25f, offsetX = 0.1f, offsetY = 0.1f),
-    ShotCase(Direction.DOWN, Facing.LEFT, velocityX = -10f, velocityY = -0.25f, offsetX = -0.1f, offsetY = 0.1f),
-    ShotCase(Direction.LEFT, Facing.RIGHT, velocityX = -0.25f, velocityY = 10f, offsetX = 0.1f, offsetY = 0.1f),
-    ShotCase(Direction.LEFT, Facing.LEFT, velocityX = -0.25f, velocityY = -10f, offsetX = 0.1f, offsetY = -0.1f),
-    ShotCase(Direction.RIGHT, Facing.RIGHT, velocityX = 0.25f, velocityY = 10f, offsetX = -0.1f, offsetY = 0.1f),
-    ShotCase(Direction.RIGHT, Facing.LEFT, velocityX = 0.25f, velocityY = -10f, offsetX = -0.1f, offsetY = -0.1f),
+    ShotCase(
+        direction = Direction.UP,
+        facing = Facing.RIGHT,
+        velocity = Vector2(10f, 0.25f),
+        offset = Vector2(0.1f, -0.1f)
+    ),
+    ShotCase(
+        direction = Direction.UP,
+        facing = Facing.LEFT,
+        velocity = Vector2(-10f, 0.25f),
+        offset = Vector2(-0.1f, -0.1f)
+    ),
+    ShotCase(
+        direction = Direction.DOWN,
+        facing = Facing.RIGHT,
+        velocity = Vector2(10f, -0.25f),
+        offset = Vector2(0.1f, 0.1f)
+    ),
+    ShotCase(
+        direction = Direction.DOWN,
+        facing = Facing.LEFT,
+        velocity = Vector2(-10f, -0.25f),
+        offset = Vector2(-0.1f, 0.1f)
+    ),
+    ShotCase(
+        direction = Direction.LEFT,
+        facing = Facing.RIGHT,
+        velocity = Vector2(-0.25f, 10f),
+        offset = Vector2(0.1f, 0.1f)
+    ),
+    ShotCase(
+        direction = Direction.LEFT,
+        facing = Facing.LEFT,
+        velocity = Vector2(-0.25f, -10f),
+        offset = Vector2(0.1f, -0.1f)
+    ),
+    ShotCase(
+        direction = Direction.RIGHT,
+        facing = Facing.RIGHT,
+        velocity = Vector2(0.25f, 10f),
+        offset = Vector2(-0.1f, 0.1f)
+    ),
+    ShotCase(
+        direction = Direction.RIGHT,
+        facing = Facing.LEFT,
+        velocity = Vector2(0.25f, -10f),
+        offset = Vector2(-0.1f, -0.1f)
+    )
 )
 
 class MetShotTest : DescribeSpec({
 
     lateinit var rig: MetRig
 
-    // One world step per tick, so that the bullet has moved exactly one step when the test sees it.
     beforeEach { rig = MetRig(fixedStep = MET_DELTA) }
 
     afterEach { rig.dispose() }
 
-    /** Puts a Met with the [direction] on a floor on its gravity side, and the player 6 tiles to the side of [facing]. */
     fun metOnWall(direction: Direction, facing: Facing): Met {
         val met = rig.met(
             x = 0f,
@@ -93,8 +124,14 @@ class MetShotTest : DescribeSpec({
         }
         val along = 6f * facing.value
         when (direction) {
-            Direction.UP, Direction.DOWN -> rig.placePlayer(minX + along, minY)
-            Direction.LEFT, Direction.RIGHT -> rig.placePlayer(minX, minY + along)
+            Direction.UP, Direction.DOWN -> rig.placePlayer(
+                x = minX + along,
+                y = minY
+            )
+            Direction.LEFT, Direction.RIGHT -> rig.placePlayer(
+                x = minX,
+                y = minY + along
+            )
         }
         return met
     }
@@ -102,7 +139,10 @@ class MetShotTest : DescribeSpec({
     describe("the shot of a Met") {
         for (case in SHOT_CASES) {
             it("flies along the facing and rises off the floor with ${case.direction} gravity and facing ${case.facing}") {
-                val met = metOnWall(case.direction, case.facing)
+                val met = metOnWall(
+                    direction = case.direction,
+                    facing = case.facing
+                )
 
                 var bullet: Bullet? = null
                 val metCenter = Vector2()
@@ -123,15 +163,14 @@ class MetShotTest : DescribeSpec({
 
                 withClue("velocity in tiles per second") {
                     velocity.scl(1f / MET_PPM)
-                    velocity.x shouldBe (case.velocityX plusOrMinus SHOT_TOLERANCE)
-                    velocity.y shouldBe (case.velocityY plusOrMinus SHOT_TOLERANCE)
+                    velocity.x shouldBe (case.velocity.x plusOrMinus SHOT_TOLERANCE)
+                    velocity.y shouldBe (case.velocity.y plusOrMinus SHOT_TOLERANCE)
                 }
 
-                // The bullet has moved one world step by the time that the test sees it.
                 withClue("spawn offset from the Met center, in tiles") {
-                    val offset = bulletCenter.sub(metCenter).scl(1f / MET_PPM).mulAdd(velocity, -MET_DELTA)
-                    offset.x shouldBe (case.offsetX plusOrMinus SHOT_TOLERANCE)
-                    offset.y shouldBe (case.offsetY plusOrMinus SHOT_TOLERANCE)
+                    val offsetAtSpawn = bulletCenter.sub(metCenter).scl(1f / MET_PPM).mulAdd(velocity, -MET_DELTA)
+                    offsetAtSpawn.x shouldBe (case.offset.x plusOrMinus SHOT_TOLERANCE)
+                    offsetAtSpawn.y shouldBe (case.offset.y plusOrMinus SHOT_TOLERANCE)
                 }
             }
         }
