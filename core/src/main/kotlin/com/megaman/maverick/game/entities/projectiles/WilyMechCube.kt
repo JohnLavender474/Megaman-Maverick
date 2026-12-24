@@ -41,6 +41,7 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCubeBurst
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCubeJunk
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCubePrintSprite
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
@@ -66,10 +67,10 @@ enum class WilyMechCubeState { PRINTING, HOLDING, AIMING, FLYING, BREAKING }
  * [AIM_DUR], then speeds up and flies straight there. It breaks on a player, on a block, when it leaves the room
  * ([ConstKeys.ROOM]), and when Mega Man's shots take its [MAX_HEALTH].
  *
- * Each break throws junk ([WilyMechCubeBurst], thrown by a [WilyMechCubeDebris] that outlives the cube): the crash on a
- * block is the heavy one, with dust on the surface, a short camera shake and the deep crash sound; the other breaks
+ * Each break spawns a [WilyMechCubeDebris] that throws glass shards ([WilyMechCubeBurst]). A crash on a
+ * block adds glass dust, a short camera shake and a heavy shatter. The other breaks
  * are lighter and go the way of the hit. A shot that does not break the cube flashes it white, nudges its sprite and
- * knocks 2 pieces off. The junk, the flash, the nudge, the strain before the launch and the afterimage in flight are
+ * knocks 2 pieces off. The shards, the flash, the nudge, the strain before the launch and the afterimage in flight are
  * only drawn: the body, its speeds and its timings do not change with them.
  */
 class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size = Size.MEDIUM), IDamageableEntity {
@@ -124,14 +125,13 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
         /** Halvings of one world step to find where the cube touched a block: under 0.03 game px at any speed. */
         private const val CONTACT_SEARCH_STEPS = 8
 
-        /** How much the junk of a crash follows the cube's bounce off the surface, next to straight away from it. */
+        /** How much the shards of a crash follow the cube's bounce off the surface, next to straight away from it. */
         private const val CRASH_BOUNCE_WEIGHT = 0.5f
 
-        /** The puff of the launch, behind the cube's center, in art px. */
-        private const val LAUNCH_PUFF_ART_PX = 8f
+        /** The glint of the launch, behind the cube's center, in art px. */
+        private const val LAUNCH_GLINT_ART_PX = 8f
         private const val FINISHED_FLASH_DUR = 0.06f
         private const val IDLE_FRAME_DUR = 0.15f
-        private const val LAUNCH_FRAME_DUR = 0.05f
 
         private const val REGION_PREFIX = "phase_3/cube/"
         private const val WHITE_REGION = "white"
@@ -142,7 +142,7 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
         private val breakFrames = Array<TextureRegion>()
         private var white: TextureRegion? = null
 
-        /** The seed of the next burst of junk, so two bursts in a row differ. */
+        /** The seed of the next burst of shards, so two bursts in a row differ. */
         private var burstCount = 0
     }
 
@@ -183,7 +183,11 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
         if (appearFrames.isEmpty) {
             loadStrip(name = "appear", frames = 4, out = appearFrames)
             loadStrip(name = "idle", frames = 2, out = idleFrames)
-            loadStrip(name = "launch", frames = 2, out = launchFrames)
+            loadStrip(
+                name = "launch",
+                frames = 6,
+                out = launchFrames
+            )
             loadStrip(name = "break", frames = 4, out = breakFrames)
             white = services.assets.getTextureAtlas(TextureAsset.COLORS.source).findRegion(WHITE_REGION)!!
         }
@@ -260,7 +264,7 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
         }
         val center = body.getCenter()
         val side = GameObjectPools.fetch(Vector2::class).set(hitDirection).scl(-body.getWidth() / 2f).add(center)
-        throwJunk(
+        throwShards(
             burst = WilyMechCubeBurst.CHIP,
             from = side,
             direction = GameObjectPools.fetch(Vector2::class).set(hitDirection).scl(-1f),
@@ -282,7 +286,7 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
         hitDirection.nor()
     }
 
-    /** The mech's defeat throws the junk upward. */
+    /** The mech's defeat throws the shards upward. */
     override fun onBossDefeated(boss: AbstractBoss) = breakApart(GameObjectPools.fetch(Vector2::class).set(0f, 1f))
 
     /**
@@ -295,10 +299,10 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
         breakApart(direction)
     }
 
-    /** @param direction the unit direction of the junk. */
+    /** @param direction the unit direction of the shards. */
     private fun breakApart(direction: Vector2) {
         if (!startBreak()) return
-        throwJunk(
+        throwShards(
             burst = WilyMechCubeBurst.BREAK,
             from = body.getCenter(),
             direction = direction,
@@ -312,7 +316,7 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
     }
 
     /**
-     * The crash on a block, at the point where the cube touches it: the junk flies away from the surface and partly
+     * The crash on a block, at the point where the cube touches it: the shards fly away from the surface and partly
      * along the cube's bounce off it, the dust lies on the surface, and the camera shakes along the hit.
      */
     private fun crash() {
@@ -320,13 +324,13 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
         val surface = moveToContact()
         startBreak()
         val normal = GameObjectPools.fetch(Vector2::class).set(
-            if (surface == Direction.LEFT) -1f else if (surface == Direction.RIGHT) 1f else 0f,
-            if (surface == Direction.DOWN) -1f else if (surface == Direction.UP) 1f else 0f
+            WilyMechCubeJunk.normalX(surface),
+            WilyMechCubeJunk.normalY(surface)
         )
         val heading = GameObjectPools.fetch(Vector2::class).set(course).nor()
         val bounce = GameObjectPools.fetch(Vector2::class).set(heading).mulAdd(normal, -2f * heading.dot(normal))
         val direction = GameObjectPools.fetch(Vector2::class).set(normal).mulAdd(bounce, CRASH_BOUNCE_WEIGHT).nor()
-        throwJunk(
+        throwShards(
             burst = WilyMechCubeBurst.CRASH,
             from = body.getCenter(),
             direction = direction,
@@ -408,8 +412,8 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
         }
     }
 
-    /** Spawns the [WilyMechCubeDebris] of [burst], which throws the junk and draws the effects. */
-    private fun throwJunk(
+    /** Spawns the [WilyMechCubeDebris] of [burst], which throws the shards and draws the effects. */
+    private fun throwShards(
         burst: WilyMechCubeBurst,
         from: Vector2,
         direction: Vector2,
@@ -483,14 +487,14 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
         enterState(WilyMechCubeState.AIMING)
     }
 
-    /** The cube kicks off: a puff stays behind it. */
+    /** The cube kicks off: a glint stays behind it. */
     private fun launch() {
         enterState(WilyMechCubeState.FLYING)
         requestToPlaySound(SoundAsset.WILY_CUBE_LAUNCH_SOUND, false)
         val heading = GameObjectPools.fetch(Vector2::class).set(course).nor()
         val behind = body.getCenter(GameObjectPools.fetch(Vector2::class))
-            .mulAdd(heading, -LAUNCH_PUFF_ART_PX * ConstVals.GAME_PX_PER_NES_PX)
-        throwJunk(
+            .mulAdd(heading, -LAUNCH_GLINT_ART_PX * ConstVals.GAME_PX_PER_NES_PX)
+        throwShards(
             burst = WilyMechCubeBurst.LAUNCH,
             from = behind,
             direction = heading,
@@ -596,11 +600,11 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
         return nudge
     }
 
-    /** The afterimage: the cube's frame behind it on its course, once it is at speed. */
+    /** The afterimage: a dithered outline behind it on its course, once it is at speed. */
     private fun placeTrail(sprite: GameSprite) {
         sprite.hidden = state != WilyMechCubeState.FLYING || stateTime < LAUNCH_RAMP_DUR
         if (sprite.hidden) return
-        val region = frame()
+        val region = appearFrames[2]
         val px = ConstVals.GAME_PX_PER_NES_PX
         val artPx = if ((stateTime / TRAIL_STEP).toInt() % 2 == 0) TRAIL_NEAR_ART_PX else TRAIL_FAR_ART_PX
         val center = body.getCenter(GameObjectPools.fetch(Vector2::class))
@@ -612,16 +616,21 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
         )
     }
 
-    private fun frame() = when (state) {
-        WilyMechCubeState.PRINTING -> appearFrames[0]
-        WilyMechCubeState.HOLDING ->
-            if (stateTime < FINISHED_FLASH_DUR || timeSinceHit < HIT_FLASH_DUR) appearFrames[3]
-            else looped(frames = idleFrames, frameDur = IDLE_FRAME_DUR)
-
-        WilyMechCubeState.AIMING, WilyMechCubeState.FLYING ->
-            if (timeSinceHit < HIT_FLASH_DUR) appearFrames[3]
-            else looped(frames = launchFrames, frameDur = LAUNCH_FRAME_DUR)
-        WilyMechCubeState.BREAKING -> held(frames = breakFrames, frameDur = BREAK_DUR / 4f)
+    private fun frame() = when {
+        state == WilyMechCubeState.BREAKING -> held(
+            frames = breakFrames,
+            frameDur = BREAK_DUR / breakFrames.size
+        )
+        timeSinceHit < HIT_FLASH_DUR -> appearFrames[3]
+        state == WilyMechCubeState.HOLDING && stateTime < FINISHED_FLASH_DUR -> appearFrames[3]
+        state == WilyMechCubeState.AIMING -> held(
+            frames = launchFrames,
+            frameDur = AIM_DUR / launchFrames.size
+        )
+        else -> looped(
+            frames = idleFrames,
+            frameDur = IDLE_FRAME_DUR
+        )
     }
 
     private fun looped(frames: Array<TextureRegion>, frameDur: Float) =

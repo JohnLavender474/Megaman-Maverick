@@ -258,11 +258,13 @@ comprehensive listing of the credits for the artwork used in this game.
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - The cannon art follows the holes of [kwad_rat](https://www.fiverr.com/kwad_rat)'s capsule frames of the Final Boss (Wily)
 - Wily Mech (phase 3: body and light levels, reactor glow, shoulder spikes, jaw plate, rocket fists, veins, damage
-  and wreck states, impact dust, platform chunks, cubes, and the fists' explosion and junk)
+  and wreck states, impact dust, platform chunks, the original cubes, and the fists' explosion and junk)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by [kwad_rat](https://www.fiverr.com/kwad_rat) (Final Boss (Wily)): the capsule's colors and shading
   - The vein joints start from the joint frame of the phase 2 capsule claws; the platform chunks are cut from the Wily
     Stage 3 tileset
+- Wily Mech glass cubes, shards and printer light
+  - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
 - Wily Mech Dive Fist (the slanted rocket fist of phase 3, its flames and its aura)
   - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
   - Inspired by the Wily Mech rocket fists: the shape and the colors
@@ -564,8 +566,10 @@ List of creators and the stages in which their artwork is used. Some stages cont
 - Wily final boss phase 3 sounds (`wily_fist_*`, `wily_eye_*`, `wily_cube_*`, `wily_mouth_*`, `wily_lob_*`,
   `wily_big_lob_*`, `wily_barrel_*`, `wily_jaw_*`, `wily_head_*`, `wily_mech_*`, `wily_platform_smash`,
   `wily_ground_smash`) and the cannon orbs' launch, strike and explosion (`capsule_orb_launch`, `capsule_orb_strike`,
-  `capsule_orb_explosion`), except the fist wall hit below
+  `capsule_orb_explosion`), except the fist wall hit and the two glass shatters below
   - Made by Claude Opus 5.6, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Wily Mech glass shatters (`wily_cube_crash`, `wily_cube_break`)
+  - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
 - Wily Mech fist wall hit (`wily_fist_wall_hit`)
   - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
   - Inspired by the original wall hit by Claude Opus 5.6

@@ -34,7 +34,7 @@ import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.utils.GameObjectPools
 
 /**
- * One burst of a cube of the phase 3 mech. It throws the junk pieces as [FallingPiece]s
+ * One burst of a cube of the phase 3 mech. It throws the glass shards as [FallingPiece]s
  * ([FallingPieceDef.WILY_CUBE_JUNK]; they blink, keep one look and fall off the screen) and draws the effects
  * ([WilyMechCubeJunkField]). It lives on its own, so the effects still play after the cube is gone. It goes when its
  * last effect has ended, and at once on a level reset (a player death), a room change and a gate that opens; the
@@ -72,8 +72,7 @@ class WilyMechCubeDebris(services: MegaServices) : MegaGameEntity(services), ISp
                 val strip = strip(effect.region)
                 val frames = Array<TextureRegion>()
                 for (i in 0 until effect.frames) frames.add(
-                    if (effect.stacked) TextureRegion(strip, 0, i * effect.height, effect.width, effect.height)
-                    else TextureRegion(strip, i * effect.width, 0, effect.width, effect.height)
+                    TextureRegion(strip, i * effect.width, 0, effect.width, effect.height)
                 )
                 effectFrames.put(effect, frames)
             }
@@ -96,19 +95,37 @@ class WilyMechCubeDebris(services: MegaServices) : MegaGameEntity(services), ISp
         val position = spawnProps.get(ConstKeys.POSITION, Vector2::class)!!
         val direction = spawnProps.get(ConstKeys.TRAJECTORY, Vector2::class)!!
         val seed = spawnProps.get(ConstKeys.INDEX, Int::class)!!
-        throwPieces(burst, position, direction, seed)
+        val surface = spawnProps.get(ConstKeys.DIRECTION, Direction::class)
+        val surfaceDistance = spawnProps.getOrDefault(ConstKeys.SURFACE, 0f, Float::class)
+        throwPieces(
+            burst = burst,
+            position = position,
+            direction = direction,
+            seed = seed,
+            surface = surface,
+            surfaceDistance = surfaceDistance
+        )
         field.spawnBurst(
             burst = burst,
             x = position.x,
             y = position.y,
-            surface = spawnProps.get(ConstKeys.DIRECTION, Direction::class),
-            surfaceDistance = spawnProps.getOrDefault(ConstKeys.SURFACE, 0f, Float::class)
+            surface = surface,
+            surfaceDistance = surfaceDistance
         )
         services.events.addListener(this)
     }
 
-    /** Throws the pieces of [burst] in a fan around [direction], on a line across it. */
-    private fun throwPieces(burst: WilyMechCubeBurst, position: Vector2, direction: Vector2, seed: Int) {
+    /** The fan follows the bounce, but its starting line stays parallel to the surface so every shard clears it. */
+    private fun throwPieces(
+        burst: WilyMechCubeBurst,
+        position: Vector2,
+        direction: Vector2,
+        seed: Int,
+        surface: Direction?,
+        surfaceDistance: Float
+    ) {
+        val normalX = if (surface == null) direction.x else WilyMechCubeJunk.normalX(surface)
+        val normalY = if (surface == null) direction.y else WilyMechCubeJunk.normalY(surface)
         val pieces = burst.pieces
         val angle = MathUtils.atan2(direction.y, direction.x)
         for (index in 0 until pieces.size) {
@@ -124,17 +141,19 @@ class WilyMechCubeDebris(services: MegaServices) : MegaGameEntity(services), ISp
                 seed = seed
             ) * ConstVals.PPM
             val spread = offset * WilyMechCubeJunk.START_SPREAD_ART_PX * PX
+            val inset = if (surface == null) 0f else pieces[index].halfSizeArtPx * PX - surfaceDistance
             FallingPiece.spawn(
                 def = FallingPieceDef.WILY_CUBE_JUNK,
                 key = pieces[index].region,
                 position = GameObjectPools.fetch(Vector2::class).set(
-                    position.x - direction.y * spread,
-                    position.y + direction.x * spread
+                    position.x + normalX * inset - normalY * spread,
+                    position.y + normalY * inset + normalX * spread
                 ),
                 velocity = GameObjectPools.fetch(Vector2::class).set(
                     MathUtils.cos(pieceAngle) * speed,
                     MathUtils.sin(pieceAngle) * speed + burst.lift * ConstVals.PPM
-                )
+                ),
+                angle = if ((seed + index) % 2 == 0) 0f else 180f
             )
         }
     }
