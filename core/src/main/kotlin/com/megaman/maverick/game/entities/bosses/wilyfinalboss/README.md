@@ -315,8 +315,9 @@ stateDiagram-v2
     sounds; the axe and the moon scythe cut through them, and a charged shot bursts. The other shapes bounce shots. The
     jaw plate leaves the lying mech at 0.5 s, flies up to the drifting capsule and shuts over Dr. Wily at 1.3 s
     (`PLATE_SHUT_TIME`), with its bite sound. It flies up in the mech's shadow, and from the bite on it is lit as the
-    capsule is, its shields cover him, and it stays shut into the fight. Its shields and its damagers are on it from its
-    first drawn frame (0.5 s), and fly up with it (`standUpPlateFromShut`). Before the bite the bare capsule blinks, and
+    capsule is, its shields cover him, and it stays shut into the fight. Its shields are on it from its first drawn
+    frame (0.5 s), and fly up with it (`standUpPlateFromShut`). It hurts only from the bite on: it flies up from the
+    floor in the dark, with no warning. Before the bite the bare capsule blinks, and
     shields on the enclosure and the skirt bounce the shots (`Phase3Handler.setStandUpFixtures`), also an axe or a moon
     scythe that has cut through a barrel. The `BODY` fixtures stay off, since a bullet is destroyed at the body of an
     entity that it cannot damage.
@@ -370,7 +371,7 @@ stateDiagram-v2
 - The jaw plate hurts on contact (owner, 2026-12-24: "make sure the jaw is a damager and shield when the mouth opens"; an
   air dash went through the open plate, since the only damagers were those of the hull, down to art y 101). Its `DAMAGER`
   boxes are the shield boxes with no cap, no inset and no free rows: the whole drawn plate in every frame, also with the
-  head away, and in the stand-up from its first drawn frame on, on the way up too.
+  head away, and in the stand-up from the bite on.
   The skull's phase 2 shield boxes are on the head for the whole phase, in the sortie too, and so are
   the skirt's under the damageable box (frame y 96 to 103): they meet that box on an
   edge, so they never cover an open head.

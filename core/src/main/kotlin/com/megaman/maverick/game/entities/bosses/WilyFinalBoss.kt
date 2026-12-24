@@ -8629,8 +8629,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /**
          * In the stand-up the capsule hurts on contact and bounces every shot (owner, 2026-12-24): off the jaw plate
-         * once it is shut, off the bare capsule before. The plate bounces shots and hurts from its first drawn frame,
-         * on its way up too. The `BODY` fixtures stay off: the boss takes no damage here, and a bullet that touches the
+         * once it is shut, off the bare capsule before. The plate bounces shots from its first drawn frame, and
+         * hurts once it is shut: it flies up from the floor in the dark, with no warning. The `BODY` fixtures stay off: the boss takes no damage here, and a bullet that touches the
          * body of an entity it cannot damage is destroyed instead of bounced.
          */
         private fun setStandUpFixtures() {
@@ -8649,7 +8649,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (mechLightFrame() != WilyMechPose.LYING_SILHOUETTE_FRAME) placeStandUpPlateFixtures(plateShut)
         }
 
-        /** Puts the plate's fixtures on the drawn plate ([standUpPlateFromShut]), the cap once it is shut. */
+        /** Puts the plate's fixtures on the drawn plate ([standUpPlateFromShut]), the cap and the damagers once it is shut. */
         private fun placeStandUpPlateFixtures(plateShut: Boolean) {
             val fromShut = standUpPlateFromShut(GameObjectPools.fetch(Vector2::class))
             for (index in 0 until plateShields.size) {
@@ -8665,7 +8665,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 shield.offsetFromBodyAttachment.add(fromShut)
                 shield.setActive(plateShut || index != WilyCapsuleHitShapes.JAW_PLATE_CAP)
             }
-            placePlateDamagers(
+            if (plateShut) placePlateDamagers(
                 drop = 0,
                 fromBody = fromShut
             )
