@@ -53,7 +53,7 @@ class WilyMechAttackPattern {
             bothFistsPresent -> false
             anyFistPresent -> roundCard.chainsHeadCard()
             else -> roundCard != WilyMechCard.CUBES && roundCard != WilyMechCard.MOUTH_ORBS &&
-                roundCard != WilyMechCard.TAUNT
+                roundCard != WilyMechCard.ELECTRIC_ORBS && roundCard != WilyMechCard.TAUNT
         }
         val fittingCard = when {
             waitsForFist -> filler(anyFistPresent)

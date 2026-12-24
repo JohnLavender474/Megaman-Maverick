@@ -9,6 +9,8 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
  * [LOB_PAIR]: two at once, one on Mega Man and one on the other side of the room, which cross. [LOB_WALK]: a train that
  * bounces from the side away from him to the other wall. [LOB_SPLITTER]: a big one on him that breaks into two more orbs,
  * and one more aimed orb in hard mode. Each ends with shots at both walls at once, so that nobody waits high on a wall.
+ *
+ * [ELECTRIC_AND_FAN] has its own card: an electric orb (`WilyMechElectricOrb`) and a volley of the [AIMED_FAN] take turns.
  */
 enum class WilyMechMouthPattern(val lobs: Boolean) {
     AIMED_FAN(lobs = false),
@@ -16,7 +18,8 @@ enum class WilyMechMouthPattern(val lobs: Boolean) {
     SWEEP(lobs = false),
     LOB_PAIR(lobs = true),
     LOB_WALK(lobs = true),
-    LOB_SPLITTER(lobs = true)
+    LOB_SPLITTER(lobs = true),
+    ELECTRIC_AND_FAN(lobs = false)
 }
 
 /**
@@ -29,11 +32,13 @@ enum class WilyMechMouthPattern(val lobs: Boolean) {
  * @param lob Lobs the floor orbs of one shot of a lob pattern: the shot's index, and true when the pattern starts at the
  * left wall.
  * @param lobAtWalls Lobs one orb at each wall.
+ * @param shootElectricOrb Shoots one electric orb: its index in the pattern.
  */
 class WilyMechMouthOrbs(
     private val fire: (Float, Boolean) -> Unit,
     private val lob: (Int, Boolean) -> Unit,
-    private val lobAtWalls: () -> Unit
+    private val lobAtWalls: () -> Unit,
+    private val shootElectricOrb: (Int) -> Unit
 ) {
 
     companion object {
@@ -95,6 +100,11 @@ class WilyMechMouthOrbs(
     private var sweepSign = 1f
     private var clock = 0f
     private var shotsFired = 0
+    private var electricShots = 0
+    private var electricInterval = 0f
+
+    val lastShotWasElectric: Boolean
+        get() = shotsFired > 0 && isElectric(shotsFired - 1)
 
     /** @param sweepsFromLeft where a sweep or a walk starts: away from Mega Man, so that he sees it come. */
     fun start(pattern: WilyMechMouthPattern, hardMode: Boolean, sweepsFromLeft: Boolean) {
@@ -104,6 +114,22 @@ class WilyMechMouthOrbs(
         sweepSign = if (sweepsFromLeft) 1f else -1f
         clock = 0f
         shotsFired = 0
+    }
+
+    /**
+     * Starts [WilyMechMouthPattern.ELECTRIC_AND_FAN] with [shots] orbs and volleys in all, an orb first.
+     *
+     * @param interval From an orb to the volley, and from that to the next orb. Two pillars never burn at once while it is
+     * at least 0.6 s, or 0.5 s in hard mode.
+     */
+    fun startElectric(shots: Int, interval: Float, hardMode: Boolean) {
+        start(
+            pattern = WilyMechMouthPattern.ELECTRIC_AND_FAN,
+            hardMode = hardMode,
+            sweepsFromLeft = true
+        )
+        electricShots = shots
+        electricInterval = interval
     }
 
     fun stop() {
@@ -128,6 +154,16 @@ class WilyMechMouthOrbs(
 
     /** True with no pattern set, and once the pattern's last orb left [delay] seconds ago. */
     fun spent(delay: Float) = !active || (shotsFired >= shotCount() && clock - shotTime(shotsFired - 1) >= delay)
+
+    /**
+     * True while the mouth glow is that of an electric orb: from its warm-up to the end of its recoil, also when the next
+     * shot is due.
+     */
+    fun glowsForElectricOrb(): Boolean {
+        val nextWarmsUp = shotsFired < shotCount() &&
+            WilyVolleyWarmUp.beforeShot(shotTime(shotsFired) - clock) != WilyVolleyWarmUp.NONE
+        return if (nextWarmsUp) isElectric(shotsFired) else lastShotWasElectric
+    }
 
     /** The time of the mouth glow ([WilyVolleyWarmUp]); it stays bright through a sweep and the train of a walk. */
     fun warmUpTime(): Float {
@@ -154,14 +190,19 @@ class WilyMechMouthOrbs(
             floorShotCount() + if (firesHardVersion) WALK_WALL_SHOTS_HARD else WALK_WALL_SHOTS
 
         WilyMechMouthPattern.LOB_SPLITTER -> floorShotCount() + SPLITTER_WALL_SHOTS
+
+        WilyMechMouthPattern.ELECTRIC_AND_FAN -> electricShots
     }
+
+    private fun isElectric(shot: Int) = pattern == WilyMechMouthPattern.ELECTRIC_AND_FAN && shot % 2 == 0
 
     /** The shots of a lob pattern before those at the walls. */
     private fun floorShotCount() = when (pattern) {
         WilyMechMouthPattern.LOB_PAIR -> PAIRS
         WilyMechMouthPattern.LOB_WALK -> if (firesHardVersion) WALK_ORBS_HARD else WALK_ORBS
         WilyMechMouthPattern.LOB_SPLITTER -> if (firesHardVersion) SPLITTER_ORBS_HARD else SPLITTER_ORBS
-        WilyMechMouthPattern.AIMED_FAN, WilyMechMouthPattern.ALTERNATING_GAPS, WilyMechMouthPattern.SWEEP -> 0
+        WilyMechMouthPattern.AIMED_FAN, WilyMechMouthPattern.ALTERNATING_GAPS, WilyMechMouthPattern.SWEEP,
+        WilyMechMouthPattern.ELECTRIC_AND_FAN -> 0
     }
 
     private fun shotTime(shot: Int): Float {
@@ -179,16 +220,13 @@ class WilyMechMouthOrbs(
         WilyMechMouthPattern.LOB_PAIR -> 0f
         WilyMechMouthPattern.LOB_WALK -> if (firesHardVersion) WALK_INTERVAL_HARD else WALK_INTERVAL
         WilyMechMouthPattern.LOB_SPLITTER -> SPLITTER_INTERVAL
+        WilyMechMouthPattern.ELECTRIC_AND_FAN -> electricInterval
     }
 
     private fun fireShot(shot: Int) {
         val gapInMiddle = shot % 2 == 1
         when (pattern) {
-            WilyMechMouthPattern.AIMED_FAN -> fireSpread(
-                orbs = (if (firesHardVersion) 5 else 3) + if (gapInMiddle) 1 else 0,
-                step = FAN_STEP,
-                aimed = true
-            )
+            WilyMechMouthPattern.AIMED_FAN -> fireFan(gapInMiddle)
 
             WilyMechMouthPattern.ALTERNATING_GAPS -> fireSpread(
                 orbs = if (gapInMiddle) 8 else 7,
@@ -205,8 +243,17 @@ class WilyMechMouthOrbs(
 
             WilyMechMouthPattern.LOB_PAIR, WilyMechMouthPattern.LOB_WALK, WilyMechMouthPattern.LOB_SPLITTER ->
                 if (shot < floorShotCount()) lob(shot, sweepSign > 0f) else lobAtWalls()
+
+            WilyMechMouthPattern.ELECTRIC_AND_FAN ->
+                if (isElectric(shot)) shootElectricOrb(shot / 2) else fireFan(gapInMiddle = shot / 2 % 2 == 1)
         }
     }
+
+    private fun fireFan(gapInMiddle: Boolean) = fireSpread(
+        orbs = (if (firesHardVersion) 5 else 3) + if (gapInMiddle) 1 else 0,
+        step = FAN_STEP,
+        aimed = true
+    )
 
     private fun fireSpread(orbs: Int, step: Float, aimed: Boolean) {
         for (i in 0 until orbs) fire((i - (orbs - 1) / 2f) * step, aimed)

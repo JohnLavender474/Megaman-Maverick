@@ -48,6 +48,7 @@ flowchart LR
     Boss --> HeadFlame["WilyMechHeadFlame<br/>damager boxes of the flames under the flying head"]
     Boss --> MouthOrbs["WilyMechMouthOrbs<br/>clock and angles of the mouth patterns"]
     Boss --> Lobs["WilyMechLobs<br/>landings, wall bounces and arcs of the lobbed burst orbs"]
+    MouthOrbs --> ElectricOrb["WilyMechElectricOrb (projectiles), WilyMechElectricAim<br/>electric orb and its pillar, where it hits"]
     Boss --> MouthBarrel["WilyMechMouthBarrel<br/>the barrel the mouth orbs leave from: rise, lock, recoil, stow"]
     Boss --> Cubes["WilyMechCube (projectiles), WilyMechCubeFormation<br/>cubes and where they form"]
     Cubes --> CubeJunk["WilyMechCubeDebris (decorations), WilyMechCubeJunkField<br/>junk (FallingPiece) and effects of a cube's break"]
@@ -546,7 +547,7 @@ stateDiagram-v2
   sound; only the hit on a cube, barrel or orb (`ENEMY_DAMAGE_SOUND`) and the shield ding are shared with the game.
   Each family has its timbre, so that a player knows the source without a look: fists steel and rocket
   (`WILY_FIST_*`), cubes thin digital steps (`WILY_CUBE_*`), the mouth a low growl (`WILY_MOUTH_*`), the lobbed and the
-  skull orbs electric (`WILY_*LOB_*`, `CAPSULE_ORB_*`), the open palm's eye a wobble (`WILY_EYE_*`). Keep it so for a
+  skull orbs electric (`WILY_*LOB_*`, `CAPSULE_ORB_*`), the electric orbs a charged burst (`WILY_ELECTRIC_*`), the open palm's eye a wobble (`WILY_EYE_*`). Keep it so for a
   new sound. A fist's wall hit rings and its floor hit booms with no ring.
   - One sound per volley or per step of both fists: equal requests of one tick play once. A sound that repeats fast (a
     sweep's pellet, a print tick) is short and quiet. A fist's explosion is the loudest, then its hits, then a cube's
@@ -598,6 +599,36 @@ stateDiagram-v2
     after it, hard 4.3 s. The card ends, and the moved fists can return, only when no orb is left to burst
     (`burstOrbsLeft`), so no fist comes back to a wall that Mega Man climbs away from an orb.
   - At the mech's defeat an orb pops with a harmless spark and no pieces, and a piece fizzles.
+- The electric orbs (owner, 2026-12-24: "electric orbs that when they hit a surface create a huge electric pillar",
+  in turn with a "volley" in the same attack; card `ELECTRIC_ORBS`, state `MOUTH_ORBS`; `WilyMechElectricOrb`,
+  `WilyMechElectricAim`; art `phase_3/electric_orb/`): the plate opens as for the mouth orbs, and an electric orb and a volley
+  of the aimed fan take turns, an orb first.
+  - Shots in all: 3, 4 and 5 by stage (hard one more), 0.85, 0.85 and 0.65 s apart (hard 0.6, 0.6 and 0.55 s). The plate
+    is open as for every mouth pattern (`WilyMechMouthOrbs.openDuration`): 2.6, 3.25 and 3.3 s (hard 2.5, 3.1 and
+    3.45 s). Wily is open to hits all along; the owner wants him exposed for no longer than about 3.4 s in normal mode.
+  - The orb (18 art px) flies straight at 12 tiles per second (hard 14.5), 0.5 to 0.75 s, and hurts. At the surface a
+    thin line crackles over the pillar's whole length for 0.5 s (hard 0.4 s), harmless: it is the only warning. Then the
+    pillar burns for 0.5 s and fades for 0.2 s, harmless again. Two pillars never burn at once. In stage 3 and in hard
+    mode the next orb flies while the last pillar still burns.
+  - A pillar is drawn 46 art px thick and hurts over 40. From the floor or the ceiling it covers the full height, from a
+    wall the full width. The direction alternates: Mega Man down low gets one out of the floor at his place, then one
+    across; high on a wall (center over art y 136) he gets the one across at his height, then one out of the ceiling
+    down his wall.
+  - The way out: a pillar beside a wall touches it or leaves at least 48 art px, and the rest of the room is free. One
+    across ends at art y 179 or higher, so who stands or slides on the floor (184) is safe under it; it is too thick to
+    jump over. The volley after it leaves more than Mega Man's width between two pellets on the floor.
+  - It draws over the mech, the plate and the fists, and passes through them; both fists are away in this card. It meets
+    no shot, and it never hurts Wily, a barrel or a fist.
+  - The card ends only when the plate has closed and no orb or pillar is left (`electricOrbsLeft`), at most 1.3 s after
+    that. Orb and pillar are one entity on its own clock, also in a freeze of the boss. At the defeat an orb pops and a
+    pillar fades at once.
+  - An electric orb has its own green charge in the slot of the mouth barrel, on the clock of the pellets' glow, which
+    keeps its orange for the volleys (`glowsForElectricOrb`). So the mouth shows which shot comes.
+  - The strips: every frame lasts 0.05 s. `crackle` ends with 2 frames of swell (0.1 s); hard mode leaves out frames 6
+    and 7. The shaft (`crackle`, `burn`, `fade`) shows the bottom rows of its cell, as long as the pillar reaches; the
+    line shoots out in 0.1 s. `contact` is the splash on the surface, and turned round on the opposite one, with one
+    frame per frame of the three shafts. In `PLAYGROUND`: shaft 4, charge 5, contact 7, orb 8, all in front of the plate
+    and the mouth barrel. The orb is no contact for the plate: it flies past it to its surface.
 - The mouth barrel (owner, 2026-12-23: the glow and the pellets came "from seemingly just mid-air";
   `WilyMechMouthBarrel`, `jaw_plate/barrel`): a block with a wide slot muzzle that rides on the jaw plate, behind its
   teeth. It shows for a mouth pattern and for the cube print (above). For a pattern it rises as the plate reaches frame 5 (0.17 s, a step each 1/30 s, 1 art
@@ -893,7 +924,7 @@ stateDiagram-v2
 
   A card ends when its last fist starts home, or as the eye of the palm goes in, so the idle runs with the way home. The
   next tell still waits until the fists rest. A fist that moved away for a card stays away, at its place, when the next
-  card clears the fists too (cubes, mouth orbs, a taunt) or is a ram, which can start from there. The close of the plate
+  card clears the fists too (cubes, mouth orbs, electric orbs, a taunt) or is a ram, which can start from there. The close of the plate
   and the idle preview that card each tick (`Phase3Handler.previewCard`, which counts a replacement that still comes
   out) and send the fists home when it is another card. A moved-away fist and a replacement wait until no other fist
   crosses their side (`Phase3Handler.fistCrosses`).
@@ -948,9 +979,10 @@ stateDiagram-v2
 - A health stage shows at the hit that starts it: three harmless blasts on the head and the shoulders, a shake and the
   new cracks (`Phase3Handler.showDamageLevel`). Its round and its idles start at the next idle. The cracks of the head
   blink with the head.
-- Rounds: stage 1 ram, taunt, palm, taunt, cubes, punch and plate, palm, ram, taunt, slam, mouth orbs; stage 2 dive, taunt,
-  cubes, palm, mouth orbs, slam + punch, taunt, ram, taunt, palm, taunt, punch and plate; stage 3 double punch, taunt,
-  cubes, taunt, palm, mouth orbs, dive, taunt, punch and sortie (Q5: only there), palm, taunt, cubes + slam. The double
+- Rounds: stage 1 ram, taunt, palm, taunt, cubes, punch and plate, palm, electric orbs, ram, taunt, slam, mouth
+  orbs; stage 2 dive, taunt, cubes, electric orbs, palm, mouth orbs, slam + punch, taunt, ram, taunt, palm, taunt, punch
+  and plate; stage 3 double punch, taunt, electric orbs, cubes, taunt, palm, mouth orbs, dive, taunt, punch and sortie
+  (Q5: only there), palm, taunt, cubes + slam. The double
   punch sends the fist on the side away from Mega Man along the low lane (its tell goes down to a standing head), and
   the other fist along the overhead lane 0.65 s later; each leaves its wall in its own tell, before the other's punch
   arrives. With a fist missing, a plain punch goes.
@@ -1173,7 +1205,8 @@ stateDiagram-v2
 - While the plate is open over the docked head, no fist that hurts or is solid covers a wall or the line of fire from
   it. A new card keeps the tells of the punch it uses (hard mode too).
 - A phase 3 card ends by itself and has a tell of 0.6 s or more and a way out from every place, and normal mode has at
-  most two threats at once. Hard mode is faster and adds one more ram, cube or volley, but keeps the tells. A
+  most two threats at once; only the electric orbs of stage 3 add the end of a volley for about 0.3 s.
+  Hard mode is faster and adds one more ram, cube or volley, but keeps the tells. A
   head window leaves time for two hits (1.7 s or more). A mouth pattern's last shot leaves while the plate is open; lobbed
   orbs may end later. A floor orb and its pieces stay below the line of fire to the open head at the walls; only the wall
   orbs and their pieces cross it, not in the first 1.6 s of the open plate. Every lob leaves a way through on the floor.

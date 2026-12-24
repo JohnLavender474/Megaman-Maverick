@@ -269,6 +269,10 @@ comprehensive listing of the credits for the artwork used in this game.
 - Wily Mech Burst Orbs (the lobbed orbs of phase 3, their bursts and pieces)
   - Made by Claude Opus 5.6, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by the Wily Capsule Cannon Orbs: the colors; the skulls are taken from their frames
+- Wily Mech Electric Orb and Pillar (the electric orbs of phase 3, their charge in the mouth, their pillars and sounds)
+  - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+  - Inspired by the Wily Mech mouth barrel: the slot and the place of the discharge
+  - Inspired by the Wily Ship Mouth Glow: the timing of the charge and the recoil
 - Wily Mech Palm Eye (the open hand of phase 3, its eye and the eye's orb)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by the Wily Mech rocket fists: the nozzle, the cuff, the knuckles and the colors
