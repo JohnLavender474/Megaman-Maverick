@@ -6582,7 +6582,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /** Seconds into the sortie ([WilyMechSortie]), or -1 while the plate drops before it. */
         private var sortieClock = -1f
-        private var sortieStartsLeft = true
+
+        /** The half of the room that the head flies in: the one that the punching fist has left. */
+        private var sortieFliesLeft = true
 
         /** True from the start of a taunt inside a ram or a punch card until that card ends ([updateChainedTaunt]). */
         private var tauntChained = false
@@ -7383,7 +7385,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             punchChainsSortie = card == WilyMechCard.PUNCH_SORTIE
             punchStarted = false
             headCardStarted = false
-            far!!.moveAway()
+            sortieFliesLeft = nextPunchSide == WilyMechSide.LEFT
+            far!!.moveAway(forSortie = punchChainsSortie)
 
             GameLogger.debug(TAG, "Phase3Handler: startChainedPunchCard(): side=$nextPunchSide, card=$card")
             nextPunchSide = nextPunchSide.other()
@@ -7989,9 +7992,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         /**
-         * The sortie: the plate drops; once it is open, it holds open while the head shakes, flies its U
-         * ([WilyMechSortie]) and redocks; then the plate closes. The head is open to shots the whole time. It leaves to
-         * the side away from Mega Man, chosen at the end of the shake.
+         * The sortie: the plate drops; once it is open, it holds open while the head shakes, flies its
+         * swing ([WilyMechSortie]) and redocks; then the plate closes. The head is open to shots the whole time. It flies
+         * in the half of the room that has no fist: the punching fist sticks in the other half until the plate closes,
+         * and the other one is parked over it.
          */
         private fun updateSortie(delta: Float) {
             if (sortieClock < 0f) {
@@ -8000,17 +8004,15 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             } else if (sortieClock < WilyMechSortie.DURATION) {
                 val shook = sortieClock < WilyMechSortie.SHAKE_DUR
                 sortieClock += delta
-                if (shook && sortieClock >= WilyMechSortie.SHAKE_DUR) {
-                    sortieStartsLeft = playerSide() == WilyMechSide.RIGHT
+                if (shook && sortieClock >= WilyMechSortie.SHAKE_DUR)
                     requestToPlaySound(SoundAsset.WILY_HEAD_LAUNCH_SOUND, false)
-                }
                 val dock = dockedBodyCenter(GameObjectPools.fetch(Vector2::class))
                 body.setCenter(
                     WilyMechSortie.center(
                         time = sortieClock,
                         room = room,
                         dock = dock,
-                        startsLeft = sortieStartsLeft,
+                        fliesLeft = sortieFliesLeft,
                         out = GameObjectPools.fetch(Vector2::class)
                     )
                 )
@@ -8342,10 +8344,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             headFallClock = 0f
             body.getCenter(headFallStart)
             // Behind the plate, a fall straight down would leave the head on the floor behind it: it falls clear of it
-            val side = if (headFallStart.x < dock.x) -1f else 1f
+            val side = if (sortieFliesLeft) -1f else 1f
             headLanding.set(
                 if (headFallsOverPlate) headFallStart.x
-                else dock.x + side * WilyMechSortie.SWEEP_HALF_WIDTH * ConstVals.PPM,
+                else dock.x + side * WilyMechSortie.SWEEP_END_OFFSET_X * ConstVals.PPM,
                 dock.y - WilyMechHeadFall.LANDING_DROP * ConstVals.GAME_PX_PER_NES_PX
             )
         }

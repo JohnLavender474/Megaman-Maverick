@@ -367,7 +367,7 @@ stateDiagram-v2
   of the ceiling and the walls when the mech stands), the head (in phase 3 and in the whole stand-up), its damage, the jaw plate
   and its sparks, and the fists with their glow and flame. The values are in `WilyMechPose`
   (`*_DRAW_VALUE`), in the order body, spikes, head, head damage, the carried-over barrels, the printer light or the mouth barrel, jaw plate, then
-  the fists (on the docked head the jaw plate draws over every barrel in every plate state, `WilyCapsuleBarrelContactTest`; in the U of the sortie the plate and its sparks go under all of the head): a fist draws over
+  the fists (on the docked head the jaw plate draws over every barrel in every plate state, `WilyCapsuleBarrelContactTest`; in the swing of the sortie the plate and its sparks go under all of the head): a fist draws over
   the head and the jaw plate in every state (owner, 2026-12-20), its glow and flame just under it, so a punch, a slam's track or a move-away passes in front of the head, and no state change pops a
   fist from behind the head to in front of it. In front stay the cannons (their launch muzzle covers the orbs, and they
   show only at the docked head, clear of the tiles), the rubble of a fist's hit (`WilyMechFistRubble`: in front of the tiles, under Mega Man),
@@ -470,7 +470,7 @@ stateDiagram-v2
   So in each card that opens the plate over
   the docked head no fist that hurts or is solid blocks a wall: the punch and plate has one stuck (harmless) and one
   moved away, a taunt inside a ram or a punch card has one or two stuck, and the mouth orbs and a taunt on its own move
-  both away. The moved-away place leaves 26 art px free at the wall, and its
+  both away. The moved-away place leaves 26 art px free at the wall (10 in the sortie, 25 to the block), and its
   bottom (y 63) is over that line of fire.
 - The rams (`PUNCH`, `DIVE_PUNCH`; owner, 2026-12-22; `WilyMechFistRam`): the fist on the side away from Mega Man (the
   other one if that one is missing) draws back, follows him to its line-up place for 0.9 s at up to 10 tiles per
@@ -801,7 +801,7 @@ stateDiagram-v2
     0.4 s) and waits there 0.4 s more: no blink and no flare, which are the warning of a launch. It stops being a block as it turns
     upright, in 0.2 s; the first orb comes 2 to 2.9 s later, after a charge of 0.6 s (hard 0.5 s).
 
-  A fist that moved away for a card stays away when the next card clears the fists too (cubes, mouth orbs, a taunt), so
+  A fist that moved away for a card stays away, at its place, when the next card clears the fists too (cubes, mouth orbs, a taunt), so
   that it does not come home only to leave again. The idle previews that card each tick
   (`Phase3Handler.previewCard`, which counts a replacement that still comes out), sends the fists home as soon as it is
   another card, and then waits until they rest.
@@ -863,15 +863,26 @@ stateDiagram-v2
   the other fist along the overhead lane 0.65 s later; each leaves its wall in its own tell, before the other's punch
   arrives. With a fist missing, a plain punch goes.
 - The sortie: the plate drops with no volley and no charge-up, and holds open; the head shakes 0.3 s on its dock, leaves
-  to the side away from Mega Man (chosen at the end of the shake), flies a U over the floor to the other side
+  to the side with no fist, swings down over the floor to the middle of the room and back
   (`WilyMechSortie`), redocks with a clunk and a shake, and the plate closes. Its ways out and back are curves that meet
-  the U at its speed, so the head never stops in the air. It burns two phase 1 thruster flames under its chin
+  the swing at its speed, and it comes back a little higher than it went out, so the head never stops in the air.
+  - The empty side is the one that the punching fist has left: that fist holds in the other wall until the plate closes,
+    and the other fist is parked over it. No fist comes out of its socket or is missing here (the card needs two
+    resting fists, a replacement enters only in an idle, and no fist takes damage in a punch); with one or both gone the
+    side would still be free. So where the two fists are shows the side. The head stays 25 art px off the stuck fist.
+  - The other fist parks nearer to its wall than for the other cards (`WilyMechFistMotion.SORTIE_AWAY_X`, cell x 10, not
+    26): at 26 its knuckles lie 11 art px over the edge of the docked head, which would leave its dock through them. A
+    climber's way beside it is 25 art px to the block, with the calm flame in it, as at the rest place.
+  - The way out for a standing Mega Man, also under the bottom barrel of hard mode, in art px from the wall on the head's
+    side: the floor up to 61, and from 140 on.
+
+  It burns two phase 1 thruster flames under its chin
   (`WilyShipThrusters`): small in the shake and the sweep, where Mega Man passes under it, medium on the way out and
   back. The flames hurt on contact while they are drawn (owner, 2026-12-24; `WilyMechHeadFlame`). At the lowest point of
   the sweep the drawn tip ends at art y 183 and its damager at 178, over a standing Mega Man (184), and over the bottom
   of a whole bottom barrel (199). Under that barrel he slides (his top at 194) only while the head is
-  about 2.5 tiles or more off the middle of the room, as before the flames hurt. The head takes damage the whole time
-  the plate is open. In the U all of the head draws over the open plate (`WilyMechSortie.sweeps`), so the plate never
+  about 2 tiles or more off the middle of the room on its way out, or on its way back. The head takes damage the whole time
+  the plate is open. In the swing all of the head draws over the open plate (`WilyMechSortie.sweeps`), so the plate never
   hides Dr. Wily at the lowest point. The jaw plate clonks
   (`WILY_JAW_OPEN_SOUND`) as it drops to its stop and bites (`WILY_JAW_SHUT_SOUND`) as it shuts, in every card and in
   the stand-up. The plate, the body and the cannons stay put, and the cannons do not show.
@@ -905,8 +916,8 @@ stateDiagram-v2
   (burning) and 2 s (burnt).
   - A docked head stays on its dock, also one that only shakes for its sortie. A head in the air of its sortie falls
     (`WilyMechHeadFall`): its engines sputter for 0.4 s, it drops to the floor with a thud and a room shake, and burns
-    there. Out of the U it falls straight down, over the plate; on the way out or back, still behind the plate, it falls
-    outward to an end of the U, clear of the plate. A bottom barrel (hard mode) goes into the floor under it.
+    there. Out of the swing it falls straight down, over the plate; on the way out or back, still behind the plate, it falls
+    outward to the end of the swing, clear of the plate. A bottom barrel (hard mode) goes into the floor under it.
   - At the end the head bursts where it is (`Phase3Handler.burstHead`), its barrels with it, and Dr. Wily flies out of
     the blast. The burnt body, its spikes and the plate stay behind him as a decoration (`WilyMechWreck`) that
     outlives the boss; it goes on a level reset and with the level.
@@ -1080,8 +1091,9 @@ stateDiagram-v2
   (`WilyPlayerSilhouette`; owner, 2026-12-22).
 - The boss spawns after the room transition, so the map object `WilyMechSilhouette` shows the lying mech from the start
   of the transition; the boss's spawn removes it.
-- The head and the open plate change their draw order only where no pixel of the two touches: at the ends of the U
-  (`WilyMechSortie.sweeps`). A change of the path, the barrels, the flames or the plate art keeps that.
+- The head in its sortie never touches a fist: a change of its path, of a lane or of a parked place keeps that.
+- The head and the open plate change their draw order only where no pixel of the two touches: at the start and the end of the
+  swing (`WilyMechSortie.sweeps`). A change of the path, the barrels, the flames or the plate art keeps that.
 - Phase 2 draws, back to front: the ghosts of a slingshot snap (`PLAYGROUND` 0),
   the capsule's jets (`PLAYGROUND` 2), the capsule with its glass (3), its barrels and
   their debris and its steam (4), an orb that flies out of its hole (5), the cannon glow and the hit spark, smoke and

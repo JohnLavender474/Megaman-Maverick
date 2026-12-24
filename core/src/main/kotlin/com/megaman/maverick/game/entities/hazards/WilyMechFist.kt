@@ -388,6 +388,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     /** Where a move that is no attack leaves from: the fist draws back from [moveFrom] to here in [moveDelay]. */
     private val drawnBackPlace = Vector2()
 
+    /** The x of the left fist's moved-away place ([moveAway]). */
+    private var awayX = WilyMechFistMotion.MOVE_AWAY_X
+
     /** Seconds in [state]: its setter starts it again. */
     private var stateTime = 0f
 
@@ -832,11 +835,15 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         if (state == WilyMechFistState.STUCK) stateTimer.resetDuration(PULL_OUT_DUR)
     }
 
-    /** The resting fist moves up and out of its wall, so that a punch from the other side has the whole wall. */
-    fun moveAway() {
+    /**
+     * The resting fist moves up and out of its wall, so that a punch from the other side has the whole wall.
+     * [forSortie]: it stays nearer to the wall, clear of the head that shakes and leaves its dock.
+     */
+    fun moveAway(forSortie: Boolean = false) {
         check(state == WilyMechFistState.REST) { "$TAG: moveAway() in state $state" }
+        awayX = if (forSortie) WilyMechFistMotion.SORTIE_AWAY_X else WilyMechFistMotion.MOVE_AWAY_X
         drawBackFrom(
-            x = mirrorX(WilyMechFistMotion.MOVE_AWAY_X),
+            x = mirrorX(awayX),
             y = WilyMechFistMotion.MOVE_AWAY_Y
         )
         goTo(
@@ -890,14 +897,14 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             )
 
             WilyMechFistState.AWAY -> hoverAt(
-                x = mirrorX(WilyMechFistMotion.MOVE_AWAY_X),
+                x = mirrorX(awayX),
                 y = WilyMechFistMotion.MOVE_AWAY_Y
             )
 
             WilyMechFistState.MOVE_AWAY -> {
                 easeFromTo(
                     from = drawnBackPlace,
-                    x = mirrorX(WilyMechFistMotion.MOVE_AWAY_X),
+                    x = mirrorX(awayX),
                     y = WilyMechFistMotion.MOVE_AWAY_Y,
                     delay = moveDelay,
                     duration = MOVE_AWAY_DUR,
