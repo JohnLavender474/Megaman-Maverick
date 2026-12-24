@@ -7310,6 +7310,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
             val cubes = next == WilyMechCard.CUBES
             if (cubes) startCubeTell()
+            if (next == WilyMechCard.MOUTH_ORBS && !leftFist.entering() && !rightFist.entering()) moveRestingFistsAway()
             val done = updatePartTell(
                 part = part,
                 delta = delta,
@@ -7466,18 +7467,23 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         /**
-         * The plate opens with no punch, for one mouth pattern; the stage's patterns take turns. The resting fists move
-         * away: they cover the walls that Mega Man climbs to shoot at the open head.
+         * The plate opens with no punch, for one mouth pattern; the stage's patterns take turns. The fists have moved
+         * away since the card's tell, but for a replacement that came to rest in it.
          */
         private fun startMouthCard(): Boolean {
-            if (leftFist.resting()) leftFist!!.moveAway()
-            if (rightFist.resting()) rightFist!!.moveAway()
+            moveRestingFistsAway()
             jawPlate.open()
             volleyFired = true
             val patterns = pattern.stage.mouthPatterns
             startMouthOrbs(patterns[mouthCards++ % patterns.size])
             requestToPlaySound(SoundAsset.WILY_MOUTH_WARM_UP_SOUND, false)
             return true
+        }
+
+        /** The resting fists cover the walls that Mega Man climbs to shoot at the open head. */
+        private fun moveRestingFistsAway() {
+            if (leftFist.resting()) leftFist!!.moveAway()
+            if (rightFist.resting()) rightFist!!.moveAway()
         }
 
         private fun startMouthOrbs(pattern: WilyMechMouthPattern) = mouthOrbs.start(
