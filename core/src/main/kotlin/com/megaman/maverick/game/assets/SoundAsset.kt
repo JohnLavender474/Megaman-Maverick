@@ -152,8 +152,8 @@ enum class SoundAsset(
     WILY_FIST_LAUNCH_SOUND("wily_fist_launch.ogg", 0.8f),
     WILY_FIST_WALL_HIT_SOUND(
         src = "wily_fist_wall_hit.ogg",
-        seconds = 0.64f,
-        volume = 0.96f
+        seconds = 0.6f,
+        volume = 1f
     ),
     WILY_FIST_FLOOR_HIT_SOUND("wily_fist_floor_hit.ogg", 0.6f),
     WILY_FIST_PULL_OUT_SOUND("wily_fist_pull_out.ogg", 0.35f),
