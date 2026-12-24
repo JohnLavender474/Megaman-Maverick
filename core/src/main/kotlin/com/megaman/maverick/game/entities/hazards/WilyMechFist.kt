@@ -124,8 +124,8 @@ enum class WilyMechFistState {
  * it [hurts] each player who touches it, also one who stands on it. In both colors the rocket flame hurts on touch, as
  * that of `RocketPlatform` does ([flameFixtures], [WilyMechFistFlame]), for exactly as long as it is drawn, but for the
  * sputter of a rocket that lights again as the fist arrives ([relights]). A stuck fist, a turn, a dormant fist (also when its rocket coughs in the power-on beat) and a defeated boss's fists show no
- * flame and have no flame damage. A solid fist that squeezes Mega Man hurts him once, and he passes through it
- * ([WilyMechFistBlock]); the flame still reaches him. A stuck fist never hurts ([crush]): one in a
+ * flame and have no flame damage. A solid fist that squeezes Mega Man hurts him once, in each move, and lets him out
+ * at a free side ([WilyMechFistBlock]); the flame still reaches him. A stuck fist never hurts ([crush]): one in a
  * wall is a platform, one in the floor a block on all sides ([blockShape]). It rattles for
  * [PULL_OUT_DUR] before it pulls out, and then it takes a rider along. A hit
  * and a pull-out throw dust and chunks, and rubble lies around the stuck fist
@@ -141,8 +141,8 @@ enum class WilyMechFistState {
  * flame hurts, its metal does not, and it is no block, so that nobody is wedged behind it.
  *
  * The fist's own body tells where it goes next, with no marker at the place. A fist that changes its place with no
- * attack first draws back from its way ([drawBackFrom]), then starts slowly. It carries a rider along, slows down where
- * he has no room while he slips off its end ([pace]), and hurts nobody, not by a squeeze either ([changesPlace]).
+ * attack first draws back from its way ([drawBackFrom]), then starts slowly. It carries a rider along, and slows down
+ * for a moment before it squeezes him under the ceiling ([pace]). It hurts nobody but by a squeeze ([crush]).
  * Its rocket is cut from the draw-back until it arrives ([rocketCut]): the flame points straight back from the
  * knuckles, so in these moves its thrust would be wrong and would lead the fist. A fist that comes home from a wall or
  * the ground goes over the heads of the players on the floor ([WilyMechFistReturn]).
@@ -283,8 +283,11 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         /** A fist that slowed down for a rider ([pace]) is at its full speed again in this time. */
         private const val PACE_RECOVER_DUR = 0.15f
 
-        /** The longest time that a fist waits for riders in one state: then it goes on, and they pass through it. */
-        private const val MAX_RIDER_WAIT = 1f
+        /**
+         * The longest time that a fist waits for riders in one state, about a walk from the middle of its top to the
+         * end: then it goes on and squeezes who is still there.
+         */
+        private const val MAX_RIDER_WAIT = 0.35f
 
         /**
          * A dive that hits the ground still shows its slant this long, first in a flash: it sinks in with the blow, and
@@ -409,7 +412,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /**
      * The share of its speed that a fist has while it changes its place: under 1 while a rider has no room over his
-     * head ([WilyMechFistBlock.riderRoom]) and slips off.
+     * head ([WilyMechFistBlock.riderRoom]) and can still get off.
      */
     var pace = 1f
         private set
@@ -1895,6 +1898,11 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             WilyMechFistBlockShape.TURNING -> return turnBounds(out)
             else -> return topBounds(out)
         }
+        return solidBounds(out)
+    }
+
+    /** The wide body of the fist in game px, also while it is no block or only a one-way top. */
+    fun solidBounds(out: GameRectangle): GameRectangle {
         val box = blockBox()
         val px = ConstVals.GAME_PX_PER_NES_PX
         val boxCenter = boxCenter(box)
@@ -1989,11 +1997,11 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /**
      * The solid fist squeezes [player]: the damage of a touch, unless he is invulnerable or the boss is defeated. A
-     * stuck fist hurts nobody, also as it springs back from its hit, and neither does one that [changesPlace].
+     * stuck fist hurts nobody, also as it springs back from its hit.
      */
     fun crush(player: IPlayer) {
         val damageable = player as IDamageableEntity
-        if (state == WilyMechFistState.STUCK || changesPlace()) return
+        if (state == WilyMechFistState.STUCK) return
         if (owner!!.defeated || !damageable.canBeDamagedBy(this)) return
         GameLogger.debug(TAG, "crush(): side=$side, state=$state")
         if (damageable.takeDamageFrom(this)) onDamageInflictedTo(damageable)
