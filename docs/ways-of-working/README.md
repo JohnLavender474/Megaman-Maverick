@@ -13,7 +13,7 @@ to every task.
 | [`planning.md`](planning.md) | plan an item or branch (scan, brief, plan, sessions), or choose between a stopgap and the real fix |
 | [`gameplay.md`](gameplay.md) | write play checks, do the review before the play test, or change gameplay that the owner play-tests in rounds |
 | [`levels.md`](levels.md) | draft or edit a level or a test map, or an entity that reads places from its room |
-| [`art.md`](art.md) | draw, fix, convert or credit art: sprites, tiles, backgrounds |
+| [`art.md`](art.md) | draw, fix, convert or credit art: sprites, tiles, backgrounds; make a sound |
 | [`assets.md`](assets.md) | add or change frames, atlases or other asset files |
 | [`temp-files.md`](temp-files.md) | write working notes, a plan, a helper script, a generator or a draft |
 | [`docs.md`](docs.md) | write or change a package `README.md`, an `AGENTS.md` or another doc in the repo |
