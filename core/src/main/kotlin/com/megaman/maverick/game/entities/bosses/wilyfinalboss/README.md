@@ -47,7 +47,7 @@ flowchart LR
     Boss --> Wreck["WilyMechWreck (decorations)<br/>burnt body and plate after the defeat"]
     Boss --> HeadFlame["WilyMechHeadFlame<br/>damager boxes of the flames under the flying head"]
     Boss --> MouthOrbs["WilyMechMouthOrbs<br/>clock and angles of the mouth patterns"]
-    Boss --> Lobs["WilyMechLobs<br/>landing places and arcs of the lobbed burst orbs"]
+    Boss --> Lobs["WilyMechLobs<br/>landings, wall bounces and arcs of the lobbed burst orbs"]
     Boss --> MouthBarrel["WilyMechMouthBarrel<br/>the barrel the mouth orbs leave from: rise, lock, recoil, stow"]
     Boss --> Cubes["WilyMechCube (projectiles), WilyMechCubeFormation<br/>cubes and where they form"]
     Cubes --> CubeJunk["WilyMechCubeDebris (decorations), WilyMechCubeJunkField<br/>junk (FallingPiece) and effects of a cube's break"]
@@ -561,26 +561,42 @@ stateDiagram-v2
   open until 0.3 s after its last shot (`WilyMechMouthOrbs.openDuration`) when the stage's window is shorter. While every barrel is broken, the punch and plate fires the aimed fan in place of the barrel orbs.
 - The lobbed burst orbs (owner, 2026-12-23: "lobbed orb balls that explode and break into smaller pieces that fly out";
   `WilyMechBurstOrb`, `WilyMechBurstPiece`, `WilyMechLobs`; art `phase_3/burst_orb/`): mouth patterns of the same card
-  and clock, in turn with the pellets, a lob first (`WilyMechHealthStage.mouthPatterns`). Stage 1 `LOB_PAIR`: 2 pairs
-  1.5 s apart (hard 3, 1.1 s), one orb on Mega Man and one on the other side of the room. Stage 2 `LOB_WALK`: 4 orbs
-  0.55 s apart (hard 5, 0.45 s) that land in a line from the wall away from him to the other wall. Stage 3
-  `LOB_SPLITTER`: one big orb on him that breaks into 2 orbs, 64 art px to each side (hard: also an aimed orb 1.3 s
-  later).
-  - An orb flies an arc of a fixed time (1.2 s, hard 1.05 s; the big one 1.3 s, hard 1.15 s), so a far landing is no
-    later than a near one. It lands with a thud, blinks white, swells for the last 0.18 s of its fuse (0.55 s, hard
-    0.45 s) and bursts. It hurts from 0.1 s after the shot; its burst hurts for 0.15 s, 13 art px around it (20 for
-    the big one).
+  and clock, in turn with the pellets, a lob first (`WilyMechHealthStage.mouthPatterns`). They bounce across the room, and
+  each pattern ends with shots at both walls at once (owner, 2026-12-24: more bounces, and danger for who hugs the top of
+  a wall). Times are normal, then hard.
+  - Stage 1 `LOB_PAIR`: one orb on Mega Man and one on the other side of the room, which cross; then 1 (2) wall shots.
+    Stage 2 `LOB_WALK`: a train of 3 (4) orbs, 0.3 s (0.25 s) apart, from the wall away from him; then 1 (2) wall shots.
+    Stage 3 `LOB_SPLITTER`: a big orb on him that breaks into 2 orbs, 64 art px to each side (hard: also an aimed orb
+    0.4 s later); then 2 wall shots. A wall shot comes 0.8 s (0.65 s) after the shot before it.
+  - A floor orb comes down after 0.9 s (0.8 s) and bounces on toward the farther wall in 4 equal arcs, each 62 art px
+    long, 48 high and 0.5 s (0.45 s): more than the room's width, so it turns back at a wall once. The big one makes 1
+    arc of 80 by 56 art px in 0.6 s (0.5 s), and each of its two orbs 2 arcs. A wall reflects the arc and changes neither
+    its height nor its time. Nothing steers after the throw. All orbs of a walk bounce in the same places.
+  - The way through: under an arc's middle (14 art px wide for a standing Mega Man, 20 for a crouch), or a jump over an
+    orb near the floor.
+  - The fuse look: an orb blinks white all through its last arc, lands, and swells for its rest (0.3 s, hard 0.25 s; the
+    big one 0.25 s and 0.2 s, its two orbs 0.2 s). Then it bursts. It hurts from 0.1 s after the shot; its burst hurts for
+    0.15 s, 13 art px around it (20 for the big one).
   - The pieces: two skim the floor to both sides for 84 art px (to jump), and two fly an arc that goes over a standing
-    Mega Man and lands 62 art px out. Farther than about 90 art px from a burst nothing comes, and no piece rises over
-    56 art px from the floor. So the wall jump that hits the open head is over all of it, and an orb crosses the height
-    of the head only within 75 art px of the room's middle: the lobs never close the head window.
-  - A landed orb bounces shots off with the shield ding, takes no damage and keeps its fuse (owner, 2026-12-24). In the
-    air shots pass through it, so that it never protects Wily: there it can cross the line of a wall shot, or of a
-    needle, an axe or a moon scythe that rises from the floor to the head. Shots also pass through the pieces.
-  - The orbs and the pieces pass through blocks: an orb lands where its arc ends, and a
-    piece ends on the floor, at a wall or on a hit. The orbs run on their own clock, also in a freeze of the boss.
-  - Orbs of the last shots land after the plate has closed. The card ends, and the moved fists can return, only when no orb
-    is left to burst (`burstOrbsLeft`), so no fist comes back to a wall that Mega Man climbs away from an orb.
+    Mega Man and lands 62 art px out.
+  - A wall orb flies 0.8 s (0.7 s) to its wall, at Mega Man's height at the shot, kept between art y 84 and 110: so it
+    passes under a fist that has moved away. It stays on the wall and blinks for 0.45 s (0.4 s), and bursts into 2
+    pieces: one goes up the wall to the ceiling, one down it 67 art px, over a Mega Man who stands on the floor. So no
+    place on the wall above the reach of a floor orb is safe for the whole card. The way out is to drop off the wall. The
+    height of the head at a wall is free for the first 1.65 s of the open plate or longer, and again once the pieces have
+    passed.
+  - "Landed" is the rest on the floor after the last arc. A landed orb bounces shots off with the shield ding, takes no
+    damage and keeps its fuse (owner, 2026-12-24). In the air, and through all its bounces, shots pass through it, so that
+    it never protects Wily: there it can cross the line of a wall shot, or of a needle, an axe or a moon scythe that rises
+    from the floor to the head. Shots also pass through an orb on a wall, which is at the head's height, and through the
+    pieces.
+  - The orbs and the pieces pass through blocks and through every fist, solid or not: a bounce never starts on a fist, and
+    a fist's top is no shelter. From its first touchdown an orb draws over the fists, so that none hides it. A piece ends on
+    the floor, at a wall, under the ceiling or on a hit. The orbs run on their own clock, also in a freeze of the boss.
+  - The orbs share one bounce sound: at most one each 0.2 s. The big orb's thud always sounds.
+  - Orbs of the last shots end after the plate has closed: the last one is gone at most 4.5 s
+    after it, hard 4.3 s. The card ends, and the moved fists can return, only when no orb is left to burst
+    (`burstOrbsLeft`), so no fist comes back to a wall that Mega Man climbs away from an orb.
   - At the mech's defeat an orb pops with a harmless spark and no pieces, and a piece fizzles.
 - The mouth barrel (owner, 2026-12-23: the glow and the pellets came "from seemingly just mid-air";
   `WilyMechMouthBarrel`, `jaw_plate/barrel`): a block with a wide slot muzzle that rides on the jaw plate, behind its
@@ -1159,9 +1175,9 @@ stateDiagram-v2
 - A phase 3 card ends by itself and has a tell of 0.6 s or more and a way out from every place, and normal mode has at
   most two threats at once. Hard mode is faster and adds one more ram, cube or volley, but keeps the tells. A
   head window leaves time for two hits (1.7 s or more). A mouth pattern's last shot leaves while the plate is open; lobbed
-  orbs may land later. A
-  lob or a piece stays below the line of fire to the open head at the walls, and leaves a way out on the floor alone.
-  An orb bounces shots only once it has landed.
+  orbs may end later. A floor orb and its pieces stay below the line of fire to the open head at the walls; only the wall
+  orbs and their pieces cross it, not in the first 1.6 s of the open plate. Every lob leaves a way through on the floor.
+  An orb bounces shots only once it rests on the floor.
 - A shield of the jaw plate or of the chin never covers the damageable box of phase 3 or a level line of fire to it, also
   while the head is off its dock.
 - The whole drawn jaw plate hurts in every frame of the fight: a change of its drops or its art keeps the boxes
