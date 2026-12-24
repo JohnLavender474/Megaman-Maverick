@@ -102,8 +102,9 @@ them.
   Kotlin function or constructor gets two or more arguments, name each argument and put each on its own line. A call
   with one argument needs no name. Kotlin cannot name the arguments of a Java method (for example LibGDX
   `Vector2.set(x, y)` or `OrderedMap.put(key, value)`) or of a lambda, so those calls stay positional.
-  A call of a Kotlin standard library function, such as `maxOf(a, b)`, may also stay positional on one line (owner,
-  2026-12-24, PR #615).
+  Two more kinds of call may stay positional on one line (owner, 2026-12-24, PR #615): a Kotlin standard library
+  function, such as `maxOf(a, b)`, and a read of `Properties`, such as `get(key, Type::class)` or
+  `getOrDefault(key, default, Type::class)`.
 
   ```kotlin
   spawnShot(
