@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.entities.projectiles
 
+import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
@@ -114,7 +115,9 @@ enum class WilyMechBurstOrbState { FLYING, LANDED, BURSTING, POPPING }
  * ([WilyMechBurstPiece]); a [WilyMechBurstOrbKind.BIG] one breaks into two more orbs instead.
  *
  * It runs on its own clock from its spawn, so it always ends, and it moves by that clock: it passes through blocks and
- * lands where the arc ends. Shots pass through it, so it never covers the open head.
+ * lands where the arc ends. It is iron: a landed one bounces shots off (owner, 2026-12-24) and takes no damage. Shots
+ * pass through it in the air, where it can cross a line of fire to the open head, also that of a needle, an axe or a
+ * moon scythe that rises from the floor.
  */
 class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
 
@@ -408,12 +411,23 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         body.addFixture(projectile)
         val damager = Fixture(body, FixtureType.DAMAGER, GameCircle())
         body.addFixture(damager)
+        val shield = Fixture(body, FixtureType.SHIELD, GameCircle())
+        shield.drawingColor = Color.CYAN
+        body.addFixture(shield)
         body.preProcess.put(ConstKeys.DEFAULT) {
             (projectile.rawShape as GameCircle).setRadius(body.getWidth() / 2f)
             (damager.rawShape as GameCircle).setRadius(body.getWidth() / 2f)
-            body.forEachFixture { it.setActive(hurts) }
+            (shield.rawShape as GameCircle).setRadius(body.getWidth() / 2f)
+            projectile.setActive(hurts)
+            damager.setActive(hurts)
+            shield.setActive(state == WilyMechBurstOrbState.LANDED)
         }
-        addComponent(DrawableShapesComponent(debugShapeSuppliers = gdxArrayOf({ body.getBounds() }), debug = true))
+        addComponent(
+            DrawableShapesComponent(
+                debugShapeSuppliers = gdxArrayOf({ body.getBounds() }, { if (shield.isActive()) shield else null }),
+                debug = true
+            )
+        )
         return BodyComponentCreator.create(this, body)
     }
 

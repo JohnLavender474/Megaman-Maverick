@@ -18,8 +18,8 @@ enum class WilyCapsuleBarrelMount { LEFT, RIGHT, BOTTOM }
  * at the enclosure's left edge (frame x 40), 2 px short of its art; the bottom barrel's boxes start under its mount
  * (frame y 103), which the skirt's boxes cover.
  *
- * Phase 3 uses the skull's boxes too, on the docked head, and adds the shield of the closed jaw plate
- * ([JAW_PLATE_SHIELD_BOXES]).
+ * Phase 3 uses the skull's boxes too, and the skirt's boxes under its damageable box (from [FIRST_CHIN_SHIELD]), and adds
+ * the shield of the jaw plate ([placeJawPlateShield]).
  */
 object WilyCapsuleHitShapes {
 
@@ -44,17 +44,30 @@ object WilyCapsuleHitShapes {
     /**
      * The shield of the closed phase 3 jaw plate, as [SKULL_SHIELD_BOXES]: a cap over the plate's top, the plate's body
      * with its edges (frame x 33 to 95), then the chin in steps that follow its taper, down to its tip (frame y 115).
-     * Each box covers the widest row of its band. The plate's art is frame x 33 to 95, y 59 to 115.
+     * Each box covers the widest row of its band. The plate's art is frame x 33 to 95, y 59 to 115. The first box is the
+     * cap ([JAW_PLATE_CAP]); the second one ([JAW_PLATE_TOP]) is the part of the open plate that a shot at the bottom of
+     * the damageable box can touch.
      */
     private val JAW_PLATE_SHIELD_BOXES = intArrayOf(
         36, 52, 92, 59,
-        33, 59, 95, 88,
+        33, 59, 95, 68,
+        33, 68, 95, 88,
         34, 88, 94, 95,
         37, 95, 91, 101,
         40, 101, 88, 107,
         43, 107, 85, 111,
         46, 111, 82, 115
     )
+
+    /** The jaw plate box that closes the gap between the skull and the plate, on only while the head is covered. */
+    const val JAW_PLATE_CAP = 0
+    private const val JAW_PLATE_TOP = 1
+
+    /**
+     * How far each side of [JAW_PLATE_TOP] draws in while the head is open, NES px: 1 px inside the damageable box of
+     * phase 3 (frame x 40 to 88, down to y 96), so that a shot as tall as a tile reaches that box first.
+     */
+    private const val JAW_PLATE_OPEN_INSET = 8
 
     /** The enclosure boxes, as [SKULL_SHIELD_BOXES]: top rail, posts, console, spikes, the lip between the spikes. */
     private val SEAT_BOXES = intArrayOf(
@@ -76,6 +89,9 @@ object WilyCapsuleHitShapes {
         45, 99, 83, 102,
         50, 102, 78, 103
     )
+
+    /** The first skirt box that is all under the damageable box of phase 3 (frame y 96); it is narrower than that box. */
+    const val FIRST_CHIN_SHIELD = 3
 
     /** The side of a barrel's square cell, NES px. */
     const val BARREL_CELL_SIZE = 32
@@ -198,14 +214,30 @@ object WilyCapsuleHitShapes {
         offset = offset
     )
 
-    /** Sets [box] and [offset] to closed jaw plate shield box [index], as [placeBox]. */
-    fun placeJawPlateShield(index: Int, frameAboveBody: Float, box: GameRectangle, offset: Vector2) = placeBox(
-        boxes = JAW_PLATE_SHIELD_BOXES,
-        index = index,
-        frameAboveBody = frameAboveBody,
-        box = box,
-        offset = offset
-    )
+    /**
+     * Sets [box] and [offset] to jaw plate shield box [index], as [placeBox], for a plate that has dropped [drop] NES px
+     * ([WilyMechJawPlate.dropOf]). The cap reaches down to the dropped plate; it is of use only while the head is not
+     * [headOpen] to shots.
+     */
+    fun placeJawPlateShield(
+        index: Int,
+        drop: Int,
+        headOpen: Boolean,
+        frameAboveBody: Float,
+        box: GameRectangle,
+        offset: Vector2
+    ) {
+        val inset = if (headOpen && index == JAW_PLATE_TOP) JAW_PLATE_OPEN_INSET else 0
+        placeBox(
+            left = JAW_PLATE_SHIELD_BOXES[index * 4] + inset,
+            top = JAW_PLATE_SHIELD_BOXES[index * 4 + 1] + if (index == JAW_PLATE_CAP) 0 else drop,
+            right = JAW_PLATE_SHIELD_BOXES[index * 4 + 2] - inset,
+            bottom = JAW_PLATE_SHIELD_BOXES[index * 4 + 3] + drop,
+            frameAboveBody = frameAboveBody,
+            box = box,
+            offset = offset
+        )
+    }
 
     /** Sets [box] and [offset] to enclosure box [index], as [placeBox]. */
     fun placeSeatBox(index: Int, frameAboveBody: Float, box: GameRectangle, offset: Vector2) = placeBox(
@@ -322,12 +354,27 @@ object WilyCapsuleHitShapes {
      * Sets [box] to the size of box [index] of [boxes], and [offset] to the box center from the body center, for a
      * frame drawn centered [frameAboveBody] game px above the body center. All values out are game px.
      */
-    private fun placeBox(boxes: IntArray, index: Int, frameAboveBody: Float, box: GameRectangle, offset: Vector2) {
+    private fun placeBox(boxes: IntArray, index: Int, frameAboveBody: Float, box: GameRectangle, offset: Vector2) =
+        placeBox(
+            left = boxes[index * 4],
+            top = boxes[index * 4 + 1],
+            right = boxes[index * 4 + 2],
+            bottom = boxes[index * 4 + 3],
+            frameAboveBody = frameAboveBody,
+            box = box,
+            offset = offset
+        )
+
+    private fun placeBox(
+        left: Int,
+        top: Int,
+        right: Int,
+        bottom: Int,
+        frameAboveBody: Float,
+        box: GameRectangle,
+        offset: Vector2
+    ) {
         val px = ConstVals.GAME_PX_PER_NES_PX
-        val left = boxes[index * 4]
-        val top = boxes[index * 4 + 1]
-        val right = boxes[index * 4 + 2]
-        val bottom = boxes[index * 4 + 3]
         box.setSize((right - left) * px, (bottom - top) * px)
         frameOffset(
             x = (left + right) / 2f,
