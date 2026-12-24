@@ -1,60 +1,95 @@
 Gates.png
-size: 448, 160
+size: 416, 256
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
-moon/closed
+moon/orange/closed
   rotate: false
   xy: 0, 0
-  size: 64, 96
-  orig: 64, 96
+  size: 32, 96
+  orig: 32, 96
   offset: 0, 0
   index: -1
-moon/open
+moon/orange/closing
   rotate: false
-  xy: 64, 0
-  size: 64, 96
-  orig: 64, 96
+  xy: 32, 0
+  size: 160, 96
+  orig: 160, 96
   offset: 0, 0
   index: -1
-moon/opening
+moon/orange/open
   rotate: false
-  xy: 128, 0
-  size: 320, 96
-  orig: 320, 96
+  xy: 192, 0
+  size: 32, 96
+  orig: 32, 96
+  offset: 0, 0
+  index: -1
+moon/orange/opening
+  rotate: false
+  xy: 224, 0
+  size: 160, 96
+  orig: 160, 96
+  offset: 0, 0
+  index: -1
+moon/yellow/closed
+  rotate: false
+  xy: 384, 0
+  size: 32, 96
+  orig: 32, 96
+  offset: 0, 0
+  index: -1
+moon/yellow/closing
+  rotate: false
+  xy: 0, 96
+  size: 160, 96
+  orig: 160, 96
+  offset: 0, 0
+  index: -1
+moon/yellow/open
+  rotate: false
+  xy: 160, 96
+  size: 32, 96
+  orig: 32, 96
+  offset: 0, 0
+  index: -1
+moon/yellow/opening
+  rotate: false
+  xy: 192, 96
+  size: 160, 96
+  orig: 160, 96
   offset: 0, 0
   index: -1
 standard/closed
   rotate: false
-  xy: 0, 96
+  xy: 352, 96
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 standard/closing
   rotate: false
-  xy: 32, 96
+  xy: 0, 192
   size: 160, 64
   orig: 160, 64
   offset: 0, 0
   index: -1
 standard/open
   rotate: false
-  xy: 192, 96
+  xy: 160, 192
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 standard/openable
   rotate: false
-  xy: 224, 96
+  xy: 192, 192
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 standard/opening
   rotate: false
-  xy: 256, 96
+  xy: 224, 192
   size: 160, 64
   orig: 160, 64
   offset: 0, 0

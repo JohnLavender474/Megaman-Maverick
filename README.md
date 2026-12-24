@@ -454,6 +454,12 @@ List of creators and the stages in which their artwork is used. Some stages cont
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by [SamuelX4](https://www.deviantart.com/samuelx4): the girders, the blue pillars and the palette of the
     Moon Man tileset
+- Moon Man gravity puzzle locks (power socket, wire, bar, moon dial, room reset switch, crate cradle)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by [SamuelX4](https://www.deviantart.com/samuelx4): the pylons of the Moon Man tileset
+- Moon Man housing tiles (the `MoonHousingTiles` tileset)
+  - Original by [SamuelX4](https://www.deviantart.com/samuelx4): the rock of the Moon Man tileset
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 
 ### Music
 
