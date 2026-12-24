@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.math.Vector2
+import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.megaman.maverick.game.ConstVals
 
@@ -128,6 +129,15 @@ object WilyMechFistMotion {
      */
     const val SLAM_BESIDE_PUNCH_MIN_X = 82f
     const val SLAM_BESIDE_PUNCH_MAX_X = 150f
+
+    /**
+     * The docked head as a rider of a fist meets it, in art px of the room, 2 px outside its damagers and up to the
+     * ceiling: the skull with the side barrels, then the hull with the bottom barrel of hard mode.
+     */
+    val DOCKED_HEAD = gdxArrayOf(
+        WilyMechFistBox(76f, 16f, 180f, 81f),
+        WilyMechFistBox(102f, 16f, 154f, 127f)
+    )
 
     /** A slam sticks in the highest ground within this many art px of the fist's center, to each side. */
     const val SLAM_GROUND_PROBE = 8f
