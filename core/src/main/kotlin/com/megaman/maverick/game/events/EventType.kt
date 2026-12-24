@@ -64,5 +64,5 @@ enum class EventType {
 
     CHANGE_PERFORMANCE_MODE,
 
-    STORM_PHASE
+    PUSH_HAZARD_PHASE
 }
