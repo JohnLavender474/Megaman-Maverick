@@ -115,10 +115,14 @@ class WilyShipThrusters {
         private const val REAR_X = 190
         private const val REAR_Y = 150
 
-        /** Under the chin of the phase 3 head, whose 128 px frame is in the middle of this one. */
+        /**
+         * Under the chin of the phase 3 head, whose 128 px frame is in the middle of this one. The head covers the first
+         * 7 px of the flame, so that at the lowest point of the sortie its tip ends at art y 183, over a standing Mega
+         * Man (184).
+         */
         private const val HEAD_LEFT_X = 114
         private const val HEAD_RIGHT_X = 142
-        private const val HEAD_Y = 164
+        private const val HEAD_Y = 160
 
         private val ANIM_KEYS = Array<String>().also { keys ->
             for (strip in WilyShipFlameStrip.entries) for (tier in WilyShipFlameTier.entries)

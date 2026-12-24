@@ -25,7 +25,7 @@ flowchart LR
     Boss --> Slingshot["WilyCapsuleSlingshot<br/>where a slingshot snap plants and stops"]
     Boss --> Tells["WilyCapsuleTells<br/>pose, face, sound per card"]
     Boss --> Cannons["WilyCapsuleCannons<br/>cannon holes, strip and frame"]
-    Boss --> HitShapes["WilyCapsuleHitShapes<br/>phase 2 shields and damageable shapes"]
+    Boss --> HitShapes["WilyCapsuleHitShapes<br/>phase 2 shields and damageable shapes, jaw plate shields"]
     Boss --> Barrels["WilyCapsuleBarrel (hazards)<br/>barrel: shields, damagers, health, break"]
     Boss --> CapsuleFx["WilyCapsuleFx<br/>capsule jets, hit spark, smoke, backfire"]
     Boss --> MechPattern["WilyMechAttackPattern<br/>next card of phase 3"]
@@ -43,6 +43,7 @@ flowchart LR
     Boss --> FistBlast["WilyMechFistBlast, WilyMechFistExplosion (decorations)<br/>crack, blast, embers and junk of a destroyed fist"]
     Boss --> Palm["WilyMechPalm, WilyMechPalmPose<br/>beats, hover and shots of the open palm; its art numbers"]
     Palm --> PalmOrb["WilyMechPalmOrb (projectiles)<br/>the orb of the eye in the palm"]
+    Boss --> HeadFlame["WilyMechHeadFlame<br/>damager boxes of the flames under the flying head"]
     Boss --> Taunt["WilyMechTaunt<br/>way of the head down to a taunt and back"]
     Boss --> MouthOrbs["WilyMechMouthOrbs<br/>clock and angles of the mouth patterns"]
     Boss --> Lobs["WilyMechLobs<br/>landing places and arcs of the lobbed burst orbs"]
@@ -348,10 +349,16 @@ stateDiagram-v2
 - Phase 3: the capsule docks as the head of the mech (`WilyMechPose.dockedHeadCenter`) and leaves it only in a sortie
   and a taunt. The plate of a chained punch drops the jaw plate (`WilyMechJawPlate`): the head takes damage only while
   `openToShots` (while the drawn plate is at frame 5 or lower: from frame 5 of the drop, and in the close until it is
-  back above frame 5), and the closed plate's `SHIELD` boxes cover it the rest of the time. Those boxes
-  (`WilyCapsuleHitShapes`) cover the whole drawn plate, its edges and its tapering chin (art x 97 to 159, y 50 to 113).
-  The skull's phase 2 shield boxes are on the head for the whole phase, in the sortie and the taunt too: they end where
-  the damageable box starts, so they never cover an open head.
+  back above frame 5), and the plate's `SHIELD` boxes cover it the rest of the time. Those boxes
+  (`WilyCapsuleHitShapes`) cover the whole drawn plate, its edges and its tapering chin (shut: art x 97 to 159, y 50 to
+  113), and move with it as it parts, drops, hangs (art y 101 to 157) and rises. While the head is covered, a cap closes
+  the gap over a dropped plate. While it is open, the top 9 art px of the plate's boxes are narrower than the damageable
+  box (art y 54 to 94), so that a shot as tall as a tile that touches both reaches Wily first. The boxes stay at the
+  dock with the plate, and are off while the head is away from it. The hanging plate covers the bottom barrel of hard
+  mode.
+  The skull's phase 2 shield boxes are on the head for the whole phase, in the sortie and the taunt too, and so are
+  the skirt's under the damageable box (frame y 96 to 103): they meet that box on an
+  edge, so they never cover an open head.
 - Draw order (owner, 2026-12-20): every part of the mech draws in `BACKGROUND`, so the tiles (drawn between `BACKGROUND`
   and `PLAYGROUND`) cover it, the ceiling, the walls and the floor included: the body and its overlays, the spikes (clear
   of the ceiling and the walls when the mech stands), the head (in phase 3 and in the whole stand-up), its damage, the jaw plate
@@ -803,7 +810,11 @@ stateDiagram-v2
   (`WilyMechSortie`), redocks with a clunk and a shake, and the plate closes. Its ways out and back are curves that meet
   the U at its speed, so the head never stops in the air. It burns two phase 1 thruster flames under its chin
   (`WilyShipThrusters`): small in the shake and the sweep, where Mega Man passes under it, medium on the way out and
-  back. The head takes damage the whole time the plate is open. The jaw plate clonks
+  back. The flames hurt on contact while they are drawn (owner, 2026-12-24; `WilyMechHeadFlame`). At the lowest point of
+  the sweep the drawn tip ends at art y 183 and its damager at 178, over a standing Mega Man (184), and over the bottom
+  of a whole bottom barrel (199). Under that barrel he slides (his top at 194) only while the head is
+  about 2.5 tiles or more off the middle of the room, as before the flames hurt. The head takes damage the whole time
+  the plate is open. The jaw plate clonks
   (`WILY_JAW_OPEN_SOUND`) as it drops to its stop and bites (`WILY_JAW_SHUT_SOUND`) as it shuts, in every card and in
   the stand-up. The plate, the body and the cannons stay put, and the cannons do not show.
 - The taunt (`TAUNT`; `WilyMechTaunt`; owner, 2026-12-23: "Let's make him appear much more often, even when it serves
@@ -966,6 +977,8 @@ stateDiagram-v2
   head window. A mouth pattern's last shot leaves within `WilyMechJawPlate.OPEN_DUR`; lobbed orbs may land later. A
   lob or a piece stays below the line of fire to the open head at the walls, and leaves a way out on the floor alone.
   An orb bounces shots only once it has landed.
+- A shield of the jaw plate or of the chin never covers the damageable box of phase 3 or a level line of fire to it, and
+  the plate never protects a head that is off its dock.
 - Each round of phase 3 has its taunts spread so that, with both fists there, at most two attacks come between two
   openings of the head. No attack runs in a taunt, no fist covers the head or a wall, and the place of the hover stays
   in reach of a floor jump under a whole side barrel.
@@ -974,7 +987,9 @@ stateDiagram-v2
 - A change of a pellet volley's warm-up never moves the shot of a lazor volley (`WilyFinalBossPelletVolleysTest` pins
   the ticks), and a barrage delay stays at least `WilyVolleyWarmUp.JAW_DUR`, so that the jaw closes before the next
   warm-up.
-- Flames are decorative: no fixtures, no damage. So are the break-up's pieces, chunks, junk and effects.
+- The flames of the phase 1 ship, the capsule's jets, and the break-up's pieces, chunks, junk and effects are
+  decorative: no fixtures, no damage. The flames under the phase 3 head hurt while they are drawn (owner, 2026-12-24),
+  with boxes inside the picture, and leave a standing Mega Man free at the lowest point of the sortie.
 - An arm keeps the anchor joint, 3 joints and the claw, evenly spaced along the drawn body in every move; the body
   of a held move follows the head's trail and no joint leaves it by more than the slither (0.35 tiles); a stab's body is
   straight near full stretch; the head's velocity never jumps from a stab to its idle drift, but at a floor stick; a
