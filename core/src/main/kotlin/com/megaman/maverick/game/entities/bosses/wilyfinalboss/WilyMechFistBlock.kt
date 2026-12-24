@@ -54,6 +54,9 @@ enum class WilyMechFistBlockShape { OFF, TOP, SOLID }
  *
  * While he passes, this block has no collision and no contact with him (feet, sides, head), whatever the fist does: it
  * sticks, returns, turns or changes its [WilyMechFistBlockShape]. The damager of a red fist still reaches him.
+ *
+ * A fist that comes home from a wall or the ground carries nobody ([WilyMechFist.carriesNobody]), as its way leads to the
+ * head: who stands on it as it pulls out, or comes down on it on its way, passes through it with no damage.
  */
 class WilyMechFistBlock(private val fist: WilyMechFist, private val services: MegaServices) {
 
@@ -149,6 +152,7 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
         services.players.forEachLive { player ->
             val bounds = player.body.getBounds()
             if (passing.contains(player) && overlapDepth(bounds, fistBounds) < -SLACK) passing.remove(player)
+            if (fist.carriesNobody && bounds.getY() >= from.getMaxY() - SLACK) passing.add(player)
             if (!passing.contains(player) && player.body.physics.collisionOn) when (shape) {
                 WilyMechFistBlockShape.SOLID -> meet(
                     player = player,

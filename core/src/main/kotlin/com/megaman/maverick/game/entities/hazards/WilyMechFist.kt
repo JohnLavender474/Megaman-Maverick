@@ -122,7 +122,8 @@ enum class WilyMechFistState {
  * fist, a turn, a dormant fist (also when its rocket coughs in the power-on beat) and a defeated boss's fists show no
  * flame and have no flame damage. A solid fist that squeezes Mega Man hurts him once, and he passes through it
  * ([WilyMechFistBlock]); the flame still reaches him. A stuck fist is neither solid nor harmful; it rattles for
- * [PULL_OUT_DUR] before it pulls out. A hit and a pull-out throw dust and chunks, and rubble lies around the stuck fist
+ * [PULL_OUT_DUR] before it pulls out, and then its top gives way under a rider ([carriesNobody]). A hit
+ * and a pull-out throw dust and chunks, and rubble lies around the stuck fist
  * ([WilyMechFistRubble], which this fist spawns and tells; [hitSurface]). A fist whose health runs out [explode]s, and
  * so does one that the boss defeats (its own [WilyMechFistExplosion], which outlives it); a plain `destroy()` is
  * silent.
@@ -363,6 +364,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     val solid: Boolean
         get() = poweredOn() && pose != WilyMechFistPose.UPRIGHT && state != WilyMechFistState.STUCK && turnLeft <= 0f
 
+    /** True on the way home from a wall or the ground: a rider would be carried into the head, so the top gives way. */
+    val carriesNobody: Boolean
+        get() = state == WilyMechFistState.RETURN && returnRoute != WilyMechFistReturnRoute.STRAIGHT
+
     /** Only the eye in the open palm takes hits. */
     override val invincible: Boolean
         get() = !palmEyeOut() || !damageBlinkTimer.isFinished()
@@ -386,6 +391,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private val course = Vector2()
     private val flightEnd = Vector2()
     private val returnPath = WilyMechFistReturn()
+    private var returnRoute = WilyMechFistReturnRoute.STRAIGHT
 
     /** Seconds in [state] before the fist leaves its place, in the states of a move that is no attack. */
     private var moveDelay = 0f
@@ -1453,7 +1459,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
      * ([drawBackFrom]); a stuck one has rattled, and the open hand has closed and turned.
      */
     private fun startReturn() {
-        val route = when {
+        returnRoute = when {
             state != WilyMechFistState.STUCK -> WilyMechFistReturnRoute.STRAIGHT
             pose == WilyMechFistPose.DOWN -> WilyMechFistReturnRoute.FROM_GROUND
             punchedOverhead -> WilyMechFistReturnRoute.FROM_WALL_UNDER_CEILING
@@ -1478,7 +1484,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             from = drawnBackPlace,
             toX = restX(),
             toY = WilyMechFistMotion.REST_Y,
-            route = route
+            route = returnRoute
         )
         state = WilyMechFistState.RETURN
     }
