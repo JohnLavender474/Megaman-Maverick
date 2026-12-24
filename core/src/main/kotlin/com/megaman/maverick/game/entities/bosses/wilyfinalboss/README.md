@@ -586,14 +586,15 @@ stateDiagram-v2
   | Blue, rocket cut: moving away, line-up, a slam's rise and track, return | all sides; no top after the draw-back, or on the way home from a wall or the ground | no | no flame | yes |
   | Blue, rocket sputters: the first 0.3 s at the rest place or the moved-away place | all sides | no | no | yes |
   | Red: from the ignition, 0.1 s before the launch, until it sticks | all sides | each touch, its top too | yes | yes |
-  | Stuck | top of a side fist | no | no | yes |
+  | Stuck in a wall | top | no | no | yes |
+  | Stuck in the floor | all sides | no | no | yes |
   | Stand-up | no | no | no | yes, from the half light on |
   | Replacement before it rests (its rocket coughs too), 0.08 s turn between the poses | no | no | no | no |
   | Upright, in the palm attack (blue glow; cut on the way out) | no | no | yes, when lit | yes, but at the open eye |
 
   A stuck fist rattles for its last 0.4 s, so that the return does not start with no warning. A stuck punch that holds
   for no head window stays 1.2 s (`STUCK_DUR`), but the first one of a double punch until the second one has left; a held one, also a ram held for a taunt, stays until the plate closes. A slam fist (stuck 1 s) turns
-  from down to side in place before its return, blinking, and is solid again only once the wider picture shows.
+  from down to side in place before its return, blinking: it is no block in the turn, and is solid again only once the wider picture shows.
 - The block of a live fist (owner, 2026-12-23: a player who walked to the flame "would appear to stand on the blue
   flame itself which is wrong, and it would not damage the player"; `WilyMechFistHull`) is the wide body only, in art
   px of the cell (left fist; the right fist is mirrored):
@@ -610,6 +611,17 @@ stateDiagram-v2
   steps off the block at the rocket end falls past them, through the flame. The side block starts 1 art px inside the
   hand, so that a fist at its launch place leaves 17 art px to its wall (29 at rest): Mega Man (16) falls through and is
   not wedged. The thumb of a down fist is under the line of its top, so it is no block, or he would stand on air over it.
+- A fist stuck in the floor, after a slam or a dive, is a block too (owner, 2026-12-24; `WilyMechFistHull.STUCK_DOWN_BLOCK`;
+  before, Mega Man walked through it): 2, 10 to 40, 60 of the cell. In art px:
+  - Its top is the top of the cuff, 40 over the floor, and a jump rises 56, so he gets on it and over it from the floor.
+    It is 8 higher than the top of the flying down fist, whose flame burns there; who stands on the fist as it sticks is
+    set on the new top. Only the nozzle (6) sticks out of it. The thumb (5) is left out, as on the flying fist.
+  - The gap to a wall is from 1 (left wall) and 6 (right wall) up. Where he (16) fits in, the way out is the jump; where he
+    does not, he can only be inside the fist from the hit, and then he passes through it until he is clear of it.
+  - It never hurts, not by a squeeze either (`WilyMechFist.crush`). The top gives way as it pulls out: it is no block in
+    the turn, and carries nobody on its way up.
+  - Cubes behind a slam pass through it, as through every fist, and it stands while the first one flies (hard: the first two): beside it, a jump is
+    the dodge. No ram of a dive card flies while the fist of the last one is stuck.
 - The shields (owner, 2026-12-23: "get rid of the existing damageable fixtures on the fists and replace them with
   shield fixtures"; `WilyMechFist.shieldFixtures`) are on all the drawn metal of a blue, red, stuck or stand-up fist (a stuck one
   only out to the surface it is in). They bounce Mega Man's shots as the other shields do, and meet no other shot. A
@@ -672,6 +684,8 @@ stateDiagram-v2
     while it sticks, returns or turns, until there is a gap of more than 1 game px between them (owner, 2026-12-23). So
     he walks, jumps and wall-slides out of a stuck fist, and its top does not catch him while he is in it.
   - A player inside a fist that becomes solid passes through it in the same way, with no squeeze damage.
+  - The punch fist of a slam + punch comes home over the slam fist, which is still stuck: who stands on that one near the
+    end of the way is pressed between the two, or beside it at the start. He passes through the punch fist unhurt.
 - The top of a stuck side fist is stood on too (owner, 2026-12-23, over "no fist is a platform" of 2026-12-22;
   `WilyMechFistTop`, `WilyMechFist.blockShape`), at every height (owner, 2026-12-24: every fist stuck in a wall holds a
   player; a high one that looked the same let him fall through). No platform is drawn. The line is
@@ -818,7 +832,7 @@ stateDiagram-v2
   highest ground within 8 art px of its center (`SLAM_GROUND_PROBE`) and sticks there.
   The other fist moves away for a plain slam. In a slam + punch
   the other fist punches the emptied wall on the low lane 0.5 s after the slam starts, and the slam fist stays stuck
-  until that punch has returned.
+  until that punch has returned: a block in the room that Mega Man can stand on (also through a taunt inside the card).
 - Two solid fists never go through each other (2026-12-24: two red fists merged into one blob):
   - Double punch: the first fist flies the low lane (metal from art y 144 down), the second one the overhead lane (metal
     to y 137, center y 115.5) 0.65 s later. The first one passes under the second one as that winds up at its wall, and
@@ -1054,7 +1068,8 @@ stateDiagram-v2
 - No two fists overlap, in an attack, stuck or on the way home: a change of a lane, a delay, a stuck time, a return or
   the slam's range beside a punch keeps the two apart in both modes.
 - The step from blue to red changes the body's damagers and the flame's boxes, never the block. A red fist has
-  no safe edge. A stuck side fist keeps the one-way top. No fist carries a rider into the head, and no move that is no
+  no safe edge. A fist stuck in a wall keeps the one-way top, and one stuck in the floor is a solid
+  block that a jump from the floor clears. No fist carries a rider into the head, and no move that is no
   attack carries one into the ceiling or a wall.
   The block of a fist hurts a player only by a squeeze, once, and then lets him pass until he is
   clear. The red look shows exactly while a fist hurts,

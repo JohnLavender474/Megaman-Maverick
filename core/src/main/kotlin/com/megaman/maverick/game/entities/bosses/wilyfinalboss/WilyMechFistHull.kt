@@ -67,7 +67,8 @@ class WilyMechFistBoxes(
  * The block is only the wide body, one box with a flat top: the nozzle and the cuff are drawn under the line of the
  * top, so a player there would stand on air, and a second block for them would be a step of 3 art px that stops his
  * feet and his head. They are not solid: behind the block he falls past them, through the rocket's flame
- * ([WilyMechFistFlame]). The blue and the red fist have the same block.
+ * ([WilyMechFistFlame]). The blue and the red fist have the same block; a fist stuck in the floor has a higher one
+ * ([STUCK_DOWN_BLOCK]).
  */
 object WilyMechFistHull {
 
@@ -86,6 +87,13 @@ object WilyMechFistHull {
 
     /** The block of the down fist: its top is the shoulder of the hand. The thumb is lower, so it is left out. */
     private val DOWN_BLOCK = HAND.transposed()
+
+    /**
+     * The block of a fist stuck in the floor: as [DOWN_BLOCK], but up to the top of the cuff, which is the flat top of
+     * the picture once no flame burns on it. That is 40 art px over the floor, and a jump rises 56. Only the nozzle
+     * sticks out of it, 6 art px.
+     */
+    val STUCK_DOWN_BLOCK = WilyMechFistBox(DOWN_BLOCK.left, CUFF.left, DOWN_BLOCK.right, DOWN_BLOCK.bottom)
 
     private val SIDE_BLOCK_RIGHT = SIDE_BLOCK.mirrored()
 
