@@ -4353,7 +4353,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         // The collapse that closes each frenzy round: the hull sags over the room center (tiles above the lowest
         // floor), holds there with free hits, then rises; the same in both modes
         const val COLLAPSE_SAG_DURATION = 0.75f
-        const val COLLAPSE_HOLD_DURATION = 2.5f
+        const val COLLAPSE_HOLD_DURATION = 1.5f
         const val COLLAPSE_RECOVER_DURATION = 0.75f
         const val COLLAPSE_HULL_HEIGHT = 4f
         const val COLLAPSE_RECOVER_RISE = 2f
