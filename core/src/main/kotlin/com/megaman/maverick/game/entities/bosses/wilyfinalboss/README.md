@@ -881,9 +881,21 @@ stateDiagram-v2
   arrives. With a fist missing, a plain punch goes.
 - The head window (`WilyMechHealthStage.headWindow`; owner, 2026-12-24: he was exposed for too long): the plate stays
   open for 2.6, 2.3 and 2 s by stage (hard 2.4, 2.1 and 1.8 s), in a taunt too; the head takes shots for 0.2 s more. The
-  boss takes one hit each 1.25 s. A climb of the wall gets a shot off 0.8 s after it starts, and the fists clear the walls
-  1 s before the head opens. After a stuck fist, a player who starts at the drop is in place 0.6 s into the window. So a
-  player in place has one safe hit, and a quick one has two, also in the shortest window.
+  boss takes one hit each 1.25 s. A climb of the wall gets a shot off 0.8 s after it starts, so two hits need a climb that
+  starts by the time the head opens; the fists leave the walls 0.9 s before that. After a stuck fist, a player who starts
+  at the drop is in place 0.6 s into the window, in time for two hits in the shortest one too.
+- The pace of phase 3, by stage, computed from the constants (one round, no hit on Mega Man, typical flight lengths). An
+  attack is a threat with its own warning. The gap runs from the last moment that a threat can hurt to the first sign of
+  the next attack, openings included; the idle is the part with no warning, no threat and no open head.
+
+  | Stage | Attacks a minute | Gap | Idle per attack | Head open in a round |
+  |---|---|---|---|---|
+  | 1, normal | 9.0 | 2.5 s | 1.5 s | 14.0 s of 60 |
+  | 2, normal | 9.9 | 2.9 s | 1.5 s | 15.1 s of 67 |
+  | 3, normal | 10.6 | 2.8 s | 1.4 s | 16.2 s of 68 |
+  | 1, hard | 10.3 | 2.2 s | 1.4 s | 13.2 s of 64 |
+  | 2, hard | 10.9 | 2.6 s | 1.5 s | 14.2 s of 72 |
+  | 3, hard | 11.1 | 2.7 s | 1.5 s | 15.5 s of 70 |
 - The sortie: the plate drops with no volley and no charge-up, and holds open; the head shakes 0.3 s on its dock, leaves
   to the side with no fist, swings down over the floor to the middle of the room and back
   (`WilyMechSortie`), redocks with a clunk and a shake, and the plate closes. Its ways out and back are curves that meet
