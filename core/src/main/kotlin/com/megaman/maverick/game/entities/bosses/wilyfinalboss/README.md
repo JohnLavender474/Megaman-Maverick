@@ -48,7 +48,7 @@ flowchart LR
     Boss --> HeadFlame["WilyMechHeadFlame<br/>damager boxes of the flames under the flying head"]
     Boss --> MouthOrbs["WilyMechMouthOrbs<br/>clock and angles of the mouth patterns"]
     Boss --> Lobs["WilyMechLobs<br/>landing places and arcs of the lobbed burst orbs"]
-    MouthOrbs --> ElectricOrb["WilyMechElectricOrb (projectiles), WilyMechElectricAim, WilyMechElectricArt<br/>electric orb and its pillar, where it hits, its strips and sounds"]
+    MouthOrbs --> ElectricOrb["WilyMechElectricOrb (projectiles), WilyMechElectricAim<br/>electric orb and its pillar, where it hits"]
     Boss --> MouthBarrel["WilyMechMouthBarrel<br/>the barrel the mouth orbs leave from: rise, lock, recoil, stow"]
     Boss --> Cubes["WilyMechCube (projectiles), WilyMechCubeFormation<br/>cubes and where they form"]
     Cubes --> CubeJunk["WilyMechCubeDebris (decorations), WilyMechCubeJunkField<br/>junk (FallingPiece) and effects of a cube's break"]
@@ -546,7 +546,7 @@ stateDiagram-v2
   sound; only the hit on a cube, barrel or orb (`ENEMY_DAMAGE_SOUND`) and the shield ding are shared with the game.
   Each family has its timbre, so that a player knows the source without a look: fists steel and rocket
   (`WILY_FIST_*`), cubes thin digital steps (`WILY_CUBE_*`), the mouth a low growl (`WILY_MOUTH_*`), the lobbed and the
-  skull orbs electric (`WILY_*LOB_*`, `CAPSULE_ORB_*`), the open palm's eye a wobble (`WILY_EYE_*`). Keep it so for a
+  skull orbs electric (`WILY_*LOB_*`, `CAPSULE_ORB_*`), the electric orbs a charged burst (`WILY_ELECTRIC_*`), the open palm's eye a wobble (`WILY_EYE_*`). Keep it so for a
   new sound. A fist's wall hit rings and its floor hit booms with no ring.
   - One sound per volley or per step of both fists: equal requests of one tick play once. A sound that repeats fast (a
     sweep's pellet, a print tick) is short and quiet. A fist's explosion is the loudest, then its hits, then a cube's
@@ -584,13 +584,13 @@ stateDiagram-v2
   - At the mech's defeat an orb pops with a harmless spark and no pieces, and a piece fizzles.
 - The electric orbs (owner, 2026-12-24: "electric orbs that when they hit a surface create a huge electric pillar",
   in turn with a "volley" in the same attack; card `ELECTRIC_ORBS`, state `MOUTH_ORBS`; `WilyMechElectricOrb`,
-  `WilyMechElectricAim`, `WilyMechElectricArt`): the plate opens as for the mouth orbs, and an electric orb and a volley
+  `WilyMechElectricAim`; art `phase_3/electric_orb/`): the plate opens as for the mouth orbs, and an electric orb and a volley
   of the aimed fan take turns, an orb first.
   - Shots in all: 3, 4 and 5 by stage (hard one more), 0.95 s apart (hard 0.75 s). The plate stays open until 0.5 s after
     the last one, and never shorter than 3 s: 3, 3.75 and 4.7 s (hard 3.15, 3.9 and 4.65 s). Wily is open to hits all along.
   - The orb (18 art px) flies straight at 12 tiles per second (hard 14.5), 0.5 to 0.75 s, and hurts. At the surface a
     thin line crackles over the pillar's whole length for 0.5 s (hard 0.4 s), harmless: it is the only warning. Then the
-    pillar burns for 0.5 s and fades for 0.15 s, harmless again. No second pillar burns before the last one is out.
+    pillar burns for 0.5 s and fades for 0.2 s, harmless again. No pillar burns while the next orb flies.
   - A pillar is drawn 46 art px thick and hurts over 40. From the floor or the ceiling it covers the full height, from a
     wall the full width. The direction alternates: Mega Man down low gets one out of the floor at his place, then one
     across; high on a wall (center over art y 136) he gets the one across at his height, then one out of the ceiling
@@ -600,11 +600,16 @@ stateDiagram-v2
     jump over. The volley after it leaves more than Mega Man's width between two pellets on the floor.
   - It draws over the mech, the plate and the fists, and passes through them; both fists are away in this card. It meets
     no shot, and it never hurts Wily, a barrel or a fist.
-  - The card ends only when the plate has closed and no orb or pillar is left (`electricOrbsLeft`), at most 1 s after the
+  - The card ends only when the plate has closed and no orb or pillar is left (`electricOrbsLeft`), at most 1.1 s after the
     close. Orb and pillar are one entity on its own clock, also in a freeze of the boss. At the defeat an orb pops and a
     pillar fades at once.
-  - Its art is a stand-in of the D-1000's pillar and stock electric sounds, until the final art comes. All regions, cells,
-    frame times and sounds are in `WilyMechElectricArt.kt`.
+  - An electric orb has its own green charge in the slot of the mouth barrel, on the clock of the pellets' glow, which
+    keeps its orange for the volleys (`glowsForElectricOrb`). So the mouth shows which shot comes.
+  - The strips: every frame lasts 0.05 s. `crackle` ends with 2 frames of swell (0.1 s); hard mode leaves out frames 6
+    and 7. The shaft (`crackle`, `burn`, `fade`) shows the bottom rows of its cell, as long as the pillar reaches; the
+    line shoots out in 0.1 s. `contact` is the splash on the surface, and turned round on the opposite one, with one
+    frame per frame of the three shafts. In `PLAYGROUND`: shaft 4, charge 5, contact 7, orb 8, all in front of the plate
+    and the mouth barrel. The orb is no contact for the plate: it flies past it to its surface.
 - The mouth barrel (owner, 2026-12-23: the glow and the pellets came "from seemingly just mid-air";
   `WilyMechMouthBarrel`, `jaw_plate/barrel`): a block with a wide slot muzzle that rides on the jaw plate, behind its
   teeth. It shows for a mouth pattern and for the cube print (above). For a pattern it rises as the plate reaches frame 5 (0.17 s, a step each 1/30 s, 1 art

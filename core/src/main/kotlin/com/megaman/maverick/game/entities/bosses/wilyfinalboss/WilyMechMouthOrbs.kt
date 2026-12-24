@@ -79,8 +79,8 @@ class WilyMechMouthOrbs(
         private const val SPLITTER_INTERVAL = 1.3f
 
         /**
-         * From an electric orb to the volley, and from that to the next orb. The pillar of an orb is gone 1.9 s (hard
-         * 1.7 s) after its shot at the latest, so one never burns while the next one does.
+         * From an electric orb to the volley, and from that to the next orb. The pillar of an orb is out 1.75 s (hard
+         * 1.5 s) after its shot at the latest, and its fade is harmless, so it never burns while the next orb flies.
          */
         private const val ELECTRIC_INTERVAL = 0.95f
         private const val ELECTRIC_INTERVAL_HARD = 0.75f
@@ -146,6 +146,16 @@ class WilyMechMouthOrbs(
 
     /** True with no pattern set, and once the pattern's last orb left [delay] seconds ago. */
     fun spent(delay: Float) = !active || (shotsFired >= shotCount() && clock - shotTime(shotsFired - 1) >= delay)
+
+    /**
+     * True while the mouth glow is that of an electric orb: from its warm-up to the end of its recoil, also when the next
+     * shot is due.
+     */
+    fun glowsForElectricOrb(): Boolean {
+        val nextWarmsUp = shotsFired < shotCount() &&
+            WilyVolleyWarmUp.beforeShot(shotTime(shotsFired) - clock) != WilyVolleyWarmUp.NONE
+        return if (nextWarmsUp) isElectric(shotsFired) else lastShotWasElectric
+    }
 
     /** The time of the mouth glow ([WilyVolleyWarmUp]); it stays bright through a sweep. */
     fun warmUpTime(): Float {

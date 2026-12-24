@@ -137,7 +137,6 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechHealthSta
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechJawPlate
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechJawPlatePhase
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechElectricAim
-import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechElectricArt
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechMouthBarrel
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechLobs
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechMouthOrbs
@@ -229,6 +228,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private const val PRINTER_GLOW = "printer_glow"
         private const val VOLLEY_MOUTH = "volley_mouth"
         private val mouthGlowFrames = Array<TextureRegion>()
+
+        /** The same glow before an electric orb of phase 3: the cells and the clock of [MOUTH_GLOW_REGION]. */
+        private const val ELECTRIC_GLOW_REGION = "phase_3/electric_orb/charge"
+        private val electricGlowFrames = Array<TextureRegion>()
         private val flightFxFrames = ObjectMap<WilyShipFxStrip, Array<TextureRegion>>()
         private const val FX_BOOM = "fx_boom"
         private const val FX_SHOCK_ARC = "fx_shock_arc"
@@ -560,15 +563,13 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 }
             }
 
-            val mouthGlow = bossAtlas.findRegion(MOUTH_GLOW_REGION)
-            for (i in 0 until WilyVolleyWarmUp.GLOW_FRAMES) mouthGlowFrames.add(
-                TextureRegion(
-                    mouthGlow,
-                    i * WilyVolleyWarmUp.GLOW_FRAME_WIDTH,
-                    0,
-                    WilyVolleyWarmUp.GLOW_FRAME_WIDTH,
-                    WilyVolleyWarmUp.GLOW_FRAME_HEIGHT
-                )
+            loadGlowFrames(
+                region = bossAtlas.findRegion(MOUTH_GLOW_REGION),
+                out = mouthGlowFrames
+            )
+            loadGlowFrames(
+                region = bossAtlas.findRegion(ELECTRIC_GLOW_REGION),
+                out = electricGlowFrames
             )
 
             thrusterAnimDefs.keys().forEach { regions.put(it, bossAtlas.findRegion(it)) }
@@ -1907,6 +1908,18 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             phase1Handler.lazorCompletionStarted
     }
 
+    private fun loadGlowFrames(region: TextureRegion, out: Array<TextureRegion>) {
+        for (i in 0 until WilyVolleyWarmUp.GLOW_FRAMES) out.add(
+            TextureRegion(
+                region,
+                i * WilyVolleyWarmUp.GLOW_FRAME_WIDTH,
+                0,
+                WilyVolleyWarmUp.GLOW_FRAME_WIDTH,
+                WilyVolleyWarmUp.GLOW_FRAME_HEIGHT
+            )
+        )
+    }
+
     private fun mouthGlowSprite() = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 5)).also {
         it.setSize(
             WilyVolleyWarmUp.GLOW_FRAME_WIDTH * ConstVals.GAME_PX_PER_NES_PX,
@@ -1927,7 +1940,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
         sprite.hidden = !WilyVolleyWarmUp.glowShown(time)
         if (sprite.hidden) return
-        sprite.setRegion(mouthGlowFrames[WilyVolleyWarmUp.glowFrame(time)])
+        val electric = currentPhase == WilyFinalBossPhase.PHASE_3 && phase3Handler.mouthGlowsForElectricOrb()
+        val frames = if (electric) electricGlowFrames else mouthGlowFrames
+        sprite.setRegion(frames[WilyVolleyWarmUp.glowFrame(time)])
         val mouth = GameObjectPools.fetch(Vector2::class)
         if (currentPhase == WilyFinalBossPhase.PHASE_3) {
             phase3Handler.mouthCenter(mouth)
@@ -7822,7 +7837,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             mouthBarrel.fire()
             requestToPlaySound(
                 when {
-                    mouthOrbs.lastShotWasElectric -> WilyMechElectricArt.SHOT_SOUND
+                    mouthOrbs.lastShotWasElectric -> SoundAsset.WILY_ELECTRIC_SHOT_SOUND
                     mouthOrbs.pattern.lobs -> SoundAsset.WILY_MOUTH_LOB_SOUND
                     mouthOrbs.pattern == WilyMechMouthPattern.SWEEP -> SoundAsset.WILY_MOUTH_SHOT_SOUND
                     else -> SoundAsset.WILY_MOUTH_VOLLEY_SOUND
@@ -7833,6 +7848,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         fun mouthWarmUpTime() = mouthOrbs.warmUpTime().takeIf { jawPlate.phase == WilyMechJawPlatePhase.OPEN }
             ?: WilyVolleyWarmUp.NONE
+
+        fun mouthGlowsForElectricOrb() = mouthOrbs.glowsForElectricOrb()
 
         fun mouthCenter(out: Vector2) = WilyMechFistMotion.toGame(
             room = room,
