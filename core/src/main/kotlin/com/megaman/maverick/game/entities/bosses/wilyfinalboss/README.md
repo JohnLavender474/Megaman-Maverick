@@ -52,7 +52,7 @@ flowchart LR
     MouthOrbs --> ElectricOrb["WilyMechElectricOrb (projectiles), WilyMechElectricAim<br/>electric orb and its pillar, where it hits"]
     Boss --> MouthBarrel["WilyMechMouthBarrel<br/>the barrel the mouth orbs leave from: rise, lock, recoil, stow"]
     Boss --> Cubes["WilyMechCube (projectiles), WilyMechCubeFormation<br/>cubes and where they form"]
-    Cubes --> CubeJunk["WilyMechCubeDebris (decorations), WilyMechCubeJunkField<br/>junk (FallingPiece) and effects of a cube's break"]
+    Cubes --> CubeJunk["WilyMechCubeDebris (decorations), WilyMechCubeJunkField<br/>glass shards (FallingPiece) and effects of a cube's break"]
     Boss --> Breakup["WilyShipBreakup<br/>break-up and wreck tables, timeline"]
     Boss --> Field["WilyShipDebrisField<br/>flying parts and effects"]
     Motion -. offsetY .-> Draw["ship draw center"]
@@ -391,9 +391,13 @@ stateDiagram-v2
   the damage embers stay bright. A spike
   is 20 x 37 art px in its 32 x 56 cell: the standing mech's spikes keep 5 art px to the ceiling and 18 to the wall
   (2 to a wall-sliding Mega Man).
-- The cube attack's art is `phase_3/cube/`, strips of 24 x 24 art px cells with a 20 x 20 cube in the center: `appear`
-  (4 frames), `idle` (2), `launch` (2), `break` (4). Its junk is `phase_3/cube/junk/`, strips of 2 frames (upright,
-  turned) in cells of 16, 12 and 8 art px, in the cube's colors; the game draws only the upright frame.
+- Glass cubes (owner, 2026-12-24)
+  > The cubes have a mad face on them. Remove this look. They should look like purple 'glassy' cubes that shatter on impact.
+
+  The glass fills the middle 20 x 20 art px of a 24 x 24 cell in `phase_3/cube/`. The corners, grid, dithered trail
+  and white-hot glass share `appear`. The finished print, hover and flight use `idle`. Two reflections sweep across
+  `launch` during the draw-back. A white fracture in `break` opens into separate facets, then pinpoints of light.
+  Each strip in `junk/` holds two shard shapes. The spawn angle selects one and the sprite never turns.
 - Phase 3 has two rocket fists (`WilyMechFist`, in `entities/hazards/`), one per side, that float free with no arm
   joints (owner, 2026-12-22, as in MM3 and MMX5: a joint at the wall blocked wall jumps); `WilyMechFistMotion` holds
   their places in art px.
@@ -562,21 +566,19 @@ stateDiagram-v2
   first). The walls (`BossArenaWall`) and the middle of the ceiling (`AbstractBlock`) let a boss's shots pass, so no
   contact rule reports them: the cube looks for a solid itself after each world step, and goes back to the point of
   contact before it breaks. The edge of the room is only the fallback.
-- The cube's breaks (owner, 2026-12-23: more weight in the crash, and junk pieces; then no spin, as with Junkroid's
-  debris; `WilyMechCubeBurst` holds the tunings): each break throws junk, which blinks, keeps one fixed look (no turn
-  of any kind), flies out, and falls through the floor and off the screen: no bounce, no roll, no rest on the ground,
-  no collision. The crash on a block is the heavy one: the most pieces and speed, away from the surface and partly
-  along the cube's bounce off it, dust on the surface, a spark, a camera shake shorter than a fist's, and its own
-  sound with a thud. The break by a shot goes the way of the shot, the break on Mega Man and out of the room the
-  way of the cube, and the break at the mech's defeat upward: fewer pieces, a spark and a lighter sound. A shot that
-  does not break a cube flashes it white, nudges its sprite and knocks 2 pieces off. The launch leaves a puff, and a
-  cube at speed has an afterimage. The fists' hits stay the biggest: keep the cube's shake and sound under it.
-- The junk is only for show, and it outlives its cube: each burst is its own `WilyMechCubeDebris`, which throws the
-  pieces as `FallingPiece`s (`FallingPieceDef.WILY_CUBE_JUNK`: a body with no collision, so a piece needs no world
-  query) and draws the effects in a fixed pool of `WilyMechCubeJunkField.CAPACITY` sprites. The entity goes when its
-  last effect has ended, or at once on a level reset, a room change and a gate. A piece ends by its 2 s life, a room
-  change, or when it has been out of the camera for 1 s. All of it is drawn only: the cube's body, speeds, health and
-  timings do not change with it.
+- A breaking cube throws glass shards (`WilyMechCubeBurst`). On a wall, ceiling or floor, the shards start along
+  the contact edge, each one inset by half its cell. The fan follows part of the reflected course and points away
+  from the surface even on a glancing hit. Glass dust sprays from the surface. The camera shakes briefly and the heavy
+  shatter starts with a thump. Keep both under the weight of a fist hit.
+  A shot throws fewer shards along the shot with a lighter shatter and fine splinters. A break on Mega Man or
+  outside the room follows the cube's course, and a break at the mech's defeat goes upward. A nonlethal shot
+  flashes the cube white, nudges its sprite and knocks off two chips. The launch leaves a glint behind the cube.
+- The shards blink, fall through the floor and leave the screen without a collision. They outlive the cube and
+  do no damage. For each burst, `WilyMechCubeDebris` throws the pieces as `FallingPiece`s with the
+  `FallingPieceDef.WILY_CUBE_JUNK` settings and draws the effects in a fixed pool of
+  `WilyMechCubeJunkField.CAPACITY` sprites. The entity goes when its last effect ends, or at once on a level
+  reset, a room change or a gate. A piece ends after 2 s, on a room change or after 1 s off camera. These effects
+  leave the cube's body, speeds, health and timings unchanged.
 - The cube print (`WilyMechCubePrinter`): in the 0.6 s tell of the card, the plate parts to frame 4
   (0.16 s), the mouth barrel rises out of it (0.17 s) and its slot fills with light, with the printer sound (owner,
   2026-12-24: the light and the lines came "directly over Wily"). The slot (art 128, 82) is under Dr. Wily (his art ends
@@ -599,7 +601,7 @@ stateDiagram-v2
 - The sounds of phase 3 (owner, 2026-12-23: "unique sound effects for the SFX in this fight"): no attack plays a stock
   sound; only the hit on a cube, barrel or orb (`ENEMY_DAMAGE_SOUND`) and the shield ding are shared with the game.
   Each family has its timbre, so that a player knows the source without a look: fists steel and rocket
-  (`WILY_FIST_*`), cubes thin digital steps (`WILY_CUBE_*`), the mouth a low growl (`WILY_MOUTH_*`), the lobbed and the
+  (`WILY_FIST_*`), cubes digital steps and shattering glass (`WILY_CUBE_*`), the mouth a low growl (`WILY_MOUTH_*`), the lobbed and the
   skull orbs electric (`WILY_*LOB_*`, `CAPSULE_ORB_*`), the electric orbs a charged burst (`WILY_ELECTRIC_*`), the open palm's eye a wobble (`WILY_EYE_*`). Keep it so for a
   new sound. A fist's wall hit rings and its floor hit booms with no ring.
   - One sound per volley or per step of both fists: equal requests of one tick play once. A sound that repeats fast (a

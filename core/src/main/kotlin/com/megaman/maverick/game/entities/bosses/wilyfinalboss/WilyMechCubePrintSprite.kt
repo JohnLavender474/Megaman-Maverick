@@ -111,7 +111,7 @@ class WilyMechCubePrintSprite(
         val evenFrame = WilyMechPrintLight.frame(time) % 2 == 0
         fill(
             drawer = drawer,
-            color = if (evenFrame) WilyMechPrintLight.YELLOW else WilyMechPrintLight.RED,
+            color = if (evenFrame) WilyMechPrintLight.LILAC else WilyMechPrintLight.VIOLET,
             column = CUBE_LEFT - 1,
             row = layerTop,
             columns = CUBE_SIZE + 2,
@@ -120,7 +120,7 @@ class WilyMechCubePrintSprite(
         val headColumn = if (toRight) printedLeft + printed - 1 else printedLeft
         fill(
             drawer = drawer,
-            color = if (evenFrame) WilyMechPrintLight.ORANGE else WilyMechPrintLight.YELLOW,
+            color = if (evenFrame) WilyMechPrintLight.VIOLET else WilyMechPrintLight.LILAC,
             column = headColumn - 2,
             row = layerTop - 1,
             columns = 5,
@@ -156,8 +156,8 @@ class WilyMechCubePrintSprite(
                 drawer = drawer,
                 color = when {
                     place == DOT_LENGTH - 1 -> WilyMechPrintLight.WHITE
-                    place == DOT_LENGTH - 2 && frame % 2 == 0 -> WilyMechPrintLight.YELLOW
-                    else -> WilyMechPrintLight.RED
+                    place == DOT_LENGTH - 2 && frame % 2 == 0 -> WilyMechPrintLight.LILAC
+                    else -> WilyMechPrintLight.VIOLET
                 },
                 column = (fromColumn + (toColumn - fromColumn) * ratio).roundToInt(),
                 row = (fromRow + (toRow - fromRow) * ratio).roundToInt(),

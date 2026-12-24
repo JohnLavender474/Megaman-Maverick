@@ -124,7 +124,7 @@ enum class FallingPieceDef(
     ),
 
     /**
-     * A junk piece of a broken `WilyMechCube`: it keeps its upright look (frame 0 of its 2-frame strip), blinks from the
+     * A glass shard of a broken `WilyMechCube` keeps the cut chosen at spawn, blinks from the
      * first frame like [DEBRIS], and falls through the floor and off the screen.
      */
     WILY_CUBE_JUNK(

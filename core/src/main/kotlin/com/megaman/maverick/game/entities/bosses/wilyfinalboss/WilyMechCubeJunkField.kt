@@ -81,8 +81,8 @@ class WilyMechCubeJunkField {
         val rise = surfaceEffect.height * PX / 2f - surfaceDistance
         spawnEffect(
             effect = surfaceEffect,
-            x = x + normalX(surface) * rise,
-            y = y + normalY(surface) * rise,
+            x = x + WilyMechCubeJunk.normalX(surface) * rise,
+            y = y + WilyMechCubeJunk.normalY(surface) * rise,
             rotation = surface.rotation
         )
     }
@@ -103,18 +103,6 @@ class WilyMechCubeJunkField {
         particle.x = x
         particle.y = y
         particle.rotation = rotation
-    }
-
-    private fun normalX(surface: Direction) = when (surface) {
-        Direction.LEFT -> -1f
-        Direction.RIGHT -> 1f
-        else -> 0f
-    }
-
-    private fun normalY(surface: Direction) = when (surface) {
-        Direction.UP -> 1f
-        Direction.DOWN -> -1f
-        else -> 0f
     }
 
     private fun add(): WilyMechCubeJunkParticle? {

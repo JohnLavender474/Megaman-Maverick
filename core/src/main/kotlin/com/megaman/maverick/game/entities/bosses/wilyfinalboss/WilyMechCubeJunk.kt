@@ -1,43 +1,33 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.utils.Array
+import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.megaman.maverick.game.entities.decorations.FallingPieceDef
 
-/**
- * A junk piece of a broken cube, in the strip `phase_3/cube/junk/<key>` of 2 frames (upright, turned); only the upright
- * frame is drawn, and the piece never turns ([FallingPieceDef.WILY_CUBE_JUNK]). [speedScale] makes a heavy piece
- * slower.
- */
-enum class WilyMechCubeJunkPiece(val key: String, val speedScale: Float) {
-    PLATE("plate", 0.8f),
-    EYE("eye", 0.8f),
-    TEETH("teeth", 0.8f),
-    GEAR("gear", 0.9f),
-    PIPE("pipe", 0.9f),
-    SPRING("spring", 0.9f),
-    BOLT("bolt", 1f),
-    NUT("nut", 1f),
-    SHARD("shard", 1f);
+/** Each strip has two fixed cuts of glass. The spawn angle selects a cut once ([FallingPieceDef.WILY_CUBE_JUNK]). */
+enum class WilyMechCubeJunkPiece(key: String, val speedScale: Float, val halfSizeArtPx: Int) {
+    CORNER("corner", 0.8f, 6),
+    BLADE("blade", 0.8f, 6),
+    WEDGE("wedge", 0.9f, 4),
+    SLIVER("sliver", 0.9f, 4),
+    FLAKE("flake", 1f, 3),
+    NEEDLE("needle", 1f, 3),
+    CHIP("chip", 1f, 2);
 
-    val region = WilyMechCubeJunk.REGION_PREFIX + key
+    val region = "phase_3/cube/junk/$key"
 }
 
-/**
- * An effect of a cube's break that plays once, from art that the fight already has. The frames of [region] are
- * [width] x [height] art px, side by side, or one under the other when [stacked].
- */
 enum class WilyMechCubeJunkEffect(
     val region: String,
     val frames: Int,
     val width: Int,
     val height: Int,
-    val frameDur: Float,
-    val stacked: Boolean
+    val frameDur: Float
 ) {
-    DUST("phase_2/fx/claw_dust", 4, 48, 24, 0.06f, true),
-    SPARK("phase_2/fx/hit_spark", 4, 40, 40, 0.05f, false),
-    SMOKE("breakup/fx/smoke", 5, 16, 16, 0.05f, false)
+    DUST("phase_3/cube/dust", 4, 48, 20, 0.05f),
+    SPRAY("phase_3/cube/spray", 4, 40, 40, 0.05f),
+    GLINT("phase_3/cube/kick", 4, 24, 24, 0.05f)
 }
 
 /**
@@ -54,41 +44,59 @@ enum class WilyMechCubeBurst(
     val centerEffect: WilyMechCubeJunkEffect?,
     val surfaceEffect: WilyMechCubeJunkEffect?
 ) {
-    /** The crash on a block. */
+    /** The outermost shard must clear the surface even when the bounce tilts the fan by 26.6 degrees. */
     CRASH(
         pieces = gdxArrayOf(
-            WilyMechCubeJunkPiece.PLATE, WilyMechCubeJunkPiece.BOLT, WilyMechCubeJunkPiece.GEAR,
-            WilyMechCubeJunkPiece.SHARD, WilyMechCubeJunkPiece.EYE, WilyMechCubeJunkPiece.NUT,
-            WilyMechCubeJunkPiece.PIPE, WilyMechCubeJunkPiece.SHARD, WilyMechCubeJunkPiece.TEETH,
-            WilyMechCubeJunkPiece.BOLT, WilyMechCubeJunkPiece.SPRING, WilyMechCubeJunkPiece.NUT,
-            WilyMechCubeJunkPiece.GEAR, WilyMechCubeJunkPiece.SHARD
+            WilyMechCubeJunkPiece.CORNER,
+            WilyMechCubeJunkPiece.NEEDLE,
+            WilyMechCubeJunkPiece.WEDGE,
+            WilyMechCubeJunkPiece.CHIP,
+            WilyMechCubeJunkPiece.BLADE,
+            WilyMechCubeJunkPiece.FLAKE,
+            WilyMechCubeJunkPiece.SLIVER,
+            WilyMechCubeJunkPiece.CHIP,
+            WilyMechCubeJunkPiece.WEDGE,
+            WilyMechCubeJunkPiece.NEEDLE,
+            WilyMechCubeJunkPiece.SLIVER,
+            WilyMechCubeJunkPiece.FLAKE,
+            WilyMechCubeJunkPiece.WEDGE,
+            WilyMechCubeJunkPiece.CHIP
         ),
         minSpeed = 6f,
         maxSpeed = 13f,
-        fan = 75f,
+        fan = 64f,
         lift = 0f,
-        centerEffect = WilyMechCubeJunkEffect.SPARK,
+        centerEffect = WilyMechCubeJunkEffect.GLINT,
         surfaceEffect = WilyMechCubeJunkEffect.DUST
     ),
 
     /** The break by Mega Man's shots, on Mega Man, out of the room, and at the mech's defeat. */
     BREAK(
         pieces = gdxArrayOf(
-            WilyMechCubeJunkPiece.EYE, WilyMechCubeJunkPiece.BOLT, WilyMechCubeJunkPiece.GEAR,
-            WilyMechCubeJunkPiece.SHARD, WilyMechCubeJunkPiece.TEETH, WilyMechCubeJunkPiece.NUT,
-            WilyMechCubeJunkPiece.SPRING, WilyMechCubeJunkPiece.SHARD, WilyMechCubeJunkPiece.PLATE
+            WilyMechCubeJunkPiece.WEDGE,
+            WilyMechCubeJunkPiece.NEEDLE,
+            WilyMechCubeJunkPiece.SLIVER,
+            WilyMechCubeJunkPiece.CHIP,
+            WilyMechCubeJunkPiece.BLADE,
+            WilyMechCubeJunkPiece.FLAKE,
+            WilyMechCubeJunkPiece.SLIVER,
+            WilyMechCubeJunkPiece.CHIP,
+            WilyMechCubeJunkPiece.CORNER
         ),
         minSpeed = 4f,
         maxSpeed = 9f,
         fan = 95f,
         lift = 4f,
-        centerEffect = WilyMechCubeJunkEffect.SPARK,
+        centerEffect = WilyMechCubeJunkEffect.SPRAY,
         surfaceEffect = null
     ),
 
     /** A shot that does not break the cube knocks 2 small pieces off it. */
     CHIP(
-        pieces = gdxArrayOf(WilyMechCubeJunkPiece.BOLT, WilyMechCubeJunkPiece.SHARD),
+        pieces = gdxArrayOf(
+            WilyMechCubeJunkPiece.NEEDLE,
+            WilyMechCubeJunkPiece.CHIP
+        ),
         minSpeed = 5f,
         maxSpeed = 7f,
         fan = 35f,
@@ -97,31 +105,41 @@ enum class WilyMechCubeBurst(
         surfaceEffect = null
     ),
 
-    /** The launch: a puff where the cube kicks off, and no pieces. */
+    /** The launch: a glint where the cube kicks off, and no pieces. */
     LAUNCH(
         pieces = gdxArrayOf(),
         minSpeed = 0f,
         maxSpeed = 0f,
         fan = 0f,
         lift = 0f,
-        centerEffect = WilyMechCubeJunkEffect.SMOKE,
+        centerEffect = WilyMechCubeJunkEffect.GLINT,
         surfaceEffect = null
     )
 }
 
 /**
- * The tunings of the junk that a cube of the phase 3 mech throws ([WilyMechCubeBurst]): [WilyMechCubeDebris] throws the
- * pieces as `FallingPiece`s and [WilyMechCubeJunkField] plays the effects. Speeds are tiles/s and y is up. The junk is
+ * The tunings of the shards that a cube of the phase 3 mech throws ([WilyMechCubeBurst]): `WilyMechCubeDebris` throws the
+ * pieces as `FallingPiece`s and [WilyMechCubeJunkField] plays the effects. Speeds are tiles/s and y is up. The glass is
  * only for show.
  */
 object WilyMechCubeJunk {
-
-    const val REGION_PREFIX = "phase_3/cube/junk/"
 
     /** The pieces start along a line of this many art px to each side, across the throw direction. */
     const val START_SPREAD_ART_PX = 6f
 
     private const val SPEED_STEPS = 7
+
+    fun normalX(surface: Direction) = when (surface) {
+        Direction.LEFT -> -1f
+        Direction.RIGHT -> 1f
+        else -> 0f
+    }
+
+    fun normalY(surface: Direction) = when (surface) {
+        Direction.UP -> 1f
+        Direction.DOWN -> -1f
+        else -> 0f
+    }
 
     /**
      * Where piece [index] of [count] lies in the fan, -1 to 1. Neighbors in the list land far apart in the fan, and
