@@ -12,10 +12,7 @@ enum class WilyShipThrusterCase {
     TRANSITION_INIT,
     TRANSITION_FLY_UP,
 
-    /**
-     * The phase 3 head in its sortie (`WilyMechSortie`): in the shake and the sweep, and on its way out and back; and
-     * in its taunt (`WilyMechTaunt`): on the way down and in the laugh, and on the way up.
-     */
+    /** The phase 3 head in its sortie (`WilyMechSortie`): in the shake and the sweep, and on its way out and back. */
     HEAD_HOVER,
     HEAD_BOOST,
     NO_FLAMES
@@ -86,8 +83,8 @@ class WilyShipThrusterFlame {
 }
 
 /**
- * Chooses the thruster flames of the Wily ship (phase 1, item 077j step 5) and of the phase 3 head in its sortie and
- * its taunt: for each pod, hidden or a strip, a tier, a flip and an anchor. Pure: it reads only its inputs. The unflipped ship art
+ * Chooses the thruster flames of the Wily ship (phase 1, item 077j step 5) and of the phase 3 head in its sortie: for
+ * each pod, hidden or a strip, a tier, a flip and an anchor. Pure: it reads only its inputs. The unflipped ship art
  * faces left (moves left); a flipped ship moves right, and its anchors mirror. [leftPod] and [rightPod] are the pods of
  * the unflipped art.
  */

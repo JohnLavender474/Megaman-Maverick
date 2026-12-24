@@ -76,6 +76,9 @@ class WilyMechJawPlate {
 
         /** The same in both modes: hard mode never shortens a punish window. */
         const val OPEN_DUR = 3f
+
+        /** Open for a taunt: the way up the step or the wall, then three hits, with 1.25 s between two of them. */
+        const val TAUNT_OPEN_DUR = 4f
         const val CLOSE_DUR = 0.4f
     }
 
@@ -86,13 +89,15 @@ class WilyMechJawPlate {
     var time = 0f
         private set
 
+    private var opensToTaunt = false
+
     /** The frame of the closed plate: the cube printer ([WilyMechCubePrinter]) parts it, and the head stays covered. */
     var partedFrame = CLOSED_FRAME
 
     val frame: Int
         get() = when (phase) {
             WilyMechJawPlatePhase.CLOSED -> partedFrame
-            WilyMechJawPlatePhase.TELL -> TELL_FRAME
+            WilyMechJawPlatePhase.TELL -> if (opensToTaunt) partedFrame else TELL_FRAME
             WilyMechJawPlatePhase.DROP -> FIRST_DROP_FRAME + (time / DROP_FRAME_DUR).toInt()
             WilyMechJawPlatePhase.OPEN -> OPEN_FRAME
             WilyMechJawPlatePhase.CLOSE -> OPEN_FRAME - (time / (CLOSE_DUR / FRAMES)).toInt()
@@ -105,6 +110,20 @@ class WilyMechJawPlate {
 
     /** Starts the tell; the plate then drops, stays open [OPEN_DUR] seconds and closes by itself. */
     fun open() {
+        opensToTaunt = false
+        startTell()
+    }
+
+    /**
+     * As [open], but it stays open [TAUNT_OPEN_DUR] seconds, and there is no white flash in the tell: the flash always
+     * means an attack. The tell keeps its length, in which the fists clear the walls.
+     */
+    fun openToTaunt() {
+        opensToTaunt = true
+        startTell()
+    }
+
+    private fun startTell() {
         phase = WilyMechJawPlatePhase.TELL
         time = 0f
     }
@@ -135,7 +154,7 @@ class WilyMechJawPlate {
         WilyMechJawPlatePhase.CLOSED -> Float.MAX_VALUE
         WilyMechJawPlatePhase.TELL -> TELL_DUR
         WilyMechJawPlatePhase.DROP -> DROP_DUR
-        WilyMechJawPlatePhase.OPEN -> OPEN_DUR
+        WilyMechJawPlatePhase.OPEN -> if (opensToTaunt) TAUNT_OPEN_DUR else OPEN_DUR
         WilyMechJawPlatePhase.CLOSE -> CLOSE_DUR
     }
 }
