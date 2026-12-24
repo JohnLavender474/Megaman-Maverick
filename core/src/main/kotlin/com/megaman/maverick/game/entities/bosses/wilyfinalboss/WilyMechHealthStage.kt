@@ -10,11 +10,13 @@ import com.maverick.game.engine.common.extensions.gdxArrayOf
  * both fists punch, low lane then high lane. [CUBES] are cubes that form and hurl themselves at Mega Man, [CUBES_SLAM]
  * fewer of them behind a slam, and [MOUTH_ORBS] the plate opened for a pattern of [WilyMechMouthOrbs]. [PALM_EYE] is
  * one fist that opens its hand at its wall and shoots orbs from the eye in its palm ([WilyMechPalm]); that eye is the
- * only part of a fist that takes damage, so every round has the card twice.
+ * only part of a fist that takes damage, so every round has the card twice. [TAUNT] is no attack: the head comes down
+ * to laugh at Mega Man ([WilyMechTaunt]). The taunts stand in each round so that, with both fists there, at most
+ * two attacks come between two openings of the head.
  */
 enum class WilyMechCard {
     PUNCH, DIVE_PUNCH, SLAM, SLAM_PUNCH, PUNCH_PLATE, DOUBLE_PUNCH, PUNCH_SORTIE, CUBES, CUBES_SLAM, MOUTH_ORBS,
-    PALM_EYE
+    PALM_EYE, TAUNT
 }
 
 /**
@@ -49,10 +51,13 @@ enum class WilyMechHealthStage(
         mouthPatterns = gdxArrayOf(WilyMechMouthPattern.LOB_PAIR, WilyMechMouthPattern.AIMED_FAN),
         round = gdxArrayOf(
             WilyMechCard.PUNCH,
+            WilyMechCard.TAUNT,
             WilyMechCard.PALM_EYE,
+            WilyMechCard.TAUNT,
             WilyMechCard.CUBES,
             WilyMechCard.PUNCH_PLATE,
             WilyMechCard.PALM_EYE,
+            WilyMechCard.TAUNT,
             WilyMechCard.SLAM,
             WilyMechCard.MOUTH_ORBS
         )
@@ -75,11 +80,15 @@ enum class WilyMechHealthStage(
         round = gdxArrayOf(
             WilyMechCard.DIVE_PUNCH,
             WilyMechCard.CUBES,
+            WilyMechCard.TAUNT,
             WilyMechCard.PALM_EYE,
             WilyMechCard.MOUTH_ORBS,
             WilyMechCard.SLAM_PUNCH,
+            WilyMechCard.TAUNT,
             WilyMechCard.PUNCH,
+            WilyMechCard.TAUNT,
             WilyMechCard.PALM_EYE,
+            WilyMechCard.TAUNT,
             WilyMechCard.PUNCH_PLATE
         )
     ),
@@ -100,12 +109,16 @@ enum class WilyMechHealthStage(
         ),
         round = gdxArrayOf(
             WilyMechCard.DOUBLE_PUNCH,
+            WilyMechCard.TAUNT,
             WilyMechCard.CUBES,
+            WilyMechCard.TAUNT,
             WilyMechCard.PALM_EYE,
             WilyMechCard.MOUTH_ORBS,
             WilyMechCard.DIVE_PUNCH,
+            WilyMechCard.TAUNT,
             WilyMechCard.PUNCH_SORTIE,
             WilyMechCard.PALM_EYE,
+            WilyMechCard.TAUNT,
             WilyMechCard.CUBES_SLAM
         )
     );

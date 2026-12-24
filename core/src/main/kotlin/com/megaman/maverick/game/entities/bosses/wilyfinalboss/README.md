@@ -43,6 +43,7 @@ flowchart LR
     Boss --> FistBlast["WilyMechFistBlast, WilyMechFistExplosion (decorations)<br/>crack, blast, embers and junk of a destroyed fist"]
     Boss --> Palm["WilyMechPalm, WilyMechPalmPose<br/>beats, hover and shots of the open palm; its art numbers"]
     Palm --> PalmOrb["WilyMechPalmOrb (projectiles)<br/>the orb of the eye in the palm"]
+    Boss --> Taunt["WilyMechTaunt<br/>way of the head down to a taunt and back"]
     Boss --> MouthOrbs["WilyMechMouthOrbs<br/>clock and angles of the mouth patterns"]
     Boss --> Lobs["WilyMechLobs<br/>landing places and arcs of the lobbed burst orbs"]
     Boss --> MouthBarrel["WilyMechMouthBarrel<br/>the barrel the mouth orbs leave from: rise, lock, recoil, stow"]
@@ -330,13 +331,13 @@ stateDiagram-v2
   the whole beat. In the stand-up it runs for the 0.5 s in which the jaw plate closes (7.31 to 7.81 s, both fists in
   step); a replacement's runs from 1.2 to 1.52 s, through its drop and recoil. The time at which a fist is live did
   not change.
-- Phase 3: the capsule docks as the head of the mech (`WilyMechPose.dockedHeadCenter`) and stays there. The plate of a
-  chained punch drops the jaw plate (`WilyMechJawPlate`): the head takes damage only while `openToShots` (while the
-  drawn plate is at frame 5 or lower: from frame 5 of the drop, and in the close until it is back above frame 5), and
-  the closed plate's `SHIELD` boxes cover it the rest of the time. Those boxes (`WilyCapsuleHitShapes`) cover the whole
-  drawn plate, its edges and its tapering chin (art x 97 to 159, y 50 to 113). The skull's phase 2 shield boxes are on
-  the docked head for the whole phase, in the sortie too: they end where the damageable box starts, so they never cover
-  an open head.
+- Phase 3: the capsule docks as the head of the mech (`WilyMechPose.dockedHeadCenter`) and leaves it only in a sortie
+  and a taunt. The plate of a chained punch drops the jaw plate (`WilyMechJawPlate`): the head takes damage only while
+  `openToShots` (while the drawn plate is at frame 5 or lower: from frame 5 of the drop, and in the close until it is
+  back above frame 5), and the closed plate's `SHIELD` boxes cover it the rest of the time. Those boxes
+  (`WilyCapsuleHitShapes`) cover the whole drawn plate, its edges and its tapering chin (art x 97 to 159, y 50 to 113).
+  The skull's phase 2 shield boxes are on the head for the whole phase, in the sortie and the taunt too: they end where
+  the damageable box starts, so they never cover an open head.
 - Draw order (owner, 2026-12-20): every part of the mech draws in `BACKGROUND`, so the tiles (drawn between `BACKGROUND`
   and `PLAYGROUND`) cover it, the ceiling, the walls and the floor included: the body and its overlays, the spikes (clear
   of the ceiling and the walls when the mech stands), the head (in phase 3 and in the whole stand-up), its damage, the jaw plate
@@ -721,7 +722,7 @@ stateDiagram-v2
   plate waits until both fists are present; cubes and plain punches go in turn until then. With no fist, the cubes and
   the mouth orbs take turns, so the boss never waits for a fist.
 - Phase 3 cards: an idle, then the tell of the part that attacks (`WilyMechPartTell`), then the attack with its own
-  warning. A fist blinks white for 0.4 s. The mouth waits 0.4 s before it opens the plate (for the mouth orbs the fists
+  warning. A fist blinks white for 0.4 s. The mouth waits 0.4 s before it opens the plate (for the mouth orbs and a taunt the fists
   start to move away in it), or warms its
   printer up for 0.6 s before it prints cubes. A repeat ram and a chained plate or sortie have this tell too; the second
   punch of the slam + punch and of the double punch blinks for the 0.5 s of its delay. What warns after it:
@@ -733,6 +734,7 @@ stateDiagram-v2
   - Plate: its tell frame (0.3 s) and drop (0.32 s, a pound), under the cannon charge-up with its sound, 1.1 s in all.
   - Sortie: the plate's tell frame and drop, then the head shakes for 0.3 s.
   - Cubes: the parted plate, the light in the slit and the charge sound (the tell), then the print and a 0.5 s hang.
+  - Taunt: the plate's tell frame and drop, then the way down of 0.7 s.
   - Mouth orbs: the plate's tell frame and drop, the charge-up sound and the mouth glow (0.4 s), 1 s in all.
   - Palm eye: the fist blinks and flares at rest for 0.5 s more (hard 0.4 s) and stops being a block as it turns
     upright; the first orb comes 1.9 to 2.8 s later, after a charge of 0.6 s (hard 0.5 s).
@@ -773,12 +775,12 @@ stateDiagram-v2
     on the ground, at a wall or the ceiling, on a hit and at the defeat. No shot destroys it, as with the mouth pellets.
   - A freeze holds the clock and stops the charge sound; so does every end of the fist.
   - With `debug` shapes on, the eye is green, its shields are cyan, the flame is yellow and the orb is magenta.
-- Rounds: stage 1 ram, palm, cubes, punch and plate, palm, slam, mouth orbs; stage 2 dive, cubes, palm, mouth orbs,
-  slam + punch, ram, palm, punch and plate; stage 3 double punch, cubes, palm, mouth orbs, dive, punch and sortie (Q5:
-  only there), palm, cubes + slam. The double punch
-  sends the fist on the side away from Mega Man along the low lane (its tell goes down to a standing head), and the
-  other fist along the high lane 0.5 s later; each leaves its wall in its own tell, before the other's punch arrives.
-  With a fist missing, a plain punch goes.
+- Rounds: stage 1 ram, taunt, palm, taunt, cubes, punch and plate, palm, taunt, slam, mouth orbs; stage 2 dive, cubes,
+  taunt, palm, mouth orbs, slam + punch, taunt, ram, taunt, palm, taunt, punch and plate; stage 3 double punch, taunt,
+  cubes, taunt, palm, mouth orbs, dive, taunt, punch and sortie (Q5: only there), palm, taunt, cubes + slam. The double
+  punch sends the fist on the side away from Mega Man along the low lane (its tell goes down to a standing head), and
+  the other fist along the high lane 0.5 s later; each leaves its wall in its own tell, before the other's punch
+  arrives. With a fist missing, a plain punch goes.
 - The sortie: the plate drops with no volley and no charge-up, and holds open; the head shakes 0.3 s on its dock, leaves
   to the side away from Mega Man (chosen at the end of the shake), flies a U over the floor to the other side
   (`WilyMechSortie`), redocks with a clunk and a shake, and the plate closes. Its ways out and back are curves that meet
@@ -787,6 +789,19 @@ stateDiagram-v2
   back. The head takes damage the whole time the plate is open. The jaw plate clonks
   (`WILY_JAW_OPEN_SOUND`) as it drops to its stop and bites (`WILY_JAW_SHUT_SOUND`) as it shuts, in every card and in
   the stand-up. The plate, the body and the cannons stay put, and the cannons do not show.
+- The taunt (`TAUNT`; `WilyMechTaunt`; owner, 2026-12-23: "Let's make him appear much more often, even when it serves
+  no purpose other than to let the player hit him"): no attack. The fists move away, the plate drops, and the head comes
+  straight down off its dock (0.7 s), hovers 64 art px lower and laughs at Mega Man (3.2 s), goes back up (0.7 s) and
+  docks with a clunk; then the plate closes. The head takes damage the whole time the plate is open, about 4.8 s, the
+  same in both modes. After a hit he looks scared, then angry, and laughs again. There is no laugh sound.
+  - The place: shots from the floor do not reach the docked head (its box ends at art y 94, and a floor jump shoots from
+    141 down), so there only a wall jump or a jump from the top of a stuck fist hits it. At the hover the box is at y
+    118 to 158. A whole side barrel covers it down to about y 143 from the side; the 15 art px under it are near the top
+    of a floor jump.
+  - The hull hurts on touch, as in the sortie. Mega Man walks under it (24 art px tall, 43 free); under the
+    bottom barrel of hard mode he slides (19 free).
+  - A new hit on Mega Man adds a taunt before the round's next card (`WilyMechAttackPattern.gloatNext`), never two in a
+    row. Unlike the gloat of phase 2 it stops nothing: the attack that hit him runs to its end first.
 - Phase 3 fires the same orbs from the holes of the whole barrels: the side holes, and in hard mode
   the bottom barrel's mouth too (owner, 2026-12-21), one volley per plate, 0.5 s after the plate opens. The side orbs
   pause at art x 64 and 192, clear of the walls that Mega Man climbs to shoot at the head. The bottom hole
@@ -933,6 +948,9 @@ stateDiagram-v2
   most two threats at once. Hard mode is faster and adds one more ram, cube or volley, but keeps the tells and the 3 s
   head window. A mouth pattern's last shot leaves within `WilyMechJawPlate.OPEN_DUR`; lobbed orbs may land later. A
   lob or a piece stays below the line of fire to the open head at the walls, and leaves a way out on the floor alone.
+- Each round of phase 3 has its taunts spread so that, with both fists there, at most two attacks come between two
+  openings of the head. No attack runs in a taunt, no fist covers the head or a wall, and the place of the hover stays
+  in reach of a floor jump under a whole side barrel.
 - The ship frames keep the hull registered (top row 75, cols 5-251); art animates only local parts. Whole-hull motion
   comes from `WilyShipMotion`, never from the frames.
 - A change of a pellet volley's warm-up never moves the shot of a lazor volley (`WilyFinalBossPelletVolleysTest` pins

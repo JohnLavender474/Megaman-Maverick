@@ -60,7 +60,7 @@ object WilyMechPose {
     const val BODY_DAMAGE_DRAW_VALUE = 2
     const val SPIKE_DRAW_VALUE = 3
 
-    /** The thruster flames of the head in its sortie: under the head. */
+    /** The thruster flames of the head in its sortie and its taunt: under the head. */
     const val HEAD_FLAME_DRAW_VALUE = 5
     const val HEAD_DRAW_VALUE = 6
     const val HEAD_DAMAGE_DRAW_VALUE = 7

@@ -7,7 +7,9 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
  * move on; [WilyMechCard.PALM_EYE] needs only one fist. A card that the fists there cannot play
  * ([WilyMechCard.PUNCH_PLATE] and [WilyMechCard.PUNCH_SORTIE] with one fist, Q7; every fist card with none) stays next,
  * and a filler goes instead: cubes, in turn with a plain punch or, with no fist, the mouth orbs. So the boss never
- * waits for a new fist.
+ * waits for a new fist. A [WilyMechCard.TAUNT] needs no fist.
+ *
+ * A hit on Mega Man ([gloatNext]) puts one more taunt before the round's next card, but never two taunts in a row.
  */
 class WilyMechAttackPattern {
 
@@ -16,12 +18,18 @@ class WilyMechAttackPattern {
 
     private var index = 0
     private var lastCard: WilyMechCard? = null
+    private var gloats = false
 
     /** Called at each idle: a new stage starts its round from the first card. */
     fun startStage(stage: WilyMechHealthStage) {
         if (stage == this.stage) return
         this.stage = stage
         index = 0
+    }
+
+    /** Mega Man was hit: the next card is a taunt, or the one after it when a taunt was just dealt. */
+    fun gloatNext() {
+        gloats = true
     }
 
     /**
@@ -34,10 +42,17 @@ class WilyMechAttackPattern {
         start: (WilyMechCard) -> Boolean
     ): WilyMechCard? {
         val roundCard = stage.round[index]
+        if (gloats && roundCard != WilyMechCard.TAUNT && lastCard != WilyMechCard.TAUNT) {
+            if (!start(WilyMechCard.TAUNT)) return null
+            lastCard = WilyMechCard.TAUNT
+            gloats = false
+            return WilyMechCard.TAUNT
+        }
         val waitsForFist = when {
             bothFistsPresent -> false
             anyFistPresent -> roundCard.chainsHeadCard()
-            else -> roundCard != WilyMechCard.CUBES && roundCard != WilyMechCard.MOUTH_ORBS
+            else -> roundCard != WilyMechCard.CUBES && roundCard != WilyMechCard.MOUTH_ORBS &&
+                roundCard != WilyMechCard.TAUNT
         }
         val fittingCard = when {
             waitsForFist -> filler(anyFistPresent)
@@ -49,6 +64,7 @@ class WilyMechAttackPattern {
         val card = if (fittingCard == lastCard) filler(anyFistPresent) else fittingCard
         if (!start(card)) return null
         lastCard = card
+        if (card == WilyMechCard.TAUNT) gloats = false
         if (!waitsForFist) index = (index + 1) % stage.round.size
         return card
     }
@@ -57,6 +73,7 @@ class WilyMechAttackPattern {
         stage = WilyMechHealthStage.STAGE_1
         index = 0
         lastCard = null
+        gloats = false
     }
 
     private fun filler(anyFistPresent: Boolean) = when {

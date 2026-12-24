@@ -143,6 +143,7 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechRamKind
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechSide
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechSortie
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechStandUp
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechTaunt
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechTellPart
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyVolleyWarmUp
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
@@ -443,7 +444,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
     private enum class WilyPhase3State {
         IDLE, ATTACK_TELL, PUNCH, RAM, SLAM, SLAM_PUNCH, DOUBLE_PUNCH, CUBES, CUBES_SLAM, MOUTH_ORBS,
-        PALM_EYE
+        PALM_EYE, TAUNT
     }
 
     private enum class WilyPhaseTransState { INIT, FLY_UP, PAUSE, POST_PAUSE, END }
@@ -1373,7 +1374,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     /** A sprite of a mech part: behind the tiles ([WilyMechPose.BODY_DRAW_VALUE]). */
     /**
      * A part of the mech. It stands in the room, so the moving ship's draw offset must not shift it, unless it
-     * [followsHead] in the sortie: the head is this boss's body.
+     * [followsHead] in the sortie and a taunt: the head is this boss's body.
      */
     private fun mechPartSprite(value: Int, followsHead: Boolean = false) =
         GameSprite(DrawingPriority(DrawingSection.BACKGROUND, value)).apply { usesBodyDrawOffset = followsHead }
@@ -1503,7 +1504,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         sprite.translate(offset.x, offset.y)
     }
 
-    /** Game px of the head away from its dock: zero but in the sortie ([WilyMechSortie]). */
+    /** Game px of the head away from its dock: zero but in the sortie ([WilyMechSortie]) and a taunt ([WilyMechTaunt]). */
     private fun headOffsetFromDock(out: Vector2): Vector2 {
         out.setZero()
         if (currentPhase != WilyFinalBossPhase.PHASE_3 || phaseTransitionHandler.active) return out
@@ -2084,8 +2085,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     }
 
     /**
-     * A barrel takes hits in the phase 2 and phase 3 fights (owner, 2026-12-22): in phase 3 docked, in the sortie, and
-     * with the jaw plate open or closed; not in a transition (the stand-up too), nor after the defeat.
+     * A barrel takes hits in the phase 2 and phase 3 fights (owner, 2026-12-22): in phase 3 docked, in the sortie, in a
+     * taunt, and with the jaw plate open or closed; not in a transition (the stand-up too), nor after the defeat.
      */
     fun capsuleBarrelsTakeHits() =
         (currentPhase == WilyFinalBossPhase.PHASE_2 || currentPhase == WilyFinalBossPhase.PHASE_3) &&
@@ -2504,7 +2505,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                             }
 
                             phase3Handler.breakFacing() -> phase3Handler.breakFace()
-                            targetPlayer.damaged -> "laugh"
+                            phase3Handler.taunting() || targetPlayer.damaged -> "laugh"
                             else -> "hover"
                         }
                     }
@@ -6482,6 +6483,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private var sortieClock = -1f
         private var sortieStartsLeft = true
 
+        /** Seconds into the taunt ([WilyMechTaunt]), or -1 while the plate drops before it and outside the card. */
+        private var tauntClock = -1f
+        private var megamanWasDamaged = false
+
         /** Seconds since the defeat, or -1 before it. */
         private var defeatClock = -1f
         private var fistsExploded = 0
@@ -6598,6 +6603,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             .transition(WilyPhase3State.ATTACK_TELL, WilyPhase3State.CUBES_SLAM) { card == WilyMechCard.CUBES_SLAM }
             .transition(WilyPhase3State.ATTACK_TELL, WilyPhase3State.MOUTH_ORBS) { card == WilyMechCard.MOUTH_ORBS }
             .transition(WilyPhase3State.ATTACK_TELL, WilyPhase3State.PALM_EYE) { card == WilyMechCard.PALM_EYE }
+            .transition(WilyPhase3State.ATTACK_TELL, WilyPhase3State.TAUNT) { card == WilyMechCard.TAUNT }
             .transition(WilyPhase3State.ATTACK_TELL, WilyPhase3State.PUNCH) { true }
             .transition(WilyPhase3State.PUNCH, WilyPhase3State.IDLE) { true }
             .transition(WilyPhase3State.RAM, WilyPhase3State.IDLE) { true }
@@ -6605,6 +6611,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             .transition(WilyPhase3State.CUBES_SLAM, WilyPhase3State.IDLE) { true }
             .transition(WilyPhase3State.MOUTH_ORBS, WilyPhase3State.IDLE) { true }
             .transition(WilyPhase3State.PALM_EYE, WilyPhase3State.IDLE) { true }
+            .transition(WilyPhase3State.TAUNT, WilyPhase3State.IDLE) { true }
             .transition(WilyPhase3State.SLAM, WilyPhase3State.IDLE) { true }
             .transition(WilyPhase3State.SLAM_PUNCH, WilyPhase3State.IDLE) { true }
             .transition(WilyPhase3State.DOUBLE_PUNCH, WilyPhase3State.IDLE) { true }
@@ -6742,6 +6749,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             damageLevel = pattern.stage.damageLevel
             clock = 0f
             defeatClock = -1f
+            megamanWasDamaged = false
             cardStarted = false
             clearPunchCard()
             clearAirAttacks()
@@ -6928,6 +6936,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             val phase3StateMachine =
                 stateMachines.get(WilyFinalBossPhase.PHASE_3) as StateMachine<WilyPhase3State>
 
+            updateGloat()
             updateFistReplacements(delta)
             forgetGoneCubes()
             updateCubePrinter(delta)
@@ -6953,7 +6962,18 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 WilyPhase3State.SLAM_PUNCH -> if (updateSlamPunchCard(delta)) phase3StateMachine.next()
                 WilyPhase3State.DOUBLE_PUNCH -> if (updateDoublePunchCard(delta)) phase3StateMachine.next()
                 WilyPhase3State.PALM_EYE -> if (updatePalmCard()) phase3StateMachine.next()
+                WilyPhase3State.TAUNT -> if (updateTauntCard(delta)) phase3StateMachine.next()
             }
+        }
+
+        /**
+         * A new hit on Mega Man makes the next card a taunt. Unlike the gloat of phase 2 it holds no attack that runs. A
+         * hit by the head in a taunt does not count.
+         */
+        private fun updateGloat() {
+            val megamanDamaged = targetPlayer.damaged
+            if (megamanDamaged && !megamanWasDamaged && !taunting()) pattern.gloatNext()
+            megamanWasDamaged = megamanDamaged
         }
 
         /**
@@ -6987,6 +7007,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             WilyMechCard.SLAM -> startSlamCard(toldFist, withPunch = false)
             WilyMechCard.SLAM_PUNCH -> startSlamCard(toldFist, withPunch = true)
             WilyMechCard.PALM_EYE -> startPalmCard(toldFist)
+            WilyMechCard.TAUNT -> startTauntCard()
         }
 
         /** The fist of [side] opens its hand at its own wall ([WilyMechPalm]); the other one moves away. */
@@ -7305,12 +7326,13 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 toldFist = side
             }
             val part = side?.tellPart() ?: when (next) {
-                WilyMechCard.CUBES, WilyMechCard.MOUTH_ORBS -> WilyMechTellPart.MOUTH
+                WilyMechCard.CUBES, WilyMechCard.MOUTH_ORBS, WilyMechCard.TAUNT -> WilyMechTellPart.MOUTH
                 else -> null
             }
             val cubes = next == WilyMechCard.CUBES
             if (cubes) startCubeTell()
-            if (next == WilyMechCard.MOUTH_ORBS && !leftFist.entering() && !rightFist.entering()) moveRestingFistsAway()
+            val opensHead = next == WilyMechCard.MOUTH_ORBS || next == WilyMechCard.TAUNT
+            if (opensHead && !leftFist.entering() && !rightFist.entering()) moveRestingFistsAway()
             val done = updatePartTell(
                 part = part,
                 delta = delta,
@@ -7701,6 +7723,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             headCardStarted = false
             punchChainsSortie = false
             sortieClock = -1f
+            tauntClock = -1f
         }
 
         /**
@@ -7795,8 +7818,65 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             setHeadFixtures()
         }
 
-        /** The head flies its sortie on the phase 1 thrusters: low in the shake and the sweep, higher out and back. */
+        /**
+         * The plate opens with no volley. The fists have moved away since the card's tell, as for the mouth orbs: they
+         * cover the walls and the line of fire to the head.
+         */
+        private fun startTauntCard(): Boolean {
+            moveRestingFistsAway()
+            jawPlate.open()
+            volleyFired = true
+            tauntClock = -1f
+            return true
+        }
+
+        /**
+         * The taunt: the plate drops and holds open while the head comes down, laughs and goes back up
+         * ([WilyMechTaunt]); then the plate closes. The head is open to shots the whole time. Returns true when the plate
+         * has closed; the fists then return.
+         */
+        private fun updateTauntCard(delta: Float): Boolean {
+            if (tauntClock < 0f) {
+                updateJawPlate(delta)
+                if (jawPlate.phase == WilyMechJawPlatePhase.OPEN) {
+                    tauntClock = 0f
+                    requestToPlaySound(SoundAsset.WILY_HEAD_LAUNCH_SOUND, false)
+                }
+            } else if (tauntClock < WilyMechTaunt.DURATION) {
+                tauntClock += delta
+                val dock = dockedBodyCenter(GameObjectPools.fetch(Vector2::class))
+                body.setCenter(
+                    WilyMechTaunt.center(
+                        time = tauntClock,
+                        dock = dock,
+                        out = GameObjectPools.fetch(Vector2::class)
+                    )
+                )
+                if (tauntClock >= WilyMechTaunt.DURATION) {
+                    body.setCenter(dock)
+                    requestToPlaySound(SoundAsset.WILY_HEAD_DOCK_SOUND, false)
+                    jawPlate.close()
+                }
+            } else updateJawPlate(delta)
+            setHeadFixtures()
+            if (jawPlate.phase != WilyMechJawPlatePhase.CLOSED) return false
+            tauntClock = -1f
+            returnMovedFists()
+            return true
+        }
+
+        fun taunting() =
+            stateMachines.get(WilyFinalBossPhase.PHASE_3).getCurrentElement() == WilyPhase3State.TAUNT
+
+        /**
+         * The head flies its sortie and its taunt on the phase 1 thrusters: low in the shake, the sweep, the way down and
+         * the laugh, higher on the way out of the sortie and on each way back.
+         */
         fun headThrusterCase() = when {
+            tauntClock >= 0f && tauntClock < WilyMechTaunt.DURATION ->
+                if (WilyMechTaunt.boosts(tauntClock)) WilyShipThrusterCase.HEAD_BOOST
+                else WilyShipThrusterCase.HEAD_HOVER
+
             sortieClock < 0f || sortieClock >= WilyMechSortie.DURATION -> WilyShipThrusterCase.NO_FLAMES
             WilyMechSortie.boosts(sortieClock) -> WilyShipThrusterCase.HEAD_BOOST
             else -> WilyShipThrusterCase.HEAD_HOVER
@@ -7836,8 +7916,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
         }
 
-        /** True while the plate is fully open: the only time the cannons show. */
-        fun cannonsShown() = jawPlate.phase == WilyMechJawPlatePhase.OPEN && !punchChainsSortie &&
+        /** True while the plate is fully open for a volley of the barrels: the only time the cannons show. */
+        fun cannonsShown() = jawPlate.phase == WilyMechJawPlatePhase.OPEN && !punchChainsSortie && !taunting() &&
             stateMachines.get(WilyFinalBossPhase.PHASE_3).getCurrentElement() != WilyPhase3State.MOUTH_ORBS
 
         fun volleyPending() = !volleyFired
