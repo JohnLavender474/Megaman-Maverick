@@ -27,6 +27,7 @@ private const val FAR_FLOOR_X = 3.5f
 private const val JUMP_CROUCH = 0.2f
 private const val BOTH_FEET_OVERHANG = 0.1f
 private const val PIT_WIDTH = 3f
+private const val PIT_TOO_WIDE_FOR_KICKS = 8f
 private const val PIT_RIM = 3f
 private const val PIT_FAR_PLAYER_X = 20f
 
@@ -183,9 +184,9 @@ class MetJumpTest : DescribeSpec({
         }
     }
 
-    describe("a helmetless Met in a pit 3 tiles wide and 2 deep") {
+    describe("a helmetless Met in a pit 2 tiles deep") {
 
-        fun pitWalls() {
+        fun pitWalls(pitWidth: Float) {
             rig.block(
                 x = -30f,
                 y = 1f,
@@ -193,14 +194,14 @@ class MetJumpTest : DescribeSpec({
                 height = PIT_RIM - 1f
             )
             rig.block(
-                x = PIT_WIDTH,
+                x = pitWidth,
                 y = 1f,
                 width = 27f,
                 height = PIT_RIM - 1f
             )
         }
 
-        fun helmetlessMetInPit(): Met {
+        fun helmetlessMetInPit(pitWidth: Float): Met {
             rig.block(
                 x = -30f,
                 y = -2f,
@@ -212,7 +213,7 @@ class MetJumpTest : DescribeSpec({
                 y = PIT_RIM
             )
             val met = rig.met(
-                x = PIT_WIDTH / 2f,
+                x = pitWidth / 2f,
                 y = 1f,
                 Met.RUNNING_ALLOWED to false
             )
@@ -227,13 +228,13 @@ class MetJumpTest : DescribeSpec({
             rig.ticks(0.1f)
             rig.hitHelmet(helmet)
             withClue("the walls rise while the Met is stunned, so no shot hits them") { met.key() shouldBe "Stunned" }
-            pitWalls()
+            pitWalls(pitWidth)
             rig.ticksUntil(2f) { met.key() in DESPERATE_KEYS } shouldBe true
             return met
         }
 
-        it("jumps out to the player on the rim within 3 s, in NoHelmetJump, and lands on the rim") {
-            val met = helmetlessMetInPit()
+        it("3 tiles wide: jumps out to the player on the rim within 3 s, in NoHelmetJump, and lands on the rim") {
+            val met = helmetlessMetInPit(PIT_WIDTH)
             rig.placePlayer(
                 x = 4.5f,
                 y = PIT_RIM
@@ -249,8 +250,8 @@ class MetJumpTest : DescribeSpec({
             }
         }
 
-        it("shows no NoHelmetRun frame against the wall, through a pause and the next run, with the player far away") {
-            val met = helmetlessMetInPit()
+        it("8 tiles wide, which no kick leaves: shows no NoHelmetRun frame against the wall, through a pause and the next run, with the player far away") {
+            val met = helmetlessMetInPit(PIT_TOO_WIDE_FOR_KICKS)
             rig.ticksUntil(3f) { met.key() == "NoHelmetStand" } shouldBe true
             val keys = rig.keysUntil(
                 met = met,
