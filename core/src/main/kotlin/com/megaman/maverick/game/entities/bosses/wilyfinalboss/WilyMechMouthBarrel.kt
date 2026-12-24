@@ -1,13 +1,16 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 /**
- * The pellet barrel of the phase 3 mech: a wide slot muzzle on a block that rides on the jaw plate, behind its teeth.
- * It rises out of the open plate for a mouth pattern ([WilyMechMouthOrbs]), locks its lugs on the plate's rails, and
- * sinks back when the last orb is out. The middle of its slot is the mouth, where the glow sits and every orb spawns;
+ * The barrel in the mouth of the phase 3 mech: a wide slot muzzle on a block that rides on the jaw plate, behind its
+ * teeth. It rises out of the open plate for a mouth pattern ([WilyMechMouthOrbs]), locks its lugs on the plate's rails,
+ * and sinks back when the last orb is out. It also rises out of the parted plate to print the cubes
+ * ([WilyMechCubePrinter]). The middle of its slot is the mouth, where the glow sits and every orb spawns;
  * the slot is as wide as the glow and faces the room, so it does not turn for any angle.
  *
- * It only draws: it has no fixture, and it changes no clock of the plate or of the pattern. Its top stays under the
- * head's damageable box but for 3 art px of the skirt, and the cockpit stays in view.
+ * It only draws, and it changes no clock of the plate or of the pattern. On the open plate its top
+ * stays under the head's damageable box but for 3 art px of the skirt, and the cockpit stays in view. On the parted plate
+ * it covers the console, and Dr. Wily stays in view; there the boss puts a shield on it
+ * ([WilyCapsuleHitShapes.placeMouthBarrelShield]), and he takes damage over it.
  */
 class WilyMechMouthBarrel {
 
@@ -19,10 +22,14 @@ class WilyMechMouthBarrel {
 
         /**
          * The cell's top left when the barrel is locked on the open plate, in art px of the standing mech
-         * ([WilyMechPose]): the middle of the slot (cell 24, 7) is then the mouth (128, 98).
+         * ([WilyMechPose]): the middle of the slot is then the mouth (128, 98).
          */
         const val CELL_X = 104
         const val CELL_Y = 91
+
+        /** The middle of the slot in the cell. */
+        const val SLOT_X = 24
+        const val SLOT_Y = 7
 
         /** Frames: lugs in while it moves, lugs out; the slot dark, warming, hot before a shot, white at the shot. */
         const val MOVING_FRAME = 0
@@ -51,9 +58,10 @@ class WilyMechMouthBarrel {
         const val STOW_DELAY = 0.1f
 
         /**
-         * True while the barrel is to be out: a pattern is set that has orbs left (or just fired its last), and the
-         * [plate] is down far enough to leave the head open. The cube printer, the barrel orbs of the punch and plate
-         * and the sortie set no pattern, so they show no barrel.
+         * True while the barrel is to be out for a pattern: one is set that has orbs left (or just fired its last), and the
+         * [plate] is down far enough to leave the head open. The barrel orbs of the punch and plate and the sortie
+         * set no pattern, so they show no barrel; the cube printer asks for it itself
+         * ([WilyMechCubePrinter.barrelWanted]).
          */
         fun wanted(plate: WilyMechJawPlate, orbs: WilyMechMouthOrbs) = !orbs.spent(STOW_DELAY) &&
             (plate.phase == WilyMechJawPlatePhase.DROP || plate.phase == WilyMechJawPlatePhase.OPEN) &&
@@ -107,5 +115,13 @@ class WilyMechMouthBarrel {
 
         timeSinceShot < COOL_DUR -> CHARGE_FRAME
         else -> LOCKED_FRAME
+    }
+
+    /** The frame for the light of the cube printer ([WilyMechCubePrinter.glow]; 0 in a freeze and at the defeat). */
+    fun printFrame(glow: Float) = when {
+        !locked -> MOVING_FRAME
+        glow <= 0f -> LOCKED_FRAME
+        glow < 0.5f -> CHARGE_FRAME
+        else -> HOT_FRAME
     }
 }

@@ -7,20 +7,20 @@ import com.maverick.game.engine.drawables.sprites.GameSprite
 import kotlin.math.roundToInt
 
 /**
- * The light in the slit of the parted jaw plate ([WilyMechCubePrinter]): a lens with an orange and white
- * core in broken red rows, which grows out from the emitter. The plate draws over it, so the light shows between its teeth. The sprite's position is
- * the emitter.
+ * The light in the slot of the mouth barrel while it prints cubes ([WilyMechCubePrinter]): a lens with an orange and
+ * white core in broken red rows, which grows out from the emitter. It is no higher than the barrel, so none of it falls
+ * on Dr. Wily. It draws over the barrel and under the plate. The sprite's position is the emitter.
  */
 class WilyMechPrinterGlowSprite(priority: DrawingPriority, private val white: TextureRegion) : GameSprite(priority) {
 
     companion object {
         /** Art px at full glow. */
-        private const val RED_HALF_WIDTH = 28
-        private const val RED_HALF_HEIGHT = 9
-        private const val ORANGE_HALF_WIDTH = 17
-        private const val ORANGE_HALF_HEIGHT = 4
+        private const val RED_HALF_WIDTH = 22
+        private const val RED_HALF_HEIGHT = 6
+        private const val ORANGE_HALF_WIDTH = 15
+        private const val ORANGE_HALF_HEIGHT = 3
         private const val WHITE_HALF_WIDTH = 12
-        private const val WHITE_HALF_HEIGHT = 2
+        private const val WHITE_HALF_HEIGHT = 1
         private const val FLICKER_FRAMES = 3
     }
 

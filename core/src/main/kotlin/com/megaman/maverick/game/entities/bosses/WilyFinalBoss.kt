@@ -197,6 +197,7 @@ import com.megaman.maverick.game.world.body.*
 import com.megaman.maverick.game.world.body.getCenter
 import kotlin.math.abs
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedEntity, IFreezableEntity {
 
@@ -1530,7 +1531,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         white = regions[SCREEN_FLASH_REGION]
     ).apply { usesBodyDrawOffset = false }
 
-    /** The light in the slit of the parted jaw plate before and while the mouth prints cubes. */
+    /** The light in the slot of the mouth barrel before and while it prints cubes. */
     private fun placePrinterGlow(sprite: WilyMechPrinterGlowSprite) {
         val glow = phase3Handler.cubePrinter.glow
         sprite.hidden = glow <= 0f || defeated || frozen
@@ -1573,13 +1574,17 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         sprite.setAlpha(alpha)
     }
 
-    /** The pellet barrel behind the teeth of the open plate ([WilyMechMouthBarrel]); a freeze holds it dark. */
+    /** The barrel behind the teeth of the open or parted plate ([WilyMechMouthBarrel]); a freeze holds it dark. */
     private fun placeMouthBarrel(sprite: GameSprite) {
         val barrel = phase3Handler.mouthBarrel
         sprite.hidden = currentPhase != WilyFinalBossPhase.PHASE_3 || !barrel.shown
         if (sprite.hidden) return
-        val warmUpTime = if (frozen || defeated) WilyVolleyWarmUp.NONE else phase3Handler.mouthWarmUpTime()
-        sprite.setRegion(mouthBarrelFrames[barrel.frame(warmUpTime)])
+        val dark = frozen || defeated
+        val printer = phase3Handler.cubePrinter
+        val frame = if (printer.phase == WilyMechCubePrinterPhase.OFF)
+            barrel.frame(if (dark) WilyVolleyWarmUp.NONE else phase3Handler.mouthWarmUpTime())
+        else barrel.printFrame(if (dark) 0f else printer.glow)
+        sprite.setRegion(mouthBarrelFrames[frame])
         placeMechPart(
             sprite = sprite,
             x = WilyMechMouthBarrel.CELL_X,
@@ -6532,8 +6537,17 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         val jawPlate = WilyMechJawPlate()
 
-        /** The shield boxes of the jaw plate, which move with it ([placePlateShields]). */
+        /** The shield boxes of the jaw plate, which move with it ([placePlateFixtures]). */
         private val plateShields = Array<IFixture>()
+
+        /** The box that takes damage on the head: the enclosure, or its part over the mouth barrel in the cube print. */
+        private lateinit var headDamageable: Fixture
+
+        /** The mouth barrel bounces shots only in the cube print, where it covers the head's lower part. */
+        private lateinit var mouthBarrelShield: Fixture
+
+        /** The contact damagers of the drawn jaw plate, one per shield box; the cap's one stays off. */
+        private val plateDamagers = Array<IFixture>()
 
         /** Shields over the enclosure and the skirt: on in the stand-up until the jaw plate shuts over Dr. Wily. */
         private val uncoveredCapsuleShields = Array<IFixture>()
@@ -6682,7 +6696,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         )
         private var mouthCards = 0
 
-        /** The barrel that the mouth orbs leave from; it only draws. */
+        /** The barrel that the mouth orbs and the light of the cube printer leave from; it only draws. */
         val mouthBarrel = WilyMechMouthBarrel()
 
         private val startDealtCard: (WilyMechCard) -> Boolean = {
@@ -6830,10 +6844,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         /**
-         * Only while the plate is closed: a side that is open when the head window starts stays open until its end, and
-         * no hole joins a volley that charges.
+         * Only while the plate is closed and not parted for the cubes: a side that is open when the head window starts
+         * stays open until its end, and no hole joins a volley that charges.
          */
-        fun barrelsMayRespawn() = jawPlate.phase == WilyMechJawPlatePhase.CLOSED
+        fun barrelsMayRespawn() = jawPlate.phase == WilyMechJawPlatePhase.CLOSED && !jawPlate.openForPrint
 
         private fun firesFromBarrel() = !phase2Handler.barrelBroken(-1) || !phase2Handler.barrelBroken(1) ||
             !phase2Handler.barrelBroken(0)
@@ -6959,12 +6973,25 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             )
             damageable.offsetFromBodyAttachment.y = -0.25f * ConstVals.PPM
             body.addFixture(damageable)
+            headDamageable = damageable
             damageable.drawingColor = Color.PURPLE
             debugShapes.add { damageable }
+
+            val barrelShield = Fixture(
+                body = body,
+                type = FixtureType.SHIELD,
+                rawShape = GameRectangle()
+            )
+            barrelShield.setActive(false)
+            body.addFixture(barrelShield)
+            mouthBarrelShield = barrelShield
+            barrelShield.drawingColor = Color.CYAN
+            debugShapes.add { if (barrelShield.isActive()) barrelShield else null }
 
             val frameAboveBody = SHIP_DRAW_ABOVE_BODY * ConstVals.PPM
 
             plateShields.clear()
+            plateDamagers.clear()
             uncoveredCapsuleShields.clear()
             chinShields.clear()
             headFlameDamagers.clear()
@@ -7027,6 +7054,23 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 plateShields.add(plateShield)
                 plateShield.drawingColor = Color.CYAN
                 debugShapes.add { if (plateShield.isActive()) plateShield else null }
+
+                val damagerBox = GameRectangle()
+                val plateDamager = Fixture(
+                    body = body,
+                    type = FixtureType.DAMAGER,
+                    rawShape = damagerBox
+                )
+                WilyCapsuleHitShapes.placeJawPlateDamager(
+                    index = index,
+                    drop = 0,
+                    frameAboveBody = frameAboveBody,
+                    box = damagerBox,
+                    offset = plateDamager.offsetFromBodyAttachment
+                )
+                body.addFixture(plateDamager)
+                plateDamagers.add(plateDamager)
+                debugShapes.add { if (plateDamager.isActive()) plateDamager else null }
             }
 
             for (index in 0 until WilyCapsuleHitShapes.skullShieldCount) {
@@ -7108,7 +7152,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         fun update(delta: Float) {
             clock += delta
-            mouthBarrel.update(delta, WilyMechMouthBarrel.wanted(jawPlate, mouthOrbs))
+            mouthBarrel.update(
+                delta = delta,
+                wanted = cubePrinter.barrelWanted || WilyMechMouthBarrel.wanted(jawPlate, mouthOrbs)
+            )
             timeSinceVolley += delta
             breakFaceTimer.update(delta)
             if (!leftOrb.waitsToLaunch()) leftOrb = null
@@ -7838,7 +7885,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             )
         }
 
-        /** The cubes break where they are (one still queued or in print goes at once), and the mouth stops. */
+        /**
+         * The cubes break where they are (one still queued or in print goes at once), and the mouth stops. A plate parted for
+         * the print stays as it is: at the defeat Dr. Wily is in view, and a reset closes the plate itself.
+         */
         private fun clearAirAttacks() {
             for (i in 0 until cubes.size) {
                 val cube = cubes[i]
@@ -7854,7 +7904,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             slamCubesOrdered = false
             damageBlastsLeft = 0
             cubePrinter.reset()
-            jawPlate.partedFrame = cubePrinter.plateFrame
             mouthOrbs.stop()
             mouthCards = 0
         }
@@ -8120,14 +8169,16 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             body.forEachFixture { fixture ->
                 when {
                     fixture.getType() == FixtureType.DAMAGEABLE -> fixture.setActive(headOpen)
-                    plateShields.contains(fixture, true) || headFlameDamagers.contains(fixture, true) ->
+                    plateShields.contains(fixture, true) || plateDamagers.contains(fixture, true) ||
+                        headFlameDamagers.contains(fixture, true) || fixture === mouthBarrelShield ->
                         fixture.setActive(false)
                     uncoveredCapsuleShields.contains(fixture, true) ->
                         fixture.setActive(chinShields.contains(fixture, true))
                     else -> fixture.setActive(true)
                 }
             }
-            placePlateShields(headOpen)
+            placePrintFixtures()
+            placePlateFixtures(headOpen)
             val thrusters = selectShipThrusters()
             placeHeadFlameDamagers(
                 flame = thrusters.leftPod,
@@ -8140,25 +8191,77 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         /**
-         * Puts the plate's shields on the drawn plate, which stays at the dock: while the head is away from there they are
-         * off, so that the plate never protects it.
+         * Fits the head's damageable box to what shows of Dr. Wily: in the cube print it ends over the mouth barrel, which
+         * then has its shield.
          */
-        private fun placePlateShields(headOpen: Boolean) {
+        private fun placePrintFixtures() {
+            val frameAboveBody = SHIP_DRAW_ABOVE_BODY * ConstVals.PPM
+            val barrelDrop = if (mouthBarrel.shown) mouthBarrel.dropOn(jawPlate.frame) else null
+            WilyCapsuleHitShapes.placeHeadDamageable(
+                openForPrint = jawPlate.openForPrint,
+                plateFrame = jawPlate.frame,
+                barrelDrop = barrelDrop,
+                frameAboveBody = frameAboveBody,
+                box = headDamageable.rawShape as GameRectangle,
+                offset = headDamageable.offsetFromBodyAttachment
+            )
+            if (!jawPlate.openForPrint || barrelDrop == null) return
+            WilyCapsuleHitShapes.placeMouthBarrelShield(
+                barrelDrop = barrelDrop,
+                frameAboveBody = frameAboveBody,
+                box = mouthBarrelShield.rawShape as GameRectangle,
+                offset = mouthBarrelShield.offsetFromBodyAttachment
+            )
+            mouthBarrelShield.setActive(true)
+        }
+
+        /**
+         * Puts the plate's shields and damagers on the drawn plate, which stays at the dock while the head flies. Off
+         * its dock the head can hang level with the plate or in front of it: the shields then leave the rows of the
+         * shots at the head free, and only the damagers cover the whole plate.
+         */
+        private fun placePlateFixtures(headOpen: Boolean) {
+            val px = ConstVals.GAME_PX_PER_NES_PX
             val dockFromBody = dockedBodyCenter(GameObjectPools.fetch(Vector2::class)).sub(body.getCenter())
-            if (dockFromBody.len() > Phase3ConstVals.DOCKED_REACH * ConstVals.GAME_PX_PER_NES_PX) return
+            val docked = dockFromBody.len() <= Phase3ConstVals.DOCKED_REACH * px
+            val frameAboveBody = SHIP_DRAW_ABOVE_BODY * ConstVals.PPM
             val drop = WilyMechJawPlate.dropOf(jawPlate.frame)
             for (index in 0 until plateShields.size) {
                 val shield = plateShields[index] as Fixture
-                WilyCapsuleHitShapes.placeJawPlateShield(
+                val box = shield.rawShape as GameRectangle
+                val on = if (docked) {
+                    WilyCapsuleHitShapes.placeJawPlateShield(
+                        index = index,
+                        drop = drop,
+                        headOpen = headOpen && !jawPlate.openForPrint,
+                        frameAboveBody = frameAboveBody,
+                        box = box,
+                        offset = shield.offsetFromBodyAttachment
+                    )
+                    !headOpen || index != WilyCapsuleHitShapes.JAW_PLATE_CAP
+                } else WilyCapsuleHitShapes.placeJawPlateShieldBesideHead(
                     index = index,
                     drop = drop,
-                    headOpen = headOpen,
-                    frameAboveBody = SHIP_DRAW_ABOVE_BODY * ConstVals.PPM,
-                    box = shield.rawShape as GameRectangle,
+                    headDrop = (dockFromBody.y / px).roundToInt(),
+                    frameAboveBody = frameAboveBody,
+                    box = box,
                     offset = shield.offsetFromBodyAttachment
                 )
                 shield.offsetFromBodyAttachment.add(dockFromBody)
-                shield.setActive(!headOpen || index != WilyCapsuleHitShapes.JAW_PLATE_CAP)
+                shield.setActive(on)
+            }
+            for (index in 0 until plateDamagers.size) {
+                if (index == WilyCapsuleHitShapes.JAW_PLATE_CAP) continue
+                val damager = plateDamagers[index] as Fixture
+                WilyCapsuleHitShapes.placeJawPlateDamager(
+                    index = index,
+                    drop = drop,
+                    frameAboveBody = frameAboveBody,
+                    box = damager.rawShape as GameRectangle,
+                    offset = damager.offsetFromBodyAttachment
+                )
+                damager.offsetFromBodyAttachment.add(dockFromBody)
+                damager.setActive(true)
             }
         }
 
@@ -8190,7 +8293,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             body.forEachFixture { fixture ->
                 when {
                     plateShields.contains(fixture, true) -> fixture.setActive(plateShut)
-                    headFlameDamagers.contains(fixture, true) -> fixture.setActive(false)
+                    plateDamagers.contains(fixture, true) -> fixture.setActive(
+                        plateShut && fixture !== plateDamagers[WilyCapsuleHitShapes.JAW_PLATE_CAP]
+                    )
+                    headFlameDamagers.contains(fixture, true) || fixture === mouthBarrelShield ->
+                        fixture.setActive(false)
                     uncoveredCapsuleShields.contains(fixture, true) -> fixture.setActive(!plateShut)
                     else -> fixture.setActive(
                         fixture.getType() == FixtureType.SHIELD || fixture.getType() == FixtureType.DAMAGER
