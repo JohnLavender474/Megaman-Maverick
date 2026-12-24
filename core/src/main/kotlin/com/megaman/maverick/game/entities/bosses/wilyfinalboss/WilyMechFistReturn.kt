@@ -12,7 +12,7 @@ import kotlin.math.abs
 class WilyMechFistReturn {
 
     companion object {
-        /** Art px per second at its fastest: a return across the room takes as long as at a steady 10 tiles per second. */
+        /** Art px per second at its fastest: a return across the room takes about 1.25 s. */
         private const val SPEED = 13.5f * ConstVals.PPM / ConstVals.GAME_PX_PER_NES_PX
 
         /** The corner is rounded from this many art px before it to as many after it. */

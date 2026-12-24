@@ -32,8 +32,8 @@ object WilyMechFistCurves {
     private const val IMPACT_ART_PX = 3f
     private const val IMPACT_DUR = 0.12f
 
-    /** A return speeds up, cruises and slows down. */
-    private const val RETURN_SPEED_UP_DUR = 0.2f
+    /** A return speeds up, cruises and slows down; the slow start leaves time to get out of its way. */
+    private const val RETURN_SPEED_UP_DUR = 0.4f
     private const val RETURN_SLOW_DOWN_DUR = 0.35f
 
     fun hover(time: Float) = HOVER_ART_PX * smooth(time / HOVER_EASE_DUR) *

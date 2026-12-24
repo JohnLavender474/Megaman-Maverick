@@ -132,6 +132,11 @@ enum class WilyMechFistState {
  * in its palm is the only part of a fist that takes damage, while its shutter is open. The upright hand is blue: its
  * flame hurts, its metal does not, and it is no block, so that nobody is wedged behind it.
  *
+ * A ghost of the fist, pale blue and see-through, shows where it goes next, before it leaves and until it is there
+ * ([findNextPlace]): the place where a flight ends, once its aim is locked, and the place of each other move. The ghost
+ * touches nobody. A fist that changes its place with no attack first rattles for [moveTellDuration], then starts slowly;
+ * it hurts on the way as any blue fist does.
+ *
  * The top of a stuck side fist stays a platform ([WilyMechFistTop]). No platform is drawn. A down fist is stood on only
  * while it is [solid].
  *
@@ -148,6 +153,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         const val ROCKET_GLOW = "rocket_glow"
         const val FLAME = "flame"
         const val AURA = "red_aura"
+        const val NEXT_PLACE_GHOST = "next_place_ghost"
         const val PALM_EYE = "palm_eye"
         private const val PALM_EYE_DAMAGE = "palm_eye_damage"
         private const val PALM_EYE_TOP = "palm_eye_top"
@@ -167,7 +173,27 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
         private const val DAMAGE_BLINK_INTERVAL = 0.05f
 
-        private const val MOVE_AWAY_DUR = 0.5f
+        /**
+         * The warning of a move that is no attack: the fist rattles in place, with the ghost at its next place. With
+         * [MOVE_AWAY_DUR] it is no longer than the tell of the mouth and the opening of the plate, so that the walls are
+         * free when the head opens.
+         */
+        private const val MOVE_TELL_DUR = 0.3f
+        private const val MOVE_TELL_DUR_HARD = 0.2f
+        private const val MOVE_AWAY_DUR = 0.6f
+
+        /** A fist that tracks or lines up reaches its speed over this many seconds. */
+        private const val FOLLOW_SPEED_UP_DUR = 0.25f
+
+        /** The ghost of a stuck fist's way home shows this long before it pulls out, or from its release if later. */
+        private const val HOME_GHOST_LEAD = 0.7f
+
+        /** The ghost goes when the fist is this near to it, in art px. */
+        private const val GHOST_MIN_DISTANCE = 3f
+        private const val GHOST_BLINK_INTERVAL = 0.12f
+        private const val GHOST_ALPHA = 0.6f
+        private const val GHOST_ALPHA_DIM = 0.35f
+        private val GHOST_COLOR = Color.valueOf("8CD8FF")
 
         /** Each hold includes the final red ignition. Longer warnings risk an early jump landing back on the fist. */
         const val TELL_DUR = 0.6f + WilyMechFistCurves.IGNITE_LEAD
@@ -314,6 +340,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private val pieceRows = TextureRegion()
 
         fun holdDuration(hardMode: Boolean) = if (hardMode) TELL_DUR_HARD else TELL_DUR
+
+        private fun moveTellDuration(hardMode: Boolean) = if (hardMode) MOVE_TELL_DUR_HARD else MOVE_TELL_DUR
     }
 
     override var owner: WilyFinalBoss? = null
@@ -360,7 +388,14 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private val course = Vector2()
     private val flightEnd = Vector2()
     private val returnPath = WilyMechFistReturn()
-    private var returnDelay = 0f
+
+    /** Seconds in [state] before the fist leaves its place, in the states of a move that is no attack. */
+    private var moveDelay = 0f
+
+    /** Where the ghost shows, while [nextPlaceKnown]. */
+    private val nextPlace = Vector2()
+    private var nextPose = WilyMechFistPose.SIDE
+    private var nextPlaceKnown = false
     private val smoke = WilyMechFistSmoke()
     private val room = GameRectangle()
     private val stateTimer = Timer()
@@ -606,6 +641,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         holdsStuck = false
         turnLeft = 0f
         climbsInReturn = false
+        moveDelay = 0f
+        nextPlaceKnown = false
         clock = 0f
         redTime = 0f
         lane = WilyMechFistLane.HIGH
@@ -708,6 +745,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         this.holdsStuck = holdsStuck
         turnTo(WilyMechFistPose.DOWN)
         startAim()
+        moveDelay = moveTellDuration(services.gameState.hardMode)
         goTo(
             state = WilyMechFistState.RISE_TRACK,
             duration = RISE_TRACK_DUR
@@ -725,9 +763,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         ramStuckDuration = stuckDuration
         ram.start(kind)
         startAim()
+        moveDelay = moveTellDuration(services.gameState.hardMode)
         goTo(
             state = WilyMechFistState.LINE_UP,
-            duration = WilyMechFistRam.LINE_UP_DUR
+            duration = moveDelay + WilyMechFistRam.LINE_UP_DUR
         )
     }
 
@@ -758,9 +797,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     fun moveAway() {
         check(state == WilyMechFistState.REST) { "$TAG: moveAway() in state $state" }
         moveFrom.set(center)
+        moveDelay = moveTellDuration(services.gameState.hardMode)
         goTo(
             state = WilyMechFistState.MOVE_AWAY,
-            duration = MOVE_AWAY_DUR
+            duration = moveDelay + MOVE_AWAY_DUR
         )
     }
 
@@ -810,6 +850,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 easeFromTo(
                     x = mirrorX(WilyMechFistMotion.MOVE_AWAY_X),
                     y = WilyMechFistMotion.MOVE_AWAY_Y,
+                    delay = moveDelay,
                     duration = MOVE_AWAY_DUR,
                     out = center
                 )
@@ -820,6 +861,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 easeFromTo(
                     x = mirrorX(WilyMechFistMotion.LAUNCH_X),
                     y = WilyMechFistMotion.laneCenterY(lane),
+                    delay = 0f,
                     duration = LANE_MOVE_DUR,
                     out = aim
                 )
@@ -839,7 +881,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             WilyMechFistState.RISE_TRACK -> {
                 aimPlace.set(trackX(), WilyMechFistMotion.slamTrackCenterY())
                 followAimPlace(
-                    tilesPerSecond = TRACK_SPEED,
+                    tilesPerSecond = TRACK_SPEED * followSpeedRatio(),
                     delta = delta
                 )
                 center.set(aim)
@@ -897,9 +939,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 if (!holdsStuck && stateTimer.isFinished()) startReturn()
             }
 
-            WilyMechFistState.RETURN -> if (stateTime > returnDelay) {
+            WilyMechFistState.RETURN -> if (stateTime > moveDelay) {
                 val arrived = returnPath.placeAt(
-                    time = stateTime - returnDelay,
+                    time = stateTime - moveDelay,
                     out = center
                 )
                 if (arrived) {
@@ -911,6 +953,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
             WilyMechFistState.PALM -> updatePalmAttack(delta)
         }
+        nextPlaceKnown = findNextPlace()
         placeBody()
         applyFixtures()
     }
@@ -1028,8 +1071,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         stateTimer.resetDuration(duration)
     }
 
-    private fun easeFromTo(x: Float, y: Float, duration: Float, out: Vector2) {
-        val t = Interpolation.smooth.apply((stateTime / duration).coerceAtMost(1f))
+    private fun easeFromTo(x: Float, y: Float, delay: Float, duration: Float, out: Vector2) {
+        val t = Interpolation.smooth.apply(((stateTime - delay) / duration).coerceIn(0f, 1f))
         out.set(moveFrom.x + (x - moveFrom.x) * t, moveFrom.y + (y - moveFrom.y) * t)
     }
 
@@ -1057,7 +1100,59 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         delta = delta
     )
 
+    /** The share of its speed that a fist that tracks or lines up has: none in its warning, then it speeds up. */
+    private fun followSpeedRatio() =
+        Interpolation.smooth.apply(((stateTime - moveDelay) / FOLLOW_SPEED_UP_DUR).coerceIn(0f, 1f))
+
     private fun holdTimeLeft() = stateTimer.duration - stateTimer.time
+
+    /** Puts where the fist goes next in [nextPlace] and [nextPose]; false while it stays, or is as good as there. */
+    private fun findNextPlace(): Boolean {
+        nextPose = pose
+        when (state) {
+            WilyMechFistState.MOVE_AWAY ->
+                nextPlace.set(mirrorX(WilyMechFistMotion.MOVE_AWAY_X), WilyMechFistMotion.MOVE_AWAY_Y)
+
+            WilyMechFistState.RISE_TRACK, WilyMechFistState.LINE_UP -> nextPlace.set(aimPlace)
+
+            WilyMechFistState.TELL ->
+                nextPlace.set(mirrorX(WilyMechFistMotion.STUCK_CENTER_X), WilyMechFistMotion.laneCenterY(lane))
+
+            WilyMechFistState.HOLD ->
+                nextPlace.set(aimPlace.x, WilyMechFistMotion.slamStuckCenterY(floorTopUnder(aimPlace.x)))
+
+            WilyMechFistState.RAM_HOLD -> nextPlace.set(ram.end)
+            WilyMechFistState.FLY, WilyMechFistState.SLAM, WilyMechFistState.RAM -> nextPlace.set(flightEnd)
+
+            WilyMechFistState.STUCK -> {
+                if (holdsStuck || holdTimeLeft() > HOME_GHOST_LEAD) return false
+                setNextPlaceToRest()
+            }
+
+            WilyMechFistState.RETURN -> setNextPlaceToRest()
+
+            WilyMechFistState.PALM -> when {
+                palm.beat <= WilyMechPalmBeat.FLY_OUT -> {
+                    palm.hoverPlace(
+                        side = side,
+                        out = nextPlace
+                    )
+                    nextPose = WilyMechFistPose.UPRIGHT
+                }
+
+                palm.beat >= WilyMechPalmBeat.CLOSE -> setNextPlaceToRest()
+                else -> return false
+            }
+
+            else -> return false
+        }
+        return nextPose != pose || nextPlace.dst(center) > GHOST_MIN_DISTANCE
+    }
+
+    private fun setNextPlaceToRest() {
+        nextPlace.set(restX(), WilyMechFistMotion.REST_Y)
+        nextPose = WilyMechFistPose.SIDE
+    }
 
     /** The fist at its aim, pulled back from its course as the hold runs out. */
     private fun windUp() {
@@ -1131,7 +1226,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         )
         aimPlace.set(place)
         followAimPlace(
-            tilesPerSecond = WilyMechFistRam.LINE_UP_SPEED,
+            tilesPerSecond = WilyMechFistRam.LINE_UP_SPEED * followSpeedRatio(),
             delta = delta
         )
         center.set(aim)
@@ -1319,16 +1414,23 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
      * The return is in the side pose, from wherever the fist is. A down fist first turns from down to side in place
      * ([TURN_DUR]): the side picture blinks, no glow shows, and the fist is not solid until it has turned.
      * A stuck fist pulls out with a scrape, the last step of the hit's shake, and a smaller burst of dust and chunks;
-     * its rubble breaks up and leaves a crack mark that fades.
+     * its rubble breaks up and leaves a crack mark that fades. A fist that moved away warns first ([moveTellDuration]);
+     * a stuck one has rattled, and the ghost has shown as the open hand closed.
      */
     private fun startReturn() {
+        moveDelay = when {
+            state == WilyMechFistState.MOVE_AWAY || state == WilyMechFistState.AWAY ->
+                moveTellDuration(services.gameState.hardMode)
+
+            pose == WilyMechFistPose.DOWN -> TURN_DUR
+            else -> 0f
+        }
         if (state == WilyMechFistState.STUCK) {
             center.set(flightEnd)
             rubble!!.impact.pullOut()
             shakeFromHit(firstStep = HIT_SHAKE_STEPS.size - 1)
             services.audio.playSound(SoundAsset.WILY_FIST_PULL_OUT_SOUND, false)
         }
-        returnDelay = if (pose == WilyMechFistPose.DOWN) TURN_DUR else 0f
         turnTo(WilyMechFistPose.SIDE)
         returnPath.start(
             from = center,
@@ -1659,7 +1761,13 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     }
 
     /** The fist cell's top left in art px, for the fist's center and pose. */
-    private fun cellTopLeft(out: Vector2): Vector2 = when (pose) {
+    private fun cellTopLeft(out: Vector2) = cellTopLeft(
+        center = center,
+        pose = pose,
+        out = out
+    )
+
+    private fun cellTopLeft(center: Vector2, pose: WilyMechFistPose, out: Vector2): Vector2 = when (pose) {
         WilyMechFistPose.SIDE -> out.set(
             center.x - WilyMechFistMotion.SIDE_CENTER_IN_CELL_X,
             center.y - WilyMechFistMotion.SIDE_CENTER_IN_CELL_Y
@@ -1696,6 +1804,12 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         val builder = SpritesComponentBuilder()
             .sprite(TAG, GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.FIST_DRAW_VALUE)))
             .preProcess { _, sprite -> placeFist(sprite) }
+            .sprite(
+                NEXT_PLACE_GHOST,
+                GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.FIST_GHOST_DRAW_VALUE))
+                    .apply { usesBodyDrawOffset = false }
+            )
+            .preProcess { _, sprite -> placeNextPlaceGhost(sprite) }
             .sprite(
                 ROCKET_GLOW,
                 GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.FIST_PARTS_DRAW_VALUE))
@@ -1928,6 +2042,35 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         sprite.hidden = lightFrame == WilyMechPose.LYING_SILHOUETTE_FRAME || damageBlinkHides() || piecesShown()
     }
 
+    /** The bright frame of the fist in a pale blue, half clear, at the place where the fist goes next. */
+    private fun placeNextPlaceGhost(sprite: GameSprite) {
+        sprite.hidden = !nextPlaceKnown
+        if (sprite.hidden) return
+        sprite.setRegion(
+            when (nextPose) {
+                WilyMechFistPose.SIDE -> sideTellFrames[1]
+                WilyMechFistPose.DOWN -> downTellFrames[1]
+                WilyMechFistPose.UPRIGHT -> palmOpenFrames[0]
+            }
+        )
+        val cell = cellTopLeft(
+            center = nextPlace,
+            pose = nextPose,
+            out = GameObjectPools.fetch(Vector2::class)
+        )
+        placeArt(
+            sprite = sprite,
+            artX = cell.x,
+            artY = cell.y,
+            width = sprite.regionWidth,
+            height = sprite.regionHeight
+        )
+        sprite.setFlip(nextPose != WilyMechFistPose.DOWN && side == WilyMechSide.RIGHT, false)
+        val dim = (clock / GHOST_BLINK_INTERVAL).toInt() % 2 == 1
+        sprite.color = GHOST_COLOR
+        sprite.setAlpha(if (dim) GHOST_ALPHA_DIM else GHOST_ALPHA)
+    }
+
     /** The upright hand, with an empty socket while the eye is drawn over it ([placePalmEye]). */
     private fun placePalm(sprite: GameSprite) {
         val turnFrame = palm.turnFrame()
@@ -2044,16 +2187,25 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /**
      * The rattle of a stuck fist about to pull out, along the surface that it sticks in: 0 or 1 art px, and to both
-     * sides in its second half. A fist strains against its burning rocket in the same way before the launch.
+     * sides in its second half. A fist strains against its burning rocket in the same way before the launch, and one that
+     * is about to change its place shakes in its warning.
      */
     private fun rattleOffset(): Float {
         val left = holdTimeLeft()
         if (state == WilyMechFistState.STAND_UP || state == WilyMechFistState.ENTERING)
             return WilyMechFistPowerOn.rattle(powerOnTime())
+        if (warnsOfMove()) return if (((moveDelay - stateTime) / RATTLE_INTERVAL).toInt() % 2 == 1) 1f else 0f
         val rattles = state == WilyMechFistState.STUCK && !holdsStuck && left <= PULL_OUT_DUR
         if (!rattles && !ignited()) return 0f
         val out = (left / RATTLE_INTERVAL).toInt() % 2 == 1
         return if (out) 1f else if (rattles && left < PULL_OUT_DUR / 2f) -1f else 0f
+    }
+
+    private fun warnsOfMove() = when (state) {
+        WilyMechFistState.MOVE_AWAY, WilyMechFistState.RISE_TRACK, WilyMechFistState.LINE_UP,
+        WilyMechFistState.RETURN -> turnLeft <= 0f && stateTime < moveDelay
+
+        else -> false
     }
 
     private fun placeSmoke(slot: Int, sprite: GameSprite) {
