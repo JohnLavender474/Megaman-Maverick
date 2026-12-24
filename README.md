@@ -560,8 +560,11 @@ List of creators and the stages in which their artwork is used. Some stages cont
 - Wily final boss phase 3 sounds (`wily_fist_*`, `wily_eye_*`, `wily_cube_*`, `wily_mouth_*`, `wily_lob_*`,
   `wily_big_lob_*`, `wily_barrel_*`, `wily_jaw_*`, `wily_head_*`, `wily_mech_*`, `wily_platform_smash`,
   `wily_ground_smash`) and the cannon orbs' launch, strike and explosion (`capsule_orb_launch`, `capsule_orb_strike`,
-  `capsule_orb_explosion`)
+  `capsule_orb_explosion`), except the fist wall hit below
   - Made by Claude Opus 5.6, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Wily Mech fist wall hit (`wily_fist_wall_hit`)
+  - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+  - Inspired by the original wall hit by Claude Opus 5.6
 - Megaman 9 sounds: https://www.sounds-resource.com/xbox_360/megaman9/sound/33185/
 - Megaman 10 sounds: https://www.sounds-resource.com/xbox_360/megaman10/sound/33186/
 - `laser_loop.ogg` and `pink_block_explode.ogg`: synthesized NES-style by Claude Opus 5.5, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
