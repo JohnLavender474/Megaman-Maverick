@@ -23,6 +23,7 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistBlast
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistGlowLook
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistJunkPiece
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistMotion
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistPose
@@ -58,6 +59,7 @@ class WilyMechFistExplosion(services: MegaServices) : MegaGameEntity(services), 
         private val PIECE_KEYS = WilyMechFistJunkPiece.entries.map { it.region }.distinct().toTypedArray()
         private val sideCrackFrames = Array<TextureRegion>()
         private val downCrackFrames = Array<TextureRegion>()
+        private val diveRedFrames = Array<TextureRegion>()
         private val blastFrames = Array<TextureRegion>()
         private val emberFrames = Array<TextureRegion>()
     }
@@ -102,6 +104,11 @@ class WilyMechFistExplosion(services: MegaServices) : MegaGameEntity(services), 
                     )
                 )
             }
+            val diveRed = strip(WilyMechFistGlowLook.DIVE_BODY_REGION)
+            val diveCell = WilyMechFistMotion.DIVE_CELL_SIZE
+            for (i in 0 until WilyMechFistGlowLook.BODY_FRAMES) diveRedFrames.add(
+                TextureRegion(diveRed, i * diveCell, 0, diveCell, diveCell)
+            )
             val blast = strip(WilyMechFistBlast.BLAST_REGION)
             val blastCell = WilyMechFistBlast.BLAST_CELL
             for (i in 0 until WilyMechFistBlast.BLAST_FRAMES) blastFrames.add(
@@ -195,19 +202,30 @@ class WilyMechFistExplosion(services: MegaServices) : MegaGameEntity(services), 
 
     /**
      * The crack takes the place of the fist's picture: its cell lies where the fist's cell lay. An upright hand shows
-     * the crack of a down fist turned over: the closed hand, on the wrist.
+     * the crack of a down fist turned over: the closed hand, on the wrist. A dive fist has no crack art: it stays
+     * white-hot until the blast covers it.
      */
     private fun placeCrack(sprite: GameSprite) {
         val frame = WilyMechFistBlast.crackFrame(age)
         sprite.hidden = frame < 0
         if (sprite.hidden) return
-        val down = pose != WilyMechFistPose.SIDE
         val upright = pose == WilyMechFistPose.UPRIGHT
-        val region = (if (down) downCrackFrames else sideCrackFrames)[frame]
-        val centerInCellX =
-            if (down) WilyMechFistMotion.DOWN_CENTER_IN_CELL_X else WilyMechFistMotion.SIDE_CENTER_IN_CELL_X
-        val centerInCellY =
-            if (down) WilyMechFistMotion.DOWN_CENTER_IN_CELL_Y else WilyMechFistMotion.SIDE_CENTER_IN_CELL_Y
+        val down = pose == WilyMechFistPose.DOWN || upright
+        val region = when {
+            down -> downCrackFrames[frame]
+            pose == WilyMechFistPose.DIVE -> diveRedFrames[WilyMechFistGlowLook.bodyFrame(redTime = 0f)]
+            else -> sideCrackFrames[frame]
+        }
+        val centerInCellX = when {
+            down -> WilyMechFistMotion.DOWN_CENTER_IN_CELL_X
+            pose == WilyMechFistPose.DIVE -> WilyMechFistMotion.DIVE_CENTER_IN_CELL
+            else -> WilyMechFistMotion.SIDE_CENTER_IN_CELL_X
+        }
+        val centerInCellY = when {
+            down -> WilyMechFistMotion.DOWN_CENTER_IN_CELL_Y
+            pose == WilyMechFistPose.DIVE -> WilyMechFistMotion.DIVE_CENTER_IN_CELL
+            else -> WilyMechFistMotion.SIDE_CENTER_IN_CELL_Y
+        }
         sprite.setRegion(region)
         sprite.setSize(region.regionWidth * PX, region.regionHeight * PX)
         sprite.setFlip(!down && side == WilyMechSide.RIGHT, upright)
@@ -217,7 +235,10 @@ class WilyMechFistExplosion(services: MegaServices) : MegaGameEntity(services), 
         )
     }
 
-    /** The blast of a down fist or an upright hand is the side one turned a quarter; a right fist's is mirrored. */
+    /**
+     * The blast of a down fist or an upright hand is the side one turned a quarter; a dive fist has the side one, as no
+     * art turns by less. A right fist's is mirrored.
+     */
     private fun placeBlast(sprite: GameSprite) {
         val frame = WilyMechFistBlast.blastFrame(age)
         sprite.hidden = frame < 0
@@ -227,7 +248,7 @@ class WilyMechFistExplosion(services: MegaServices) : MegaGameEntity(services), 
         sprite.setSize(size, size)
         sprite.setOriginCenter()
         sprite.rotation = when (pose) {
-            WilyMechFistPose.SIDE -> 0f
+            WilyMechFistPose.SIDE, WilyMechFistPose.DIVE -> 0f
             WilyMechFistPose.DOWN -> 90f
             WilyMechFistPose.UPRIGHT -> -90f
         }

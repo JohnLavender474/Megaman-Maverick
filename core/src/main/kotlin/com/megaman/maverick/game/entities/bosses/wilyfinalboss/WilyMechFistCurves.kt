@@ -23,8 +23,8 @@ object WilyMechFistCurves {
     private const val PULL_BACK_DUR = 0.25f
 
     /**
-     * The wind-up of a dive goes farther and starts sooner: the fist waits knuckles straight down as for a slam, so only
-     * the slant of the pull-back shows that it will go off at an angle.
+     * The wind-up of a dive goes farther and starts sooner: the fist waits knuckles 45 degrees down at every dive, so
+     * the slant of the pull-back shows the course.
      */
     private const val DIVE_PULL_BACK_ART_PX = 20f
     private const val DIVE_PULL_BACK_START = 0.5f

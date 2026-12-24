@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.math.Vector2
+import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.megaman.maverick.game.ConstVals
 
@@ -14,16 +15,18 @@ enum class WilyMechSide { LEFT, RIGHT }
 enum class WilyMechFistLane { LOW, HIGH, OVERHEAD }
 
 /**
- * The fist's art: knuckles inward ([SIDE], `fist/`), knuckles down for a slam ([DOWN], `fist_down/`), or the upright
- * hand of the palm attack ([UPRIGHT], `fist_palm/`, [WilyMechPalmPose]).
+ * The fist's art: knuckles inward ([SIDE], `fist/`), knuckles down for a slam and in the floor ([DOWN], `fist_down/`),
+ * knuckles 45 degrees down and inward for a dive ([DIVE], `fist_dive/`), or the upright hand of the palm attack
+ * ([UPRIGHT], `fist_palm/`, [WilyMechPalmPose]).
  */
-enum class WilyMechFistPose { SIDE, DOWN, UPRIGHT }
+enum class WilyMechFistPose { SIDE, DOWN, DIVE, UPRIGHT }
 
 /**
  * The places of a phase 3 fist, as the center of the fist in art px of the standing mech ([WilyMechPose]: NES px from
  * the room's top left, y down). The tables are for the left fist; the right fist mirrors x ([mirrorX]). A side fist is
  * 56 x 45 art px at (4, 1) of its 64 x 48 cell, so its center is the same in the flipped cell of the right fist; a down
- * fist is 45 x 56 at (1, 4) of its 48 x 64 cell, never flipped.
+ * fist is 45 x 56 at (1, 4) of its 48 x 64 cell, never flipped. A dive fist has its center in the middle of its square
+ * cell, which is flipped for the right fist; its knuckles are as far under the center as those of a down fist.
  */
 object WilyMechFistMotion {
 
@@ -32,11 +35,21 @@ object WilyMechFistMotion {
     const val DOWN_CELL_WIDTH = 48
     const val DOWN_CELL_HEIGHT = 64
 
+    /** The cell of each `fist_dive/` strip: the body, its flames and its aura share it. */
+    const val DIVE_CELL_SIZE = 112
+
     /** The fist's long and short sides in art px. */
     const val FIST_LONG = 56
     const val FIST_SHORT = 45
 
-    /** How much lower the center is in the down pose than in the side pose with the fist's top at the same height. */
+    /** The bounds of the metal of a dive fist, as wide to each side of its center as to the farther one. */
+    const val DIVE_WIDTH = 66
+    const val DIVE_HEIGHT = 58
+
+    /**
+     * How much lower the center is in the down pose than in the side pose with the fist's top at the same height. The
+     * dive pose has the same drop: its top is 1 art px higher then.
+     */
     const val DOWN_CENTER_DROP = (FIST_LONG - FIST_SHORT) / 2f
 
     /** The fist's center from its cell's top left, per pose. */
@@ -44,6 +57,7 @@ object WilyMechFistMotion {
     const val SIDE_CENTER_IN_CELL_Y = 23.5f
     const val DOWN_CENTER_IN_CELL_X = 23.5f
     const val DOWN_CENTER_IN_CELL_Y = 32f
+    const val DIVE_CENTER_IN_CELL = DIVE_CELL_SIZE / 2f
 
     /**
      * The rest place: the cell at (14, 127), over y 128 to 173. The calm rocket flame shows between the fist and its
@@ -128,6 +142,15 @@ object WilyMechFistMotion {
      */
     const val SLAM_BESIDE_PUNCH_MIN_X = 82f
     const val SLAM_BESIDE_PUNCH_MAX_X = 150f
+
+    /**
+     * The docked head as a rider of a fist meets it, in art px of the room, 2 px outside its damagers and up to the
+     * ceiling: the skull with the side barrels, then the hull with the bottom barrel of hard mode.
+     */
+    val DOCKED_HEAD = gdxArrayOf(
+        WilyMechFistBox(76f, 16f, 180f, 81f),
+        WilyMechFistBox(102f, 16f, 154f, 127f)
+    )
 
     /** A slam sticks in the highest ground within this many art px of the fist's center, to each side. */
     const val SLAM_GROUND_PROBE = 8f
