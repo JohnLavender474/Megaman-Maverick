@@ -119,8 +119,8 @@ enum class WilyMechFistState {
  * same block and the same contact. The block is the wide body of the fist: its cuff and its nozzle are not solid
  * ([WilyMechFistHull]). The body of a blue fist does not hurt. While the fist burns red, from the ignition to the hit,
  * it [hurts] each player who touches it, also one who stands on it. In both colors the rocket flame hurts on touch, as
- * that of `RocketPlatform` does ([flameFixtures], [WilyMechFistFlame]), for exactly as long as it is drawn. A stuck
- * fist, a turn, a dormant fist (also when its rocket coughs in the power-on beat) and a defeated boss's fists show no
+ * that of `RocketPlatform` does ([flameFixtures], [WilyMechFistFlame]), for exactly as long as it is drawn, but for the
+ * sputter of a rocket that lights again as the fist arrives ([relights]). A stuck fist, a turn, a dormant fist (also when its rocket coughs in the power-on beat) and a defeated boss's fists show no
  * flame and have no flame damage. A solid fist that squeezes Mega Man hurts him once, and he passes through it
  * ([WilyMechFistBlock]); the flame still reaches him. A stuck fist is neither solid nor harmful; it rattles for
  * [PULL_OUT_DUR] before it pulls out, and then its top gives way under a rider ([carriesNobody]). A hit
@@ -137,7 +137,8 @@ enum class WilyMechFistState {
  * flame hurts, its metal does not, and it is no block, so that nobody is wedged behind it.
  *
  * The fist's own body tells where it goes next, with no marker at the place. A fist that changes its place with no
- * attack first draws back from its way ([drawBackFrom]), then starts slowly; it hurts on the way as any blue fist does.
+ * attack first draws back from its way ([drawBackFrom]), then starts slowly, and its top gives way under a rider
+ * ([carriesNobody]); it hurts on the way as any blue fist does.
  * Its rocket is cut from the draw-back until it arrives ([rocketCut]): the flame points straight back from the
  * knuckles, so in these moves its thrust would be wrong and would lead the fist. A fist that comes home from a wall or
  * the ground goes over the heads of the players on the floor ([WilyMechFistReturn]).
@@ -365,9 +366,16 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     val solid: Boolean
         get() = poweredOn() && pose != WilyMechFistPose.UPRIGHT && state != WilyMechFistState.STUCK && turnLeft <= 0f
 
-    /** True on the way home from a wall or the ground: a rider would be carried into the head, so the top gives way. */
+    /**
+     * True on a way that would carry a rider into the ceiling, a wall or the head, though the fist does not attack: the
+     * top gives way once the fist has drawn back or pulled out.
+     */
     val carriesNobody: Boolean
-        get() = state == WilyMechFistState.RETURN && returnRoute != WilyMechFistReturnRoute.STRAIGHT
+        get() = when (state) {
+            WilyMechFistState.MOVE_AWAY, WilyMechFistState.RISE_TRACK, WilyMechFistState.LINE_UP -> !waitsToMove()
+            WilyMechFistState.RETURN -> returnRoute != WilyMechFistReturnRoute.STRAIGHT
+            else -> false
+        }
 
     /** Only the eye in the open palm takes hits. */
     override val invincible: Boolean
@@ -418,6 +426,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /** Seconds left of a turn between side and down ([TURN_DUR]): in a slam's rise, a dive's lock or a return. */
     private var turnLeft = 0f
+
+    /** Seconds left of the sputter of the rocket after the fist came to its rest or its moved-away place. */
+    private var relightLeft = 0f
 
     /** Seconds into [WilyMechFistState.ENTERING]: the clock of [WilyMechFistRespawn]. */
     private var respawnTime = 0f
@@ -646,6 +657,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         slamsBesidePunch = false
         punchedOverhead = false
         turnLeft = 0f
+        relightLeft = 0f
         moveDelay = 0f
         clock = 0f
         redTime = 0f
@@ -859,6 +871,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         stateTimer.update(delta)
         if (ignited() && !ignitedBefore) services.audio.playSound(SoundAsset.WILY_FIST_LAUNCH_SOUND, false)
         if (turnLeft > 0f) turnLeft = maxOf(0f, turnLeft - delta)
+        if (relightLeft > 0f) relightLeft = maxOf(0f, relightLeft - delta)
         redTime = if (hurts) redTime + delta else 0f
         if (waitsToMove()) center.set(moveFrom).lerp(
             drawnBackPlace,
@@ -890,7 +903,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                     duration = MOVE_AWAY_DUR,
                     out = center
                 )
-                if (stateTimer.isFinished()) state = WilyMechFistState.AWAY
+                if (stateTimer.isFinished()) arriveAt(WilyMechFistState.AWAY)
             }
 
             WilyMechFistState.TELL -> {
@@ -974,7 +987,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                     out = center
                 )
                 if (arrived) {
-                    state = WilyMechFistState.REST
+                    arriveAt(WilyMechFistState.REST)
                     services.audio.playSound(SoundAsset.WILY_FIST_HOME_SOUND, false)
                 }
             }
@@ -1098,6 +1111,12 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private fun goTo(state: WilyMechFistState, duration: Float) {
         this.state = state
         stateTimer.resetDuration(duration)
+    }
+
+    /** The rocket was cut on the way ([rocketCut]), so it sputters before it burns steadily and hurts. */
+    private fun arriveAt(state: WilyMechFistState) {
+        this.state = state
+        relightLeft = WilyMechFistPowerOn.RELIGHT_DUR
     }
 
     private fun easeFromTo(from: Vector2, x: Float, y: Float, delay: Float, duration: Float, out: Vector2) {
@@ -1508,8 +1527,12 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         else -> false
     }
 
+    private fun relights() = relightLeft > 0f && !flameShown()
+
     private fun glowShown() = !rocketCut() && when (state) {
-        WilyMechFistState.REST, WilyMechFistState.AWAY, WilyMechFistState.PALM -> true
+        WilyMechFistState.REST, WilyMechFistState.AWAY, WilyMechFistState.PALM ->
+            !relights() || WilyMechFistPowerOn.sputters(relightLeft)
+
         WilyMechFistState.TELL, WilyMechFistState.HOLD -> !ignited()
         WilyMechFistState.RAM_HOLD -> turnLeft <= 0f && !ignited()
         WilyMechFistState.STAND_UP, WilyMechFistState.ENTERING -> WilyMechFistPowerOn.glowSputters(powerOnTime())
@@ -1683,8 +1706,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /**
      * The body's damagers are on while the fist [hurts]. The flame's damagers are on while a flame is drawn: the boxes
-     * of the red jet while it [hurts], else those of the blue glow, calm or flaring ([flares]). The shields are on
-     * while the fist is [solid] or a dormant one of the stand-up ([dormantMetalShown]), and on the part
+     * of the red jet while it [hurts], else those of the blue glow, calm or flaring ([flares]); a rocket that [relights]
+     * hurts nobody. The shields are on while the fist is [solid] or a dormant one of the stand-up ([dormantMetalShown]), and on the part
      * of a stuck fist that is out of the wall or the ground. An upright hand
      * has its own flame and shields, off in its turns; while its eye takes hits, the eye's circle is on and no shield
      * covers it.
@@ -1700,7 +1723,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         placeBoxes(
             fixtures = flameFixtures,
             boxes = when {
-                !glowShown() && !flameShown() -> null
+                relights() || (!glowShown() && !flameShown()) -> null
                 solid -> WilyMechFistFlame.boxes(
                     pose = pose,
                     red = hurts,

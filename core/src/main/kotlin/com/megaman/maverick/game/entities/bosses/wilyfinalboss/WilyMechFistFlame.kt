@@ -5,8 +5,8 @@ import com.maverick.game.engine.common.extensions.gdxArrayOf
 
 /**
  * The damager of a phase 3 fist's rocket flame (owner, 2026-12-23: as the flame of `RocketPlatform`, it always hurts).
- * While the fist shows its blue glow or its red jet, boxes that cover the drawn flame hurt on touch, whatever the body
- * does. It is no block, no push and no target.
+ * While the fist shows its steady blue glow or its red jet, boxes that cover the drawn flame hurt on touch, whatever the
+ * body does. A rocket that coughs or sputters ([WilyMechFistPowerOn]) hurts nobody. It is no block, no push and no target.
  *
  * The boxes are in art px from the top left of the left fist's cell; the right fist's cell is flipped, and the flame of
  * a down fist is the same strip a quarter turn clockwise. Each is traced from the frames: the white and the light blue

@@ -4,9 +4,12 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 enum class WilyMechTellPart { LEFT_FIST, RIGHT_FIST, MOUTH }
 
 /**
- * The time in which an attack part of the phase 3 mech warns, before its attack starts with a tell of its own. A fist
- * blinks between its plain and its bright frame. The mouth waits, but for a cube card its printer warms up for
- * [WilyMechCubePrinter.TELL_DUR] instead.
+ * The time in which an attack part of the phase 3 mech warns, before its attack starts with a tell of its own. The mouth
+ * waits, but for a cube card its printer warms up for [WilyMechCubePrinter.TELL_DUR] instead.
+ *
+ * A fist blinks between its plain and its bright frame, and only when its punch starts right after it (the double punch,
+ * the second punch of a slam + punch): white on a fist always runs on into a launch. Every other fist card starts with no
+ * tell here, and the first sign is the draw-back of a fist.
  */
 object WilyMechPartTell {
 

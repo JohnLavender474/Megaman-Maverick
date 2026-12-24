@@ -308,9 +308,9 @@ stateDiagram-v2
   shielded, and the capsule remains a damager through the intro"):
   - The hull and the barrels hurt on contact from the end of phase 2 on, with no gap.
   - Every shot bounces and none costs health. The jaw plate leaves the lying mech at 0.5 s, flies up to the drifting
-    capsule and shuts over Dr. Wily at 1.3 s (`PLATE_SHUT_TIME`), with its bite sound; from then on the closed plate's
-    shields cover him, and the plate stays shut into the fight. Before that the bare capsule blinks, and shields on the
-    enclosure and the skirt bounce the shots (`Phase3Handler.setStandUpFixtures`). The `BODY` fixtures stay off, since a
+    capsule and shuts over Dr. Wily at 1.3 s (`PLATE_SHUT_TIME`), with its bite sound. It flies up in the
+    mech's shadow, and from the bite on it is lit as the capsule is, its shields cover him, and it stays shut into the
+    fight. Before that the bare capsule blinks, and shields on the enclosure and the skirt bounce the shots (`Phase3Handler.setStandUpFixtures`). The `BODY` fixtures stay off, since a
     bullet is destroyed at the body of an entity that it cannot damage.
   - The contact is fair: the capsule goes to the middle of the room first (1.2 s, slower than Mega Man's run) and up or
     down to the dock from 0.7 to 2 s, both with a slow start. So it does not rise through a platform with him on it, and
@@ -406,7 +406,10 @@ stateDiagram-v2
   - Moving away, the way back from there, the line-up of a ram and the rise of a slam: the fist draws back 8 art px from
     its way (a quarter of a short way) in 0.3 s, hard 0.25 s (`WilyMechFist.drawBackFrom`), then starts slowly. The
     ceiling is 2 art px over a moved-away fist, so there it draws back off its wall. The draw-back of a resting fist
-    stays over a standing Mega Man.
+    stays over a standing Mega Man. In all of these but the way back the fist carries nobody
+    (`WilyMechFist.carriesNobody`): a rider has the draw-back to jump off, then the top gives way and he drops off
+    unhurt, so no move that is no attack takes him into the ceiling or a wall. Who comes down on the fist on its way
+    falls through it. Its top holds again at the moved-away place and in the hold.
   - The way home from a wall or the ground (`WilyMechFistReturn`): the stuck fist rattles for its last 0.4 s, climbs, crosses
     over the reach of a jump from the floor (its bottom at art y 118.5) and comes down at 45 degrees to its rest place,
     about 1.8 s in all across the room. From the ground it climbs straight up, from a wall at 45 degrees. The
@@ -417,7 +420,8 @@ stateDiagram-v2
   - The rocket is cut in all of these moves, from the draw-back until the fist arrives (`WilyMechFist.rocketCut`): no
     glow, no flame and no flame damager. The flame points straight back from the knuckles, so its thrust would point
     against the motion, and the one harmful part would lead. The fist stays a block, so a squeeze hurts on these moves
-    too. The rocket lights again at the rest place, at the moved-away place and at the start of a hold.
+    too. The rocket lights again at the rest place and at the moved-away place, where it first sputters for 0.3 s
+    and hurts nobody (`WilyMechFistPowerOn.RELIGHT_DUR`), and at the start of a hold.
 - A hit on a wall or the ground shows (owner, 2026-12-23: a fist seemed to clip into the blocks, which looked cheap;
   `WilyMechFistImpact`, drawn by a `WilyMechFistRubble` per fist). The fist is behind the room's tiles, which cut its
   sunken edge in a straight line; the effects are in front of the tiles, on that line, and under Mega Man, so they never
@@ -484,13 +488,14 @@ stateDiagram-v2
   a dive and then a level ram. Hard mode adds one to each. A ram sticks 0.4 s when another one follows, the last one
   0.7 s.
 - A ram never lines up on top of Mega Man: when only the fist on his side is there and he is within 44 art px of its
-  launch place, it slams in place of the ram, and the card ends with the slam. A fist that had moved away for an earlier
+  launch place, it slams in place of the ram, and the card ends with the slam; the other fist moves away if one is at
+  rest. A fist that had moved away for an earlier
   ram returns to rest first, and then it rams or slams by where he is.
 - The cubes (`CUBES`, `CUBES_SLAM`; `WilyMechCube`): the mouth prints them in the air at places 3.5 tiles or more
   from Mega Man (`WilyMechCubeFormation`; harmless, and no shot hits an unfinished one), they hover, then one by one lock
   on him, flash and draw back 6 art px for 0.3 s, and speed up in 0.1 s on a straight course. They
   break on him, on a block, out of the room, or by 3 buster shots (any other shot at once). In a cube card both fists
-  move away from the start of its tell and come back when the last cube has gone (owner, 2026-12-24: the cubes flew
+  move away from the start of its tell and stay away until the last cube has gone (owner, 2026-12-24: the cubes flew
   through solid fists that rested in their way); no place is on a moved-away fist. A cube still passes through a fist
   that it meets. Behind a slam, 2 cubes hang
   until the fist has landed. A cube runs on its own clock, so it always ends; a freeze of the boss holds the ones that
@@ -556,7 +561,7 @@ stateDiagram-v2
     needle, an axe or a moon scythe that rises from the floor to the head. Shots also pass through the pieces.
   - The orbs and the pieces pass through blocks: an orb lands where its arc ends, and a
     piece ends on the floor, at a wall or on a hit. The orbs run on their own clock, also in a freeze of the boss.
-  - Orbs of the last shots land after the plate has closed. The card ends, and the moved fists return, only when no orb
+  - Orbs of the last shots land after the plate has closed. The card ends, and the moved fists can return, only when no orb
     is left to burst (`burstOrbsLeft`), so no fist comes back to a wall that Mega Man climbs away from an orb.
   - At the mech's defeat an orb pops with a harmless spark and no pieces, and a piece fizzles.
 - The mouth barrel (owner, 2026-12-23: the glow and the pellets came "from seemingly just mid-air";
@@ -578,7 +583,8 @@ stateDiagram-v2
   | Fist | Solid (`solid`) | Body hurts (`hurts`) | Flame hurts | Bounces shots |
   |---|---|---|---|---|
   | Blue glow: rest, moved away, tells and holds until the ignition | all sides | no | yes | yes |
-  | Blue, rocket cut: moving away, line-up, a slam's rise and track, return | all sides; no top on the way home from a wall or the ground | no | no flame | yes |
+  | Blue, rocket cut: moving away, line-up, a slam's rise and track, return | all sides; no top after the draw-back, or on the way home from a wall or the ground | no | no flame | yes |
+  | Blue, rocket sputters: the first 0.3 s at the rest place or the moved-away place | all sides | no | no | yes |
   | Red: from the ignition, 0.1 s before the launch, until it sticks | all sides | each touch, its top too | yes | yes |
   | Stuck | top of a side fist | no | no | yes |
   | Stand-up | no | no | no | yes, from the half light on |
@@ -611,7 +617,8 @@ stateDiagram-v2
   the palm attack has its own boxes (`WilyMechPalmPose`), which leave its open eye free.
 - The flame damager (owner, 2026-12-23: "the booster-flame part of each fist should always damage the player", and
   "the red parts of the flame should also be damagers too"; `WilyMechFist.flameFixtures`, `WilyMechFistFlame`) is a set
-  of up to 3 `DAMAGER` fixtures that are on exactly while a flame is drawn: the blue glow or the red jet.
+  of up to 3 `DAMAGER` fixtures that are on exactly while a steady flame is drawn: the blue glow or the red jet. A rocket
+  that coughs in the power-on beat, or sputters as it lights again after a move, is harmless.
   They are no block, no push and no target, and they hurt with the fist's normal contact damage and invulnerability, in
   either color, also while a squeezed player passes through the fist. The boxes are traced from `fist/glow` (the calm
   frames and the flare frames of a hold, each with its own boxes) and the steady frames of `fist/jet`; a new flame
@@ -658,8 +665,8 @@ stateDiagram-v2
   fist with the velocity that brings it there in one world step, so `FeetBlockRule` carries a rider.
   - Push: before the bodies move, a solid fist sets a player in its way out on the side where he was. A punch that hits
     Mega Man in the open hurts him once, pushes him ahead of it to the wall, and passes through him there.
-  - Squeeze: when another block is in the way there, or a fist carries its rider into the ceiling or fast (over 7.5
-    tiles per second) into a wall, he takes the fist's contact damage once and passes through this fist until he is
+  - Squeeze: when another block is in the way there, or an attacking fist carries its rider into the ceiling or fast
+    (over 7.5 tiles per second) into a wall, he takes the fist's contact damage once and passes through this fist until he is
     clear of it. An invulnerable player passes unhurt. A slower ride into a wall slides him along the top.
   - Pass: from the squeeze on, that player and that fist have no collision and no contact (feet, sides, head), also
     while it sticks, returns or turns, until there is a gap of more than 1 game px between them (owner, 2026-12-23). So
@@ -767,27 +774,37 @@ stateDiagram-v2
   the fist's lit frame needs the pieces cut again and the dormant art made again. The separate pieces
   stay inside x 4 to 63 and above y 172: off the wall
   (x 4). It hurts nobody and takes no damage until it rests
-  and glows. The attack tell can start while it comes out, but the card is dealt only once it rests. A punch chained into the
+  and glows. The attack tell can start in its last 0.4 s, but only the cubes warn while it comes out, and the card is
+  dealt only once it rests: before the mouth orbs and a taunt both fists need the whole tell to clear the walls. A punch chained into the
   plate waits until both fists are present; cubes and plain punches go in turn until then. With no fist, the cubes and
   the mouth orbs take turns, so the boss never waits for a fist.
-- Phase 3 cards: an idle, then the tell of the part that attacks (`WilyMechPartTell`), then the attack with its own
-  warning. A fist blinks white for 0.4 s. The mouth waits 0.4 s before it opens the plate (for the mouth orbs and a taunt the fists
-  start to move away in it), or warms its
-  printer up for 0.6 s before it prints cubes (the fists start to move away in that too). A repeat ram and a chained plate or sortie have this tell too; the second
-  punch of the slam + punch and of the double punch blinks for its delay (0.5 s and 0.65 s). What warns after it:
+- Phase 3 cards: an idle, then the attack with its own warning. A fist blinks white only where the blink runs on into a
+  launch: in its hold, and just before the hold of a punch in the double punch (0.4 s, the second fist 0.65 s) and of
+  the second punch of the slam + punch (0.5 s; `WilyMechPartTell`). In each other fist card the first sign is a fist that
+  draws back at once. The mouth has a tell before its attack: it waits 0.4 s before it opens the plate (for
+  the mouth orbs and a taunt the fists start to move away in it), or warms its printer up for 0.6 s before it prints
+  cubes (the fists start to move away in that too). A chained plate or sortie has this tell too. What warns in each
+  attack:
 
   - Punch and dive punch (rams): the fist draws back for 0.3 s (hard 0.25 s) and lines up for 0.9 s; its hold blinks white and flares for 0.6 s (hard 0.45 s),
     silent; then it is red, with the jet sound, for 0.1 s.
   - Slam, also in slam + punch and cubes + slam: the fist draws back, rises and tracks for 1.2 s in all, then the same hold and red.
   - The punches of slam + punch, double punch, plate and sortie: the fist goes to its lane in the same hold, then red.
+    Before a plate or a sortie, the first sign is the other fist, which moves away for 0.9 s (hard 0.85 s); the punching
+    fist waits in its plain look until then.
   - Plate: its tell frame (0.3 s) and drop (0.32 s, a pound), under the cannon charge-up with its sound, 1.1 s in all.
   - Sortie: the plate's tell frame and drop, then the head shakes for 0.3 s.
   - Cubes: the parted plate, the light in the slit and the charge sound (the tell), then the print and a 0.5 s hang.
   - Taunt: no attack comes, so the plate shows no white flash: it waits 0.3 s and drops (0.32 s).
   - Mouth orbs: the plate's tell frame and drop, the charge-up sound and the mouth glow (0.4 s), 1 s in all.
-  - Palm eye: the fist, in its plain look with the calm flame, slowly draws back from its hover place for 0.5 s more
-    (hard 0.4 s): no blink and no flare, which are the warning of a launch. It stops being a block as it turns
+  - Palm eye: the fist, in its plain look with the calm flame, slowly draws back from its hover place for 0.5 s (hard
+    0.4 s) and waits there 0.4 s more: no blink and no flare, which are the warning of a launch. It stops being a block as it turns
     upright, in 0.2 s; the first orb comes 2 to 2.9 s later, after a charge of 0.6 s (hard 0.5 s).
+
+  A fist that moved away for a card stays away when the next card clears the fists too (cubes, mouth orbs, a taunt), so
+  that it does not come home only to leave again. The idle previews that card each tick
+  (`Phase3Handler.previewCard`, which counts a replacement that still comes out), sends the fists home as soon as it is
+  another card, and then waits until they rest.
 
   The card is dealt by `WilyMechAttackPattern` from the round of the
   `WilyMechHealthStage`. The card is dealt at the end of the tell, for
@@ -1021,11 +1038,13 @@ stateDiagram-v2
   (punch 14, hard 16; ram 14, hard 17; slam 18 tiles per second): a slower start pays for a higher top speed. The
   fist's position never jumps in one frame. A free fist draws back before a move that is no attack,
   and a stuck one rattles. No fist crosses the room low but in an attack. No marker shows where a fist goes.
+  A white blink of 0.1 s or more on a live fist always runs on into a launch.
   A move that is no attack shows no flame.
 - No two fists overlap, in an attack, stuck or on the way home: a change of a lane, a delay, a stuck time, a return or
   the slam's range beside a punch keeps the two apart in both modes.
 - The step from blue to red changes the body's damagers and the flame's boxes, never the block. A red fist has
-  no safe edge. A stuck side fist keeps the one-way top. No fist carries a rider into the head.
+  no safe edge. A stuck side fist keeps the one-way top. No fist carries a rider into the head, and no move that is no
+  attack carries one into the ceiling or a wall.
   The block of a fist hurts a player only by a squeeze, once, and then lets him pass until he is
   clear. The red look shows exactly while a fist hurts,
   and no warm color shows on a blue fist. A change of the lit fist art is repeated in `fist/red`, `fist_down/red` and

@@ -6,7 +6,7 @@ import com.badlogic.gdx.math.Vector2
 import com.megaman.maverick.game.assets.SoundAsset
 
 /**
- * The steps of the palm attack: the fist stirs ([TELL]: it draws back slowly), turns upright, flies out, opens, and its
+ * The steps of the palm attack: the fist stirs ([TELL]: it draws back slowly and waits), turns upright, flies out, opens, and its
  * eye comes out ([POP]). In [WATCH] the eye shoots and takes hits. Then its shutter closes and it goes in ([RETRACT]),
  * and the hand closes and turns back.
  */
@@ -28,9 +28,11 @@ class WilyMechPalm(
 ) {
 
     companion object {
-        /** The fist's own tell: with the tell of the part (0.4 s) a rider has 0.9 s (hard 0.8 s) to leave. */
-        private const val TELL_DUR = 0.5f
-        private const val TELL_DUR_HARD = 0.4f
+        /** The fist draws back, then waits there: a rider has this long to leave before the hand turns. */
+        private const val TELL_DUR = 0.9f
+        private const val TELL_DUR_HARD = 0.8f
+        private const val DRAW_BACK_DUR = 0.5f
+        private const val DRAW_BACK_DUR_HARD = 0.4f
         private const val TURN_DUR = WilyMechPalmPose.TURN_FRAMES * WilyMechPalmPose.TURN_FRAME_DUR
         private const val FLY_OUT_DUR = 0.55f
         private const val OPEN_DUR = WilyMechPalmPose.OPEN_FRAMES * WilyMechPalmPose.OPEN_FRAME_DUR
@@ -192,12 +194,12 @@ class WilyMechPalm(
 
     private fun charging() = eyeOut && timeToShot() <= chargeDuration()
 
-    /** How much of its draw-back the fist has done, 0 to 1: a slow one, over the tell. */
+    /** How much of its draw-back the fist has done, 0 to 1: a slow one, at the start of the tell. */
     fun drawBackRatio() =
         if (beat != WilyMechPalmBeat.TELL) 1f
         else WilyMechFistCurves.drawBackRatio(
             time = time,
-            duration = duration()
+            duration = if (inHardMode) DRAW_BACK_DUR_HARD else DRAW_BACK_DUR
         )
 
     /** How far the fist is on its way out to the hover place, 0 to 1. */

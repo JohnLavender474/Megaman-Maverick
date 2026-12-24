@@ -1615,15 +1615,16 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
     /**
      * The jaw plate in the stand-up: it shows with the rising mech, where it hangs open, flies up to the capsule, and
-     * from [WilyMechStandUp.PLATE_SHUT_TIME] is shut over Dr. Wily and moves with the capsule. Its light is the mech's.
+     * from [WilyMechStandUp.PLATE_SHUT_TIME] is shut over Dr. Wily and moves with the capsule. Its light is the mech's on
+     * the way up, and the lit capsule's from its bite on.
      */
     private fun placeStandUpJawPlate(sprite: GameSprite) {
         val lightFrame = mechLightFrame()
         sprite.hidden = lightFrame == WilyMechPose.LYING_SILHOUETTE_FRAME
         if (sprite.hidden) return
-        val lit = lightFrame == WilyMechPose.LIT_FRAME
+        val shut = WilyMechStandUp.plateShut(phaseTransitionHandler.standUpClock)
         sprite.setRegion(
-            if (lit) jawPlateFrames[WilyMechJawPlate.CLOSED_FRAME] else jawPlateLightFrames[lightFrame]
+            if (shut) jawPlateFrames[WilyMechJawPlate.CLOSED_FRAME] else jawPlateLightFrames[lightFrame]
         )
         placeMechPart(
             sprite = sprite,
@@ -1633,7 +1634,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             height = WilyMechJawPlate.CELL_HEIGHT
         )
         val px = ConstVals.GAME_PX_PER_NES_PX
-        val artDrop = if (lit) 0 else WilyMechJawPlate.dropOf(WilyMechJawPlate.OPEN_FRAME)
+        val artDrop = if (shut) 0 else WilyMechJawPlate.dropOf(WilyMechJawPlate.OPEN_FRAME)
         val capsule = capsuleFrameTopLeft(GameObjectPools.fetch(Vector2::class))
         val shutX = capsule.x + (WilyMechJawPlate.CELL_X - WilyMechPose.HEAD_CELL_X) * px
         val shutY = capsule.y -
@@ -6752,7 +6753,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (services.gameState.hardMode) pattern.stage.idleDurationHard else pattern.stage.idleDuration
         )
 
-        /** True while the fist of [side] shows its bright frame in the tell of its attack. */
+        /** True while the fist of [side] shows its bright frame in the tell of its punch. */
         fun fistTellBlinks(side: WilyMechSide) = currentPhase == WilyFinalBossPhase.PHASE_3 && !defeated &&
             tellPart == side.tellPart() && WilyMechPartTell.blinks(partTellTime)
 
@@ -7124,7 +7125,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 WilyPhase3State.IDLE -> {
                     idleTimer.update(delta)
                     spawnDueFists()
-                    if (idleTimer.isFinished() && fistsReady()) {
+                    val nextClearsFists = previewCard().clearsFists()
+                    if (!nextClearsFists) returnMovedFists()
+                    if (idleTimer.isFinished() && fistsReady(nextClearsFists)) {
                         cardStarted = false
                         phase3StateMachine.next()
                     }
@@ -7157,23 +7160,37 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /**
          * Deals the card at the end of the attack tell, so that a fist lost in the tell counts. A card that no fist can
-         * start goes back to the idle and stays the round's next card.
+         * start goes back to the idle and stays the round's next card. A replacement that still comes out counts as there:
+         * no card starts before it rests ([updateAttackTell]), so the preview names the card that comes then.
          */
         private fun dealCard(start: (WilyMechCard) -> Boolean) {
             cardStarted = pattern.deal(
-                bothFistsPresent = leftFist.present() && rightFist.present(),
-                anyFistPresent = leftFist.present() || rightFist.present(),
+                bothFistsPresent = leftFist != null && rightFist != null,
+                anyFistPresent = leftFist != null || rightFist != null,
                 start = start
             ) != null
         }
 
-        /**
-         * The attack tell starts only when each fist that is there rests, or comes out of its socket and settles within the
-         * tell; with none, the cubes and the mouth attack.
-         */
-        private fun fistsReady() = leftFist.restsAfterTell() && rightFist.restsAfterTell()
+        /** The card that would be dealt now; the round stays where it is. */
+        private fun previewCard(): WilyMechCard? {
+            expectedCard = null
+            dealCard(expectCard)
+            return expectedCard
+        }
 
-        private fun WilyMechFist?.restsAfterTell() = this == null || resting() ||
+        /** True for the cards that both fists make room for: they move away in its tell, or are away already. */
+        private fun WilyMechCard?.clearsFists() =
+            this == WilyMechCard.CUBES || this == WilyMechCard.MOUTH_ORBS || this == WilyMechCard.TAUNT
+
+        /**
+         * The attack tell starts only when each fist that is there rests, or is away already for a card that clears the
+         * fists ([clearsFists]), or comes out of its socket and settles soon; with none, the cubes and the mouth attack.
+         */
+        private fun fistsReady(nextClearsFists: Boolean) =
+            leftFist.readyForTell(nextClearsFists) && rightFist.readyForTell(nextClearsFists)
+
+        private fun WilyMechFist?.readyForTell(nextClearsFists: Boolean) = this == null || resting() ||
+            (nextClearsFists && existenceState.liveNow && movedAway()) ||
             (existenceState.liveNow && entering() && timeToSettle() <= WilyMechPartTell.DUR)
 
         private fun startCard() = when (card) {
@@ -7202,11 +7219,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             return true
         }
 
-        /** Returns true when the fist of the open palm is back at rest (or gone); the moved fist comes back then. */
+        /** Returns true when the fist of the open palm is back at rest (or gone). */
         private fun updatePalmCard(): Boolean {
             val fist = palmFist?.takeIf { it.existenceState.liveAfterUpdate }
             if (fist != null && fist.state != WilyMechFistState.REST) return false
-            returnMovedFists()
             clearPunchCard()
             return true
         }
@@ -7241,23 +7257,20 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             slamFist = slam
             if (withPunch && other.resting()) {
                 punchFist = other
-                farFist = null
                 punchChainsHeadCard = false
                 punchStarted = false
             } else {
                 punchFist = null
-                farFist = other
                 if (other.resting()) other!!.moveAway()
             }
             GameLogger.debug(TAG, "Phase3Handler: startSlamCard(): side=$side, withPunch=$withPunch")
             return true
         }
 
-        /** Returns true when the slam fist is back at rest (or gone); the moved fist comes back then. */
+        /** Returns true when the slam fist is back at rest (or gone). */
         private fun updateSlamCard(): Boolean {
             val slam = slamFist?.takeIf { it.existenceState.liveAfterUpdate }
             if (slam != null && slam.state != WilyMechFistState.REST) return false
-            farFist?.takeIf { it.existenceState.liveAfterUpdate }?.returnToRest()
             clearPunchCard()
             return true
         }
@@ -7347,6 +7360,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private fun WilyMechFist?.entering() =
             this != null && (!existenceState.liveNow || state == WilyMechFistState.ENTERING)
 
+        private fun WilyMechFist.movedAway() =
+            state == WilyMechFistState.MOVE_AWAY || state == WilyMechFistState.AWAY
+
         /** True when the fist is there: not missing and not still coming out of its socket. */
         private fun WilyMechFist?.present() = this != null && !entering()
 
@@ -7425,8 +7441,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         /**
-         * A slam ends the ram card. It starts from rest only, so a fist that moved away for an earlier ram returns first;
-         * then [updateRamCard] calls [startRam] again, which chooses anew for where Mega Man is by then.
+         * A slam ends the ram card; the other fist moves out of its way. It starts from rest only, so a fist that moved
+         * away for an earlier ram returns first; then [updateRamCard] calls [startRam] again, which chooses anew for where
+         * Mega Man is by then.
          */
         private fun startSlamInPlaceOfRam(fist: WilyMechFist): Boolean {
             GameLogger.debug(TAG, "Phase3Handler: startSlamInPlaceOfRam(): side=${fist.side}, state=${fist.state}")
@@ -7434,11 +7451,13 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (fist.resting()) {
                 ramsLeft = 0
                 fist.slam(besidePunch = false)
+                val other = fistOf(fist.side.other())
+                if (other.resting()) other!!.moveAway()
             } else fist.returnToRest()
             return true
         }
 
-        /** Returns true when the last ram's fist is back at rest (or gone); a fist that moved away then returns. */
+        /** Returns true when the last ram's fist is back at rest (or gone). */
         private fun updateRamCard(delta: Float): Boolean {
             val fist = ramFist?.takeIf { it.existenceState.liveAfterUpdate }
             val taunts = ramsLeft == 0 && updateChainedTaunt(
@@ -7448,19 +7467,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             )
             if (taunts) return false
             if (fist != null && fist.state != WilyMechFistState.REST) return false
-            if (ramsLeft > 0) {
-                val side = tellingFist()?.takeIf(::canRam) ?: ramSide()
-                if (side != null) {
-                    val told = updatePartTell(
-                        part = side.tellPart(),
-                        delta = delta
-                    )
-                    if (!told) return false
-                    clearPartTell()
-                    if (startRam(side)) return false
-                }
-            }
-            returnMovedFists()
+            if (ramsLeft > 0 && startRam(ramSide())) return false
             clearPunchCard()
             return true
         }
@@ -7474,12 +7481,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 canRam(far.other()) -> far.other()
                 else -> null
             }
-        }
-
-        private fun tellingFist() = when (tellPart) {
-            WilyMechTellPart.LEFT_FIST -> WilyMechSide.LEFT
-            WilyMechTellPart.RIGHT_FIST -> WilyMechSide.RIGHT
-            else -> null
         }
 
         private fun preferredFist(next: WilyMechCard?) = when (next) {
@@ -7498,33 +7499,41 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             else -> null
         }
 
-        /** Keep the called side if the player moves. A lost fist or a new card starts a fresh warning. */
+        /**
+         * Keep the blinking side if the player moves. A lost fist or a new card starts a fresh warning. A fist card with no
+         * blink ([WilyMechPartTell]) is dealt at once, and the fist's own motion warns.
+         */
         private fun updateAttackTell(delta: Float): Boolean {
-            expectedCard = null
-            // A replacement may still be settling. Preview with it only once it rests.
-            dealCard(expectCard)
-            val next = expectedCard
-            val side = toldFist?.takeIf { toldCard == next && fistOf(it).present() } ?: preferredFist(next)
+            val next = previewCard()
+            val side = toldFist?.takeIf { toldCard == next && tellPart != null && fistOf(it).present() }
+                ?: preferredFist(next)
             if (toldCard != next || toldFist != side) {
                 clearPartTell()
                 stopCubePrinter()
                 toldCard = next
                 toldFist = side
             }
-            val part = side?.tellPart() ?: when (next) {
+            val settling = leftFist.entering() || rightFist.entering()
+            val cubes = next == WilyMechCard.CUBES
+            // The fists clear the walls in the tell, so it does not run on before the head opens while one still settles
+            if (settling && !cubes) return false
+            val part = when (next) {
+                WilyMechCard.DOUBLE_PUNCH -> side?.tellPart()
                 WilyMechCard.CUBES, WilyMechCard.MOUTH_ORBS, WilyMechCard.TAUNT -> WilyMechTellPart.MOUTH
                 else -> null
             }
-            val cubes = next == WilyMechCard.CUBES
             if (cubes) startCubeTell()
-            val clearsFists = cubes || next == WilyMechCard.MOUTH_ORBS || next == WilyMechCard.TAUNT
-            if (clearsFists && !leftFist.entering() && !rightFist.entering()) moveRestingFistsAway()
+            if (!settling && next.clearsFists()) moveRestingFistsAway()
             val done = updatePartTell(
                 part = part,
                 delta = delta,
-                duration = if (cubes) WilyMechCubePrinter.TELL_DUR else WilyMechPartTell.DUR
+                duration = when {
+                    part == null -> 0f
+                    cubes -> WilyMechCubePrinter.TELL_DUR
+                    else -> WilyMechPartTell.DUR
+                }
             )
-            if (!done || leftFist.entering() || rightFist.entering()) return false
+            if (!done || settling) return false
             clearPartTell()
             dealCard(startDealtCard)
             if (!cardStarted) stopCubePrinter()
@@ -7565,11 +7574,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         )
 
         /**
-         * The fists have moved out of the cubes' way since the card's tell, but for a replacement that came to rest in
+         * The fists have moved out of the cubes' way since the card's tell, or a replacement since it came to rest in
          * it. Cubes still pass through a fist.
          */
         private fun startCubesCard(): Boolean {
-            moveRestingFistsAway()
             val hardMode = services.gameState.hardMode
             val printDuration = if (hardMode) Phase3ConstVals.CUBE_PRINT_DUR_HARD else Phase3ConstVals.CUBE_PRINT_DUR
             spawnCubes(
@@ -7579,12 +7587,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             return true
         }
 
-        /** Returns true when the last cube has gone; the fists then return, so no cube in flight crosses them. */
-        private fun updateCubesCard(): Boolean {
-            if (cubes.notEmpty()) return false
-            returnMovedFists()
-            return true
-        }
+        /** Returns true when the last cube has gone, so no cube in flight crosses a fist that comes home. */
+        private fun updateCubesCard() = cubes.isEmpty
 
         /** The mouth prints the cubes as the fist rises; they hang until it has landed, then fly one by one. */
         private fun startCubesSlamCard(): Boolean {
@@ -7682,10 +7686,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /**
          * The plate opens with no punch, for one mouth pattern; the stage's patterns take turns. The fists have moved
-         * away since the card's tell, but for a replacement that came to rest in it.
+         * away since the card's tell.
          */
         private fun startMouthCard(): Boolean {
-            moveRestingFistsAway()
             jawPlate.open()
             volleyFired = true
             val patterns = pattern.stage.mouthPatterns
@@ -7710,16 +7713,14 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         )
 
         /**
-         * Returns true when the plate has closed again and no lobbed orb is left to burst; the fists then return. So a
-         * fist never comes back to a wall that Mega Man climbed away from an orb.
+         * Returns true when the plate has closed again and no lobbed orb is left to burst. So a fist
+         * never comes back to a wall that Mega Man climbed away from an orb.
          */
         private fun updateMouthCard(delta: Float): Boolean {
             updateJawPlate(delta)
             setHeadFixtures()
             updateMouthOrbs(delta)
-            if (jawPlate.phase != WilyMechJawPlatePhase.CLOSED || burstOrbsLeft()) return false
-            returnMovedFists()
-            return true
+            return jawPlate.phase == WilyMechJawPlatePhase.CLOSED && !burstOrbsLeft()
         }
 
         /** The two orbs of a big one count too; the pieces do not. */
@@ -7729,9 +7730,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             return false
         }
 
+        /** The idle calls this in place of the card's end, so that no fist comes home only to leave for the next card. */
         private fun returnMovedFists() {
-            leftFist?.takeIf { it.existenceState.liveAfterUpdate }?.returnToRest()
-            rightFist?.takeIf { it.existenceState.liveAfterUpdate }?.returnToRest()
+            leftFist?.takeIf { it.existenceState.liveNow }?.returnToRest()
+            rightFist?.takeIf { it.existenceState.liveNow }?.returnToRest()
         }
 
         /** The mouth shoots only while the plate is fully open. */
@@ -7856,7 +7858,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /**
          * The punch card: the fist on the target wall moves away, then the punch tells, flies and sticks. A chained
-         * punch holds stuck until the plate closes: it rattles in the close, then returns, and the far fist comes back to rest.
+         * punch holds stuck until the plate closes: it rattles in the close, then returns.
          * When the punching fist is destroyed before it sticks, the head card starts as soon as the far fist is off its
          * wall. Returns true when the card is over.
          */
@@ -7896,11 +7898,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
 
             if (punch != null && punch.state != WilyMechFistState.REST) return false
-            return endPunchCard(far)
-        }
-
-        private fun endPunchCard(far: WilyMechFist?): Boolean {
-            far?.returnToRest()
             clearPunchCard()
             return true
         }
@@ -8032,18 +8029,15 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
          * since the card's tell, as for the mouth orbs: they cover the walls and the line of fire to the head.
          */
         private fun startTauntCard(): Boolean {
-            moveRestingFistsAway()
             openPlateToTaunt()
             return true
         }
 
-        /** Returns true when the plate has closed; the fists then return. */
+        /** Returns true when the plate has closed. */
         private fun updateTauntCard(delta: Float): Boolean {
             updateJawPlate(delta)
             setHeadFixtures()
-            if (jawPlate.phase != WilyMechJawPlatePhase.CLOSED) return false
-            returnMovedFists()
-            return true
+            return jawPlate.phase == WilyMechJawPlatePhase.CLOSED
         }
 
         private fun openPlateToTaunt() {

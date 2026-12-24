@@ -24,7 +24,8 @@ class WilyMechJawPlate {
         )
         /**
          * The plate in the light levels of the stand-up ([WilyMechStandUp.lightFrame]), one frame each, all drawn at the
-         * drop of [OPEN_FRAME]; the last one (lit) has its rails out.
+         * drop of [OPEN_FRAME]; the last one (lit) has its rails out. They show only on the plate's way up: a shut plate is
+         * lit as the capsule is.
          */
         const val LIGHT_REGION = "phase_3/mech/jaw_plate/light"
         const val LIGHT_FRAMES = 5
