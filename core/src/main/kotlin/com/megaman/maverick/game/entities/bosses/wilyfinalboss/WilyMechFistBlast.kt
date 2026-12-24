@@ -79,6 +79,9 @@ object WilyMechFistBlast {
     /** When the last frame of the explosion has ended. */
     const val DURATION = 0.33f + EMBER_FRAMES * EMBER_FRAME_DUR
 
+    /** The sine and the cosine of the 45 degrees between a dive fist and a side fist. */
+    private const val DIVE_TURN = 0.70710677f
+
     /** The speeds of the junk in tiles per second: out from the center, plus [JUNK_LIFT] upward. */
     private const val JUNK_MIN_SPEED = 5f
     private const val JUNK_MAX_SPEED = 12f
@@ -113,20 +116,32 @@ object WilyMechFistBlast {
 
     /**
      * The spawn angle that gives a `FallingPiece` of [FallingPieceDef.WILY_FIST_JUNK] the look of its fist: the middle
-     * of the third of the turn that belongs to the look. An upright hand has the look of a down fist.
+     * of the third of the turn that belongs to the look. An upright hand has the look of a down fist, a dive fist
+     * that of its side.
      */
     fun lookAngle(pose: WilyMechFistPose, side: WilyMechSide) = when {
-        pose != WilyMechFistPose.SIDE -> 300f
+        pose == WilyMechFistPose.DOWN || pose == WilyMechFistPose.UPRIGHT -> 300f
         side == WilyMechSide.RIGHT -> 180f
         else -> 60f
     }
 
-    /** Where [piece] starts, in art px from the fist's center, y up. An upright hand is a down fist turned over. */
+    /**
+     * Where [piece] starts, in art px from the fist's center, y up. An upright hand is a down fist turned over, and the
+     * places of a dive fist are those of a side fist turned 45 degrees down.
+     */
     fun piecePlace(piece: WilyMechFistJunkPiece, pose: WilyMechFistPose, side: WilyMechSide, out: Vector2): Vector2 =
         when {
             pose == WilyMechFistPose.DOWN -> out.set(piece.downX, -piece.downY)
             pose == WilyMechFistPose.UPRIGHT ->
                 out.set(if (side == WilyMechSide.RIGHT) -piece.downX else piece.downX, piece.downY)
+
+            pose == WilyMechFistPose.DIVE -> {
+                val ahead = (piece.sideX - piece.sideY) * DIVE_TURN
+                out.set(
+                    if (side == WilyMechSide.RIGHT) -ahead else ahead,
+                    -(piece.sideX + piece.sideY) * DIVE_TURN
+                )
+            }
 
             side == WilyMechSide.RIGHT -> out.set(-piece.sideX, -piece.sideY)
             else -> out.set(piece.sideX, -piece.sideY)

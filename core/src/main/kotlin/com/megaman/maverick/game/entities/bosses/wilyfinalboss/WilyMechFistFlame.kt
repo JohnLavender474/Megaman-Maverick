@@ -12,7 +12,8 @@ import com.maverick.game.engine.common.extensions.gdxArrayOf
  * a down fist is the same strip a quarter turn clockwise. Each is traced from the frames: the white and the light blue
  * of the glow (`fist/glow`, its calm and its flaring frames), and the white, the yellow and the red of the jet
  * (`fist/jet`, its steady frames). Left out are the loose sparks, the single pixels of the tips, the flicker of the
- * glow and the 2 burst frames of the jet's ignition (0.06 s).
+ * glow and the 2 burst frames of the jet's ignition (0.06 s). A dive fist has its own strips and boxes, which go down
+ * the slant of its flame in steps (`fist_dive/glow`, its flaring frames, and `fist_dive/jet`).
  *
  * The flame leaves the nozzle straight backward, under the line of the fist's top. The fist's block ends at the wide
  * body ([WilyMechFistHull]), so nothing holds a player up over the flame: he meets it as he falls past the cuff. The
@@ -21,7 +22,7 @@ import com.maverick.game.engine.common.extensions.gdxArrayOf
 object WilyMechFistFlame {
 
     /** The most boxes of one flame. */
-    const val MAX_BOXES = 3
+    const val MAX_BOXES = 6
 
     /**
      * The calm blue glow. It ends 2 art px before the longest tongue, so that it leaves the wall beside a moved-away
@@ -45,20 +46,40 @@ object WilyMechFistFlame {
         WilyMechFistBox(-38f, 22f, -26f, 26f)
     )
 
+    /** The flare of the left dive fist: the root, the tongues and the low corner of the nozzle. */
+    private val DIVE_FLARE = gdxArrayOf(
+        WilyMechFistBox(30f, 26f, 44f, 38f),
+        WilyMechFistBox(27f, 22f, 36f, 30f),
+        WilyMechFistBox(34f, 38f, 40f, 41f)
+    )
+
+    /** The jet of the left dive fist: the body, the low corner of the nozzle, the two edges, the tongue in 2 steps. */
+    private val DIVE_RED = gdxArrayOf(
+        WilyMechFistBox(22f, 18f, 46f, 40f),
+        WilyMechFistBox(31f, 32f, 42f, 42f),
+        WilyMechFistBox(46f, 22f, 49f, 28f),
+        WilyMechFistBox(26f, 34f, 32f, 45f),
+        WilyMechFistBox(18f, 14f, 32f, 19f),
+        WilyMechFistBox(13f, 9f, 19f, 14f)
+    )
+
     /** The y of a side fist's cell that is x 0 of the down fist's, per strip: they turn about different points. */
     private const val BLUE_TURN = 42f
     private const val RED_TURN = 48f
 
     private val CALM = boxes(
         side = SIDE_CALM,
+        dive = null,
         turn = BLUE_TURN
     )
     private val FLARE = boxes(
         side = SIDE_FLARE,
+        dive = DIVE_FLARE,
         turn = BLUE_TURN
     )
     private val RED = boxes(
         side = SIDE_RED,
+        dive = DIVE_RED,
         turn = RED_TURN
     )
 
@@ -76,7 +97,11 @@ object WilyMechFistFlame {
         )
     }
 
-    private fun boxes(side: Array<WilyMechFistBox>, turn: Float) = WilyMechFistBoxes(
+    private fun boxes(
+        side: Array<WilyMechFistBox>,
+        dive: Array<WilyMechFistBox>?,
+        turn: Float
+    ) = WilyMechFistBoxes(
         left = side,
         right = side.mapBoxes { it.mirrored() },
         down = side.mapBoxes { box ->
@@ -86,12 +111,13 @@ object WilyMechFistFlame {
                 right = turn - box.top,
                 bottom = box.right
             )
-        }
+        },
+        dive = dive
     )
 
     /**
-     * The boxes of a side or down fist in [pose] for the fist of [side]: the red jet ([red]), or the blue glow, which
-     * [flares].
+     * The boxes of a side, down or dive fist in [pose] for the fist of [side]: the red jet ([red]), or the blue glow,
+     * which [flares]. A dive fist shows its glow only in a hold, so it has no calm one.
      */
     fun boxes(pose: WilyMechFistPose, red: Boolean, flares: Boolean, side: WilyMechSide): Array<WilyMechFistBox> {
         val boxes = when {

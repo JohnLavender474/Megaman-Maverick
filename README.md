@@ -263,6 +263,9 @@ comprehensive listing of the credits for the artwork used in this game.
   - Inspired by [kwad_rat](https://www.fiverr.com/kwad_rat) (Final Boss (Wily)): the capsule's colors and shading
   - The vein joints start from the joint frame of the phase 2 capsule claws; the platform chunks are cut from the Wily
     Stage 3 tileset
+- Wily Mech Dive Fist (the slanted rocket fist of phase 3, its flames and its aura)
+  - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+  - Inspired by the Wily Mech rocket fists: the shape and the colors
 - Wily Mech Burst Orbs (the lobbed orbs of phase 3, their bursts and pieces)
   - Made by Claude Opus 5.6, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by the Wily Capsule Cannon Orbs: the colors; the skulls are taken from their frames
