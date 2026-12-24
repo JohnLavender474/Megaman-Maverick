@@ -494,7 +494,7 @@ stateDiagram-v2
   from Mega Man (`WilyMechCubeFormation`; harmless, and no shot hits an unfinished one), they hover, then one by one lock
   on him, flash and draw back 6 art px for 0.3 s, and speed up in 0.1 s on a straight course. They
   break on him, on a block, out of the room, or by 3 buster shots (any other shot at once). In a cube card both fists
-  move away from the start of its tell and come back when the last cube has gone (owner, 2026-12-24: the cubes flew
+  move away from the start of its tell and stay away until the last cube has gone (owner, 2026-12-24: the cubes flew
   through solid fists that rested in their way); no place is on a moved-away fist. A cube still passes through a fist
   that it meets. Behind a slam, 2 cubes hang
   until the fist has landed. A cube runs on its own clock, so it always ends; a freeze of the boss holds the ones that
@@ -560,7 +560,7 @@ stateDiagram-v2
     needle, an axe or a moon scythe that rises from the floor to the head. Shots also pass through the pieces.
   - The orbs and the pieces pass through blocks: an orb lands where its arc ends, and a
     piece ends on the floor, at a wall or on a hit. The orbs run on their own clock, also in a freeze of the boss.
-  - Orbs of the last shots land after the plate has closed. The card ends, and the moved fists return, only when no orb
+  - Orbs of the last shots land after the plate has closed. The card ends, and the moved fists can return, only when no orb
     is left to burst (`burstOrbsLeft`), so no fist comes back to a wall that Mega Man climbs away from an orb.
   - At the mech's defeat an orb pops with a harmless spark and no pieces, and a piece fizzles.
 - The mouth barrel (owner, 2026-12-23: the glow and the pellets came "from seemingly just mid-air";
@@ -773,7 +773,8 @@ stateDiagram-v2
   the fist's lit frame needs the pieces cut again and the dormant art made again. The separate pieces
   stay inside x 4 to 63 and above y 172: off the wall
   (x 4). It hurts nobody and takes no damage until it rests
-  and glows. The attack tell can start while it comes out, but the card is dealt only once it rests. A punch chained into the
+  and glows. The attack tell can start in its last 0.4 s, but only the cubes warn while it comes out, and the card is
+  dealt only once it rests: before the mouth orbs and a taunt both fists need the whole tell to clear the walls. A punch chained into the
   plate waits until both fists are present; cubes and plain punches go in turn until then. With no fist, the cubes and
   the mouth orbs take turns, so the boss never waits for a fist.
 - Phase 3 cards: an idle, then the attack with its own warning. A fist blinks white only where the blink runs on into a
@@ -798,6 +799,11 @@ stateDiagram-v2
   - Palm eye: the fist, in its plain look with the calm flame, slowly draws back from its hover place for 0.5 s (hard
     0.4 s) and waits there 0.4 s more: no blink and no flare, which are the warning of a launch. It stops being a block as it turns
     upright, in 0.2 s; the first orb comes 2 to 2.9 s later, after a charge of 0.6 s (hard 0.5 s).
+
+  A fist that moved away for a card stays away when the next card clears the fists too (cubes, mouth orbs, a taunt), so
+  that it does not come home only to leave again. The idle previews that card each tick
+  (`Phase3Handler.previewCard`, which counts a replacement that still comes out), sends the fists home as soon as it is
+  another card, and then waits until they rest.
 
   The card is dealt by `WilyMechAttackPattern` from the round of the
   `WilyMechHealthStage`. The card is dealt at the end of the tell, for
