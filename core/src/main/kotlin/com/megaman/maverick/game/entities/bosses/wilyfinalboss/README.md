@@ -406,7 +406,10 @@ stateDiagram-v2
   - Moving away, the way back from there, the line-up of a ram and the rise of a slam: the fist draws back 8 art px from
     its way (a quarter of a short way) in 0.3 s, hard 0.25 s (`WilyMechFist.drawBackFrom`), then starts slowly. The
     ceiling is 2 art px over a moved-away fist, so there it draws back off its wall. The draw-back of a resting fist
-    stays over a standing Mega Man.
+    stays over a standing Mega Man. In all of these but the way back the fist carries nobody
+    (`WilyMechFist.carriesNobody`): a rider has the draw-back to jump off, then the top gives way and he drops off
+    unhurt, so no move that is no attack takes him into the ceiling or a wall. Who comes down on the fist on its way
+    falls through it. Its top holds again at the moved-away place and in the hold.
   - The way home from a wall or the ground (`WilyMechFistReturn`): the stuck fist rattles for its last 0.4 s, climbs, crosses
     over the reach of a jump from the floor (its bottom at art y 118.5) and comes down at 45 degrees to its rest place,
     about 1.8 s in all across the room. From the ground it climbs straight up, from a wall at 45 degrees. The
@@ -578,7 +581,7 @@ stateDiagram-v2
   | Fist | Solid (`solid`) | Body hurts (`hurts`) | Flame hurts | Bounces shots |
   |---|---|---|---|---|
   | Blue glow: rest, moved away, tells and holds until the ignition | all sides | no | yes | yes |
-  | Blue, rocket cut: moving away, line-up, a slam's rise and track, return | all sides; no top on the way home from a wall or the ground | no | no flame | yes |
+  | Blue, rocket cut: moving away, line-up, a slam's rise and track, return | all sides; no top after the draw-back, or on the way home from a wall or the ground | no | no flame | yes |
   | Red: from the ignition, 0.1 s before the launch, until it sticks | all sides | each touch, its top too | yes | yes |
   | Stuck | top of a side fist | no | no | yes |
   | Stand-up | no | no | no | yes, from the half light on |
@@ -658,8 +661,8 @@ stateDiagram-v2
   fist with the velocity that brings it there in one world step, so `FeetBlockRule` carries a rider.
   - Push: before the bodies move, a solid fist sets a player in its way out on the side where he was. A punch that hits
     Mega Man in the open hurts him once, pushes him ahead of it to the wall, and passes through him there.
-  - Squeeze: when another block is in the way there, or a fist carries its rider into the ceiling or fast (over 7.5
-    tiles per second) into a wall, he takes the fist's contact damage once and passes through this fist until he is
+  - Squeeze: when another block is in the way there, or an attacking fist carries its rider into the ceiling or fast
+    (over 7.5 tiles per second) into a wall, he takes the fist's contact damage once and passes through this fist until he is
     clear of it. An invulnerable player passes unhurt. A slower ride into a wall slides him along the top.
   - Pass: from the squeeze on, that player and that fist have no collision and no contact (feet, sides, head), also
     while it sticks, returns or turns, until there is a gap of more than 1 game px between them (owner, 2026-12-23). So
@@ -1025,7 +1028,8 @@ stateDiagram-v2
 - No two fists overlap, in an attack, stuck or on the way home: a change of a lane, a delay, a stuck time, a return or
   the slam's range beside a punch keeps the two apart in both modes.
 - The step from blue to red changes the body's damagers and the flame's boxes, never the block. A red fist has
-  no safe edge. A stuck side fist keeps the one-way top. No fist carries a rider into the head.
+  no safe edge. A stuck side fist keeps the one-way top. No fist carries a rider into the head, and no move that is no
+  attack carries one into the ceiling or a wall.
   The block of a fist hurts a player only by a squeeze, once, and then lets him pass until he is
   clear. The red look shows exactly while a fist hurts,
   and no warm color shows on a blue fist. A change of the lit fist art is repeated in `fist/red`, `fist_down/red` and

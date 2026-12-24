@@ -137,7 +137,8 @@ enum class WilyMechFistState {
  * flame hurts, its metal does not, and it is no block, so that nobody is wedged behind it.
  *
  * The fist's own body tells where it goes next, with no marker at the place. A fist that changes its place with no
- * attack first draws back from its way ([drawBackFrom]), then starts slowly; it hurts on the way as any blue fist does.
+ * attack first draws back from its way ([drawBackFrom]), then starts slowly, and its top gives way under a rider
+ * ([carriesNobody]); it hurts on the way as any blue fist does.
  * Its rocket is cut from the draw-back until it arrives ([rocketCut]): the flame points straight back from the
  * knuckles, so in these moves its thrust would be wrong and would lead the fist. A fist that comes home from a wall or
  * the ground goes over the heads of the players on the floor ([WilyMechFistReturn]).
@@ -365,9 +366,16 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     val solid: Boolean
         get() = poweredOn() && pose != WilyMechFistPose.UPRIGHT && state != WilyMechFistState.STUCK && turnLeft <= 0f
 
-    /** True on the way home from a wall or the ground: a rider would be carried into the head, so the top gives way. */
+    /**
+     * True on a way that would carry a rider into the ceiling, a wall or the head, though the fist does not attack: the
+     * top gives way once the fist has drawn back or pulled out.
+     */
     val carriesNobody: Boolean
-        get() = state == WilyMechFistState.RETURN && returnRoute != WilyMechFistReturnRoute.STRAIGHT
+        get() = when (state) {
+            WilyMechFistState.MOVE_AWAY, WilyMechFistState.RISE_TRACK, WilyMechFistState.LINE_UP -> !waitsToMove()
+            WilyMechFistState.RETURN -> returnRoute != WilyMechFistReturnRoute.STRAIGHT
+            else -> false
+        }
 
     /** Only the eye in the open palm takes hits. */
     override val invincible: Boolean
