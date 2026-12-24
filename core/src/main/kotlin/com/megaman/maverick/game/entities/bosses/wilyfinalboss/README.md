@@ -525,7 +525,10 @@ stateDiagram-v2
     Mega Man and lands 62 art px out. Farther than about 90 art px from a burst nothing comes, and no piece rises over
     56 art px from the floor. So the wall jump that hits the open head is over all of it, and an orb crosses the height
     of the head only within 75 art px of the room's middle: the lobs never close the head window.
-  - Shots pass through the orbs and the pieces, and both pass through blocks: an orb lands where its arc ends, and a
+  - A landed orb bounces shots off with the shield ding, takes no damage and keeps its fuse (owner, 2026-12-24). In the
+    air shots pass through it, so that it never protects Wily: there it can cross the line of a wall shot, or of a
+    needle, an axe or a moon scythe that rises from the floor to the head. Shots also pass through the pieces.
+  - The orbs and the pieces pass through blocks: an orb lands where its arc ends, and a
     piece ends on the floor, at a wall or on a hit. The orbs run on their own clock, also in a freeze of the boss.
   - Orbs of the last shots land after the plate has closed. The card ends, and the moved fists return, only when no orb
     is left to burst (`burstOrbsLeft`), so no fist comes back to a wall that Mega Man climbs away from an orb.
@@ -962,6 +965,7 @@ stateDiagram-v2
   most two threats at once. Hard mode is faster and adds one more ram, cube or volley, but keeps the tells and the 3 s
   head window. A mouth pattern's last shot leaves within `WilyMechJawPlate.OPEN_DUR`; lobbed orbs may land later. A
   lob or a piece stays below the line of fire to the open head at the walls, and leaves a way out on the floor alone.
+  An orb bounces shots only once it has landed.
 - Each round of phase 3 has its taunts spread so that, with both fists there, at most two attacks come between two
   openings of the head. No attack runs in a taunt, no fist covers the head or a wall, and the place of the hover stays
   in reach of a floor jump under a whole side barrel.
