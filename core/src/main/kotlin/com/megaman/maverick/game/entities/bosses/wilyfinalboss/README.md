@@ -330,12 +330,14 @@ stateDiagram-v2
   `WilyMechFist`s spawn hidden at its start, and from the rise on
   the boss places them each tick of `STAND_UP` (`placeStandUpFists`:
   place, pose, the mech's light level). In that state a fist hurts nobody and takes no damage; `startFight` changes
-  only the state, which holds the glow steady and turns the fixtures on.
+  only the state, which holds the glow steady and turns the other fixtures on (the shields are on before it).
 - A fist with no power looks dormant (owner, 2026-12-23: nothing told that the fists of the stand-up do not hurt;
   `WilyMechFistPowerOn`). Dormant is the lit fist in the dark navy and rust of the mech's background body, with dark
   knuckle gems and no glow (`fist/off`, `fist_down/off`, the `fist_piece` art, all made from the lit art by one
-  palette map). A fist that looks dormant hurts nobody, bounces no shots and is no block; the bright fist with a steady
-  glow is solid and bounces them. The fists of the stand-up stay dormant in the lit mech and for the smash: the mech
+  palette map). A fist that looks dormant hurts nobody and is no block; the bright fist with a steady
+  glow is solid. Shots bounce off the metal of the dormant fists of the stand-up too, from the mech's half light on
+  (light level 3), where they are no dark shapes any more. The
+  fists of the stand-up stay dormant in the lit mech and for the smash: the mech
   swings them as dead weights, so nobody is hit in the transition, on a block or under a fist. A replacement's pieces
   are dormant too.
 - The power-on beat is the same for both: the power-on sound, and the rocket coughs (the short flame frames, a rattle of
@@ -567,7 +569,8 @@ stateDiagram-v2
   | Blue, rocket cut: moving away, line-up, a slam's rise and track, return | all sides; no top on the way home from a wall or the ground | no | no flame | yes |
   | Red: from the ignition, 0.1 s before the launch, until it sticks | all sides | each touch, its top too | yes | yes |
   | Stuck | top of a side fist | no | no | yes |
-  | Stand-up, replacement before it rests (its rocket coughs too), 0.08 s turn between the poses | no | no | no | no |
+  | Stand-up | no | no | no | yes, from the half light on |
+  | Replacement before it rests (its rocket coughs too), 0.08 s turn between the poses | no | no | no | no |
   | Upright, in the palm attack (blue glow; cut on the way out) | no | no | yes, when lit | yes, but at the open eye |
 
   A stuck fist rattles for its last 0.4 s, so that the return does not start with no warning. A stuck punch that holds
@@ -590,7 +593,7 @@ stateDiagram-v2
   hand, so that a fist at its launch place leaves 17 art px to its wall (29 at rest): Mega Man (16) falls through and is
   not wedged. The thumb of a down fist is under the line of its top, so it is no block, or he would stand on air over it.
 - The shields (owner, 2026-12-23: "get rid of the existing damageable fixtures on the fists and replace them with
-  shield fixtures"; `WilyMechFist.shieldFixtures`) are on all the drawn metal of a blue, red or stuck fist (a stuck one
+  shield fixtures"; `WilyMechFist.shieldFixtures`) are on all the drawn metal of a blue, red, stuck or stand-up fist (a stuck one
   only out to the surface it is in). They bounce Mega Man's shots as the other shields do, and meet no other shot. A
   charged shot, a moon scythe and an axe bounce too. A shot at the metal costs a fist nothing. The upright hand of
   the palm attack has its own boxes (`WilyMechPalmPose`), which leave its open eye free.

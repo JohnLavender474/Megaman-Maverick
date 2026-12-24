@@ -12,7 +12,8 @@ import kotlin.math.sqrt
  * the light levels step up to lit with the reactor's glow and a white screen flash, the fists smash the room flat (the
  * two arena platforms, the bumps of the floor and the wall steps) and return to rest. The capsule and its barrels hurt
  * on contact and bounce every shot all the time (owner, 2026-12-24); no shot costs them health. The fists hurt nobody
- * until [END]: they stay dormant in the lit mech, also for the smash, and power on last ([FIST_POWER_ON_TIME]).
+ * until [END]: they stay dormant in the lit mech, also for the smash, and power on last ([FIST_POWER_ON_TIME]). They
+ * bounce shots from [LEVEL_3_TIME], where they show as metal.
  */
 object WilyMechStandUp {
 

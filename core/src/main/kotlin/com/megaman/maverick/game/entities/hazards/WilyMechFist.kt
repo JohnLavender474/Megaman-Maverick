@@ -106,7 +106,8 @@ enum class WilyMechFistState {
  * motion of each command.
  *
  * The first pair rises with the mech: in [WilyMechFistState.STAND_UP] the boss places the fist ([standUp]), it hurts
- * nobody and takes no damage; [startFight] then makes it live. A replacement comes out of the socket under the
+ * nobody and takes no damage, but its metal bounces shots ([dormantMetalShown]); [startFight] then makes it live. A
+ * replacement comes out of the socket under the
  * shoulder pod as 4 pieces that lock together ([WilyMechFistState.ENTERING], [WilyMechFistRespawn]), as harmless, and
  * rests when it has settled. In both states the fist shows the dormant art, dark as the mech's body, with no glow, and
  * ends with the same power-on beat ([WilyMechFistPowerOn], [offFrame]): a fist that looks dormant is harmless.
@@ -128,8 +129,8 @@ enum class WilyMechFistState {
  * so does one that the boss defeats (its own [WilyMechFistExplosion], which outlives it); a plain `destroy()` is
  * silent.
  *
- * Mega Man's shots bounce off the metal of a blue, red or stuck fist ([shieldFixtures]; owner, 2026-12-23) and cost it
- * nothing. The shields meet only his shots, so the boss's own orbs and cubes pass.
+ * Mega Man's shots bounce off the metal of a blue, red, stuck or stand-up fist ([shieldFixtures]; owner,
+ * 2026-12-23) and cost it nothing. The shields meet only his shots, so the boss's own orbs and cubes pass.
  *
  * In the palm attack ([WilyMechFistState.PALM], [WilyMechPalm]) the fist turns upright at its wall and opens. The eye
  * in its palm is the only part of a fist that takes damage, while its shutter is open. The upright hand is blue: its
@@ -1540,6 +1541,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         else -> -1
     }
 
+    /** True from the mech's half light on: the fist of the stand-up is then drawn as metal, not as a dark shape. */
+    private fun dormantMetalShown() = state == WilyMechFistState.STAND_UP && lightFrame >= LIT_FRAME - 1
+
     private fun piecesShown() = state == WilyMechFistState.ENTERING && WilyMechFistRespawn.piecesShown(respawnTime)
 
     override fun canBeDamagedBy(damager: IDamagerEntity) =
@@ -1680,7 +1684,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     /**
      * The body's damagers are on while the fist [hurts]. The flame's damagers are on while a flame is drawn: the boxes
      * of the red jet while it [hurts], else those of the blue glow, calm or flaring ([flares]). The shields are on
-     * while the fist is [solid], and on the part of a stuck fist that is out of the wall or the ground. An upright hand
+     * while the fist is [solid] or a dormant one of the stand-up ([dormantMetalShown]), and on the part
+     * of a stuck fist that is out of the wall or the ground. An upright hand
      * has its own flame and shields, off in its turns; while its eye takes hits, the eye's circle is on and no shield
      * covers it.
      */
@@ -1709,7 +1714,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         placeBoxes(
             fixtures = shieldFixtures,
             boxes = when {
-                solid -> WilyMechFistHull.SHIELDS.of(
+                solid || dormantMetalShown() -> WilyMechFistHull.SHIELDS.of(
                     pose = pose,
                     side = side
                 )
