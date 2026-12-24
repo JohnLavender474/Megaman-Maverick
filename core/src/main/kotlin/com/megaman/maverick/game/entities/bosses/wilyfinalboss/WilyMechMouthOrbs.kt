@@ -19,9 +19,9 @@ enum class WilyMechMouthPattern(val lobs: Boolean) {
 }
 
 /**
- * The clock of a mouth pattern: it runs only while the jaw plate is fully open, and every pattern ends within
- * [WilyMechJawPlate.OPEN_DUR]. The first shot comes [WilyVolleyWarmUp.LEAD] after the plate is open, behind the mouth
- * glow of phase 1.
+ * The clock of a mouth pattern: it runs only while the jaw plate is fully open, and the boss keeps the plate open for at
+ * least [openDuration], so that no pattern is cut. The first shot comes [WilyVolleyWarmUp.LEAD] after the plate is open,
+ * behind the mouth glow of phase 1.
  *
  * @param fire Shoots one orb: its angle in degrees to the right of straight down, or of the line to Mega Man when the
  * second value is true.
@@ -37,6 +37,9 @@ class WilyMechMouthOrbs(
         /** Tiles per second; a pellet flies at most 10. */
         const val SPEED = 7.5f
         const val SPEED_HARD = 9f
+
+        /** From the last shot to the plate's close: the barrel ([WilyMechMouthBarrel]) is down by then. */
+        private const val CLOSE_DELAY = 0.3f
 
         private const val FAN_STEP = 20f
         private const val FAN_VOLLEYS = 3
@@ -94,6 +97,9 @@ class WilyMechMouthOrbs(
     fun stop() {
         active = false
     }
+
+    /** Seconds that the plate must stay open for the pattern that was started. */
+    fun openDuration() = shotTime(shotCount() - 1) + CLOSE_DELAY
 
     /** Returns true when at least one orb was shot. */
     fun update(delta: Float): Boolean {

@@ -414,7 +414,7 @@ stateDiagram-v2
     stays over a standing Mega Man. The fist carries a rider along ("The rider of a fist", below).
   - The way home from a wall or the ground (`WilyMechFistReturn`): the stuck fist rattles for its last 0.4 s, climbs, crosses
     over the reach of a jump from the floor (its bottom at art y 118.5) and comes down at 45 degrees to its rest place,
-    about 1.8 s in all across the room. From the ground it climbs straight up, from a wall at 45 degrees. The
+    about 1.6 s in all across the room. From the ground it climbs straight up, from a wall at 45 degrees. The
     second fist of a double punch crosses under the ceiling, over the first one, and comes down along its wall. It
     takes a rider of the stuck fist along. Its sides and its underside push as those of any blue fist.
   - The rocket is cut in all of these moves, from the draw-back until the fist arrives (`WilyMechFist.rocketCut`): no
@@ -493,7 +493,8 @@ stateDiagram-v2
     (`DIVE_LANDING_DUR`), first in a white flash of 0.04 s, while it sinks in, and changes under the dust.
 - In every ram the other fist moves away. A level card has 1 ram in stages 1 and 2 and 2 in stage 3; a dive card has 2,
   a dive and then a level ram. Hard mode adds one to each. A ram sticks 0.4 s when another one follows, the last one
-  0.7 s.
+  0.7 s. The next ram starts once the last fist is near home (`Phase3ConstVals.NEAR_HOME_DUR`) and the fist away from
+  Mega Man can go; the first one then moves away before the launch. Else it starts when the last fist rests.
 - A ram never lines up on top of Mega Man: when only the fist on his side is there and he is within 44 art px of its
   launch place, it slams in place of the ram, and the card ends with the slam; the other fist moves away if one is at
   rest. A fist that had moved away for an earlier
@@ -556,8 +557,8 @@ stateDiagram-v2
   are off the walls when the head opens; the plate opens with no punch, and the mouth shoots phase 1
   pellets behind the phase 1 mouth glow, 1 s after the plate's tell starts: an aimed fan whose every other volley has
   its gap on Mega Man (stage 1), a fixed curtain with alternating gaps (from stage 2), a stream that sweeps from the
-  side away from him (stage 3; in hard mode it comes back between the first orbs). Every pattern ends inside the 3 s
-  window. While every barrel is broken, the punch and plate fires the aimed fan in place of the barrel orbs.
+  side away from him (stage 3; in hard mode it comes back between the first orbs). A pattern holds the plate
+  open until 0.3 s after its last shot (`WilyMechMouthOrbs.openDuration`) when the stage's window is shorter. While every barrel is broken, the punch and plate fires the aimed fan in place of the barrel orbs.
 - The lobbed burst orbs (owner, 2026-12-23: "lobbed orb balls that explode and break into smaller pieces that fly out";
   `WilyMechBurstOrb`, `WilyMechBurstPiece`, `WilyMechLobs`; art `phase_3/burst_orb/`): mouth patterns of the same card
   and clock, in turn with the pellets, a lob first (`WilyMechHealthStage.mouthPatterns`). Stage 1 `LOB_PAIR`: 2 pairs
@@ -610,7 +611,7 @@ stateDiagram-v2
   | Upright, in the palm attack (blue glow; cut on the way out) | no | no | yes, when lit | yes, but at the open eye |
 
   A stuck fist rattles for its last 0.4 s, so that the return does not start with no warning. A stuck punch that holds
-  for no head window stays 1.2 s (`STUCK_DUR`), but the first one of a double punch until the second one has left; a held one, also a ram held for a taunt, stays until the plate closes. A slam fist (stuck 1 s) turns
+  for no head window stays 0.8 s (`STUCK_DUR`), but the first one of a double punch until the second one has left; a held one, also a ram held for a taunt, stays until the plate closes. A slam fist (stuck 1 s) turns
   from down to side in place before its return, blinking: in the turn it has only a
   one-way top, and it is solid again only once the wider picture shows.
 - The block of a live fist (owner, 2026-12-23: a player who walked to the flame "would appear to stand on the blue
@@ -872,18 +873,20 @@ stateDiagram-v2
   - Mouth orbs: the plate's tell frame and drop, the charge-up sound and the mouth glow (0.4 s), 1 s in all.
   - Palm eye: the fist, in its plain look with the calm flame, slowly draws back from its hover place for 0.5 s (hard
     0.4 s) and waits there 0.4 s more: no blink and no flare, which are the warning of a launch. It stops being a block as it turns
-    upright, in 0.2 s; the first orb comes 2 to 2.9 s later, after a charge of 0.6 s (hard 0.5 s).
+    upright, in 0.2 s; the first orb comes 1.7 to 2.4 s later, after a charge of 0.6 s (hard 0.5 s).
 
-  A fist that moved away for a card stays away, at its place, when the next card clears the fists too (cubes, mouth orbs, a taunt), so
-  that it does not come home only to leave again. The idle previews that card each tick
-  (`Phase3Handler.previewCard`, which counts a replacement that still comes out), sends the fists home as soon as it is
-  another card, and then waits until they rest.
+  A card ends when its last fist starts home, or as the eye of the palm goes in, so the idle runs with the way home. The
+  next tell still waits until the fists rest. A fist that moved away for a card stays away, at its place, when the next
+  card clears the fists too (cubes, mouth orbs, a taunt) or is a ram, which can start from there. The close of the plate
+  and the idle preview that card each tick (`Phase3Handler.previewCard`, which counts a replacement that still comes
+  out) and send the fists home when it is another card. A moved-away fist and a replacement wait until no other fist
+  crosses their side (`Phase3Handler.fistCrosses`).
 
   The card is dealt by `WilyMechAttackPattern` from the round of the
   `WilyMechHealthStage`. The card is dealt at the end of the tell, for
   the fists as they are then (owner, 2026-12-20), so a fist lost in the tell turns the plate card into a filler and the
   plate stays next. A card that cannot start goes back to the idle and stays the round's next card. No card comes twice
-  in a row. The idle is 0.8, 0.6 and 0.45 s by stage (hard 0.5, 0.4 and 0.3 s). The stage, and with it the damage art
+  in a row. The idle is at least 0.5, 0.35 and 0.2 s by stage (hard 0.35, 0.2 and 0.1 s). The stage, and with it the damage art
   level (the body and head overlays, the plate strip and its seam sparks), changes only at an idle start, under 3
   harmless blasts on the body and a shake.
 - A slam: the fist on Mega Man's side draws back, rises straight up and turns knuckles down on the way, tracks him from
@@ -891,7 +894,7 @@ stateDiagram-v2
   highest ground within 8 art px of its center (`SLAM_GROUND_PROBE`) and sticks there.
   The other fist moves away for a plain slam. In a slam + punch
   the other fist punches the emptied wall on the low lane 0.5 s after the slam starts, and the slam fist stays stuck
-  until that punch has returned: a block in the room that Mega Man can stand on (also through a taunt inside the card).
+  until that punch is near its rest place: a block in the room that Mega Man can stand on (also through a taunt inside the card).
 - Two solid fists never go through each other (2026-12-24: two red fists merged into one blob):
   - Double punch: the first fist flies the low lane (metal from art y 144 down), the second one the overhead lane (metal
     to y 137, center y 115.5) 0.65 s later. The first one passes under the second one as that winds up at its wall, and
@@ -913,7 +916,7 @@ stateDiagram-v2
     passes the eye's height twice; a shot from the floor (y 197) is too low.
   - The hand is no block and its metal hurts nobody, so no place under or behind it holds him: he jumps through
     it to the front, over its calm flame, which hurts and nearly reaches the floor. The palm always faces the room.
-  - The eye: a damageable circle, on from the first look after the pop until the shutter closes: 5.5 s, hard 4.5 s.
+  - The eye: a damageable circle, on from the first look after the pop until the shutter closes: 4.4 s, hard 4 s.
     The shut shutter, in the pop and on the way in, is a shield. The metal boxes leave the ball free, and a shot of
     Mega Man within 3 art px of the open eye meets no shield (`WilyMechFist.meetsPalmEye`), so the eye wins a tie, also
     for the wide shots.
@@ -935,6 +938,23 @@ stateDiagram-v2
   punch sends the fist on the side away from Mega Man along the low lane (its tell goes down to a standing head), and
   the other fist along the overhead lane 0.65 s later; each leaves its wall in its own tell, before the other's punch
   arrives. With a fist missing, a plain punch goes.
+- The head window (`WilyMechHealthStage.headWindow`; owner, 2026-12-24: he was exposed for too long): the plate stays
+  open for 2.6, 2.3 and 2 s by stage (hard 2.4, 2.1 and 1.8 s), in a taunt too; the head takes shots for 0.2 s more. The
+  boss takes one hit each 1.25 s. A climb of the wall gets a shot off 0.8 s after it starts, so two hits need a climb that
+  starts by the time the head opens; the fists leave the walls 0.9 s before that. After a stuck fist, a player who starts
+  at the drop is in place 0.6 s into the window, in time for two hits in the shortest one too.
+- The pace of phase 3, by stage, computed from the constants (one round, no hit on Mega Man, typical flight lengths). An
+  attack is a threat with its own warning. The gap runs from the last moment that a threat can hurt to the first sign of
+  the next attack, openings included; the idle is the part with no warning, no threat and no open head.
+
+  | Stage | Attacks a minute | Gap | Idle per attack | Head open in a round |
+  |---|---|---|---|---|
+  | 1, normal | 9.0 | 2.5 s | 1.5 s | 14.0 s of 60 |
+  | 2, normal | 9.9 | 2.9 s | 1.5 s | 15.1 s of 67 |
+  | 3, normal | 10.6 | 2.8 s | 1.4 s | 16.2 s of 68 |
+  | 1, hard | 10.3 | 2.2 s | 1.4 s | 13.2 s of 64 |
+  | 2, hard | 10.9 | 2.6 s | 1.5 s | 14.2 s of 72 |
+  | 3, hard | 11.1 | 2.7 s | 1.5 s | 15.5 s of 70 |
 - The sortie: the plate drops with no volley and no charge-up, and holds open; the head shakes 0.3 s on its dock, leaves
   to the side with no fist, swings down over the floor to the middle of the room and back
   (`WilyMechSortie`), redocks with a clunk and a shake, and the plate closes. Its ways out and back are curves that meet
@@ -961,7 +981,7 @@ stateDiagram-v2
   the stand-up. The plate, the body and the cannons stay put, and the cannons do not show.
 - The taunt (`TAUNT`; owner, 2026-12-23: "Let's make him appear much more often, even when it serves no purpose other
   than to let the player hit him. He can do it just for gloating and being cocky, i.e. laughing at the player"): no
-  attack. The plate drops, Wily laughs on his dock for 4 s (`WilyMechJawPlate.TAUNT_OPEN_DUR`, the same in both modes),
+  attack. The plate drops, Wily laughs on his dock for the stage's window (below),
   and the plate shuts. The head never leaves its dock for it (owner, 2026-12-24, on a head that came down through the
   open jaw: "it looks super weird. I don't understand why he's doing this"). The plate drops with no white
   flash, which always means an attack (`WilyMechJawPlate.openToTaunt`); no cannon, glow or charge sound comes, and he
@@ -1137,8 +1157,9 @@ stateDiagram-v2
 - While the plate is open over the docked head, no fist that hurts or is solid covers a wall or the line of fire from
   it. A new card keeps the tells of the punch it uses (hard mode too).
 - A phase 3 card ends by itself and has a tell of 0.6 s or more and a way out from every place, and normal mode has at
-  most two threats at once. Hard mode is faster and adds one more ram, cube or volley, but keeps the tells and the 3 s
-  head window. A mouth pattern's last shot leaves within `WilyMechJawPlate.OPEN_DUR`; lobbed orbs may land later. A
+  most two threats at once. Hard mode is faster and adds one more ram, cube or volley, but keeps the tells. A
+  head window leaves time for two hits (1.7 s or more). A mouth pattern's last shot leaves while the plate is open; lobbed
+  orbs may land later. A
   lob or a piece stays below the line of fire to the open head at the walls, and leaves a way out on the floor alone.
   An orb bounces shots only once it has landed.
 - A shield of the jaw plate or of the chin never covers the damageable box of phase 3 or a level line of fire to it, also

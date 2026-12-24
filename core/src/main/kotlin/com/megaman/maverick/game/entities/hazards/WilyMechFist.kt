@@ -201,7 +201,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private const val LANE_MOVE_DUR = 0.4f
 
         /** A punch that holds for no head window sticks this long; one that holds ([holdsStuck]) stays until released. */
-        const val STUCK_DUR = 1.2f
+        const val STUCK_DUR = 0.8f
 
         /** The end of each stuck time: the fist rattles, before it pulls out. */
         const val PULL_OUT_DUR = 0.4f
@@ -928,6 +928,13 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /** True while the fist is out of the space of its wall: moved away, or not on its side's wall at all. */
     fun clearOfWall() = state == WilyMechFistState.AWAY
+
+    /** Seconds until a fist on its way home is at rest; 0 for one that is not on its way. */
+    fun timeToRest() =
+        if (state == WilyMechFistState.RETURN) maxOf(0f, moveDelay + returnPath.duration() - stateTime) else 0f
+
+    /** True once the eye of the palm attack goes in: the fist is no threat until its next command. */
+    fun closesPalm() = state == WilyMechFistState.PALM && palm.beat > WilyMechPalmBeat.WATCH
 
     /** Seconds until a replacement has settled at rest; 0 for a fist that is not coming out of its socket. */
     fun timeToSettle() =
