@@ -79,9 +79,6 @@ object WilyMechPose {
     const val JAW_PLATE_DRAW_VALUE = 10
     const val JAW_SPARK_DRAW_VALUE = 11
 
-    /** The ghost at the place where a fist goes next: over the head and the jaw plate, under both fists. */
-    const val FIST_GHOST_DRAW_VALUE = 11
-
     /** A fist's glow and flame: over the head and the jaw plate, under the fist (owner, 2026-12-20). */
     const val FIST_PARTS_DRAW_VALUE = 12
 

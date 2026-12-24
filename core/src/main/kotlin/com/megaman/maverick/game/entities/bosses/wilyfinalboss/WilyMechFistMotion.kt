@@ -65,6 +65,15 @@ object WilyMechFistMotion {
     const val MOVE_AWAY_X = 26f + SIDE_CENTER_IN_CELL_X
     const val MOVE_AWAY_Y = 17f + SIDE_CENTER_IN_CELL_Y
 
+    /** The highest center of a side fist, with its top at the ceiling (art y 16). */
+    const val MIN_CENTER_Y = 16f + FIST_SHORT / 2f
+
+    /**
+     * The height at which a fist flies home from a wall or the ground, over the players on the floor: its bottom is at
+     * art y 118.5, and the top of a jump from the floor is at 128.
+     */
+    const val CROSSING_CENTER_Y = 96f
+
     /**
      * The bottom of the fist's body per lane; the drawn metal and the block end 1 art px over it. The high lane is 2
      * tiles over the floor, the low lane 4 art px over the top of a crouched or sliding Mega Man on the floor (art y
@@ -88,6 +97,15 @@ object WilyMechFistMotion {
 
     /** A slamming fist tracks Mega Man with its bottom 7 tiles over the room's bottom, between the walls. */
     const val SLAM_TRACK_BOTTOM_Y = 112f
+
+    /**
+     * The center y at which a side fist that rises for a slam turns knuckles down: the bottom of the longer pose is then
+     * at art y 183.5, over a standing Mega Man (184).
+     */
+    const val SLAM_TURN_CENTER_Y = 150f
+
+    /** The center y from which a rising down fist tracks Mega Man: its bottom is at the top of a jump from the floor. */
+    const val SLAM_FREE_CENTER_Y = 128f - FIST_LONG / 2f
     const val SLAM_MIN_X = 4f + FIST_SHORT / 2f
     const val SLAM_MAX_X = FAR_WALL_X - FIST_SHORT / 2f
 

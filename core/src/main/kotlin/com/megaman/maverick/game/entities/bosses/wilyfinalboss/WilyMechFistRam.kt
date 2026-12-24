@@ -16,10 +16,10 @@ class WilyMechFistRam {
 
     companion object {
         /** The fist follows Mega Man, after the warning of its move, then holds with its aim locked as a punch does. */
-        const val LINE_UP_DUR = 0.8f
+        const val LINE_UP_DUR = 0.9f
 
         /** Tiles per second. */
-        const val LINE_UP_SPEED = 14f
+        const val LINE_UP_SPEED = 10f
 
         /** At full speed, after the launch: with it no ram reaches a place sooner than at a steady 14 (hard 17). */
         const val SPEED = 15.4f

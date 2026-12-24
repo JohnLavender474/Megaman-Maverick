@@ -4,72 +4,107 @@ import com.badlogic.gdx.math.Vector2
 import com.megaman.maverick.game.ConstVals
 import kotlin.math.abs
 
+/** Where a fist comes home from: a place near its rest place ([STRAIGHT]), the far wall, or the ground. */
+enum class WilyMechFistReturnRoute { STRAIGHT, FROM_WALL, FROM_GROUND }
+
 /**
- * The way of a phase 3 fist back to its rest place, in art px ([WilyMechFistMotion]): a straight line, or after a dive
- * first a climb to the rest height at 45 degrees and then level, with a rounded corner. A straight line from there would
- * sweep the floor on the side that Mega Man may have fled to.
+ * The way of a phase 3 fist back to its rest place, in art px ([WilyMechFistMotion]). The fist flies home flame first,
+ * so from a wall or the ground it goes over the players on the floor: it climbs, crosses at
+ * [WilyMechFistMotion.CROSSING_CENTER_Y] and comes down at 45 degrees to its rest place, with rounded corners. From the
+ * ground it climbs straight up; from a wall at 45 degrees, so that its knuckles do not drag through the wall. From a
+ * landing near its rest place it climbs only as high as the way down needs.
  */
 class WilyMechFistReturn {
 
     companion object {
-        /** Art px per second at its fastest: a return across the room takes about 1.25 s. */
-        private const val SPEED = 13.5f * ConstVals.PPM / ConstVals.GAME_PX_PER_NES_PX
+        /** Art px per second at its fastest: a return across the room takes about 1.8 s. */
+        private const val SPEED = 11f * ConstVals.PPM / ConstVals.GAME_PX_PER_NES_PX
 
-        /** The corner is rounded from this many art px before it to as many after it. */
+        /** A corner is rounded from this many art px before it to as many after it. */
         private const val CORNER_LEG = 24f
-        private const val SQRT_2 = 1.4142135f
     }
 
-    private val from = Vector2()
-    private val corner = Vector2()
-    private val to = Vector2()
-    private var climbLength = 0f
-    private var levelLength = 0f
+    /** The start, the two corners and the rest place; on a straight way both corners are at the start. */
+    private val points = Array(4) { Vector2() }
+    private val lengths = FloatArray(points.size - 1)
 
-    fun start(from: Vector2, toX: Float, toY: Float, climbs: Boolean) {
-        this.from.set(from)
-        to.set(toX, toY)
-        val rise = from.y - toY
-        val climbsFirst = climbs && rise > 0f && abs(toX - from.x) > rise
-        if (climbsFirst) corner.set(from.x + if (toX < from.x) -rise else rise, toY) else corner.set(from)
-        climbLength = if (climbsFirst) rise * SQRT_2 else 0f
-        levelLength = corner.dst(to)
+    fun start(from: Vector2, toX: Float, toY: Float, route: WilyMechFistReturnRoute) {
+        points[0].set(from)
+        points[3].set(toX, toY)
+        if (route == WilyMechFistReturnRoute.STRAIGHT) {
+            points[1].set(from)
+            points[2].set(from)
+        } else {
+            val towardHome = if (toX < from.x) -1f else 1f
+            val drop = minOf(toY - WilyMechFistMotion.CROSSING_CENTER_Y, abs(toX - from.x))
+            val crossingY = toY - drop
+            val climbX = if (route == WilyMechFistReturnRoute.FROM_WALL) towardHome * (from.y - crossingY) else 0f
+            points[1].set(from.x + climbX, crossingY)
+            points[2].set(toX - towardHome * drop, crossingY)
+        }
+        for (i in lengths.indices) lengths[i] = points[i].dst(points[i + 1])
     }
 
     /** Puts the fist's place after [time] seconds in [out]; true when it is at the rest place. */
     fun placeAt(time: Float, out: Vector2): Boolean {
-        val length = climbLength + levelLength
+        val length = lengths.sum()
         if (length <= 0f || time >= WilyMechFistCurves.returnDuration(length = length, speed = SPEED)) {
-            out.set(to)
+            out.set(points.last())
             return true
         }
-        val distance = WilyMechFistCurves.returnDistance(
+        var distance = WilyMechFistCurves.returnDistance(
             time = time,
             length = length,
             speed = SPEED
         )
-        val leg = minOf(CORNER_LEG, climbLength, levelLength)
-        val pastCorner = distance - climbLength
-        when {
-            leg > 0f && abs(pastCorner) < leg -> placeInCorner(
-                ratio = (pastCorner + leg) / (2f * leg),
-                leg = leg,
-                out = out
-            )
+        for (i in lengths.indices) {
+            val legBefore = if (i > 0) cornerLeg(i) else 0f
+            val legAfter = if (i < lengths.lastIndex) cornerLeg(i + 1) else 0f
+            when {
+                distance < legBefore -> {
+                    placeInCorner(
+                        corner = i,
+                        leg = legBefore,
+                        ratio = (distance + legBefore) / (2f * legBefore),
+                        out = out
+                    )
+                    return false
+                }
 
-            pastCorner < 0f -> out.set(from).lerp(corner, distance / climbLength)
-            else -> out.set(corner).lerp(to, pastCorner / levelLength)
+                distance < lengths[i] - legAfter -> {
+                    out.set(points[i]).lerp(points[i + 1], distance / lengths[i])
+                    return false
+                }
+
+                distance < lengths[i] -> {
+                    placeInCorner(
+                        corner = i + 1,
+                        leg = legAfter,
+                        ratio = (distance - lengths[i] + legAfter) / (2f * legAfter),
+                        out = out
+                    )
+                    return false
+                }
+            }
+            distance -= lengths[i]
         }
+        out.set(points.last())
         return false
     }
 
+    /** The two corners share the line between them, so each takes at most half of a line. */
+    private fun cornerLeg(corner: Int) = minOf(CORNER_LEG, lengths[corner - 1] / 2f, lengths[corner] / 2f)
+
     /** A quadratic curve with its bend point on the corner: it meets both lines in their directions and speeds. */
-    private fun placeInCorner(ratio: Float, leg: Float, out: Vector2) {
-        val startShare = (1f - ratio) * (1f - ratio) * leg / climbLength
-        val endShare = ratio * ratio * leg / levelLength
+    private fun placeInCorner(corner: Int, leg: Float, ratio: Float, out: Vector2) {
+        val bend = points[corner]
+        val before = points[corner - 1]
+        val after = points[corner + 1]
+        val startShare = (1f - ratio) * (1f - ratio) * leg / lengths[corner - 1]
+        val endShare = ratio * ratio * leg / lengths[corner]
         out.set(
-            corner.x + (from.x - corner.x) * startShare + (to.x - corner.x) * endShare,
-            corner.y + (from.y - corner.y) * startShare + (to.y - corner.y) * endShare
+            bend.x + (before.x - bend.x) * startShare + (after.x - bend.x) * endShare,
+            bend.y + (before.y - bend.y) * startShare + (after.y - bend.y) * endShare
         )
     }
 }
