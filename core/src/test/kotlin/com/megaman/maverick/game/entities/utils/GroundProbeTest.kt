@@ -2,10 +2,16 @@ package com.megaman.maverick.game.entities.utils
 
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
+import com.maverick.game.engine.common.shapes.GameRectangle
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.world.body.BodyLabel
+import com.megaman.maverick.game.world.body.FixtureLabel
+import com.megaman.maverick.game.world.body.FixtureType
+import com.megaman.maverick.game.world.body.addFixtureLabel
+import com.megaman.maverick.game.world.body.getBody
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
 
 class GroundProbeTest : DescribeSpec({
@@ -158,6 +164,98 @@ class GroundProbeTest : DescribeSpec({
             world.block(-1f, 2f, 1f, 8f)
             checkAhead(0f, 1.4f, facing = Facing.LEFT, direction = Direction.RIGHT) shouldBe GroundAhead.PIT
             checkAhead(0f, 1.4f, facing = Facing.RIGHT, direction = Direction.RIGHT) shouldBe GroundAhead.FLOOR
+        }
+    }
+
+    describe("findClingFace") {
+
+        /** The strip that a body from x 2 to 3 and y 1 to 2 reads on its [side]. */
+        fun faceAt(side: Facing): Float {
+            val owner = world.owner(
+                x = 2f,
+                y = 1f
+            )
+            val probe = GroundProbe(
+                owner = owner,
+                levelState = world.services.levelState
+            )
+            return probe.findClingFace(
+                area = GameRectangle(
+                    (if (side == Facing.RIGHT) 3f else 1.8f) * ppm,
+                    1f * ppm,
+                    0.2f * ppm,
+                    1f * ppm
+                ),
+                direction = Direction.UP,
+                side = side
+            )
+        }
+
+        fun wallAtRight(y: Float = 0f, height: Float = 5f, type: FixtureType? = null, label: BodyLabel? = null) =
+            world.wall(
+                x = 3.1f,
+                y = y,
+                width = 1f,
+                height = height,
+                label = label,
+                type = type
+            )
+
+        listOf(
+            Triple("the whole height", 0f, 5f) to true,
+            Triple("the lower part, past the middle", 0f, 1.6f) to true,
+            Triple("the lower part, below the middle", 0f, 1.4f) to false,
+            Triple("the upper part, past the middle", 1.4f, 4f) to true,
+            Triple("the upper part, above the middle", 1.6f, 4f) to false
+        ).forEach { (wall, isFace) ->
+            val (name, y, height) = wall
+            it("a wall that covers $name of the body is a face: $isFace") {
+                wallAtRight(
+                    y = y,
+                    height = height
+                )
+                faceAt(Facing.RIGHT) shouldBe if (isFace) 3.1f * ppm else GroundProbe.NO_WALL
+            }
+        }
+
+        it("gives the face nearest to the body on each side") {
+            wallAtRight()
+            world.wall(
+                x = 3.05f,
+                y = 0f,
+                width = 1f,
+                height = 5f
+            )
+            faceAt(Facing.RIGHT) shouldBe 3.05f * ppm
+
+            listOf(0.85f, 0.9f).forEach { x ->
+                world.wall(
+                    x = x,
+                    y = 0f,
+                    width = 1f,
+                    height = 5f
+                )
+            }
+            faceAt(Facing.LEFT) shouldBe (1.9f * ppm plusOrMinus 0.001f)
+        }
+
+        listOf<Pair<String, () -> Unit>>(
+            "ice" to { wallAtRight(type = FixtureType.ICE) },
+            "DEATH" to { wallAtRight(type = FixtureType.DEATH) },
+            "NO_SIDE_TOUCHIE" to { wallAtRight().addFixtureLabel(FixtureLabel.NO_SIDE_TOUCHIE) },
+            "a block with a speed" to { wallAtRight().getBody().physics.velocity.y = ppm },
+            "a block that moved in its last step with no speed" to {
+                val body = wallAtRight().getBody()
+                body.beginStep(1)
+                body.setY(body.getY() + 1f)
+                body.endStep()
+            },
+            "a slope" to { wallAtRight(label = BodyLabel.SLOPE) }
+        ).forEach { (name, addWall) ->
+            it("gives no face for $name") {
+                addWall()
+                faceAt(Facing.RIGHT) shouldBe GroundProbe.NO_WALL
+            }
         }
     }
 
