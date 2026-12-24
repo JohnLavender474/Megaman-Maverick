@@ -786,7 +786,13 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     fun canRam() = state == WilyMechFistState.REST || state == WilyMechFistState.AWAY
 
-    /** A punch or a slam that was told to hold stays stuck until this call; then it rattles and returns. */
+    /** The stuck fist stays where it is, with no rattle, until [releaseStuck]. */
+    fun holdStuck() {
+        check(state == WilyMechFistState.STUCK) { "$TAG: holdStuck() in state $state" }
+        holdsStuck = true
+    }
+
+    /** A fist that holds (told at its punch or slam, or by [holdStuck]) stays stuck until this call; then it returns. */
     fun releaseStuck() {
         if (!holdsStuck) return
         holdsStuck = false

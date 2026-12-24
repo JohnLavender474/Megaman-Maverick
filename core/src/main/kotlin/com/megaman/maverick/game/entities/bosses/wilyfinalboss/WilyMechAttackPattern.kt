@@ -7,7 +7,8 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
  * move on; [WilyMechCard.PALM_EYE] needs only one fist. A card that the fists there cannot play
  * ([WilyMechCard.PUNCH_PLATE] and [WilyMechCard.PUNCH_SORTIE] with one fist, Q7; every fist card with none) stays next,
  * and a filler goes instead: cubes, in turn with a plain punch or, with no fist, the mouth orbs. So the boss never
- * waits for a new fist. A [WilyMechCard.TAUNT] needs no fist.
+ * waits for a new fist. A [WilyMechCard.TAUNT] needs no fist, but a ram or a punch that leaves a fist in the wall as a
+ * step takes the taunt that is due into its own card ([takeTaunt]).
  *
  * A hit on Mega Man ([gloatNext]) puts one more taunt before the round's next card, but never two taunts in a row.
  */
@@ -67,6 +68,19 @@ class WilyMechAttackPattern {
         if (card == WilyMechCard.TAUNT) gloats = false
         if (!waitsForFist) index = (index + 1) % stage.round.size
         return card
+    }
+
+    /**
+     * Takes a taunt into the card that runs: the round's next card if that is one, or the one that a hit on Mega Man
+     * added. Returns false when neither is due.
+     */
+    fun takeTaunt(): Boolean {
+        val roundTaunts = stage.round[index] == WilyMechCard.TAUNT
+        if (lastCard == WilyMechCard.TAUNT || (!roundTaunts && !gloats)) return false
+        if (roundTaunts) index = (index + 1) % stage.round.size
+        lastCard = WilyMechCard.TAUNT
+        gloats = false
+        return true
     }
 
     fun reset() {
