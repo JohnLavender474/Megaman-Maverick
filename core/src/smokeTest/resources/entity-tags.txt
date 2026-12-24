@@ -439,6 +439,7 @@ projectiles.WilyCapsuleOrb: WilyCapsuleOrb
 projectiles.WilyMechBurstOrb: WilyMechBurstOrb
 projectiles.WilyMechBurstPiece: WilyMechBurstPiece
 projectiles.WilyMechCube: WilyMechCube
+projectiles.WilyMechElectricOrb: WilyMechElectricOrb
 projectiles.WilyMechPalmOrb: WilyMechPalmOrb
 projectiles.WilyPlaneBomb: WilyPlaneBomb
 projectiles.WilyPlasmaPellet: WilyPlasmaPellet

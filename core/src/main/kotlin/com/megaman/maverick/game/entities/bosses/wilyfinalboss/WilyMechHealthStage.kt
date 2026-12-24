@@ -8,16 +8,17 @@ import com.maverick.game.engine.common.extensions.gdxArrayOf
  * the ground under him ([WilyMechFistRam]); a stage can chain more rams to both. [PUNCH_PLATE] is a punch on the high
  * lane chained into the plate; [PUNCH_SORTIE] the same punch chained into the head's sortie (stage 3); [DOUBLE_PUNCH]
  * both fists punch, low lane then overhead lane. [CUBES] are cubes that form and hurl themselves at Mega Man, [CUBES_SLAM]
- * fewer of them behind a slam, and [MOUTH_ORBS] the plate opened for a pattern of [WilyMechMouthOrbs]. [PALM_EYE] is
- * one fist that opens its hand at its wall and shoots orbs from the eye in its palm ([WilyMechPalm]); that eye is the
- * only part of a fist that takes damage, so every round has the card twice. [TAUNT] is no attack: the
- * plate opens and Wily laughs at Mega Man on his dock. The taunts stand in each round so that, with both fists there, at
- * most two attacks come between two openings of the head, and as many as fit follow a card that ends with a fist stuck in
- * a wall ([PUNCH], [DIVE_PUNCH] in normal mode, [SLAM_PUNCH], [DOUBLE_PUNCH]): that fist stays as a step for the laugh.
+ * fewer of them behind a slam, and [MOUTH_ORBS] the plate opened for a pattern of [WilyMechMouthOrbs]. [ELECTRIC_ORBS]
+ * opens it for electric orbs that become pillars, in turn with pellet volleys. [PALM_EYE] is one fist that opens
+ * its hand at its wall and shoots orbs from the eye in its palm ([WilyMechPalm]); that eye is the only part of a fist
+ * that takes damage, so every round has the card twice. [TAUNT] is no attack: the plate opens and Wily laughs at Mega
+ * Man on his dock. The taunts stand in each round so that, with both fists there, at most two attacks come between
+ * two openings of the head, and as many as fit follow a card that ends with a fist stuck in a wall ([PUNCH],
+ * [DIVE_PUNCH] in normal mode, [SLAM_PUNCH], [DOUBLE_PUNCH]): that fist stays as a step for the laugh.
  */
 enum class WilyMechCard {
     PUNCH, DIVE_PUNCH, SLAM, SLAM_PUNCH, PUNCH_PLATE, DOUBLE_PUNCH, PUNCH_SORTIE, CUBES, CUBES_SLAM, MOUTH_ORBS,
-    PALM_EYE, TAUNT
+    ELECTRIC_ORBS, PALM_EYE, TAUNT
 }
 
 /**
@@ -26,10 +27,11 @@ enum class WilyMechCard {
  * starts at the next idle, never inside a card ([WilyMechAttackPattern]).
  * The idle runs while the fists fly home, so it is only the least pause between two cards. [headWindow] is how long the
  * jaw plate stays open; a mouth pattern can hold it open for longer ([WilyMechMouthOrbs.openDuration]).
- * [levelRams] (of [WilyMechCard.PUNCH]), [diveRams] (of [WilyMechCard.DIVE_PUNCH]), [cubes] and [palmShots] are the
- * counts of normal mode; hard mode adds one to each. [mouthPatterns] take turns; the count of mouth cards runs on over
- * the stages, so in each stage the even places are lobs and the odd ones pellets, and the two alternate through the
- * whole fight.
+ * [levelRams] (of [WilyMechCard.PUNCH]), [diveRams] (of [WilyMechCard.DIVE_PUNCH]), [cubes], [palmShots] and
+ * [electricShots] (orbs and volleys of [WilyMechCard.ELECTRIC_ORBS] in all, one each [electricInterval]) are the counts
+ * of normal mode; hard mode adds one to each. [mouthPatterns] take turns; the count of mouth cards runs on over the
+ * stages, so in each stage the even places are lobs and the odd ones pellets, and the two alternate through the whole
+ * fight.
  */
 enum class WilyMechHealthStage(
     val minHealth: Int,
@@ -42,6 +44,9 @@ enum class WilyMechHealthStage(
     val diveRams: Int,
     val cubes: Int,
     val palmShots: Int,
+    val electricShots: Int,
+    val electricInterval: Float,
+    val electricIntervalHard: Float,
     val mouthPatterns: Array<WilyMechMouthPattern>,
     val round: Array<WilyMechCard>
 ) {
@@ -56,6 +61,9 @@ enum class WilyMechHealthStage(
         diveRams = 1,
         cubes = 3,
         palmShots = 3,
+        electricShots = 3,
+        electricInterval = 0.85f,
+        electricIntervalHard = 0.6f,
         mouthPatterns = gdxArrayOf(WilyMechMouthPattern.LOB_PAIR, WilyMechMouthPattern.AIMED_FAN),
         round = gdxArrayOf(
             WilyMechCard.PUNCH,
@@ -65,6 +73,7 @@ enum class WilyMechHealthStage(
             WilyMechCard.CUBES,
             WilyMechCard.PUNCH_PLATE,
             WilyMechCard.PALM_EYE,
+            WilyMechCard.ELECTRIC_ORBS,
             WilyMechCard.PUNCH,
             WilyMechCard.TAUNT,
             WilyMechCard.SLAM,
@@ -82,6 +91,9 @@ enum class WilyMechHealthStage(
         diveRams = 2,
         cubes = 4,
         palmShots = 4,
+        electricShots = 4,
+        electricInterval = 0.85f,
+        electricIntervalHard = 0.6f,
         mouthPatterns = gdxArrayOf(
             WilyMechMouthPattern.LOB_WALK,
             WilyMechMouthPattern.ALTERNATING_GAPS,
@@ -92,6 +104,7 @@ enum class WilyMechHealthStage(
             WilyMechCard.DIVE_PUNCH,
             WilyMechCard.TAUNT,
             WilyMechCard.CUBES,
+            WilyMechCard.ELECTRIC_ORBS,
             WilyMechCard.PALM_EYE,
             WilyMechCard.MOUTH_ORBS,
             WilyMechCard.SLAM_PUNCH,
@@ -114,6 +127,9 @@ enum class WilyMechHealthStage(
         diveRams = 2,
         cubes = 4,
         palmShots = 4,
+        electricShots = 5,
+        electricInterval = 0.65f,
+        electricIntervalHard = 0.55f,
         mouthPatterns = gdxArrayOf(
             WilyMechMouthPattern.LOB_SPLITTER,
             WilyMechMouthPattern.SWEEP,
@@ -123,6 +139,7 @@ enum class WilyMechHealthStage(
         round = gdxArrayOf(
             WilyMechCard.DOUBLE_PUNCH,
             WilyMechCard.TAUNT,
+            WilyMechCard.ELECTRIC_ORBS,
             WilyMechCard.CUBES,
             WilyMechCard.TAUNT,
             WilyMechCard.PALM_EYE,

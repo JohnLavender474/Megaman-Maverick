@@ -136,6 +136,7 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechHeadFlame
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechHealthStage
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechJawPlate
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechJawPlatePhase
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechElectricAim
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechMouthBarrel
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechLobs
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechMouthOrbs
@@ -176,6 +177,7 @@ import com.megaman.maverick.game.entities.projectiles.WilyMechCube
 import com.megaman.maverick.game.entities.projectiles.WilyMechCubeState
 import com.megaman.maverick.game.entities.projectiles.WilyMechBurstOrb
 import com.megaman.maverick.game.entities.projectiles.WilyMechBurstOrbKind
+import com.megaman.maverick.game.entities.projectiles.WilyMechElectricOrb
 import com.megaman.maverick.game.entities.projectiles.WilyPlasmaPellet
 import com.megaman.maverick.game.entities.special.DrWily
 import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
@@ -226,6 +228,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private const val PRINTER_GLOW = "printer_glow"
         private const val VOLLEY_MOUTH = "volley_mouth"
         private val mouthGlowFrames = Array<TextureRegion>()
+
+        /** The same glow before an electric orb of phase 3: the cells and the clock of [MOUTH_GLOW_REGION]. */
+        private const val ELECTRIC_GLOW_REGION = "phase_3/electric_orb/charge"
+        private val electricGlowFrames = Array<TextureRegion>()
         private val flightFxFrames = ObjectMap<WilyShipFxStrip, Array<TextureRegion>>()
         private const val FX_BOOM = "fx_boom"
         private const val FX_SHOCK_ARC = "fx_shock_arc"
@@ -557,15 +563,13 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 }
             }
 
-            val mouthGlow = bossAtlas.findRegion(MOUTH_GLOW_REGION)
-            for (i in 0 until WilyVolleyWarmUp.GLOW_FRAMES) mouthGlowFrames.add(
-                TextureRegion(
-                    mouthGlow,
-                    i * WilyVolleyWarmUp.GLOW_FRAME_WIDTH,
-                    0,
-                    WilyVolleyWarmUp.GLOW_FRAME_WIDTH,
-                    WilyVolleyWarmUp.GLOW_FRAME_HEIGHT
-                )
+            loadGlowFrames(
+                region = bossAtlas.findRegion(MOUTH_GLOW_REGION),
+                out = mouthGlowFrames
+            )
+            loadGlowFrames(
+                region = bossAtlas.findRegion(ELECTRIC_GLOW_REGION),
+                out = electricGlowFrames
             )
 
             thrusterAnimDefs.keys().forEach { regions.put(it, bossAtlas.findRegion(it)) }
@@ -1904,6 +1908,18 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             phase1Handler.lazorCompletionStarted
     }
 
+    private fun loadGlowFrames(region: TextureRegion, out: Array<TextureRegion>) {
+        for (i in 0 until WilyVolleyWarmUp.GLOW_FRAMES) out.add(
+            TextureRegion(
+                region,
+                i * WilyVolleyWarmUp.GLOW_FRAME_WIDTH,
+                0,
+                WilyVolleyWarmUp.GLOW_FRAME_WIDTH,
+                WilyVolleyWarmUp.GLOW_FRAME_HEIGHT
+            )
+        )
+    }
+
     private fun mouthGlowSprite() = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 5)).also {
         it.setSize(
             WilyVolleyWarmUp.GLOW_FRAME_WIDTH * ConstVals.GAME_PX_PER_NES_PX,
@@ -1924,7 +1940,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
         sprite.hidden = !WilyVolleyWarmUp.glowShown(time)
         if (sprite.hidden) return
-        sprite.setRegion(mouthGlowFrames[WilyVolleyWarmUp.glowFrame(time)])
+        val electric = currentPhase == WilyFinalBossPhase.PHASE_3 && phase3Handler.mouthGlowsForElectricOrb()
+        val frames = if (electric) electricGlowFrames else mouthGlowFrames
+        sprite.setRegion(frames[WilyVolleyWarmUp.glowFrame(time)])
         val mouth = GameObjectPools.fetch(Vector2::class)
         if (currentPhase == WilyFinalBossPhase.PHASE_3) {
             phase3Handler.mouthCenter(mouth)
@@ -6705,7 +6723,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     fromLeft = fromLeft
                 )
             },
-            lobAtWalls = { lobMouthOrbsAtWalls() }
+            lobAtWalls = { lobMouthOrbsAtWalls() },
+            shootElectricOrb = { orb -> spawnElectricOrb(orb) }
         )
         private var mouthCards = 0
 
@@ -6738,7 +6757,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
             .transition(WilyPhase3State.ATTACK_TELL, WilyPhase3State.CUBES) { card == WilyMechCard.CUBES }
             .transition(WilyPhase3State.ATTACK_TELL, WilyPhase3State.CUBES_SLAM) { card == WilyMechCard.CUBES_SLAM }
-            .transition(WilyPhase3State.ATTACK_TELL, WilyPhase3State.MOUTH_ORBS) { card == WilyMechCard.MOUTH_ORBS }
+            .transition(WilyPhase3State.ATTACK_TELL, WilyPhase3State.MOUTH_ORBS) {
+                card == WilyMechCard.MOUTH_ORBS || card == WilyMechCard.ELECTRIC_ORBS
+            }
             .transition(WilyPhase3State.ATTACK_TELL, WilyPhase3State.PALM_EYE) { card == WilyMechCard.PALM_EYE }
             .transition(WilyPhase3State.ATTACK_TELL, WilyPhase3State.TAUNT) { card == WilyMechCard.TAUNT }
             .transition(WilyPhase3State.ATTACK_TELL, WilyPhase3State.PUNCH) { true }
@@ -7242,7 +7263,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /** True for the cards that both fists make room for: they move away in its tell, or are away already. */
         private fun WilyMechCard?.clearsFists() =
-            this == WilyMechCard.CUBES || this == WilyMechCard.MOUTH_ORBS || this == WilyMechCard.TAUNT
+            this == WilyMechCard.CUBES || this == WilyMechCard.MOUTH_ORBS || this == WilyMechCard.ELECTRIC_ORBS ||
+                this == WilyMechCard.TAUNT
 
         /** True for the cards that a moved-away fist waits for in its place: a ram can start from there too. */
         private fun WilyMechCard?.leavesFistsAway() =
@@ -7266,6 +7288,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             WilyMechCard.CUBES -> startCubesCard()
             WilyMechCard.CUBES_SLAM -> startCubesSlamCard()
             WilyMechCard.MOUTH_ORBS -> startMouthCard()
+            WilyMechCard.ELECTRIC_ORBS -> startElectricCard()
             WilyMechCard.DOUBLE_PUNCH -> startDoublePunchCard()
             WilyMechCard.SLAM -> startSlamCard(toldFist, withPunch = false)
             WilyMechCard.SLAM_PUNCH -> startSlamCard(toldFist, withPunch = true)
@@ -7615,7 +7638,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (settling && !cubes) return false
             val part = when (next) {
                 WilyMechCard.DOUBLE_PUNCH -> side?.tellPart()
-                WilyMechCard.CUBES, WilyMechCard.MOUTH_ORBS, WilyMechCard.TAUNT -> WilyMechTellPart.MOUTH
+                WilyMechCard.CUBES, WilyMechCard.MOUTH_ORBS, WilyMechCard.ELECTRIC_ORBS, WilyMechCard.TAUNT ->
+                    WilyMechTellPart.MOUTH
                 else -> null
             }
             if (cubes) startCubeTell()
@@ -7792,6 +7816,21 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             return true
         }
 
+        /** As [startMouthCard], for the electric orbs in turn with pellet volleys; the plate stays open for all. */
+        private fun startElectricCard(): Boolean {
+            val hardMode = services.gameState.hardMode
+            val stage = pattern.stage
+            mouthOrbs.startElectric(
+                shots = stage.electricShots + if (hardMode) 1 else 0,
+                interval = if (hardMode) stage.electricIntervalHard else stage.electricInterval,
+                hardMode = hardMode
+            )
+            openPlateForStartedMouthOrbs()
+            volleyFired = true
+            requestToPlaySound(SoundAsset.WILY_MOUTH_WARM_UP_SOUND, false)
+            return true
+        }
+
         /**
          * The resting fists cover the walls that Mega Man climbs to shoot at the open head, and they are in the way of
          * the cubes.
@@ -7807,8 +7846,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /** A long pattern holds the plate open for longer than the stage's window. */
         private fun openPlateForMouthOrbs(pattern: WilyMechMouthPattern) {
             startMouthOrbs(pattern)
-            jawPlate.open(maxOf(headWindow(), mouthOrbs.openDuration()))
+            openPlateForStartedMouthOrbs()
         }
+
+        private fun openPlateForStartedMouthOrbs() = jawPlate.open(maxOf(headWindow(), mouthOrbs.openDuration()))
 
         private fun startMouthOrbs(pattern: WilyMechMouthPattern) = mouthOrbs.start(
             pattern = pattern,
@@ -7817,16 +7858,22 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         )
 
         /**
-         * Returns true when the plate has closed again and no lobbed orb is left to burst. So a fist
-         * never comes back to a wall that Mega Man climbed away from an orb.
+         * Returns true when the plate has closed again, no lobbed orb is left to burst and no electric orb or pillar is
+         * left. So a fist never comes back to a wall that Mega Man climbed away from an orb.
          */
         private fun updateMouthCard(delta: Float): Boolean {
             updateJawPlate(delta)
             setHeadFixtures()
             updateMouthOrbs(delta)
-            if (burstOrbsLeft()) return false
+            if (burstOrbsLeft() || electricOrbsLeft()) return false
             if (jawPlate.phase == WilyMechJawPlatePhase.CLOSE) returnUnusedFists()
             return jawPlate.phase == WilyMechJawPlatePhase.CLOSED
+        }
+
+        private fun electricOrbsLeft(): Boolean {
+            val orbs = MegaGameEntities.getOfTag(WilyMechElectricOrb.TAG).orderedItems()
+            for (i in 0 until orbs.size) if (orbs[i].existenceState.liveAfterUpdate) return true
+            return false
         }
 
         /** The two orbs of a big one count too; the pieces do not. */
@@ -7854,6 +7901,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             mouthBarrel.fire()
             requestToPlaySound(
                 when {
+                    mouthOrbs.lastShotWasElectric -> SoundAsset.WILY_ELECTRIC_SHOT_SOUND
                     mouthOrbs.pattern.lobs -> SoundAsset.WILY_MOUTH_LOB_SOUND
                     mouthOrbs.pattern == WilyMechMouthPattern.SWEEP -> SoundAsset.WILY_MOUTH_SHOT_SOUND
                     else -> SoundAsset.WILY_MOUTH_VOLLEY_SOUND
@@ -7864,6 +7912,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         fun mouthWarmUpTime() = mouthOrbs.warmUpTime().takeIf { jawPlate.phase == WilyMechJawPlatePhase.OPEN }
             ?: WilyVolleyWarmUp.NONE
+
+        fun mouthGlowsForElectricOrb() = mouthOrbs.glowsForElectricOrb()
 
         fun mouthCenter(out: Vector2) = WilyMechFistMotion.toGame(
             room = room,
@@ -7889,6 +7939,43 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     ConstKeys.TRAJECTORY pairTo trajectory,
                     ConstKeys.OWNER pairTo this@WilyFinalBoss,
                     ConstKeys.GROUND pairTo groundBlocks
+                )
+            )
+        }
+
+        private fun spawnElectricOrb(orb: Int) {
+            val player = targetPlayer.body.getCenter()
+            val playerX = WilyMechFistMotion.toArtX(
+                room = room,
+                gameX = player.x
+            )
+            val playerY = WilyMechFistMotion.toArtY(
+                room = room,
+                gameY = player.y
+            )
+            val surface = WilyMechElectricAim.surface(
+                playerX = playerX,
+                playerY = playerY,
+                orb = orb
+            )
+            val target = WilyMechElectricAim.hitPoint(
+                surface = surface,
+                playerX = playerX,
+                playerY = playerY,
+                out = GameObjectPools.fetch(Vector2::class)
+            )
+            MegaEntityFactory.fetch(WilyMechElectricOrb::class)!!.spawn(
+                props(
+                    ConstKeys.OWNER pairTo this@WilyFinalBoss,
+                    ConstKeys.POSITION pairTo mouthCenter(GameObjectPools.fetch(Vector2::class)),
+                    ConstKeys.TYPE pairTo surface,
+                    ConstKeys.TARGET pairTo WilyMechFistMotion.toGame(
+                        room = room,
+                        artX = target.x,
+                        artY = target.y,
+                        out = target
+                    ),
+                    ConstKeys.CULL_OUT_OF_BOUNDS pairTo false
                 )
             )
         }
