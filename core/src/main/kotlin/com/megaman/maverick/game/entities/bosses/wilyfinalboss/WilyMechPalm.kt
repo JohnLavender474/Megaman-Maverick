@@ -6,9 +6,9 @@ import com.badlogic.gdx.math.Vector2
 import com.megaman.maverick.game.assets.SoundAsset
 
 /**
- * The steps of the palm attack: the fist blinks at rest ([TELL]), turns upright, flies out, opens, and its eye comes
- * out ([POP]). In [WATCH] the eye shoots and takes hits. Then its shutter closes and it goes in ([RETRACT]), and the
- * hand closes and turns back.
+ * The steps of the palm attack: the fist stirs ([TELL]: it draws back slowly), turns upright, flies out, opens, and its
+ * eye comes out ([POP]). In [WATCH] the eye shoots and takes hits. Then its shutter closes and it goes in ([RETRACT]),
+ * and the hand closes and turns back.
  */
 enum class WilyMechPalmBeat { TELL, TURN, FLY_OUT, OPEN, POP, WATCH, RETRACT, CLOSE, TURN_BACK }
 
@@ -102,9 +102,12 @@ class WilyMechPalm(
     val upright: Boolean
         get() = beat != WilyMechPalmBeat.TELL
 
-    /** No flame in the turns, as in the other turns of a fist. */
+    val turns: Boolean
+        get() = beat == WilyMechPalmBeat.TURN || beat == WilyMechPalmBeat.TURN_BACK
+
+    /** No flame in the turns, as in a fist's other turns, and none on the way out: it would burn ahead of the fist. */
     val flameShown: Boolean
-        get() = beat != WilyMechPalmBeat.TURN && beat != WilyMechPalmBeat.TURN_BACK
+        get() = !turns && beat != WilyMechPalmBeat.FLY_OUT
 
     private var inHardMode = false
     private var shots = 0
@@ -189,7 +192,13 @@ class WilyMechPalm(
 
     private fun charging() = eyeOut && timeToShot() <= chargeDuration()
 
-    fun timeLeft() = duration() - time
+    /** How much of its draw-back the fist has done, 0 to 1: a slow one, over the tell. */
+    fun drawBackRatio() =
+        if (beat != WilyMechPalmBeat.TELL) 1f
+        else WilyMechFistCurves.drawBackRatio(
+            time = time,
+            duration = duration()
+        )
 
     /** How far the fist is on its way out to the hover place, 0 to 1. */
     fun flyOutRatio(): Float = Interpolation.smooth.apply((time / FLY_OUT_DUR).coerceAtMost(1f))

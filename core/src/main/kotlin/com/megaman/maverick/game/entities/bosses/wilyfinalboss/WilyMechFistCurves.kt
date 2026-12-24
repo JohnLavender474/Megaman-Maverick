@@ -22,7 +22,22 @@ object WilyMechFistCurves {
     private const val PULL_BACK_START = 0.3f
     private const val PULL_BACK_DUR = 0.25f
 
-    /** The rocket catches this many seconds before the launch: the flame shows and the fist strains against it. */
+    /**
+     * The wind-up of a dive goes farther and starts sooner: the fist waits knuckles straight down as for a slam, so only
+     * the slant of the pull-back shows that it will go off at an angle.
+     */
+    private const val DIVE_PULL_BACK_ART_PX = 20f
+    private const val DIVE_PULL_BACK_START = 0.5f
+    private const val DIVE_PULL_BACK_DUR = 0.4f
+
+    /** How far a fist draws back before a move that is no attack: this far, or this share of a short move. */
+    private const val DRAW_BACK_ART_PX = 8f
+    private const val DRAW_BACK_MAX_SHARE = 0.25f
+
+    /** The share of the draw-back's time in which the fist gets there; it waits there for the rest. */
+    private const val DRAW_BACK_MOVE_SHARE = 0.8f
+
+    /** The rocket catches this many seconds before the launch: the red jet shows. */
     const val IGNITE_LEAD = 0.1f
 
     /** A launched fist goes from rest to its top speed in this many seconds. */
@@ -33,14 +48,22 @@ object WilyMechFistCurves {
     private const val IMPACT_DUR = 0.12f
 
     /** A return speeds up, cruises and slows down; the slow start leaves time to get out of its way. */
-    private const val RETURN_SPEED_UP_DUR = 0.4f
+    private const val RETURN_SPEED_UP_DUR = 0.5f
     private const val RETURN_SLOW_DOWN_DUR = 0.35f
 
     fun hover(time: Float) = HOVER_ART_PX * smooth(time / HOVER_EASE_DUR) *
         MathUtils.sin(MathUtils.PI2 * time / HOVER_PERIOD)
 
-    /** How far the fist is pulled back, [timeLeft] seconds before the launch. */
-    fun pullBack(timeLeft: Float) = PULL_BACK_ART_PX * smooth((PULL_BACK_START - timeLeft) / PULL_BACK_DUR)
+    /** How far the fist is pulled back, [timeLeft] seconds before the launch, or before that of a dive ([dives]). */
+    fun pullBack(timeLeft: Float, dives: Boolean) =
+        if (dives) DIVE_PULL_BACK_ART_PX * smooth((DIVE_PULL_BACK_START - timeLeft) / DIVE_PULL_BACK_DUR)
+        else PULL_BACK_ART_PX * smooth((PULL_BACK_START - timeLeft) / PULL_BACK_DUR)
+
+    /** How far a fist draws back before a move over [distance] art px that is no attack. */
+    fun drawBackLength(distance: Float) = minOf(DRAW_BACK_ART_PX, DRAW_BACK_MAX_SHARE * distance)
+
+    /** How much of its draw-back a fist has done after [time] of [duration], 0 to 1. */
+    fun drawBackRatio(time: Float, duration: Float) = smooth(time / (DRAW_BACK_MOVE_SHARE * duration))
 
     /** The way that a launched fist has flown after [time], for its [topSpeed] in art px per second. */
     fun launchDistance(time: Float, topSpeed: Float) =

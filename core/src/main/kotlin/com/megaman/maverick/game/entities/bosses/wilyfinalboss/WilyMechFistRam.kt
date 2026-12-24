@@ -16,10 +16,10 @@ class WilyMechFistRam {
 
     companion object {
         /** The fist follows Mega Man, after the warning of its move, then holds with its aim locked as a punch does. */
-        const val LINE_UP_DUR = 0.8f
+        const val LINE_UP_DUR = 0.9f
 
         /** Tiles per second. */
-        const val LINE_UP_SPEED = 14f
+        const val LINE_UP_SPEED = 10f
 
         /** At full speed, after the launch: with it no ram reaches a place sooner than at a steady 14 (hard 17). */
         const val SPEED = 15.4f
@@ -30,6 +30,9 @@ class WilyMechFistRam {
         const val STUCK_DUR = 0.7f
 
         private const val MIN_CENTER_Y = 112.5f
+
+        /** A dive waits this much lower than a moved-away fist, so that its wind-up keeps it under the ceiling. */
+        private const val DIVE_DROP = 18f
 
         /**
          * The least art px that a dive goes sideways, so that it never falls straight down as a slam does. It still
@@ -63,7 +66,7 @@ class WilyMechFistRam {
                 x = WilyMechFistMotion.MOVE_AWAY_X,
                 side = side
             ),
-            WilyMechFistMotion.MOVE_AWAY_Y
+            WilyMechFistMotion.MOVE_AWAY_Y + DIVE_DROP
         )
     }
 
