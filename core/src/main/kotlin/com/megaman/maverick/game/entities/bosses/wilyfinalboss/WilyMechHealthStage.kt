@@ -24,6 +24,7 @@ enum class WilyMechCard {
  * The stages of phase 3 by health (30 HP, one bar): each deals its [round] in order, and shows its [damageLevel] of the
  * damage art (0 clean, 1 and 2). The damage shows at the hit; the round
  * starts at the next idle, never inside a card ([WilyMechAttackPattern]).
+ * [headWindow] is how long the jaw plate stays open; a mouth pattern can hold it open for longer ([WilyMechMouthOrbs.openDuration]).
  * [levelRams] (of [WilyMechCard.PUNCH]), [diveRams] (of [WilyMechCard.DIVE_PUNCH]), [cubes] and [palmShots] are the
  * counts of normal mode; hard mode adds one to each. [mouthPatterns] take turns; the count of mouth cards runs on over
  * the stages, so in each stage the even places are lobs and the odd ones pellets, and the two alternate through the
@@ -34,6 +35,8 @@ enum class WilyMechHealthStage(
     val damageLevel: Int,
     val idleDuration: Float,
     val idleDurationHard: Float,
+    val headWindow: Float,
+    val headWindowHard: Float,
     val levelRams: Int,
     val diveRams: Int,
     val cubes: Int,
@@ -46,6 +49,8 @@ enum class WilyMechHealthStage(
         damageLevel = 0,
         idleDuration = 0.8f,
         idleDurationHard = 0.5f,
+        headWindow = 2.6f,
+        headWindowHard = 2.4f,
         levelRams = 1,
         diveRams = 1,
         cubes = 3,
@@ -70,6 +75,8 @@ enum class WilyMechHealthStage(
         damageLevel = 1,
         idleDuration = 0.6f,
         idleDurationHard = 0.4f,
+        headWindow = 2.3f,
+        headWindowHard = 2.1f,
         levelRams = 1,
         diveRams = 2,
         cubes = 4,
@@ -100,6 +107,8 @@ enum class WilyMechHealthStage(
         damageLevel = 2,
         idleDuration = 0.45f,
         idleDurationHard = 0.3f,
+        headWindow = 2f,
+        headWindowHard = 1.8f,
         levelRams = 2,
         diveRams = 2,
         cubes = 4,

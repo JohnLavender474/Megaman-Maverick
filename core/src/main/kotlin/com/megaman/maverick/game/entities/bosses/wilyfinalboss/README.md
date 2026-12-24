@@ -539,8 +539,8 @@ stateDiagram-v2
   are off the walls when the head opens; the plate opens with no punch, and the mouth shoots phase 1
   pellets behind the phase 1 mouth glow, 1 s after the plate's tell starts: an aimed fan whose every other volley has
   its gap on Mega Man (stage 1), a fixed curtain with alternating gaps (from stage 2), a stream that sweeps from the
-  side away from him (stage 3; in hard mode it comes back between the first orbs). Every pattern ends inside the 3 s
-  window. While every barrel is broken, the punch and plate fires the aimed fan in place of the barrel orbs.
+  side away from him (stage 3; in hard mode it comes back between the first orbs). A pattern holds the plate
+  open until 0.3 s after its last shot (`WilyMechMouthOrbs.openDuration`) when the stage's window is shorter. While every barrel is broken, the punch and plate fires the aimed fan in place of the barrel orbs.
 - The lobbed burst orbs (owner, 2026-12-23: "lobbed orb balls that explode and break into smaller pieces that fly out";
   `WilyMechBurstOrb`, `WilyMechBurstPiece`, `WilyMechLobs`; art `phase_3/burst_orb/`): mouth patterns of the same card
   and clock, in turn with the pellets, a lob first (`WilyMechHealthStage.mouthPatterns`). Stage 1 `LOB_PAIR`: 2 pairs
@@ -876,6 +876,11 @@ stateDiagram-v2
   punch sends the fist on the side away from Mega Man along the low lane (its tell goes down to a standing head), and
   the other fist along the overhead lane 0.65 s later; each leaves its wall in its own tell, before the other's punch
   arrives. With a fist missing, a plain punch goes.
+- The head window (`WilyMechHealthStage.headWindow`; owner, 2026-12-24: he was exposed for too long): the plate stays
+  open for 2.6, 2.3 and 2 s by stage (hard 2.4, 2.1 and 1.8 s), in a taunt too; the head takes shots for 0.2 s more. The
+  boss takes one hit each 1.25 s. A climb of the wall gets a shot off 0.8 s after it starts, and the fists clear the walls
+  1 s before the head opens. After a stuck fist, a player who starts at the drop is in place 0.6 s into the window. So a
+  player in place has one safe hit, and a quick one has two, also in the shortest window.
 - The sortie: the plate drops with no volley and no charge-up, and holds open; the head shakes 0.3 s on its dock, leaves
   to the side with no fist, swings down over the floor to the middle of the room and back
   (`WilyMechSortie`), redocks with a clunk and a shake, and the plate closes. Its ways out and back are curves that meet
@@ -902,7 +907,7 @@ stateDiagram-v2
   the stand-up. The plate, the body and the cannons stay put, and the cannons do not show.
 - The taunt (`TAUNT`; owner, 2026-12-23: "Let's make him appear much more often, even when it serves no purpose other
   than to let the player hit him. He can do it just for gloating and being cocky, i.e. laughing at the player"): no
-  attack. The plate drops, Wily laughs on his dock for 4 s (`WilyMechJawPlate.TAUNT_OPEN_DUR`, the same in both modes),
+  attack. The plate drops, Wily laughs on his dock for the stage's window (below),
   and the plate shuts. The head never leaves its dock for it (owner, 2026-12-24, on a head that came down through the
   open jaw: "it looks super weird. I don't understand why he's doing this"). The plate drops with no white
   flash, which always means an attack (`WilyMechJawPlate.openToTaunt`); no cannon, glow or charge sound comes, and he
@@ -1078,8 +1083,9 @@ stateDiagram-v2
 - While the plate is open over the docked head, no fist that hurts or is solid covers a wall or the line of fire from
   it. A new card keeps the tells of the punch it uses (hard mode too).
 - A phase 3 card ends by itself and has a tell of 0.6 s or more and a way out from every place, and normal mode has at
-  most two threats at once. Hard mode is faster and adds one more ram, cube or volley, but keeps the tells and the 3 s
-  head window. A mouth pattern's last shot leaves within `WilyMechJawPlate.OPEN_DUR`; lobbed orbs may land later. A
+  most two threats at once. Hard mode is faster and adds one more ram, cube or volley, but keeps the tells. A
+  head window leaves time for two hits (1.7 s or more). A mouth pattern's last shot leaves while the plate is open; lobbed
+  orbs may land later. A
   lob or a piece stays below the line of fire to the open head at the walls, and leaves a way out on the floor alone.
   An orb bounces shots only once it has landed.
 - A shield of the jaw plate or of the chin never covers the damageable box of phase 3 or a level line of fire to it, and

@@ -6843,13 +6843,14 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
          * about the sound's length ([WilyCapsuleCannons.CHARGE_UP_SOUND_DURATION]), so it ends near the launch.
          */
         private fun startPlateCard() {
-            jawPlate.open()
             volleyFired = false
             plateClock = 0f
-            if (firesFromBarrel()) requestToPlaySound(SoundAsset.CAPSULE_ORB_CHARGE_UP_SOUND, false)
-            else {
+            if (firesFromBarrel()) {
+                jawPlate.open(headWindow())
+                requestToPlaySound(SoundAsset.CAPSULE_ORB_CHARGE_UP_SOUND, false)
+            } else {
                 volleyFired = true
-                startMouthOrbs(WilyMechMouthPattern.AIMED_FAN)
+                openPlateForMouthOrbs(WilyMechMouthPattern.AIMED_FAN)
                 requestToPlaySound(SoundAsset.WILY_MOUTH_WARM_UP_SOUND, false)
             }
         }
@@ -7692,10 +7693,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
          * away since the card's tell.
          */
         private fun startMouthCard(): Boolean {
-            jawPlate.open()
             volleyFired = true
             val patterns = pattern.stage.mouthPatterns
-            startMouthOrbs(patterns[mouthCards++ % patterns.size])
+            openPlateForMouthOrbs(patterns[mouthCards++ % patterns.size])
             requestToPlaySound(SoundAsset.WILY_MOUTH_WARM_UP_SOUND, false)
             return true
         }
@@ -7707,6 +7707,15 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private fun moveRestingFistsAway() {
             if (leftFist.resting()) leftFist!!.moveAway()
             if (rightFist.resting()) rightFist!!.moveAway()
+        }
+
+        private fun headWindow() =
+            if (services.gameState.hardMode) pattern.stage.headWindowHard else pattern.stage.headWindow
+
+        /** A long pattern holds the plate open for longer than the stage's window. */
+        private fun openPlateForMouthOrbs(pattern: WilyMechMouthPattern) {
+            startMouthOrbs(pattern)
+            jawPlate.open(maxOf(headWindow(), mouthOrbs.openDuration()))
         }
 
         private fun startMouthOrbs(pattern: WilyMechMouthPattern) = mouthOrbs.start(
@@ -7985,7 +7994,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /** The sortie's plate drops as the plate card's does, with no volley; the head flies once it is open. */
         private fun startSortieCard() {
-            jawPlate.open()
+            jawPlate.open(headWindow())
             volleyFired = true
             plateClock = 0f
             sortieClock = -1f
@@ -8043,7 +8052,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         private fun openPlateToTaunt() {
-            jawPlate.openToTaunt()
+            jawPlate.openToTaunt(headWindow())
             volleyFired = true
         }
 
