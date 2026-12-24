@@ -555,15 +555,15 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     private fun shoot() {
         GameLogger.debug(TAG, "shoot()")
 
-        val trajectory = (when (direction) {
-            Direction.UP -> GameObjectPools.fetch(Vector2::class).set(BULLET_TRAJECTORY_X * facing.value, BULLET_TRAJECTORY_Y)
-            Direction.DOWN -> GameObjectPools.fetch(Vector2::class).set(BULLET_TRAJECTORY_X * facing.value, -BULLET_TRAJECTORY_Y)
-            Direction.LEFT -> GameObjectPools.fetch(Vector2::class).set(BULLET_TRAJECTORY_Y, BULLET_TRAJECTORY_X * facing.value)
-            Direction.RIGHT -> GameObjectPools.fetch(Vector2::class).set(BULLET_TRAJECTORY_Y, -BULLET_TRAJECTORY_X * facing.value)
-        }).scl(ConstVals.PPM.toFloat())
+        // The shot is set in the gravity frame: along the facing, and slightly up off the floor.
+        val trajectory = GravityFrame.velocityToWorld(
+            direction, BULLET_TRAJECTORY_X * facing.value, BULLET_TRAJECTORY_Y, GameObjectPools.fetch(Vector2::class)
+        ).scl(ConstVals.PPM.toFloat())
 
         val offset = 0.1f * ConstVals.PPM
-        val spawn = body.getCenter().add(offset * facing.value, if (direction == Direction.DOWN) offset else -offset)
+        val spawn = body.getCenter().add(
+            GravityFrame.velocityToWorld(direction, offset * facing.value, -offset, GameObjectPools.fetch(Vector2::class))
+        )
 
         val spawnProps = props(
             ConstKeys.OWNER pairTo this, ConstKeys.TRAJECTORY pairTo trajectory, ConstKeys.POSITION pairTo spawn
