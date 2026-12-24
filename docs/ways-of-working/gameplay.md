@@ -28,6 +28,8 @@ or before you write play checks or hand over a play test.
        missing asset or bad cast;
      - the check can show what it says: the room holds the setup that the check describes, and the result follows
        from the code.
+
+     The `mega-code-review` skill with the lenses `correctness handover` covers this review.
   4. Fix each real finding, run the automated checks again, and review the fixed parts again. Then hand over the
      checks and mark the pull request ready (`tickets.md`). While the branch has test debt, hand over the checks
      and keep the pull request a draft (`tickets.md`, "Test debt").
