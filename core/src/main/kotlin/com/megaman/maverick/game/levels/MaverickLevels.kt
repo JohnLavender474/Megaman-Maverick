@@ -437,6 +437,7 @@ object MaverickLevels {
         )
     )
 
+    // TODO: the stage and the boss fight could use a bit more polish
     val CHRISTMAS_STAGE = LevelDefinition(
         name = "CHRISTMAS_STAGE",
         type = LevelType.EXTRA_LEVEL,
