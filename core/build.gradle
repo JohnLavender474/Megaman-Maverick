@@ -53,7 +53,7 @@ testing {
         all {
           testTask.configure {
             workingDir = rootProject.file('assets')
-            // A game that a spec starts leaves static state behind.
+            // A game that a spec starts fills the static region caches, and EntityInitSmokeTest then misses missing regions.
             forkEvery = 1
             inputs.dir(rootProject.file('assets/sprites/sprite_sheets')).withPropertyName('spriteSheets')
             testLogging {
