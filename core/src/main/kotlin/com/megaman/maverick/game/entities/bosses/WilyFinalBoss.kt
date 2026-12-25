@@ -99,8 +99,8 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleStatio
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleTells
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleWalkGait
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyHullAlpha
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyLazorVolley
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlayerSilhouette
-import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlasmaVolleyDef
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlasmaVolleyPattern
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlasmaVolleys
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipBreakup
@@ -401,7 +401,7 @@ class WilyFinalBoss(services: MegaServices) :
             "phase_1/$VOLLEY_MOUTH" pairTo AnimationDef(
                 rows = 5,
                 cols = 1,
-                durations = gdxFilledArrayOf(5, 0.05f).also { it[2] = 0.4f },
+                durations = gdxFilledArrayOf(5, 0.05f).also { it[2] = WilyVolleyWarmUp.SHIP_JAW_DUR - 0.2f },
                 loop = false
             ),
             "phase_2/hover" pairTo AnimationDef(3, 1, gdxArrayOf(0.5f, 0.1f, 0.1f), true),
@@ -1974,11 +1974,14 @@ class WilyFinalBoss(services: MegaServices) :
             currentPhase == WilyFinalBossPhase.PHASE_3 -> phase3Handler.mouthWarmUpTime()
             else -> WilyVolleyWarmUp.NONE
         }
-        sprite.hidden = !WilyVolleyWarmUp.glowShown(time)
+        val inPhase1 = currentPhase == WilyFinalBossPhase.PHASE_1
+        sprite.hidden = !(if (inPhase1) WilyVolleyWarmUp.shipGlowShown(time) else WilyVolleyWarmUp.glowShown(time))
         if (sprite.hidden) return
         val electric = currentPhase == WilyFinalBossPhase.PHASE_3 && phase3Handler.mouthGlowsForElectricOrb()
         val frames = if (electric) electricGlowFrames else mouthGlowFrames
-        sprite.setRegion(frames[WilyVolleyWarmUp.glowFrame(time)])
+        sprite.setRegion(
+            frames[if (inPhase1) WilyVolleyWarmUp.shipGlowFrame(time) else WilyVolleyWarmUp.glowFrame(time)]
+        )
         val mouth = GameObjectPools.fetch(Vector2::class)
         if (currentPhase == WilyFinalBossPhase.PHASE_3) {
             phase3Handler.mouthCenter(mouth)
@@ -2810,12 +2813,6 @@ class WilyFinalBoss(services: MegaServices) :
         /** Times PPM is the shake event's Y; the camera shake scales it by PPM again: 0.002 is about 2 game px. */
         const val LAZOR_SHAKE_Y = 0.002f
 
-        /**
-         * A lazor volley slot: the volley fires [PELLET_SHOT_TIME] into it. Its warm-up ([WilyVolleyWarmUp.LEAD])
-         * starts in the delay before the slot, so the glow did not move the shot (owner, 2026-12-17).
-         */
-        const val PELLET_VOLLEY_DUR = 0.5f
-        const val PELLET_SHOT_TIME = 0.15f
         const val PELLET_SPEED = 10f
         val PELLET_SPREAD_1 = WilyPlasmaVolleyPattern.Spread(
             gdxArrayOf(
@@ -2837,24 +2834,43 @@ class WilyFinalBoss(services: MegaServices) :
             )
         )
         val PELLET_AIMED_AT_PLAYER = WilyPlasmaVolleyPattern.AimedAtPlayer(gdxArrayOf(-15f, 0f, 15f))
-        val PELLET_VOLLEYS = WilyPlasmaVolleyDef(
-            patterns = gdxArrayOf(PELLET_SPREAD_1, PELLET_SPREAD_2, WilyPlasmaVolleyPattern.Rest),
-            delay = 0.75f
+
+        /**
+         * The lazor volleys fire only around the turns of the sway (at 90, 270 and 450 degrees), where the beams move
+         * slowly and Mega Man between them has a wide place on the flat floor. In the middle of the room he must run and
+         * hop with the beams, and the gaps of a volley fell on the edges of the floor bumps (owner, 2026-12-26: a volley
+         * "requires him to stand off of a ledge about halfway"). Angles, not seconds, keep a volley at its place at
+         * each of the [LAZOR_ANGULAR_SPEEDS]. The turns leave room from about 70 to 122, 228 to 305 and 408 to 485
+         * degrees. Two volleys are at least [WilyVolleyWarmUp.SHIP_JAW_DUR] apart at the fastest sway, so that the jaw
+         * closes between them.
+         */
+        val LAZOR_VOLLEYS = gdxArrayOf(
+            WilyLazorVolley(swayDegrees = 75f, pattern = PELLET_SPREAD_1),
+            WilyLazorVolley(swayDegrees = 120f, pattern = PELLET_SPREAD_2),
+            WilyLazorVolley(swayDegrees = 231f, pattern = PELLET_SPREAD_2),
+            WilyLazorVolley(swayDegrees = 300f, pattern = PELLET_SPREAD_1),
+            WilyLazorVolley(swayDegrees = 411f, pattern = PELLET_SPREAD_2),
+            WilyLazorVolley(swayDegrees = 480f, pattern = PELLET_SPREAD_1)
         )
-        val PELLET_VOLLEYS_HARD = WilyPlasmaVolleyDef(
-            patterns = gdxArrayOf(PELLET_SPREAD_1, PELLET_SPREAD_2, WilyPlasmaVolleyPattern.Rest),
-            delay = 0.5f
+        val LAZOR_VOLLEYS_HARD = gdxArrayOf(
+            WilyLazorVolley(swayDegrees = 75f, pattern = PELLET_SPREAD_1),
+            WilyLazorVolley(swayDegrees = 120f, pattern = PELLET_SPREAD_1),
+            WilyLazorVolley(swayDegrees = 229f, pattern = PELLET_SPREAD_2),
+            WilyLazorVolley(swayDegrees = 265.5f, pattern = PELLET_SPREAD_1),
+            WilyLazorVolley(swayDegrees = 302f, pattern = PELLET_SPREAD_2),
+            WilyLazorVolley(swayDegrees = 409f, pattern = PELLET_SPREAD_2),
+            WilyLazorVolley(swayDegrees = 445.5f, pattern = PELLET_SPREAD_1),
+            WilyLazorVolley(swayDegrees = 482f, pattern = PELLET_SPREAD_2)
         )
 
         // The pellet barrage (second bar only): from the top middle, volleys aimed at the player, then a fly-out. Each
-        // delay holds the next volley's warm-up and is at least WilyVolleyWarmUp.JAW_DUR, so that a jaw closes first.
+        // delay holds the next volley's warm-up and is at least WilyVolleyWarmUp.SHIP_JAW_DUR, so that a jaw closes
+        // first (0.65 and 0.6 s before the longer tell; owner, 2026-12-26).
         const val BARRAGE_CHANCE = 0.4f
         const val BARRAGE_MOVE_TIME = 0.5f
         const val BARRAGE_VOLLEYS = 3
-        val BARRAGE_VOLLEY_DEF =
-            WilyPlasmaVolleyDef(patterns = gdxArrayOf<WilyPlasmaVolleyPattern>(PELLET_AIMED_AT_PLAYER), delay = 0.65f)
-        val BARRAGE_VOLLEY_DEF_HARD =
-            WilyPlasmaVolleyDef(patterns = gdxArrayOf<WilyPlasmaVolleyPattern>(PELLET_AIMED_AT_PLAYER), delay = 0.6f)
+        const val BARRAGE_VOLLEY_DELAY = 0.85f
+        const val BARRAGE_VOLLEY_DELAY_HARD = 0.8f
 
         // The mega attack (second bar only): 3 swoops in a row, then 2 quick bomb runs.
         const val MEGA_CHANCE = 0.35f
@@ -3002,13 +3018,11 @@ class WilyFinalBoss(services: MegaServices) :
         private val lazorShakeTimer = Timer(Phase1ConstVals.LAZOR_SHAKE_DUR).setToEnd()
 
         val pelletVolleys = WilyPlasmaVolleys(Phase1ConstVals.PELLET_SPEED)
-        val pelletVolleyDelay = Timer()
-        val pelletVolleyTimer = Timer(Phase1ConstVals.PELLET_VOLLEY_DUR)
-            .setToEnd()
-            .addRunnable(TimeMarkedRunnable(Phase1ConstVals.PELLET_SHOT_TIME) { if (!pelletVolleyResting) firePelletVolley() })
+        private var lazorVolleysFired = 0
 
-        /** A rest slot runs the volley timer with no warm-up and no shot, so it lasts as long as a volley. */
-        private var pelletVolleyResting = false
+        /** From the shot of a lazor volley until its jaw has closed. */
+        private val sinceLazorVolleyTimer =
+            Timer(WilyVolleyWarmUp.SHIP_JAW_DUR - WilyVolleyWarmUp.SHIP_LEAD).setToEnd()
 
         val warningSigns = OrderedMap<String, WarningSign>()
         var flightArrow: WilyFlightArrow? = null
@@ -3684,9 +3698,8 @@ class WilyFinalBoss(services: MegaServices) :
             barrageFrom.set(body.getCenter())
             barrageAnchor.set((lazorLeftBound.x + lazorRightBound.x) / 2f, barrageFrom.y)
             barrageMoveTimer.reset()
-            barrageVolleyTimer.resetDuration(barrageVolleyDef().delay)
+            barrageVolleyTimer.resetDuration(barrageVolleyDelay())
             barrageVolleysFired = 0
-            pelletVolleys.reset()
         }
 
         /** Glides to the top middle (the lasers' spot), fires its aimed volleys, then waits one gap before it is done. */
@@ -3709,7 +3722,7 @@ class WilyFinalBoss(services: MegaServices) :
             if (!barrageVolleyTimer.isFinished()) return false
             if (barrageVolleysFired >= volleys) return true
 
-            firePelletVolley(barrageVolleyDef())
+            firePelletVolley(Phase1ConstVals.PELLET_AIMED_AT_PLAYER)
             barrageVolleysFired++
             barrageVolleyTimer.reset()
             return false
@@ -3725,28 +3738,26 @@ class WilyFinalBoss(services: MegaServices) :
             else -> WilyVolleyWarmUp.NONE
         }
 
-        fun volleyJawShown() = WilyVolleyWarmUp.jawShown(volleyWarmUpTime())
+        fun volleyJawShown() = WilyVolleyWarmUp.shipJawShown(volleyWarmUpTime())
 
         private fun lazorVolleyWarmUpTime(): Float {
             if (lazorCompletionStarted || !lazorStartPauseTimer.isFinished()) return WilyVolleyWarmUp.NONE
-            if (!pelletVolleyDelay.isFinished()) {
-                if (pelletVolleys.nextIsRest(pelletVolleyDef())) return WilyVolleyWarmUp.NONE
-                val timeToSlot = pelletVolleyDelay.duration - pelletVolleyDelay.time
-                return WilyVolleyWarmUp.beforeShot(timeToSlot + Phase1ConstVals.PELLET_SHOT_TIME)
+            if (lazorVolleysFired < lazorVolleys().size) {
+                val time = WilyVolleyWarmUp.beforeShipShot(timeToLazorVolley())
+                if (time != WilyVolleyWarmUp.NONE) return time
             }
-            if (pelletVolleyResting) return WilyVolleyWarmUp.NONE
-            val sinceShot = pelletVolleyTimer.time - Phase1ConstVals.PELLET_SHOT_TIME
-            return if (sinceShot < 0f) WilyVolleyWarmUp.beforeShot(-sinceShot) else WilyVolleyWarmUp.afterShot(sinceShot)
+            if (sinceLazorVolleyTimer.isFinished()) return WilyVolleyWarmUp.NONE
+            return WilyVolleyWarmUp.afterShipShot(sinceLazorVolleyTimer.time)
         }
 
         private fun barrageVolleyWarmUpTime(): Float {
             if (!barrageMoveTimer.isFinished()) return WilyVolleyWarmUp.NONE
             if (barrageVolleysFired < Phase1ConstVals.BARRAGE_VOLLEYS) {
-                val time = WilyVolleyWarmUp.beforeShot(barrageVolleyTimer.duration - barrageVolleyTimer.time)
+                val time = WilyVolleyWarmUp.beforeShipShot(barrageVolleyTimer.duration - barrageVolleyTimer.time)
                 if (time != WilyVolleyWarmUp.NONE) return time
             }
             if (barrageVolleysFired == 0) return WilyVolleyWarmUp.NONE
-            return WilyVolleyWarmUp.afterShot(barrageVolleyTimer.time)
+            return WilyVolleyWarmUp.afterShipShot(barrageVolleyTimer.time)
         }
 
         /**
@@ -3991,9 +4002,8 @@ class WilyFinalBoss(services: MegaServices) :
             lazorIgniteTimer.reset()
             lazorEndPauseTimer.reset()
 
-            pelletVolleyDelay.resetDuration(pelletVolleyDef().delay)
-            pelletVolleyTimer.setToEnd()
-            pelletVolleys.reset()
+            lazorVolleysFired = 0
+            sinceLazorVolleyTimer.setToEnd()
         }
 
         fun updateLazors(delta: Float): Boolean {
@@ -4051,31 +4061,38 @@ class WilyFinalBoss(services: MegaServices) :
             leftLazor?.aim(x - 4f * ConstVals.PPM, beamTopY)
             rightLazor?.aim(x + 4f * ConstVals.PPM, beamTopY)
 
-            pelletVolleyDelay.update(delta)
-            if (pelletVolleyDelay.isJustFinished()) {
-                pelletVolleyResting = pelletVolleys.takeRest(pelletVolleyDef())
-                pelletVolleyTimer.reset()
-            }
-            if (pelletVolleyDelay.isFinished()) {
-                pelletVolleyTimer.update(delta)
-                if (pelletVolleyTimer.isFinished()) pelletVolleyDelay.reset()
+            sinceLazorVolleyTimer.update(delta)
+            if (lazorVolleysFired < lazorVolleys().size && timeToLazorVolley() <= 0f) {
+                firePelletVolley(lazorVolleys()[lazorVolleysFired].pattern)
+                lazorVolleysFired++
+                sinceLazorVolleyTimer.reset()
             }
 
             return false
         }
 
-        private fun pelletVolleyDef() =
-            if (services.gameState.hardMode) Phase1ConstVals.PELLET_VOLLEYS_HARD else Phase1ConstVals.PELLET_VOLLEYS
+        private fun lazorVolleys() =
+            if (services.gameState.hardMode) Phase1ConstVals.LAZOR_VOLLEYS_HARD else Phase1ConstVals.LAZOR_VOLLEYS
 
-        private fun barrageVolleyDef() =
-            if (services.gameState.hardMode) Phase1ConstVals.BARRAGE_VOLLEY_DEF_HARD
-            else Phase1ConstVals.BARRAGE_VOLLEY_DEF
+        /** Seconds until the sway reaches the angle of the next lazor volley. */
+        private fun timeToLazorVolley(): Float {
+            val shotTheta = lazorVolleys()[lazorVolleysFired].swayDegrees * MathUtils.degreesToRadians
+            return (shotTheta - lazorTheta) / tuned(Phase1ConstVals.LAZOR_ANGULAR_SPEEDS)
+        }
 
-        fun firePelletVolley(def: WilyPlasmaVolleyDef = pelletVolleyDef()) {
+        private fun barrageVolleyDelay() =
+            if (services.gameState.hardMode) Phase1ConstVals.BARRAGE_VOLLEY_DELAY_HARD
+            else Phase1ConstVals.BARRAGE_VOLLEY_DELAY
+
+        fun firePelletVolley(pattern: WilyPlasmaVolleyPattern) {
             GameLogger.debug(TAG, "Phase1Handler: firePelletVolley()")
 
             val mouth = volleyMouth(GameObjectPools.fetch(Vector2::class))
-            val trajectories = pelletVolleys.next(def, mouth, targetPlayer.body.getCenter())
+            val trajectories = pelletVolleys.trajectories(
+                pattern = pattern,
+                mouth = mouth,
+                target = targetPlayer.body.getCenter()
+            )
             for (i in 0 until trajectories.size) {
                 val pellet = MegaEntityFactory.fetch(WilyPlasmaPellet::class)!!
                 pellet.spawn(
@@ -4222,8 +4239,8 @@ class WilyFinalBoss(services: MegaServices) :
             flightArrow?.destroy()
             flightArrow = null
 
-            pelletVolleyDelay.reset()
-            pelletVolleyTimer.setToEnd()
+            lazorVolleysFired = 0
+            sinceLazorVolleyTimer.setToEnd()
             shipMotion.reset()
         }
     }

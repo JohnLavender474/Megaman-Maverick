@@ -11,36 +11,22 @@ sealed interface WilyPlasmaVolleyPattern {
     class Spread(val directions: Array<Vector2>) : WilyPlasmaVolleyPattern
 
     class AimedAtPlayer(val angleOffsetsDeg: Array<Float>) : WilyPlasmaVolleyPattern
-
-    /** A slot of the cycle with no pellets: a breather for the player. */
-    data object Rest : WilyPlasmaVolleyPattern
 }
 
-class WilyPlasmaVolleyDef(val patterns: Array<WilyPlasmaVolleyPattern>, val delay: Float)
+/**
+ * A volley of the lazor attack. It fires as the sway of the ship reaches [swayDegrees]: 0 is the start in the middle of
+ * the room, 90 and 450 are the turns at the first wall, 270 is the turn at the other one, and the attack ends at 540.
+ */
+class WilyLazorVolley(val swayDegrees: Float, val pattern: WilyPlasmaVolleyPattern)
 
 class WilyPlasmaVolleys(private val speed: Float) {
 
     private val trajectories = OwnedArray { Vector2() }
     private val aim = Vector2()
-    private var volleyIndex = 0
-
-    fun reset() {
-        volleyIndex = 0
-    }
-
-    fun nextIsRest(def: WilyPlasmaVolleyDef) = def.patterns[volleyIndex % def.patterns.size] == WilyPlasmaVolleyPattern.Rest
-
-    /** Takes the next slot of the cycle if it is a rest, and tells whether it did. */
-    fun takeRest(def: WilyPlasmaVolleyDef): Boolean {
-        if (!nextIsRest(def)) return false
-        advance(def)
-        return true
-    }
 
     /** The returned list is reused (cleared) by the next call. */
-    fun next(def: WilyPlasmaVolleyDef, mouth: Vector2, target: Vector2): OwnedArray<Vector2> {
+    fun trajectories(pattern: WilyPlasmaVolleyPattern, mouth: Vector2, target: Vector2): OwnedArray<Vector2> {
         trajectories.clear()
-        val pattern = def.patterns[volleyIndex % def.patterns.size]
         when (pattern) {
             is WilyPlasmaVolleyPattern.Spread -> for (i in 0 until pattern.directions.size)
                 trajectories.add().set(pattern.directions[i]).scl(speed * ConstVals.PPM)
@@ -52,14 +38,7 @@ class WilyPlasmaVolleys(private val speed: Float) {
                 for (i in 0 until pattern.angleOffsetsDeg.size)
                     trajectories.add().set(aim).rotateDeg(pattern.angleOffsetsDeg[i])
             }
-
-            WilyPlasmaVolleyPattern.Rest -> {}
         }
-        advance(def)
         return trajectories
-    }
-
-    private fun advance(def: WilyPlasmaVolleyDef) {
-        volleyIndex = (volleyIndex + 1) % def.patterns.size
     }
 }

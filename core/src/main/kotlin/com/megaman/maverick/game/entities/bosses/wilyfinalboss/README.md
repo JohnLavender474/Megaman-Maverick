@@ -99,11 +99,16 @@ flowchart LR
   hidden, ship flip, thruster case) on the current state; neither reads another sprite.
 
 - Every pellet volley has a warm-up (`WilyVolleyWarmUp`): the mouth glow and the jaw (`phase_1/volley_mouth`, the
-  frames of `open_mouth`, which the roar keeps) start together 0.4 s before the shot, and the shot fires as glow frame
-  8 starts. The boss reads the warm-up time from the clocks that time the shots: in the lazor attack the warm-up
-  starts in the delay before a volley slot, so each volley fires on the tick it had before the glow (owner,
-  2026-12-17); in the barrage it is the end of each delay. A rest slot has no warm-up. The glow sits on the pellet
-  spawn point and hides when frozen, in a transition and when the attack ends.
+  frames of `open_mouth`, which the roar keeps) start together 0.6 s before the shot (`SHIP_LEAD`; owner, 2026-12-26:
+  0.4 s was "still not enough time before the volley"), and the shot fires as glow frame 8 starts. The glow swells in
+  pulses over the same strip, so that no frame stands still. The boss reads the warm-up time from what times the shots:
+  the sway angle in the lazor attack, the end of each delay in the barrage. The glow sits on the pellet spawn point and
+  hides when frozen, in a transition and when the attack ends. The mouth of phase 3 keeps its own 0.4 s (`LEAD`).
+- Each volley of the lazor attack has its own place in the sway of the ship (`LAZOR_VOLLEYS`, `LAZOR_VOLLEYS_HARD`), so
+  the time between two volleys varies. They fire only around the three turns at the walls (owner, 2026-12-26: some
+  volleys asked for a very fast reaction, and one for a stand half off a ledge). With the fixed delay before, some fired
+  as the ship crossed the room: the beams made Mega Man run and hop, and the gaps fell on the edges of the floor bumps.
+  Hard mode fires three volleys at the last two turns, normal mode two.
 
 - The boss health fill holds the logic, but the ship must not look still (`updatables/README.md`). So the flight
   effects, the hangar lights, the flame flicker, the capsule light clock and the hover bob also run in the boss's
@@ -1421,9 +1426,12 @@ stateDiagram-v2
   white flash, cannon, glow or charge sound). Mega Man always has a way up to the head: a stuck fist as a step, or both walls free.
 - The ship frames keep the hull registered (top row 75, cols 5-251); art animates only local parts. Whole-hull motion
   comes from `WilyShipMotion`, never from the frames.
-- A change of a pellet volley's warm-up never moves the shot of a lazor volley (`WilyFinalBossPelletVolleysTest` pins
-  the ticks), and a barrage delay stays at least `WilyVolleyWarmUp.JAW_DUR`, so that the jaw closes before the next
-  warm-up.
+- Each lazor volley leaves a place between the beams at least 1.5 times as wide as Mega Man, flat under his whole body,
+  which he reaches from every place between the beams when he starts 0.3 s after the tell starts, with 0.25 s to spare
+  (owner, 2026-12-26). A change of a volley's angle or directions, of the sway or of the tell keeps this at every sway
+  speed. It replaces the rule that a warm-up never moves the shot of a lazor volley (2026-12-17).
+- Two lazor volleys, and two barrage volleys, stay at least `WilyVolleyWarmUp.SHIP_JAW_DUR` apart, so that the jaw closes
+  before the next warm-up.
 - The flames of the phase 1 ship, the capsule's jets, and the break-up's pieces, chunks, junk and effects are
   decorative: no fixtures, no damage. The flames under the phase 3 head hurt while they are drawn (owner, 2026-12-24),
   with boxes inside the picture, and leave a standing Mega Man free at the lowest point of the sortie.
