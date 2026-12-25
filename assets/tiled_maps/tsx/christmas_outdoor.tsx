@@ -316,6 +316,11 @@
    <property name="role" value="ladder_metal"/>
   </properties>
  </tile>
+ <tile id="76">
+  <properties>
+   <property name="role" value="sign_down_c0_r0"/>
+  </properties>
+ </tile>
  <tile id="80">
   <properties>
    <property name="role" value="lamp_pole"/>
