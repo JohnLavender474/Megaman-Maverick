@@ -39,23 +39,27 @@ enum class WilyMechFistJunkPiece(
 
 /**
  * The explosion of a destroyed fist of the phase 3 mech, which `WilyMechFistExplosion` draws: the fist flashes white
- * and cracks on its seams ([crackFrame]), the blast covers it and breaks up into fire and smoke ([blastFrame]), embers
- * fly out of it ([emberFrame]), and the junk pieces fly out and fall off the screen ([pieceVelocity]). Times are
- * seconds from the fist's end; places are art px from the fist's center. All of it is only for show.
+ * and cracks on its seams ([crackFrame]), a white star blasts over it and opens into rings of orbs that fly apart
+ * ([blastFrame]), embers fly out of it ([emberFrame]), and the junk pieces fly out and fall off the screen
+ * ([pieceVelocity]). Times are seconds from the fist's end; places are art px from the fist's center. All of it is only
+ * for show.
  */
 object WilyMechFistBlast {
 
     const val SIDE_CRACK_REGION = "phase_3/mech/fist/crack"
     const val DOWN_CRACK_REGION = "phase_3/mech/fist_down/crack"
     const val BLAST_REGION = "phase_3/mech/fx/fist_blast"
-    const val EMBER_REGION = "breakup/fx/smoke"
+    const val EMBER_REGION = WilyMechBreakup.EMBER_TRAIL_REGION
     const val JUNK_REGION_PREFIX = "phase_3/mech/fist_junk/"
 
     /** The crack: the white shape of the fist, then its 4 parts 2 art px apart, each for 2 frames of the game. */
     const val CRACK_FRAMES = 2
     private const val CRACK_FRAME_DUR = 2f / 60f
 
-    /** The blast starts over the parted fist: flash, fireball, largest ball, break-up, tatters, 3 frames of smoke. */
+    /**
+     * The blast starts over the parted fist: a white star, the largest star, a ring that opens, then rings of ringed
+     * orbs that fly apart and blink out.
+     */
     const val BLAST_FRAMES = 8
     const val BLAST_CELL = 96
     const val BLAST_START = CRACK_FRAME_DUR
@@ -64,7 +68,7 @@ object WilyMechFistBlast {
     /** The junk shows when the crack ends: it is then clear of the fist's shape. */
     const val JUNK_SHOW_DELAY = CRACK_FRAMES * CRACK_FRAME_DUR
 
-    /** The embers: balls of fire that leave the blast, rise, and turn to smoke. */
+    /** The embers: balls of fire that leave the blast, rise, shrink and go out. */
     const val EMBERS = 6
     const val EMBER_FRAMES = 5
     const val EMBER_CELL = 16

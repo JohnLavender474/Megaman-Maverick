@@ -948,12 +948,13 @@ stateDiagram-v2
   place of the stock `Explosion` and its 3 small blasts. The beats, in seconds from the fist's end:
   - 0 to 0.067: the crack, in the fist's own cell and shape (`fist/crack`, `fist_down/crack`): the fist flashes white,
     then its 4 parts stand 2 art px apart, glowing, on the seams that a replacement locks together on.
-  - 0.033 to 0.433: the blast (`fx/fist_blast`, 8 frames of 96 x 96 art px, 0.05 s each): a white star, the fireball,
-    the largest ball in lobes, rings of fire around a core of smoke, tatters, then smoke that rises and thins. A
+  - 0.033 to 0.433: the blast (`fx/fist_blast`, 8 frames of 96 x 96 art px, 0.05 s each): a white star, a larger
+    star, a ring that opens, then rings of ringed orbs that fly apart and blink out. It has no smoke. A
     right fist mirrors it, and a down fist or an upright hand turns it a quarter turn. A dive fist has the side blast and no
     crack art: it stays white-hot (`fist_dive/red`), and its junk starts on the places of a side fist turned 45 degrees. An upright hand (a palm
     destroyed by its eye) has the crack and the junk places of a down fist turned over, so the wrist stays below.
-  - 0.13 to 0.68: 6 embers leave the blast one after another, rise and turn to smoke (`breakup/fx/smoke`).
+  - 0.13 to 0.68: 6 embers leave the blast one after another and rise; each is a ball of fire that shrinks and goes
+    out (`phase_3/mech/fx/ember_trail`, 5 frames of 16 x 16 art px). The phase 1 break-up keeps `breakup/fx/smoke`.
   - From 0.067: 13 junk pieces show (`WilyMechFistJunkPiece`, `fist_junk/`: 4 fingers, the skull plate, the vent
     plate, the cuff ring, a white and an orange armor plate, the rocket nozzle and 3 bolts), cut from the fist's art
     with a closed outline. Each starts where it sits on the fist and flies away from its center with a lift, blinks,
@@ -1078,16 +1079,18 @@ stateDiagram-v2
     is not solid, so that 18 art px are free between the hand and its wall (16.5 at the end of the drift): who is behind it
     climbs out over it by wall jumps between the two, and nobody is wedged. As it comes down it moves a player under it
     aside, unhurt while a side is free (`WilyMechFist.sparesSqueezed`). Its calm flame hurts and nearly reaches the floor. The palm always faces the room.
-  - The eye: a damageable circle, on from the first look after the pop until the shutter closes: 4.4 s, hard 4 s.
+  - The eye: a damageable circle, on from the first look after the pop until the shutter closes: 4.4 s, hard 4 s. It
+    looks like a camera optic: a segmented metal housing with a green crosshair sensor, whose segments fill with
+    green in the charge, up to a white star at the shot (`fist_palm/eye/`).
     The shut shutter, in the pop and on the way in, is a shield. The metal boxes leave the ball free, and a shot of
     Mega Man within 3 art px of the open eye meets no shield (`WilyMechFist.meetsPalmEye`), so the eye wins a tie, also
     for the wide shots.
   - The hits: 1 for a bullet, 2 for another weapon, and none for 0.2 s after one (`WilyMechPalm.HIT_DUR`), short enough
     that both passes of a jump count. A shot counts once, together with the blast that it bursts into
     (`WilyMechFist.countedBefore`): a charged shot's blast stays on the eye for 0.6 s and took 2 more every 0.2 s. So a
-    full fist takes 3 charged shots, hard 4. Each hit of a sabre chain counts. The hit shows a white flash and torn
-    lights; at half health or less (3, hard 4) the lens is cracked and sparks. At 0 the fist explodes as it
-    hovers, and its replacement comes as after any other end.
+    full fist takes 3 charged shots, hard 4. Each hit of a sabre chain counts. The hit shows a white flash, then the
+    dark housing with a flickering sensor line; at half health or less (3, hard 4) a crack runs over the housing and
+    sparks. At 0 the fist explodes as it hovers, and its replacement comes as after any other end.
   - The shots: 3 in stage 1, then 4, one more in hard mode, spread evenly over the time that the eye is out. The aim
     follows him, one of 5 looks each 28 degrees, and locks 0.12 s before the shot. It goes no steeper than 75 degrees.
   - The orb flies straight at 11 tiles per second (hard 13.5), through blocks and fists, and ends with a harmless burst
@@ -1184,8 +1187,10 @@ stateDiagram-v2
   them. In seconds from the last hit:
   - 0 and 0.15: the two fists explode. The jaw plate drops open from where it hangs (a mouth barrel that is out sinks
     into it), and stock explosions pop at the head until the first rupture.
-  - 0.6 to 2.49: 12 ruptures walk over the mech, each with a spark, 2 scraps and a blast sound. Each spike goes under
-    the rupture of its shoulder (1.55, 1.68), and flames stand on the two reactors from their ruptures on.
+  - 0.6 to 2.49: 12 ruptures walk over the mech, each with a spark, 2 scraps and a blast sound. A rupture
+    (`destruction/rupture`, 7 frames of 48 x 48 art px) is a white star, then a ring that opens and rings of ringed
+    orbs that fly apart and blink out, with no smoke. Each spike goes under the rupture of its shoulder (1.55, 1.68),
+    and flames stand on the two reactors from their ruptures on.
   - 1.7: the plate cracks, and falls apart in 4 pieces at 2.06. 1.8: the body cracks, with its sockets, and falls apart in
     12 pieces at 2.44, with a thud and a room shake. The crack art takes the place of the part and its damage overlay in
     the same frame.
@@ -1197,11 +1202,14 @@ stateDiagram-v2
   - 2.92: the skull cracks where it is, with 2 more ruptures at 3.25 and 3.3. Its barrels, whole or broken, and the bottom
     mount blow off at 3.38 (`WilyCapsuleBarrel.blowOff`). The skull's beats wait together for a head that lands later
     than 2.92 (`WilyMechBreakup.skullDelay`), and the end of the defeat with them; no fall of today is that long.
-  - 3.4: the skull goes up in the nova (320 game px wide, 0.72 s) and flies apart in 10 pieces, which start upward when
+  - 3.4: the skull goes up in the nova (320 game px wide, 0.72 s; the same kind of blast as a rupture, drawn large:
+    `destruction/nova`) and flies apart in 10 pieces, which start upward when
     the skull lies on the floor. It is the heaviest moment of the fight: the bomb blast and the fist explosion sound
     together, and the shake on both axes is 7, 5, then 3 art px (a fist's explosion has 4, then 2). Keep it above every
     other shake.
   - 3.64: Dr. Wily flies out of the nova, and the boss goes. The nova and the last pieces play on until 4.28.
+  - The big chunks leave 5 embers each, one after another, that rise, shrink and go out (`phase_3/mech/fx/ember_trail`,
+    `WilyMechBreakup.EMBER_TRAIL_REGION`), not smoke.
   - The pieces have no collision and do not turn, blink from 0.58 s of age and are gone at 0.88 s. They are behind the
     tiles, as the mech is; the ruptures and the nova are in front of the tiles, under Mega Man and Dr. Wily.
   - `Phase3Handler.reset` clears all of it when the boss is destroyed before the end. After the end, the

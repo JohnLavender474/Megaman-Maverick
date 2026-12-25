@@ -139,10 +139,10 @@ class WilyMechDestruction(services: MegaServices) : MegaGameEntity(services), IS
             out = flameFrames
         )
         load(
-            key = WilyShipBreakupEffect.SMOKE.key,
-            frames = WilyShipBreakupEffect.SMOKE.frames,
-            width = WilyShipBreakupEffect.SMOKE.frameSize,
-            height = WilyShipBreakupEffect.SMOKE.frameSize,
+            key = WilyMechBreakup.EMBER_TRAIL_REGION,
+            frames = WilyMechBreakup.EMBER_TRAIL_FRAMES,
+            width = WilyMechBreakup.EMBER_TRAIL_CELL,
+            height = WilyMechBreakup.EMBER_TRAIL_CELL,
             out = puffFrames
         )
         load(

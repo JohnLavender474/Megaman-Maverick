@@ -258,7 +258,7 @@ comprehensive listing of the credits for the artwork used in this game.
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - The cannon art follows the holes of [kwad_rat](https://www.fiverr.com/kwad_rat)'s capsule frames of the Final Boss (Wily)
 - Wily Mech (phase 3: body and light levels, reactor glow, shoulder spikes, jaw plate, rocket fists, veins, damage
-  states, impact dust, platform chunks, the original cubes, and the fists' explosion and junk)
+  states, impact dust, platform chunks, the original cubes, and the fists' crack and junk)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by [kwad_rat](https://www.fiverr.com/kwad_rat) (Final Boss (Wily)): the capsule's colors and shading
   - The vein joints start from the joint frame of the phase 2 capsule claws; the platform chunks are cut from the Wily
@@ -267,9 +267,8 @@ comprehensive listing of the credits for the artwork used in this game.
   - Original body and jaw plate by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Original capsule by [kwad_rat](https://www.fiverr.com/kwad_rat) (Final Boss (Wily)), updated by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
   - Updated by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
-- Wily Mech rupture and final blast
+- Wily Mech rupture, final blast, fist blast and ember trail (the blasts of the mech's defeat and of a destroyed fist)
   - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
-  - Inspired by Claude Fable 5.2's Wily Mech fist explosion
 - Wily Mech glass cubes, shards and printer light
   - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
 - Wily Mech Dive Fist (the slanted rocket fist of phase 3, its flames and its aura)
@@ -287,7 +286,8 @@ comprehensive listing of the credits for the artwork used in this game.
   - Inspired by the Wily Mech mouth barrel: the slot and the place of the discharge
   - Inspired by the Wily Ship Mouth Glow: the timing of the charge and the recoil
 - Wily Mech Palm Eye (the open hand of phase 3, its eye and the eye's orb)
-  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Original hand, eye and orb by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Eye updated by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
   - Inspired by the Wily Mech rocket fists: the nozzle, the cuff, the knuckles and the colors
 - Maverick Robot (Intro Boss)
   - Original by [Ansimuz](https://ansimuz.itch.io/mega-bot)

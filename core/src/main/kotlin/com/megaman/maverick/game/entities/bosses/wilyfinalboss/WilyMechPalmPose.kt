@@ -88,13 +88,13 @@ object WilyMechPalmPose {
     const val CHARGE_FRAME_DUR = 0.12f
     const val CHARGE_FLICKER_DUR = 0.08f
 
-    /** In place of the ball at a hit: the white star, then the dark lens and the torn lights in turn. */
+    /** In place of the ball at a hit: the white flash, then the dark housing with a flickering sensor line in turn. */
     const val HURT_REGION = "${EYE_PREFIX}hurt"
     const val HURT_FRAMES = 3
     const val HURT_FLASH_DUR = 0.05f
     const val HURT_FRAME_DUR = 0.06f
 
-    /** Over the ball at low health, one frame per look; now and then a spark flickers at the dent. */
+    /** Over the ball at low health, one frame per look: a crack over the housing, where a spark flickers now and then. */
     const val CRACKED_REGION = "${EYE_PREFIX}cracked"
     const val SPARK_REGION = "${EYE_PREFIX}spark"
     const val SPARK_FRAMES = 2
