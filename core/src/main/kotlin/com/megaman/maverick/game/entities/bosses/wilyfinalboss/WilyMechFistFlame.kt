@@ -6,7 +6,8 @@ import com.maverick.game.engine.common.extensions.gdxArrayOf
 /**
  * The damager of a phase 3 fist's rocket flame (owner, 2026-12-23: as the flame of `RocketPlatform`, it always hurts).
  * While the fist shows its steady blue glow or its red jet, boxes that cover the drawn flame hurt on touch, whatever the
- * body does. A rocket that coughs or sputters ([WilyMechFistPowerOn]) hurts nobody. It is no block, no push and no target.
+ * body does; the one exception is the turn of a fist that comes out of the floor (`WilyMechFist.comesOutOfFloor`). A
+ * rocket that coughs or sputters ([WilyMechFistPowerOn]) hurts nobody. The flame is no block, no push and no target.
  *
  * The boxes are in art px from the top left of the left fist's cell; the right fist's cell is flipped, and the flame of
  * a down fist is the same strip a quarter turn clockwise. Each is traced from the frames: the white and the light blue
@@ -96,6 +97,18 @@ object WilyMechFistFlame {
             bottom = WilyMechPalmPose.NOZZLE_Y + SIDE_MOUTH_X - box.left
         )
     }
+
+    /** The calm glow of the left dive fist (`fist_dive/glow`), upside down on the nozzle of a half-turned hand. */
+    private val HALF_TURNED_CALM = gdxArrayOf(
+        WilyMechFistBox(0f, 65f, 13f, 71f),
+        WilyMechFistBox(2f, 61f, 9f, 65f),
+        WilyMechFistBox(1f, 71f, 7f, 73f)
+    )
+    private val HALF_TURNED_CALM_RIGHT = HALF_TURNED_CALM.mapBoxes { it.mirrored(WilyMechPalmPose.CELL_WIDTH) }
+
+    /** The boxes of the hand of [side] halfway through its turn upright or back. */
+    fun halfTurnedCalm(side: WilyMechSide) =
+        if (side == WilyMechSide.LEFT) HALF_TURNED_CALM else HALF_TURNED_CALM_RIGHT
 
     private fun boxes(
         side: Array<WilyMechFistBox>,

@@ -30,9 +30,6 @@ object WilyMechFistPowerOn {
     /** The length of the beat at the end of the stand-up, once the fists are back at rest. */
     const val STAND_UP_DUR = 0.5f
 
-    /** A live fist whose rocket was cut on its way sputters this long where it arrives, before its flame hurts. */
-    const val RELIGHT_DUR = 0.3f
-
     private const val SPUTTER_INTERVAL = 0.04f
     private const val RATTLE_INTERVAL = 0.05f
 
@@ -50,8 +47,5 @@ object WilyMechFistPowerOn {
     fun rattle(time: Float) = if (coughs(time) && (time / RATTLE_INTERVAL).toInt() % 2 == 0) 1f else 0f
 
     /** The glow sputters from the end of the sweep; it burns steadily, and the fist hurts, only after the beat. */
-    fun glowSputters(time: Float) = time >= SWEEP_DUR && sputters(time)
-
-    /** True while a glow that goes on and off is on, at [time] of its clock. */
-    fun sputters(time: Float) = (time / SPUTTER_INTERVAL).toInt() % 2 == 0
+    fun glowSputters(time: Float) = time >= SWEEP_DUR && (time / SPUTTER_INTERVAL).toInt() % 2 == 0
 }

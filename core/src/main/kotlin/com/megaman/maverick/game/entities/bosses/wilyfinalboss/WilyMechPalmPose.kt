@@ -124,6 +124,10 @@ object WilyMechPalmPose {
     const val NOZZLE_X = 32f
     const val NOZZLE_Y = 78f
 
+    /** The top left of the dive fist's glow cell, upside down, on the nozzle of the hand halfway through its turn. */
+    const val HALF_TURNED_GLOW_X = -30f
+    const val HALF_TURNED_GLOW_Y = -13f
+
     private val WRIST = WilyMechFistBox(13f, 56f, 51f, 64f)
     private val CUFF = WilyMechFistBox(16f, 64f, 48f, 73f)
     private val NOZZLE = WilyMechFistBox(21f, 72f, 43f, 78f)

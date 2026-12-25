@@ -124,14 +124,15 @@ enum class WilyMechFistState {
  *
  * The rule of the two colors (owner, 2026-12-23): a live fist is [solid] on all sides, in blue and in red, with the
  * same block and the same contact, and also stuck, in a turn and as the open hand (owner, 2026-12-24). The block is
- * the wide body of the fist: its cuff and its nozzle are not solid while a flame can burn there
+ * the wide body of the fist: its cuff and its nozzle are not solid while the flame burns there
  * ([WilyMechFistHull]). The body of a blue fist does not hurt. While the fist burns red, from the ignition to the hit,
  * it [hurts] each player who touches it, also one who stands on it. In both colors the rocket flame hurts on touch, as
  * that of `RocketPlatform` does ([flameFixtures], [WilyMechFistFlame]), for exactly as long as it is drawn, but for the
- * sputter of a rocket that lights again as the fist arrives ([relights]). A stuck fist, a turn, a dormant fist (also when its rocket coughs in the power-on beat) and a defeated boss's fists show no
- * flame and have no flame damage. A solid fist that squeezes Mega Man hurts him once, in each move, and lets him out
- * at a free side ([WilyMechFistBlock]); the flame still reaches him. A stuck fist never hurts ([crush]). It rattles for
- * [PULL_OUT_DUR] before it pulls out, and then it takes a rider along. A hit
+ * [TURN_DUR] in which a fist comes free of the floor ([comesOutOfFloor]). The blue flame burns in every state of a live
+ * fist, at rest and on each move, and goes out only while the fist is stuck or burns red (owner, 2026-12-26). A dormant
+ * fist hurts nobody, also when its rocket coughs or sputters in the power-on beat. A solid fist that squeezes Mega Man
+ * hurts him once, in each move, and lets him out at a free side ([WilyMechFistBlock]); the flame still reaches him. A
+ * stuck fist never hurts ([crush]). It rattles for [PULL_OUT_DUR] before it pulls out, and then it takes a rider along. A hit
  * and a pull-out throw dust and chunks, and rubble lies around the stuck fist
  * ([WilyMechFistRubble], which this fist spawns and tells; [hitSurface]). A fist whose health runs out [explode]s, and
  * so does one that the boss defeats (its own [WilyMechFistExplosion], which outlives it); a plain `destroy()` is
@@ -147,13 +148,12 @@ enum class WilyMechFistState {
  *
  * The fist's own body tells where it goes next, with no marker at the place. A fist that changes its place with no
  * attack first draws back from its way ([drawBackFrom]), then starts slowly. It carries a rider along, and slows down
- * for a moment before it squeezes him under the ceiling ([pace]). It hurts nobody but by a squeeze ([crush]).
- * Its rocket is cut from the draw-back until it arrives ([rocketCut]): the flame points straight back from the
- * knuckles, so in these moves its thrust would be wrong and would lead the fist. A fist that comes home from a wall or
+ * for a moment before it squeezes him under the ceiling ([pace]). Its metal hurts nobody but by a squeeze ([crush]).
+ * Its flame stays at the nozzle, so on some of these moves it leads the fist. A fist that comes home from a wall or
  * the ground goes over the heads of the players on the floor ([WilyMechFistReturn]).
  *
  * A stuck fist is a step: Mega Man jumps up its sides as up a wall and stands on it. With no flame, its cuff is solid
- * too ([cuffReach], [WilyMechFistHull.STUCK_DOWN_BLOCK]).
+ * too, until just before it pulls out of a wall ([cuffReach], [WilyMechFistHull.STUCK_DOWN_BLOCK]).
  *
  * The look follows the rule ([WilyMechFistGlowLook]): violent while the fist [hurts], calm in every other live state;
  * the hold before each launch warns in blue and white, long enough for a rider to jump off
@@ -278,13 +278,28 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
         /**
          * The turn of a fist from down to side, as it pulls out of the floor after a slam or a dive: 0.08 s of blink in
-         * the side pose, which is 5.5 art px wider per side, with no flame and no shields. It is solid in the shape of
+         * the side pose, which is 5.5 art px wider per side, with no shields. It is solid in the shape of
          * the new pose, and its top goes to the new height in the turn, with a rider ([blockBounds]). A turn
          * from side to down, as a slam starts to rise, and from side to the slant of a dive, at the start of its hold, is
          * the same. The fist's top stays at its height in each turn ([turnTo]).
          */
         private const val TURN_DUR = 0.08f
         private const val TURN_BLINK_INTERVAL = 0.04f
+
+        /**
+         * How far a fist rises, in art px, in the turn in which it comes out of the floor: the flame of the side pose
+         * is then 1 art px over a Mega Man who stands beside the fist.
+         */
+        private const val FLOOR_PULL_OUT_RISE = 6f
+
+        /**
+         * The down fist's flame stands on the middle of its top, so a slam with a rider turns only this long after its
+         * hold has started to blink.
+         */
+        private const val RIDDEN_SLAM_TURN_DELAY = 0.3f
+
+        /** The cuff of a fist that sticks in a wall draws in at the end of its rattle, before the flame is back. */
+        private const val CUFF_DRAW_IN_DUR = 0.3f
 
         /** A fist that slowed down for a rider ([pace]) is at its full speed again in this time. */
         private const val PACE_RECOVER_DUR = 0.15f
@@ -464,9 +479,6 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     var returnsAway = false
         private set
 
-    /** True from the pull-out of a wall until the cuff is no block again ([cuffReach]). */
-    private var cameFromWall = false
-
     /** Seconds in [state] before the fist leaves its place, in the states of a move that is no attack. */
     private var moveDelay = 0f
 
@@ -505,9 +517,6 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /** Seconds left of [DIVE_LANDING_DUR]. */
     private var diveLandingLeft = 0f
-
-    /** Seconds left of the sputter of the rocket after the fist came to its rest or its moved-away place. */
-    private var relightLeft = 0f
 
     /** Seconds into [WilyMechFistState.ENTERING]: the clock of [WilyMechFistRespawn]. */
     private var respawnTime = 0f
@@ -764,11 +773,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         slamsBeforeCubes = false
         punchedOverhead = false
         returnsAway = false
-        cameFromWall = false
         turnLeft = 0f
         pace = 1f
         diveLandingLeft = 0f
-        relightLeft = 0f
         moveDelay = 0f
         clock = 0f
         redTime = 0f
@@ -1015,8 +1022,6 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         if (ignited() && !ignitedBefore) services.audio.playSound(SoundAsset.WILY_FIST_LAUNCH_SOUND, false)
         if (turnLeft > 0f) turnLeft = maxOf(0f, turnLeft - delta)
         if (diveLandingLeft > 0f) diveLandingLeft = maxOf(0f, diveLandingLeft - delta)
-        if (relightLeft > 0f) relightLeft = maxOf(0f, relightLeft - delta)
-        if (relightLeft <= 0f && state != WilyMechFistState.RETURN) cameFromWall = false
         redTime = if (hurts) redTime + delta else 0f
         if (waitsToMove()) center.set(moveFrom).lerp(
             drawnBackPlace,
@@ -1048,7 +1053,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                     duration = MOVE_AWAY_DUR,
                     out = center
                 )
-                if (stateTimer.isFinished()) arriveAt(WilyMechFistState.AWAY)
+                if (stateTimer.isFinished()) state = WilyMechFistState.AWAY
             }
 
             WilyMechFistState.TELL -> {
@@ -1085,6 +1090,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             }
 
             WilyMechFistState.HOLD -> {
+                val turns = !block.ridden || stateTime >= RIDDEN_SLAM_TURN_DELAY
+                if (pose == WilyMechFistPose.SIDE && turns) turnForSlam()
                 followAimPlace(
                     tilesPerSecond = TRACK_SPEED,
                     delta = delta
@@ -1135,7 +1142,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                     out = center
                 )
                 if (arrived) {
-                    arriveAt(if (returnsAway) WilyMechFistState.AWAY else WilyMechFistState.REST)
+                    state = if (returnsAway) WilyMechFistState.AWAY else WilyMechFistState.REST
                     services.audio.playSound(SoundAsset.WILY_FIST_HOME_SOUND, false)
                 }
             }
@@ -1271,12 +1278,6 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         stateTimer.resetDuration(duration)
     }
 
-    /** The rocket was cut on the way ([rocketCut]), so it sputters before it burns steadily and hurts. */
-    private fun arriveAt(state: WilyMechFistState) {
-        this.state = state
-        relightLeft = WilyMechFistPowerOn.RELIGHT_DUR
-    }
-
     private fun easeFromTo(from: Vector2, x: Float, y: Float, delay: Float, duration: Float, out: Vector2) {
         val t = Interpolation.smooth.apply(((stateTime - delay) / duration).coerceIn(0f, 1f))
         out.set(from.x + (x - from.x) * t, from.y + (y - from.y) * t)
@@ -1308,7 +1309,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         else -> false
     }
 
-    /** The other pose, with the fist's top at the same height; the turn is harmless for [TURN_DUR]. */
+    /** The other pose, with the fist's top at the same height; the turn lasts [TURN_DUR]. */
     private fun turnTo(pose: WilyMechFistPose) {
         if (pose == this.pose) return
         val drop = WilyMechFistMotion.DOWN_CENTER_DROP
@@ -1374,13 +1375,12 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
      * The rise of a slam goes straight up, and the fist turns knuckles down once the longer pose clears a standing Mega
      * Man. It starts to track him only over the reach of his jump, so that it never comes at him from the side. With a
      * rider, or with a player who slides on its side, it stays where it is ([trackX]), or it would run after him, who
-     * moves along with it, to the wall.
+     * moves along with it, to the wall. While he rides it, it does not turn either: the flame would come up under his
+     * feet ([RIDDEN_SLAM_TURN_DELAY]).
      */
     private fun riseAndTrack(delta: Float) {
-        if (pose == WilyMechFistPose.SIDE && aim.y <= WilyMechFistMotion.SLAM_TURN_CENTER_Y) {
-            turnTo(WilyMechFistPose.DOWN)
-            aim.set(center)
-        }
+        val turns = pose == WilyMechFistPose.SIDE && aim.y <= WilyMechFistMotion.SLAM_TURN_CENTER_Y && !block.ridden
+        if (turns) turnForSlam()
         val rises = aim.y > WilyMechFistMotion.SLAM_FREE_CENTER_Y
         aimPlace.set(
             if (rises) drawnBackPlace.x else trackX(),
@@ -1391,6 +1391,13 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             delta = delta
         )
         center.set(aim)
+    }
+
+    /** Knuckles down, with the aim on the new center. */
+    private fun turnForSlam() {
+        turnTo(WilyMechFistPose.DOWN)
+        aim.y += WilyMechFistMotion.DOWN_CENTER_DROP
+        aimPlace.y = WilyMechFistMotion.slamTrackCenterY()
     }
 
     /** The center of the rising side fist with its top at the height of the tracking down fist. */
@@ -1722,7 +1729,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /**
      * The return is in the side pose, from wherever the fist is. A down fist first turns from down to side in place
-     * ([TURN_DUR]): the side picture blinks and no glow shows.
+     * ([TURN_DUR]) as it comes [FLOOR_PULL_OUT_RISE] out of the floor: the side picture blinks.
      * A stuck fist pulls out with a scrape, the last step of the hit's shake, and a smaller burst of dust and chunks;
      * its rubble breaks up and leaves a crack mark that fades. A fist that moved away draws back first
      * ([drawBackFrom]); a stuck one has rattled, and the open hand has closed and turned.
@@ -1735,8 +1742,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             else -> WilyMechFistReturnRoute.FROM_WALL
         }
         val movedAway = state == WilyMechFistState.MOVE_AWAY || state == WilyMechFistState.AWAY
-        moveDelay = if (pose == WilyMechFistPose.DOWN) TURN_DUR else 0f
-        cameFromWall = stuckInWall
+        val fromFloor = stuckInFloor
+        moveDelay = if (fromFloor) TURN_DUR else 0f
         if (state == WilyMechFistState.STUCK) {
             center.set(flightEnd)
             rubble!!.impact.pullOut()
@@ -1746,6 +1753,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         turnTo(WilyMechFistPose.SIDE)
         moveFrom.set(center)
         drawnBackPlace.set(center)
+        if (fromFloor) drawnBackPlace.y -= FLOOR_PULL_OUT_RISE
         if (movedAway) drawBackFrom(
             x = restX(),
             y = WilyMechFistMotion.REST_Y
@@ -1766,30 +1774,14 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private fun flares() = state == WilyMechFistState.TELL || state == WilyMechFistState.HOLD ||
         state == WilyMechFistState.RAM_HOLD
 
-    /**
-     * True in the moves that are no attack: the fist shows no flame, so nothing of it hurts. The rocket
-     * lights again where the move ends.
-     */
-    private fun rocketCut() = when (state) {
-        WilyMechFistState.MOVE_AWAY, WilyMechFistState.RISE_TRACK, WilyMechFistState.LINE_UP,
-        WilyMechFistState.RETURN -> true
-
-        WilyMechFistState.PALM -> !palm.flameShown
-        else -> false
-    }
-
-    private fun relights() = relightLeft > 0f && !flameShown()
-
-    private fun glowShown() = !rocketCut() && when (state) {
-        WilyMechFistState.REST, WilyMechFistState.AWAY, WilyMechFistState.PALM ->
-            !relights() || WilyMechFistPowerOn.sputters(relightLeft)
-
-        WilyMechFistState.TELL, WilyMechFistState.HOLD -> !ignited()
-        WilyMechFistState.RAM_HOLD -> turnLeft <= 0f && !ignited()
+    /** The blue flame of a live fist burns always, but while the fist is stuck or burns red (owner, 2026-12-26). */
+    private fun glowShown() = when (state) {
         WilyMechFistState.STAND_UP, WilyMechFistState.ENTERING -> WilyMechFistPowerOn.glowSputters(powerOnTime())
-        else -> false
+        WilyMechFistState.STUCK -> false
+        else -> !flameShown()
     }
 
+    /** The red jet, or the short flame of a rocket that coughs. */
     private fun flameShown() = when (state) {
         WilyMechFistState.FLY, WilyMechFistState.SLAM, WilyMechFistState.RAM -> true
         WilyMechFistState.STAND_UP, WilyMechFistState.ENTERING -> WilyMechFistPowerOn.coughs(powerOnTime())
@@ -1960,9 +1952,11 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         )
     }
 
-    /** The first picture of the turn to the upright hand, halfway, still has the block of the side fist. */
-    private fun blockPose() =
-        if (pose == WilyMechFistPose.UPRIGHT && palm.turnFrame() == 0) WilyMechFistPose.SIDE else pose
+    /** True in the first picture of the turn to the upright hand, and in the last one of the turn back. */
+    private fun handHalfTurned() = pose == WilyMechFistPose.UPRIGHT && palm.turnFrame() == 0
+
+    /** The hand that is halfway through its turn still has the block of the side fist. */
+    private fun blockPose() = if (handHalfTurned()) WilyMechFistPose.SIDE else pose
 
     private fun blockCellTopLeft(out: Vector2) = cellTopLeftOf(
         pose = blockPose(),
@@ -1970,15 +1964,14 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     )
 
     /**
-     * How far the block of a side fist reaches over its cuff, in art px: all of it while the fist sticks in a wall and
-     * on its way home from there, with no flame at the cuff. As the rocket lights again at home it draws in, so that
-     * the flame is not under a player's feet.
+     * How far the block of a side fist reaches over its cuff, in art px: all of it while the fist sticks in a wall,
+     * with no flame at the cuff. It draws in at the end of the rattle ([CUFF_DRAW_IN_DUR]), so that nobody stands over
+     * the flame as it comes back with the pull-out.
      */
     private fun cuffReach() = when {
-        pose != WilyMechFistPose.SIDE -> 0f
-        stuckInWall || (cameFromWall && state == WilyMechFistState.RETURN) -> WilyMechFistHull.CUFF_REACH
-        cameFromWall -> WilyMechFistHull.CUFF_REACH * relightLeft / WilyMechFistPowerOn.RELIGHT_DUR
-        else -> 0f
+        !stuckInWall -> 0f
+        holdsStuck -> WilyMechFistHull.CUFF_REACH
+        else -> WilyMechFistHull.CUFF_REACH * (holdTimeLeft() / CUFF_DRAW_IN_DUR).coerceIn(0f, 1f)
     }
 
     /** The art y of the top of the block, for the fist's pose and place. */
@@ -2025,10 +2018,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     }
 
     /**
-     * The body's damagers are on while the fist [hurts]. The flame's damagers are on while a flame is drawn: the boxes
-     * of the red jet while it [hurts], else those of the blue glow, calm or flaring ([flares]); a rocket that [relights]
-     * hurts nobody. The shields are on while the fist is [free] or a dormant one of the stand-up ([dormantFistShown]),
-     * and on the part of a stuck fist that is out of the wall or the ground. An upright hand has its own flame and
+     * The body's damagers are on while the fist [hurts]. The flame's damagers are on while a flame is drawn
+     * ([flameBoxes]). The shields are on while the fist is [free] or a dormant one of the stand-up ([dormantFistShown]),
+     * and on the part of a stuck fist that is out of the wall or the ground. An upright hand has its own
      * shields, off in its turns; while its eye takes hits, the eye's circle is on and no shield covers it.
      */
     private fun applyFixtures() {
@@ -2041,17 +2033,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         )
         placeBoxes(
             fixtures = flameFixtures,
-            boxes = when {
-                relights() || (!glowShown() && !flameShown()) -> null
-                free() -> WilyMechFistFlame.boxes(
-                    pose = pose,
-                    red = hurts,
-                    flares = flares(),
-                    side = side
-                )
-                handUpright() -> WilyMechFistFlame.UPRIGHT_CALM
-                else -> null
-            }
+            boxes = flameBoxes()
         )
         placeBoxes(
             fixtures = shieldFixtures,
@@ -2074,6 +2056,25 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         palmEyeFixture.offsetFromBodyAttachment.set(eye).sub(body.getCenter())
         palmEyeReach.setCenter(eye)
     }
+
+    /** The boxes of the drawn flame: the red jet while the fist [hurts], else the blue glow, which can flare ([flares]). */
+    private fun flameBoxes() = when {
+        !poweredOn() || state == WilyMechFistState.STUCK || comesOutOfFloor() -> null
+        handHalfTurned() -> WilyMechFistFlame.halfTurnedCalm(side)
+        pose == WilyMechFistPose.UPRIGHT -> WilyMechFistFlame.UPRIGHT_CALM
+        else -> WilyMechFistFlame.boxes(
+            pose = pose,
+            red = hurts,
+            flares = flares(),
+            side = side
+        )
+    }
+
+    /**
+     * True in the turn of a fist that comes out of the floor. Its flame burns, but does not hurt yet: it comes up beside
+     * the fist at the height of a standing Mega Man, and is over him at the end of the turn ([FLOOR_PULL_OUT_RISE]).
+     */
+    private fun comesOutOfFloor() = state == WilyMechFistState.RETURN && turnLeft > 0f
 
     /** The metal of the hand; the ball is part of it in the pop, on its way in, and just after a hit. */
     private fun palmShields() = when {
@@ -2650,7 +2651,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             else -> downTellFrames[if (turnLeft > 0f) turnBlink() else 0]
         } else when (state) {
             WilyMechFistState.STUCK -> regions[SIDE_STUCK]
-            WilyMechFistState.TELL, WilyMechFistState.RAM_HOLD -> sideTellFrames[holdBlink()]
+            WilyMechFistState.TELL, WilyMechFistState.HOLD, WilyMechFistState.RAM_HOLD -> sideTellFrames[holdBlink()]
             WilyMechFistState.RETURN -> if (turnLeft > 0f) sideTellFrames[turnBlink()] else sideLightFrames[lightFrame]
             else -> sideLightFrames[lightFrame]
         }
@@ -2659,7 +2660,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     /**
      * The glow: at (-20, -11) art px from a side fist's cell (right fist: +52), at (-11, -20) from a down fist's, so
      * the nozzle's mouth is 24 art px into the glow's cell and the flame has that much room behind the fist. An upright
-     * hand has the glow of the down fist turned over, on its own nozzle. A dive fist has its own strip.
+     * hand has the glow of the down fist turned over, on its own nozzle. A dive fist has its own strip, which a hand
+     * that is halfway through its turn has upside down.
      */
     private fun placeGlow(sprite: GameSprite) {
         sprite.hidden = !glowShown()
@@ -2686,6 +2688,18 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 height = GLOW_CELL_SHORT
             )
             sprite.setFlip(false, false)
+        } else if (handHalfTurned()) {
+            sprite.setRegion(diveGlowFrames[frame])
+            val size = WilyMechFistMotion.DIVE_CELL_SIZE
+            placeArt(
+                sprite = sprite,
+                artX = cell.x + if (side == WilyMechSide.LEFT) WilyMechPalmPose.HALF_TURNED_GLOW_X
+                else WilyMechPalmPose.CELL_WIDTH - WilyMechPalmPose.HALF_TURNED_GLOW_X - size,
+                artY = cell.y + WilyMechPalmPose.HALF_TURNED_GLOW_Y,
+                width = size,
+                height = size
+            )
+            sprite.setFlip(side == WilyMechSide.RIGHT, true)
         } else if (pose == WilyMechFistPose.UPRIGHT) {
             sprite.setRegion(downGlowFrames[frame])
             placeArt(

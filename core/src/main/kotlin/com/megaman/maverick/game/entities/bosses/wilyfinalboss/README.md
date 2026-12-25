@@ -431,11 +431,11 @@ stateDiagram-v2
     rises at 45 degrees on its own side. From the ground it climbs straight up, from a wall at 45 degrees. The
     second fist of a double punch crosses under the ceiling, over the first one, and comes down along its wall. It
     takes a rider of the stuck fist along. Its sides and its underside push as those of any blue fist.
-  - The rocket is cut in all of these moves, from the draw-back until the fist arrives (`WilyMechFist.rocketCut`): no
-    glow, no flame and no flame damager. The flame points straight back from the knuckles, so its thrust would point
-    against the motion, and the one harmful part would lead. The fist stays a block, and only a squeeze by it hurts on
-    these moves ("The rider of a fist", below). The rocket lights again at the rest place and at the moved-away place, where it first sputters for 0.3 s
-    and hurts nobody (`WilyMechFistPowerOn.RELIGHT_DUR`), and at the start of a hold.
+  - The blue flame burns in all of these moves (owner, 2026-12-26: "Let's make sure that the blue flames on the fists'
+    propellers are always present except when the fist is stuck in a wall or the fist is glowing red. Even an idle fist
+    should have the blue flames at the propellers."; before, the rocket was cut here). It stays at the nozzle, straight
+    back from the knuckles, so on some moves it leads the fist, and it hurts there too ("Where the flame of a moving
+    fist can hurt", below). The metal hurts only by a squeeze ("The rider of a fist", below).
 - A hit on a wall or the ground shows (owner, 2026-12-23: a fist seemed to clip into the blocks, which looked cheap;
   `WilyMechFistImpact`, drawn by a `WilyMechFistRubble` per fist). The fist is behind the room's tiles, which cut its
   sunken edge in a straight line; the effects are in front of the tiles, on that line, and under Mega Man, so they never
@@ -733,21 +733,36 @@ stateDiagram-v2
 
   | Fist | Solid (`solid`) | Body hurts (`hurts`) | Flame hurts | Bounces shots |
   |---|---|---|---|---|
-  | Blue glow: rest, moved away, tells and holds until the ignition | all sides | no | yes | yes |
-  | Blue, rocket cut: moving away, line-up, a slam's rise and track, return | all sides | no, only by a squeeze | no flame | yes |
-  | Blue, rocket sputters: the first 0.3 s at the rest place or the moved-away place | all sides | no | no | yes |
+  | Blue at rest: rest, moved away, tells and holds until the ignition | all sides | no, only by a squeeze | yes | yes |
+  | Blue on a move: moving away, line-up, a slam's rise and track, return | all sides | no, only by a squeeze | yes | yes |
   | Red: from the ignition, 0.1 s before the launch, until it sticks | all sides | each touch, its top too | yes | yes |
-  | Stuck in a wall | all sides | no | no | yes |
-  | Stuck in the floor | all sides | no | no | yes |
-  | Stand-up | no | no | no | yes, from the half light on |
-  | 0.08 s turn between the poses | all sides | no, only by a squeeze | no | no |
-  | Replacement before it rests (its rocket coughs too) | no | no | no | no |
-  | Upright, in the palm attack (blue glow; cut on the way out) | all sides | no, only by a squeeze with no way out | yes, when lit | yes, but at the open eye |
+  | Stuck in a wall | all sides | no | no flame | yes |
+  | Stuck in the floor | all sides | no | no flame | yes |
+  | Stand-up (its rocket coughs and sputters at the end) | no | no | no | yes, from the half light on |
+  | 0.08 s turn as a fist comes out of the floor | all sides | no, only by a squeeze | no, but it is drawn | no |
+  | 0.08 s turn to a slam or a dive | all sides | no, only by a squeeze | yes | no |
+  | Replacement before it rests (its rocket coughs and sputters too) | no | no | no | no |
+  | Upright, in the palm attack, its turns and its way out too (blue) | all sides | no, only by a squeeze with no way out | yes | yes, but at the open eye, and not in the turns |
 
   A stuck fist rattles for its last 0.4 s, so that the return does not start with no warning. A stuck punch that holds
   for no head window stays 0.8 s (`STUCK_DUR`), but the first one of a double punch until the second one has left; a held one, also a ram held for a taunt, stays until the plate closes. A slam fist (stuck 1 s) turns
   from down to side in place before its return, blinking: it has the block of the new pose from the start of the turn,
   and its top goes to the new height in the turn.
+- Where the flame of a moving fist can hurt, and the way out (2026-12-26, with the flame that always burns). The top of
+  a side fist and of the upright hand is safe on every move. Each move starts with a sign: the draw-back (0.3 s, hard
+  0.25 s), the rattle (0.4 s) or the stir of a palm (0.9 s, hard 0.8 s), and then a slow start.
+  - A climber on the fist's own wall: the flame sweeps the wall as the fist moves away, rises for a slam, lines up, or
+    comes home. He jumps off, onto the fist's top or to the floor. On the floor he is under it.
+  - Who falls or slips off the rocket end falls through it, as at rest.
+  - Who slides on the free end of a fist stuck in a wall, as it pulls out: he jumps on or drops off in the rattle.
+  - The top of a down fist: its flame stands on the middle. So a slam does not turn while it is ridden, but 0.3 s into
+    the blink of its hold (`WilyMechFist.RIDDEN_SLAM_TURN_DELAY`): the rider jumps off in the blink. In a slam + punch
+    the fist still goes aside with him: the head can hold him back, and he falls off the rocket end.
+  - A fist that comes out of the floor turns with its flame beside it, at the height of a Mega Man who stands there. In
+    that turn (0.08 s) the flame is drawn and does not hurt (`WilyMechFist.comesOutOfFloor`), the one exception to the
+    rule, and the fist rises 6 art px (`FLOOR_PULL_OUT_RISE`), so that the flame is over him when it starts to hurt.
+  - Who stands under the hover place of a palm: the hand stops with its flame over him and then lowers itself ("The
+    hover", below), so he walks off.
 - The block of a live fist (owner, 2026-12-23: a player who walked to the flame "would appear to stand on the blue
   flame itself which is wrong, and it would not damage the player"; `WilyMechFistHull`) is the wide body only, in art
   px of the cell (left fist; the right fist is mirrored):
@@ -763,8 +778,8 @@ stateDiagram-v2
 
   It is one box, so no edge catches a player's feet, head or side. The cuff and the nozzle of a flying fist are not solid: a player who
   steps off the block at the rocket end falls past them, through the flame. A stuck fist has no flame, so its cuff is
-  solid too (`WilyMechFistHull.CUFF_REACH`). A side fist keeps that on its way home, and the block draws in as the rocket
-  lights again there (0.3 s). The side block starts 1 art px inside the
+  solid too (`WilyMechFistHull.CUFF_REACH`). In a wall the cuff draws in over the last 0.3 s of the rattle, before the
+  flame is back. The side block starts 1 art px inside the
   hand, so that a fist at its launch place leaves 17 art px to its wall (29 at rest): Mega Man (16) falls through and is
   not wedged. The thumb of a down fist is under the line of its top, so it is no block, or he would stand on air over it.
 - The boxes of a dive fist, in art px of its 112 x 112 cell with the center at 56, 56 (left fist; the right one is
@@ -797,7 +812,7 @@ stateDiagram-v2
 - The flame damager (owner, 2026-12-23: "the booster-flame part of each fist should always damage the player", and
   "the red parts of the flame should also be damagers too"; `WilyMechFist.flameFixtures`, `WilyMechFistFlame`) is a set
   of up to 6 `DAMAGER` fixtures that are on exactly while a steady flame is drawn: the blue glow or the red jet. A rocket
-  that coughs in the power-on beat, or sputters as it lights again after a move, is harmless.
+  that coughs or sputters in the power-on beat is harmless, and so is the flame in the 0.08 s turn out of the floor.
   They are no block, no push and no target, and they hurt with the fist's normal contact damage and invulnerability, in
   either color, also while a squeezed player passes through the fist. The boxes are traced from `fist/glow` (the calm
   frames and the flare frames of a hold, each with its own boxes) and the steady frames of `fist/jet`; a new flame
@@ -813,7 +828,9 @@ stateDiagram-v2
   | Jet body | -26, 16 to -14, 32 | 16, -26 to 32, -14 |
   | Jet tongue | -38, 22 to -26, 26 | 22, -38 to 26, -26 |
 
-  A dive fist shows no calm glow. Its boxes, in its own cell, go down the slant of the flame in steps:
+  A hand halfway through its turn upright has the calm dive glow upside down on its nozzle, with its own 3 boxes
+  (`WilyMechFistFlame.halfTurnedCalm`). A dive fist itself shows no calm glow. Its boxes, in its own cell, go
+  down the slant of the flame in steps:
 
   | Box | Dive (x, y to x, y) |
   |---|---|
@@ -883,8 +900,8 @@ stateDiagram-v2
       unhurt.
     - The side of the docked head, and a wall that the fist runs him into fast, hold him back: the fist slides on under
       him, and he drops off its rear end. From the far wall he gets off beside the head; from the near side he rides home.
-    - The rise of a slam has room for him: it goes straight up, and does not track him while he rides it, so he stays
-      on until he jumps off, in the hold at the latest, before the red.
+    - The rise of a slam has room for him: it goes straight up, and does not turn or track him while he rides it, so he
+      stays on until he jumps off, in the first 0.3 s of the hold at the latest, before the turn brings the flame up.
     - A turn between side and down takes him to the new height in the turn (0.08 s), and the turn of a hand upright for
       the palm attack (0.2 s) sets him on its fingers.
     - The world makes several steps per frame, and the fist moves in the first of them only. The room over a rider is
@@ -914,8 +931,8 @@ stateDiagram-v2
   - Blue is calm: the plain lit art and the blue rocket flame (`fist/glow`, `fist_down/glow`, frames 0 to 5), with no
     warm color. It burns fast, as of a rocket that holds itself in the air (owner, 2026-12-23: the glow of 0.2 s per
     frame was "very slow"): 0.05 s per frame, 3 frames of the game, and the 6 frames are one loop of a stream, with a
-    steady white core at the nozzle and tongues that travel away and break off. It shows while the fist rests or waits
-    moved away, not on its way.
+    steady white core at the nozzle and tongues that travel away and break off. It shows in every state of a live fist
+    but stuck and red (owner, 2026-12-26).
   - The hold is blue too: the body blinks white (the `tell` frames) and the flame flares (frames 6 to 11 of the glow
     strips, 0.04 s per frame, longer and thicker, with sparks). No red shows before the ignition.
   - The tempo rises with the danger: calm 0.05 s per frame and 11 art px of bright flame behind the nozzle's mouth,
@@ -940,8 +957,9 @@ stateDiagram-v2
     all of these (`fist_dive/tell`, `glow`, `red`, `jet`, `aura`), on the same clocks, in one cell of 112 x 112. Red starts with the
     white-hot frame and the 2 burst frames of the jet, so the ignition is one clear moment.
   - Red covers the whole fist, and the aura burns on every side, over the top too.
-  - A stuck fist shows none of it: the red look ends in the frame of the hit. A turn, the stand-up and a
-    replacement show none either (the last two are dormant; their rocket coughs with `fist/flame`).
+  - A stuck fist shows none of it: the red look ends in the frame of the hit, and the blue flame is back in the frame
+    of the pull-out. The stand-up and a replacement show none either (they are dormant; their rocket coughs with
+    `fist/flame`, then the glow sputters).
   - The red frames are made from the lit art by a script (`temp/.../fist-red-glow/make_red.py`), and the blue flame
     by another (`temp/.../round-weak-spots/flame/make_flame.py`). The first also rewrites the glow strips from
     their old frames, so run it no more without that step taken out.
@@ -1062,7 +1080,7 @@ stateDiagram-v2
   in a row. The idle is at least 0.5, 0.35 and 0.2 s by stage (hard 0.35, 0.2 and 0.1 s). The stage, and with it the damage art
   level (the body and head overlays, the plate strip and its seam sparks), changes only at an idle start, under 3
   harmless blasts on the body and a shake.
-- A slam: the fist on Mega Man's side draws back, rises straight up and turns knuckles down on the way, tracks him from
+- A slam: the fist on Mega Man's side draws back, rises straight up and turns knuckles down on the way (with a rider only in the hold), tracks him from
   over the reach of a jump, holds (the aim locks), slams into the
   highest ground within 8 art px of its center (`SLAM_GROUND_PROBE`) and sticks there.
   The other fist moves away for a plain slam. In a slam + punch
@@ -1086,8 +1104,10 @@ stateDiagram-v2
   - Which fist: the one whose eye was hurt more, so that its hits add up; else the one away from Mega Man. The fist
     that he stands on or beside is not taken while the other one is free.
   - The hover: the cell's left edge at art x 8 (the thumb 6 px off the wall), the eye's center at y 165 with a slow
-    drift of 5 px up and down (3.2 s) and 1.5 px to the sides. The shot of a jump covers y 141 to 197, so each jump
-    passes the eye's height twice; a shot from the floor (y 197) is too low.
+    drift of 5 px up and down (3.2 s) and 1.5 px to the sides. The hand arrives 26 px higher and lowers itself as it
+    opens and the eye pops out (0.65 s; `WilyMechPalm.LOWER_Y`): the flame first shows over a Mega Man who stands there.
+    It rises again as the eye goes in and the hand closes, so that it turns back over him.
+    The shot of a jump covers y 141 to 197, so each jump passes the eye's height twice; a shot from the floor (y 197) is too low.
   - The hand is a block (`WilyMechPalmPose.block`: fingers, palm, wrist and cuff), and its metal hurts nobody. Its thumb
     is not solid, so that 18 art px are free between the hand and its wall (16.5 at the end of the drift): who is behind it
     climbs out over it by wall jumps between the two, and nobody is wedged. As it comes down it moves a player under it
@@ -1359,7 +1379,8 @@ stateDiagram-v2
   fist's position never jumps in one frame. A free fist draws back before a move that is no attack,
   and a stuck one rattles. No fist crosses the room low but in an attack. No marker shows where a fist goes.
   A white blink of 0.1 s or more on a live fist always runs on into a launch.
-  A move that is no attack shows no flame.
+  The blue flame of a live fist burns in every state but stuck and red. A new move leaves a sign before its flame reaches
+  a player, and a way out, and never brings the flame up under a rider with no blink.
 - The two waves of one crash run apart, so in one place they are one threat. A wave of a stuck side fist never hurts who
   stands on the fist or ducks under it, two waves never meet with Mega Man between them, and every wave is gone before the next fist
   launches. A change of a wave's speed, reach or growth, of a stuck time or of a delay between two fists keeps that.

@@ -64,6 +64,15 @@ class WilyMechPalm(
         const val HOVER_EYE_Y = 165f
         const val HOVER_Y = HOVER_EYE_Y + WilyMechPalmPose.CENTER_IN_CELL_Y - WilyMechPalmPose.EYE_Y
 
+        /**
+         * The hand comes to its hover place this much higher and lowers itself as it opens. Its flame points down and
+         * would come down on a Mega Man who stands there: it stops 2 art px over him first, so he sees it and walks off.
+         * The hand rises again as it closes, so that it turns back over him.
+         */
+        private const val LOWER_Y = 26f
+        private val LOWER_DUR = OPEN_DUR + POP_DUR
+        private val RAISE_DUR = RETRACT_DUR + OPEN_DUR
+
         /** The drift of the hovering hand, which starts from rest. */
         const val DRIFT_Y = 5f
         const val DRIFT_X = 1.5f
@@ -106,10 +115,6 @@ class WilyMechPalm(
 
     val turns: Boolean
         get() = beat == WilyMechPalmBeat.TURN || beat == WilyMechPalmBeat.TURN_BACK
-
-    /** No flame in the turns, as in a fist's other turns, and none on the way out: it would burn ahead of the fist. */
-    val flameShown: Boolean
-        get() = !turns && beat != WilyMechPalmBeat.FLY_OUT
 
     private var inHardMode = false
     private var shots = 0
@@ -203,18 +208,29 @@ class WilyMechPalm(
         )
 
     /** How far the fist is on its way out to the hover place, 0 to 1. */
-    fun flyOutRatio(): Float = Interpolation.smooth.apply((time / FLY_OUT_DUR).coerceAtMost(1f))
+    fun flyOutRatio(): Float = smooth(time / FLY_OUT_DUR)
+
+    /** How far the hand is down from its first hover place, 0 to 1 ([LOWER_Y]). */
+    private fun loweredRatio() = when (beat) {
+        WilyMechPalmBeat.RETRACT -> 1f - smooth(time / RAISE_DUR)
+        WilyMechPalmBeat.CLOSE -> 1f - smooth((RETRACT_DUR + time) / RAISE_DUR)
+        WilyMechPalmBeat.TURN_BACK -> 0f
+        else -> smooth(hoverTime / LOWER_DUR)
+    }
+
+    private fun smooth(ratio: Float): Float = Interpolation.smooth.apply(ratio.coerceAtMost(1f))
 
     /** The hover place of the fist of [side], with the drift, in art px of the room. */
     fun hoverPlace(side: WilyMechSide, out: Vector2): Vector2 {
-        val ease = Interpolation.smooth.apply((hoverTime / DRIFT_EASE_DUR).coerceAtMost(1f))
+        val ease = smooth(hoverTime / DRIFT_EASE_DUR)
         val x = WilyMechFistMotion.mirrorX(
             x = HOVER_X,
             side = side
         )
         return out.set(
             x + ease * DRIFT_X * MathUtils.sin(MathUtils.PI2 * hoverTime / DRIFT_X_PERIOD),
-            HOVER_Y + ease * DRIFT_Y * MathUtils.sin(MathUtils.PI2 * hoverTime / DRIFT_Y_PERIOD)
+            HOVER_Y - LOWER_Y * (1f - loweredRatio()) +
+                ease * DRIFT_Y * MathUtils.sin(MathUtils.PI2 * hoverTime / DRIFT_Y_PERIOD)
         )
     }
 
