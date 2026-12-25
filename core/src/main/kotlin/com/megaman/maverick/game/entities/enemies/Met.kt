@@ -260,7 +260,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             MetState.BLOWN_AWAY pairTo gdxArrayOf(MetState.FETCH_HELMET, MetState.CRY, MetState.DESPERATE_RUN)
         )
 
-        private val TYPES = gdxArrayOf("", "Snow")
+        private val TYPES = MET_TYPE_FOLDERS.orderedKeys()
         private val TYPE_POSE_KEYS = ObjectMap<String, kotlin.Array<String>>().also { keys ->
             for (i in 0 until TYPES.size) {
                 val type = TYPES[i]
@@ -611,7 +611,11 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
     private fun breakHelmet() {
         GameLogger.debug(TAG, "breakHelmet()")
-        MetHelmet.throwPieces(type == "Snow", body.getCenter(), services.random)
+        MetHelmet.throwPieces(
+            type = type,
+            position = body.getCenter(),
+            random = services.random
+        )
         wearingHelmet = false
         requestToPlaySound(SoundAsset.ENEMY_DAMAGE_SOUND, loop = false)
         requestState(MetState.DESPERATE_RUN)
@@ -1910,7 +1914,9 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         }
         val animations = objectMapOf<String, IAnimation>("frozen" pairTo Animation(atlas!!.findRegion("Met/frozen"), loop = false))
         // TODO: the SnowMet frames are not NES palette colors (art.md); recolor them in a future art branch
-        arrayOf("" to "Met", "Snow" to "SnowMet").forEach { (prefix, folder) ->
+        MET_TYPE_FOLDERS.forEach { entry ->
+            val prefix = entry.key
+            val folder = entry.value
             animations.put("${prefix}Run", Animation(atlas!!.findRegion("$folder/Run"), 1, 2, 0.125f, loop = true))
             animations.put("${prefix}PopUp", Animation(atlas!!.findRegion("$folder/PopUp"), loop = false))
             animations.put("${prefix}LayDown", Animation(atlas!!.findRegion("$folder/LayDown"), loop = false))

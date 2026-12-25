@@ -40,6 +40,7 @@ import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.contracts.IProjectileEntity
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.decorations.FallingPiece
+import com.megaman.maverick.game.entities.enemies.MET_TYPE_FOLDERS
 import com.megaman.maverick.game.entities.enemies.Met
 import com.megaman.maverick.game.entities.projectiles.ChargedShot
 import com.megaman.maverick.game.entities.utils.GravityFrame
@@ -84,19 +85,30 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
 
         const val HITS_TO_BREAK = 3
 
-        private val MET_PIECES = arrayOf("Met/helmet_piece1", "Met/helmet_piece2", "Met/helmet_piece3", "Met/helmet_piece4")
-        private val SNOW_MET_PIECES =
-            arrayOf("SnowMet/helmet_piece1", "SnowMet/helmet_piece2", "SnowMet/helmet_piece3", "SnowMet/helmet_piece4")
+        private const val PIECES = 4
+        private val PIECES_BY_TYPE = ObjectMap<String, Array<String>>().also { pieces ->
+            MET_TYPE_FOLDERS.forEach { entry ->
+                pieces.put(entry.key, Array(PIECES) { index -> "${entry.value}/helmet_piece${index + 1}" })
+            }
+        }
 
         private val regions = ObjectMap<String, TextureRegion>()
 
         fun loadPieces(services: MegaServices) {
-            FallingPiece.load(services, MET_PIECES, TextureAsset.ENEMIES_1)
-            FallingPiece.load(services, SNOW_MET_PIECES, TextureAsset.ENEMIES_1)
+            PIECES_BY_TYPE.values().forEach { pieces ->
+                FallingPiece.load(
+                    services = services,
+                    keys = pieces,
+                    asset = TextureAsset.ENEMIES_1
+                )
+            }
         }
 
-        fun throwPieces(snowLook: Boolean, position: Vector2, random: GameRandom) =
-            FallingPiece.throwDebris(if (snowLook) SNOW_MET_PIECES else MET_PIECES, position, random)
+        fun throwPieces(type: String, position: Vector2, random: GameRandom) = FallingPiece.throwDebris(
+            keys = PIECES_BY_TYPE[type],
+            position = position,
+            random = random
+        )
 
         private fun launchSpeed(apex: Float) = sqrt(2f * GRAVITY * apex)
 
@@ -112,7 +124,7 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
 
     private var direction = Direction.UP
     private var facing = Facing.RIGHT
-    private var snowLook = false
+    private var type = ""
     private var launcher: ChargedShot? = null
     private var homesToOwner = true
     private var windFlight = WindFlight.NONE
@@ -129,8 +141,7 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
             val atlas = services.assets.getTextureAtlas(TextureAsset.ENEMIES_1.source)
-            regions.put("Met", atlas.findRegion("Met/Helmet"))
-            regions.put("SnowMet", atlas.findRegion("SnowMet/Helmet"))
+            MET_TYPE_FOLDERS.forEach { entry -> regions.put(entry.key, atlas.findRegion("${entry.value}/Helmet")) }
         }
         loadPieces(services)
         super.init()
@@ -151,7 +162,7 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         direction = met.direction
         facing = met.facing
         body.direction = direction
-        snowLook = spawnProps.getOrDefault(ConstKeys.TYPE, "", String::class) == "Snow"
+        type = spawnProps.getOrDefault(ConstKeys.TYPE, "", String::class)
         launcher = spawnProps.get(ConstKeys.SOURCE, ChargedShot::class)
         homesToOwner = launcher != null
         windFlight = if (launcher == null) WindFlight.RISING else WindFlight.NONE
@@ -317,7 +328,11 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         GameLogger.debug(TAG, "onHitByProjectile(): broken")
         val brokenFor = owner
         owner = null
-        throwPieces(snowLook, body.getCenter(), services.random)
+        throwPieces(
+            type = type,
+            position = body.getCenter(),
+            random = services.random
+        )
         destroy()
         brokenFor?.onHelmetBroken()
     }
@@ -377,7 +392,7 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         val component = SpritesComponent(sprite)
         component.putPreProcess { _, _ ->
             owner?.let { facing = it.facing }
-            sprite.setRegion(regions[if (snowLook) "SnowMet" else "Met"])
+            sprite.setRegion(regions[type])
             sprite.setSize(2f * ConstVals.PPM, ConstVals.PPM.toFloat())
             sprite.setFlip(facing == Facing.LEFT, direction == Direction.DOWN)
             sprite.setOriginCenter()
