@@ -202,6 +202,7 @@ enemies.IceFox: IceFox
 enemies.IceSkaterPeng: IceSkaterPeng
 enemies.IcicleTelly: IcicleTelly
 enemies.Imorm: Imorm
+enemies.JackInTheBox: JackInTheBox
 enemies.JetpackBlaster: JetpackBlaster
 enemies.Jetto: Jetto
 enemies.Junkroid: Junkroid
@@ -263,6 +264,8 @@ enemies.TestEnemy: TestEnemy
 enemies.TorikoPlundge: TorikoPlundge
 enemies.TotemPolem: TotemPolem
 enemies.ToxicBarrelBot: ToxicBarrelBot
+enemies.ToyPlane: ToyPlane
+enemies.ToySoldier: ToySoldier
 enemies.Tropish: Tropish
 enemies.TurnBlaster: TurnBlaster
 enemies.UFOhNoBot: UFOhNoBot
@@ -271,6 +274,7 @@ enemies.UpNDown: UpNDown
 enemies.UziJoe: UziJoe
 enemies.WalrusBot: WalrusBot
 enemies.Wanaan: Wanaan
+enemies.WorkshopElf: WorkshopElf
 enemies.YellowTiggerSquirt: YellowTiggerSquirt
 explosions.AsteroidExplosion: AsteroidExplosion
 explosions.BigAssMaverickRobotOrbExplosion: BigAssMaverickRobotOrbExplosion
@@ -378,6 +382,7 @@ projectiles.DeathBomb: DeathBomb
 projectiles.DuoBall: DuoBall
 projectiles.ElecBall: ElecBall
 projectiles.ElectricBall: ElectricBall
+projectiles.ElfHammer: ElfHammer
 projectiles.EnemyShot: EnemyShot
 projectiles.ExplodingBall: ExplodingBall
 projectiles.FallingIcicle: FallingIcicle
@@ -434,6 +439,8 @@ projectiles.TeardropBlast: TeardropBlast
 projectiles.TimberWalkerChipWave: TimberWalkerChipWave
 projectiles.TimberWalkerLog: TimberWalkerLog
 projectiles.ToxicGoopShot: ToxicGoopShot
+projectiles.ToyCork: ToyCork
+projectiles.ToyPlaneBomb: ToyPlaneBomb
 projectiles.TubeBeam: TubeBeam
 projectiles.UFOBomb: UFOBomb
 projectiles.WilyPlaneBomb: WilyPlaneBomb
