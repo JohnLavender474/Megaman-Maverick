@@ -968,8 +968,8 @@ stateDiagram-v2
     embers in front of the tiles and under Mega Man, so a player who stood on the fist stays in view. It goes when
     its last frame has ended, or at once on a level reset, a room change and a gate; a piece ends as a cube's junk
     does. A plain `destroy()` (a level reset, the player's death) is silent.
-- A fist has 6 buster shots of health and costs Wily none; only the eye in its open palm takes them (the palm attack,
-  below), and they stay from one opening to the next. The defeat destroys it too. A destroyed
+- A fist has 6 buster shots of health (hard 8) and costs Wily none; only the eye in its open palm takes them (the
+  palm attack, below), and they stay from one opening to the next. The defeat destroys it too. A destroyed
   fist's side is empty for 6 s; its replacement
   then comes out of the mech at the next idle (`WilyMechFistRespawn`, 1.52 s) as a magazine of 4 pieces that lock
   together (owner, 2026-12-22; no piece changes size). The pieces (`WilyMechFistPiece`, `fist_piece/`) are the dormant fist
@@ -1083,8 +1083,11 @@ stateDiagram-v2
     Mega Man within 3 art px of the open eye meets no shield (`WilyMechFist.meetsPalmEye`), so the eye wins a tie, also
     for the wide shots.
   - The hits: 1 for a bullet, 2 for another weapon, and none for 0.2 s after one (`WilyMechPalm.HIT_DUR`), short enough
-    that both passes of a jump count. The hit shows a white flash and torn lights; at 3 health or less the lens is
-    cracked and sparks. At 0 the fist explodes as it hovers, and its replacement comes as after any other end.
+    that both passes of a jump count. A shot counts once, together with the blast that it bursts into
+    (`WilyMechFist.countedBefore`): a charged shot's blast stays on the eye for 0.6 s and took 2 more every 0.2 s. So a
+    full fist takes 3 charged shots, hard 4. Each hit of a sabre chain counts. The hit shows a white flash and torn
+    lights; at half health or less (3, hard 4) the lens is cracked and sparks. At 0 the fist explodes as it
+    hovers, and its replacement comes as after any other end.
   - The shots: 3 in stage 1, then 4, one more in hard mode, spread evenly over the time that the eye is out. The aim
     follows him, one of 5 looks each 28 degrees, and locks 0.12 s before the shot. It goes no steeper than 75 degrees.
   - The orb flies straight at 11 tiles per second (hard 13.5), through blocks and fists, and ends with a harmless burst

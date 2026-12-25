@@ -6,6 +6,7 @@ import com.badlogic.gdx.math.Interpolation
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
+import com.badlogic.gdx.utils.LongArray
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.extensions.getTextureAtlas
@@ -77,6 +78,10 @@ import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.decorations.WilyMechFistExplosion
 import com.megaman.maverick.game.entities.decorations.WilyMechFistRubble
+import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
+import com.megaman.maverick.game.entities.explosions.IceBombExplosion
+import com.megaman.maverick.game.entities.explosions.ReactorExplosion
+import com.megaman.maverick.game.entities.players.PlayerSabreSlash
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.WilyMechFistWave
 import com.megaman.maverick.game.entities.projectiles.WilyMechPalmOrb
@@ -85,6 +90,7 @@ import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.MegaUtilMethods
+import com.megaman.maverick.game.utils.OwnedArray
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
@@ -172,9 +178,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
          * About 1 to 1.5 openings for plain shots from jumps, one for a stronger weapon.
          */
         const val MAX_HEALTH = 6
+        private const val MAX_HEALTH_HARD = 8
 
-        /** The eye looks damaged from this health down. */
-        private const val PALM_DAMAGED_HEALTH = MAX_HEALTH / 2
+        /** How far, in game px, the center of a blast can be from the shot that burst into it ([countedBefore]). */
+        private const val BLAST_CENTER_TOLERANCE = 0.1f
 
         /** A shot this near to the open eye, in art px, meets the eye and not the metal next to it. */
         private const val PALM_EYE_REACH = 3f
@@ -467,6 +474,11 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private val room = GameRectangle()
     private val stateTimer = Timer()
     private val damageBlinkTimer = Timer(WilyMechPalm.HIT_DUR)
+
+    /** The `spawnOrder` of each shot that cost this fist health, and where the shot was then ([countedBefore]). */
+    private val countedShots = LongArray()
+    private val countedShotCenters = OwnedArray { Vector2() }
+
     private var holdsStuck = false
 
     /** True in the slam of a slam + punch: it keeps clear of the punch fist. */
@@ -741,7 +753,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         @Suppress("UNCHECKED_CAST")
         grounds = spawnProps.get(ConstKeys.BLOCKS) as Array<GameRectangle>
         side = spawnProps.get(ConstKeys.SIDE, WilyMechSide::class)!!
-        health = MAX_HEALTH
+        health = maxHealth()
+        countedShots.clear()
+        countedShotCenters.clear()
         pose = WilyMechFistPose.SIDE
         smoke.clear()
         damageBlinkTimer.setToEnd()
@@ -1807,10 +1821,28 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     private fun piecesShown() = state == WilyMechFistState.ENTERING && WilyMechFistRespawn.piecesShown(respawnTime)
 
+    private fun maxHealth() = if (services.gameState.hardMode) MAX_HEALTH_HARD else MAX_HEALTH
+
     override fun canBeDamagedBy(damager: IDamagerEntity) =
-        !invincible && damager is IOwnable<*> && damager.owner.asPlayer != null
+        !invincible && damager is IOwnable<*> && damager.owner.asPlayer != null && !countedBefore(damager)
+
+    /**
+     * True for a shot that already cost this fist health, and for the blast that it burst into: the blast stays on the
+     * eye for up to 0.6 s, longer than [WilyMechPalm.HIT_DUR]. A blast has no link to its shot, but it stands still
+     * where the shot hit. A sabre slash is one entity for a whole chain of swings, so each of its hits counts.
+     */
+    private fun countedBefore(damager: IDamagerEntity): Boolean {
+        if (damager is PlayerSabreSlash) return false
+        if (countedShots.contains((damager as MegaGameEntity).spawnOrder)) return true
+        val isBlast = damager is ChargedShotExplosion || damager is ReactorExplosion || damager is IceBombExplosion
+        if (!isBlast) return false
+        val center = (damager as IBodyEntity).body.getCenter()
+        return countedShotCenters.any { it.epsilonEquals(center, BLAST_CENTER_TOLERANCE) }
+    }
 
     override fun takeDamageFrom(damager: IDamagerEntity): Boolean {
+        countedShots.add((damager as MegaGameEntity).spawnOrder)
+        countedShotCenters.add().set((damager as IBodyEntity).body.getCenter())
         health -= if (damager is Bullet) 1 else 2
         damageBlinkTimer.reset()
         services.audio.playSound(SoundAsset.WILY_EYE_HIT_SOUND, false)
@@ -2500,7 +2532,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /** True while the ball shows the cracks of a low health: not behind its shutter, and not in a hit's picture. */
     private fun palmEyeCracked() =
-        palmEyeDrawn() && palm.popFrame() < 0 && health <= PALM_DAMAGED_HEALTH && palmHurtFrame() < 0
+        palmEyeDrawn() && palm.popFrame() < 0 && health <= maxHealth() / 2 && palmHurtFrame() < 0
 
     private fun placePalmEyeDamage(sprite: GameSprite) {
         sprite.hidden = !palmEyeCracked()
