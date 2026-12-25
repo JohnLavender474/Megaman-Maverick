@@ -226,8 +226,9 @@ stateDiagram-v2
   each side, and in hard mode a third under the skirt that points down, on its mount (`WilyCapsuleBarrelMount`). The
   capsule frames of phases 2 and 3 no longer draw them. A barrel bounces shots off with `SHIELD` boxes fitted to its
   art, and a shot of Mega Man on a box also costs it health: 30 health in both modes, a full
-  charged shot, a moon scythe and an axe cost 4 (10 hits break it with any other shot, 8 with these; owner, 2026-12-22:
-  every cost is 2 above the old one), any other shot 3, and after a hit no shot costs health for 0.75 s, as
+  charged shot, a moon scythe and an axe cost 5 (8 hits break it with any other shot, 6 with these; owner, 2026-12-22:
+  every cost is 2 above the old one, and 2026-12-26: 1 more, so every cost is 3 above the old one), any other shot 4,
+  and after a hit no shot costs health for 0.75 s, as
   `GutsTankFist` (owner, 2026-12-21). The pause also keeps one shot that touches several boxes to one hit. The moon
   scythe and the axe cut through a barrel's shields and can go on to hit Wily for 1; they also pass a shield of the
   capsule's skull or skirt while they touch a shield box of a barrel, since those boxes meet the barrel's and a shot a
@@ -260,7 +261,7 @@ stateDiagram-v2
   volley that charges when a barrel breaks fires from the barrels that are whole when it flies out; with every barrel
   broken by then the aimed fan comes from the mouth.
 - The barrel respawn, in phases 2 and 3 (owner, 2026-12-23: "blink in and respawn after being destroyed"): a barrel
-  stays a stub for `WilyCapsuleBarrel.BROKEN_DURATION` (15 s, hard 10 s; a break takes 5 to 7 s of hits), then a new one
+  stays a stub for `WilyCapsuleBarrel.BROKEN_DURATION` (15 s, hard 10 s; a break takes 4 to 5 s of hits), then a new one
   blinks in over the stub for 1 s, faster in the last 0.4 s, and is whole with full health and a power-up sound
   (`WILY_BARREL_MEND_SOUND`), as often as it breaks. Until then it is `broken` in every way, and the blink is only
   drawn.
@@ -278,7 +279,7 @@ stateDiagram-v2
     `Phase2Handler.spawnBarrels` spawns them.
   - The hits of the stand-up itself stay (`WilyCapsuleBarrel.standUpDamage`): the mend gives back only what phase 2
     took, and a barrel that breaks in the stand-up, before or after the mend, is broken when the fight starts. Its
-    broken time starts to run there. 10 hits in 7.8 s break a whole barrel; one that phase 2 damaged can break sooner, until the
+    broken time starts to run there. 8 hits break a whole barrel (6 with the 5-cost shots; 0.75 s apart, so 5.25 s of hits at least, or 3.75 s); one that phase 2 damaged can break sooner, until the
     mend.
   - The blink runs, and the barrel completes, only between moves that it would change
     (`WilyFinalBoss.capsuleBarrelsMayRespawn`). Phase 2: not in a dive, a charge, a slingshot, a walk or a collapse, nor
@@ -292,10 +293,10 @@ stateDiagram-v2
   `WilyCapsuleOrb.STEER_TURN_RATE` (100 deg/s) at the launch speed, so a dodge it cannot turn in time still hits the
   platform and explodes. It explodes in mid-air `STEER_LIFETIME` (3 s) after its launch. The first aim at the launch
   is unchanged. Phase 3 orbs fly straight, with no lifetime (`spawnCapsuleOrb(steersAroundPlatforms = false)`).
-- An orb has 30 HP (owner, 2026-12-21) on the `MEDIUM` table of `StandardDamageNegotiator`: 2 full charged shots, 2
-  moon scythes, 3 half charged shots or 6 buster shots; a precious gem or an axe destroys it at once. Only a player's
-  shot hurts it, in each state before its explosion, and a shot that pierces counts once. A destroyed orb plays its
-  explosion, which still hurts Mega Man.
+- An orb has 30 HP (owner, 2026-12-21) on the `MEDIUM` table of `StandardDamageNegotiator`: 2 full charged shots, 3
+  half charged shots or 6 buster shots. A shot that carries a shield destroys it at once (owner, 2026-12-26): a precious
+  gem, a shard of one, an axe or a moon scythe. Only a player's shot hurts it, in each state before its explosion, and a
+  shot that pierces counts once. A destroyed orb plays its explosion, which still hurts Mega Man.
 - An orb explodes on a hit on Mega Man or a block, when a launched orb leaves the room after it was in it (a phase 3
   pause point can be outside the room), on a pop and at a defeat. The explosion plays 0.45 s and hurts only for its
   first 0.2 s. One looped hum plays while any launched orb flies, in phases 2 and 3; a defeat or a phase change stops
