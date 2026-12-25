@@ -147,6 +147,15 @@ class WilyMechJawPlate {
         openDuration = maxOf(openDuration, time + duration)
     }
 
+    /** The mech is defeated: the plate drops from where it hangs, and stays open. */
+    fun hangOpen() {
+        val hangsAt = frame
+        openDuration = Float.MAX_VALUE
+        if (phase == WilyMechJawPlatePhase.OPEN) return
+        phase = WilyMechJawPlatePhase.DROP
+        time = (hangsAt - FIRST_DROP_FRAME).coerceAtLeast(0) * DROP_FRAME_DUR
+    }
+
     /** Closes the plate from open: the close frames, then closed. */
     fun close() {
         phase = WilyMechJawPlatePhase.CLOSE

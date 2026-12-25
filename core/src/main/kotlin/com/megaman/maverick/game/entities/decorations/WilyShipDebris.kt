@@ -32,7 +32,8 @@ import com.megaman.maverick.game.events.EventType
 
 /**
  * Draws the cosmetic parts and effects of the Wily ship's break-up ([field]): the boss and its falling wreck spawn
- * into it, and so does the head of the phase 3 mech at its defeat. It goes on a level reset, and by itself once its owner has called [release] and the field is empty.
+ * into it, and so does the phase 3 mech at its defeat. It goes on a level reset and a room change, and by itself once its
+ * owner has called [release] and the field is empty.
  */
 class WilyShipDebris(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, IEventListener {
 
@@ -44,7 +45,7 @@ class WilyShipDebris(services: MegaServices) : MegaGameEntity(services), ISprite
         private val SPRITE_KEYS = Array(WilyShipDebrisField.CAPACITY) { "debris_$it" }
     }
 
-    override val eventKeyMask = objectSetOf<Any>(EventType.LEVEL_RESET)
+    override val eventKeyMask = objectSetOf<Any>(EventType.LEVEL_RESET, EventType.BEGIN_ROOM_TRANS)
 
     val field = WilyShipDebrisField()
 
@@ -101,7 +102,7 @@ class WilyShipDebris(services: MegaServices) : MegaGameEntity(services), ISprite
     }
 
     override fun onEvent(event: Event) {
-        if (event.key == EventType.LEVEL_RESET) destroy()
+        destroy()
     }
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->

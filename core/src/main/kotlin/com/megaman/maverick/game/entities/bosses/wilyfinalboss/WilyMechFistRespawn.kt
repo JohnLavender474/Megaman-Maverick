@@ -124,7 +124,7 @@ object WilyMechFistRespawn {
     val PIECES = WilyMechFistPiece.entries.toTypedArray()
 
     /**
-     * The socket: a housing of 38 x 23 art px at (13, 103) of the body cell, drawn into `body/light`, `body/wreck` and
+     * The socket: a housing of 38 x 23 art px at (13, 103) of the body cell, drawn into `body/light` and
      * `body/reactor_glow`. Its hole is 30 x 14 at (17, 107), wider than each piece. A piece shows in the open part of
      * the hole and under the socket, never over the housing: its lower lip (rows [HOLE_BOTTOM_Y] until
      * [SOCKET_BOTTOM_Y]) covers it.

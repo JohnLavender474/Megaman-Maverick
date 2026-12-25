@@ -258,11 +258,18 @@ comprehensive listing of the credits for the artwork used in this game.
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - The cannon art follows the holes of [kwad_rat](https://www.fiverr.com/kwad_rat)'s capsule frames of the Final Boss (Wily)
 - Wily Mech (phase 3: body and light levels, reactor glow, shoulder spikes, jaw plate, rocket fists, veins, damage
-  and wreck states, impact dust, platform chunks, the original cubes, and the fists' explosion and junk)
+  states, impact dust, platform chunks, the original cubes, and the fists' explosion and junk)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by [kwad_rat](https://www.fiverr.com/kwad_rat) (Final Boss (Wily)): the capsule's colors and shading
   - The vein joints start from the joint frame of the phase 2 capsule claws; the platform chunks are cut from the Wily
     Stage 3 tileset
+- Wily Mech destruction (the cracking body, jaw plate and skull of phase 3, and their pieces)
+  - Original body and jaw plate by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Original capsule by [kwad_rat](https://www.fiverr.com/kwad_rat) (Final Boss (Wily)), updated by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+  - Updated by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+- Wily Mech rupture and final blast
+  - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+  - Inspired by Claude Fable 5.2's Wily Mech fist explosion
 - Wily Mech glass cubes, shards and printer light
   - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
 - Wily Mech Dive Fist (the slanted rocket fist of phase 3, its flames and its aura)

@@ -198,6 +198,9 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
     /** True while the stand-up of phase 3 mends this barrel: the boss sets the blink's time ([mendBlink]). */
     private var mending = false
 
+    /** True once the skull of the defeated mech has thrown the barrel off: only its debris shows. */
+    private var blownOff = false
+
     /** The health lost to shots in the stand-up of phase 3: the mend leaves it off. */
     private var standUpDamage = 0
 
@@ -247,6 +250,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         timeSinceBreak = Float.MAX_VALUE
         blinkInTime = 0f
         mending = false
+        blownOff = false
         standUpDamage = 0
         followOwner()
         placeFixtures()
@@ -309,6 +313,12 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         placeFixtures()
         services.audio.playSound(SoundAsset.WILY_BARREL_BREAK_SOUND, false)
         owner!!.onCapsuleBarrelBroken()
+    }
+
+    /** The barrel, or its stub, and its mount go in the debris of a break, without the sound and the boss's reaction. */
+    fun blowOff() {
+        blownOff = true
+        timeSinceBreak = 0f
     }
 
     private fun update(delta: Float) {
@@ -512,7 +522,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
      */
     private fun placeBarrel(sprite: MountedBarrelSprite) {
         val owner = owner
-        if (owner == null || owner.capsuleBarrelHidden()) {
+        if (owner == null || blownOff || owner.capsuleBarrelHidden()) {
             sprite.hidden = true
             return
         }
