@@ -58,6 +58,34 @@ class WorkshopElfTest : DescribeSpec({
             }
         }
 
+        it("does not climb a wall that it runs into away from the player") {
+            rig.floor()
+            rig.block(
+                x = 3f,
+                y = 1f,
+                width = 1f,
+                height = 10f
+            )
+            rig.block(
+                x = -1f,
+                y = 6f,
+                width = 4f,
+                height = 1f
+            )
+            val elf = rig.spawnEnemy<WorkshopElf>(
+                x = 1.5f,
+                y = 1f
+            )
+            rig.placePlayer(0f, 1f)
+            var highest = 0f
+            rig.ticksUntil(6f) {
+                highest = maxOf(highest, elf.body.getY() / MET_PPM)
+                false
+            }
+            elf.centerX() shouldBeGreaterThan 2f
+            highest shouldBeLessThan 1.1f
+        }
+
         it("jumps over a pit of 3 tiles to come closer, and lands on the far side") {
             rig.block(
                 x = -20f,

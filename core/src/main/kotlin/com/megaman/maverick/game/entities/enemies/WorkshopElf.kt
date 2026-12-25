@@ -85,6 +85,7 @@ class WorkshopElf(services: MegaServices) : AbstractEnemy(services, size = Size.
         private const val MAX_SPEED_Y = 18f
         private const val MAX_JUMP_TIME = 1.5f
         private const val FOOT_PROBE_SIZE = 0.1f
+        private const val MIN_JUMP_ADVANCE = 0.5f
         private val HOP_JUMPS = gdxArrayOf(Vector2(RUN_SPEED, 8f))
         private val CROSSING_JUMPS =
             gdxArrayOf(Vector2(3f, 12f), Vector2(4f, 12f), Vector2(5f, 12f), Vector2(6f, 12f), Vector2(7f, 12f))
@@ -99,6 +100,9 @@ class WorkshopElf(services: MegaServices) : AbstractEnemy(services, size = Size.
 
         private const val WIDTH = 0.75f
         private const val HEIGHT = 1.25f
+
+        /** Narrower than the body: feet that touch a wall count as feet on the ground, and the elf climbs it. */
+        private const val FEET_WIDTH = 0.5f
         private val STANDARD_GRAVITY = StandardGravity(
             ground = 1.5f,
             air = AIR_GRAVITY,
@@ -150,7 +154,8 @@ class WorkshopElf(services: MegaServices) : AbstractEnemy(services, size = Size.
     private val jumpPlan = JumpPlan()
     private val footArea = GameRectangle()
     private val landsOnBothFeet: (GameRectangle) -> Boolean = { landing ->
-        landing.getY() >= body.getY() - MAX_STEP_DOWN * ConstVals.PPM &&
+        (landing.getX() - body.getX()) * facing.value >= MIN_JUMP_ADVANCE * ConstVals.PPM &&
+            landing.getY() >= body.getY() - MAX_STEP_DOWN * ConstVals.PPM &&
             hasGroundUnderFoot(
                 x = landing.getX(),
                 footY = landing.getY()
@@ -340,7 +345,7 @@ class WorkshopElf(services: MegaServices) : AbstractEnemy(services, size = Size.
         val feetFixture = Fixture(
             body = body,
             type = FixtureType.FEET,
-            rawShape = GameRectangle().setSize(WIDTH * ConstVals.PPM, 0.1f * ConstVals.PPM)
+            rawShape = GameRectangle().setSize(FEET_WIDTH * ConstVals.PPM, 0.1f * ConstVals.PPM)
         )
         feetFixture.offsetFromBodyAttachment.y = -body.getHeight() / 2f
         feetFixture.drawingColor = Color.GREEN
