@@ -6537,6 +6537,12 @@ class WilyFinalBoss(services: MegaServices) :
         /** The volley flies out this long after the plate is fully open. */
         const val VOLLEY_DELAY = 0.5f
 
+        /**
+         * The most shots of an electric card in hard mode: two pillars and two volleys, so that the card never has a
+         * third pillar and ends on a volley (owner, 2026-12-25).
+         */
+        const val ELECTRIC_SHOTS_HARD_MAX = 4
+
         /** A destroyed fist's replacement enters at the first idle after this many seconds. */
         const val FIST_REPLACE_DELAY = 6f
 
@@ -7982,7 +7988,8 @@ class WilyFinalBoss(services: MegaServices) :
             val hardMode = services.gameState.hardMode
             val stage = pattern.stage
             mouthOrbs.startElectric(
-                shots = stage.electricShots + if (hardMode) 1 else 0,
+                shots = if (hardMode) minOf(stage.electricShots + 1, Phase3ConstVals.ELECTRIC_SHOTS_HARD_MAX)
+                else stage.electricShots,
                 interval = if (hardMode) stage.electricIntervalHard else stage.electricInterval,
                 hardMode = hardMode
             )
