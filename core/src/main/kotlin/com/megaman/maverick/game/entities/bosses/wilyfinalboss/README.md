@@ -44,7 +44,7 @@ flowchart LR
     Boss --> Palm["WilyMechPalm, WilyMechPalmPose<br/>beats, hover and shots of the open palm; its art numbers"]
     Palm --> PalmOrb["WilyMechPalmOrb (projectiles)<br/>the orb of the eye in the palm"]
     Boss --> HeadFall["WilyMechHeadFall<br/>fall of the head at a defeat in its sortie"]
-    Boss --> Wreck["WilyMechWreck (decorations)<br/>burnt body and plate after the defeat"]
+    Boss --> Breakup["WilyMechBreakup, WilyMechDestruction (decorations)<br/>break-up of the whole mech at the defeat"]
     Boss --> HeadFlame["WilyMechHeadFlame<br/>damager boxes of the flames under the flying head"]
     Boss --> MouthOrbs["WilyMechMouthOrbs<br/>clock and angles of the mouth patterns"]
     Boss --> Lobs["WilyMechLobs<br/>landings, wall bounces and arcs of the lobbed burst orbs"]
@@ -145,7 +145,7 @@ sequenceDiagram
 - Pieces, chunks, junk, bursts and smoke live in one `WilyShipDebris` entity (a fixed sprite pool of
   `WilyShipDebrisField.CAPACITY`). It and the wreck go on a level reset; the boss destroys both in its own destroy.
 - The last hit of phase 1 blinks the breaking ship as any hit does (owner, 2026-12-22). The phase 2 to 3 transition and
-  the final defeat keep the blink and the explosion entities.
+  the final defeat keep the blink and the explosion entities (the defeat only until its ruptures start).
 
 ## The cycle of phase 2
 
@@ -1173,18 +1173,36 @@ stateDiagram-v2
   pause at art x 64 and 192, clear of the walls that Mega Man climbs to shoot at the head. The bottom hole
   has no art of its own: it shows the side charge-up and launch muzzle turned a quarter turn to point down, and no
   idle smolder.
-- The phase 3 defeat (3 s, `Phase3Handler.startDefeat`): every attack ends, and the boss and its fists hurt nobody
-  from the last hit on; only launched orbs and pellets fly on. The jaw plate keeps its frame (a mouth barrel that is out
-  sinks into it) and the damage art stays. The two fists explode, 0.15 s apart. The body turns to `body/wreck` at 1 s
-  (burning) and 2 s (burnt).
-  - A docked head stays on its dock, also one that only shakes for its sortie. A head in the air of its sortie falls
-    (`WilyMechHeadFall`): its engines sputter for 0.4 s, it drops to the floor with a thud and a room shake, and burns
-    there. Out of the swing it falls straight down, over the plate; on the way out or back, still behind the plate, it falls
-    outward to the end of the swing, clear of the plate. A bottom barrel (hard mode) goes into the floor under it.
-  - At the end the head bursts where it is (`Phase3Handler.burstHead`), its barrels with it, and Dr. Wily flies out of
-    the blast. The burnt body, its spikes and the plate stay behind him as a decoration (`WilyMechWreck`) that
-    outlives the boss; it goes on a level reset and with the level.
-  - `Phase3Handler.reset` clears the rest when the boss is destroyed: at the end of the defeat or at a level reset.
+- The phase 3 defeat (3.64 s to Dr. Wily's exit, `Phase3Handler.startDefeat`): every attack ends, and the boss and its
+  fists hurt nobody from the last hit on; only launched orbs and pellets fly on. The whole mech is destroyed (owner,
+  2026-12-24: "Let's make the entire head, mech body, etc. be destroyed at the end of the boss fight"): at the end
+  nothing of it stands. `WilyMechBreakup` holds the clock and the pieces, and `WilyMechDestruction` (decorations) draws
+  them. In seconds from the last hit:
+  - 0 and 0.15: the two fists explode. The jaw plate drops open from where it hangs (a mouth barrel that is out sinks
+    into it), and stock explosions pop at the head until the first rupture.
+  - 0.6 to 2.49: 12 ruptures walk over the mech, each with a spark, 2 scraps and a blast sound. Each spike goes under
+    the rupture of its shoulder (1.55, 1.68), and flames stand on the two reactors from their ruptures on.
+  - 1.7: the plate cracks, and falls apart in 4 pieces at 2.06. 1.8: the body cracks, with its sockets, and falls apart in
+    12 pieces at 2.44, with a thud and a room shake. The crack art takes the place of the part and its damage overlay in
+    the same frame.
+  - A docked head stays in the air where its dock was, also one that only shakes for its sortie. A head in the air of its
+    sortie falls (`WilyMechHeadFall`): its engines sputter for 0.4 s, it drops to the floor with a thud and a room shake,
+    and burns there. Out of the swing it falls straight down, over the plate; on the way out or back, still behind the
+    plate, it falls outward to the end of the swing, clear of the plate. A bottom barrel (hard mode) goes into the floor
+    under it.
+  - 2.92: the skull cracks where it is, with 2 more ruptures at 3.25 and 3.3. Its barrels, whole or broken, and the bottom
+    mount blow off at 3.38 (`WilyCapsuleBarrel.blowOff`). The skull's beats wait together for a head that lands later
+    than 2.92 (`WilyMechBreakup.skullDelay`), and the end of the defeat with them; no fall of today is that long.
+  - 3.4: the skull goes up in the nova (320 game px wide, 0.72 s) and flies apart in 10 pieces, which start upward when
+    the skull lies on the floor. It is the heaviest moment of the fight: the bomb blast and the fist explosion sound
+    together, and the shake on both axes is 7, 5, then 3 art px (a fist's explosion has 4, then 2). Keep it above every
+    other shake.
+  - 3.64: Dr. Wily flies out of the nova, and the boss goes. The nova and the last pieces play on until 4.28.
+  - The pieces have no collision and do not turn, blink from 0.58 s of age and are gone at 0.88 s. They are behind the
+    tiles, as the mech is; the ruptures and the nova are in front of the tiles, under Mega Man and Dr. Wily.
+  - `Phase3Handler.reset` clears all of it when the boss is destroyed before the end. After the end, the
+    `WilyMechDestruction` and the scraps (`WilyShipDebris`) go by themselves, or at once on a level reset or a room
+    change.
 - Dive (owner, 2026-12-20, round 3: a grab and slam): the tell raises both claws. At the dive start each claw takes
   a grab spot on the floor on its own side, toward its wall (`WilyCapsuleDiveGrab`): 4 tiles out from the hull center,
   at least 2, 2 tiles or more from the room's sides, and never within 2 tiles of Mega Man's center at that moment; a

@@ -122,6 +122,8 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusterC
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusterFlame
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusters
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechAttackPattern
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechBreakup
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechBreakupPart
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCard
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCubeFormation
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCubePrinter
@@ -156,8 +158,8 @@ import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.damaged
 import com.megaman.maverick.game.entities.decorations.WarningSign
 import com.megaman.maverick.game.entities.decorations.WilyFlightArrow
+import com.megaman.maverick.game.entities.decorations.WilyMechDestruction
 import com.megaman.maverick.game.entities.decorations.WilyMechSilhouette
-import com.megaman.maverick.game.entities.decorations.WilyMechWreck
 import com.megaman.maverick.game.entities.decorations.WilyShipDebris
 import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.explosions.WilySwoopEruption
@@ -202,7 +204,8 @@ import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedEntity, IFreezableEntity {
+class WilyFinalBoss(services: MegaServices) :
+    AbstractBoss(services, defeatDur = WilyMechBreakup.WILY_EXIT_TIME), IAnimatedEntity, IFreezableEntity {
 
     companion object {
         const val TAG = "WilyFinalBoss"
@@ -312,7 +315,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /** Damage overlays: index 0 is level 1, index 1 is level 2. */
         private val mechBodyDamageFrames = Array<TextureRegion>()
-        private val mechWreckFrames = Array<TextureRegion>()
         private val headDamageFrames = Array<TextureRegion>()
         private val jawSparkFrames = Array<TextureRegion>()
         private val mouthBarrelFrames = Array<TextureRegion>()
@@ -650,16 +652,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 val headSize = WilyMechPose.HEAD_CELL_SIZE
                 headDamageFrames.add(TextureRegion(headDamage, i * headSize, 0, headSize, headSize))
             }
-            val bodyWreck = bossAtlas.findRegion(WilyMechPose.BODY_WRECK_REGION)
-            for (i in 0 until WilyMechPose.WRECK_FRAMES) mechWreckFrames.add(
-                TextureRegion(
-                    bodyWreck,
-                    i * WilyMechPose.BODY_CELL_WIDTH,
-                    0,
-                    WilyMechPose.BODY_CELL_WIDTH,
-                    WilyMechPose.BODY_CELL_HEIGHT
-                )
-            )
             val jawSpark = bossAtlas.findRegion(WilyMechJawPlate.SPARK_REGION)
             val sparkSize = WilyMechJawPlate.SPARK_CELL_SIZE
             for (i in 0 until WilyMechJawPlate.SPARK_FRAMES) jawSparkFrames.add(
@@ -863,7 +855,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
     override fun onDefeatEnd() {
         super.onDefeatEnd()
-        phase3Handler.burstHead()
+        phase3Handler.endBreakup()
         if (!targetPlayer.existenceState.liveAfterUpdate) return
 
         val wily = MegaEntityFactory.fetch(DrWily::class)!!
@@ -1057,7 +1049,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             if (defeated) {
                 body.physics.velocity.setZero()
-                explodeOnDefeat(delta)
+                if (!phase3Handler.rupturing()) explodeOnDefeat(delta)
                 phase3Handler.updateDefeat(delta)
                 return@add
             }
@@ -1452,18 +1444,14 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         else -> WilyMechPose.LYING_SILHOUETTE_FRAME
     }
 
-    /** The frame of the mech's body as a wreck, late in the phase 3 defeat; -1 for the whole body. */
-    private fun mechWreckFrame() = if (currentPhase == WilyFinalBossPhase.PHASE_3) phase3Handler.wreckFrame() else -1
-
     /**
-     * The mech lies as a dark silhouette low in the hangar background until phase 3, then stands lit; its defeat turns
-     * the body to a wreck.
+     * The mech lies as a dark silhouette low in the hangar background until phase 3, then stands lit; it goes when it
+     * breaks up at the defeat ([WilyMechDestruction]).
      */
     private fun placeMechBody(sprite: GameSprite) {
-        val wreckFrame = mechWreckFrame()
-        sprite.setRegion(
-            if (wreckFrame >= 0) mechWreckFrames[wreckFrame] else mechBodyLightFrames[mechLightFrame()]
-        )
+        sprite.hidden = phase3Handler.brokenUp(WilyMechBreakupPart.BODY)
+        if (sprite.hidden) return
+        sprite.setRegion(mechBodyLightFrames[mechLightFrame()])
         placeMechPart(
             sprite = sprite,
             x = 0,
@@ -1475,6 +1463,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
     /** The shoulder spikes; the right one is the left one flipped. The ceiling and wall tiles cut them in every pose. */
     private fun placeMechSpike(sprite: GameSprite, right: Boolean) {
+        sprite.hidden = phase3Handler.spikeGone(right)
+        if (sprite.hidden) return
         val frame = mechLightFrame()
         sprite.setRegion(mechSpikeLightFrames[frame])
         sprite.setFlip(right, false)
@@ -1509,10 +1499,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
     private fun mechDamageLevel() = if (currentPhase == WilyFinalBossPhase.PHASE_3) phase3Handler.damageLevel else 0
 
-    /** The wreck has its own damage. */
     private fun placeMechBodyDamage(sprite: GameSprite) {
         val level = mechDamageLevel()
-        sprite.hidden = level == 0 || mechWreckFrame() >= 0
+        sprite.hidden = level == 0 || phase3Handler.brokenUp(WilyMechBreakupPart.BODY)
         if (sprite.hidden) return
         sprite.setRegion(mechBodyDamageFrames[level - 1])
         placeMechPart(
@@ -1574,7 +1563,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             time = phase3Handler.clock,
             damageLevel = mechDamageLevel()
         )
-        sprite.hidden = frame < 0
+        sprite.hidden = frame < 0 || phase3Handler.brokenUp(WilyMechBreakupPart.PLATE)
         if (sprite.hidden) return
         sprite.priority.value = if (phase3Handler.headOverPlate()) WilyMechPose.JAW_SPARK_UNDER_HEAD_DRAW_VALUE
         else WilyMechPose.JAW_SPARK_DRAW_VALUE
@@ -1603,7 +1592,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     /** The barrel behind the teeth of the open or parted plate ([WilyMechMouthBarrel]); a freeze holds it dark. */
     private fun placeMouthBarrel(sprite: GameSprite) {
         val barrel = phase3Handler.mouthBarrel
-        sprite.hidden = currentPhase != WilyFinalBossPhase.PHASE_3 || !barrel.shown
+        sprite.hidden = currentPhase != WilyFinalBossPhase.PHASE_3 || !barrel.shown ||
+            phase3Handler.brokenUp(WilyMechBreakupPart.PLATE)
         if (sprite.hidden) return
         val dark = frozen || defeated
         val printer = phase3Handler.cubePrinter
@@ -1626,7 +1616,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
      * ([placeStandUpJawPlate]).
      */
     private fun placeJawPlate(sprite: GameSprite) {
-        sprite.hidden = currentPhase != WilyFinalBossPhase.PHASE_3
+        sprite.hidden = currentPhase != WilyFinalBossPhase.PHASE_3 ||
+            phase3Handler.brokenUp(WilyMechBreakupPart.PLATE)
         if (sprite.hidden) return
         sprite.priority.value = if (phase3Handler.headOverPlate()) WilyMechPose.JAW_PLATE_UNDER_HEAD_DRAW_VALUE
         else WilyMechPose.JAW_PLATE_DRAW_VALUE
@@ -2038,8 +2029,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             .add(0f, breakupShakeY() * ConstVals.GAME_PX_PER_NES_PX)
     }
 
-    /** The capsule of phases 2 and 3 is drawn: not the phase 1 ship, nor its break-up. */
-    private fun capsuleShown() = breakupStageShown() <= 0 &&
+    /** The capsule of phases 2 and 3 is there: not the phase 1 ship, nor its break-up, nor the nova of the defeat. */
+    private fun capsuleShown() = breakupStageShown() <= 0 && !phase3Handler.headBlownUp() &&
         (currentPhase == WilyFinalBossPhase.PHASE_2 || currentPhase == WilyFinalBossPhase.PHASE_3)
 
     /** The capsule is the docked mech's head: phase 3 from the stand-up on. */
@@ -2201,8 +2192,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
     }
 
-    /** The barrels show with the capsule of phases 2 and 3, in the transitions too, and blink with it. */
-    fun capsuleBarrelHidden() = currentPhase == WilyFinalBossPhase.PHASE_1 || shipHidden()
+    /**
+     * The barrels show with the capsule of phases 2 and 3, in the transitions too, and blink with it. On the cracking
+     * skull of the defeat they show until they blow off ([WilyCapsuleBarrel.blowOff]).
+     */
+    fun capsuleBarrelHidden() = currentPhase == WilyFinalBossPhase.PHASE_1 ||
+        (shipHidden() && !phase3Handler.brokenUp(WilyMechBreakupPart.HEAD))
 
     /**
      * A whole barrel's shields work in phases 2 and 3, also in the stand-up. They bounce shots, and a shot of Mega Man
@@ -2471,6 +2466,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     }
 
     private fun shipHidden(): Boolean {
+        if (phase3Handler.brokenUp(WilyMechBreakupPart.HEAD)) return true
         if (phaseTransitionHandler.active) {
             return when (phaseTransitionHandler.state) {
                 WilyPhaseTransState.FLY_UP -> damageBlink || body.getY() > room.getMaxY()
@@ -6463,6 +6459,13 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             return mended
         }
 
+        /** The barrels of the defeated mech blow off its skull, whole or broken. */
+        fun blowBarrelsOff() {
+            leftBarrel?.blowOff()
+            rightBarrel?.blowOff()
+            bottomBarrel?.blowOff()
+        }
+
         /** A level reset, a respawn or the boss's end: the barrels go, whole or broken; the stand-up mends them. */
         fun removeBarrels() {
             leftBarrel?.destroy()
@@ -6605,14 +6608,26 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         val DAMAGE_BLASTS = floatArrayOf(176f, 40f, 80f, 44f, 120f, 28f)
         const val DAMAGE_BLAST_INTERVAL = 0.12f
 
-        /** The defeat: from one fist's explosion to the next, and when the body turns to its burning, then burnt wreck. */
+        /** The defeat: from one fist's explosion to the next. */
         const val DEFEAT_FIST_INTERVAL = 0.15f
-        const val WRECK_TIME = 1f
-        const val BURNT_WRECK_TIME = 2f
 
-        /** The scraps that fly off the head as it hits the floor, and as it bursts at the end of the defeat. */
+        /**
+         * The scraps that fly off the head as it hits the floor, off each rupture of the mech, and off each side of the
+         * nova, [NOVA_JUNK_X] art px from its center.
+         */
         const val HEAD_LANDING_JUNK = 6
-        const val HEAD_BURST_JUNK = 12
+        const val RUPTURE_JUNK = 2
+        const val NOVA_JUNK = 4
+        const val NOVA_JUNK_X = 44f
+
+        /**
+         * The shake of the nova, on both axes: art px of each step, [NOVA_SHAKE_STEP_DUR] long and [NOVA_SHAKE_STEP_GAP]
+         * after the one before. It is the heaviest of the fight: a fist's explosion has 4, then 2. A shake that starts
+         * while another one runs is lost, so no beat of the defeat shakes just before it.
+         */
+        val NOVA_SHAKE_STEPS = floatArrayOf(7f, 5f, 3f)
+        const val NOVA_SHAKE_STEP_DUR = 0.08f
+        const val NOVA_SHAKE_STEP_GAP = 0.1f
     }
 
     private inner class Phase3Handler : PhaseHandler {
@@ -6702,6 +6717,13 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private val headLanding = Vector2()
         private var headFallsOverPlate = false
         private var defeatDebris: WilyShipDebris? = null
+
+        // The break-up of the mech at the defeat: what draws it, how long the skull's beats wait for a late landing, the
+        // ruptures that have started, and the clock up to which its sounds and shakes have played
+        private var mechDestruction: WilyMechDestruction? = null
+        private var skullDelay = 0f
+        private var rupturesPlayed = 0
+        private var beatsPlayedUntil = 0f
 
         /** Runs after the fist's own `preProcess`, which turns the fixtures on while the fist glows. */
         private val turnOffFixtures: (Body) -> Unit = { fistBody ->
@@ -8808,9 +8830,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         /**
-         * The last hit: the attacks end and the fists hurt nobody at once, and explode one after the other. The plate, the
-         * damage art and a docked head stay as they are until [reset], which the boss's destroy calls; a head in its
-         * sortie falls ([startHeadFall]).
+         * The last hit: the attacks end and the fists hurt nobody at once, and explode one after the other. The plate
+         * drops open, a head in its sortie falls ([startHeadFall]), and then the mech breaks up ([WilyMechBreakup]).
          */
         fun startDefeat() {
             GameLogger.debug(TAG, "Phase3Handler: startDefeat()")
@@ -8820,7 +8841,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             defeatDebris = debris
             clearPunchCard()
             clearAirAttacks()
+            jawPlate.hangOpen()
             defeatClock = 0f
+            startBreakup()
             fistsExploded = 0
             leftFist?.let { makeHarmless(it) }
             rightFist?.let { makeHarmless(it) }
@@ -8832,9 +8855,135 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (defeatClock < 0f) return
             clock += delta
             defeatClock += delta
+            updateJawPlate(delta)
             mouthBarrel.update(delta, false)
             explodeDueFists()
             updateHeadFall(delta)
+            mechDestruction?.time = defeatClock
+            playDueBeats()
+        }
+
+        /** Reads the place of the head's fall, so it runs after [startHeadFall]. */
+        private fun startBreakup() {
+            val falls = headFallClock >= 0f
+            val skullCenter = GameObjectPools.fetch(Vector2::class)
+            if (falls) skullCenter.set(headLanding).add(0f, SHIP_DRAW_ABOVE_BODY * ConstVals.PPM)
+            else WilyMechPose.dockedHeadCenter(room = room, out = skullCenter)
+            skullDelay = if (falls) WilyMechBreakup.skullDelay(headFallDuration()) else 0f
+            rupturesPlayed = 0
+            beatsPlayedUntil = 0f
+            defeatTimer.resetDuration(WilyMechBreakup.WILY_EXIT_TIME + skullDelay)
+            val destruction = MegaEntityFactory.fetch(WilyMechDestruction::class)!!
+            destruction.spawn(
+                props(
+                    ConstKeys.ROOM pairTo room,
+                    ConstKeys.POSITION pairTo skullCenter,
+                    ConstKeys.DELAY pairTo skullDelay,
+                    WilyMechDestruction.GROUNDED pairTo falls,
+                    WilyMechDestruction.HEAD_OVER_PLATE pairTo headOverPlate()
+                )
+            )
+            mechDestruction = destruction
+        }
+
+        private fun skullTime() = WilyMechBreakup.skullTime(
+            time = defeatClock,
+            skullDelay = skullDelay
+        )
+
+        /** True from the first rupture on: the ruptures take the place of the stock explosions. */
+        fun rupturing() = defeatClock >= WilyMechBreakup.FIRST_RUPTURE_TIME
+
+        /** True when [part] has started to crack at the defeat: [WilyMechDestruction] draws it from then on. */
+        fun brokenUp(part: WilyMechBreakupPart) = defeatClock >= 0f &&
+            (if (part == WilyMechBreakupPart.HEAD) skullTime() else defeatClock) >= part.splitTime
+
+        fun spikeGone(right: Boolean) = defeatClock >=
+            if (right) WilyMechBreakup.RIGHT_SPIKE_GONE_TIME else WilyMechBreakup.LEFT_SPIKE_GONE_TIME
+
+        fun headBlownUp() = defeatClock >= 0f && skullTime() >= WilyMechBreakup.NOVA_TIME
+
+        /** The scraps, the sounds and the shakes of the break-up, each once as the defeat's clock passes it. */
+        private fun playDueBeats() {
+            while (rupturesPlayed < WilyMechBreakup.RUPTURE_COUNT) {
+                val start = WilyMechBreakup.ruptureTime(
+                    index = rupturesPlayed,
+                    skullDelay = skullDelay
+                )
+                if (defeatClock < start) break
+                playRupture(rupturesPlayed++)
+            }
+            if (beatDue(WilyMechBreakupPart.PLATE.releaseTime))
+                requestToPlaySound(SoundAsset.WILY_BARREL_BREAK_SOUND, false)
+            if (beatDue(WilyMechBreakupPart.BODY.releaseTime)) {
+                requestToPlaySound(SoundAsset.WILY_GROUND_SMASH_SOUND, false)
+                shakeVertically()
+            }
+            if (beatDue(WilyMechBreakup.BARRELS_GONE_TIME + skullDelay)) phase2Handler.blowBarrelsOff()
+            if (beatDue(WilyMechBreakup.NOVA_TIME + skullDelay)) blowHeadUp()
+            for (step in 0 until Phase3ConstVals.NOVA_SHAKE_STEPS.size) {
+                val start = WilyMechBreakup.NOVA_TIME + skullDelay + step * Phase3ConstVals.NOVA_SHAKE_STEP_GAP
+                if (beatDue(start)) shakeForNova(Phase3ConstVals.NOVA_SHAKE_STEPS[step])
+            }
+            beatsPlayedUntil = defeatClock
+        }
+
+        private fun beatDue(time: Float) = beatsPlayedUntil < time && defeatClock >= time
+
+        private fun playRupture(index: Int) {
+            val skull = shipDrawCenter(GameObjectPools.fetch(Vector2::class))
+            val px = ConstVals.GAME_PX_PER_NES_PX
+            val artPlace = WilyMechBreakup.rupturePlace(
+                index = index,
+                skullX = (skull.x - room.getX()) / px,
+                skullY = (room.getMaxY() - skull.y) / px,
+                out = GameObjectPools.fetch(Vector2::class)
+            )
+            val place = WilyMechFistMotion.toGame(
+                room = room,
+                artX = artPlace.x,
+                artY = artPlace.y,
+                out = GameObjectPools.fetch(Vector2::class)
+            )
+            val field = defeatDebris!!.field
+            field.spawnEffect(
+                effect = WilyShipBreakupEffect.SPARK,
+                x = place.x,
+                y = place.y
+            )
+            field.spawnJunkBurst(
+                count = Phase3ConstVals.RUPTURE_JUNK,
+                x = place.x,
+                y = place.y
+            )
+            requestToPlaySound(SoundAsset.EXPLOSION_2_SOUND, false)
+        }
+
+        /** The heaviest moment of the fight: the nova, with the ship's bomb and a fist's explosion as one sound. */
+        private fun blowHeadUp() {
+            GameLogger.debug(TAG, "Phase3Handler: blowHeadUp()")
+            val center = shipDrawCenter(GameObjectPools.fetch(Vector2::class))
+            for (side in -1..1 step 2) defeatDebris!!.field.spawnJunkBurst(
+                count = Phase3ConstVals.NOVA_JUNK,
+                x = center.x + side * Phase3ConstVals.NOVA_JUNK_X * ConstVals.GAME_PX_PER_NES_PX,
+                y = center.y
+            )
+            services.audio.playSound(SoundAsset.WILY_BOMB_BLAST_SOUND, false)
+            services.audio.playSound(SoundAsset.WILY_FIST_EXPLOSION_SOUND, false)
+        }
+
+        private fun shakeForNova(artPx: Float) {
+            val amount = artPx * ConstVals.GAME_PX_PER_NES_PX / ConstVals.PPM
+            services.events.submitEvent(
+                Event(
+                    EventType.SHAKE_CAM, props(
+                        ConstKeys.DURATION pairTo Phase3ConstVals.NOVA_SHAKE_STEP_DUR,
+                        ConstKeys.INTERVAL pairTo 0f,
+                        ConstKeys.X pairTo amount,
+                        ConstKeys.Y pairTo amount
+                    )
+                )
+            )
         }
 
         /**
@@ -8866,10 +9015,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         private fun updateHeadFall(delta: Float) {
             if (headFallClock < 0f) return
-            val fallDuration = WilyMechHeadFall.duration(
-                start = headFallStart,
-                landing = headLanding
-            )
+            val fallDuration = headFallDuration()
             val before = headFallClock
             headFallClock += delta
             body.setCenter(
@@ -8917,39 +9063,26 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             )
         }
 
-        fun fallenHeadBurns() = headFallClock >= 0f && headFallClock >= WilyMechHeadFall.duration(
+        private fun headFallDuration() = WilyMechHeadFall.duration(
             start = headFallStart,
             landing = headLanding
         )
 
+        fun fallenHeadBurns() = headFallClock >= 0f && headFallClock >= headFallDuration() && !headBlownUp()
+
         /**
-         * The end of the defeat: the head bursts, on its dock or on the floor, and Dr. Wily flies out of the blast. The
-         * burnt body and the plate stay as a [WilyMechWreck] when the boss goes.
+         * The end of the defeat, as Dr. Wily flies out of the nova: nothing of the mech stands, and the nova and the last
+         * pieces play on without the boss.
          */
-        fun burstHead() {
-            GameLogger.debug(TAG, "Phase3Handler: burstHead()")
-            val center = shipDrawCenter(GameObjectPools.fetch(Vector2::class))
-            val debris = defeatDebris!!
-            debris.field.spawnEffect(
-                effect = WilyShipBreakupEffect.FINAL_BLAST,
-                x = center.x,
-                y = center.y
-            )
-            debris.field.spawnJunkBurst(
-                count = Phase3ConstVals.HEAD_BURST_JUNK,
-                x = center.x,
-                y = center.y
-            )
-            debris.release()
+        fun endBreakup() {
+            GameLogger.debug(TAG, "Phase3Handler: endBreakup()")
+            defeatClock = maxOf(defeatClock, WilyMechBreakup.WILY_EXIT_TIME + skullDelay)
+            playDueBeats()
+            mechDestruction!!.time = defeatClock
+            mechDestruction!!.release()
+            mechDestruction = null
+            defeatDebris!!.release()
             defeatDebris = null
-            services.audio.playSound(SoundAsset.WILY_BOMB_BLAST_SOUND, false)
-            shakeVertically()
-            MegaEntityFactory.fetch(WilyMechWreck::class)!!.spawn(
-                props(
-                    ConstKeys.ROOM pairTo room,
-                    ConstKeys.REGION pairTo jawPlateRegion()
-                )
-            )
         }
 
         /**
@@ -8970,13 +9103,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private fun makeHarmless(fist: WilyMechFist) {
             fist.body.preProcess.put(ConstKeys.DEFEATED, turnOffFixtures)
             turnOffFixtures(fist.body)
-        }
-
-        /** The body's frame of the wreck late in the defeat, or -1. */
-        fun wreckFrame() = when {
-            defeatClock >= Phase3ConstVals.BURNT_WRECK_TIME -> 1
-            defeatClock >= Phase3ConstVals.WRECK_TIME -> 0
-            else -> -1
         }
 
         private fun destroyFist(fist: WilyMechFist?) {
@@ -9001,6 +9127,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             headFallsOverPlate = false
             defeatDebris?.let { if (it.existenceState.liveAfterUpdate) it.destroy() }
             defeatDebris = null
+            mechDestruction?.let { if (it.existenceState.liveAfterUpdate) it.destroy() }
+            mechDestruction = null
             clearPunchCard()
             clearAirAttacks()
             mouthBarrel.reset()
