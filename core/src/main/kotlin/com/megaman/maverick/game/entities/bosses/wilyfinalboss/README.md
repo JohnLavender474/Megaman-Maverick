@@ -615,6 +615,9 @@ stateDiagram-v2
   its gap on Mega Man (stage 1), a fixed curtain with alternating gaps (from stage 2), a stream that sweeps from the
   side away from him (stage 3; in hard mode it comes back between the first orbs). A pattern holds the plate
   open until 0.3 s after its last shot (`WilyMechMouthOrbs.openDuration`) when the stage's window is shorter. While every barrel is broken, the punch and plate fires the aimed fan in place of the barrel orbs.
+  - A mouth pellet bursts on a side wall as on the floor (owner, 2026-12-24: it passed through the walls). The walls
+    (`BossArenaWall`) let a boss's shots pass and the pellet flies through blocks, so `Phase3Handler.arenaWalls` hands it
+    the two wall faces (art x 4 and 252) as `ConstKeys.WALLS`; the phase 1 volleys pass none.
 - The lobbed burst orbs (owner, 2026-12-23: "lobbed orb balls that explode and break into smaller pieces that fly out";
   `WilyMechBurstOrb`, `WilyMechBurstPiece`, `WilyMechLobs`; art `phase_3/burst_orb/`): mouth patterns of the same card
   and clock, in turn with the pellets, a lob first (`WilyMechHealthStage.mouthPatterns`). They bounce across the room, and

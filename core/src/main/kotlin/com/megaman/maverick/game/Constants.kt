@@ -151,6 +151,7 @@ object ConstKeys {
     const val ID = "id"
     const val GROUP = "group"
     const val WALL = "wall"
+    const val WALLS = "walls"
     const val A = "a"
     const val B = "b"
     const val SURFACE = "surface"
