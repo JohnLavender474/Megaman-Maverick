@@ -262,7 +262,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         owner = null
     }
 
-    /** The boss removes its barrels itself; a defeat leaves them drawn on the capsule until it goes. */
+    /** The boss removes its barrels itself; at the final defeat they blow off just before the skull does. */
     override fun onBossDefeated(boss: AbstractBoss) = Unit
 
     override fun canDamage(damageable: IDamageableEntity) =

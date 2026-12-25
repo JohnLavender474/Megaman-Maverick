@@ -108,7 +108,7 @@ object WilyMechBreakup {
     /** The stock explosions of a boss defeat end where the ruptures start. */
     const val FIRST_RUPTURE_TIME = 0.6f
 
-    /** Each spike goes while the ball of its shoulder's rupture covers it. */
+    /** Each spike goes while the ball of its shoulder's rupture covers most of it. */
     const val LEFT_SPIKE_GONE_TIME = 1.55f
     const val RIGHT_SPIKE_GONE_TIME = 1.68f
 

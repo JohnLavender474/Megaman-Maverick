@@ -7,7 +7,7 @@ import kotlin.math.sqrt
 
 /**
  * The fall of the head that the last hit catches in its sortie ([WilyMechSortie]): its engines sputter while it shakes
- * in the air ([SPUTTER_DUR]), then it drops to the floor and burns there until the defeat ends. Places are the head's
+ * in the air ([SPUTTER_DUR]), then it drops to the floor and burns there until the final blast. Places are the head's
  * body center in game px.
  */
 object WilyMechHeadFall {

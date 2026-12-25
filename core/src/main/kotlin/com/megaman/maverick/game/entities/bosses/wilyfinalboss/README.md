@@ -143,7 +143,8 @@ sequenceDiagram
   (`STAGE_BOXES`), so a part that flies off takes its box in the same frame; the wreck has `WRECK_BOXES`. Each box is
   the hover box cut to the opaque art; `WilyShipBreakupTest` checks the boxes against the frames.
 - Pieces, chunks, junk, bursts and smoke live in one `WilyShipDebris` entity (a fixed sprite pool of
-  `WilyShipDebrisField.CAPACITY`). It and the wreck go on a level reset; the boss destroys both in its own destroy.
+  `WilyShipDebrisField.CAPACITY`). It and the wreck go on a level reset, and the debris also on a room change; the boss destroys
+  both in its own destroy.
 - The last hit of phase 1 blinks the breaking ship as any hit does (owner, 2026-12-22). The phase 2 to 3 transition and
   the final defeat keep the blink and the explosion entities (the defeat only until its ruptures start).
 
