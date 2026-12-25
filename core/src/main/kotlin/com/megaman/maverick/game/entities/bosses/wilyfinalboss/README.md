@@ -666,11 +666,13 @@ stateDiagram-v2
   in turn with a "volley" in the same attack; card `ELECTRIC_ORBS`, state `MOUTH_ORBS`; `WilyMechElectricOrb`,
   `WilyMechElectricAim`; art `phase_3/electric_orb/`): the plate opens as for the mouth orbs, and an electric orb and a volley
   of the aimed fan take turns, an orb first.
-  - Shots in all: 3, 4 and 5 by stage (hard one more), 1.1, 1.1 and 0.9 s apart (hard 0.9, 0.9 and 0.8 s; owner,
-    2026-12-24, after a play test: "a bit more delay between electric-pillar orbs and volleys", 0.25 to 0.3 s on each).
-    The plate is open as for every mouth pattern (`WilyMechMouthOrbs.openDuration`, nothing caps it): 2.9, 4.0 and 4.3 s
-    (hard 3.4, 4.3 and 4.7 s). Wily is open to hits all along. Stages 2 and 3 pass the 3.4 s that the owner earlier
-    wanted as the most in normal mode; the later wish for more delay wins, and the shot counts stay.
+  - Shots in all: 3, 4 and 4 by stage (hard one more, at most 4: `ELECTRIC_SHOTS_HARD_MAX`), 1.1, 1.1 and 0.9 s apart
+    (hard 0.9, 0.9 and 0.8 s; owner, 2026-12-24, after a play test: "a bit more delay between electric-pillar orbs and
+    volleys", 0.25 to 0.3 s on each). A card has two pillars at most and ends on a volley: orb, volley, orb, volley
+    (owner, 2026-12-25, after a play test: "pillar -> volley -> pillar -> volley -> pillar. The last pillar needs to be
+    removed."). The plate is open as for every mouth pattern (`WilyMechMouthOrbs.openDuration`, nothing caps it): 2.9,
+    4.0 and 3.4 s (hard 3.4, 3.4 and 3.1 s). Wily is open to hits all along. Stage 2 passes the 3.4 s that the owner
+    earlier wanted as the most in normal mode; the later wish for more delay wins, and the shot counts stay.
   - The orb (18 art px) flies straight at 12 tiles per second (hard 14.5), 0.5 to 0.75 s, and hurts. At the surface a
     thin line crackles over the pillar's whole length for 0.5 s (hard 0.4 s), harmless: it is the only warning. Then the
     pillar burns for 0.5 s and fades for 0.2 s, harmless again. Two pillars never burn at once. The next orb leaves after

@@ -30,9 +30,9 @@ enum class WilyMechCard {
  * Each [tauntOrbInterval]th taunt comes with one lobbed orb ([WilyMechMouthPattern.LOB_TAUNT]); 0 for none.
  * [levelRams] (of [WilyMechCard.PUNCH]), [diveRams] (of [WilyMechCard.DIVE_PUNCH]), [cubes], [palmShots] and
  * [electricShots] (orbs and volleys of [WilyMechCard.ELECTRIC_ORBS] in all, one each [electricInterval]) are the counts
- * of normal mode; hard mode adds one to each. [mouthPatterns] take turns; the count of mouth cards runs on over the
- * stages, so in each stage the even places are lobs and the odd ones pellets, and the two alternate through the whole
- * fight.
+ * of normal mode; hard mode adds one to each, but never more than 4 electric shots: an electric card has two orbs at
+ * most and ends on a volley. [mouthPatterns] take turns; the count of mouth cards runs on over the stages, so in each
+ * stage the even places are lobs and the odd ones pellets, and the two alternate through the whole fight.
  */
 enum class WilyMechHealthStage(
     val minHealth: Int,
@@ -136,7 +136,7 @@ enum class WilyMechHealthStage(
         diveRams = 2,
         cubes = 4,
         palmShots = 4,
-        electricShots = 5,
+        electricShots = 4,
         electricInterval = 0.9f,
         electricIntervalHard = 0.8f,
         mouthPatterns = gdxArrayOf(
