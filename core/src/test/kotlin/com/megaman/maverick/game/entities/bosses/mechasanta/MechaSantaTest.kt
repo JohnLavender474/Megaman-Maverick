@@ -30,6 +30,7 @@ import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
+import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
@@ -224,6 +225,41 @@ class MechaSantaTest : DescribeSpec({
                 otherShape = shield.getShape()
             )
             shot.existenceState.liveAfterUpdate shouldBe false
+        }
+    }
+
+    describe("the stampede") {
+
+        for (hard in listOf(false, true)) for (start in listOf(1f, 13f)) {
+            it("rears in the view and hurts no player beside it before the gallop, hard: $hard, player at $start") {
+                val rig = rig(hard = hard)
+                rig.place(start)
+                rig.startFight(
+                    phase2 = true,
+                    first = MechaSantaMove.STAMPEDE
+                )
+                reach(rig, SantaState.STAMPEDE)
+                val sledAtLeft = rig.tilesX(rig.bodyOf(rig.boss).getCenter(Vector2()).x) < rig.width / 2f
+                val fromWall = { reindeer: MechaReindeer ->
+                    val x = rig.tilesX(rig.bodyOf(reindeer).getCenter(Vector2()).x)
+                    if (sledAtLeft) rig.width - x else x
+                }
+                var visible = 0f
+                val runners = HashSet<MechaReindeer>()
+                rig.until(
+                    seconds = 8f,
+                    each = {
+                        val rearing = rig.live<MechaReindeer>().filter { it.pose == ReindeerPose.REAR }
+                        rearing.forEach {
+                            rig.place(rig.tilesX(rig.bodyOf(it).getCenter(Vector2()).x))
+                            (rig.hitter() is MechaReindeer) shouldBe false
+                            if (fromWall(it) >= 0.99f) visible += FRAME
+                        }
+                        rig.live<MechaReindeer>().filterTo(runners) { it.pose == ReindeerPose.RUN }
+                    }
+                ) { runners.size == 2 } shouldBe true
+                visible / 2f shouldBeGreaterThan 0.6f
+            }
         }
     }
 

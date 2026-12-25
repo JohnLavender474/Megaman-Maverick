@@ -141,7 +141,9 @@ class MechaSanta(services: MegaServices) : AbstractBoss(services, dmgDuration = 
 
         private const val STAMPEDE_HEIGHT = 2.8f
         private const val STAMPEDE_DELAY = 0.4f
-        private const val STAMPEDE_REAR_OUTSIDE = 0.5f
+        private const val STAMPEDE_REAR_FROM_WALL = 1f
+        private const val STAMPEDE_REAR_ENTER_DUR = 0.25f
+        private const val STAMPEDE_REAR_ENTER_FROM = 1.5f
         private const val STAMPEDE_RISE_SPEED = 2f
 
         private const val DIVE_HEIGHT = 5f
@@ -844,7 +846,7 @@ class MechaSanta(services: MegaServices) : AbstractBoss(services, dmgDuration = 
 
     private fun stampedeDuration(): Float {
         val tuning = rocketTuning
-        val distance = (maxX - minX) / ConstVals.PPM + STAMPEDE_REAR_OUTSIDE + EXIT_MARGIN
+        val distance = (maxX - minX) / ConstVals.PPM - STAMPEDE_REAR_FROM_WALL + EXIT_MARGIN
         return STAMPEDE_DELAY + (TEAM_SIZE - 1) * tuning.stampedeGap + tuning.stampedeTellDur +
             distance / tuning.stampedeSpeed
     }
@@ -984,11 +986,13 @@ class MechaSanta(services: MegaServices) : AbstractBoss(services, dmgDuration = 
         }
         val runTime = max(0f, time - tuning.stampedeTellDur)
         val wall = if (side < 0) maxX else minX
+        val fromWall = MathUtils.lerp(
+            -STAMPEDE_REAR_ENTER_FROM,
+            STAMPEDE_REAR_FROM_WALL,
+            min(1f, time / STAMPEDE_REAR_ENTER_DUR)
+        ) + runTime * tuning.stampedeSpeed
         reindeer.facing = if (side < 0) Facing.LEFT else Facing.RIGHT
-        reindeer.place(
-            wall + side * (runTime * tuning.stampedeSpeed - STAMPEDE_REAR_OUTSIDE) * ConstVals.PPM,
-            floorY
-        )
+        reindeer.place(wall + side * fromWall * ConstVals.PPM, floorY)
         if (runTime > 0f) reindeer.strike(ReindeerPose.RUN, true) else reindeer.strike(ReindeerPose.REAR, false)
     }
 

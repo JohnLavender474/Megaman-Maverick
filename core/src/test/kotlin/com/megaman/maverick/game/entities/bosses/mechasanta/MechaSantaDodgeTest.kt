@@ -73,6 +73,7 @@ class MechaSantaDodgeTest : DescribeSpec({
         private var sledX = 0f
         private var flight = 0
         private var choice = -1f
+        private var stampedeSeen = false
 
         fun step(target: Float, jump: Boolean) {
             val aim = target.coerceIn(EDGE, room.width - EDGE)
@@ -92,6 +93,12 @@ class MechaSantaDodgeTest : DescribeSpec({
             seen.keys.retainAll { it.existenceState.liveNow }
             hops.keys.retainAll { it.existenceState.liveNow }
             return entities.filter { room.base.time - seen[it]!! >= REACTION }
+        }
+
+        fun seesStampede(): Boolean {
+            val rearing = room.live<MechaReindeer>().filter { it.pose == ReindeerPose.REAR }
+            if (noticed(rearing).isNotEmpty()) stampedeSeen = true
+            return stampedeSeen
         }
 
         /** The first slot that the sled passed without a drop. */
@@ -207,7 +214,7 @@ class MechaSantaDodgeTest : DescribeSpec({
                         it.facing.value
                     gap in 0f..(0.5f + MechaReindeer.BODY_WIDTH / 2f + 0.16f * 12f)
                 }
-                runner.step(center, jump)
+                runner.step(if (runner.seesStampede()) center else runner.x, jump)
             }
 
             MechaSantaMove.SLED_DIVE -> {

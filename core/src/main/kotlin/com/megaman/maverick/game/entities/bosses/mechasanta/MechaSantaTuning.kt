@@ -61,7 +61,7 @@ class RocketTuning(
             hoverDur = 0.9f,
             lob = LobTuning(tellDur = 0.45f, count = 3, gap = 0.85f, airTime = 1.25f),
             barrageTellDur = 0.6f, barrageSpeed = 10f, goldSparks = 4,
-            stampedeTellDur = 1f, stampedeSpeed = 10f, stampedeGap = 1.4f,
+            stampedeTellDur = 1.25f, stampedeSpeed = 10f, stampedeGap = 1.4f,
             diveAimDur = 0.8f, diveSpeed = 13f, diveRestDur = 1.1f
         )
         val HARD = RocketTuning(
