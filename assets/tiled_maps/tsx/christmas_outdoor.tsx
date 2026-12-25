@@ -41,6 +41,46 @@
    <property name="role" value="icicles_b"/>
   </properties>
  </tile>
+ <tile id="8">
+  <properties>
+   <property name="role" value="lights_post_end"/>
+  </properties>
+ </tile>
+ <tile id="9">
+  <properties>
+   <property name="role" value="lights_post_mid"/>
+  </properties>
+ </tile>
+ <tile id="10">
+  <properties>
+   <property name="role" value="shaft_icicles_a"/>
+  </properties>
+ </tile>
+ <tile id="11">
+  <properties>
+   <property name="role" value="shaft_icicles_b"/>
+  </properties>
+ </tile>
+ <tile id="12">
+  <properties>
+   <property name="role" value="shaft_snow_l"/>
+  </properties>
+ </tile>
+ <tile id="13">
+  <properties>
+   <property name="role" value="shaft_snow_m"/>
+  </properties>
+ </tile>
+ <tile id="14">
+  <properties>
+   <property name="role" value="shaft_flakes"/>
+  </properties>
+ </tile>
+ <tile id="15">
+  <properties>
+   <property name="role" value="shaft_cobweb"/>
+  </properties>
+ </tile>
  <tile id="16">
   <properties>
    <property name="role" value="earth_fill_a"/>
@@ -174,6 +214,31 @@
  <tile id="42">
   <properties>
    <property name="role" value="cane_post"/>
+  </properties>
+ </tile>
+ <tile id="43">
+  <properties>
+   <property name="role" value="shaft_present"/>
+  </properties>
+ </tile>
+ <tile id="44">
+  <properties>
+   <property name="role" value="shaft_glow1_a"/>
+  </properties>
+ </tile>
+ <tile id="45">
+  <properties>
+   <property name="role" value="shaft_glow1_b"/>
+  </properties>
+ </tile>
+ <tile id="46">
+  <properties>
+   <property name="role" value="shaft_glow2_a"/>
+  </properties>
+ </tile>
+ <tile id="47">
+  <properties>
+   <property name="role" value="shaft_glow2_b"/>
   </properties>
  </tile>
  <tile id="48">
@@ -321,6 +386,21 @@
    <property name="role" value="sign_down_c0_r0"/>
   </properties>
  </tile>
+ <tile id="77">
+  <properties>
+   <property name="role" value="shaft_glow3"/>
+  </properties>
+ </tile>
+ <tile id="78">
+  <properties>
+   <property name="role" value="shaft_fire"/>
+  </properties>
+ </tile>
+ <tile id="79">
+  <properties>
+   <property name="role" value="cbrick_cold_a"/>
+  </properties>
+ </tile>
  <tile id="80">
   <properties>
    <property name="role" value="lamp_pole"/>
@@ -363,6 +443,46 @@
  <tile id="87">
   <properties>
    <property name="role" value="gift_white"/>
+  </properties>
+ </tile>
+ <tile id="88">
+  <properties>
+   <property name="role" value="cbrick_cold_b"/>
+  </properties>
+ </tile>
+ <tile id="89">
+  <properties>
+   <property name="role" value="cbrick_cold_L"/>
+  </properties>
+ </tile>
+ <tile id="90">
+  <properties>
+   <property name="role" value="cbrick_cold_B"/>
+  </properties>
+ </tile>
+ <tile id="91">
+  <properties>
+   <property name="role" value="cbrick_cold_R"/>
+  </properties>
+ </tile>
+ <tile id="92">
+  <properties>
+   <property name="role" value="cbrick_cold_RB"/>
+  </properties>
+ </tile>
+ <tile id="93">
+  <properties>
+   <property name="role" value="cbrick_mid_a"/>
+  </properties>
+ </tile>
+ <tile id="94">
+  <properties>
+   <property name="role" value="cbrick_mid_b"/>
+  </properties>
+ </tile>
+ <tile id="95">
+  <properties>
+   <property name="role" value="cbrick_mid_L"/>
   </properties>
  </tile>
  <tile id="96">
@@ -435,6 +555,16 @@
    <property name="role" value="roof_column"/>
   </properties>
  </tile>
+ <tile id="110">
+  <properties>
+   <property name="role" value="cbrick_mid_B"/>
+  </properties>
+ </tile>
+ <tile id="111">
+  <properties>
+   <property name="role" value="cbrick_mid_BL"/>
+  </properties>
+ </tile>
  <tile id="112">
   <properties>
    <property name="role" value="roof_inner_top_left"/>
@@ -497,6 +627,86 @@
  <tile id="123">
   <properties>
    <property name="role" value="antenna_base"/>
+  </properties>
+ </tile>
+ <tile id="124">
+  <properties>
+   <property name="role" value="cbrick_mid_R"/>
+  </properties>
+ </tile>
+ <tile id="125">
+  <properties>
+   <property name="role" value="cbrick_mid_T"/>
+  </properties>
+ </tile>
+ <tile id="126">
+  <properties>
+   <property name="role" value="cbrick_mid_TL"/>
+  </properties>
+ </tile>
+ <tile id="127">
+  <properties>
+   <property name="role" value="cbrick_warm_a"/>
+  </properties>
+ </tile>
+ <tile id="128">
+  <properties>
+   <property name="role" value="cbrick_warm_b"/>
+  </properties>
+ </tile>
+ <tile id="129">
+  <properties>
+   <property name="role" value="cbrick_warm_L"/>
+  </properties>
+ </tile>
+ <tile id="130">
+  <properties>
+   <property name="role" value="cbrick_warm_B"/>
+  </properties>
+ </tile>
+ <tile id="131">
+  <properties>
+   <property name="role" value="cbrick_warm_R"/>
+  </properties>
+ </tile>
+ <tile id="132">
+  <properties>
+   <property name="role" value="cbrick_warm_RB"/>
+  </properties>
+ </tile>
+ <tile id="133">
+  <properties>
+   <property name="role" value="cbrick_warm_T"/>
+  </properties>
+ </tile>
+ <tile id="134">
+  <properties>
+   <property name="role" value="cbrick_warm_TR"/>
+  </properties>
+ </tile>
+ <tile id="135">
+  <properties>
+   <property name="role" value="cbrick_fire_a"/>
+  </properties>
+ </tile>
+ <tile id="136">
+  <properties>
+   <property name="role" value="cbrick_fire_b"/>
+  </properties>
+ </tile>
+ <tile id="137">
+  <properties>
+   <property name="role" value="cbrick_fire_B"/>
+  </properties>
+ </tile>
+ <tile id="138">
+  <properties>
+   <property name="role" value="cbrick_fire_BL"/>
+  </properties>
+ </tile>
+ <tile id="139">
+  <properties>
+   <property name="role" value="cbrick_fire_T"/>
   </properties>
  </tile>
  <tile id="144">

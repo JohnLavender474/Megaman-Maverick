@@ -41,6 +41,46 @@
    <property name="role" value="timber_TRBL"/>
   </properties>
  </tile>
+ <tile id="8">
+  <properties>
+   <property name="role" value="bookshelf_top_l"/>
+  </properties>
+ </tile>
+ <tile id="9">
+  <properties>
+   <property name="role" value="bookshelf_top_r"/>
+  </properties>
+ </tile>
+ <tile id="10">
+  <properties>
+   <property name="role" value="gift_cream_r0c0"/>
+  </properties>
+ </tile>
+ <tile id="11">
+  <properties>
+   <property name="role" value="gift_cream_r0c1"/>
+  </properties>
+ </tile>
+ <tile id="12">
+  <properties>
+   <property name="role" value="gift_blue_r0c0"/>
+  </properties>
+ </tile>
+ <tile id="13">
+  <properties>
+   <property name="role" value="gift_blue_r0c1"/>
+  </properties>
+ </tile>
+ <tile id="14">
+  <properties>
+   <property name="role" value="gift_green_r0c0"/>
+  </properties>
+ </tile>
+ <tile id="15">
+  <properties>
+   <property name="role" value="gift_green_r0c1"/>
+  </properties>
+ </tile>
  <tile id="16">
   <properties>
    <property name="role" value="timber_L"/>
@@ -91,6 +131,36 @@
    <property name="role" value="timber_inner_br"/>
   </properties>
  </tile>
+ <tile id="26">
+  <properties>
+   <property name="role" value="gift_cream_r1c0"/>
+  </properties>
+ </tile>
+ <tile id="27">
+  <properties>
+   <property name="role" value="gift_cream_r1c1"/>
+  </properties>
+ </tile>
+ <tile id="28">
+  <properties>
+   <property name="role" value="gift_blue_r1c0"/>
+  </properties>
+ </tile>
+ <tile id="29">
+  <properties>
+   <property name="role" value="gift_blue_r1c1"/>
+  </properties>
+ </tile>
+ <tile id="30">
+  <properties>
+   <property name="role" value="gift_green_r1c0"/>
+  </properties>
+ </tile>
+ <tile id="31">
+  <properties>
+   <property name="role" value="gift_green_r1c1"/>
+  </properties>
+ </tile>
  <tile id="32">
   <properties>
    <property name="role" value="timber_BL"/>
@@ -109,6 +179,66 @@
  <tile id="35">
   <properties>
    <property name="role" value="timber_RBL"/>
+  </properties>
+ </tile>
+ <tile id="36">
+  <properties>
+   <property name="role" value="hearth_brick"/>
+  </properties>
+ </tile>
+ <tile id="37">
+  <properties>
+   <property name="role" value="hearth_brick_R"/>
+  </properties>
+ </tile>
+ <tile id="38">
+  <properties>
+   <property name="role" value="cloth_table_r0c0"/>
+  </properties>
+ </tile>
+ <tile id="39">
+  <properties>
+   <property name="role" value="cloth_table_r0c1"/>
+  </properties>
+ </tile>
+ <tile id="40">
+  <properties>
+   <property name="role" value="cloth_table_r0c2"/>
+  </properties>
+ </tile>
+ <tile id="41">
+  <properties>
+   <property name="role" value="hearth_brick_RB"/>
+  </properties>
+ </tile>
+ <tile id="42">
+  <properties>
+   <property name="role" value="wall_post_paper"/>
+  </properties>
+ </tile>
+ <tile id="43">
+  <properties>
+   <property name="role" value="wall_post"/>
+  </properties>
+ </tile>
+ <tile id="44">
+  <properties>
+   <property name="role" value="hearth_arch"/>
+  </properties>
+ </tile>
+ <tile id="45">
+  <properties>
+   <property name="role" value="hearth_arch_end"/>
+  </properties>
+ </tile>
+ <tile id="46">
+  <properties>
+   <property name="role" value="gift_red_r0c0"/>
+  </properties>
+ </tile>
+ <tile id="47">
+  <properties>
+   <property name="role" value="gift_red_r0c1"/>
   </properties>
  </tile>
  <tile id="48">
@@ -139,6 +269,56 @@
  <tile id="53">
   <properties>
    <property name="role" value="logend_cap"/>
+  </properties>
+ </tile>
+ <tile id="54">
+  <properties>
+   <property name="role" value="cloth_table_r1c0"/>
+  </properties>
+ </tile>
+ <tile id="55">
+  <properties>
+   <property name="role" value="cloth_table_r1c1"/>
+  </properties>
+ </tile>
+ <tile id="56">
+  <properties>
+   <property name="role" value="cloth_table_r1c2"/>
+  </properties>
+ </tile>
+ <tile id="57">
+  <properties>
+   <property name="role" value="hearth_floor"/>
+  </properties>
+ </tile>
+ <tile id="58">
+  <properties>
+   <property name="role" value="wall_post_rail"/>
+  </properties>
+ </tile>
+ <tile id="59">
+  <properties>
+   <property name="role" value="hearth_jamb"/>
+  </properties>
+ </tile>
+ <tile id="60">
+  <properties>
+   <property name="role" value="firebox_back_a"/>
+  </properties>
+ </tile>
+ <tile id="61">
+  <properties>
+   <property name="role" value="firebox_back_b"/>
+  </properties>
+ </tile>
+ <tile id="62">
+  <properties>
+   <property name="role" value="gift_red_r1c0"/>
+  </properties>
+ </tile>
+ <tile id="63">
+  <properties>
+   <property name="role" value="gift_red_r1c1"/>
   </properties>
  </tile>
  <tile id="64">
@@ -202,6 +382,36 @@
    <property name="role" value="ladder"/>
   </properties>
  </tile>
+ <tile id="74">
+  <properties>
+   <property name="role" value="firebox_embers_a"/>
+  </properties>
+ </tile>
+ <tile id="75">
+  <properties>
+   <property name="role" value="firebox_embers_b"/>
+  </properties>
+ </tile>
+ <tile id="76">
+  <properties>
+   <property name="role" value="hatch_dark"/>
+  </properties>
+ </tile>
+ <tile id="77">
+  <properties>
+   <property name="role" value="sign_cellar"/>
+  </properties>
+ </tile>
+ <tile id="78">
+  <properties>
+   <property name="role" value="hatch_edge_l"/>
+  </properties>
+ </tile>
+ <tile id="79">
+  <properties>
+   <property name="role" value="hatch_edge_r"/>
+  </properties>
+ </tile>
  <tile id="80">
   <properties>
    <property name="role" value="fireplace_r0c0"/>
@@ -260,6 +470,26 @@
  <tile id="91">
   <properties>
    <property name="role" value="fireplace1_r0c5"/>
+  </properties>
+ </tile>
+ <tile id="92">
+  <properties>
+   <property name="role" value="tree_small_r0c0"/>
+  </properties>
+ </tile>
+ <tile id="93">
+  <properties>
+   <property name="role" value="tree_small_r0c1"/>
+  </properties>
+ </tile>
+ <tile id="94">
+  <properties>
+   <property name="role" value="rocking_horse_r0c0"/>
+  </properties>
+ </tile>
+ <tile id="95">
+  <properties>
+   <property name="role" value="rocking_horse_r0c1"/>
   </properties>
  </tile>
  <tile id="96">
@@ -332,6 +562,26 @@
  <tile id="107">
   <properties>
    <property name="role" value="fireplace1_r1c5"/>
+  </properties>
+ </tile>
+ <tile id="108">
+  <properties>
+   <property name="role" value="tree_small_r1c0"/>
+  </properties>
+ </tile>
+ <tile id="109">
+  <properties>
+   <property name="role" value="tree_small_r1c1"/>
+  </properties>
+ </tile>
+ <tile id="110">
+  <properties>
+   <property name="role" value="rocking_horse_r1c0"/>
+  </properties>
+ </tile>
+ <tile id="111">
+  <properties>
+   <property name="role" value="rocking_horse_r1c1"/>
   </properties>
  </tile>
  <tile id="112">
@@ -418,6 +668,21 @@
    <property name="role" value="fireplace1_r2c5"/>
   </properties>
  </tile>
+ <tile id="124">
+  <properties>
+   <property name="role" value="tree_small_r2c0"/>
+  </properties>
+ </tile>
+ <tile id="125">
+  <properties>
+   <property name="role" value="tree_small_r2c1"/>
+  </properties>
+ </tile>
+ <tile id="126">
+  <properties>
+   <property name="role" value="cuckoo_clock_r0"/>
+  </properties>
+ </tile>
  <tile id="128">
   <properties>
    <property name="role" value="fireplace_r3c0"/>
@@ -500,6 +765,20 @@
  <tile id="139">
   <properties>
    <property name="role" value="fireplace1_r3c5"/>
+  </properties>
+ </tile>
+ <tile id="142">
+  <properties>
+   <property name="role" value="cuckoo_clock_r1"/>
+  </properties>
+  <animation>
+   <frame tileid="142" duration="500"/>
+   <frame tileid="143" duration="500"/>
+  </animation>
+ </tile>
+ <tile id="143">
+  <properties>
+   <property name="role" value="cuckoo_clock_r1_f1"/>
   </properties>
  </tile>
  <tile id="144">
