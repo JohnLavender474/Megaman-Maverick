@@ -626,15 +626,31 @@ stateDiagram-v2
   each pattern ends with shots at both walls at once (owner, 2026-12-24: more bounces, and danger for who hugs the top of
   a wall). Times are normal, then hard.
   - Stage 1 `LOB_PAIR`: one orb on Mega Man and one on the other side of the room, which cross; then 1 (2) wall shots.
-    Stage 2 `LOB_WALK`: a train of 3 (4) orbs, 0.3 s (0.25 s) apart, from the wall away from him; then 1 (2) wall shots.
+    Stage 2 `LOB_WALK`: a train of 3 (4) orbs, 0.42 s (0.33 s) apart, from the wall away from him; then 1 (2) wall shots.
     Stage 3 `LOB_SPLITTER`: a big orb on him that breaks into 2 orbs, 64 art px to each side (hard: also an aimed orb
-    0.4 s later); then 2 wall shots. A wall shot comes 0.8 s (0.65 s) after the shot before it.
-  - A floor orb comes down after 0.9 s (0.8 s) and bounces on toward the farther wall in 4 equal arcs, each 62 art px
-    long, 48 high and 0.5 s (0.45 s): more than the room's width, so it turns back at a wall once. The big one makes 1
-    arc of 80 by 56 art px in 0.6 s (0.5 s), and each of its two orbs 2 arcs. A wall reflects the arc and changes neither
-    its height nor its time. Nothing steers after the throw. All orbs of a walk bounce in the same places.
+    0.55 s later); then 2 wall shots. Each wall shot is two orbs, one at each wall.
+  - One rule for all medium orbs (owner, 2026-12-25, after a play test: "The bouncing orbs are too fast. The ones that land
+    on the floor bounce a lot while the ones that hit the wall burst more quickly, which reads as kind of off."): an orb
+    rebounds off whatever it meets first, makes 3 arcs from there, rests on the floor and bursts. All arcs of medium orbs
+    take 0.7 s (0.6 s) and are 62 art px long, so all move at one pace.
+  - A floor orb comes down after 1.15 s (1 s) and bounces on toward the farther wall in 3 equal arcs, 48 art px high: 186
+    art px in all, so it turns back at a wall when it lands more than 52 art px from the one it leaves. It lives 3.55 s
+    (3.05 s) to its burst. The big one makes 1 arc of 80 by 56 art px in 0.84 s (0.7 s). Its two orbs leap out of it
+    (their first arc, 34 high) and make 2 more arcs. A wall reflects the arc and changes neither its height nor its time.
+    Nothing steers after the throw. All orbs of a walk bounce in the same places.
+  - A wall orb flies 1 s (0.88 s) to its wall, at Mega Man's height at the shot, kept between art y 84 and 110: so it
+    passes under a fist that has moved away. The wall hit is its first bounce: it goes 8 art px up, falls to the floor 62
+    art px from its place at the wall, and makes 2 floor arcs into the room. It lives 3.4 s (2.93 s) to its burst. So no
+    place on the wall above the reach of a floor orb is safe for the whole card. The way out is to drop off the wall:
+    the orb falls away from it. The walls are free of these orbs for the first 2.8 s of the open plate or longer.
+  - Wall orbs come back into the room from both sides, always over the same places: art x 76 and 180, then 138 and 118,
+    then their rest at 200 and 56. So that they do not bounce there together with the floor orbs, the first wall shot
+    leaves 1.85 s (1.6 s) after the last floor shot, for the splitter 2.85 s (1.9 s): they come down as the last floor orb
+    bursts. A second wall shot comes two arcs later, 1.4 s (1.2 s), so all wall orbs touch the floor at the same moments.
+    A change of the flights, arcs or fuses changes these delays too (`WilyMechMouthOrbs`).
   - The way through: under an arc's middle (14 art px wide for a standing Mega Man, 20 for a crouch), or a jump over an
-    orb near the floor.
+    orb near the floor. Among wall orbs: the middle (100 to 156) while they come down at 76 and 180, then either side of it
+    (up to 94, or from 162) while they pass 118 and 138, with a hop over the skimming pieces.
   - The look is rigid (owner, 2026-12-24: "The skull balls that bounce across the room 'jiggle' too much. Remove this
     look."): once out of the slot, a ball of any kind keeps one outline, with the skull in one place in it, in the
     flight, in each bounce and at rest. It has no pulse and no squash, and it is drawn on the pixel grid of 2 game px.
@@ -643,24 +659,19 @@ stateDiagram-v2
     0.1 s after the shot; its burst hurts for 0.15 s, 13 art px around it (20 for the big one).
   - The pieces: two skim the floor to both sides for 84 art px (to jump), and two fly an arc that goes over a standing
     Mega Man and lands 62 art px out.
-  - A wall orb flies 0.8 s (0.7 s) to its wall, at Mega Man's height at the shot, kept between art y 84 and 110: so it
-    passes under a fist that has moved away. It stays on the wall and blinks for 0.45 s (0.4 s), and bursts into 2
-    pieces: one goes up the wall to the ceiling, one down it 67 art px, over a Mega Man who stands on the floor. So no
-    place on the wall above the reach of a floor orb is safe for the whole card. The way out is to drop off the wall. The
-    height of the head at a wall is free for the first 1.65 s of the open plate or longer, and again once the pieces have
-    passed.
   - "Landed" is the rest on the floor after the last arc. A landed orb bounces shots off with the shield ding, takes no
     damage and keeps its fuse (owner, 2026-12-24). In the air, and through all its bounces, shots pass through it, so that
     it never protects Wily: there it can cross the line of a wall shot, or of a needle, an axe or a moon scythe that rises
-    from the floor to the head. Shots also pass through an orb on a wall, which is at the head's height, and through the
-    pieces.
+    from the floor to the head. Shots also pass through the pieces.
   - The orbs and the pieces pass through blocks and through every fist, solid or not: a bounce never starts on a fist, and
     a fist's top is no shelter. From its first touchdown an orb draws over the fists, so that none hides it. A piece ends on
-    the floor, at a wall, under the ceiling or on a hit. The orbs run on their own clock, also in a freeze of the boss.
+    the floor, at a wall or on a hit. The orbs run on their own clock, also in a freeze of the boss.
   - The orbs share one bounce sound: at most one each 0.2 s. The big orb's thud always sounds.
   - Orbs of the last shots end after the plate has closed. The card ends, and the moved fists can return, once each orb
-    is in its last arc (`WilyMechBurstOrb.ends`, `burstOrbsBounce`): it blinks there, Mega Man sees where it bursts,
-    and it is gone in 0.8 s, before a fist is back at a wall and before the next card strikes.
+    is in its last arc and bursts within 0.8 s (`WilyMechBurstOrb.endsWithin`, `Phase3ConstVals.MOUTH_CARD_BURST_LEAD`):
+    it blinks there, Mega Man sees where it bursts, and that is before a fist is back at a wall (0.85 s or more) and
+    before the next card strikes. The orb of a taunt has 1.6 s (`TAUNT_CARD_BURST_LEAD`): the next card strikes 1.7 s after
+    its first sign at the earliest, and an idle comes before that sign.
   - At the mech's defeat an orb pops with a harmless spark and no pieces, and a piece fizzles.
 - The electric orbs (owner, 2026-12-24: "electric orbs that when they hit a surface create a huge electric pillar",
   in turn with a "volley" in the same attack; card `ELECTRIC_ORBS`, state `MOUTH_ORBS`; `WilyMechElectricOrb`,
@@ -1032,7 +1043,7 @@ stateDiagram-v2
   - A fist on the last 0.95 s of its way home, on its own side of the room (`Phase3Handler.fistCrosses`), and the hand of a
     palm that closes, before a ram of the other fist.
   - The last cube in flight (0.6 s), the last pellets (1.3 s), a lobbed orb in its last arc and the last electric pillar.
-  - The orb of a taunt ("With an orb", below), up to 1.8 s after the plate starts to close.
+  - The orb of a taunt ("With an orb", below), which bursts up to 1.6 s after the card's end.
 
   Every card but the double punch and the slam + punch starts with the fists at their moved-away places
   (`startsFromAway`), so a fist flies there from the wall or the ground (`chooseFistHomes`, `WilyMechFist.chooseHome`),
@@ -1126,6 +1137,8 @@ stateDiagram-v2
   | 1, hard | 12.0 | 1.3 s | 2.0 s | 0.7 s | 16.6 s of 60 |
   | 2, hard | 14.0 | 0.9 s | 1.2 s | 0.6 s | 18.8 s of 69 |
   | 3, hard | 16.5 | 0.5 s | 0.8 s | 0.5 s | 20.5 s of 65 |
+
+  The table is from before the slower burst orbs (2026-12-25), which make each lob card 2 to 4 s longer.
 - The sortie: the plate drops with no volley and no charge-up, and holds open; the head shakes 0.3 s on its dock, leaves
   to the side with no fist, swings down over the floor to the middle of the room and back
   (`WilyMechSortie`), redocks with a clunk and a shake, and the plate closes. Its ways out and back are curves that meet
@@ -1161,8 +1174,9 @@ stateDiagram-v2
   - With an orb (`WilyMechMouthPattern.LOB_TAUNT`; owner, 2026-12-24: phase 3 "ought to be the most difficult of all"):
     each third taunt in stage 2 and each second one in stage 3 (hard each second one and each one;
     `WilyMechHealthStage.tauntOrbInterval`) opens as for an attack, with the flash, the charge sound and the mouth glow,
-    and one lobbed orb leaves the mouth 0.4 s later. It lands on the side of the room away from Mega Man and bounces to his
-    wall in about 3 s, after the plate has shut. So the window keeps its length and its two safe hits, and the way
+    and one lobbed orb leaves the mouth 0.4 s later. It lands on the side of the room away from Mega Man and bounces
+    toward his wall in about 3.5 s, after the plate has shut. A taunt card waits for it up to 0.35 s after the plate starts
+    to close. So the window keeps its length and its two safe hits, and the way
     down is what he must watch. The taunts of stage 1 are always free.
   - With a step (`Phase3Handler.updateChainedTaunt`): a taunt that is due after a level ram, a slam + punch or a double
     punch runs inside that card. The fist that stuck in the wall holds there, and the plate drops 0.3 s after
@@ -1366,7 +1380,7 @@ stateDiagram-v2
   Hard mode is faster and adds one more ram, cube or volley, but keeps the tells. A
   head window leaves time for two hits (1.7 s or more). A mouth pattern's last shot leaves while the plate is open; lobbed
   orbs may end later. A floor orb and its pieces stay below the line of fire to the open head at the walls; only the wall
-  orbs and their pieces cross it, not in the first 1.6 s of the open plate. Every lob leaves a way through on the floor.
+  orbs cross it, not in the first 2.8 s of the open plate. Every lob leaves a way through on the floor.
   An orb bounces shots only once it rests on the floor.
 - A shield of the jaw plate or of the chin never covers the damageable box of phase 3 or a level line of fire to it, also
   while the head is off its dock.

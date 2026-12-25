@@ -21,12 +21,10 @@ object WilyMechLobs {
     private const val WALK_START_X = 26f
 
     /**
-     * The heights at which an orb meets a wall: its arc passes under a fist that has moved away (art y 63), and its pieces
-     * reach the ceiling.
+     * The heights at which an orb meets a wall: its arc passes under a fist that has moved away (art y 63).
      */
     private const val WALL_MIN_Y = 84f
     private const val WALL_MAX_Y = 110f
-    const val CEILING_Y = 16f
 
     /** How far from the big orb its two orbs land. */
     private const val SPLIT_DISTANCE = 64f

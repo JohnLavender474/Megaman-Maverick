@@ -8,7 +8,8 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
  * The other patterns lob heavy orbs that bounce across the room and burst (`WilyMechBurstOrb`, [WilyMechLobs]).
  * [LOB_PAIR]: two at once, one on Mega Man and one on the other side of the room, which cross. [LOB_WALK]: a train that
  * bounces from the side away from him to the other wall. [LOB_SPLITTER]: a big one on him that breaks into two more orbs,
- * and one more aimed orb in hard mode. Each ends with shots at both walls at once, so that nobody waits high on a wall.
+ * and one more aimed orb in hard mode. Each ends with shots at both walls at once, so that nobody waits high on a wall;
+ * these orbs rebound and bounce back into the room, once the floor orbs have burst.
  *
  * [LOB_TAUNT] is one orb to the side of the room away from Mega Man, in some of the taunts, with no shots at the walls.
  * [ELECTRIC_AND_FAN] has its own card: an electric orb (`WilyMechElectricOrb`) and a volley of the [AIMED_FAN] take turns.
@@ -75,24 +76,34 @@ class WilyMechMouthOrbs(
 
         private const val WALK_ORBS = 3
         private const val WALK_ORBS_HARD = 4
-        private const val WALK_INTERVAL = 0.3f
-        private const val WALK_INTERVAL_HARD = 0.25f
+        private const val WALK_INTERVAL = 0.42f
+        private const val WALK_INTERVAL_HARD = 0.33f
         private const val WALK_WALL_SHOTS = 1
         private const val WALK_WALL_SHOTS_HARD = 2
 
         private const val SPLITTER_ORBS = 1
         private const val SPLITTER_ORBS_HARD = 2
-        private const val SPLITTER_INTERVAL = 0.4f
+        private const val SPLITTER_INTERVAL = 0.55f
         private const val SPLITTER_WALL_SHOTS = 2
 
         private const val TAUNT_ORBS = 1
 
         /**
-         * From the last floor orb to the first shot at the walls, and between two of them. The walls come last, because a
-         * floor orb lives longer: so the card ends soon after the plate has closed.
+         * From the last floor shot to the first one at the walls: the wall orbs come down to the floor as the last floor
+         * orb bursts, so that the two kinds never bounce there together. It follows from the times of
+         * `WilyMechBurstOrbKind`: the life of that floor orb less the flight and the fall of a wall orb.
          */
-        private const val WALL_INTERVAL = 0.8f
-        private const val WALL_INTERVAL_HARD = 0.65f
+        private const val WALL_DELAY = 1.85f
+        private const val WALL_DELAY_HARD = 1.6f
+        private const val SPLITTER_WALL_DELAY = 2.85f
+        private const val SPLITTER_WALL_DELAY_HARD = 1.9f
+
+        /**
+         * Between two shots at the walls: two bounces, so that all wall orbs touch the floor at the same moments, and
+         * Mega Man has a way between their places.
+         */
+        private const val WALL_INTERVAL = 1.4f
+        private const val WALL_INTERVAL_HARD = 1.2f
     }
 
     var active = false
@@ -216,8 +227,18 @@ class WilyMechMouthOrbs(
         if (!pattern.lobs) return WilyVolleyWarmUp.LEAD + shot * shotInterval()
         val lastFloorShot = floorShotCount() - 1
         val floorTime = minOf(shot, lastFloorShot) * shotInterval()
+        val lastFloorTime = WilyVolleyWarmUp.LEAD + floorTime
+        if (shot <= lastFloorShot) return lastFloorTime
         val wallInterval = if (firesHardVersion) WALL_INTERVAL_HARD else WALL_INTERVAL
-        return WilyVolleyWarmUp.LEAD + floorTime + maxOf(shot - lastFloorShot, 0) * wallInterval
+        return lastFloorTime + wallDelay() + (shot - lastFloorShot - 1) * wallInterval
+    }
+
+    private fun wallDelay() = when {
+        pattern == WilyMechMouthPattern.LOB_SPLITTER ->
+            if (firesHardVersion) SPLITTER_WALL_DELAY_HARD else SPLITTER_WALL_DELAY
+
+        firesHardVersion -> WALL_DELAY_HARD
+        else -> WALL_DELAY
     }
 
     private fun shotInterval() = when (pattern) {

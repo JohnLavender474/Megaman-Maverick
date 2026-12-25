@@ -6564,6 +6564,18 @@ class WilyFinalBoss(services: MegaServices) :
         const val CROSSING_DONE_DUR = 0.95f
 
         /**
+         * A mouth card can end once each lobbed orb bursts within this many seconds: a fist takes at least 0.85 s back
+         * to its wall.
+         */
+        const val MOUTH_CARD_BURST_LEAD = 0.8f
+
+        /**
+         * As [MOUTH_CARD_BURST_LEAD], for the orb of a taunt: the next card strikes 1.9 s after the taunt at the
+         * earliest, or 1.8 s in hard mode.
+         */
+        const val TAUNT_CARD_BURST_LEAD = 1.6f
+
+        /**
          * The art px between Mega Man and the launch place of the only fist within which a ram becomes a slam:
          * closer, the fist would line up on top of him.
          */
@@ -8024,12 +8036,13 @@ class WilyFinalBoss(services: MegaServices) :
         )
 
         /**
-         * Returns true when the plate closes and each lobbed orb is in its last arc, or gone: he sees where it bursts,
-         * and it bursts before the next card strikes or a fist is back at a wall. The last electric pillar burns by
-         * then: only a card that keeps both fists away starts while it does ([nextCardReady]).
+         * Returns true when the plate closes and each lobbed orb is in its last arc and about to burst, or gone: he
+         * sees where it bursts, and it bursts before the next card strikes or a fist is back at a wall. The last electric
+         * pillar burns by then: only a card that keeps both fists away starts while it does ([nextCardReady]).
          */
         private fun updateMouthCard(delta: Float) =
-            updateOpenPlate(delta) && !burstOrbsBounce() && !electricOrbsCome()
+            updateOpenPlate(delta) && !burstOrbsOutlast(Phase3ConstVals.MOUTH_CARD_BURST_LEAD) &&
+                !electricOrbsCome()
 
         /** True while an electric orb flies, or the line of its pillar still warns. */
         private fun electricOrbsCome(): Boolean {
@@ -8061,11 +8074,12 @@ class WilyFinalBoss(services: MegaServices) :
         private fun plateCloses() =
             jawPlate.phase == WilyMechJawPlatePhase.CLOSE || jawPlate.phase == WilyMechJawPlatePhase.CLOSED
 
-        private fun burstOrbsBounce(): Boolean {
+        /** True while a lobbed orb needs more than [seconds] to its burst. */
+        private fun burstOrbsOutlast(seconds: Float): Boolean {
             val orbs = MegaGameEntities.getOfTag(WilyMechBurstOrb.TAG).orderedItems()
             for (i in 0 until orbs.size) {
                 val orb = orbs[i] as WilyMechBurstOrb
-                if (orb.existenceState.liveAfterUpdate && !orb.ends) return true
+                if (orb.existenceState.liveAfterUpdate && !orb.endsWithin(seconds)) return true
             }
             return false
         }
@@ -8207,7 +8221,7 @@ class WilyFinalBoss(services: MegaServices) :
             )
         }
 
-        /** One orb at each wall, at Mega Man's height at the shot ([WilyMechLobs.wallY]). */
+        /** One orb at each wall, at Mega Man's height at the shot ([WilyMechLobs.wallY]); both rebound. */
         private fun lobMouthOrbsAtWalls() {
             val artY = WilyMechLobs.wallY(
                 WilyMechFistMotion.toArtY(
@@ -8262,6 +8276,7 @@ class WilyFinalBoss(services: MegaServices) :
                     ConstKeys.TYPE pairTo kind,
                     ConstKeys.POSITION pairTo mouthCenter(GameObjectPools.fetch(Vector2::class)),
                     ConstKeys.TARGET pairTo target,
+                    ConstKeys.GROUND pairTo WilyCapsuleWalkGait.baseFloorY(groundBlocks),
                     ConstKeys.RIGHT pairTo bouncesRight,
                     ConstKeys.ROOM pairTo room,
                     ConstKeys.CULL_OUT_OF_BOUNDS pairTo false
@@ -8470,8 +8485,9 @@ class WilyFinalBoss(services: MegaServices) :
             return true
         }
 
-        /** Returns true when the plate closes. */
-        private fun updateTauntCard(delta: Float) = updateOpenPlate(delta)
+        /** Returns true when the plate closes and the lobbed orb, if any, bursts before the next card strikes. */
+        private fun updateTauntCard(delta: Float) =
+            updateOpenPlate(delta) && !burstOrbsOutlast(Phase3ConstVals.TAUNT_CARD_BURST_LEAD)
 
         /**
          * With a lobbed orb the plate opens with the flash and the sound of an attack. The window is the same: the orb

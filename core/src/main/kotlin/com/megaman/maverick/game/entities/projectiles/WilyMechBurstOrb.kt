@@ -50,10 +50,12 @@ import kotlin.math.round
 
 /**
  * [LOBBED] comes out of the mouth, bounces and bursts into pieces. [BIG] bursts into two [SPLIT] orbs, which bounce on and
- * burst into pieces. [WALL] flies to a wall, stays on it for its fuse and bursts into pieces along the wall.
+ * burst into pieces. [WALL] meets a wall first: it rebounds, falls to the floor and bounces on into the room.
  *
  * Lengths are art px, times are seconds; [rise] is how far the first arc goes over its start. After it come [bounces]
- * equal arcs, each [bounceLength] long and [bounceHeight] high.
+ * arcs of [bounceDuration], each [bounceLength] long and [bounceHeight] high; the first one of a [WALL] orb is its fall
+ * off the wall, which is higher. Every medium orb makes 3 arcs between its first touch and its rest: those of a [SPLIT]
+ * orb start with its leap out of the big one.
  */
 enum class WilyMechBurstOrbKind(
     val size: Size,
@@ -83,13 +85,13 @@ enum class WilyMechBurstOrbKind(
         hitRadius = 8f,
         burstRadius = 13f,
         rise = 16f,
-        flightDuration = 0.9f,
-        flightDurationHard = 0.8f,
-        bounces = 4,
+        flightDuration = 1.15f,
+        flightDurationHard = 1f,
+        bounces = 3,
         bounceLength = 62f,
         bounceHeight = 48f,
-        bounceDuration = 0.5f,
-        bounceDurationHard = 0.45f,
+        bounceDuration = 0.7f,
+        bounceDurationHard = 0.6f,
         fuse = 0.3f,
         fuseHard = 0.25f
     ),
@@ -102,13 +104,13 @@ enum class WilyMechBurstOrbKind(
         hitRadius = 8f,
         burstRadius = 13f,
         rise = 34f,
-        flightDuration = 0.5f,
-        flightDurationHard = 0.45f,
+        flightDuration = 0.7f,
+        flightDurationHard = 0.6f,
         bounces = 2,
         bounceLength = 62f,
         bounceHeight = 48f,
-        bounceDuration = 0.5f,
-        bounceDurationHard = 0.45f,
+        bounceDuration = 0.7f,
+        bounceDurationHard = 0.6f,
         fuse = 0.2f,
         fuseHard = 0.2f
     ),
@@ -121,13 +123,13 @@ enum class WilyMechBurstOrbKind(
         hitRadius = 13f,
         burstRadius = 20f,
         rise = 16f,
-        flightDuration = 0.9f,
-        flightDurationHard = 0.8f,
+        flightDuration = 1.15f,
+        flightDurationHard = 1f,
         bounces = 1,
         bounceLength = 80f,
         bounceHeight = 56f,
-        bounceDuration = 0.6f,
-        bounceDurationHard = 0.5f,
+        bounceDuration = 0.84f,
+        bounceDurationHard = 0.7f,
         fuse = 0.25f,
         fuseHard = 0.2f
     ),
@@ -140,32 +142,31 @@ enum class WilyMechBurstOrbKind(
         hitRadius = 8f,
         burstRadius = 13f,
         rise = 22f,
-        flightDuration = 0.8f,
-        flightDurationHard = 0.7f,
-        bounces = 0,
-        bounceLength = 0f,
-        bounceHeight = 0f,
-        bounceDuration = 0f,
-        bounceDurationHard = 0f,
-        fuse = 0.45f,
-        fuseHard = 0.4f
+        flightDuration = 1f,
+        flightDurationHard = 0.88f,
+        bounces = 3,
+        bounceLength = 62f,
+        bounceHeight = 48f,
+        bounceDuration = 0.7f,
+        bounceDurationHard = 0.6f,
+        fuse = 0.3f,
+        fuseHard = 0.25f
     )
 }
 
-/** [FLYING] lasts through every bounce; [LANDED] is the rest after the last one, on the floor or a wall. */
+/** [FLYING] lasts through every bounce; [LANDED] is the rest on the floor after the last one. */
 enum class WilyMechBurstOrbState { FLYING, LANDED, BURSTING, POPPING }
 
 /**
- * A heavy orb that the phase 3 mech lobs out of its mouth. It comes down on the floor at [ConstKeys.TARGET], bounces on
- * from there in equal arcs and off the walls, blinks in its last arc and for its fuse where it lands, and bursts: two pieces
+ * A heavy orb that the phase 3 mech lobs out of its mouth. It flies to [ConstKeys.TARGET] on the floor or a wall,
+ * bounces on from there and off the walls, blinks in its last arc and for its fuse where it lands, and bursts: two pieces
  * skim the floor to both sides, two fly out in an arc over them ([WilyMechBurstPiece]). A [WilyMechBurstOrbKind.BIG] one
- * breaks into two more orbs instead, and the pieces of a [WilyMechBurstOrbKind.WALL] one go up and down its wall.
+ * breaks into two more orbs instead.
  *
  * It runs on its own clock from its spawn, so it always ends, and it moves by that clock: it passes through blocks, a
- * solid fist too, and touches down where its arc ends. It is iron: one that has landed on the floor bounces shots off
+ * solid fist too, and touches down where its arc ends. It is iron: one that rests on the floor bounces shots off
  * (owner, 2026-12-24) and takes no damage. Shots pass through it while it flies and bounces, where it can cross a line of
- * fire to the open head, also that of a needle, an axe or a moon scythe that rises from the floor; and always through one
- * at a wall, which is at the height of that head.
+ * fire to the open head, also that of a needle, an axe or a moon scythe that rises from the floor.
  */
 class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
 
@@ -185,10 +186,12 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         private const val SKIM_SPEED = 112f
         private const val SKIM_DUR = 0.75f
         private const val SKIM_HEIGHT = 5f
-        private const val WALL_DOWN_DUR = 0.6f
         private const val ARC_DISTANCE = 62f
         private const val ARC_RISE = 46f
         private const val ARC_DUR = 0.95f
+
+        /** How far an orb goes over the place of its wall hit before it falls, in art px. */
+        private const val WALL_REBOUND_RISE = 8f
 
         private const val SHAKE_DUR = 0.1f
         private const val SHAKE_INTERVAL = 0.05f
@@ -226,10 +229,6 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
     var state = WilyMechBurstOrbState.FLYING
         private set
 
-    /** True from the last arc on, which it shows by its blink; never for a big one, whose two orbs still come. */
-    val ends: Boolean
-        get() = kind != WilyMechBurstOrbKind.BIG && (state != WilyMechBurstOrbState.FLYING || bouncesLeft == 0)
-
     private val hurts: Boolean
         get() = when (state) {
             WilyMechBurstOrbState.FLYING -> stateTime >= EMERGE_DUR
@@ -242,6 +241,7 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
     private val landing = Vector2()
     private val launch = Vector2()
     private val room = GameRectangle()
+    private var floorY = 0f
     private var gravity = 0f
     private var arcDuration = 0f
     private var arcTime = 0f
@@ -295,8 +295,8 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
 
     /**
      * @param spawnProps [ConstKeys.OWNER] the boss, [ConstKeys.TYPE] the [WilyMechBurstOrbKind], [ConstKeys.POSITION]
-     * the center, [ConstKeys.TARGET] the center at the first touchdown, [ConstKeys.RIGHT] true when it bounces on to the
-     * right, [ConstKeys.ROOM].
+     * the center, [ConstKeys.TARGET] the center at the first touch of the floor or a wall, [ConstKeys.GROUND] the y of
+     * the floor, [ConstKeys.RIGHT] true when it bounces on to the right, [ConstKeys.ROOM].
      */
     override fun onSpawn(spawnProps: Properties) {
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
@@ -305,6 +305,7 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         size = kind.size
         room.set(spawnProps.get(ConstKeys.ROOM, GameRectangle::class)!!)
         landing.set(spawnProps.get(ConstKeys.TARGET, Vector2::class)!!)
+        floorY = spawnProps.get(ConstKeys.GROUND, Float::class)!!
         val start = spawnProps.get(ConstKeys.POSITION, Vector2::class)!!
         bounceSign = if (spawnProps.get(ConstKeys.RIGHT, Boolean::class)!!) 1f else -1f
         bouncesLeft = kind.bounces
@@ -323,6 +324,18 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         body.setCenter(start)
         body.physics.velocity.set(launch)
         enterState(WilyMechBurstOrbState.FLYING)
+    }
+
+    /**
+     * True when it bursts within [seconds], or has burst; never for a big one, whose two orbs still come. Its pieces fly
+     * on after the burst.
+     */
+    fun endsWithin(seconds: Float) = kind != WilyMechBurstOrbKind.BIG && timeToBurst() <= seconds
+
+    private fun timeToBurst() = when (state) {
+        WilyMechBurstOrbState.FLYING -> arcDuration - arcTime + bouncesLeft * bounceDuration() + fuse()
+        WilyMechBurstOrbState.LANDED -> fuse() - stateTime
+        WilyMechBurstOrbState.BURSTING, WilyMechBurstOrbState.POPPING -> 0f
     }
 
     override fun canDamage(damageable: IDamageableEntity) = hurts && super.canDamage(damageable)
@@ -362,6 +375,9 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
 
     private fun fuse() = if (services.gameState.hardMode) kind.fuseHard else kind.fuse
 
+    private fun bounceDuration() =
+        if (services.gameState.hardMode) kind.bounceDurationHard else kind.bounceDuration
+
     /** The end of an arc: the next bounce, or the rest once none is left. */
     private fun touchDown() {
         GameLogger.debug(TAG, "touchDown(): kind=$kind, landing=$landing, bouncesLeft=$bouncesLeft")
@@ -377,21 +393,26 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         }
     }
 
-    /** From [landing] to the next one; past a wall, that is where the reflected arc comes down. */
+    /**
+     * From [landing] to the next one on the floor; past a wall, that is where the reflected arc comes down. From a wall
+     * hit the orb falls to the floor in the time of a bounce.
+     */
     private fun startBounce() {
         val px = ConstVals.GAME_PX_PER_NES_PX
+        val leavesWall = kind == WilyMechBurstOrbKind.WALL && bouncesLeft == kind.bounces
+        val floorCenterY = floorY + kind.radius * px
         bouncesLeft--
         arcTime = 0f
-        arcDuration = if (services.gameState.hardMode) kind.bounceDurationHard else kind.bounceDuration
+        arcDuration = bounceDuration()
         gravity = WilyMechLobs.arc(
             dx = bounceSign * kind.bounceLength * px,
-            dy = 0f,
-            rise = kind.bounceHeight * px,
+            dy = floorCenterY - landing.y,
+            rise = (if (leavesWall) WALL_REBOUND_RISE else kind.bounceHeight) * px,
             duration = arcDuration,
             velocity = launch
         )
         val unreflectedX = landing.x + launch.x * arcDuration
-        landing.x = reflectedX(unreflectedX)
+        landing.set(reflectedX(unreflectedX), floorCenterY)
         if (landing.x != unreflectedX) bounceSign = -bounceSign
     }
 
@@ -438,17 +459,11 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
             return
         }
         requestToPlaySound(SoundAsset.WILY_LOB_BURST_SOUND, false)
-        if (kind == WilyMechBurstOrbKind.WALL) {
-            spawnWallPieces()
-            return
-        }
         spawnSkimPiece(side = -1f)
         spawnSkimPiece(side = 1f)
         spawnArcPiece(side = -1f)
         spawnArcPiece(side = 1f)
     }
-
-    private fun floorY() = landing.y - kind.radius * ConstVals.GAME_PX_PER_NES_PX
 
     private fun spawnSplitOrb(second: Boolean) {
         val split = WilyMechBurstOrbKind.SPLIT
@@ -469,8 +484,9 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
                 ConstKeys.POSITION pairTo landing,
                 ConstKeys.TARGET pairTo GameObjectPools.fetch(Vector2::class).set(
                     splitX,
-                    floorY() + split.radius * px
+                    floorY + split.radius * px
                 ),
+                ConstKeys.GROUND pairTo floorY,
                 ConstKeys.RIGHT pairTo (splitX > landing.x),
                 ConstKeys.ROOM pairTo room,
                 ConstKeys.CULL_OUT_OF_BOUNDS pairTo false
@@ -482,36 +498,10 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
     private fun spawnSkimPiece(side: Float) {
         val px = ConstVals.GAME_PX_PER_NES_PX
         spawnPiece(
-            position = GameObjectPools.fetch(Vector2::class).set(landing.x, floorY() + SKIM_HEIGHT * px),
+            position = GameObjectPools.fetch(Vector2::class).set(landing.x, floorY + SKIM_HEIGHT * px),
             velocity = GameObjectPools.fetch(Vector2::class).set(side * SKIM_SPEED * px, 0f),
             gravity = 0f,
             duration = SKIM_DUR
-        )
-    }
-
-    /** Along the wall: one piece to the ceiling, one down until it is over a Mega Man who stands on the floor. */
-    private fun spawnWallPieces() {
-        val px = ConstVals.GAME_PX_PER_NES_PX
-        val left = landing.x < room.getX() + room.getWidth() / 2f
-        val artX = WilyMechLobs.wallX(
-            left = left,
-            radius = SKIM_HEIGHT
-        )
-        val artY = WilyMechFistMotion.toArtY(
-            room = room,
-            gameY = landing.y
-        )
-        spawnPiece(
-            position = GameObjectPools.fetch(Vector2::class).set(room.getX() + artX * px, landing.y),
-            velocity = GameObjectPools.fetch(Vector2::class).set(0f, SKIM_SPEED * px),
-            gravity = 0f,
-            duration = (artY - WilyMechBurstPiece.RADIUS - WilyMechLobs.CEILING_Y) / SKIM_SPEED
-        )
-        spawnPiece(
-            position = GameObjectPools.fetch(Vector2::class).set(room.getX() + artX * px, landing.y),
-            velocity = GameObjectPools.fetch(Vector2::class).set(0f, -SKIM_SPEED * px),
-            gravity = 0f,
-            duration = WALL_DOWN_DUR
         )
     }
 
@@ -578,7 +568,7 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
             (shield.rawShape as GameCircle).setRadius(body.getWidth() / 2f)
             projectile.setActive(hurts)
             damager.setActive(hurts)
-            shield.setActive(state == WilyMechBurstOrbState.LANDED && kind != WilyMechBurstOrbKind.WALL)
+            shield.setActive(state == WilyMechBurstOrbState.LANDED)
         }
         addComponent(
             DrawableShapesComponent(
