@@ -98,6 +98,7 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleSlings
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleStations
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleTells
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleWalkGait
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleWalkSpot
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyHullAlpha
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyLazorVolley
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlayerSilhouette
@@ -4444,19 +4445,24 @@ class WilyFinalBoss(services: MegaServices) :
         const val COLLAPSE_HULL_HEIGHT = 4f
         const val COLLAPSE_RECOVER_RISE = 2f
 
-        // The claw walk. The tell of each step (a still hang over Mega Man, then two chops) and the stamp speed are
-        // the same in both modes; hard mode lifts the feet and shifts the hull faster
-        const val WALK_STEPS = 4
+        // The claw walk. The tell of each step (a still hang by Mega Man, then two chops) and the stamp speed are the
+        // same in both modes; hard mode moves the lifted claw and shifts the hull faster. The next claw lifts while the
+        // hull still shifts
+        const val WALK_STEPS = 5
         const val WALK_DESCEND_DURATION = 0.6f
         const val WALK_DESCEND_DURATION_HARD = 0.45f
-        const val WALK_PLANT_SPEED = 12f
-        const val WALK_LIFT_SPEED = 10f
-        const val WALK_LIFT_SPEED_HARD = 13f
+        const val WALK_PLANT_SPEED = 14f
+        const val WALK_LIFT_SPEED = 12f
+        const val WALK_LIFT_SPEED_HARD = 18f
+
+        /** A lifted claw follows Mega Man for this long at most; then it goes on to the last place it had for him. */
+        const val WALK_TRACK_DURATION = 0.6f
+        const val WALK_TRACK_DURATION_HARD = 0.5f
         const val WALK_HANG_DURATION = 0.3f
         const val WALK_CHOP_DURATION = 0.4f
         const val WALK_STAMP_SPEED = 16f
-        const val WALK_SHIFT_DURATION = 0.5f
-        const val WALK_SHIFT_DURATION_HARD = 0.35f
+        const val WALK_SHIFT_DURATION = 0.6f
+        const val WALK_SHIFT_DURATION_HARD = 0.45f
 
         /** A lifted claw that is this close to its moving target (tiles) locks there and hangs. */
         const val WALK_HANG_LOCK_DISTANCE = 0.25f
@@ -4633,10 +4639,9 @@ class WilyFinalBoss(services: MegaServices) :
         private var walkPhase = WalkPhase.DESCEND
         private var walkStepsLeft = 0
         private var walkStepsLeftFoot = true
-        private var walkStartX = 0f
-        private var walkFloorY = 0f
-        private var walkStepFloorY = 0f
-        private val walkHang = Vector2()
+        private val walkLeftFoot = WilyCapsuleWalkSpot()
+        private val walkRightFoot = WilyCapsuleWalkSpot()
+        private val walkStep = WilyCapsuleWalkSpot()
         private val walkTimer = Timer()
         private var leftWasPlanted = false
         private var rightWasPlanted = false
@@ -5152,24 +5157,36 @@ class WilyFinalBoss(services: MegaServices) :
         }
 
         /**
-         * Starts the walk: the hull drops to the walk height over a start point that keeps both feet clear of Mega
-         * Man, and both claws plant there. The first step is the foot on Mega Man's side.
+         * Starts the walk: the hull drops to the walk height at the middle of the start feet, as both claws shoot out to
+         * the side walls and plant there; a claw with Mega Man at its wall plants on the floor, clear of him. The first
+         * step is the foot on Mega Man's side.
          */
         private fun beginWalk() {
             walkPhase = WalkPhase.DESCEND
             walkStepsLeft = Phase2ConstVals.WALK_STEPS
-            walkFloorY = WilyCapsuleWalkGait.baseFloorY(groundBlocks)
-            val megamanX = targetPlayer.body.getCenter().x
-            val hullX = WilyCapsuleWalkGait.startHullX(
-                megamanX = megamanX,
-                currentX = hullMotion.anchor.x,
-                room = room
+            targetPlayer.body.getBounds(megamanBox)
+            WilyCapsuleWalkGait.startSpot(
+                leftFoot = true,
+                megaman = megamanBox,
+                grounds = groundBlocks,
+                room = room,
+                out = walkLeftFoot
             )
-            walkStartX = hullX
-            walkStepsLeftFoot = megamanX < hullX
+            WilyCapsuleWalkGait.startSpot(
+                leftFoot = false,
+                megaman = megamanBox,
+                grounds = groundBlocks,
+                room = room,
+                out = walkRightFoot
+            )
+            walkStepsLeftFoot = targetPlayer.body.getCenter().x < room.getX() + room.getWidth() / 2f
+            val hullHeight = if (hasBottomBarrel()) WilyCapsuleWalkGait.HULL_HEIGHT_OVER_BARREL
+            else WilyCapsuleWalkGait.HULL_HEIGHT
             hullMotion.startHop(
-                to = GameObjectPools.fetch(Vector2::class)
-                    .set(hullX, walkFloorY + WilyCapsuleWalkGait.HULL_HEIGHT * ConstVals.PPM),
+                to = GameObjectPools.fetch(Vector2::class).set(
+                    WilyCapsuleWalkGait.hullX(left = walkLeftFoot, right = walkRightFoot, room = room),
+                    WilyCapsuleWalkGait.baseFloorY(groundBlocks) + hullHeight * ConstVals.PPM
+                ),
                 duration = if (services.gameState.hardMode) Phase2ConstVals.WALK_DESCEND_DURATION_HARD
                 else Phase2ConstVals.WALK_DESCEND_DURATION
             )
@@ -5178,11 +5195,17 @@ class WilyFinalBoss(services: MegaServices) :
 
         /** Plants each start foot whose claw is free; a claw that still returns from an attack plants once idle. */
         private fun plantStartFeet() {
-            val half = WilyCapsuleWalkGait.START_FOOT_GAP / 2f * ConstVals.PPM
-            val left = leftTentacle!!
-            val right = rightTentacle!!
-            if (!left.holding && left.isIdle()) plantFoot(left, walkStartX - half, Phase2ConstVals.WALK_PLANT_SPEED)
-            if (!right.holding && right.isIdle()) plantFoot(right, walkStartX + half, Phase2ConstVals.WALK_PLANT_SPEED)
+            plantStartFoot(claw = leftTentacle!!, spot = walkLeftFoot)
+            plantStartFoot(claw = rightTentacle!!, spot = walkRightFoot)
+        }
+
+        private fun plantStartFoot(claw: WilyCapsuleTentacle, spot: WilyCapsuleWalkSpot) {
+            if (claw.holding || !claw.isIdle()) return
+            if (spot.onWall) claw.shootAndPlant(
+                target = spot.plant,
+                direction = spot.direction,
+                speed = Phase2ConstVals.WALK_PLANT_SPEED
+            ) else plantFoot(claw = claw, x = spot.plant.x, speed = Phase2ConstVals.WALK_PLANT_SPEED)
         }
 
         private fun plantFoot(claw: WilyCapsuleTentacle, x: Float, speed: Float) {
@@ -5203,50 +5226,41 @@ class WilyFinalBoss(services: MegaServices) :
         private fun walkLiftSpeed() =
             if (services.gameState.hardMode) Phase2ConstVals.WALK_LIFT_SPEED_HARD else Phase2ConstVals.WALK_LIFT_SPEED
 
-        /** The stepping claw rises straight up from its plant to the hang height, so it never sweeps low. */
+        private fun walkStepper() = if (walkStepsLeftFoot) leftTentacle!! else rightTentacle!!
+
+        private fun walkStepperFoot() = if (walkStepsLeftFoot) walkLeftFoot else walkRightFoot
+
+        /** The stepping claw first goes straight away from its surface to its hang there, so it never sweeps low. */
         private fun startRaise() {
-            val stepper = if (walkStepsLeftFoot) leftTentacle!! else rightTentacle!!
-            val foot = stepper.getTarget(GameObjectPools.fetch(Vector2::class))!!
-            walkHang.set(foot.x, stepper.floorContactY + WilyCapsuleWalkGait.HANG_HEIGHT * ConstVals.PPM)
-            stepper.reachAndHold(target = walkHang, speed = walkLiftSpeed())
+            walkStepper().reachAndHold(target = walkStepperFoot().hang, speed = walkLiftSpeed())
             requestToPlaySound(SoundAsset.CAPSULE_WALK_RAISE_SOUND, false)
             walkPhase = WalkPhase.RAISE
         }
 
         /**
-         * One step at a time: the stepping claw rises, then tracks Mega Man at the hang height until it hangs over him;
-         * there it holds still, chops twice and stamps down where it hung; then the hull shifts over the middle of the
-         * feet.
+         * One step at a time: the stepping claw lifts, then follows Mega Man at the hang height, or out from the wall
+         * that he is at, until it hangs by him; there it holds still, chops twice and stamps on the surface where it hung.
+         * Then the hull shifts over the middle of the feet while the other claw lifts. After the last stamp the claws hold
+         * on until the hull is there.
          */
         private fun updateWalk(phase2StateMachine: StateMachine<WilyPhase2State>, delta: Float) {
-            val stepper = if (walkStepsLeftFoot) leftTentacle!! else rightTentacle!!
+            val stepper = walkStepper()
             when (walkPhase) {
                 WalkPhase.DESCEND -> {
                     plantStartFeet()
                     if (!hullMotion.hopping && leftTentacle!!.planted && rightTentacle!!.planted) startRaise()
                 }
 
-                WalkPhase.RAISE -> if (stepper.holdReached) walkPhase = WalkPhase.LIFT
-
-                WalkPhase.LIFT -> {
-                    val planted = if (walkStepsLeftFoot) rightTentacle!! else leftTentacle!!
-                    val x = WilyCapsuleWalkGait.stepTargetX(
-                        otherFootX = planted.getTarget(GameObjectPools.fetch(Vector2::class))!!.x,
-                        stepsLeftFoot = walkStepsLeftFoot,
-                        megamanX = targetPlayer.body.getCenter().x,
-                        room = room
+                WalkPhase.RAISE -> if (stepper.holdReached) {
+                    walkPhase = WalkPhase.LIFT
+                    walkStep.set(walkStepperFoot())
+                    walkTimer.resetDuration(
+                        if (services.gameState.hardMode) Phase2ConstVals.WALK_TRACK_DURATION_HARD
+                        else Phase2ConstVals.WALK_TRACK_DURATION
                     )
-                    walkStepFloorY = WilyCapsuleWalkGait.floorTopAt(x, groundBlocks)
-                    walkHang.set(x, walkStepFloorY + WilyCapsuleWalkGait.HANG_HEIGHT * ConstVals.PPM)
-                    val tip = stepper.getTarget(GameObjectPools.fetch(Vector2::class))!!
-                    val lockDistance = Phase2ConstVals.WALK_HANG_LOCK_DISTANCE * ConstVals.PPM
-                    if (stepper.holdReached && tip.dst(walkHang) <= lockDistance) {
-                        walkHang.set(tip)
-                        walkStepFloorY = WilyCapsuleWalkGait.floorTopAt(tip.x, groundBlocks)
-                        walkPhase = WalkPhase.HANG
-                        walkTimer.resetDuration(Phase2ConstVals.WALK_HANG_DURATION)
-                    } else stepper.reachAndHold(target = walkHang, speed = walkLiftSpeed())
                 }
+
+                WalkPhase.LIFT -> followWithLiftedClaw(stepper = stepper, delta = delta)
 
                 WalkPhase.HANG -> {
                     walkTimer.update(delta)
@@ -5262,28 +5276,29 @@ class WilyFinalBoss(services: MegaServices) :
                     if (!walkTimer.isFinished()) return
                     walkPhase = WalkPhase.STAMP
                     stepper.chomping = false
-                    plantFoot(stepper, walkHang.x, Phase2ConstVals.WALK_STAMP_SPEED)
-                }
-
-                WalkPhase.STAMP -> if (stepper.planted) {
-                    walkPhase = WalkPhase.SHIFT
-                    val leftX = leftTentacle!!.getTarget(GameObjectPools.fetch(Vector2::class))!!.x
-                    val rightX = rightTentacle!!.getTarget(GameObjectPools.fetch(Vector2::class))!!.x
-                    hullMotion.startHop(
-                        to = GameObjectPools.fetch(Vector2::class).set((leftX + rightX) / 2f, hullMotion.anchor.y),
-                        duration = if (services.gameState.hardMode) Phase2ConstVals.WALK_SHIFT_DURATION_HARD
-                        else Phase2ConstVals.WALK_SHIFT_DURATION
+                    if (walkStep.onWall) stepper.plantOnWall(
+                        target = walkStep.plant,
+                        direction = walkStep.direction,
+                        speed = Phase2ConstVals.WALK_STAMP_SPEED
+                    ) else plantFoot(
+                        claw = stepper,
+                        x = walkStep.plant.x,
+                        speed = Phase2ConstVals.WALK_STAMP_SPEED
                     )
                 }
 
-                WalkPhase.SHIFT -> {
-                    if (hullMotion.hopping) return
+                WalkPhase.STAMP -> if (stepper.planted) {
+                    walkStepperFoot().set(walkStep)
+                    shiftWalkHull(WilyCapsuleWalkGait.hullX(left = walkLeftFoot, right = walkRightFoot, room = room))
                     walkStepsLeft--
                     if (walkStepsLeft > 0) {
                         walkStepsLeftFoot = !walkStepsLeftFoot
                         startRaise()
-                        return
-                    }
+                    } else walkPhase = WalkPhase.SHIFT
+                }
+
+                WalkPhase.SHIFT -> {
+                    if (hullMotion.hopping) return
                     leftTentacle!!.releaseHold()
                     rightTentacle!!.releaseHold()
                     poseClawsAtRest(body.getCenter())
@@ -5292,7 +5307,63 @@ class WilyFinalBoss(services: MegaServices) :
             }
         }
 
-        /** Stamps and shakes the room when a walking claw plants on the floor. */
+        /** Follows Mega Man with the lifted claw until it hangs by him; before a wall stamp the hull then leans back. */
+        private fun followWithLiftedClaw(stepper: WilyCapsuleTentacle, delta: Float) {
+            val wasOnWall = walkStep.onWall
+            if (!walkTimer.isFinished()) {
+                walkTimer.update(delta)
+                WilyCapsuleWalkGait.stepSpot(
+                    leftFoot = walkStepsLeftFoot,
+                    other = if (walkStepsLeftFoot) walkRightFoot else walkLeftFoot,
+                    last = walkStepsLeft == 1,
+                    megaman = targetPlayer.body.getBounds(megamanBox),
+                    grounds = groundBlocks,
+                    room = room,
+                    out = walkStep
+                )
+            }
+            val tip = stepper.getTarget(GameObjectPools.fetch(Vector2::class))!!
+            val lockDistance = Phase2ConstVals.WALK_HANG_LOCK_DISTANCE * ConstVals.PPM
+            if (!stepper.holdReached || tip.dst(walkStep.hang) > lockDistance) {
+                stepper.reachAndHold(
+                    target = walkStep.hang,
+                    speed = walkLiftSpeed(),
+                    turnsInPlace = walkStep.onWall != wasOnWall
+                )
+                return
+            }
+            if (walkStep.onWall) {
+                WilyCapsuleWalkGait.wallSpot(
+                    leftWall = walkStepsLeftFoot,
+                    y = tip.y,
+                    grounds = groundBlocks,
+                    room = room,
+                    out = walkStep
+                )
+                shiftWalkHull(
+                    WilyCapsuleWalkGait.leanBackX(
+                        leftWall = walkStepsLeftFoot,
+                        hullX = hullMotion.anchor.x,
+                        room = room
+                    )
+                )
+            } else WilyCapsuleWalkGait.floorSpot(
+                x = tip.x,
+                grounds = groundBlocks,
+                room = room,
+                out = walkStep
+            )
+            walkPhase = WalkPhase.HANG
+            walkTimer.resetDuration(Phase2ConstVals.WALK_HANG_DURATION)
+        }
+
+        private fun shiftWalkHull(x: Float) = hullMotion.startHop(
+            to = GameObjectPools.fetch(Vector2::class).set(x, hullMotion.anchor.y),
+            duration = if (services.gameState.hardMode) Phase2ConstVals.WALK_SHIFT_DURATION_HARD
+            else Phase2ConstVals.WALK_SHIFT_DURATION
+        )
+
+        /** Stamps and shakes the room when a claw plants, on the floor or on a wall. */
         private fun updatePlantedFeet() {
             val leftPlanted = leftTentacle?.planted == true
             val rightPlanted = rightTentacle?.planted == true
@@ -5409,10 +5480,9 @@ class WilyFinalBoss(services: MegaServices) :
             walkPhase = WalkPhase.DESCEND
             walkStepsLeft = 0
             walkStepsLeftFoot = true
-            walkStartX = 0f
-            walkFloorY = 0f
-            walkStepFloorY = 0f
-            walkHang.setZero()
+            walkLeftFoot.reset()
+            walkRightFoot.reset()
+            walkStep.reset()
             walkTimer.setToEnd()
             leftWasPlanted = false
             rightWasPlanted = false

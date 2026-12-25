@@ -117,8 +117,8 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         private const val REST_TURN_COS = 0.17f
 
         /**
-         * A plant ends with a straight approach down of up to this length (tiles): a walking foot lifts back along it to
-         * the walk's hang height (`WilyCapsuleWalkGait.HANG_HEIGHT - PLANT_HEIGHT`).
+         * A plant ends with a straight approach to its surface of up to this length (tiles): a walking foot
+         * lifts back along it to the walk's hang height (`WilyCapsuleWalkGait.HANG_HEIGHT - PLANT_HEIGHT`).
          */
         private const val PLANT_APPROACH = 2.5f
 
@@ -279,7 +279,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     var floorContactTime = 0f
         private set
 
-    /** The floor top under the claw, stuck or planted. */
+    /** The floor top under the claw, stuck or planted as a foot on the floor. */
     var floorContactY = 0f
         private set
 
@@ -522,9 +522,11 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     /**
      * Moves the tip to [target] at [speed] (tiles per second) and holds it there until [releaseHold]. A call while a
      * held move runs or holds moves it on to the new target, so a caller can track a point each frame.
+     *
+     * @param turnsInPlace for a target that jumps while the tip moves: a tip that turns back in an arc would dip low.
      */
-    fun reachAndHold(target: Vector2, speed: Float) {
-        if (!startHold(target = target, speed = speed, plants = false)) return
+    fun reachAndHold(target: Vector2, speed: Float, turnsInPlace: Boolean = false) {
+        if (!startHold(target = target, speed = speed, plants = false, turnsInPlace = turnsInPlace)) return
         planted = false
     }
 
@@ -533,10 +535,17 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
      * [floorY] ([planted]) until [releaseHold].
      */
     fun plant(target: Vector2, floorY: Float, speed: Float) {
+        plantDirection.set(0f, -1f)
         if (!startHold(target = target, speed = speed, plants = true)) return
         planted = false
-        plantDirection.set(0f, -1f)
         floorContactY = floorY
+    }
+
+    /** As [plant], on the wall that lies along the unit [direction] from [target]. */
+    fun plantOnWall(target: Vector2, direction: Vector2, speed: Float) {
+        plantDirection.set(direction)
+        if (!startHold(target = target, speed = speed, plants = true)) return
+        planted = false
     }
 
     /**
@@ -567,7 +576,8 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         tentacle!!.setState(TentacleState.LUNGING)
     }
 
-    private fun startHold(target: Vector2, speed: Float, plants: Boolean): Boolean {
+    /** [planHeldMove] reads [plantDirection]: a plant sets it before this call. */
+    private fun startHold(target: Vector2, speed: Float, plants: Boolean, turnsInPlace: Boolean = false): Boolean {
         val state = tentacle?.getState() ?: return false
         if (!holding && state != TentacleState.IDLE) {
             GameLogger.error(TAG, "startHold(): the claw is busy: state=$state")
@@ -586,7 +596,16 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         lungeTarget.set(target)
         coilingBack = false
         stabsFloor = false
-        if (moving) planHeldMove(fromRest = false) else if (restarts) planHeldMove(fromRest = true)
+        if (moving && turnsInPlace) {
+            reachProgress = 0f
+            holdBackLeft = 0f
+            reachPath.planStraight(
+                fromX = currentTipTarget.x,
+                fromY = currentTipTarget.y,
+                toX = target.x,
+                toY = target.y
+            )
+        } else if (moving) planHeldMove(fromRest = false) else if (restarts) planHeldMove(fromRest = true)
         if (restarts) tentacle!!.setState(TentacleState.LUNGING)
         return true
     }
@@ -594,7 +613,8 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     /**
      * Plans the head's way to [lungeTarget]: back along the body when the target lies on it, else a path that leaves
      * the way the head faces and turns no tighter than [WilyCapsuleTentacleReachPath.TURN_RADIUS] (a plant ends with a
-     * straight approach down). From a still head, a target far off its facing gets a straight line instead.
+     * straight approach along [plantDirection]). From a still head, a target far off its facing gets a straight line
+     * instead.
      */
     private fun planHeldMove(fromRest: Boolean) {
         if (fromRest) {
@@ -625,8 +645,8 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
                 headingY = heading.y,
                 toX = lungeTarget.x,
                 toY = lungeTarget.y,
-                approachX = 0f,
-                approachY = -1f,
+                approachX = plantDirection.x,
+                approachY = plantDirection.y,
                 approach = approach
             )
 

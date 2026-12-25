@@ -185,11 +185,23 @@ stateDiagram-v2
 - Collapse: the hull sags over the room center, low over the floor; the claws hang limp with no drift, the face is
   `phase_2/collapse` and steam rises from two vents; then the hull rises a little and the next hover hops on. No
   gloat starts in a collapse.
-- Claw walk: the hull drops level over the lowest floor (`WilyCapsuleWalkGait.HULL_HEIGHT`) and both claws plant
-  (`WilyCapsuleTentacle.plant`, `phase_2/scissors/plant`), clear of Mega Man. Each step, the claws in turn: the
-  stepping claw rises straight up, tracks Mega Man at the hang height (`reachAndHold`), hangs still over him, chops
-  twice, stamps where it hung, and the hull shifts over the middle of the feet. A lifted claw never sweeps low. The floor under a foot comes from the room's grounds
-  (`lazor_ground_N`): a foot on a bump plants on the bump.
+- Claw walk (owner, 2026-12-25: the walk covered only a narrow part of the floor; it now covers the whole room and the
+  walls, in about the same time): the hull drops to the room's center, level over the lowest floor, while each claw
+  shoots out to its side wall and plants there; a claw with Mega Man at its wall plants on the floor instead, clear of
+  him (`WilyCapsuleWalkGait.startSpot`). Then 5 steps, the claws in turn, the claw on Mega Man's side first.
+  - A step (`stepSpot`): the claw goes straight away from its surface, follows Mega Man at the hang height
+    (`reachAndHold`) for 0.6 s (hard 0.5 s) at most, hangs still over him for 0.3 s, chops for 0.4 s, and stamps where
+    it hung (`plant`). A lifted claw never sweeps low. The floor under a foot comes from the room's grounds
+    (`lazor_ground_N`): a foot on a bump plants on the bump.
+  - Floor feet reach from wall step to wall step (2 tiles from each side), 3.5 to 9 tiles apart; a foot on the wall sets
+    no most gap, since its arm hangs over Mega Man's head.
+  - When Mega Man is on a wall step or a wall, the claw of that side stamps on the wall at his height
+    (`plantOnWall`), 4.25 to 5.25 tiles over the room's bottom: over the step, with its arm under the platforms. The hull
+    leans back to the room's center while the claw hangs, and swings in after the stamp. He drops to the floor to dodge:
+    a wall foot passes over who stands there. The last step also goes to the wall when its floor stamp cannot reach him.
+  - The hull shifts over the middle of the feet while the other claw lifts, and stays 5.5 tiles from the sides. With the
+    bottom barrel of hard mode on, it walks 0.75 tiles higher (`HULL_HEIGHT_OVER_BARREL`), so that the shifts carry the
+    barrel over a standing Mega Man.
 - The cannon clock runs only in a hover, a rest and a tell (the tell since round 5, so that the shorter hovers keep
   about the old number of volleys a minute), never in an attack. Outside a volley hover it holds just before the
   charge-up art (80 % of the clock), so no volley flies out in a tell or an attack. A hover that starts with no orb out and the clock
@@ -1498,6 +1510,8 @@ stateDiagram-v2
   new slot) in `WilyCapsuleHealthStage`.
 - A dive's claw grabs only where it is at least `WilyCapsuleDiveGrab.CLEARANCE` from Mega Man, and its tip stays
   planted from the grab until the hold ends (`WilyFinalBossPhase2DiveTest`).
+- A walk leaves a way out of each stamp: only one foot is off its surface at a time, so the side of the stepping foot is
+  open; two floor feet keep `MIN_FOOT_GAP`; a wall foot stays over the head of who stands on the floor.
 - A walking foot is a held move of the claw (`holding`), not a stuck claw: the gloat frees stuck claws only, and the
   stuck-claw pull of the hull ignores planted feet.
 - The cannon strips are drawn for the left hole: the right hole flips them, the bottom hole turns them a quarter turn
