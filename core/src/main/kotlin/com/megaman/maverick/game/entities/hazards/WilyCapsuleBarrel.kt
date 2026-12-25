@@ -64,7 +64,7 @@ import com.megaman.maverick.game.world.body.setReceiver
  * hard-mode bottom barrel ([WilyCapsuleBarrelMount.BOTTOM]) on its mount; its own entity on the capsule, as the fists
  * are in phase 3. In phase 2 it bounces shots off with `SHIELD` boxes fitted to its art and hurts Mega Man on contact
  * with `DAMAGER` boxes on the same outline ([WilyCapsuleHitShapes.placeBarrelBox]); a shot of Mega Man that touches a
- * shield also costs it health ([hitBy]): an axe, a moon scythe and a full charged shot 4, any other shot 3. An axe
+ * shield also costs it health ([hitBy]): an axe, a moon scythe and a full charged shot 5, any other shot 4. An axe
  * and a moon scythe do not bounce off it: they cut through, and can go on to hit Wily ([cutsThrough]). A charged shot
  * that touches it bursts into its explosion there ([ChargedShot.hitShield]). When its health runs out it breaks: the
  * shields go, the damagers shrink to the stub, the debris strip plays once over the stub, and the boss reacts
@@ -111,8 +111,8 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         const val HIT_PAUSE_DURATION = 0.75f
 
         /**
-         * The seconds that a barrel stays a stub. A break takes 5 to 7 s of hits, so its window lasts about twice as
-         * long in normal mode, and still longer than the work in hard mode.
+         * The seconds that a barrel stays a stub. A break takes 4 to 5 s of hits (6 to 8 hits, 0.75 s apart), so its
+         * window lasts about three times as long in normal mode, and twice as long in hard mode.
          */
         const val BROKEN_DURATION = 15f
         const val BROKEN_DURATION_HARD = 10f
@@ -131,8 +131,11 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         /** A new barrel completes only this far (tiles) from a player, so that the moving hull does not hit at once. */
         private const val RESPAWN_CLEARANCE = 0.25f
 
-        /** Added to the cost of every shot of Mega Man (owner, 2026-12-22): a bullet costs 3, an axe 4. */
-        private const val DAMAGE_BUMP = 2
+        /**
+         * Added to the cost of every shot of Mega Man (owner, 2026-12-22, then 2026-12-26): a bullet costs 4, an axe 5,
+         * of [MAX_HEALTH] 30, so 8 hits break a barrel, or 6 with the 5-cost shots.
+         */
+        private const val DAMAGE_BUMP = 3
 
         /**
          * True when an axe or a moon scythe at [shot] passes [shieldFixture] by: a shield of a barrel, and also a shield
