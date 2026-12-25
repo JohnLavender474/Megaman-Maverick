@@ -62,7 +62,8 @@ class LevelCompletionScreensTest : DescribeSpec({
         MaverickLevels.FIX_TEST_BLOCK_SEAMS to ScreenEnum.SAVE_GAME_SCREEN.name,
         MaverickLevels.SMB3_1 to ScreenEnum.LEVEL_SCREEN.name,
         MaverickLevels.GAUNTLET_1 to ScreenEnum.EXTRAS_SCREEN.name,
-        MaverickLevels.X6_INTRO to ScreenEnum.EXTRAS_SCREEN.name
+        MaverickLevels.X6_INTRO to ScreenEnum.EXTRAS_SCREEN.name,
+        MaverickLevels.CHRISTMAS_STAGE to ScreenEnum.EXTRAS_SCREEN.name
     )
 
     fun noWeapons() = LevelState()

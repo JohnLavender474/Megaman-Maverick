@@ -437,6 +437,14 @@ object MaverickLevels {
         )
     )
 
+    val CHRISTMAS_STAGE = LevelDefinition(
+        name = "CHRISTMAS_STAGE",
+        type = LevelType.EXTRA_LEVEL,
+        tmxMapSource = "ChristmasStage_v1.tmx",
+        music = MusicAsset.CHRISTMAS_STAGE_MUSIC,
+        screenOnCompletion = { ScreenEnum.EXTRAS_SCREEN.name }
+    )
+
     // TODO: Gauntlet 2 is retired: its waves need JetMet, and CeilingCrusher has a pooled scratch object fault; restore
     //  JetMet before this entry (ticket #344)
     // val GAUNTLET_2 = LevelDefinition(
@@ -522,7 +530,8 @@ object MaverickLevels {
         FIX_TEST_BLOCK_SEAMS,
         SMB3_1,
         GAUNTLET_1,
-        X6_INTRO
+        X6_INTRO,
+        CHRISTMAS_STAGE
     )
 
     fun ofType(type: LevelType): Array<LevelDefinition> {
