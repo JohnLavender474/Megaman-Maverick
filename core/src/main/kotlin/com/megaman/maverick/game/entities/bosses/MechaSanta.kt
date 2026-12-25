@@ -504,7 +504,12 @@ class MechaSanta(services: MegaServices) : AbstractBoss(services, dmgDuration = 
             SantaState.STAMPEDE -> {
                 val step = STAMPEDE_RISE_SPEED * ConstVals.PPM * delta
                 anchor.y += MathUtils.clamp(floorY + STAMPEDE_HEIGHT * ConstVals.PPM - anchor.y, -step, step)
-                if (stateTimer.isFinished()) glideTo(SantaState.RETURN, hoverX(), hoverY(), GLIDE_DUR)
+                if (stateTimer.isFinished()) glideTo(
+                    state = SantaState.RETURN,
+                    x = hoverX(),
+                    y = hoverY(),
+                    duration = GLIDE_DUR
+                )
             }
 
             SantaState.DIVE_RISE -> {
@@ -534,11 +539,21 @@ class MechaSanta(services: MegaServices) : AbstractBoss(services, dmgDuration = 
             }
 
             SantaState.DIVE_REST -> if (stateTimer.isFinished())
-                glideTo(SantaState.DIVE_CLIMB, anchor.x, floorY + DIVE_CLIMB_HEIGHT * ConstVals.PPM, DIVE_CLIMB_DUR)
+                glideTo(
+                    state = SantaState.DIVE_CLIMB,
+                    x = anchor.x,
+                    y = floorY + DIVE_CLIMB_HEIGHT * ConstVals.PPM,
+                    duration = DIVE_CLIMB_DUR
+                )
 
             SantaState.DIVE_CLIMB -> if (glide()) {
                 takeNearestSide()
-                glideTo(SantaState.RETURN, hoverX(), hoverY(), GLIDE_DUR)
+                glideTo(
+                    state = SantaState.RETURN,
+                    x = hoverX(),
+                    y = hoverY(),
+                    duration = GLIDE_DUR
+                )
             }
 
             SantaState.DEFEATED -> {}
@@ -591,10 +606,10 @@ class MechaSanta(services: MegaServices) : AbstractBoss(services, dmgDuration = 
 
             MechaSantaMove.LOW_CHARGE -> {
                 glideTo(
-                    SantaState.CHARGE_TELL,
-                    anchor.x - facing.value * CHARGE_PULL_BACK * ConstVals.PPM,
-                    hoverY(),
-                    harnessTuning.chargeTellDur
+                    state = SantaState.CHARGE_TELL,
+                    x = anchor.x - facing.value * CHARGE_PULL_BACK * ConstVals.PPM,
+                    y = hoverY(),
+                    duration = harnessTuning.chargeTellDur
                 )
                 requestToPlaySound(SoundAsset.WHIP_SOUND, false)
             }
@@ -606,7 +621,12 @@ class MechaSanta(services: MegaServices) : AbstractBoss(services, dmgDuration = 
             }
 
             MechaSantaMove.SLED_DIVE ->
-                glideTo(SantaState.DIVE_RISE, diveTarget(), floorY + DIVE_HEIGHT * ConstVals.PPM, DIVE_RISE_DUR)
+                glideTo(
+                    state = SantaState.DIVE_RISE,
+                    x = diveTarget(),
+                    y = floorY + DIVE_HEIGHT * ConstVals.PPM,
+                    duration = DIVE_RISE_DUR
+                )
         }
     }
 
@@ -615,7 +635,13 @@ class MechaSanta(services: MegaServices) : AbstractBoss(services, dmgDuration = 
         dropKinds.clear()
         val jitter = services.random.nextFloat(-RUN_JITTER, RUN_JITTER) * ConstVals.PPM
         for (i in 0 until RUN_SLOTS) {
-            dropXs.add(PresentDrops.slotCenter(slotInFlightOrder(i, RUN_SLOTS), RUN_SLOTS, minX, maxX) + jitter)
+            val center = PresentDrops.slotCenter(
+                slot = slotInFlightOrder(i, RUN_SLOTS),
+                slots = RUN_SLOTS,
+                minX = minX,
+                maxX = maxX
+            )
+            dropXs.add(center + jitter)
             dropKinds.add(PresentKind.RED)
         }
         dropIndex = 0
@@ -625,12 +651,28 @@ class MechaSanta(services: MegaServices) : AbstractBoss(services, dmgDuration = 
         dropXs.clear()
         dropKinds.clear()
         val slots = PresentDrops.BARRAGE_SLOTS
-        val lane = PresentDrops.pickLane(services.random, targetPlayer.body.getCenter().x, slots, minX, maxX)
-        val gold = PresentDrops.pickGold(services.random, lane, slots)
+        val lane = PresentDrops.pickLane(
+            random = services.random,
+            playerX = targetPlayer.body.getCenter().x,
+            slots = slots,
+            minX = minX,
+            maxX = maxX
+        )
+        val gold = PresentDrops.pickGold(
+            random = services.random,
+            lane = lane,
+            slots = slots
+        )
         for (i in 0 until slots) {
             val slot = slotInFlightOrder(i, slots)
             if (slot == lane) continue
-            dropXs.add(PresentDrops.slotCenter(slot, slots, minX, maxX))
+            val center = PresentDrops.slotCenter(
+                slot = slot,
+                slots = slots,
+                minX = minX,
+                maxX = maxX
+            )
+            dropXs.add(center)
             dropKinds.add(if (slot == gold) PresentKind.GOLD else PresentKind.RED)
         }
         dropIndex = 0
@@ -642,9 +684,19 @@ class MechaSanta(services: MegaServices) : AbstractBoss(services, dmgDuration = 
     private fun startRunTell(duration: Float) {
         val slots = if (inPhase2) PresentDrops.BARRAGE_SLOTS else RUN_SLOTS
         val first =
-            if (dropXs.isEmpty) PresentDrops.slotCenter(slotInFlightOrder(0, slots), slots, minX, maxX) else dropXs[0]
+            if (dropXs.isEmpty) PresentDrops.slotCenter(
+                slot = slotInFlightOrder(0, slots),
+                slots = slots,
+                minX = minX,
+                maxX = maxX
+            ) else dropXs[0]
         val x = if (isFacing(Facing.RIGHT)) min(first, hoverX()) else max(first, hoverX())
-        glideTo(SantaState.RUN_TELL, x, floorY + RUN_HEIGHT * ConstVals.PPM, duration)
+        glideTo(
+            state = SantaState.RUN_TELL,
+            x = x,
+            y = floorY + RUN_HEIGHT * ConstVals.PPM,
+            duration = duration
+        )
         requestToPlaySound(SoundAsset.WHIP_SOUND, false)
     }
 
@@ -681,7 +733,10 @@ class MechaSanta(services: MegaServices) : AbstractBoss(services, dmgDuration = 
             kind = PresentKind.GREEN,
             position = hand,
             trajectory = ChristmasPresent.lobVelocity(
-                hand, target, lobTuning.airTime, GameObjectPools.fetch(Vector2::class)
+                from = hand,
+                to = target,
+                airTime = lobTuning.airTime,
+                out = GameObjectPools.fetch(Vector2::class)
             ),
             dangerous = true
         )
@@ -764,7 +819,12 @@ class MechaSanta(services: MegaServices) : AbstractBoss(services, dmgDuration = 
         }
         if (stateTimer.isFinished()) {
             takeNearestSide()
-            glideTo(SantaState.BREAK_GLIDE, hoverX(), hoverY(), GLIDE_DUR)
+            glideTo(
+                state = SantaState.BREAK_GLIDE,
+                x = hoverX(),
+                y = hoverY(),
+                duration = GLIDE_DUR
+            )
         }
     }
 
@@ -839,7 +899,12 @@ class MechaSanta(services: MegaServices) : AbstractBoss(services, dmgDuration = 
 
     private fun startReturn(state: SantaState) {
         anchor.set(entryX(), floorY + RETURN_HEIGHT * ConstVals.PPM)
-        glideTo(state, hoverX(), hoverY(), RETURN_DUR)
+        glideTo(
+            state = state,
+            x = hoverX(),
+            y = hoverY(),
+            duration = RETURN_DUR
+        )
     }
 
     private fun glideTo(state: SantaState, x: Float, y: Float, duration: Float) {
@@ -936,9 +1001,9 @@ class MechaSanta(services: MegaServices) : AbstractBoss(services, dmgDuration = 
         body.physics.gravityOn = false
 
         val damager = Fixture(
-            body,
-            FixtureType.DAMAGER,
-            GameRectangle().setSize(DAMAGER_WIDTH * ConstVals.PPM, DAMAGER_HEIGHT * ConstVals.PPM)
+            body = body,
+            type = FixtureType.DAMAGER,
+            rawShape = GameRectangle().setSize(DAMAGER_WIDTH * ConstVals.PPM, DAMAGER_HEIGHT * ConstVals.PPM)
         )
         body.addFixture(damager)
 
@@ -967,7 +1032,13 @@ class MechaSanta(services: MegaServices) : AbstractBoss(services, dmgDuration = 
             val sprite = GameSprite(regions[ConstKeys.WHITE]!!, DrawingPriority(DrawingSection.PLAYGROUND, HARNESS_PRIORITY))
             sprite.color = HARNESS_COLOR
             component.putSprite(key, sprite)
-            component.putPreProcess(key) { _, _ -> placeHarnessSegment(sprite, line, segment) }
+            component.putPreProcess(key) { _, _ ->
+                placeHarnessSegment(
+                    sprite = sprite,
+                    line = line,
+                    segment = segment
+                )
+            }
         }
 
         return component
@@ -996,8 +1067,20 @@ class MechaSanta(services: MegaServices) : AbstractBoss(services, dmgDuration = 
         val end = (segment + 1) / HARNESS_SEGMENTS.toFloat()
         val startX = onArtGrid(MathUtils.lerp(from.x, to.x, start))
         val endX = onArtGrid(MathUtils.lerp(from.x, to.x, end))
-        val startY = onArtGrid(ropeY(from.y, to.y, start))
-        val endY = onArtGrid(ropeY(from.y, to.y, end))
+        val startY = onArtGrid(
+            ropeY(
+                from = from.y,
+                to = to.y,
+                progress = start
+            )
+        )
+        val endY = onArtGrid(
+            ropeY(
+                from = from.y,
+                to = to.y,
+                progress = end
+            )
+        )
         sprite.setBounds(
             min(startX, endX),
             min(startY, endY),

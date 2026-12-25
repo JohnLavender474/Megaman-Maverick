@@ -117,10 +117,18 @@ class MechaReindeer(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         body.setSize(BODY_WIDTH * ConstVals.PPM, BODY_HEIGHT * ConstVals.PPM)
         body.physics.gravityOn = false
 
-        damager = Fixture(body, FixtureType.DAMAGER, GameRectangle().setSize(body.getWidth(), body.getHeight()))
+        damager = Fixture(
+            body = body,
+            type = FixtureType.DAMAGER,
+            rawShape = GameRectangle().setSize(body.getWidth(), body.getHeight())
+        )
         body.addFixture(damager)
 
-        shield = Fixture(body, FixtureType.SHIELD, GameRectangle().setSize(body.getWidth(), body.getHeight()))
+        shield = Fixture(
+            body = body,
+            type = FixtureType.SHIELD,
+            rawShape = GameRectangle().setSize(body.getWidth(), body.getHeight())
+        )
         shield.putProperty(ConstKeys.DIRECTION, Direction.UP)
         body.addFixture(shield)
 
