@@ -920,6 +920,61 @@
    <property name="role" value="pine_small_c1_r2"/>
   </properties>
  </tile>
+ <tile id="181">
+  <properties>
+   <property name="role" value="cane_shaft"/>
+  </properties>
+ </tile>
+ <tile id="182">
+  <properties>
+   <property name="role" value="cane_tie"/>
+  </properties>
+ </tile>
+ <tile id="183">
+  <properties>
+   <property name="role" value="cane_pillar_l"/>
+  </properties>
+ </tile>
+ <tile id="184">
+  <properties>
+   <property name="role" value="cane_pillar_r"/>
+  </properties>
+ </tile>
+ <tile id="185">
+  <properties>
+   <property name="role" value="cane_pillar_top_l"/>
+  </properties>
+ </tile>
+ <tile id="186">
+  <properties>
+   <property name="role" value="cane_pillar_top_r"/>
+  </properties>
+ </tile>
+ <tile id="187">
+  <properties>
+   <property name="role" value="cane_pillar_foot_l"/>
+  </properties>
+ </tile>
+ <tile id="188">
+  <properties>
+   <property name="role" value="cane_pillar_foot_r"/>
+  </properties>
+ </tile>
+ <tile id="189">
+  <properties>
+   <property name="role" value="cane_post_foot"/>
+  </properties>
+ </tile>
+ <tile id="190">
+  <properties>
+   <property name="role" value="lights_stub_end"/>
+  </properties>
+ </tile>
+ <tile id="191">
+  <properties>
+   <property name="role" value="lights_stub_mid"/>
+  </properties>
+ </tile>
  <tile id="192">
   <properties>
    <property name="role" value="pine_big_c0_r3"/>
@@ -933,6 +988,11 @@
  <tile id="194">
   <properties>
    <property name="role" value="pine_big_c2_r3"/>
+  </properties>
+ </tile>
+ <tile id="195">
+  <properties>
+   <property name="role" value="cane_post_top"/>
   </properties>
  </tile>
  <tile id="208">

@@ -331,6 +331,21 @@
    <property name="role" value="porthole3_r0c1"/>
   </properties>
  </tile>
+ <tile id="90">
+  <properties>
+   <property name="role" value="chain"/>
+  </properties>
+ </tile>
+ <tile id="91">
+  <properties>
+   <property name="role" value="post"/>
+  </properties>
+ </tile>
+ <tile id="92">
+  <properties>
+   <property name="role" value="post_top"/>
+  </properties>
+ </tile>
  <tile id="98">
   <properties>
    <property name="role" value="porthole_r1c0"/>
