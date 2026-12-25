@@ -146,6 +146,7 @@ class MechaSanta(services: MegaServices) : AbstractBoss(services, dmgDuration = 
 
         private const val DIVE_HEIGHT = 5f
         private const val DIVE_RISE_DUR = 0.7f
+        private const val DIVE_TRACK_SPEED = 12f
         private const val DIVE_FROM_WALL = 1.6f
         private const val DIVE_REST_HEIGHT = 0.1f
         private const val DIVE_CLIMB_HEIGHT = 4.5f
@@ -229,7 +230,6 @@ class MechaSanta(services: MegaServices) : AbstractBoss(services, dmgDuration = 
     private var dropIndex = 0
     private var shots = 0
     private var shotIndex = 0
-    private var diveX = 0f
     private var sparkIndex = 0
 
     private val team = Array<MechaReindeer>()
@@ -508,12 +508,11 @@ class MechaSanta(services: MegaServices) : AbstractBoss(services, dmgDuration = 
             }
 
             SantaState.DIVE_RISE -> {
-                moveTo.x = diveTarget()
+                val step = DIVE_TRACK_SPEED * ConstVals.PPM * delta
+                moveTo.x += MathUtils.clamp(diveTarget() - moveTo.x, -step, step)
                 if (glide()) {
-                    diveX = diveTarget()
-                    anchor.x = diveX
                     enter(SantaState.DIVE_AIM, rocketTuning.diveAimDur)
-                    spawnSign(diveX, floorY + SIGN_LOW * ConstVals.PPM)
+                    spawnSign(anchor.x, floorY + SIGN_LOW * ConstVals.PPM)
                     requestToPlaySound(SoundAsset.HO_HO_HO_SOUND, false)
                 }
             }

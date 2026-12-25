@@ -30,10 +30,12 @@ import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
+import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.mockk.unmockkAll
 import java.util.Random
+import kotlin.math.abs
 
 class MechaSantaTest : DescribeSpec({
 
@@ -222,6 +224,32 @@ class MechaSantaTest : DescribeSpec({
                 otherShape = shield.getShape()
             )
             shot.existenceState.liveAfterUpdate shouldBe false
+        }
+    }
+
+    describe("the sled dive") {
+
+        it("does not jump across the arena when its target changes to a player on the other side") {
+            val rig = rig()
+            rig.startFight(
+                phase2 = true,
+                first = MechaSantaMove.SLED_DIVE
+            )
+            rig.place(2f)
+            reach(rig, SantaState.DIVE_RISE)
+            rig.run(0.5f)
+            rig.place(12f)
+            var last = rig.bodyOf(rig.boss).getCenter(Vector2()).x
+            var largestStep = 0f
+            rig.until(
+                seconds = 1.5f,
+                each = {
+                    val now = rig.bodyOf(rig.boss).getCenter(Vector2()).x
+                    largestStep = maxOf(largestStep, abs(now - last) / TILE)
+                    last = now
+                }
+            ) { rig.boss.state == SantaState.DIVE } shouldBe true
+            largestStep shouldBeLessThan 0.7f
         }
     }
 
