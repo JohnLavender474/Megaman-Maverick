@@ -61,6 +61,7 @@ bosses.GutsTankFist: GutsTankFist
 bosses.GutsTank: GutsTank
 bosses.InfernoMan: InfernoMan
 bosses.MechaDragon: MechaDragon
+bosses.MechaSanta: MechaSanta
 bosses.MoonHead: MoonHead
 bosses.MoonMan: MoonMan
 bosses.PenguinMiniBoss: PenguinMiniBoss
@@ -323,6 +324,7 @@ hazards.LavaDropSupplier: LavaDropSupplier
 hazards.Lava: Lava
 hazards.LavaRiver: LavaRiver
 hazards.MagmaFlame: MagmaFlame
+hazards.MechaReindeer: MechaReindeer
 hazards.MetHelmet: MetHelmet
 hazards.PipePuff: PipePuff
 hazards.PreciousCubeChute: PreciousCubeChute
@@ -371,6 +373,7 @@ projectiles.CacaFlame: CacaFlame
 projectiles.CactusMissile: CactusMissile
 projectiles.CaveRock: CaveRock
 projectiles.ChargedShot: ChargedShot
+projectiles.ChristmasPresent: ChristmasPresent
 projectiles.Cokonut: Cokonut
 projectiles.D1000Bomb: D1000Bomb
 projectiles.DarkSerketClaw: DarkSerketClaw
@@ -413,6 +416,7 @@ projectiles.PurpleBlast: PurpleBlast
 projectiles.ReactorMonkeyBall: ReactorMonkeyBall
 projectiles.ReactorShockwave: ReactorShockwave
 projectiles.ReactorShot: ReactorShot
+projectiles.ReindeerNoseShot: ReindeerNoseShot
 projectiles.RocketBomb: RocketBomb
 projectiles.Rock: Rock
 projectiles.SealionBall: SealionBall
