@@ -38,6 +38,7 @@ import com.megaman.maverick.game.world.body.BodyFixtureDef
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
+import com.megaman.maverick.game.world.body.getEntity
 
 class ReindeerNoseShot(services: MegaServices) : AbstractProjectile(services, Size.SMALL), IAnimatedEntity {
 
@@ -67,6 +68,10 @@ class ReindeerNoseShot(services: MegaServices) : AbstractProjectile(services, Si
         get() = body.physics.velocity
 
     override fun hitBlock(blockFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) = explodeAndDie()
+
+    override fun hitShield(shieldFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
+        if (shieldFixture.getEntity() != owner) explodeAndDie()
+    }
 
     override fun onDamageInflictedTo(damageable: IDamageableEntity) {
         super.onDamageInflictedTo(damageable)

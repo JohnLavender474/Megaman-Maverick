@@ -6,6 +6,7 @@ import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.random.SeededRandom
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.events.Event
+import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
@@ -23,6 +24,7 @@ import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.fights.FightPlans
 import com.megaman.maverick.game.players.PlayerDamageNegotiator
 import com.megaman.maverick.game.world.body.FixtureType
+import com.megaman.maverick.game.world.body.setEntity
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -199,6 +201,27 @@ class MechaSantaTest : DescribeSpec({
             present.canDamage(rig.base.player) shouldBe false
             rig.until(2f) { rig.live<Explosion>().isNotEmpty() } shouldBe true
             rig.live<Explosion>().single().canDamage(rig.base.player) shouldBe false
+        }
+    }
+
+    describe("a nose shot") {
+
+        it("breaks on the shield of a player") {
+            val rig = rig()
+            rig.startFight(first = MechaSantaMove.NOSE_SHOTS)
+            rig.until(6f) { rig.live<ReindeerNoseShot>().isNotEmpty() } shouldBe true
+            val shot = rig.live<ReindeerNoseShot>().first()
+            val shield = Fixture(
+                body = rig.playerBody,
+                type = FixtureType.SHIELD
+            )
+            shield.setEntity(rig.base.player)
+            shot.hitShield(
+                shieldFixture = shield,
+                thisShape = rig.fixture(shot, FixtureType.PROJECTILE).getShape(),
+                otherShape = shield.getShape()
+            )
+            shot.existenceState.liveAfterUpdate shouldBe false
         }
     }
 
