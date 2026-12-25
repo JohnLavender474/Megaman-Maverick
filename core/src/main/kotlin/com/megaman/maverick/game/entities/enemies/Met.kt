@@ -618,12 +618,12 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     }
 
     /** The world velocity of the shot: [BULLET_TRAJECTORY_X] along the facing and [BULLET_TRAJECTORY_Y] up. */
-    private fun shotTrajectory(): Vector2 = (when (direction) {
-        Direction.UP -> GameObjectPools.fetch(Vector2::class).set(BULLET_TRAJECTORY_X * facing.value, BULLET_TRAJECTORY_Y)
-        Direction.DOWN -> GameObjectPools.fetch(Vector2::class).set(BULLET_TRAJECTORY_X * facing.value, -BULLET_TRAJECTORY_Y)
-        Direction.LEFT -> GameObjectPools.fetch(Vector2::class).set(BULLET_TRAJECTORY_Y, BULLET_TRAJECTORY_X * facing.value)
-        Direction.RIGHT -> GameObjectPools.fetch(Vector2::class).set(BULLET_TRAJECTORY_Y, -BULLET_TRAJECTORY_X * facing.value)
-    }).scl(ConstVals.PPM.toFloat())
+    private fun shotTrajectory(): Vector2 = GravityFrame.velocityToWorld(
+        direction = direction,
+        localX = BULLET_TRAJECTORY_X * facing.value,
+        localY = BULLET_TRAJECTORY_Y,
+        out = GameObjectPools.fetch(Vector2::class)
+    ).scl(ConstVals.PPM.toFloat())
 
     /**
      * The shot flies straight, so it matters to the player (it can hit him, or it is a hazard near him that he must
@@ -659,7 +659,14 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         val trajectory = shotTrajectory()
 
         val offset = 0.1f * ConstVals.PPM
-        val spawn = body.getCenter().add(offset * facing.value, if (direction == Direction.DOWN) offset else -offset)
+        val spawn = body.getCenter().add(
+            GravityFrame.velocityToWorld(
+                direction = direction,
+                localX = offset * facing.value,
+                localY = -offset,
+                out = GameObjectPools.fetch(Vector2::class)
+            )
+        )
 
         val spawnProps = props(
             ConstKeys.OWNER pairTo this, ConstKeys.TRAJECTORY pairTo trajectory, ConstKeys.POSITION pairTo spawn
