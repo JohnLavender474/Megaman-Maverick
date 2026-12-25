@@ -292,10 +292,10 @@ stateDiagram-v2
   `WilyCapsuleOrb.STEER_TURN_RATE` (100 deg/s) at the launch speed, so a dodge it cannot turn in time still hits the
   platform and explodes. It explodes in mid-air `STEER_LIFETIME` (3 s) after its launch. The first aim at the launch
   is unchanged. Phase 3 orbs fly straight, with no lifetime (`spawnCapsuleOrb(steersAroundPlatforms = false)`).
-- An orb has 30 HP (owner, 2026-12-21) on the `MEDIUM` table of `StandardDamageNegotiator`: 2 full charged shots, 2
-  moon scythes, 3 half charged shots or 6 buster shots; a precious gem or an axe destroys it at once. Only a player's
-  shot hurts it, in each state before its explosion, and a shot that pierces counts once. A destroyed orb plays its
-  explosion, which still hurts Mega Man.
+- An orb has 30 HP (owner, 2026-12-21) on the `MEDIUM` table of `StandardDamageNegotiator`: 2 full charged shots, 3
+  half charged shots or 6 buster shots. A shot that carries a shield destroys it at once (owner, 2026-12-26): a precious
+  gem, a shard of one, an axe or a moon scythe. Only a player's shot hurts it, in each state before its explosion, and a
+  shot that pierces counts once. A destroyed orb plays its explosion, which still hurts Mega Man.
 - An orb explodes on a hit on Mega Man or a block, when a launched orb leaves the room after it was in it (a phase 3
   pause point can be outside the room), on a pop and at a defeat. The explosion plays 0.45 s and hurts only for its
   first 0.2 s. One looped hum plays while any launched orb flies, in phases 2 and 3; a defeat or a phase change stops

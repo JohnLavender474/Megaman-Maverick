@@ -60,8 +60,8 @@ import kotlin.math.sqrt
  * Such an orb explodes in mid-air [STEER_LIFETIME] after its launch.
  *
  * A player's shot hurts the orb in each state before its explosion, once per shot: on the [Size.MEDIUM] table of
- * [StandardDamageNegotiator], a [PreciousGem] and an [Axe] at once. A shot that pierces (a [MoonScythe]) stays in
- * [damagersHit] until it is gone, so its contact over several frames counts once.
+ * [StandardDamageNegotiator], and a shot that carries a shield ([isShieldedShot]) destroys it at once. A shot that
+ * pierces (a [SlashWave]) stays in [damagersHit] until it is gone, so its contact over several frames counts once.
  */
 class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size = Size.MEDIUM), IDamageableEntity {
 
@@ -283,6 +283,10 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
             return heading + diff.coerceIn(-maxTurn, maxTurn)
         }
 
+        /** The shots of a player with a `SHIELD` fixture; a new weapon whose shot has one goes in here too. */
+        private fun isShieldedShot(damager: IDamagerEntity) = damager is PreciousGem || damager is PreciousGemBomb ||
+            damager is PreciousShard || damager is Axe || damager is MoonScythe
+
         private fun splitStrip(region: TextureRegion, frameSize: Int, frames: Int, out: Array<TextureRegion>) {
             for (i in 0 until frames) out.add(TextureRegion(region, i * frameSize, 0, frameSize, frameSize))
         }
@@ -381,10 +385,8 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
 
     override fun takeDamageFrom(damager: IDamagerEntity): Boolean {
         damagersHit.add(damager)
-        val damage = when (damager) {
-            is PreciousGem, is Axe -> MAX_HEALTH
-            else -> StandardDamageNegotiator.get(Size.MEDIUM, damager)
-        }
+        val damage =
+            if (isShieldedShot(damager)) MAX_HEALTH else StandardDamageNegotiator.get(Size.MEDIUM, damager)
         if (damage <= 0) return false
         health = (health - damage).coerceAtLeast(0)
         GameLogger.debug(TAG, "takeDamageFrom(): damager=$damager, damage=$damage, health=$health")
