@@ -293,10 +293,15 @@ stateDiagram-v2
   `WilyCapsuleOrb.STEER_TURN_RATE` (100 deg/s) at the launch speed, so a dodge it cannot turn in time still hits the
   platform and explodes. It explodes in mid-air `STEER_LIFETIME` (3 s) after its launch. The first aim at the launch
   is unchanged. Phase 3 orbs fly straight, with no lifetime (`spawnCapsuleOrb(steersAroundPlatforms = false)`).
-- An orb has 30 HP (owner, 2026-12-21) on the `MEDIUM` table of `StandardDamageNegotiator`: 2 full charged shots, 3
-  half charged shots or 6 buster shots. A shot that carries a shield destroys it at once (owner, 2026-12-26): a precious
-  gem, a shard of one, an axe or a moon scythe. Only a player's shot hurts it, in each state before its explosion, and a
-  shot that pierces counts once. A destroyed orb plays its explosion, which still hurts Mega Man.
+- An orb has 30 HP, and every attack of a player that hurts a normal enemy hurts it, in each state before its explosion
+  (owner, 2026-12-26: a fighting chance for a cornered Mega Man): 1 full charged shot, 2 half charged shots or 3 buster
+  shots. An attack costs twice its value in the `MEDIUM` table of `StandardDamageNegotiator`, at least 10, so no attack
+  needs more than 3 hits (`WilyCapsuleOrb.damageFrom`). A shot that carries a shield destroys it at once (owner,
+  2026-12-26): a precious gem, a shard of one, an axe or a moon scythe. Flames, blasts, a sabre and the touch of the
+  needle spin count too. An attack counts once, also when it pierces, and a shot with its own blast is one hit; the
+  blast can still hurt another orb, and each swing of a sabre chain counts. The area that takes hits reaches 0.25 tiles
+  past the orb, so that a running Mega Man's shot does not start behind an orb that is about to touch him. A destroyed
+  orb plays its explosion, which still hurts Mega Man.
 - An orb explodes on a hit on Mega Man or a block, when a launched orb leaves the room after it was in it (a phase 3
   pause point can be outside the room), on a pop and at a defeat. The explosion plays 0.45 s and hurts only for its
   first 0.2 s. One looped hum plays while any launched orb flies, in phases 2 and 3; a defeat or a phase change stops

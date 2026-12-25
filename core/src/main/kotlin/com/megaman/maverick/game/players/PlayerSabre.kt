@@ -91,6 +91,9 @@ class PlayerSabre(private val player: MegaPlayer, val params: SabreParams) {
         private set
     var time = 0f
         private set
+    /** The swings since this sabre was made; a move that changes into another one in mid-swing is the same swing. */
+    var swings = 0L
+        private set
     var pressHeld = false
     var slash: PlayerSabreSlash? = null
         private set
@@ -128,6 +131,7 @@ class PlayerSabre(private val player: MegaPlayer, val params: SabreParams) {
         this.step = step
         move = movesOf(state)[step]
         time = 0f
+        swings++
         queued = false
         chainLocked = false
         stopOnFloor(state)

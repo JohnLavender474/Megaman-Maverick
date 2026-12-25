@@ -5,8 +5,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
-import com.badlogic.gdx.utils.ObjectMap
-import com.badlogic.gdx.utils.ObjectSet
+import com.badlogic.gdx.utils.ObjectLongMap
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Size
 import com.maverick.game.engine.common.extensions.getTextureAtlas
@@ -36,9 +35,14 @@ import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.blocks.WilyArenaPlatform
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
-import com.megaman.maverick.game.entities.contracts.IProjectileEntity
-import com.megaman.maverick.game.players.asPlayer
+import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
+import com.megaman.maverick.game.entities.explosions.IceBombExplosion
+import com.megaman.maverick.game.entities.explosions.ReactorExplosion
+import com.megaman.maverick.game.entities.players.PlayerSabreSlash
+import com.megaman.maverick.game.players.rootPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
+import com.megaman.maverick.game.utils.OwnedArray
 import com.megaman.maverick.game.world.body.*
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -59,9 +63,9 @@ import kotlin.math.sqrt
  * first [WilyArenaPlatform] in the way ([steerTarget]). A dodge that the turn rate cannot make still hits the platform.
  * Such an orb explodes in mid-air [STEER_LIFETIME] after its launch.
  *
- * A player's shot hurts the orb in each state before its explosion, once per shot: on the [Size.MEDIUM] table of
- * [StandardDamageNegotiator], and a shot that carries a shield ([isShieldedShot]) destroys it at once. A shot that
- * pierces (a [SlashWave]) stays in [damagersHit] until it is gone, so its contact over several frames counts once.
+ * Every attack of a player that hurts a normal enemy hurts the orb in each state before its explosion: shots, their
+ * blasts, flames, a sabre and the needle spin's touch, for the damage of [damageFrom]. An attack counts once
+ * ([countedBefore]), also when it pierces (a [SlashWave]) or stays in contact, and so does a shot with its own blast.
  */
 class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size = Size.MEDIUM), IDamageableEntity {
 
@@ -85,6 +89,20 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
         /** The orb's body width (tiles) in its flight. */
         const val BALL_SIZE = 1f
         private const val EXPLOSION_SIZE = 2f
+
+        /**
+         * How far (tiles) the area that takes hits reaches past the orb. A running Mega Man's muzzle is up to 1.75 tiles
+         * ahead of him, so without it a shot starts behind an orb that is about to touch him.
+         */
+        private const val DAMAGEABLE_MARGIN = 0.25f
+
+        /** The orb takes this many times the damage of the [Size.MEDIUM] table, so a full charged shot destroys it. */
+        private const val DAMAGE_SCALAR = 2
+        /** The least that an attack in the table costs: no attack needs more than 3 hits. */
+        private const val MIN_DAMAGE = MAX_HEALTH / 3
+
+        /** How far, in game px, the center of a blast can be from the shot that burst into it ([countedBefore]). */
+        private const val BLAST_CENTER_TOLERANCE = 0.1f
 
         /** The drawn flight angles, in degrees below the horizontal to the right; each angle has its own strip. */
         val FLIGHT_ANGLES = intArrayOf(0, 22, 45, 67, 90)
@@ -287,6 +305,20 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
         private fun isShieldedShot(damager: IDamagerEntity) = damager is PreciousGem || damager is PreciousGemBomb ||
             damager is PreciousShard || damager is Axe || damager is MoonScythe
 
+        /** The health that a hit of [damager] costs; 0 for a thing that hurts no normal enemy (a smoke puff). */
+        private fun damageFrom(damager: IDamagerEntity): Int {
+            if (isShieldedShot(damager)) return MAX_HEALTH
+            val tableDamage = StandardDamageNegotiator.get(Size.MEDIUM, damager)
+            return if (tableDamage <= 0) 0 else maxOf(tableDamage * DAMAGE_SCALAR, MIN_DAMAGE)
+        }
+
+        /**
+         * Tells the attacks of one [damager] apart: a sabre slash is one entity for a whole chain of swings, and a pooled
+         * shot can be spawned again in the frame after its hit.
+         */
+        private fun attackNumber(damager: IDamagerEntity) =
+            if (damager is PlayerSabreSlash) damager.sabre!!.swings else (damager as MegaGameEntity).spawnOrder
+
         private fun splitStrip(region: TextureRegion, frameSize: Int, frames: Int, out: Array<TextureRegion>) {
             for (i in 0 until frames) out.add(TextureRegion(region, i * frameSize, 0, frameSize, frameSize))
         }
@@ -311,7 +343,9 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
     override val invincible: Boolean
         get() = orbState == WilyCapsuleOrbState.EXPLODING
 
-    private val damagersHit = ObjectSet<IDamagerEntity>()
+    /** The [attackNumber] of the last hit of each live damager. */
+    private val attacksCounted = ObjectLongMap<IDamagerEntity>()
+    private val countedCenters = OwnedArray { Vector2() }
 
     private val flyOutTarget = Vector2()
     private var flyOutSpeed = 0f
@@ -366,31 +400,45 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
         enteredExpiryBounds = false
         launchBurstTime = LAUNCH_BURST_FRAMES * LAUNCH_BURST_FRAME_DUR
         health = MAX_HEALTH
-        damagersHit.clear()
+        attacksCounted.clear()
+        countedCenters.clear()
     }
 
     override fun onDestroy() {
         super.onDestroy()
         launchTarget = null
-        damagersHit.clear()
+        attacksCounted.clear()
     }
 
     override fun hitBlock(blockFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) = explode()
 
     override fun canBeDamagedBy(damager: IDamagerEntity) =
-        !invincible &&
-            damager is IProjectileEntity &&
-            damager.owner.asPlayer != null &&
-            !damagersHit.contains(damager)
+        !invincible && damager.rootPlayer != null && !countedBefore(damager)
+
+    /**
+     * True for an attack that already hit this orb, and for the blast that such a shot burst into. A blast has no link to
+     * its shot, but it stands still where the shot hit.
+     */
+    private fun countedBefore(damager: IDamagerEntity): Boolean {
+        if (attacksCounted.get(damager, -1L) == attackNumber(damager)) return true
+        val isBlast = damager is ChargedShotExplosion || damager is ReactorExplosion || damager is IceBombExplosion
+        if (!isBlast) return false
+        val center = (damager as IBodyEntity).body.getCenter()
+        return countedCenters.any { it.epsilonEquals(center, BLAST_CENTER_TOLERANCE) }
+    }
 
     override fun takeDamageFrom(damager: IDamagerEntity): Boolean {
-        damagersHit.add(damager)
-        val damage =
-            if (isShieldedShot(damager)) MAX_HEALTH else StandardDamageNegotiator.get(Size.MEDIUM, damager)
+        val damage = damageFrom(damager)
         if (damage <= 0) return false
+        attacksCounted.put(damager, attackNumber(damager))
         health = (health - damage).coerceAtLeast(0)
         GameLogger.debug(TAG, "takeDamageFrom(): damager=$damager, damage=$damage, health=$health")
-        if (health == 0) explode() else requestToPlaySound(SoundAsset.ENEMY_DAMAGE_SOUND, false)
+        if (health == 0) {
+            explode()
+            return true
+        }
+        countedCenters.add().set((damager as IBodyEntity).body.getCenter())
+        requestToPlaySound(SoundAsset.ENEMY_DAMAGE_SOUND, false)
         return true
     }
 
@@ -457,7 +505,7 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
     })
 
     private fun forgetGoneDamagers() {
-        val iterator = damagersHit.iterator()
+        val iterator = attacksCounted.keys()
         while (iterator.hasNext()) {
             val damager = iterator.next()
             if (!damager.existenceState.liveAfterUpdate) iterator.remove()
@@ -556,7 +604,8 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
         body.preProcess.put(ConstKeys.DEFAULT) {
             (projectileFixture.rawShape as GameCircle).setRadius(body.getWidth() / 2f)
             (damagerFixture.rawShape as GameCircle).setRadius(body.getWidth() / 2f)
-            (damageableFixture.rawShape as GameCircle).setRadius(body.getWidth() / 2f)
+            (damageableFixture.rawShape as GameCircle)
+                .setRadius(body.getWidth() / 2f + DAMAGEABLE_MARGIN * ConstVals.PPM)
             body.forEachFixture { it.setActive(hurts) }
             damageableFixture.setActive(!invincible)
         }
