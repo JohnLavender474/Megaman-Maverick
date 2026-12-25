@@ -6771,6 +6771,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /** The barrel that the mouth orbs and the light of the cube printer leave from; it only draws. */
         val mouthBarrel = WilyMechMouthBarrel()
 
+        /** The two walls of [arenaWalls]; each pellet copies them at its spawn. */
+        private val arenaWallRects = Array<GameRectangle>().apply { repeat(2) { add(GameRectangle()) } }
+
         private val startDealtCard: (WilyMechCard) -> Boolean = {
             card = it
             startCard()
@@ -8082,9 +8085,25 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     ConstKeys.POSITION pairTo mouth,
                     ConstKeys.TRAJECTORY pairTo trajectory,
                     ConstKeys.OWNER pairTo this@WilyFinalBoss,
-                    ConstKeys.GROUND pairTo groundBlocks
+                    ConstKeys.GROUND pairTo groundBlocks,
+                    ConstKeys.WALLS pairTo arenaWalls()
                 )
             )
+        }
+
+        /**
+         * The side walls of the arena as rectangles over the room's height, from the wall face (art x 4 and
+         * [WilyMechFistMotion.FAR_WALL_X], as the orbs' walls) out of the room. `BossArenaWall` lets a boss's shots
+         * pass, so the mouth pellets are told where the walls are.
+         */
+        private fun arenaWalls(): Array<GameRectangle> {
+            val px = ConstVals.GAME_PX_PER_NES_PX
+            val depth = 2f * ConstVals.PPM
+            val leftFace = room.getX() + (WilyMechPose.BODY_CELL_WIDTH - WilyMechFistMotion.FAR_WALL_X) * px
+            val rightFace = room.getX() + WilyMechFistMotion.FAR_WALL_X * px
+            arenaWallRects[0].set(room.getX() - depth, room.getY(), leftFace - (room.getX() - depth), room.getHeight())
+            arenaWallRects[1].set(rightFace, room.getY(), room.getMaxX() + depth - rightFace, room.getHeight())
+            return arenaWallRects
         }
 
         private fun spawnElectricOrb(orb: Int) {

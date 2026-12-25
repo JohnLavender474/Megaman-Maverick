@@ -45,8 +45,10 @@ import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 
 /**
- * Flies through blocks; it bursts only on the rectangles of [ConstKeys.GROUND] in its spawn props (the Wily room passes
- * its floor blocks, not the mid-air platforms), on a hit, or off camera.
+ * Flies through blocks, whatever their labels; it bursts only on the rectangles of [ConstKeys.GROUND] and of
+ * [ConstKeys.WALLS] in its spawn props (the Wily room passes its floor blocks, not the mid-air platforms; the phase 3
+ * mouth also passes the arena's side walls, which `BossArenaWall` lets a boss's shots pass), on a hit, or off camera.
+ * A wall that the pellet overlaps at its spawn is left out, so that it leaves through it.
  */
 class WilyPlasmaPellet(services: MegaServices) : AbstractProjectile(services), IAnimatedEntity {
 
@@ -78,6 +80,7 @@ class WilyPlasmaPellet(services: MegaServices) : AbstractProjectile(services), I
 
     private val trajectory = Vector2()
     private val grounds = OwnedArray { GameRectangle() }
+    private val walls = OwnedArray { GameRectangle() }
     private val nearEmberOffset = Vector2()
     private val farEmberOffset = Vector2()
     private val burstTimer = Timer(BURST_DUR)
@@ -109,6 +112,15 @@ class WilyPlasmaPellet(services: MegaServices) : AbstractProjectile(services), I
         grounds.clear()
         val groundRects = spawnProps.get(ConstKeys.GROUND) as Array<*>?
         if (groundRects != null) for (i in 0 until groundRects.size) grounds.add().set(groundRects[i] as GameRectangle)
+        walls.clear()
+        val wallRects = spawnProps.get(ConstKeys.WALLS) as Array<*>?
+        if (wallRects != null) {
+            val spawnBounds = body.getBounds()
+            for (i in 0 until wallRects.size) {
+                val wall = wallRects[i] as GameRectangle
+                if (!wall.overlaps(spawnBounds)) walls.add().set(wall)
+            }
+        }
         setEmberOffset(nearEmberOffset, NEAR_EMBER_DISTANCE)
         setEmberOffset(farEmberOffset, FAR_EMBER_DISTANCE)
 
@@ -138,7 +150,7 @@ class WilyPlasmaPellet(services: MegaServices) : AbstractProjectile(services), I
         if (!bursting && outOfCameraCull.shouldBeCulled(delta)) explodeAndDie()
         if (!bursting) {
             val bounds = body.getBounds()
-            if (grounds.any { it.overlaps(bounds) }) explodeAndDie()
+            if (grounds.any { it.overlaps(bounds) } || walls.any { it.overlaps(bounds) }) explodeAndDie()
         }
         if (bursting) {
             burstTimer.update(delta)
