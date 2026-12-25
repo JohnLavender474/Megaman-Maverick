@@ -46,8 +46,9 @@ import com.megaman.maverick.game.world.body.getCenter
 
 /**
  * Flies through blocks, whatever their labels; it bursts only on the rectangles of [ConstKeys.GROUND] and of
- * [ConstKeys.WALLS] in its spawn props (the Wily room passes its floor blocks, not the mid-air platforms; the phase 3
- * mouth also passes the arena's side walls, which `BossArenaWall` lets a boss's shots pass), on a hit, or off camera.
+ * [ConstKeys.WALLS] in its spawn props (the Wily room passes its floor blocks, not the mid-air platforms; the phase 1
+ * volleys and the phase 3 mouth also pass the arena's side walls, which `BossArenaWall` lets a boss's shots pass), on a
+ * hit, or off camera.
  * A wall that the pellet overlaps at its spawn is left out, so that it leaves through it.
  */
 class WilyPlasmaPellet(services: MegaServices) : AbstractProjectile(services), IAnimatedEntity {
