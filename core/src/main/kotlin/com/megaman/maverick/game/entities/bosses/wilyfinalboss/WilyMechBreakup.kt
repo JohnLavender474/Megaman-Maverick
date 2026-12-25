@@ -81,6 +81,12 @@ object WilyMechBreakup {
     const val NOVA_FRAMES = 12
     private const val NOVA_FRAME_DUR = 0.06f
 
+    /** The strip of a puff of an ember trail: a ball of fire that shrinks and goes out. */
+    const val EMBER_TRAIL_REGION = "phase_3/mech/fx/ember_trail"
+    const val EMBER_TRAIL_CELL = 16
+    const val EMBER_TRAIL_FRAMES = 5
+    private const val EMBER_TRAIL_FRAME_DUR = 0.05f
+
     /** The time, x and y of each rupture on the body and the plate. */
     private val RUPTURES = floatArrayOf(
         0.6f, 32f, 82f,
@@ -136,7 +142,7 @@ object WilyMechBreakup {
     private const val PILOT_WINDOW_NUMBER = 7
     private const val PILOT_WINDOW_LIFE = 0.06f
 
-    /** The big chunks leave puffs of fire that turn to smoke, one after another. */
+    /** The big chunks leave a trail of embers, one after another. */
     const val TRAIL_PUFFS = 5
     private const val TRAIL_START = 0.03f
     private const val TRAIL_INTERVAL = 0.08f
@@ -261,16 +267,16 @@ object WilyMechBreakup {
         return out.set(piece.velocityX * age, (piece.velocityY + lift) * age + 0.5f * GRAVITY * age * age)
     }
 
-    /** The age of a piece at which it leaves its puff number [puff]. */
+    /** The age of a piece at which it leaves its ember number [puff]. */
     fun puffAge(puff: Int) = TRAIL_START + puff * TRAIL_INTERVAL
 
-    /** The frame of a puff that is [age] seconds old, or -1 before it and after it. */
+    /** The frame of an ember that is [age] seconds old, or -1 before it and after it. */
     fun puffFrame(age: Float) = frameAt(
         age = age,
-        frameDur = WilyShipBreakupEffect.SMOKE.frameDur,
-        frames = WilyShipBreakupEffect.SMOKE.frames
+        frameDur = EMBER_TRAIL_FRAME_DUR,
+        frames = EMBER_TRAIL_FRAMES
     )
 
-    /** How far a puff that is [age] seconds old has risen. */
+    /** How far an ember that is [age] seconds old has risen. */
     fun puffRise(age: Float) = TRAIL_RISE * age
 }
