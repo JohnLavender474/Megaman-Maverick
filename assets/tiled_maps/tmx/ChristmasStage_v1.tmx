@@ -458,7 +458,12 @@
   <object id="29" x="2240" y="928" width="256" height="160"/>
   <object id="30" x="2560" y="864" width="64" height="32"/>
   <object id="31" x="2688" y="832" width="64" height="32"/>
-  <object id="32" x="2816" y="896" width="832" height="192"/>
+  <object id="32" x="2816" y="896" width="832" height="192">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
   <object id="33" x="3072" y="736" width="64" height="64"/>
   <object id="34" name="AbstractBlock" x="3072" y="544" width="32" height="192">
    <properties>
@@ -479,7 +484,12 @@
    </properties>
   </object>
   <object id="37" x="3488" y="352" width="160" height="544"/>
-  <object id="38" x="3360" y="768" width="128" height="32"/>
+  <object id="38" x="3360" y="768" width="128" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
   <object id="39" x="3168" y="672" width="96" height="32"/>
   <object id="40" x="3360" y="576" width="128" height="32"/>
   <object id="41" x="3264" y="448" width="192" height="32"/>
@@ -511,8 +521,18 @@
   <object id="62" x="5280" y="2304" width="768" height="128"/>
   <object id="63" x="5536" y="1664" width="224" height="32"/>
   <object id="64" x="5376" y="1824" width="192" height="32"/>
-  <object id="65" x="5376" y="1984" width="320" height="32"/>
-  <object id="66" x="5728" y="1984" width="32" height="32"/>
+  <object id="65" x="5376" y="1984" width="320" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="66" x="5728" y="1984" width="32" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
   <object id="67" x="5568" y="2144" width="192" height="32"/>
   <object id="68" name="LadderTop" x="5696" y="1984" width="32" height="8"/>
   <object id="69" x="5856" y="1888" width="1632" height="64"/>
@@ -546,8 +566,18 @@
   <object id="76" x="7488" y="1056" width="64" height="1120"/>
   <object id="77" x="7936" y="1248" width="64" height="1056"/>
   <object id="78" x="7776" y="2176" width="160" height="32"/>
-  <object id="79" x="7552" y="1984" width="320" height="32"/>
-  <object id="80" x="7904" y="1984" width="32" height="32"/>
+  <object id="79" x="7552" y="1984" width="320" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
+  <object id="80" x="7904" y="1984" width="32" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
   <object id="81" name="LadderTop" x="7872" y="1984" width="32" height="8"/>
   <object id="82" name="PropellerPlatform" x="7760" y="1864" width="64" height="16">
    <properties>
@@ -565,7 +595,12 @@
    </properties>
   </object>
   <object id="85" x="7552" y="1536" width="160" height="32"/>
-  <object id="86" x="7776" y="1440" width="160" height="32"/>
+  <object id="86" x="7776" y="1440" width="160" height="32">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
   <object id="87" x="7584" y="1344" width="128" height="32"/>
   <object id="88" x="7808" y="1248" width="128" height="32"/>
   <object id="89" x="8000" y="1248" width="192" height="288"/>
@@ -597,7 +632,12 @@
     <property name="type" value="green"/>
    </properties>
   </object>
-  <object id="97" x="9408" y="1408" width="896" height="128"/>
+  <object id="97" x="9408" y="1408" width="896" height="128">
+   <properties>
+    <property name="cull_out_of_bounds" type="bool" value="false"/>
+    <property name="spawn_type" value="spawn_now"/>
+   </properties>
+  </object>
   <object id="98" x="9792" y="544" width="64" height="736"/>
   <object id="99" x="9856" y="544" width="448" height="64"/>
   <object id="100" x="10240" y="800" width="64" height="608"/>
