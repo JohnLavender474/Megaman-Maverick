@@ -127,9 +127,9 @@ enum class SoundAsset(
     SMB3_PIPE_SOUND("smb3_pipe.ogg", 0.75f),
     SMB3_COIN_SOUND("smb3_coin.ogg", 0.9f),
     SMB3_BEANSTALK_SOUND("smb3_beanstalk.ogg", 1.10f),
-    JINGLE_SOUND("jingle.ogg", 1f),
-    HO_HO_HO_SOUND("ho_ho_ho.ogg", 1.5f),
-    JACK_BOX_SOUND("jack_box.ogg", 0.5f);
+    JINGLE_SOUND("jingle.ogg", 1.5f),
+    HO_HO_HO_SOUND("ho_ho_ho.ogg", 1.75f),
+    JACK_BOX_SOUND("jack_box.ogg", 0.85f);
 
     companion object {
         fun valuesAsIAssetArray(): Array<IAsset> {
