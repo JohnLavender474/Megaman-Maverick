@@ -171,4 +171,9 @@ class WilyFinalBossStartPhaseTest : DescribeSpec({
             shouldThrow<IllegalStateException> { rig.spawnBoss() }.message!! shouldContain WilyFinalBoss.START_PHASE
         }
     }
+
+    it("fails at spawn in a room with no ground for its lazors") {
+        rig = WilyFinalBossRig(editSpawnProps = { it.remove("lazor_ground_1") })
+        shouldThrow<IllegalStateException> { rig.spawnBoss() }.message!! shouldContain "lazor_ground_1"
+    }
 })

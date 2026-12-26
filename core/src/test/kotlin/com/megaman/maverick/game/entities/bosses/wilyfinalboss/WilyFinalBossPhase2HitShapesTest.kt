@@ -1,14 +1,18 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.entities.EntityExistenceState
+import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstVals
+import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.contacts.rules.DamageRule
 import com.megaman.maverick.game.world.contacts.rules.ProjectileRule
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.floats.shouldBeLessThan
@@ -159,5 +163,23 @@ class WilyFinalBossPhase2HitShapesTest : DescribeSpec({
             withClue("the capsule moved") { travel shouldBeGreaterThan 2f * ConstVals.PPM }
             withClue("the shapes stayed on the art") { drift shouldBeLessThan 0.01f }
         }
+    }
+
+    it("hurts with its jet flames exactly while they are drawn, and cuts them in a walk and a slingshot") {
+        startPhase2()
+        repeat(10) { rig.hitWithBullet() }
+        @Suppress("UNCHECKED_CAST")
+        val flames = rig.phase2Field("jetFlameDamagers") as Array<Fixture>
+        fun drawn() = rig.bossSprite(WilyFinalBoss.CAPSULE_JET_LEFT)?.hidden == false
+        val seen = HashSet<Pair<String, Boolean>>()
+        var drawnBefore = drawn()
+        rig.ticksUntil(150f) {
+            val hurts = flames.any { it.isActive() }
+            withClue("${rig.phase2State} at ${rig.tickIndex}") { (hurts == drawn() || hurts == drawnBefore) shouldBe true }
+            seen.add(rig.phase2State to hurts)
+            drawnBefore = drawn()
+            false
+        }
+        seen shouldContainAll listOf("HOVER" to true, "CHARGE" to true, "WALK" to false, "SLINGSHOT" to false)
     }
 })

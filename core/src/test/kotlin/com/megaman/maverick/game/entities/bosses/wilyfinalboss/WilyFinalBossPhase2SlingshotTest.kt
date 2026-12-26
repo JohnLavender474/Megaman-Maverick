@@ -9,6 +9,7 @@ import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase2ConstVals
 import com.megaman.maverick.game.entities.contracts.IOwnable
+import com.megaman.maverick.game.entities.decorations.WarningSign
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -78,6 +79,10 @@ private fun WilyFinalBossRig.warned() = phase2Field("slingshotWarned") as Boolea
 
 private fun warnDuration(hardMode: Boolean) =
     if (hardMode) Phase2ConstVals.SLINGSHOT_WARN_DURATION_HARD else Phase2ConstVals.SLINGSHOT_WARN_DURATION
+
+private fun WilyFinalBossRig.liveSigns() = spawned.filter { it is WarningSign && it.existenceState.liveNow }
+
+private fun WilyFinalBossRig.sign(name: String) = phase2Field(name) as WarningSign
 
 private fun WilyFinalBossRig.slingshot() = phase2Field("slingshot") as WilyCapsuleSlingshot
 
@@ -368,6 +373,31 @@ class WilyFinalBossPhase2SlingshotTest : DescribeSpec({
         faults.joinToString("\n") shouldBe ""
     }
 
+    it("warns with a sign on the grab point and one on Mega Man's place, and stabs that place after he has left it") {
+        start()
+        rig.toStart(right = true, hardMode = false)
+        rig.putMegaman(3.5f, 1f)
+        rig.ticksUntil(1f) { rig.warned() } shouldBe true
+        rig.tick()
+        rig.putMegaman(13f, 7f)
+        var warnings = 0
+        while (rig.beat() == "SHOOT" && !rig.shot()) {
+            warnings++
+            rig.sign("slingshotSign").on shouldBe true
+            rig.sign("slingshotSign").center shouldBe rig.slingshot().plant
+            rig.sign("slingshotStabSign").on shouldBe true
+            rig.sign("slingshotStabSign").center.x shouldBe (3.5f * T plusOrMinus 0.01f)
+            rig.tick()
+        }
+        warnings * STEP shouldBe (Phase2ConstVals.SLINGSHOT_WARN_DURATION plusOrMinus 3 * STEP)
+        val stab = rig.claws()[if (rig.slingshot().leftClaw) 1 else 0]
+        rig.ticksUntil(1f) { stab.planted } shouldBe true
+        stab.getTarget(Vector2())!!.x shouldBe (3.5f * T plusOrMinus 1f)
+        rig.toBeat("SNAP")
+        rig.sign("slingshotSign").on shouldBe false
+        rig.sign("slingshotStabSign").on shouldBe false
+    }
+
     it("shoots after a short wait when Mega Man stays where no shot is fair") {
         start()
         rig.toStart(right = true, hardMode = false)
@@ -628,13 +658,14 @@ class WilyFinalBossPhase2SlingshotTest : DescribeSpec({
                 }
         }
 
-        it("leaves no claw behind when the phase ends or the level resets in any beat") {
+        it("leaves no claw and no warning sign behind when the phase ends or the level resets in any beat") {
             for (beat in beats) for (reset in listOf(false, true)) withClue("$beat, reset=$reset") {
                 start(hardMode = true)
                 rig.toBeat(beat)
                 if (reset) rig.levelReset() else rig.killPhase()
                 rig.ticks(0.5f)
                 rig.clawHitParts().shouldBeEmpty()
+                rig.liveSigns().shouldBeEmpty()
                 rig.dispose()
             }
             start()
