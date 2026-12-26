@@ -262,6 +262,27 @@ class MetRig(
     inline fun <reified T> liveOf(tag: String) = MegaGameEntities.getOfTag(tag).filterIsInstance<T>()
 }
 
+internal fun MetRig.longFloor() = block(
+    x = -100f,
+    y = -1f,
+    width = 300f,
+    height = 1f
+)
+
+/** Places the player with the middle of its bottom edge at ([x], [y]) in tiles. */
+internal fun MetRig.placePlayerCenter(x: Float, y: Float) = placePlayer(
+    x = x - playerBody.getWidth() / 2f / MET_PPM,
+    y = y
+)
+
+/** The key that the animator [animatorKey] asks for now. */
+fun IGameEntity.animationKeyOrNull(animatorKey: String): String? {
+    val animator = getComponent(AnimationsComponent::class)!!.getAnimator(animatorKey) as Animator
+    return animator.keySupplier(animator.currentKey)
+}
+
+fun IGameEntity.animationKey(animatorKey: String) = animationKeyOrNull(animatorKey)!!
+
 fun Met.key(): String {
     val animator = getComponent(AnimationsComponent::class)!!.getAnimator(AnimationsComponent.DEFAULT_KEY) as Animator
     return animator.keySupplier(animator.currentKey)!!

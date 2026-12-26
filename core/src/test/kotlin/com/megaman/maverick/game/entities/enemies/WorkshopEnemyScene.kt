@@ -1,7 +1,5 @@
 package com.megaman.maverick.game.entities.enemies
 
-import com.maverick.game.engine.animations.AnimationsComponent
-import com.maverick.game.engine.animations.Animator
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
@@ -25,11 +23,6 @@ inline fun <reified T : AbstractEnemy> MetRig.spawnEnemy(x: Float, y: Float): T 
     ) shouldBe true
     engine.update(0f)
     return enemy
-}
-
-fun AbstractEnemy.animationKey(tag: String): String {
-    val animator = getComponent(AnimationsComponent::class)!!.getAnimator(tag) as Animator
-    return animator.keySupplier(animator.currentKey)!!
 }
 
 fun AbstractEnemy.centerX() = (body.getX() + body.getWidth() / 2f) / MET_PPM
