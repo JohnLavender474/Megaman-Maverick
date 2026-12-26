@@ -8,10 +8,8 @@ import com.maverick.game.engine.animations.Animator
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Position
 import com.maverick.game.engine.common.extensions.getTextureRegion
-import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.shapes.GameRectangle
-import com.maverick.game.engine.cullables.CullablesComponent
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
@@ -19,7 +17,6 @@ import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.drawables.sprites.setPosition
 import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
-import com.maverick.game.engine.entities.contracts.ICullableEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.megaman.maverick.game.ConstKeys
@@ -28,13 +25,11 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
-import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.lights.LightSourceUtils
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 
-class Lantern(services: MegaServices) : MegaGameEntity(services), ICullableEntity, ISpritesEntity,
+class Lantern(services: MegaServices) : MegaGameEntity(services), ISpritesEntity,
     IAnimatedEntity {
 
     companion object {
@@ -54,7 +49,6 @@ class Lantern(services: MegaServices) : MegaGameEntity(services), ICullableEntit
         GameLogger.debug(TAG, "init()")
         if (region == null) region = services.assets.getTextureRegion(TextureAsset.DECORATIONS_1.source, TAG)
         super.init()
-        addComponent(CullablesComponent())
         addComponent(defineUpdatablesComponent())
         addComponent(defineSpritesComponent())
         addComponent(defineAnimationsComponent())
@@ -74,12 +68,6 @@ class Lantern(services: MegaServices) : MegaGameEntity(services), ICullableEntit
             is String -> Position.valueOf(rawSpritePos.uppercase())
             else -> Position.BOTTOM_CENTER
         }
-
-        val cullEvents = spawnProps.getOrDefault(ConstKeys.CULL_EVENTS, true, Boolean::class)
-        // TODO: made after super.onSpawn ran its add runnable: gets no events, leaks a listener (item 045, 045c)
-        if (cullEvents) putCullable(
-            ConstKeys.CULL_EVENTS, getStandardEventCullingLogic(this, objectSetOf(EventType.BEGIN_ROOM_TRANS))
-        ) else removeCullable(ConstKeys.CULL_EVENTS)
     }
 
     override fun onDestroy() {

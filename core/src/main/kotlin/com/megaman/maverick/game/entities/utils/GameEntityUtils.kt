@@ -37,11 +37,16 @@ import com.megaman.maverick.game.utils.extensions.toProps
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 
+fun standardCullEvents(): ObjectSet<Any> =
+    objectSetOf(EventType.BEGIN_ROOM_TRANS, EventType.GATE_INIT_OPENING, EventType.LEVEL_RESET)
+
+/**
+ * Listens through [MegaGameEntity.runnablesOnSpawn], which `super.onSpawn` runs: call it in `init()`. A call later
+ * in `onSpawn` gets no events in this life, and leaks the listener in the next one.
+ */
 fun getStandardEventCullingLogic(
     entity: ICullableEntity,
-    cullEvents: ObjectSet<Any> = objectSetOf(
-        EventType.BEGIN_ROOM_TRANS, EventType.GATE_INIT_OPENING, EventType.LEVEL_RESET
-    ),
+    cullEvents: ObjectSet<Any> = standardCullEvents(),
     vararg additionalPredicates: (Event) -> Boolean
 ): CullableOnEvent {
     if (entity !is MegaGameEntity) throw IllegalArgumentException("Must be a MegaGameEntity: $entity")

@@ -141,6 +141,9 @@ class DemonMet(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             if (key.toString().contains(ConstKeys.TARGET) && value is RectangleMapObject)
                 targetsPQ.add(value.rectangle.getCenter())
         }
+        check(!targetsPQ.isEmpty()) {
+            "$TAG (id=${spawnProps.get(ConstKeys.ID)}) has no '${ConstKeys.TARGET}' property. Add one to the map object."
+        }
         target.set(targetsPQ.poll())
         targetsPQ.clear()
         targetReached = false

@@ -53,7 +53,6 @@ import com.megaman.maverick.game.entities.projectiles.SniperJoeShield
 import com.megaman.maverick.game.entities.state.TagsComponent
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.utils.extensions.toGameRectangle
 import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
 import com.megaman.maverick.game.world.body.*
 
@@ -125,7 +124,7 @@ class SniperJoe_OLD(services: MegaServices) : AbstractEnemy(services, size = Siz
     private lateinit var typeKeys: ObjectMap<String, String>
     private lateinit var sniperJoeState: SniperJoeState
 
-    private var throwShieldTrigger: GameRectangle? = null
+    private val throwShieldTrigger = GameRectangle()
 
     private val shielded: Boolean
         get() = sniperJoeState == SniperJoeState.WAITING_SHIELDED
@@ -177,14 +176,10 @@ class SniperJoe_OLD(services: MegaServices) : AbstractEnemy(services, size = Siz
         when {
             spawnProps.containsKey(ConstKeys.TRIGGER) -> {
                 canThrowShield = true
-                throwShieldTrigger =
-                    spawnProps.get(ConstKeys.TRIGGER, RectangleMapObject::class)!!.rectangle.toGameRectangle()
+                throwShieldTrigger.set(spawnProps.get(ConstKeys.TRIGGER, RectangleMapObject::class)!!.rectangle)
             }
 
-            else -> {
-                canThrowShield = false
-                throwShieldTrigger = null
-            }
+            else -> canThrowShield = false
         }
 
         canJump = spawnProps.getOrDefault(ConstKeys.JUMP, true, Boolean::class)
@@ -268,9 +263,9 @@ class SniperJoe_OLD(services: MegaServices) : AbstractEnemy(services, size = Siz
 
         body.preProcess.put(ConstKeys.DEFAULT) {
             when {
-                canThrowShield && throwShieldTrigger != null -> {
+                canThrowShield -> {
                     triggerFixture.setActive(true)
-                    triggerFixture.setShape(throwShieldTrigger!!)
+                    triggerFixture.setShape(throwShieldTrigger)
                 }
 
                 else -> triggerFixture.setActive(false)
