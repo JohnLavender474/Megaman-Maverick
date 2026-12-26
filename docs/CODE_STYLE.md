@@ -105,6 +105,8 @@ them.
   Two more kinds of call may stay positional on one line (owner, 2026-12-24, PR #615): a Kotlin standard library
   function, such as `maxOf(a, b)`, and a read of `Properties`, such as `get(key, Type::class)` or
   `getOrDefault(key, default, Type::class)`.
+  So may these (owner, 2026-12-25, PR #487): a `GameLogger` log call, `BodyComponentCreator.create(...)`,
+  `isProperty(key, value)`, a call with one value plus a trailing lambda, and a call with a `vararg`.
 
   ```kotlin
   spawnShot(
