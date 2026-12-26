@@ -4,136 +4,163 @@ import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 
+private val NEEDS_NO_FIST = setOf(
+    WilyMechCard.CUBES,
+    WilyMechCard.MOUTH_ORBS,
+    WilyMechCard.ELECTRIC_ORBS,
+    WilyMechCard.TAUNT
+)
+
+private fun roundOf(stage: WilyMechHealthStage) = List(stage.round.size) { stage.round[it] }
+
+private fun WilyMechAttackPattern.next(fists: Int = 2) = deal(
+    bothFistsPresent = fists == 2,
+    anyFistPresent = fists > 0
+) { true }
+
+private fun WilyMechAttackPattern.deals(count: Int, fists: Int = 2) = List(count) { next(fists) }
+
+/** A pattern in [stage] whose next card of the round is the first [card]. */
+private fun patternAt(stage: WilyMechHealthStage, card: WilyMechCard): WilyMechAttackPattern {
+    val pattern = WilyMechAttackPattern()
+    pattern.startStage(stage)
+    pattern.deals(roundOf(stage).indexOf(card))
+    return pattern
+}
+
 class WilyMechAttackPatternTest : DescribeSpec({
 
-    fun WilyMechAttackPattern.next(
-        bothFistsPresent: Boolean = true,
-        riderOnRestingFist: Boolean = false
-    ) = deal(
-        bothFistsPresent = bothFistsPresent,
-        riderOnRestingFist = riderOnRestingFist
-    ) { true }
-
-    fun deal(pattern: WilyMechAttackPattern, count: Int, bothFistsPresent: Boolean = true) =
-        List(count) { pattern.next(bothFistsPresent = bothFistsPresent) }
-
     describe("deal") {
-        it("deals the stage's round in order and starts it again") {
-            val pattern = WilyMechAttackPattern()
-            deal(pattern, 6) shouldBe listOf(
-                WilyMechCard.PUNCH, WilyMechCard.SLAM, WilyMechCard.PUNCH_PLATE,
-                WilyMechCard.PUNCH, WilyMechCard.SLAM, WilyMechCard.PUNCH_PLATE
-            )
-        }
-
-        it("deals a plain punch for punch -> plate while a fist is missing, and keeps the plate next") {
-            val pattern = WilyMechAttackPattern()
-            deal(pattern, 2)
-            deal(pattern, 3, bothFistsPresent = false) shouldBe
-                listOf(WilyMechCard.PUNCH, WilyMechCard.PUNCH, WilyMechCard.PUNCH)
-            pattern.next() shouldBe WilyMechCard.PUNCH_PLATE
-            pattern.next() shouldBe WilyMechCard.PUNCH
-        }
-
-        it("deals a slam for the slam + punch while a fist is missing, and moves on") {
-            val pattern = WilyMechAttackPattern()
-            pattern.startStage(WilyMechHealthStage.STAGE_2)
-            deal(pattern, 2)
-            pattern.next(bothFistsPresent = false) shouldBe WilyMechCard.SLAM
-            pattern.next() shouldBe WilyMechCard.PUNCH_PLATE
-        }
-
-        it("keeps a card that cannot start next, and returns null for it") {
-            val pattern = WilyMechAttackPattern()
-            deal(pattern, 2)
-            val offered = ArrayList<WilyMechCard>()
-            pattern.deal(
-                bothFistsPresent = true,
-                riderOnRestingFist = false
-            ) {
-                offered.add(it)
-                false
-            } shouldBe null
-            offered shouldBe listOf(WilyMechCard.PUNCH_PLATE)
-            pattern.next() shouldBe WilyMechCard.PUNCH_PLATE
-        }
-    }
-
-    describe("deal in stage 3") {
-        it("deals a plain punch for the double punch while a fist is missing, and moves on") {
-            val pattern = WilyMechAttackPattern()
-            pattern.startStage(WilyMechHealthStage.STAGE_3)
-            pattern.next(bothFistsPresent = false) shouldBe WilyMechCard.PUNCH
-            pattern.next() shouldBe WilyMechCard.SLAM
-        }
-
-        it("deals a plain punch for punch -> sortie while a fist is missing, and keeps the sortie next") {
-            val pattern = WilyMechAttackPattern()
-            pattern.startStage(WilyMechHealthStage.STAGE_3)
-            deal(pattern, 2)
-            deal(pattern, 2, bothFistsPresent = false) shouldBe listOf(WilyMechCard.PUNCH, WilyMechCard.PUNCH)
-            pattern.next() shouldBe WilyMechCard.PUNCH_SORTIE
-            pattern.next() shouldBe WilyMechCard.DOUBLE_PUNCH
-        }
-    }
-
-    describe("deal while Mega Man rides a resting fist") {
-        it("deals the punch over the ridden fist and keeps the round's card next") {
-            val pattern = WilyMechAttackPattern()
-            deal(pattern, 1)
-            pattern.next(riderOnRestingFist = true) shouldBe WilyMechCard.PUNCH_OVER_RIDDEN_FIST
-            deal(pattern, 1) shouldBe listOf(WilyMechCard.SLAM)
-            pattern.next(riderOnRestingFist = true) shouldBe WilyMechCard.PUNCH_OVER_RIDDEN_FIST
-            pattern.next(riderOnRestingFist = true) shouldBe WilyMechCard.PUNCH_OVER_RIDDEN_FIST
-            deal(pattern, 1) shouldBe listOf(WilyMechCard.PUNCH_PLATE)
-        }
-
         for (stage in WilyMechHealthStage.entries) {
-            it("goes on to the head card after 2 ride responses in a row, with the rider still on ($stage)") {
+            it("deals the round of $stage in order and starts it again") {
                 val pattern = WilyMechAttackPattern()
                 pattern.startStage(stage)
-                val head = if (stage == WilyMechHealthStage.STAGE_3) WilyMechCard.PUNCH_SORTIE
-                else WilyMechCard.PUNCH_PLATE
-                List(3) { pattern.next(riderOnRestingFist = true) } shouldBe listOf(
-                    WilyMechCard.PUNCH_OVER_RIDDEN_FIST, WilyMechCard.PUNCH_OVER_RIDDEN_FIST, head
-                )
-                withClue("the round starts again after its head card, and the count of ride responses too") {
-                    pattern.next(riderOnRestingFist = true) shouldBe WilyMechCard.PUNCH_OVER_RIDDEN_FIST
-                    pattern.next() shouldBe stage.round[0]
+                pattern.deals(2 * stage.round.size) shouldBe roundOf(stage) + roundOf(stage)
+            }
+
+            for (fists in 0..2) it("never deals one card twice in a row in $stage with $fists fists") {
+                val pattern = WilyMechAttackPattern()
+                pattern.startStage(stage)
+                pattern.deals(count = 60, fists = fists).zipWithNext { before, after ->
+                    withClue("$before, then $after") { (before == after) shouldBe false }
                 }
+            }
+
+            it("deals only cards that need no fist in $stage while both fists are gone") {
+                val pattern = WilyMechAttackPattern()
+                pattern.startStage(stage)
+                val dealt = pattern.deals(count = 30, fists = 0)
+                (dealt.toSet() - NEEDS_NO_FIST) shouldBe emptySet()
             }
         }
 
-        it("counts only ride responses that started") {
-            val pattern = WilyMechAttackPattern()
-            pattern.next(riderOnRestingFist = true) shouldBe WilyMechCard.PUNCH_OVER_RIDDEN_FIST
-            pattern.deal(
-                bothFistsPresent = true,
-                riderOnRestingFist = true
-            ) { false } shouldBe null
-            pattern.next(riderOnRestingFist = true) shouldBe WilyMechCard.PUNCH_OVER_RIDDEN_FIST
-            pattern.next(riderOnRestingFist = true) shouldBe WilyMechCard.PUNCH_PLATE
+        it("keeps a chained head card next while a fist is missing, and fills in with cubes and punches in turn") {
+            for ((stage, card) in listOf(
+                WilyMechHealthStage.STAGE_2 to WilyMechCard.PUNCH_PLATE,
+                WilyMechHealthStage.STAGE_3 to WilyMechCard.PUNCH_SORTIE
+            )) withClue(card) {
+                val pattern = patternAt(
+                    stage = stage,
+                    card = card
+                )
+                pattern.deals(count = 4, fists = 1) shouldBe listOf(
+                    WilyMechCard.CUBES,
+                    WilyMechCard.PUNCH,
+                    WilyMechCard.CUBES,
+                    WilyMechCard.PUNCH
+                )
+                pattern.next() shouldBe card
+            }
         }
 
-        it("deals the round's card with one fist: that fist carries the rider") {
+        it("deals the one-fist card for a card of two fists while one is missing, and moves on") {
+            for ((stage, card, oneFistCard) in listOf(
+                Triple(WilyMechHealthStage.STAGE_2, WilyMechCard.SLAM_PUNCH, WilyMechCard.SLAM),
+                Triple(WilyMechHealthStage.STAGE_3, WilyMechCard.DOUBLE_PUNCH, WilyMechCard.PUNCH)
+            )) withClue(card) {
+                val pattern = patternAt(
+                    stage = stage,
+                    card = card
+                )
+                pattern.next(fists = 1) shouldBe oneFistCard
+                pattern.next() shouldBe roundOf(stage)[roundOf(stage).indexOf(card) + 1]
+            }
+        }
+
+        it("keeps a card that cannot start next, and returns null for it") {
+            val pattern = patternAt(
+                stage = WilyMechHealthStage.STAGE_1,
+                card = WilyMechCard.PALM_EYE
+            )
+            val offered = ArrayList<WilyMechCard>()
+            pattern.deal(bothFistsPresent = true) {
+                offered.add(it)
+                false
+            } shouldBe null
+            offered shouldBe listOf(WilyMechCard.PALM_EYE)
+            pattern.next() shouldBe WilyMechCard.PALM_EYE
+        }
+    }
+
+    describe("a hit on Mega Man") {
+        it("puts one taunt before the round's next card") {
+            val pattern = patternAt(
+                stage = WilyMechHealthStage.STAGE_1,
+                card = WilyMechCard.PUNCH_PLATE
+            )
+            pattern.gloatNext()
+            pattern.next() shouldBe WilyMechCard.TAUNT
+            pattern.next() shouldBe WilyMechCard.PUNCH_PLATE
+        }
+
+        it("adds no taunt to one that the round deals next") {
+            val pattern = patternAt(
+                stage = WilyMechHealthStage.STAGE_1,
+                card = WilyMechCard.TAUNT
+            )
+            pattern.gloatNext()
+            pattern.deals(2) shouldBe listOf(WilyMechCard.TAUNT, WilyMechCard.PALM_EYE)
+        }
+
+        it("waits a card with its taunt after a taunt") {
+            val pattern = patternAt(
+                stage = WilyMechHealthStage.STAGE_1,
+                card = WilyMechCard.CUBES
+            )
+            pattern.gloatNext()
+            pattern.deals(3) shouldBe listOf(WilyMechCard.CUBES, WilyMechCard.TAUNT, WilyMechCard.PUNCH_PLATE)
+        }
+    }
+
+    describe("takeTaunt") {
+        it("takes the round's next taunt into the card that runs, once") {
             val pattern = WilyMechAttackPattern()
-            pattern.next(
-                bothFistsPresent = false,
-                riderOnRestingFist = true
-            ) shouldBe WilyMechCard.PUNCH
-            deal(pattern, 1) shouldBe listOf(WilyMechCard.SLAM)
+            pattern.next() shouldBe WilyMechCard.PUNCH
+            pattern.takeTaunt() shouldBe true
+            pattern.takeTaunt() shouldBe false
+            pattern.next() shouldBe WilyMechCard.PALM_EYE
+        }
+
+        it("takes the taunt of a hit and leaves the round where it was") {
+            val pattern = patternAt(
+                stage = WilyMechHealthStage.STAGE_1,
+                card = WilyMechCard.PUNCH_PLATE
+            )
+            pattern.takeTaunt() shouldBe false
+            pattern.gloatNext()
+            pattern.takeTaunt() shouldBe true
+            pattern.next() shouldBe WilyMechCard.PUNCH_PLATE
         }
     }
 
     describe("startStage") {
         it("starts a new stage's round from its first card, and keeps the place in the same stage") {
             val pattern = WilyMechAttackPattern()
-            deal(pattern, 2)
+            pattern.deals(2)
             pattern.startStage(WilyMechHealthStage.STAGE_1)
-            pattern.next() shouldBe WilyMechCard.PUNCH_PLATE
-            deal(pattern, 1)
+            pattern.next() shouldBe WilyMechCard.PALM_EYE
             pattern.startStage(WilyMechHealthStage.STAGE_2)
-            deal(pattern, 4) shouldBe WilyMechHealthStage.STAGE_2.round.toList()
+            pattern.deals(WilyMechHealthStage.STAGE_2.round.size) shouldBe roundOf(WilyMechHealthStage.STAGE_2)
         }
     }
 })

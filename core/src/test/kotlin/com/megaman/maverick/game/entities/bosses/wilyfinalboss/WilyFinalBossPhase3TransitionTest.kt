@@ -127,11 +127,21 @@ class WilyFinalBossPhase3TransitionTest : DescribeSpec({
             rig.eventsOf(EventType.TURN_CONTROLLER_OFF) shouldBe 0
         }
 
-        it("keeps every fixture of the boss and its parts off until the phase 3 bar starts") {
+        it("keeps the fists harmless and the capsule out of reach of damage until the phase 3 bar starts") {
             rig = WilyFinalBossRig(stepsCannonOrbs = true)
             val log = rig.runTransition()
             rig.boss.healthPhaseGroup shouldBe 2
-            log.filter { it.activeFixtures.isNotEmpty() }.map { "${it.tick}: ${it.activeFixtures}" }.shouldBeEmpty()
+            for (type in listOf("WilyMechFist:DAMAGER", "WilyMechFist:DAMAGEABLE", "WilyFinalBoss:DAMAGEABLE")) {
+                withClue(type) { log.filter { type in it.activeFixtures }.map { it.tick }.shouldBeEmpty() }
+            }
+        }
+
+        it("keeps the capsule hurting on touch and bouncing shots on every tick of the stand-up") {
+            rig = WilyFinalBossRig(stepsCannonOrbs = true)
+            val standUp = rig.runTransition().dropLast(1)
+            for (type in listOf("WilyFinalBoss:DAMAGER", "WilyFinalBoss:SHIELD")) withClue(type) {
+                standUp.drop(1).filter { type !in it.activeFixtures }.map { it.tick }.shouldBeEmpty()
+            }
         }
 
         it("shows the white screen flash once, for its duration, before the phase 3 bar starts") {
@@ -146,7 +156,7 @@ class WilyFinalBossPhase3TransitionTest : DescribeSpec({
             withClue("the flash ends before the phase 3 bar starts") { (runs[0].last < log.size - 1) shouldBe true }
         }
 
-        it("starts and ends no hazard around the flash: no boss fixture on, no orb near a player") {
+        it("has no orb near a player around the flash") {
             rig = WilyFinalBossRig(stepsCannonOrbs = true)
             val log = rig.runTransition()
             val runs = flashRuns(log)
@@ -154,7 +164,6 @@ class WilyFinalBossPhase3TransitionTest : DescribeSpec({
             val from = maxOf(0, runs[0].first - (FLASH_CLEAR_BEFORE / STEP).toInt())
             val to = minOf(log.size - 1, runs[0].first + (FLASH_CLEAR_AFTER / STEP).toInt())
             for (i in from..to) withClue("tick ${log[i].tick}") {
-                log[i].activeFixtures.shouldBeEmpty()
                 log[i].nearestOrb shouldBeGreaterThan FLASH_ORB_CLEARANCE
             }
         }

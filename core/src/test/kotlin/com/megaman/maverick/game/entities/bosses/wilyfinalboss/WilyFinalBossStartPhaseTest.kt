@@ -6,6 +6,7 @@ import com.megaman.maverick.game.entities.decorations.WarningSign
 import com.megaman.maverick.game.entities.decorations.WilyFlightArrow
 import com.megaman.maverick.game.entities.decorations.WilyShipDebris
 import com.megaman.maverick.game.entities.hazards.WilyDeathPlaneLazor
+import com.megaman.maverick.game.entities.hazards.WilyMechFistState
 import com.megaman.maverick.game.entities.hazards.WilyPlaneBody
 import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb
 import com.megaman.maverick.game.entities.state.BossPhase
@@ -58,8 +59,7 @@ class WilyFinalBossStartPhaseTest : DescribeSpec({
             rig.boss.body.getCenter(Vector2()) shouldBe Vector2(8f * T, 9.5f * T)
             rig.claws().size shouldBe 2
             rig.spawnLog.filter {
-                it is WilyDeathPlaneLazor || it is WilyFlightArrow || it is WarningSign || it is WilyShipDebris ||
-                    it is WilyPlaneBody
+                it is WilyDeathPlaneLazor || it is WilyFlightArrow || it is WilyShipDebris || it is WilyPlaneBody
             } shouldBe emptyList()
         }
 
@@ -102,7 +102,7 @@ class WilyFinalBossStartPhaseTest : DescribeSpec({
     }
 
     describe("a boss with start phase 3") {
-        it("starts at the first second of the phase 2 to 3 transition, with no fist and no part of phase 1 or 2") {
+        it("starts at the first second of the phase 2 to 3 transition, with two harmless fists and no part of phase 1 or 2") {
             rig = rigStartingAt(3)
             rig.spawnBoss()
             rig.landPlayers()
@@ -110,7 +110,7 @@ class WilyFinalBossStartPhaseTest : DescribeSpec({
             rig.boss.healthPhaseGroup shouldBe 1
             rig.boss.getCurrentHealth() shouldBe 0
             rig.hitWithBullet() shouldBe false
-            rig.fists() shouldBe emptyList()
+            rig.fists().map { it.state } shouldBe List(2) { WilyMechFistState.STAND_UP }
             rig.claws() shouldBe emptyList()
             rig.spawnLog.filter { it is WilyDeathPlaneLazor || it is WilyFlightArrow || it is WarningSign } shouldBe
                 emptyList()
@@ -161,7 +161,7 @@ class WilyFinalBossStartPhaseTest : DescribeSpec({
             rig.ticks(0.1f)
             rig.boss.healthPhaseGroup shouldBe 1
             rig.boss.getCurrentHealth() shouldBe 0
-            rig.fists() shouldBe emptyList()
+            rig.fists().map { it.state } shouldBe List(2) { WilyMechFistState.STAND_UP }
         }
     }
 

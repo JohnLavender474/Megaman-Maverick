@@ -23,26 +23,42 @@ class WilyMechHealthStageTest : DescribeSpec({
     }
 
     describe("rounds") {
-        it("deal punch, slam, punch -> plate in stage 1 and add the slam + punch in stage 2") {
-            roundOf(WilyMechHealthStage.STAGE_1) shouldBe
-                listOf(WilyMechCard.PUNCH, WilyMechCard.SLAM, WilyMechCard.PUNCH_PLATE)
-            roundOf(WilyMechHealthStage.STAGE_2) shouldBe
-                listOf(WilyMechCard.PUNCH, WilyMechCard.SLAM, WilyMechCard.SLAM_PUNCH, WilyMechCard.PUNCH_PLATE)
+        it("leave at most two attacks in a row that open no plate, the end of the round into its start included") {
+            val opensPlate = setOf(
+                WilyMechCard.TAUNT,
+                WilyMechCard.PUNCH_PLATE,
+                WilyMechCard.PUNCH_SORTIE,
+                WilyMechCard.MOUTH_ORBS,
+                WilyMechCard.ELECTRIC_ORBS
+            )
+            for (stage in WilyMechHealthStage.entries) withClue(stage) {
+                val twoRounds = roundOf(stage) + roundOf(stage)
+                twoRounds.windowed(3).none { cards -> cards.none { it in opensPlate } } shouldBe true
+            }
         }
 
-        it("deal double punch, slam, punch -> sortie in stage 3 (Q5: the sortie only there)") {
-            roundOf(WilyMechHealthStage.STAGE_3) shouldBe
-                listOf(WilyMechCard.DOUBLE_PUNCH, WilyMechCard.SLAM, WilyMechCard.PUNCH_SORTIE)
+        it("have the palm eye, the only way to hurt a fist, twice in each stage") {
+            for (stage in WilyMechHealthStage.entries) withClue(stage) {
+                roundOf(stage).count { it == WilyMechCard.PALM_EYE } shouldBe 2
+            }
+        }
+
+        it("have the sortie in stage 3 only (Q5)") {
             WilyMechHealthStage.entries.filter { WilyMechCard.PUNCH_SORTIE in roundOf(it) } shouldBe
                 listOf(WilyMechHealthStage.STAGE_3)
         }
+    }
 
-        it("end each round with the one card that opens the head") {
-            val opensHead = setOf(WilyMechCard.PUNCH_PLATE, WilyMechCard.PUNCH_SORTIE)
+    describe("mouth patterns") {
+        it("alternate lobs and pellets in each stage, lobs first") {
+            val lobs = setOf(
+                WilyMechMouthPattern.LOB_PAIR,
+                WilyMechMouthPattern.LOB_WALK,
+                WilyMechMouthPattern.LOB_SPLITTER
+            )
             for (stage in WilyMechHealthStage.entries) withClue(stage) {
-                val round = roundOf(stage)
-                (round.last() in opensHead) shouldBe true
-                round.count { it in opensHead } shouldBe 1
+                val patterns = List(stage.mouthPatterns.size) { stage.mouthPatterns[it] }
+                patterns.map { it in lobs } shouldBe List(patterns.size) { it % 2 == 0 }
             }
         }
     }

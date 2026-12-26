@@ -3,6 +3,7 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 import com.badlogic.gdx.math.Vector2
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase2ConstVals
+import com.megaman.maverick.game.entities.hazards.WilyCapsuleBarrel
 import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb
 import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb.WilyCapsuleOrbState
 import io.kotest.assertions.withClue
@@ -53,7 +54,7 @@ class WilyFinalBossPhase3OrbsTest : DescribeSpec({
             }
         }
 
-        it("fly from no barrel that phase 2 broke (hard)") {
+        it("fly from the barrels that phase 2 broke too: the stand-up mends them (hard)") {
             rig = WilyFinalBossRig(
                 stepsCannonOrbs = true,
                 hardMode = true
@@ -66,11 +67,9 @@ class WilyFinalBossPhase3OrbsTest : DescribeSpec({
             rig.killPhase()
             check(rig.untilPhaseStarts()) { "phase 3 did not start" }
             rig.landPlayers()
-            rig.ticksUntil(30f) { rig.volley().isNotEmpty() } shouldBe true
-            val volley = rig.volley()
-            volley shouldHaveSize 1
-            val center = rig.boss.body.getCenter(Vector2())
-            (volley[0].body.getCenter(Vector2()).x > center.x) shouldBe true
+            for (barrel in rig.barrels()) withClue(barrel.mount) { barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH }
+            rig.ticksUntil(60f) { rig.volley().isNotEmpty() } shouldBe true
+            rig.volley() shouldHaveSize 3
         }
 
         it("launch while the capsule is frozen") {

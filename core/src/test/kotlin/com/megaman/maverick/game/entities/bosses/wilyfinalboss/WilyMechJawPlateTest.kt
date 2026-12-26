@@ -5,14 +5,15 @@ import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
 
 private const val TICK = 1f / 60f
+private const val HEAD_WINDOW = 2f
 
 class WilyMechJawPlateTest : DescribeSpec({
 
     class Sample(val phase: WilyMechJawPlatePhase, val frame: Int, val openToShots: Boolean)
 
-    fun run(seconds: Float): List<Sample> {
+    fun run(seconds: Float, open: (WilyMechJawPlate) -> Unit = { it.open(HEAD_WINDOW) }): List<Sample> {
         val plate = WilyMechJawPlate()
-        plate.open()
+        open(plate)
         val samples = ArrayList<Sample>()
         var elapsed = 0f
         while (elapsed < seconds) {
@@ -37,20 +38,44 @@ class WilyMechJawPlateTest : DescribeSpec({
             frames shouldBe listOf(1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1, 0)
         }
 
-        it("is open to shots from drop frame 4 until the close starts, and never in the close") {
+        it("is open to shots exactly while its drawn frame is 5 or 6, in the drop, the hold and the close") {
             val samples = run(5f)
-            samples.forEach {
-                val expected = it.phase == WilyMechJawPlatePhase.OPEN ||
-                    (it.phase == WilyMechJawPlatePhase.DROP && it.frame >= WilyMechJawPlate.FIRST_OPEN_TO_SHOTS_FRAME)
-                it.openToShots shouldBe expected
-            }
-            samples.first { it.openToShots }.frame shouldBe 4
-            samples.none { it.phase == WilyMechJawPlatePhase.CLOSE && it.openToShots } shouldBe true
+            samples.forEach { it.openToShots shouldBe (it.frame >= 5) }
+            samples.filter { it.openToShots }.map { it.phase }.distinct() shouldBe listOf(
+                WilyMechJawPlatePhase.DROP,
+                WilyMechJawPlatePhase.OPEN,
+                WilyMechJawPlatePhase.CLOSE
+            )
         }
 
-        it("stays open for 3 seconds") {
+        it("stays open as long as it was told to") {
             val openTicks = run(6f).count { it.phase == WilyMechJawPlatePhase.OPEN }
-            (openTicks * TICK) shouldBe (3f plusOrMinusTicks 1)
+            (openTicks * TICK) shouldBe (HEAD_WINDOW plusOrMinusTicks 1)
+        }
+
+        it("opens to a taunt with the same clock and no white flash") {
+            val attack = run(5f)
+            val taunt = run(5f) { it.openToTaunt(HEAD_WINDOW) }
+            taunt.map { it.phase } shouldBe attack.map { it.phase }
+            attack.any { it.phase == WilyMechJawPlatePhase.TELL && it.frame == WilyMechJawPlate.TELL_FRAME } shouldBe true
+            taunt.none { it.phase == WilyMechJawPlatePhase.TELL && it.frame == WilyMechJawPlate.TELL_FRAME } shouldBe true
+        }
+
+        it("is open to shots while the cube print parts it far enough to show Wily, and shut above that") {
+            val plate = WilyMechJawPlate()
+            for (frame in WilyMechJawPlate.CLOSED_FRAME..WilyMechJawPlate.OPEN_FRAME) {
+                plate.partedFrame = frame
+                plate.openToShots shouldBe (frame >= WilyMechJawPlate.PRINT_FRAME)
+            }
+        }
+
+        it("drops from where it hangs at the defeat and never closes again") {
+            val plate = WilyMechJawPlate()
+            plate.partedFrame = WilyMechJawPlate.PRINT_FRAME
+            plate.hangOpen()
+            plate.frame shouldBe WilyMechJawPlate.PRINT_FRAME
+            repeat(60 * 60) { plate.update(TICK) }
+            plate.phase shouldBe WilyMechJawPlatePhase.OPEN
         }
     }
 

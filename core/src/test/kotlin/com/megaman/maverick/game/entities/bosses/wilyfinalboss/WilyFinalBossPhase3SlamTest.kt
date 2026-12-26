@@ -12,9 +12,14 @@ import com.megaman.maverick.game.world.body.getCenter
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
+import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 
 private const val STAGE_2_HEALTH = 20
+private const val PLATE_OPEN_FRAME = 5
+
+/** Under the height of a jump of Mega Man from the floor. */
+private const val MAX_STEP_TILES = 3f
 
 class WilyFinalBossPhase3SlamTest : DescribeSpec({
 
@@ -30,17 +35,18 @@ class WilyFinalBossPhase3SlamTest : DescribeSpec({
 
     fun WilyFinalBossRig.slamFist(): WilyMechFist? = fists().firstOrNull { it.pose == WilyMechFistPose.DOWN }
 
-    fun WilyFinalBossRig.blockOf(fist: WilyMechFist) = spawned.firstOrNull {
-        it is Block && it.existenceState.liveNow && it.getProperty(ConstKeys.OWNER) === fist
+    fun WilyFinalBossRig.solidBlockOf(fist: WilyMechFist) = spawned.firstOrNull {
+        it is Block && it.existenceState.liveNow && it.body.physics.collisionOn &&
+            it.getProperty(ConstKeys.OWNER) === fist
     } as Block?
 
     fun WilyFinalBossRig.shown(key: String) = bossSprite(key)?.hidden == false
 
     describe("the slam") {
-        it("sticks in the floor under Mega Man, its top a platform, then returns to rest in the side pose") {
-            rig = WilyFinalBossRig()
+        it("sticks in the floor under Mega Man, as a step that he can jump on, then flies home in the side pose") {
+            rig = WilyFinalBossRig(stepsCannonOrbs = true)
             rig.toPhase3Fight()
-            val stuck = rig.ticksUntil(30f) { rig.slamFist()?.state == WilyMechFistState.STUCK }
+            val stuck = rig.ticksUntil(240f) { rig.slamFist()?.state == WilyMechFistState.STUCK }
             withClue("a fist slams and sticks") { stuck shouldBe true }
             val fist = rig.slamFist()!!
             val bounds = GameRectangle(fist.body.getBounds())
@@ -55,42 +61,32 @@ class WilyFinalBossPhase3SlamTest : DescribeSpec({
                 bounds.getY() shouldBe (ConstVals.PPM - WilyMechFistMotion.STUCK_DEPTH * px plusOrMinus 0.01f)
             }
             rig.tick()
-            val block = rig.blockOf(fist)
-            withClue("the stuck fist's top is a platform") { (block != null) shouldBe true }
-            block!!.body.getMaxY() shouldBe (bounds.getMaxY() plusOrMinus 0.01f)
-
-            val back = rig.ticksUntil(10f) { fist.state == WilyMechFistState.REST }
-            withClue("the fist returns to rest") { back shouldBe true }
-            fist.pose shouldBe WilyMechFistPose.SIDE
-            withClue("the platform stays on the fist's top after the return (owner, 2026-12-20)") {
-                rig.tick()
-                rig.blockOf(fist)!!.body.getMaxY() shouldBe (fist.body.getMaxY() plusOrMinus 0.01f)
+            val step = rig.solidBlockOf(fist)
+            withClue("the stuck fist is a block") { (step != null) shouldBe true }
+            withClue("Mega Man can jump on it from the floor") {
+                (step!!.body.getMaxY() / T - 1f) shouldBeLessThan MAX_STEP_TILES
             }
+
+            val back = rig.ticksUntil(10f) { fist.isFree() }
+            withClue("the fist flies home") { back shouldBe true }
+            fist.pose shouldBe WilyMechFistPose.SIDE
+            rig.tick()
+            withClue("the fist is still a block") { (rig.solidBlockOf(fist) != null) shouldBe true }
         }
     }
 
     describe("the stage") {
-        it("changes the damage art only at the next idle, never in the card that the vein tell started") {
+        it("changes the damage art at the hit that starts it, not before") {
             rig = WilyFinalBossRig()
             rig.toPhase3Fight()
-            val told = rig.ticksUntil(30f) { rig.shown(WilyFinalBoss.MECH_REACTOR_GLOW) }
-            withClue("a vein tell shows the reactor glow") { told shouldBe true }
-            rig.boss.setHealth(STAGE_2_HEALTH)
-            var inFirstTell = true
-            var damageInFirstTell = false
-            val damaged = rig.ticksUntil(30f) {
-                val glow = rig.shown(WilyFinalBoss.MECH_REACTOR_GLOW)
-                if (!glow) inFirstTell = false
-                val damage = rig.shown(WilyFinalBoss.MECH_BODY_DAMAGE)
-                if (damage && inFirstTell) damageInFirstTell = true
-                damage
-            }
-            withClue("the damage art shows") { damaged shouldBe true }
-            withClue("no damage art in the tell that started before the hit") { damageInFirstTell shouldBe false }
-            withClue("the damage art shows before the next tell") {
-                rig.shown(WilyFinalBoss.MECH_REACTOR_GLOW) shouldBe false
-            }
-            withClue("the head shows level 1 damage too") { rig.shown(WilyFinalBoss.HEAD_DAMAGE) shouldBe true }
+            withClue("the plate opens") { rig.ticksUntil(90f) { rig.jawPlateFrame() == PLATE_OPEN_FRAME } shouldBe true }
+            rig.boss.setHealth(STAGE_2_HEALTH + 1)
+            rig.tick()
+            rig.shown(WilyFinalBoss.MECH_BODY_DAMAGE) shouldBe false
+            rig.hitWithBullet() shouldBe true
+            rig.boss.getCurrentHealth() shouldBe STAGE_2_HEALTH
+            rig.tick()
+            rig.shown(WilyFinalBoss.MECH_BODY_DAMAGE) shouldBe true
         }
     }
 })

@@ -1,17 +1,40 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
-import com.maverick.game.engine.entities.contracts.IBodyEntity
-import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
+import com.badlogic.gdx.math.Vector2
+import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.entities.IGameEntity
+import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.hazards.WilyMechFist
 import com.megaman.maverick.game.entities.hazards.WilyMechFistState
+import com.megaman.maverick.game.entities.projectiles.WilyMechBurstOrb
+import com.megaman.maverick.game.entities.projectiles.WilyMechCube
 import com.megaman.maverick.game.world.body.FixtureType
+import com.megaman.maverick.game.world.body.getBounds
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.floats.shouldBeGreaterThanOrEqual
+import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 
 private const val REPLACE_DELAY = 6f
+private const val EYE_HITS = 6
+private const val EYE_HITS_HARD = 8
+private const val PLAYER_WIDTH = 1f
+private const val PLAYER_HEIGHT = 1.5f
+
+private val HARMLESS_STATES = setOf(WilyMechFistState.STAND_UP, WilyMechFistState.ENTERING)
+
+private val RED_STATES = setOf(
+    WilyMechFistState.TELL,
+    WilyMechFistState.FLY,
+    WilyMechFistState.HOLD,
+    WilyMechFistState.SLAM,
+    WilyMechFistState.RAM_HOLD,
+    WilyMechFistState.RAM
+)
 
 class WilyFinalBossPhase3FistsTest : DescribeSpec({
 
@@ -19,162 +42,169 @@ class WilyFinalBossPhase3FistsTest : DescribeSpec({
 
     afterEach { rig.dispose() }
 
-    fun IBodyEntity.fixtureActive(type: FixtureType): Boolean {
-        var active = false
-        body.forEachFixture { if (it.getType() == type && it.isActive()) active = true }
-        return active
+    fun startFight(hardMode: Boolean = false) {
+        rig = WilyFinalBossRig(
+            hardMode = hardMode,
+            stepsCannonOrbs = true
+        )
+        rig.toPhase3()
+        rig.landPlayers()
+        rig.tick()
     }
 
-    fun WilyFinalBossRig.toPhase3Fight() {
-        toPhase3()
-        landPlayers()
-        tick()
-    }
+    fun solidBlockOf(fist: WilyMechFist) = rig.spawned.firstOrNull {
+        it is Block && it.existenceState.liveNow && it.body.physics.collisionOn &&
+            it.getProperty(ConstKeys.OWNER) === fist
+    } as Block?
 
-    fun WilyFinalBossRig.fistOn(side: WilyMechSide) = fists().singleOrNull { it.side == side }
+    fun isLiveShot(entity: IGameEntity) =
+        (entity is WilyMechCube || entity is WilyMechBurstOrb) && entity.existenceState.liveNow
 
-    /** Shoots the right fist until it is destroyed; returns the hits it took. */
-    fun WilyFinalBossRig.destroyRightFist(): Int {
-        val fist = fistOn(WilyMechSide.RIGHT)!!
-        var hits = 0
-        val destroyed = ticksUntil(10f) {
-            if (fist.existenceState.liveNow && hitFistWithBullet(fist)) hits++
-            !fist.existenceState.liveNow
+    fun eyeOpen(fist: WilyMechFist) = fist.state == WilyMechFistState.PALM && !fist.invincible
+
+    fun untilEyeOpens(): WilyMechFist {
+        withClue("a palm opens its eye") {
+            rig.ticksUntil(120f) { rig.fists().any { eyeOpen(it) } } shouldBe true
         }
-        withClue("the right fist is destroyed") { destroyed shouldBe true }
+        return rig.fists().first { eyeOpen(it) }
+    }
+
+    /** Shoots the open eye in the palm until its fist is destroyed; returns the hits that counted. */
+    fun destroyFist(fist: WilyMechFist): Int {
+        var hits = 0
+        withClue("the ${fist.side} fist is destroyed") {
+            rig.ticksUntil(120f) {
+                if (fist.existenceState.liveNow && rig.hitFistWithBullet(fist)) hits++
+                !fist.existenceState.liveNow
+            } shouldBe true
+        }
         return hits
     }
 
-    describe("a destroyed fist (Q7)") {
-        it("takes 6 buster shots, and Wily loses no health") {
-            rig = WilyFinalBossRig()
-            rig.toPhase3Fight()
-            rig.destroyRightFist() shouldBe WilyMechFist.MAX_HEALTH
-            rig.boss.getCurrentHealth() shouldBe rig.boss.getMaxHealth()
+    describe("the open eye in the palm") {
+        for ((hardMode, expected) in listOf(false to EYE_HITS, true to EYE_HITS_HARD)) {
+            it("takes $expected buster shots, and Wily loses no health (hard=$hardMode)") {
+                startFight(hardMode = hardMode)
+                destroyFist(untilEyeOpens()) shouldBe expected
+                rig.boss.getCurrentHealth() shouldBe rig.boss.getMaxHealth()
+            }
         }
 
-        it("leaves its side without attacks and the plate shut until a replacement flies in after 6 s and docks") {
-            rig = WilyFinalBossRig()
-            rig.toPhase3Fight()
-            rig.destroyRightFist()
-            val destroyedAt = rig.tickIndex
-            val faults = ArrayList<String>()
-            var replacement: WilyMechFist? = null
-            var replacementAt = 0
-            var hurtWhileEntering = false
-            val docked = rig.ticksUntil(40f) {
-                val fist = rig.fistOn(WilyMechSide.RIGHT)
-                if (fist != null && replacement == null) {
-                    replacement = fist
-                    replacementAt = rig.tickIndex
-                    if (fist.state != WilyMechFistState.ENTERING) faults.add("the replacement starts in ${fist.state}")
+        it("counts one shot once, also when the shot is still there after the pause of its hit") {
+            startFight()
+            val fist = untilEyeOpens()
+            val before = fist.health
+            val shot = rig.spawnBullet(
+                position = fist.body.getBounds().getCenter(Vector2()),
+                trajectory = Vector2()
+            )
+            fist.canBeDamagedBy(shot) shouldBe true
+            fist.takeDamageFrom(shot)
+            rig.ticks(WilyMechPalm.HIT_DUR + 0.1f)
+            withClue("the eye takes hits again") { eyeOpen(fist) shouldBe true }
+            fist.canBeDamagedBy(shot) shouldBe false
+            rig.hitFistWithBullet(fist) shouldBe true
+            fist.health shouldBe before - 2
+        }
+    }
+
+    describe("a live fist") {
+        for (hardMode in listOf(false, true)) {
+            it("is a block in every state, hurts with its metal only in red, and takes hits only on the eye (hard=$hardMode)") {
+                startFight(hardMode = hardMode)
+                val faults = LinkedHashSet<String>()
+                val seen = HashSet<WilyMechFistState>()
+                var redTicks = 0
+                val rider = GameRectangle()
+                rig.ticksUntil(200f) {
+                    val fists = rig.fists().filter { it.state !in HARMLESS_STATES }
+                    for (fist in fists) {
+                        seen.add(fist.state)
+                        val damagers = fixturesOf(fist, FixtureType.DAMAGER)
+                        val block = solidBlockOf(fist)
+                        if (block == null) {
+                            faults.add("${fist.state}: no block")
+                            continue
+                        }
+                        if (fist.state == WilyMechFistState.STUCK && damagers.isNotEmpty())
+                            faults.add("a stuck fist hurts")
+                        if (fist.hurts) redTicks++
+                        if (fist.hurts && fist.state !in RED_STATES) faults.add("${fist.state}: red")
+                        if (fixturesOf(fist, FixtureType.DAMAGEABLE).isNotEmpty() && fist.state != WilyMechFistState.PALM)
+                            faults.add("${fist.state}: takes hits")
+                        if (fist.pose != WilyMechFistPose.SIDE || fist.state == WilyMechFistState.PALM) continue
+                        val bounds = block.body.getBounds()
+                        rider.setSize(PLAYER_WIDTH * T, PLAYER_HEIGHT * T)
+                        rider.setPosition(
+                            bounds.getX() + (bounds.getWidth() - rider.getWidth()) / 2f,
+                            bounds.getMaxY() - 1f
+                        )
+                        val hurtsRider = damagers.any { it.getShape().overlaps(rider) }
+                        if (hurtsRider != fist.hurts)
+                            faults.add("${fist.state}: a rider is hurt $hurtsRider, the fist is red ${fist.hurts}")
+                    }
+                    if (fists.size == 2) {
+                        val blocks = fists.mapNotNull { solidBlockOf(it) }
+                        if (blocks.size == 2 && blocks[0].body.getBounds().overlaps(blocks[1].body.getBounds()))
+                            faults.add("the fists overlap: ${fists.map { it.state }}")
+                    }
+                    false
                 }
-                if (fist != null && fist.state == WilyMechFistState.ENTERING && fist.fixtureActive(FixtureType.DAMAGER))
-                    hurtWhileEntering = true
-                val plate = rig.jawPlateFrame()
-                if (plate != null && plate != 0) faults.add("tick ${rig.tickIndex}: plate frame $plate with one fist")
-                fist != null && fist.state == WilyMechFistState.REST
+                faults.shouldBeEmpty()
+                redTicks shouldBeGreaterThan 0
+                seen shouldContainAll listOf(
+                    WilyMechFistState.REST,
+                    WilyMechFistState.FLY,
+                    WilyMechFistState.SLAM,
+                    WilyMechFistState.RAM,
+                    WilyMechFistState.STUCK,
+                    WilyMechFistState.PALM
+                )
             }
-            withClue("the replacement docks") { docked shouldBe true }
+        }
+
+        it("squeezes Mega Man for the damage of a touch, and for none while it is stuck") {
+            startFight()
+            val player = rig.players[0]
+            withClue("a fist sticks") {
+                rig.ticksUntil(60f) { rig.fists().any { it.state == WilyMechFistState.STUCK } } shouldBe true
+            }
+            val fist = rig.fists().first { it.state == WilyMechFistState.STUCK }
+            val before = player.getCurrentHealth()
+            fist.crush(player)
+            player.getCurrentHealth() shouldBe before
+            withClue("the fist flies home") {
+                rig.ticksUntil(10f) { fist.state == WilyMechFistState.RETURN } shouldBe true
+            }
+            fist.crush(player)
+            (player.getCurrentHealth() < before) shouldBe true
+        }
+    }
+
+    describe("a destroyed fist") {
+        it("comes back after ${REPLACE_DELAY.toInt()} s or more, harmless and no block until it is whole, while the attacks go on") {
+            startFight()
+            val lost = untilEyeOpens()
+            val side = lost.side
+            destroyFist(lost)
+            val destroyedAt = rig.tickIndex
+            var attacked = false
+            val faults = LinkedHashSet<String>()
+            var enteredAt = -1
+            val rests = rig.ticksUntil(60f) {
+                val fist = rig.fists().singleOrNull { it.side == side }
+                if (fist != null && enteredAt < 0) enteredAt = rig.tickIndex
+                if (enteredAt < 0 && (rig.fists().any { it.hurts } || rig.spawned.any { isLiveShot(it) })) attacked = true
+                if (fist != null && fist.state == WilyMechFistState.ENTERING) {
+                    if (fixturesOf(fist, FixtureType.DAMAGER).isNotEmpty()) faults.add("hurts while it enters")
+                    if (solidBlockOf(fist) != null) faults.add("a block while it enters")
+                }
+                fist != null && fist.state !in HARMLESS_STATES
+            }
+            withClue("the replacement is whole") { rests shouldBe true }
             faults.shouldBeEmpty()
-            ((replacementAt - destroyedAt) * STEP) shouldBeGreaterThanOrEqual REPLACE_DELAY
-            withClue("the replacement hurts on its way in") { hurtWhileEntering shouldBe true }
-            withClue("the replacement punches later") {
-                rig.ticksUntil(40f) { replacement!!.state == WilyMechFistState.TELL } shouldBe true
-            }
-        }
-    }
-
-    fun WilyFinalBossRig.veinTellShown() = bossSprite(WilyFinalBoss.MECH_REACTOR_GLOW)?.hidden == false
-
-    fun WilyFinalBossRig.plateOpen(): Boolean {
-        val frame = jawPlateFrame()
-        return frame != null && frame != 0
-    }
-
-    /**
-     * Ticks until the [n]th vein tell of the fight starts, and shoots each of [fists] down to 1 health while it rests
-     * before then. Returns true when that tell started.
-     */
-    fun WilyFinalBossRig.untilVeinTell(n: Int, fists: List<WilyMechFist>): Boolean {
-        var starts = 0
-        var shown = false
-        return ticksUntil(60f) {
-            for (fist in fists) if (fist.health > 1 && fist.state == WilyMechFistState.REST) hitFistWithBullet(fist)
-            val now = veinTellShown()
-            if (now && !shown) starts++
-            shown = now
-            starts >= n
-        }
-    }
-
-    /** Destroys each of [fists], at 1 health, with one shot now; they go in the next tick, still in the tell. */
-    fun WilyFinalBossRig.destroyNow(fists: List<WilyMechFist>) {
-        for (fist in fists) {
-            withClue("the ${fist.side} fist is at 1 health and takes the shot") {
-                fist.health shouldBe 1
-                hitFistWithBullet(fist) shouldBe true
-            }
-        }
-        tick()
-        withClue("the fists are gone inside the vein tell") {
-            fists.none { it.existenceState.liveNow } shouldBe true
-            veinTellShown() shouldBe true
-        }
-    }
-
-    describe("the card of the vein tell (owner, 2026-12-20)") {
-        it("is dealt at the tell's end: a fist lost in the plate's tell keeps the plate next, so no slam comes first") {
-            rig = WilyFinalBossRig()
-            rig.toPhase3Fight()
-            val right = listOf(rig.fistOn(WilyMechSide.RIGHT)!!)
-            withClue("the tell of the round's plate (punch, slam, plate)") {
-                rig.untilVeinTell(n = 3, fists = right) shouldBe true
-            }
-            rig.destroyNow(right)
-            val faults = ArrayList<String>()
-            val opened = rig.ticksUntil(40f) {
-                if (rig.fists().any { it.state == WilyMechFistState.RISE_TRACK })
-                    faults.add("tick ${rig.tickIndex}: a slam before the plate")
-                rig.plateOpen()
-            }
-            withClue("the plate opens once the replacement docks") { opened shouldBe true }
-            faults.take(1).shouldBeEmpty()
-        }
-
-        it("goes back to the idle when no fist can start it, and stays next: the slam comes after the replacements") {
-            rig = WilyFinalBossRig()
-            rig.toPhase3Fight()
-            val both = rig.fists().toList()
-            both.size shouldBe 2
-            withClue("the tell of the round's slam (punch, slam, plate)") {
-                rig.untilVeinTell(n = 2, fists = both) shouldBe true
-            }
-            rig.destroyNow(both)
-            var first: WilyMechFistState? = null
-            rig.ticksUntil(40f) {
-                first = rig.fists().firstOrNull {
-                    it.state == WilyMechFistState.TELL || it.state == WilyMechFistState.RISE_TRACK
-                }?.state
-                first != null
-            } shouldBe true
-            withClue("the first card after the replacements is the slam") {
-                first shouldBe WilyMechFistState.RISE_TRACK
-            }
-        }
-    }
-
-    describe("a stuck fist") {
-        it("takes no damage") {
-            rig = WilyFinalBossRig()
-            rig.toPhase3Fight()
-            var stuck: WilyMechFist? = null
-            rig.ticksUntil(30f) {
-                stuck = rig.fists().firstOrNull { it.state == WilyMechFistState.STUCK }
-                stuck != null
-            } shouldBe true
-            rig.hitFistWithBullet(stuck!!) shouldBe false
-            stuck!!.health shouldBe WilyMechFist.MAX_HEALTH
+            ((enteredAt - destroyedAt) * STEP) shouldBeGreaterThanOrEqual REPLACE_DELAY
+            withClue("the mech attacks while the fist is away") { attacked shouldBe true }
         }
     }
 })

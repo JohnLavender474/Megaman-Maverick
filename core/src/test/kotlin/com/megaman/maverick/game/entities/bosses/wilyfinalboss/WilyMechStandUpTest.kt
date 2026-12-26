@@ -21,28 +21,31 @@ class WilyMechStandUpTest : DescribeSpec({
     }
 
     describe("the stand-up timeline") {
-        it("drifts, rises, docks, links the veins, lights up, smashes and closes the plate, in that order") {
+        it("shuts the plate, docks, mends the barrels, lights up, smashes and powers the fists on, in that order") {
             val beats = listOf(
                 WilyMechStandUp.RISE_START,
+                WilyMechStandUp.PLATE_SHUT_TIME,
                 WilyMechStandUp.DRIFT_DUR,
                 WilyMechStandUp.DOCK_TIME,
-                WilyMechStandUp.LINK_END,
+                WilyMechStandUp.BARRELS_MENDED_TIME,
                 WilyMechStandUp.LIT_TIME,
                 WilyMechStandUp.SMASH_START,
-                WilyMechStandUp.SMASH_HIT_TIME,
-                WilyMechStandUp.PLATE_CLOSE_TIME,
+                WilyMechStandUp.PLATFORM_HIT_TIME,
+                WilyMechStandUp.FLOOR_HIT_TIME,
+                WilyMechStandUp.WALL_STEP_HIT_TIME,
+                WilyMechStandUp.SMASH_END,
                 WilyMechStandUp.END
             )
             beats shouldBe beats.sorted()
             WilyMechStandUp.DOCK_TIME shouldBe WilyMechStandUp.RISE_END
-            WilyMechStandUp.LINK_START shouldBe WilyMechStandUp.DOCK_TIME
         }
 
-        it("eases the drift from 0 to 1 over its duration") {
-            WilyMechStandUp.driftRatio(0f) shouldBe 0f
-            WilyMechStandUp.driftRatio(WilyMechStandUp.DRIFT_DUR / 2f) shouldBe (0.5f plusOrMinus 1e-4f)
-            WilyMechStandUp.driftRatio(WilyMechStandUp.DRIFT_DUR) shouldBe 1f
-            WilyMechStandUp.driftRatio(WilyMechStandUp.END) shouldBe 1f
+        it("drifts to the middle of the room before it goes up or down to the dock, and eases both in and out") {
+            WilyMechStandUp.driftXRatio(0f) shouldBe 0f
+            WilyMechStandUp.driftXRatio(WilyMechStandUp.DRIFT_X_DUR) shouldBe 1f
+            WilyMechStandUp.driftYRatio(WilyMechStandUp.DRIFT_Y_START) shouldBe 0f
+            WilyMechStandUp.driftYRatio(WilyMechStandUp.DRIFT_DUR) shouldBe 1f
+            samples().all { WilyMechStandUp.driftXRatio(it) >= WilyMechStandUp.driftYRatio(it) } shouldBe true
         }
 
         it("lifts the mech from lying to standing in whole art px, never down, a third in each heave") {
@@ -72,39 +75,22 @@ class WilyMechStandUpTest : DescribeSpec({
                 .all { WilyMechStandUp.lightFrame(it) == WilyMechPose.LIT_FRAME } shouldBe true
         }
 
-        it("grows the vein joints from the head out over the link window") {
-            val maxStep = 10
-            val times = (0..maxStep).map { WilyMechStandUp.jointLinkTime(it, maxStep) }
-            times.first() shouldBe WilyMechStandUp.LINK_START
-            times shouldBe times.sorted()
-            (times.last() < WilyMechStandUp.LINK_END) shouldBe true
-        }
-
-        it("runs the vein pulse once, right after the link") {
-            WilyMechStandUp.pulseTime(WilyMechStandUp.LINK_END - TICK) shouldBe -1f
-            WilyMechStandUp.pulseTime(WilyMechStandUp.LINK_END) shouldBe 0f
-            WilyMechStandUp.pulseTime(WilyMechStandUp.LINK_END + WilyMechVeins.PULSE_DUR + TICK) shouldBe -1f
-        }
-
-        it("smashes a fist down onto the hit point at the hit time and brings it back to rest, side pose") {
+        it("smashes the left fist down at the platform and then at the wall, and brings it back to rest, side pose") {
+            val rest = Vector2(WilyMechFistMotion.REST_X, 150.5f)
             val out = Vector2()
             fun smash(time: Float) = WilyMechStandUp.smashFist(
                 time = time,
-                restX = 34f,
-                restY = 150.5f,
-                hitX = 80f,
-                hitY = 100f,
+                restY = rest.y,
                 out = out
             )
             smash(WilyMechStandUp.SMASH_START - TICK) shouldBe WilyMechFistPose.SIDE
-            out shouldBe Vector2(34f, 150.5f)
-            smash(WilyMechStandUp.SMASH_START + WilyMechStandUp.SMASH_RISE_DUR) shouldBe WilyMechFistPose.DOWN
-            out.x shouldBe (80f plusOrMinus 1e-3f)
-            out.y shouldBe (100f - WilyMechStandUp.SMASH_HOVER plusOrMinus 1e-3f)
-            smash(WilyMechStandUp.SMASH_HIT_TIME) shouldBe WilyMechFistPose.SIDE
-            out shouldBe Vector2(80f, 100f)
+            out shouldBe rest
+            smash(WilyMechStandUp.FLOOR_HIT_TIME) shouldBe WilyMechFistPose.DOWN
+            out shouldBe Vector2(WilyMechStandUp.SMASH_X, WilyMechStandUp.SMASH_FLOOR_Y)
+            smash(WilyMechStandUp.WALL_STEP_HIT_TIME) shouldBe WilyMechFistPose.DOWN
+            out shouldBe Vector2(WilyMechStandUp.SMASH_WALL_X, WilyMechStandUp.SMASH_FLOOR_Y)
             smash(WilyMechStandUp.SMASH_END) shouldBe WilyMechFistPose.SIDE
-            out shouldBe Vector2(34f, 150.5f)
+            out shouldBe rest
         }
     }
 })
