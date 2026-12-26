@@ -19,7 +19,7 @@ class WilyMechAttackPattern {
 
     private var index = 0
     private var lastCard: WilyMechCard? = null
-    private var gloats = false
+    private var tauntIsAdded = false
 
     /** Called at each idle: a new stage starts its round from the first card. */
     fun startStage(stage: WilyMechHealthStage) {
@@ -30,7 +30,7 @@ class WilyMechAttackPattern {
 
     /** Mega Man was hit: the next card is a taunt, or the one after it when a taunt was just dealt. */
     fun gloatNext() {
-        gloats = true
+        tauntIsAdded = true
     }
 
     /**
@@ -39,14 +39,14 @@ class WilyMechAttackPattern {
      */
     fun deal(
         bothFistsPresent: Boolean,
-        anyFistPresent: Boolean = true,
+        anyFistPresent: Boolean,
         start: (WilyMechCard) -> Boolean
     ): WilyMechCard? {
         val roundCard = stage.round[index]
-        if (gloats && roundCard != WilyMechCard.TAUNT && lastCard != WilyMechCard.TAUNT) {
+        if (tauntIsAdded && roundCard != WilyMechCard.TAUNT && lastCard != WilyMechCard.TAUNT) {
             if (!start(WilyMechCard.TAUNT)) return null
             lastCard = WilyMechCard.TAUNT
-            gloats = false
+            tauntIsAdded = false
             return WilyMechCard.TAUNT
         }
         val waitsForFist = when {
@@ -65,7 +65,7 @@ class WilyMechAttackPattern {
         val card = if (fittingCard == lastCard) filler(anyFistPresent) else fittingCard
         if (!start(card)) return null
         lastCard = card
-        if (card == WilyMechCard.TAUNT) gloats = false
+        if (card == WilyMechCard.TAUNT) tauntIsAdded = false
         if (!waitsForFist) index = (index + 1) % stage.round.size
         return card
     }
@@ -76,10 +76,10 @@ class WilyMechAttackPattern {
      */
     fun takeTaunt(): Boolean {
         val roundTaunts = stage.round[index] == WilyMechCard.TAUNT
-        if (lastCard == WilyMechCard.TAUNT || (!roundTaunts && !gloats)) return false
+        if (lastCard == WilyMechCard.TAUNT || (!roundTaunts && !tauntIsAdded)) return false
         if (roundTaunts) index = (index + 1) % stage.round.size
         lastCard = WilyMechCard.TAUNT
-        gloats = false
+        tauntIsAdded = false
         return true
     }
 
@@ -87,7 +87,7 @@ class WilyMechAttackPattern {
         stage = WilyMechHealthStage.STAGE_1
         index = 0
         lastCard = null
-        gloats = false
+        tauntIsAdded = false
     }
 
     private fun filler(anyFistPresent: Boolean) = when {
@@ -95,6 +95,4 @@ class WilyMechAttackPattern {
         anyFistPresent -> WilyMechCard.PUNCH
         else -> WilyMechCard.MOUTH_ORBS
     }
-
-    private fun WilyMechCard.chainsHeadCard() = this == WilyMechCard.PUNCH_PLATE || this == WilyMechCard.PUNCH_SORTIE
 }

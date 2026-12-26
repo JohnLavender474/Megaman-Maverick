@@ -93,7 +93,10 @@ class WilyMechAttackPatternTest : DescribeSpec({
                 card = WilyMechCard.PALM_EYE
             )
             val offered = ArrayList<WilyMechCard>()
-            pattern.deal(bothFistsPresent = true) {
+            pattern.deal(
+                bothFistsPresent = true,
+                anyFistPresent = true
+            ) {
                 offered.add(it)
                 false
             } shouldBe null

@@ -18,7 +18,10 @@ import com.maverick.game.engine.common.extensions.gdxArrayOf
  */
 enum class WilyMechCard {
     PUNCH, DIVE_PUNCH, SLAM, SLAM_PUNCH, PUNCH_PLATE, DOUBLE_PUNCH, PUNCH_SORTIE, CUBES, CUBES_SLAM, MOUTH_ORBS,
-    ELECTRIC_ORBS, PALM_EYE, TAUNT
+    ELECTRIC_ORBS, PALM_EYE, TAUNT;
+
+    /** True for a card whose punch is chained into a card of the head: it needs both fists. */
+    fun chainsHeadCard() = this == PUNCH_PLATE || this == PUNCH_SORTIE
 }
 
 /**
