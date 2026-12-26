@@ -150,6 +150,7 @@ decorations.WilyMechCubeDebris: WilyMechCubeDebris
 decorations.WilyMechDestruction: WilyMechDestruction
 decorations.WilyMechFistExplosion: WilyMechFistExplosion
 decorations.WilyMechFistRubble: WilyMechFistRubble
+decorations.WilyMechSilhouette: WilyMechSilhouette
 decorations.WilyShipDebris: WilyShipDebris
 decorations.WilySkullHead: WilySkullHead
 decorations.WindyGrass: WindyGrass

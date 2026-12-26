@@ -4,17 +4,22 @@ import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.entities.IGameEntity
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.players.PlayerSabreSlash
 import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb
 import com.megaman.maverick.game.entities.projectiles.WilyMechBurstOrb
 import com.megaman.maverick.game.entities.projectiles.WilyMechBurstOrbKind
 import com.megaman.maverick.game.entities.projectiles.WilyMechBurstOrbState
 import com.megaman.maverick.game.entities.projectiles.WilyMechBurstPiece
 import com.megaman.maverick.game.entities.projectiles.WilyMechCube
+import com.megaman.maverick.game.entities.projectiles.WilyMechCubeState
 import com.megaman.maverick.game.entities.projectiles.WilyMechElectricOrb
 import com.megaman.maverick.game.entities.projectiles.WilyMechFistWave
+import com.megaman.maverick.game.world.body.FixtureType
+import com.megaman.maverick.game.world.contacts.rules.DamageRule
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.booleans.shouldBeFalse
@@ -40,6 +45,10 @@ private fun WilyFinalBossRig.shots(): List<IGameEntity> =
 
 private fun WilyFinalBossRig.lobbedOrb() = shots().filterIsInstance<WilyMechBurstOrb>().firstOrNull {
     it.kind == WilyMechBurstOrbKind.LOBBED && it.state == WilyMechBurstOrbState.FLYING
+}
+
+private fun WilyFinalBossRig.hangingCube() = shots().filterIsInstance<WilyMechCube>().firstOrNull {
+    it.state == WilyMechCubeState.HOLDING
 }
 
 /** A red wave on the floor from [artX], to the right or the left. */
@@ -107,6 +116,26 @@ class WilyFinalBossPhase3ShotsTest : DescribeSpec({
         orb.state shouldBe WilyMechBurstOrbState.POPPING
         orb.canDamage(rig.players[0]).shouldBeFalse()
         rig.spawnLog.count { it is WilyMechBurstPiece } shouldBe pieces + 2
+    }
+
+    it("breaks a cube with one sabre slash, and the slash goes on") {
+        start()
+        rig.ticksUntil(240f) { rig.hangingCube() != null }.shouldBeTrue()
+        val cube = rig.hangingCube()!!
+        cube.body.preProcess()
+        val slash = PlayerSabreSlash(rig.services)
+        slash.init()
+        slash.owner = rig.players[0]
+        slash.existenceState = EntityExistenceState.LIVE
+        slash.body.setCenter(cube.body.getCenter(Vector2()).sub(T, 0f))
+        DamageRule { _, _ -> false }.onBegin(
+            a = fixturesOf(slash, FixtureType.DAMAGER).single(),
+            b = fixturesOf(cube, FixtureType.DAMAGEABLE).single(),
+            delta = 0f
+        )
+        cube.state shouldBe WilyMechCubeState.BREAKING
+        cube.canDamage(rig.players[0]).shouldBeFalse()
+        slash.existenceState shouldBe EntityExistenceState.LIVE
     }
 
     for (sameCrash in listOf(false, true)) {

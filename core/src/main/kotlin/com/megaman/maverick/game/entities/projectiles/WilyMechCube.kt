@@ -45,11 +45,10 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCubeJunk
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCubePrintSprite
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
-import com.megaman.maverick.game.entities.contracts.IProjectileEntity
 import com.megaman.maverick.game.entities.decorations.WilyMechCubeDebris
 import com.megaman.maverick.game.entities.utils.GroundProbe
 import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.players.asPlayer
+import com.megaman.maverick.game.players.rootPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
@@ -250,9 +249,8 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
         breakApart()
     }
 
-    override fun canBeDamagedBy(damager: IDamagerEntity) = !invincible &&
-        (damager.asPlayer != null || (damager is IProjectileEntity && damager.owner.asPlayer != null)) &&
-        !damagersHit.contains(damager)
+    override fun canBeDamagedBy(damager: IDamagerEntity) =
+        !invincible && damager.rootPlayer != null && !damagersHit.contains(damager)
 
     override fun takeDamageFrom(damager: IDamagerEntity): Boolean {
         damagersHit.add(damager)

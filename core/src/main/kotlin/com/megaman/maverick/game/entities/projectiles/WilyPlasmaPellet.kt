@@ -151,7 +151,10 @@ class WilyPlasmaPellet(services: MegaServices) : AbstractProjectile(services), I
     override fun canDamage(damageable: IDamageableEntity) =
         !bursting && super.canDamage(damageable) && !touchesAxeShieldOf(damageable)
 
-    override fun onDamageInflictedTo(damageable: IDamageableEntity) = explodeAndDie()
+    override fun onDamageInflictedTo(damageable: IDamageableEntity) {
+        super.onDamageInflictedTo(damageable)
+        explodeAndDie()
+    }
 
     override fun hitShield(shieldFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
         if (bursting || !shieldFixture.isAxeShield()) return
