@@ -68,6 +68,7 @@ class ControllerSettingsScreen(
     private var actionOnNextUpdate: (() -> Unit)? = null
     private var captureRefused = false
     private var capturePad: Controller? = null
+    private var buttonHeldAfterCapture: MegaControllerButton? = null
 
     private var hintText: String? = null
     private var hintTextButton: MegaControllerButton? = null
@@ -102,6 +103,7 @@ class ControllerSettingsScreen(
                     GameLogger.error(TAG, "Failed to save controller preferences.", e)
                 }
 
+                buttonHeldAfterCapture = selectedMegaButton
                 endCapture()
                 delayOnChangeTimer.reset()
 
@@ -145,6 +147,7 @@ class ControllerSettingsScreen(
                     GameLogger.error(TAG, "Failed to save keyboard preferences.", e)
                 }
 
+                buttonHeldAfterCapture = selectedMegaButton
                 endCapture()
                 delayOnChangeTimer.reset()
 
@@ -372,6 +375,11 @@ class ControllerSettingsScreen(
         game.getUiCamera().setToDefaultPosition()
     }
 
+    /** The key that ended a capture is still held: the menu acts on a release, so its release must do nothing. */
+    override fun getNavigationDirection() = if (buttonHeldAfterCapture == null) super.getNavigationDirection() else null
+
+    override fun selectionRequested() = buttonHeldAfterCapture == null && super.selectionRequested()
+
     override fun onBack(delta: Float) {
         selectionMade = buttons[BACK].onSelect(delta)
         if (selectionMade) onAnySelection()
@@ -407,7 +415,7 @@ class ControllerSettingsScreen(
         }
 
         super.render(delta)
-
+        buttonHeldAfterCapture?.let { if (!game.players.menuInput.isPressed(it)) buttonHeldAfterCapture = null }
         delayOnChangeTimer.update(delta)
         if (delayOnChangeTimer.isJustFinished()) undoSelection()
 
@@ -465,6 +473,7 @@ class ControllerSettingsScreen(
     override fun reset() {
         super.reset()
         endCapture()
+        buttonHeldAfterCapture = null
         backAction = backAction@{
             game.setCurrentScreen(ScreenEnum.MAIN_MENU_SCREEN.name)
             return@backAction true

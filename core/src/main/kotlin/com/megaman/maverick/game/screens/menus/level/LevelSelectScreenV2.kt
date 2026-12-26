@@ -239,9 +239,6 @@ class LevelSelectScreenV2(game: MegamanMaverickGame) : MegaMenuScreen(game, Posi
         game.audio.playMusic(musicAsset, true)
     }
 
-    // TODO: after an extra level, currentLevel stays on that level, so a save load and then Esc opens SAVE_GAME_SCREEN
-    //  with the extras rows, and its MAIN MENU row clears the loaded progress from memory; the save file does not
-    //  change; follow-up in ticket #318
     override fun onBack(delta: Float) {
         game.setCurrentScreen(ScreenEnum.SAVE_GAME_SCREEN.name)
     }

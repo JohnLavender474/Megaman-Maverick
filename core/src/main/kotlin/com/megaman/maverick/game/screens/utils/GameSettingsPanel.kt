@@ -25,6 +25,9 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.audio.volumeStepDown
+import com.megaman.maverick.game.audio.volumeStepUp
+import com.megaman.maverick.game.audio.volumeTenths
 import com.megaman.maverick.game.drawables.fonts.CachedIntText
 import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
 import com.megaman.maverick.game.events.EventType
@@ -120,14 +123,14 @@ class GameSettingsPanel(
 
         fontHandles.add(
             MegaFontHandle(
-                { musicVolumeTextCache.get((game.audio.musicVolume * 10f).toInt()) },
+                textSupplier = { musicVolumeTextCache.get(volumeTenths(game.audio.musicVolume)) },
                 positionX = 25.2f * ConstVals.PPM,
                 positionY = 10.45f * ConstVals.PPM,
             )
         )
         fontHandles.add(
             MegaFontHandle(
-                { soundVolumeTextCache.get((game.audio.soundVolume * 10f).toInt()) },
+                textSupplier = { soundVolumeTextCache.get(volumeTenths(game.audio.soundVolume)) },
                 positionX = 25.2f * ConstVals.PPM,
                 positionY = 9.625f * ConstVals.PPM
             )
@@ -149,6 +152,16 @@ class GameSettingsPanel(
         }
 
         defineButtons()
+    }
+
+    private fun setMusicVolume(volume: Float) {
+        game.audio.musicVolume = volume
+        game.volumeStore.saveMusicVolume(volume)
+    }
+
+    private fun setSoundVolume(volume: Float) {
+        game.audio.soundVolume = volume
+        game.volumeStore.saveSoundVolume(volume)
     }
 
     private fun defineButtons() {
@@ -178,16 +191,12 @@ class GameSettingsPanel(
 
             override fun onNavigate(direction: Direction, delta: Float) = when (direction) {
                 Direction.LEFT -> {
-                    var v = game.audio.musicVolume
-                    v = if (v <= 0f) 1f else v - 0.1f
-                    game.audio.musicVolume = v
+                    setMusicVolume(volumeStepDown(game.audio.musicVolume))
                     currentKey
                 }
 
                 Direction.RIGHT -> {
-                    var v = game.audio.musicVolume
-                    v = if (v >= 1f) 0f else v + 0.1f
-                    game.audio.musicVolume = v
+                    setMusicVolume(volumeStepUp(game.audio.musicVolume))
                     currentKey
                 }
 
@@ -207,16 +216,12 @@ class GameSettingsPanel(
 
             override fun onNavigate(direction: Direction, delta: Float) = when (direction) {
                 Direction.LEFT -> {
-                    var v = game.audio.soundVolume
-                    v = if (v <= 0f) 1f else v - 0.1f
-                    game.audio.soundVolume = v
+                    setSoundVolume(volumeStepDown(game.audio.soundVolume))
                     currentKey
                 }
 
                 Direction.RIGHT -> {
-                    var v = game.audio.soundVolume
-                    v = if (v >= 1f) 0f else v + 0.1f
-                    game.audio.soundVolume = v
+                    setSoundVolume(volumeStepUp(game.audio.soundVolume))
                     currentKey
                 }
 
