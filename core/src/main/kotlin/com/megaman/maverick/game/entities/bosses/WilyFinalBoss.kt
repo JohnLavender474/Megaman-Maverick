@@ -557,8 +557,6 @@ class WilyFinalBoss(services: MegaServices) :
 
     private lateinit var shipAnimator: Animator
 
-    private var cachedSpawnProps: Properties? = null
-
     private val wilyUpperTarget = Vector2()
     private val wilyLowerTarget = Vector2()
 
@@ -762,8 +760,6 @@ class WilyFinalBoss(services: MegaServices) :
         val spawn = spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!.getCenter()
         body.setCenter(spawn)
         spawnCenter.set(spawn)
-
-        cachedSpawnProps = spawnProps
 
         val room = spawnProps.get(ConstKeys.ROOM, RectangleMapObject::class)!!.rectangle
         this.room.set(room)
@@ -2759,7 +2755,7 @@ class WilyFinalBoss(services: MegaServices) :
             }
 
             WilyFinalBossPhase.PHASE_3 -> {
-                phase3Handler.init(cachedSpawnProps!!)
+                phase3Handler.init()
                 phase3Handler.buildBody(body)
             }
 
@@ -2990,7 +2986,6 @@ class WilyFinalBoss(services: MegaServices) :
         private val barrageVolleyTimer = Timer()
         private var barrageVolleysFired = 0
         private var shownVolleyWarmUpTime = WilyVolleyWarmUp.NONE
-            private set
 
         /** The attack that the next hover must lead to (a second-bar combo), or null for the usual rolls. */
         var comboAttack: WilyPhase1State? = null
@@ -7133,7 +7128,6 @@ class WilyFinalBoss(services: MegaServices) :
         private var punchFist: WilyMechFist? = null
         private var farFist: WilyMechFist? = null
         private var punchStarted = false
-        private var punchChainsHeadCard = false
         private var headCardStarted = false
 
         /** True when the head card of the chained punch is the sortie (stage 3), not the plate. */
@@ -7962,7 +7956,6 @@ class WilyFinalBoss(services: MegaServices) :
             slamFist = slam
             if (withPunch && other.resting()) {
                 punchFist = other
-                punchChainsHeadCard = false
                 punchStarted = false
             } else {
                 punchFist = null
@@ -8098,7 +8091,6 @@ class WilyFinalBoss(services: MegaServices) :
 
             punchFist = punch
             farFist = far
-            punchChainsHeadCard = true
             punchChainsSortie = card == WilyMechCard.PUNCH_SORTIE
             punchStarted = false
             headCardStarted = false
@@ -8768,13 +8760,13 @@ class WilyFinalBoss(services: MegaServices) :
                 if (!farClear) return false
                 punch.punch(
                     lane = WilyMechFistLane.HIGH,
-                    holdsStuck = punchChainsHeadCard
+                    holdsStuck = true
                 )
                 punchStarted = true
                 return false
             }
 
-            if (punchChainsHeadCard && !headCardStarted) {
+            if (!headCardStarted) {
                 val punchOver = if (punch == null) farClear else punch.state == WilyMechFistState.STUCK
                 if (!punchOver) return false
                 val told = updatePartTell(
@@ -8786,9 +8778,7 @@ class WilyFinalBoss(services: MegaServices) :
                 if (punchChainsSortie) startSortieCard() else startPlateCard()
                 headCardStarted = true
             }
-            if (headCardStarted &&
-                (plateVolley != PlateVolleyPhase.NONE || jawPlate.phase != WilyMechJawPlatePhase.CLOSED)
-            ) {
+            if (plateVolley != PlateVolleyPhase.NONE || jawPlate.phase != WilyMechJawPlatePhase.CLOSED) {
                 if (punchChainsSortie) updateSortie(delta) else updatePlateCard(delta)
                 if (plateVolley == PlateVolleyPhase.NONE && plateCloses()) punch?.releaseStuck()
                 return false
@@ -8808,7 +8798,6 @@ class WilyFinalBoss(services: MegaServices) :
             ramsLeft = 0
             clearPartTell()
             punchStarted = false
-            punchChainsHeadCard = false
             headCardStarted = false
             plateVolley = PlateVolleyPhase.NONE
             punchChainsSortie = false
