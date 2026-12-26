@@ -94,6 +94,8 @@ class Elecn(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
 
         elecnLoop.reset()
         elecnTimer.reset()
+        zigzagUp = false
+        zigzagTimer.reset()
 
         facing = if (targetPlayer.body.getX() < body.getX()) Facing.LEFT else Facing.RIGHT
     }

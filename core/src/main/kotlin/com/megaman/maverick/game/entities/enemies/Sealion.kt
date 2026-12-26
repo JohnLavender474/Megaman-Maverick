@@ -124,6 +124,7 @@ class Sealion(services: MegaServices) : AbstractEnemy(services, size = Size.MEDI
             props(ConstKeys.OWNER pairTo this, ConstKeys.POSITION pairTo ballCatchBounds.getCenter())
         )
 
+        ballInHands = true
         fadingOut = false
         sealionState = SealionState.WAIT
 
