@@ -271,16 +271,36 @@ class LooseQuadtreeWorldContainerTest : DescribeSpec({
         }
 
         it("a single-cell query inside a range query keeps the range query whole") {
-            val body1 = Body(BodyType.DYNAMIC, 50f, 50f, 10f, 10f)
-            val body2 = Body(BodyType.STATIC, 52f, 52f, 10f, 10f)
+            val body1 = Body(
+                type = BodyType.DYNAMIC,
+                x = 50f,
+                y = 50f,
+                width = 10f,
+                height = 10f
+            )
+            val body2 = Body(
+                type = BodyType.STATIC,
+                x = 52f,
+                y = 52f,
+                width = 10f,
+                height = 10f
+            )
             tree.addBody(body1)
             tree.addBody(body2)
 
             val outer = mutableListOf<IBody>()
             val inner = mutableListOf<IBody>()
-            tree.forEachBody(4, 4, 6, 6) { b, _ ->
+            tree.forEachBody(
+                minX = 4,
+                minY = 4,
+                maxX = 6,
+                maxY = 6
+            ) { b, _ ->
                 outer.add(b)
-                tree.forEachBody(5, 5) { c, _ -> inner.add(c); true }
+                tree.forEachBody(
+                    x = 5,
+                    y = 5
+                ) { c, _ -> inner.add(c); true }
                 true
             }
 
