@@ -23,10 +23,6 @@ import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.utils.misc.NesPixelGrid
 
-/**
- * The tear in space that a player drops out of after the fall through the black hole library: it opens over
- * [OPEN_TIME], flickers for [HOLD_TIME] and closes again.
- */
 class BlackHoleTear(services: MegaServices) : MegaGameEntity(services), ISpritesEntity {
 
     companion object {
@@ -39,7 +35,6 @@ class BlackHoleTear(services: MegaServices) : MegaGameEntity(services), ISprites
         internal const val FLICKER_TIME = 0.08f
         private const val WIDTH = 48f
         private const val HEIGHT = 32f
-        /** Under the player's body (1). */
         private const val PRIORITY = 0
         private val regions = Array<TextureRegion>()
 
@@ -83,8 +78,13 @@ class BlackHoleTear(services: MegaServices) : MegaGameEntity(services), ISprites
 
     private fun defineSpritesComponent() = SpritesComponentBuilder()
         .sprite(
-            TAG,
-            GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, PRIORITY)).also {
+            key = TAG,
+            sprite = GameSprite(
+                DrawingPriority(
+                    section = DrawingSection.PLAYGROUND,
+                    value = PRIORITY
+                )
+            ).also {
                 it.setSize(WIDTH * NesPixelGrid.PIXEL, HEIGHT * NesPixelGrid.PIXEL)
                 it.setOriginCenter()
             }

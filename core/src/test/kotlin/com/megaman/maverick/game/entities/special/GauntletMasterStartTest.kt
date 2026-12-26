@@ -132,7 +132,12 @@ class GauntletMasterStartTest : DescribeSpec({
         fun stars() = MegaGameEntities.getOfTag(Starkner.TAG).map { it }
 
         fun sendMoveTo(roomName: String, gauntlet: GauntletMaster = master) =
-            gauntlet.onEvent(Event(EventType.SET_TO_ROOM_NO_TRANS, props(ConstKeys.ROOM pairTo room(roomName))))
+            gauntlet.onEvent(
+                Event(
+                    key = EventType.SET_TO_ROOM_NO_TRANS,
+                    properties = props(ConstKeys.ROOM pairTo room(roomName))
+                )
+            )
 
         fun moveTo(roomName: String) {
             sendMoveTo(roomName)
@@ -193,8 +198,14 @@ class GauntletMasterStartTest : DescribeSpec({
                     ConstKeys.ROOM pairTo "pair",
                     ConstKeys.KEY pairTo "pair_key",
                     "${ConstKeys.START}_${ConstKeys.DELAY}" pairTo 0f,
-                    "${ConstKeys.WAVE}_1_1" pairTo star(id = 8, hardModeOnly = false),
-                    "${ConstKeys.WAVE}_2_1" pairTo star(id = 9, hardModeOnly = false)
+                    "${ConstKeys.WAVE}_1_1" pairTo star(
+                        id = 8,
+                        hardModeOnly = false
+                    ),
+                    "${ConstKeys.WAVE}_2_1" pairTo star(
+                        id = 9,
+                        hardModeOnly = false
+                    )
                 )
             ) shouldBe true
             engine.update(0f)

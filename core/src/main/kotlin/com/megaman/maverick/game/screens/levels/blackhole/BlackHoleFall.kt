@@ -2,7 +2,7 @@ package com.megaman.maverick.game.screens.levels.blackhole
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.GameLogger
-import com.maverick.game.engine.common.enums.Direction
+import com.maverick.game.engine.common.extensions.setToDirection
 import com.maverick.game.engine.common.interfaces.Resettable
 import com.maverick.game.engine.common.interfaces.Updatable
 import com.maverick.game.engine.common.objects.Properties
@@ -38,16 +38,12 @@ import com.megaman.maverick.game.screens.levels.camera.PartnerSpot
 import com.megaman.maverick.game.screens.levels.camera.WarpSpotTest
 import com.megaman.maverick.game.utils.GameObjectPools
 
-/**
- * The fall of a player whom a black hole took, through Moon Man's library back into the stage. The README of this
- * package explains the two forms of the fall.
- */
 class BlackHoleFall(
     private val services: MegaServices,
     private val partnerSpot: PartnerSpot,
     private val dropSpots: WarpSpotTest,
-    private val held: () -> Boolean,
-    private val refused: () -> Boolean,
+    private val playerMovesHeld: () -> Boolean,
+    private val takeRefused: () -> Boolean,
     private val returnToCheckpoint: () -> Unit,
     private val checkpointProps: (PlayerSlot) -> Properties
 ) : Updatable, Resettable {
@@ -86,14 +82,14 @@ class BlackHoleFall(
 
     fun isAway(player: IPlayer) = stageOf(player) == Stage.AWAY
 
-    /** The sprite of a [player] in the shaft as it was when the hole took the player, or null outside the shaft. */
     fun lookOf(player: IPlayer) = if (stageOf(player) == Stage.SHAFT) looks[player.slot.index] else null
 
     /** Returns false, and changes nothing, when [player] cannot leave the stage now. */
     fun take(player: IPlayer): Boolean {
         if (stageOf(player) != Stage.NONE || !players.isLive(player) || !player.existenceState.liveAfterUpdate)
             return false
-        if (held() || refused() || player.getComponent(FreezeComponent::class)?.frozen == true) return false
+        if (playerMovesHeld() || takeRefused() || player.getComponent(FreezeComponent::class)?.frozen == true)
+            return false
 
         GameLogger.debug(TAG, "take(): player=$player")
         leaveStage(player)
@@ -234,11 +230,11 @@ class BlackHoleFall(
 
     private fun updateAway(player: IPlayer) {
         if (!anyHumanStays()) {
-            if (!held()) beginShaft()
+            if (!playerMovesHeld()) beginShaft()
             return
         }
         val time = times[player.slot.index]
-        if (time < FALL_TIME || held()) return
+        if (time < FALL_TIME || playerMovesHeld()) return
 
         val partner = partnerInView() ?: return
         val ready = partnerSpot.find(
@@ -272,7 +268,7 @@ class BlackHoleFall(
      * tear reads its place at the next engine update, so each player has an own center.
      */
     private fun arrive(player: IPlayer, x: Float, y: Float, staysInView: Boolean) {
-        val up = upOf(services.gravity.direction)
+        val up = GameObjectPools.fetch(Vector2::class).setToDirection(services.gravity.direction)
         var height = 0f
         while (height < MAX_DROP_HEIGHT) {
             val next = (height + DROP_HEIGHT_STEP) * ConstVals.PPM
@@ -306,18 +302,8 @@ class BlackHoleFall(
         )
     }
 
-    private fun upOf(gravity: Direction): Vector2 {
-        val up = GameObjectPools.fetch(Vector2::class)
-        return when (gravity) {
-            Direction.UP -> up.set(0f, 1f)
-            Direction.DOWN -> up.set(0f, -1f)
-            Direction.LEFT -> up.set(-1f, 0f)
-            Direction.RIGHT -> up.set(1f, 0f)
-        }
-    }
-
     private fun updateArrival(player: IPlayer) {
-        if (times[player.slot.index] < BlackHoleTear.OPEN_TIME || held()) return
+        if (times[player.slot.index] < BlackHoleTear.OPEN_TIME || playerMovesHeld()) return
         release(player)
         player.setPlayPhase(PlayPhase.IN_PLAY)
         player.require(DamageRecoveryComponent::class).start()

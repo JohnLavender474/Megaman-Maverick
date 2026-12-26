@@ -96,7 +96,7 @@ abstract class MegaPlayer(services: MegaServices) : AbstractHealthEntity(service
 
     abstract val shooting: Boolean
 
-    /** The height of the standing body, in tiles. */
+    /** Must be the height of the standing body, in tiles: `BlackHoleFall` also sets the body to it. */
     abstract val cameraFocusHeight: Float
 
     internal abstract fun defineBodyComponent(): BodyComponent

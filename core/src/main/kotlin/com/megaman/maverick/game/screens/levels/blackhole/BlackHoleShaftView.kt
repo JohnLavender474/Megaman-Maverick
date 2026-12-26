@@ -19,10 +19,8 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.utils.misc.NesPixelGrid
 
-/** Draws the shaft of Moon Man's library over the whole view, in the UI projection, with each player falling in it. */
 class BlackHoleShaftView(private val assets: AssetManager) {
 
-    /** Places and widths in NES px; [speed] is how fast the part moves up the view, in tiles per second. */
     private class ShaftBeam(val variant: Int, val x: Float, val speed: Float)
 
     private class ShaftBook(val row: Int, val x: Float, val speed: Float, val start: Float, val framesPerSec: Float)
@@ -51,24 +49,79 @@ class BlackHoleShaftView(private val assets: AssetManager) {
         private const val BOOK_FRAMES = 4
         private const val BOOK_ROWS = 4
         private val BEAMS = gdxArrayOf(
-            ShaftBeam(variant = 2, x = 60f, speed = 9f),
-            ShaftBeam(variant = 0, x = 84f, speed = 12f),
-            ShaftBeam(variant = 1, x = 150f, speed = 14f),
-            ShaftBeam(variant = 2, x = 168f, speed = 10f),
-            ShaftBeam(variant = 0, x = 190f, speed = 8f)
+            ShaftBeam(
+                variant = 2,
+                x = 60f,
+                speed = 9f
+            ),
+            ShaftBeam(
+                variant = 0,
+                x = 84f,
+                speed = 12f
+            ),
+            ShaftBeam(
+                variant = 1,
+                x = 150f,
+                speed = 14f
+            ),
+            ShaftBeam(
+                variant = 2,
+                x = 168f,
+                speed = 10f
+            ),
+            ShaftBeam(
+                variant = 0,
+                x = 190f,
+                speed = 8f
+            )
         )
         private val BOOKS = gdxArrayOf(
-            ShaftBook(row = 0, x = 62f, speed = 6f, start = 0.1f, framesPerSec = 5f),
-            ShaftBook(row = 3, x = 152f, speed = 7f, start = 0.35f, framesPerSec = 6f),
-            ShaftBook(row = 1, x = 80f, speed = 9f, start = 0.55f, framesPerSec = 7f),
-            ShaftBook(row = 2, x = 172f, speed = 5f, start = 0.7f, framesPerSec = 4f),
-            ShaftBook(row = 3, x = 96f, speed = 11f, start = 0.85f, framesPerSec = 8f),
-            ShaftBook(row = 0, x = 134f, speed = 13f, start = 0.2f, framesPerSec = 9f)
+            ShaftBook(
+                row = 0,
+                x = 62f,
+                speed = 6f,
+                start = 0.1f,
+                framesPerSec = 5f
+            ),
+            ShaftBook(
+                row = 3,
+                x = 152f,
+                speed = 7f,
+                start = 0.35f,
+                framesPerSec = 6f
+            ),
+            ShaftBook(
+                row = 1,
+                x = 80f,
+                speed = 9f,
+                start = 0.55f,
+                framesPerSec = 7f
+            ),
+            ShaftBook(
+                row = 2,
+                x = 172f,
+                speed = 5f,
+                start = 0.7f,
+                framesPerSec = 4f
+            ),
+            ShaftBook(
+                row = 3,
+                x = 96f,
+                speed = 11f,
+                start = 0.85f,
+                framesPerSec = 8f
+            ),
+            ShaftBook(
+                row = 0,
+                x = 134f,
+                speed = 13f,
+                start = 0.2f,
+                framesPerSec = 9f
+            )
         )
 
         fun isBlack(time: Float) = time < BLACK_IN_TIME || time >= BlackHoleFall.FALL_TIME - BLACK_OUT_TIME
 
-        /** The height of a falling player's center in the view, in tiles: in at the top, a drift, out at the bottom. */
         fun playerHeight(time: Float): Float {
             val drift = DRIFT_CENTER + DRIFT_REACH * MathUtils.sinDeg(time * DRIFT_DEGREES_PER_SEC)
             val exitStart = BlackHoleFall.FALL_TIME - BLACK_OUT_TIME - EXIT_TIME
@@ -80,7 +133,6 @@ class BlackHoleShaftView(private val assets: AssetManager) {
             }
         }
 
-        /** The turn of a falling player, in whole 90-degree steps, so that his pixels stay on the grid. */
         fun playerDegrees(time: Float) = -90f * (MathUtils.floor(time / TUMBLE_STEP) % 4)
     }
 
@@ -105,7 +157,10 @@ class BlackHoleShaftView(private val assets: AssetManager) {
             region = back,
             x = 0f,
             width = VIEW_WIDTH,
-            offset = offsetOf(time = time, speed = BACK_SPEED)
+            offset = offsetOf(
+                time = time,
+                speed = BACK_SPEED
+            )
         )
         for (i in 0 until BEAMS.size) {
             val beam = BEAMS[i]
@@ -114,10 +169,16 @@ class BlackHoleShaftView(private val assets: AssetManager) {
                 region = beams[beam.variant],
                 x = beam.x * NesPixelGrid.PIXEL,
                 width = BEAM_WIDTH * NesPixelGrid.PIXEL,
-                offset = offsetOf(time = time, speed = beam.speed)
+                offset = offsetOf(
+                    time = time,
+                    speed = beam.speed
+                )
             )
         }
-        val shelfOffset = offsetOf(time = time, speed = SHELF_SPEED)
+        val shelfOffset = offsetOf(
+            time = time,
+            speed = SHELF_SPEED
+        )
         drawColumn(
             drawer = drawer,
             region = shelf,
@@ -149,7 +210,6 @@ class BlackHoleShaftView(private val assets: AssetManager) {
 
     private fun offsetOf(time: Float, speed: Float) = NesPixelGrid.snap(time * speed * ConstVals.PPM) % VIEW_HEIGHT
 
-    /** Draws [region], which is one view high, twice, so that it fills the view at each [offset]. */
     private fun drawColumn(drawer: Batch, region: TextureRegion, x: Float, width: Float, offset: Float) {
         drawer.draw(region, x, offset, width, VIEW_HEIGHT)
         drawer.draw(region, x, offset - VIEW_HEIGHT, width, VIEW_HEIGHT)
@@ -178,7 +238,10 @@ class BlackHoleShaftView(private val assets: AssetManager) {
 
     private fun load() {
         if (loaded) return
-        black = assets.getTextureRegion(TextureAsset.COLORS.source, ConstKeys.BLACK)
+        black = assets.getTextureRegion(
+            atlas = TextureAsset.COLORS.source,
+            region = ConstKeys.BLACK
+        )
         val atlas = assets.getTextureAtlas(TextureAsset.BLACK_HOLE_LIBRARY.source)
         back = atlas.findRegion("Back")
         shelf = atlas.findRegion("Shelf")

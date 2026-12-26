@@ -160,16 +160,31 @@ class GateTest : DescribeSpec({
 
     describe("Gate and a player who returned to the checkpoint in another room") {
         fun pass(gate: Gate) {
-            update(gate, touching = arrayOf(first))
-            update(gate, delta = 1f)
+            update(
+                gate = gate,
+                touching = arrayOf(first)
+            )
+            update(
+                gate = gate,
+                delta = 1f
+            )
             val room = RectangleMapObject().also { it.name = "next_room" }
-            send(EventType.END_ROOM_TRANS, props(ConstKeys.ROOM pairTo room))
-            update(gate, delta = 1f)
+            send(
+                key = EventType.END_ROOM_TRANS,
+                props = props(ConstKeys.ROOM pairTo room)
+            )
+            update(
+                gate = gate,
+                delta = 1f
+            )
         }
 
         it("opens again for a touch after it closed behind the player, and keeps its unlock") {
             val gate = spawnGate(BOSS_KEY to "1")
-            send(EventType.UNLOCK_GATE, props(ConstKeys.KEY pairTo "1"))
+            send(
+                key = EventType.UNLOCK_GATE,
+                props = props(ConstKeys.KEY pairTo "1")
+            )
             pass(gate)
             unlockedAndTriggered(gate) shouldBe false
 

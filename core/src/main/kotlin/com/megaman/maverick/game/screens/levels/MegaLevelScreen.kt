@@ -373,11 +373,15 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
             anyInPlay && !roomTransition.transitioning && !game.cameraView.rotating &&
                 game.cameraRotation.direction == Direction.UP && !roomHasCameraSection()
         }
-        val warpSpots = WarpSpotTest(ConstVals.PPM.toFloat(), game.services.rules) { game.levelState.worldContainer }
+        val warpSpots = WarpSpotTest(
+            ppm = ConstVals.PPM.toFloat(),
+            rules = game.services.rules,
+            world = { game.levelState.worldContainer }
+        )
         val partnerSpot = PartnerSpot(
-            warpSpots,
-            game.cameraView,
-            game.cameraController.settledPosition
+            spots = warpSpots,
+            view = game.cameraView,
+            viewCenter = game.cameraController.settledPosition
         )
         val viewEdges = if (game.players.get(PlayerSlot(1)) != null) CameraViewEdges(
             game.cameraView,
@@ -396,18 +400,19 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         this.viewEdges = viewEdges
         val slotRespawnRule = game.services.rules.slotRespawn
         slotRespawn = if (slotRespawnRule != SlotRespawnRule.OFF && viewEdges != null) SlotRespawn(
-            game.services,
-            slotRespawnRule,
-            partnerSpot,
-            Array(game.players.capacity) { BeamDown(game.assets) { game.addDrawable(it) } },
-            ::slotRespawnProps
-        ) { playerMovesHeld() || blackHoleFall.active } else null
+            services = game.services,
+            rule = slotRespawnRule,
+            spots = partnerSpot,
+            beams = Array(game.players.capacity) { BeamDown(game.assets) { game.addDrawable(it) } },
+            spawnProps = ::slotRespawnProps,
+            hold = { playerMovesHeld() || blackHoleFall.active }
+        ) else null
         blackHoleFall = BlackHoleFall(
             services = game.services,
             partnerSpot = partnerSpot,
             dropSpots = warpSpots,
-            held = ::playerMovesHeld,
-            refused = {
+            playerMovesHeld = ::playerMovesHeld,
+            takeRefused = {
                 fights.active || !endLevelEventHandler.finished || slotRespawnRule == SlotRespawnRule.AT_SPAWN ||
                     (viewEdges != null && game.players.any { viewEdges.isHeld(it) })
             },
@@ -416,17 +421,26 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         )
         blackHoleShaftView = BlackHoleShaftView(game.assets)
         val playersFocus = viewEdges?.let { edges ->
-            PlayersFocus(game.players, game.cameraView, game.services.rules.viewEdges, viewEdgesOn) {
-                edges.isHeld(it) || blackHoleFall.isAway(it)
-            }
+            PlayersFocus(
+                players = game.players,
+                view = game.cameraView,
+                edges = game.services.rules.viewEdges,
+                keepActive = viewEdgesOn,
+                excluded = { edges.isHeld(it) || blackHoleFall.isAway(it) }
+            )
         }
         // TODO: the room exits hold the players only in an upright room; in a turned room a side exit is not a left or
         //  right room edge (item 047, ticket #87)
         val roomExits = viewEdges?.let { edges ->
-            CameraRoomExits(game.players, roomBounds, {
-                anyInPlay && !roomTransition.transitioning && !game.cameraView.rotating &&
-                    game.cameraRotation.direction == Direction.UP
-            }) { edges.isHeld(it) || blackHoleFall.isAway(it) }
+            CameraRoomExits(
+                players = game.players,
+                roomBounds = roomBounds,
+                enabled = {
+                    anyInPlay && !roomTransition.transitioning && !game.cameraView.rotating &&
+                        game.cameraRotation.direction == Direction.UP
+                },
+                held = { edges.isHeld(it) || blackHoleFall.isAway(it) }
+            )
         }
         if (playersFocus != null) {
             game.cameraController.addEffect(playersFocus)
@@ -675,7 +689,13 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         val room = roomBounds.gameRooms?.firstOrNull { it.rectangle.contains(center) }
         if (room == null || room == left) return
         eventsMan.submitEvent(
-            Event(EventType.SET_TO_ROOM_NO_TRANS, props(ConstKeys.ROOM pairTo room, ConstKeys.PRIOR pairTo left))
+            Event(
+                key = EventType.SET_TO_ROOM_NO_TRANS,
+                properties = props(
+                    ConstKeys.ROOM pairTo room,
+                    ConstKeys.PRIOR pairTo left
+                )
+            )
         )
         eventsMan.submitEvent(Event(EventType.PLAYER_RETURNED_TO_CHECKPOINT))
     }

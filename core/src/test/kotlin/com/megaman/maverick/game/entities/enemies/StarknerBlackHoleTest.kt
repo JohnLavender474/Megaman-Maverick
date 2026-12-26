@@ -164,10 +164,10 @@ class StarknerBlackHoleTest : DescribeSpec({
         return bodyFixture
     }
 
-    /** Runs the hole for [seconds] with the player of [bodyFixture] in its pull; each frame delivers its events. */
     fun pullFor(hole: Starkner, bodyFixture: IFixture, seconds: Float) = repeat(MathUtils.round(seconds / FRAME)) {
         VelocityAlterator.alterate(
-            bodyFixture.getBody(), pullOf(hole).invoke(bodyFixture, FRAME, ProcessState.CONTINUE)
+            body = bodyFixture.getBody(),
+            alteration = pullOf(hole).invoke(bodyFixture, FRAME, ProcessState.CONTINUE)
         )
         engine.update(FRAME)
         services.events.run()
@@ -310,16 +310,32 @@ class StarknerBlackHoleTest : DescribeSpec({
             val hole = openBlackHole()
             val requests = takeRequests()
             val player = livePlayer()
-            val bodyFixture = bodyFixtureAt(player, HOLE_X, HOLE_Y)
+            val bodyFixture = bodyFixtureAt(
+                entity = player,
+                x = HOLE_X,
+                y = HOLE_Y
+            )
 
-            pullFor(hole, bodyFixture, Starkner.BLACKHOLE_TAKE_TIME - 2f * FRAME)
+            pullFor(
+                hole = hole,
+                bodyFixture = bodyFixture,
+                seconds = Starkner.BLACKHOLE_TAKE_TIME - 2f * FRAME
+            )
             requests.size shouldBe 0
 
-            pullFor(hole, bodyFixture, 4f * FRAME)
+            pullFor(
+                hole = hole,
+                bodyFixture = bodyFixture,
+                seconds = 4f * FRAME
+            )
             requests.size shouldBe 1
             requests.first().getProperty(PlayerEventKeys.SLOT) shouldBe PlayerSlot(0)
 
-            pullFor(hole, bodyFixture, Starkner.BLACKHOLE_TAKE_TIME)
+            pullFor(
+                hole = hole,
+                bodyFixture = bodyFixture,
+                seconds = Starkner.BLACKHOLE_TAKE_TIME
+            )
             requests.size shouldBe 2
         }
 
@@ -327,28 +343,67 @@ class StarknerBlackHoleTest : DescribeSpec({
             val hole = openBlackHole()
             val requests = takeRequests()
             val player = livePlayer()
-            val bodyFixture = bodyFixtureAt(player, HOLE_X, HOLE_Y)
-            pullFor(hole, bodyFixture, Starkner.BLACKHOLE_TAKE_TIME - 3f * FRAME)
-            player.body.setCenter((HOLE_X + 3f) * PPM, HOLE_Y * PPM)
-            pullFor(hole, bodyFixture, FRAME)
+            val bodyFixture = bodyFixtureAt(
+                entity = player,
+                x = HOLE_X,
+                y = HOLE_Y
+            )
+            pullFor(
+                hole = hole,
+                bodyFixture = bodyFixture,
+                seconds = Starkner.BLACKHOLE_TAKE_TIME - 3f * FRAME
+            )
+            player.body.setCenter(
+                x = (HOLE_X + 3f) * PPM,
+                y = HOLE_Y * PPM
+            )
+            pullFor(
+                hole = hole,
+                bodyFixture = bodyFixture,
+                seconds = FRAME
+            )
             player.body.setCenter(holeCenter())
 
-            pullFor(hole, bodyFixture, Starkner.BLACKHOLE_TAKE_TIME - 3f * FRAME)
+            pullFor(
+                hole = hole,
+                bodyFixture = bodyFixture,
+                seconds = Starkner.BLACKHOLE_TAKE_TIME - 3f * FRAME
+            )
 
             requests.size shouldBe 0
-            pullFor(hole, bodyFixture, 5f * FRAME)
+            pullFor(
+                hole = hole,
+                bodyFixture = bodyFixture,
+                seconds = 5f * FRAME
+            )
             requests.size shouldBe 1
         }
 
         it("asks for every player in its core at once, also for one who came in later") {
             val hole = openBlackHole()
             val requests = takeRequests()
-            val firstFixture = bodyFixtureAt(livePlayer(), HOLE_X, HOLE_Y)
-            pullFor(hole, firstFixture, Starkner.BLACKHOLE_TAKE_TIME / 2f)
-            val secondFixture = bodyFixtureAt(livePlayer(), HOLE_X, HOLE_Y)
+            val firstFixture = bodyFixtureAt(
+                entity = livePlayer(),
+                x = HOLE_X,
+                y = HOLE_Y
+            )
+            pullFor(
+                hole = hole,
+                bodyFixture = firstFixture,
+                seconds = Starkner.BLACKHOLE_TAKE_TIME / 2f
+            )
+            val secondFixture = bodyFixtureAt(
+                entity = livePlayer(),
+                x = HOLE_X,
+                y = HOLE_Y
+            )
             pullOf(hole).invoke(secondFixture, FRAME, ProcessState.CONTINUE)
 
-            pullFor(hole, firstFixture, Starkner.BLACKHOLE_TAKE_TIME / 2f + 2f * FRAME)
+            pullFor(
+                hole = hole,
+                bodyFixture = firstFixture,
+                seconds = Starkner.BLACKHOLE_TAKE_TIME / 2f + 2f * FRAME
+            )
 
             requests.size shouldBe 2
         }
@@ -358,13 +413,24 @@ class StarknerBlackHoleTest : DescribeSpec({
             runFor(Starkner.BLACKHOLE_FADE_DUR + FRAME)
             val requests = takeRequests()
             val player = livePlayer()
-            val bodyFixture = bodyFixtureAt(player, HOLE_X, HOLE_Y)
-            pullFor(hole, bodyFixture, Starkner.BLACKHOLE_TAKE_TIME + 2f * FRAME)
+            val bodyFixture = bodyFixtureAt(
+                entity = player,
+                x = HOLE_X,
+                y = HOLE_Y
+            )
+            pullFor(
+                hole = hole,
+                bodyFixture = bodyFixture,
+                seconds = Starkner.BLACKHOLE_TAKE_TIME + 2f * FRAME
+            )
 
             requests.first().getProperty(PlayerEventKeys.ON_TAKEN)!!.invoke()
             runFor(2f * FRAME)
             hole.existenceState shouldBe EntityExistenceState.LIVE
-            fixture(hole, FixtureType.FORCE).isActive() shouldBe false
+            fixture(
+                starkner = hole,
+                type = FixtureType.FORCE
+            ).isActive() shouldBe false
 
             runFor(Starkner.BLACKHOLE_FADE_DUR)
             engine.update(0f)

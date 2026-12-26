@@ -383,7 +383,6 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         internal const val BLACKHOLE_LOOK_TEAR_RANGE = 2.5f
         /** How often the sprite of a player in the core flashes up as a torn copy somewhere around the center. */
         internal const val BLACKHOLE_TORN_COPY_INTERVAL = 0.05f
-        /** How long a player's center stays in the core before the hole takes him to the library. */
         internal const val BLACKHOLE_TAKE_TIME = 0.3f
         internal const val AURA_DOTS = 72
         internal const val AURA_TURN_DEGREES_PER_SEC = -20f
@@ -937,12 +936,12 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         }
         for (i in playersInCore.size - 1 downTo 0)
             if (!playersInCore[i].existenceState.liveAfterUpdate) leaveCore(playersInCore[i])
-        var takes = false
+        var takeTimeReached = false
         for (i in 0 until playersInCore.size) {
             timesInCore.incr(i, delta)
-            takes = takes || timesInCore[i] >= BLACKHOLE_TAKE_TIME
+            takeTimeReached = takeTimeReached || timesInCore[i] >= BLACKHOLE_TAKE_TIME
         }
-        if (takes) for (i in 0 until playersInCore.size) {
+        if (takeTimeReached) for (i in 0 until playersInCore.size) {
             timesInCore[i] = 0f
             requestToTake(playersInCore[i])
         }
@@ -956,7 +955,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         GameLogger.debug(TAG, "requestToTake(): player=$player")
         services.events.submitEvent(
             Event(
-                EventType.PLAYER_IN_BLACK_HOLE, props(
+                key = EventType.PLAYER_IN_BLACK_HOLE,
+                properties = props(
                     PlayerEventKeys.SLOT pairTo player.slot,
                     PlayerEventKeys.ON_TAKEN pairTo closeOnPlayerTaken
                 )

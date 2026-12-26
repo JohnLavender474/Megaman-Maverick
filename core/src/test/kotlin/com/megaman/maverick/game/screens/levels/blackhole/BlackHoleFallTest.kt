@@ -55,24 +55,37 @@ private const val SIZE = 10f
 private const val HEIGHT = 1.5f * PPM
 private const val FLOOR_TOP = 35f
 
-/** Player 0 is at x 200, player 1 at x 230; the checkpoint of slot n is at x 600 + 100 n. All stand on one floor. */
 private class FallRig(playerCount: Int = 1) {
     val engine = mockk<GameEngine>(relaxed = true)
     val players = MegaPlayers(2)
     val gravity = WorldGravity(players)
     val gameState = GameState().also { it.setLives(3) }
-    val services = testServices(engine = engine, players = players, gravity = gravity, gameState = gameState)
+    val services = testServices(
+        engine = engine,
+        players = players,
+        gravity = gravity,
+        gameState = gameState
+    )
     val world = SimpleGridWorldContainer(ConstVals.PPM)
-    var held = false
-    var refused = false
+    var playerMovesHeld = false
+    var takeRefused = false
     var returns = 0
     val viewCenter = Vector3(200f, 40f, 0f)
     val fall: BlackHoleFall
-    val first = player(0, 200f)
-    val second = if (playerCount > 1) player(1, 230f) else null
+    val first = player(
+        slot = 0,
+        x = 200f
+    )
+    val second = if (playerCount > 1) player(
+        slot = 1,
+        x = 230f
+    ) else null
 
     init {
-        block(0f, FLOOR_TOP - SIZE)
+        block(
+            x = 0f,
+            y = FLOOR_TOP - SIZE
+        )
         val atlas = oneRegionAtlas()
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         MegaEntityFactory.init(services)
@@ -80,32 +93,71 @@ private class FallRig(playerCount: Int = 1) {
             it.viewportWidth = 200f
             it.viewportHeight = 160f
         }
-        val spots = WarpSpotTest(PPM, services.rules) { world }
+        val spots = WarpSpotTest(
+            ppm = PPM,
+            rules = services.rules,
+            world = { world }
+        )
         fall = BlackHoleFall(
             services = services,
-            partnerSpot = PartnerSpot(spots, CameraView(camera, CameraRotation()), viewCenter),
+            partnerSpot = PartnerSpot(
+                spots = spots,
+                view = CameraView(
+                    camera = camera,
+                    rotation = CameraRotation()
+                ),
+                viewCenter = viewCenter
+            ),
             dropSpots = spots,
-            held = { held },
-            refused = { refused },
+            playerMovesHeld = { playerMovesHeld },
+            takeRefused = { takeRefused },
             returnToCheckpoint = { returns++ },
             checkpointProps = { slot ->
-                props(ConstKeys.BOUNDS pairTo GameRectangle(595f + slot.index * 100f, FLOOR_TOP, SIZE, SIZE))
+                props(
+                    ConstKeys.BOUNDS pairTo GameRectangle(
+                        x = 595f + slot.index * 100f,
+                        y = FLOOR_TOP,
+                        width = SIZE,
+                        height = SIZE
+                    )
+                )
             }
         )
     }
 
     fun block(x: Float, y: Float) {
-        val body = Body(BodyType.STATIC, x, y, 1000f, SIZE)
-        body.putProperty(ConstKeys.ENTITY, TestFreezer(services))
+        val body = Body(
+            type = BodyType.STATIC,
+            x = x,
+            y = y,
+            width = 1000f,
+            height = SIZE
+        )
+        body.putProperty(
+            key = ConstKeys.ENTITY,
+            p = TestFreezer(services)
+        )
         world.addBody(body)
     }
 
     private fun player(slot: Int, x: Float): TestHealthPlayer {
         val player = TestHealthPlayer(services)
         player.addComponent(WeaponWindupComponent())
-        player.body.setSize(SIZE, HEIGHT).setCenter(x, FLOOR_TOP + HEIGHT / 2f)
-        player.body.setBodySense(BodySense.FEET_ON_GROUND, true)
-        players.register(PlayerSlot(slot), player)
+        player.body.setSize(
+            width = SIZE,
+            height = HEIGHT
+        ).setCenter(
+            x = x,
+            y = FLOOR_TOP + HEIGHT / 2f
+        )
+        player.body.setBodySense(
+            bodySense = BodySense.FEET_ON_GROUND,
+            value = true
+        )
+        players.register(
+            slot = PlayerSlot(slot),
+            entity = player
+        )
         player.existenceState = EntityExistenceState.LIVE
         return player
     }
@@ -145,10 +197,10 @@ class BlackHoleFallTest : DescribeSpec({
 
         it("refuses while the player moves are held or the player is refused, and changes nothing") {
             val rig = FallRig()
-            rig.held = true
+            rig.playerMovesHeld = true
             rig.fall.take(rig.first) shouldBe false
-            rig.held = false
-            rig.refused = true
+            rig.playerMovesHeld = false
+            rig.takeRefused = true
             rig.fall.take(rig.first) shouldBe false
 
             rig.fall.active shouldBe false
@@ -237,11 +289,11 @@ class BlackHoleFallTest : DescribeSpec({
             val rig = FallRig()
             rig.fall.take(rig.first)
             while (rig.fall.inShaft) rig.fall.update(STEP)
-            rig.held = true
+            rig.playerMovesHeld = true
             rig.run(1f)
             rig.first.isHeld() shouldBe true
 
-            rig.held = false
+            rig.playerMovesHeld = false
             rig.run(STEP)
             rig.first.isFree() shouldBe true
         }
@@ -256,8 +308,10 @@ class BlackHoleFallTest : DescribeSpec({
 
         it("opens the tear lower under a low ceiling") {
             val rig = FallRig()
-            // The player fits up to a center 1.5 tiles over the spawn, and not at 2 tiles.
-            rig.block(0f, FLOOR_TOP + HEIGHT + 1.5f * PPM + 2f)
+            rig.block(
+                x = 0f,
+                y = FLOOR_TOP + HEIGHT + 1.5f * PPM + 2f
+            )
             rig.fall.take(rig.first)
             rig.run(BlackHoleFall.FALL_TIME + STEP)
 
@@ -266,8 +320,14 @@ class BlackHoleFallTest : DescribeSpec({
 
         it("finds the place of the tear for the standing body of a player taken in a slide") {
             val rig = FallRig()
-            rig.block(0f, FLOOR_TOP + HEIGHT + 1.5f * PPM + 2f)
-            rig.first.body.setSize(SIZE, 0.9f * PPM)
+            rig.block(
+                x = 0f,
+                y = FLOOR_TOP + HEIGHT + 1.5f * PPM + 2f
+            )
+            rig.first.body.setSize(
+                width = SIZE,
+                height = 0.9f * PPM
+            )
             rig.fall.take(rig.first)
             rig.run(BlackHoleFall.FALL_TIME + STEP)
 
@@ -323,9 +383,11 @@ class BlackHoleFallTest : DescribeSpec({
 
         it("keeps the tear in the view over a partner near the top of it") {
             val rig = FallRig(playerCount = 2)
-            // The view goes up to y 85, and the player stands with the center at y 59.
             rig.viewCenter.y = 5f
-            rig.first.body.setBodySense(BodySense.FEET_ON_GROUND, false)
+            rig.first.body.setBodySense(
+                bodySense = BodySense.FEET_ON_GROUND,
+                value = false
+            )
             rig.fall.take(rig.second!!)
             rig.run(BlackHoleFall.FALL_TIME + BlackHoleFall.PARTNER_SPOT_CAP + 2f * STEP)
 
@@ -335,18 +397,21 @@ class BlackHoleFallTest : DescribeSpec({
         it("waits while the player moves are held") {
             val rig = FallRig(playerCount = 2)
             rig.fall.take(rig.second!!)
-            rig.held = true
+            rig.playerMovesHeld = true
             rig.run(BlackHoleFall.FALL_TIME + 1f)
             rig.tears() shouldBe emptyList()
 
-            rig.held = false
+            rig.playerMovesHeld = false
             rig.run(STEP)
             rig.tears().size shouldBe 1
         }
 
         it("waits for a partner in the air, and drops on the partner's spot after the cap") {
             val rig = FallRig(playerCount = 2)
-            rig.first.body.setBodySense(BodySense.FEET_ON_GROUND, false)
+            rig.first.body.setBodySense(
+                bodySense = BodySense.FEET_ON_GROUND,
+                value = false
+            )
             rig.fall.take(rig.second!!)
             rig.run(BlackHoleFall.FALL_TIME + BlackHoleFall.PARTNER_SPOT_CAP - 2f * STEP)
             rig.tears() shouldBe emptyList()
@@ -382,14 +447,14 @@ class BlackHoleFallTest : DescribeSpec({
             val rig = FallRig(playerCount = 2)
             rig.fall.take(rig.second!!)
             rig.run(1f)
-            rig.held = true
+            rig.playerMovesHeld = true
             rig.first.existenceState = EntityExistenceState.UNSPAWNED
             rig.run(BlackHoleFall.FALL_TIME + 1f)
             rig.fall.inShaft shouldBe false
             rig.fall.isAway(rig.second) shouldBe true
             rig.returns shouldBe 0
 
-            rig.held = false
+            rig.playerMovesHeld = false
             rig.run(STEP)
             rig.fall.inShaft shouldBe true
         }
