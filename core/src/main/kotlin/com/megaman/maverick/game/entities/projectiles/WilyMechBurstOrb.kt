@@ -15,6 +15,7 @@ import com.maverick.game.engine.common.shapes.GameCircle
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.shapes.IGameShape2D
 import com.maverick.game.engine.damage.IDamageableEntity
+import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
@@ -23,6 +24,8 @@ import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
 import com.maverick.game.engine.drawables.sprites.setCenter
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.events.Event
+import com.maverick.game.engine.players.IPlayer
+import com.maverick.game.engine.points.PointsComponent
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
@@ -34,6 +37,8 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.damage.CountedPlayerAttacks
+import com.megaman.maverick.game.damage.StandardDamageNegotiator
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
@@ -41,19 +46,19 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistMotio
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechLobs
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
+import com.megaman.maverick.game.entities.contracts.IHealthEntity
+import com.megaman.maverick.game.entities.contracts.IProjectileEntity
+import com.megaman.maverick.game.entities.players.PlayerSabreSlash
 import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.players.asPlayer
+import com.megaman.maverick.game.players.rootPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.Receivers
 import com.megaman.maverick.game.world.body.getBody
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
-import com.megaman.maverick.game.world.body.getEntity
 import com.megaman.maverick.game.world.body.isAxeShield
-import com.megaman.maverick.game.world.body.setReceiver
 import com.megaman.maverick.game.world.body.touchesAxeShieldOf
 import kotlin.math.abs
 import kotlin.math.round
@@ -66,6 +71,8 @@ import kotlin.math.round
  * arcs of [bounceDuration], each [bounceLength] long and [bounceHeight] high; the first one of a [WALL] orb is its fall
  * off the wall, which is higher. Every medium orb makes 3 arcs between its first touch and its rest: those of a [SPLIT]
  * orb start with its leap out of the big one.
+ *
+ * [health]: a plain bullet costs 5, a half charge 10 ([WilyMechBurstOrb.damageFrom]).
  */
 enum class WilyMechBurstOrbKind(
     val size: Size,
@@ -84,7 +91,8 @@ enum class WilyMechBurstOrbKind(
     val bounceDuration: Float,
     val bounceDurationHard: Float,
     val fuse: Float,
-    val fuseHard: Float
+    val fuseHard: Float,
+    val health: Int
 ) {
     LOBBED(
         size = Size.MEDIUM,
@@ -103,7 +111,8 @@ enum class WilyMechBurstOrbKind(
         bounceDuration = 0.7f,
         bounceDurationHard = 0.6f,
         fuse = 0.3f,
-        fuseHard = 0.25f
+        fuseHard = 0.25f,
+        health = 10
     ),
     SPLIT(
         size = Size.MEDIUM,
@@ -122,7 +131,8 @@ enum class WilyMechBurstOrbKind(
         bounceDuration = 0.7f,
         bounceDurationHard = 0.6f,
         fuse = 0.2f,
-        fuseHard = 0.2f
+        fuseHard = 0.2f,
+        health = 10
     ),
     BIG(
         size = Size.LARGE,
@@ -141,7 +151,8 @@ enum class WilyMechBurstOrbKind(
         bounceDuration = 0.84f,
         bounceDurationHard = 0.7f,
         fuse = 0.25f,
-        fuseHard = 0.2f
+        fuseHard = 0.2f,
+        health = 20
     ),
     WALL(
         size = Size.MEDIUM,
@@ -160,7 +171,8 @@ enum class WilyMechBurstOrbKind(
         bounceDuration = 0.7f,
         bounceDurationHard = 0.6f,
         fuse = 0.3f,
-        fuseHard = 0.25f
+        fuseHard = 0.25f,
+        health = 10
     )
 }
 
@@ -176,21 +188,17 @@ enum class WilyMechBurstOrbState { FLYING, LANDED, BURSTING, POPPING }
  * It runs on its own clock from its spawn, so it always ends, and it moves by that clock: it passes through blocks, a
  * solid fist too, and touches down where its arc ends.
  *
- * A full charged shot of a player breaks it where it is and flies on ([breakBy]): a big one into two
- * [WilyMechBurstOrbKind.SPLIT] orbs, a medium one into two pieces. To any other shot it is iron: one that rests on the
- * floor bounces it off (owner, 2026-12-24) and takes no damage. Such shots pass through it while it flies and bounces,
- * where it can cross a line of fire to the open head, also that of a needle, an axe or a moon scythe that rises from the
- * floor.
+ * Every attack of a player hurts it, from its first frame in the slot to its burst (owner, 2026-12-25), once per attack
+ * ([CountedPlayerAttacks]), for the damage of [damageFrom]. When its health runs out it breaks where it is ([breakBy]): a
+ * big one into two [WilyMechBurstOrbKind.SPLIT] orbs, a medium one into two pieces. A full charged shot always breaks it,
+ * and flies on.
  *
  * The wooden shield of Mega Man throws it back, in the air or at rest ([bounceOffAxeShield]); its burst passes the shield.
  */
-class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
+class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services), IHealthEntity, IDamageableEntity {
 
     companion object {
         const val TAG = "WilyMechBurstOrb"
-
-        /** The [ConstKeys.SOURCE] of an orb or a piece that no shot made. */
-        const val NO_SHOT = -1L
 
         /** Harmless while it comes out of the slot. */
         private const val EMERGE_DUR = 0.1f
@@ -228,6 +236,19 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         /** Harmless for this long after a bounce off the wooden shield: about half of the arc away from it. */
         private const val SHIELD_BOUNCE_HARMLESS_DUR = 0.35f
 
+        /** The least that a hit costs: what a plain bullet does. */
+        private const val MIN_DAMAGE = 5
+
+        /**
+         * How far, in art px, the area that takes hits reaches past the one that hurts, so that a shot whose muzzle is
+         * already past the front of a near orb still hits it.
+         */
+        private const val DAMAGEABLE_MARGIN = 4f
+
+        /** The sprite blinks out and in after a hit that does not break the orb, unlike the white blink of the fuse. */
+        private const val HIT_BLINK_DUR = 0.15f
+        private const val HIT_BLINK_STEP = 0.05f
+
         private const val SHAKE_DUR = 0.1f
         private const val SHAKE_INTERVAL = 0.05f
         private const val SHAKE = 0.002f
@@ -258,10 +279,21 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         private val burstFrames = Array<Array<TextureRegion>>()
         private val popFrames = Array<TextureRegion>()
 
-        /** The full charged shot of a player that [fixture] belongs to, or null for anything else. */
-        fun breakingShot(fixture: IFixture): ChargedShot? {
-            val shot = fixture.getEntity() as? ChargedShot ?: return null
-            return if (shot.fullyCharged && shot.owner.asPlayer != null) shot else null
+        /** The health that a hit of [damager] costs; 0 for a thing that hurts no normal enemy (a smoke puff). */
+        fun damageFrom(damager: IDamagerEntity): Int {
+            val breaksEveryOrb = when (damager) {
+                is ChargedShot -> damager.fullyCharged
+                is ReactorShot -> damager.big
+                is PlayerSabreSlash -> damager.fullStrength
+                is Axe, is MoonScythe -> true
+                else -> false
+            }
+            if (breaksEveryOrb) return ConstVals.MAX_HEALTH
+            val tableDamage = StandardDamageNegotiator.get(
+                size = Size.MEDIUM,
+                damager = damager
+            )
+            return if (tableDamage > 0 || damager is IProjectileEntity) maxOf(tableDamage, MIN_DAMAGE) else 0
         }
     }
 
@@ -269,6 +301,10 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         private set
     var state = WilyMechBurstOrbState.FLYING
         private set
+
+    /** True once it bursts or goes with the spark. */
+    override val invincible: Boolean
+        get() = state >= WilyMechBurstOrbState.BURSTING
 
     private val hurts: Boolean
         get() = when (state) {
@@ -288,7 +324,10 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
     private var arcTime = 0f
     private var bouncesLeft = 0
     private var touchedDown = false
-    private var sourceShot = NO_SHOT
+    private val attacks = CountedPlayerAttacks()
+
+    /** Since the last hit that did not break it. */
+    private var hitTime = 0f
 
     /** 1 to the right, -1 to the left: the way of the next arc. */
     private var bounceSign = 1f
@@ -331,6 +370,7 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         }
         super.init()
         addComponent(UpdatablesComponent({ delta -> update(delta) }))
+        addComponent(PointsComponent().also { it.putPoints(ConstKeys.HEALTH, WilyMechBurstOrbKind.BIG.health) })
     }
 
     private fun loadStrip(name: String, cellSize: Int, frames: Int): Array<TextureRegion> {
@@ -345,7 +385,7 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
      * @param spawnProps [ConstKeys.OWNER] the boss, [ConstKeys.TYPE] the [WilyMechBurstOrbKind], [ConstKeys.POSITION]
      * the center, [ConstKeys.TARGET] the center at the first touch of the floor or a wall, [ConstKeys.GROUND] the y of
      * the floor, [ConstKeys.RIGHT] true when it bounces on to the right, [ConstKeys.ROOM], and [ConstKeys.SOURCE] the
-     * `spawnOrder` of the shot that broke the big orb it comes from, if one did.
+     * [CountedPlayerAttacks] of the big orb it comes from, if a player broke that one.
      */
     override fun onSpawn(spawnProps: Properties) {
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
@@ -362,15 +402,16 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         bounceSoundTime = BOUNCE_SOUND_INTERVAL
         shieldBounceTime = SHIELD_BOUNCE_HARMLESS_DUR
         usedExtraArc = false
+        attacks.clear()
+        hitTime = HIT_BLINK_DUR
+        setMaxHealth(kind.health)
+        setHealthToMax()
         arcTime = 0f
         arcDuration = if (services.gameState.hardMode) kind.flightDurationHard else kind.flightDuration
         var rise = kind.rise * ConstVals.GAME_PX_PER_NES_PX
-        sourceShot = spawnProps.getOrDefault(
-            ConstKeys.SOURCE,
-            NO_SHOT,
-            Long::class
-        )
-        if (sourceShot != NO_SHOT) {
+        val source = spawnProps.get(ConstKeys.SOURCE, CountedPlayerAttacks::class)
+        if (source != null) {
+            attacks.setTo(source)
             rise = riseFrom(
                 center = start,
                 rise = kind.rise,
@@ -485,22 +526,32 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         body.physics.velocity.set(launch)
     }
 
-    override fun hitProjectile(projectileFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
-        if (state >= WilyMechBurstOrbState.BURSTING) return
-        val shot = breakingShot(projectileFixture) ?: return
-        if (shot.spawnOrder != sourceShot) breakBy(shot)
+    override fun canBeDamagedBy(damager: IDamagerEntity) = !invincible && damager.rootPlayer != null &&
+        !attacks.contains(damager) && damageFrom(damager) > 0
+
+    override fun takeDamageFrom(damager: IDamagerEntity): Boolean {
+        attacks.count(damager)
+        translateHealth(-damageFrom(damager))
+        GameLogger.debug(TAG, "takeDamageFrom(): kind=$kind, damager=$damager, health=${getCurrentHealth()}")
+        if (isHealthDepleted()) {
+            breakBy(damager.rootPlayer!!)
+            return true
+        }
+        hitTime = 0f
+        requestToPlaySound(SoundAsset.ENEMY_DAMAGE_SOUND, false)
+        return true
     }
 
     /**
-     * Breaks it where it is, with the harmless spark in place of the burst. What comes out ignores [shot] for good, and
-     * comes down clear of the shooter's place.
+     * Breaks it where it is, with the harmless spark in place of the burst. What comes out ignores the attacks that hit
+     * this orb, and comes down clear of the [player]'s place.
      */
-    private fun breakBy(shot: ChargedShot) {
-        GameLogger.debug(TAG, "breakBy(): kind=$kind, state=$state, shot=${shot.spawnOrder}")
+    private fun breakBy(player: IPlayer) {
+        GameLogger.debug(TAG, "breakBy(): kind=$kind, state=$state, player=$player")
         val big = kind == WilyMechBurstOrbKind.BIG
         val shooterX = WilyMechFistMotion.toArtX(
             room = room,
-            gameX = shot.owner.asPlayer!!.body.getCenter().x
+            gameX = player.body.getCenter().x
         )
         val from = placeInRoom(GameObjectPools.fetch(Vector2::class))
         pop()
@@ -509,12 +560,10 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
             if (big) spawnSplitOrb(
                 from = from,
                 second = i == 1,
-                shot = shot,
                 shooterX = shooterX
             ) else spawnShotPiece(
                 from = from,
                 side = if (i == 0) -1f else 1f,
-                shot = shot,
                 shooterX = shooterX
             )
         }
@@ -554,6 +603,8 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         stateTime += delta
         bounceSoundTime += delta
         shieldBounceTime += delta
+        hitTime += delta
+        attacks.forgetEnded()
         when (state) {
             WilyMechBurstOrbState.FLYING -> {
                 arcTime += delta
@@ -675,8 +726,8 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         spawnArcPiece(side = 1f)
     }
 
-    /** @param shot the shot that broke the big orb, if one did: then the orb comes down clear of [shooterX] (art px). */
-    private fun spawnSplitOrb(from: Vector2, second: Boolean, shot: ChargedShot? = null, shooterX: Float = 0f) {
+    /** @param shooterX the art x of the player who broke the big orb, if one did: the orb comes down clear of it. */
+    private fun spawnSplitOrb(from: Vector2, second: Boolean, shooterX: Float? = null) {
         val split = WilyMechBurstOrbKind.SPLIT
         val px = ConstVals.GAME_PX_PER_NES_PX
         val fromX = WilyMechFistMotion.toArtX(
@@ -687,7 +738,7 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
             x = fromX,
             second = second
         )
-        val landingX = if (shot == null) splitX else WilyMechLobs.clearLandingX(
+        val landingX = if (shooterX == null) splitX else WilyMechLobs.clearLandingX(
             fromX = fromX,
             landingX = splitX,
             playerX = shooterX,
@@ -705,7 +756,7 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
                 ),
                 ConstKeys.GROUND pairTo floorY,
                 ConstKeys.RIGHT pairTo (splitX > fromX),
-                ConstKeys.SOURCE pairTo (shot?.spawnOrder ?: NO_SHOT),
+                ConstKeys.SOURCE pairTo (if (shooterX == null) null else attacks),
                 ConstKeys.ROOM pairTo room,
                 ConstKeys.CULL_OUT_OF_BOUNDS pairTo false
             )
@@ -747,8 +798,8 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         velocity = velocity
     )
 
-    /** Out of an orb that [shot] broke: over a Mega Man near the orb, and down clear of [shooterX] (art px). */
-    private fun spawnShotPiece(from: Vector2, side: Float, shot: ChargedShot, shooterX: Float) {
+    /** Out of an orb that a player broke: over a Mega Man near the orb, and down clear of [shooterX] (art px). */
+    private fun spawnShotPiece(from: Vector2, side: Float, shooterX: Float) {
         val px = ConstVals.GAME_PX_PER_NES_PX
         val fromX = WilyMechFistMotion.toArtX(
             room = room,
@@ -787,7 +838,7 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
             velocity = velocity,
             gravity = gravity,
             duration = duration,
-            source = shot.spawnOrder
+            source = attacks
         )
     }
 
@@ -796,7 +847,7 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         velocity: Vector2,
         gravity: Float,
         duration: Float,
-        source: Long = NO_SHOT
+        source: CountedPlayerAttacks? = null
     ) {
         val piece = MegaEntityFactory.fetch(WilyMechBurstPiece::class)!!
         piece.spawn(
@@ -833,21 +884,24 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         body.addFixture(projectile)
         val damager = Fixture(body, FixtureType.DAMAGER, GameCircle())
         body.addFixture(damager)
-        val shield = Fixture(body, FixtureType.SHIELD, GameCircle())
-        shield.drawingColor = Color.CYAN
-        shield.setReceiver(Receivers.FILTER) { other -> breakingShot(other) == null }
-        body.addFixture(shield)
+        val damageable = Fixture(body, FixtureType.DAMAGEABLE, GameCircle())
+        damageable.drawingColor = Color.PURPLE
+        body.addFixture(damageable)
         body.preProcess.put(ConstKeys.DEFAULT) {
             (projectile.rawShape as GameCircle).setRadius(body.getWidth() / 2f)
             (damager.rawShape as GameCircle).setRadius(body.getWidth() / 2f)
-            (shield.rawShape as GameCircle).setRadius(body.getWidth() / 2f)
+            (damageable.rawShape as GameCircle)
+                .setRadius((kind.hitRadius + DAMAGEABLE_MARGIN) * ConstVals.GAME_PX_PER_NES_PX)
             projectile.setActive(hurts)
             damager.setActive(hurts)
-            shield.setActive(state == WilyMechBurstOrbState.LANDED)
+            damageable.setActive(!invincible)
         }
         addComponent(
             DrawableShapesComponent(
-                debugShapeSuppliers = gdxArrayOf({ body.getBounds() }, { if (shield.isActive()) shield else null }),
+                debugShapeSuppliers = gdxArrayOf(
+                    { body.getBounds() },
+                    { if (damageable.isActive()) damageable else null }
+                ),
                 debug = true
             )
         )
@@ -890,6 +944,7 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         val size = cellSize * ConstVals.GAME_PX_PER_NES_PX
         sprite.setSize(size, size)
         sprite.setCenter(body.getCenter())
+        sprite.hidden = !invincible && hitTime < HIT_BLINK_DUR && (hitTime / HIT_BLINK_STEP).toInt() % 2 == 0
     }
 
     private fun orbFrame(): Int {

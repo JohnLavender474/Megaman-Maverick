@@ -12,12 +12,14 @@ import com.maverick.game.engine.common.shapes.GameCircle
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.shapes.IGameShape2D
 import com.maverick.game.engine.damage.IDamageableEntity
+import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
 import com.maverick.game.engine.drawables.sprites.setCenter
+import com.maverick.game.engine.points.PointsComponent
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
@@ -29,11 +31,14 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.damage.CountedPlayerAttacks
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistMotion
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechPose
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
+import com.megaman.maverick.game.entities.contracts.IHealthEntity
+import com.megaman.maverick.game.players.rootPlayer
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
@@ -44,10 +49,11 @@ import com.megaman.maverick.game.world.body.touchesAxeShieldOf
 /**
  * A piece of a [WilyMechBurstOrb]. It flies its [ConstKeys.DURATION], straight along the floor or, with a
  * [ConstKeys.GRAVITY], in an arc that ends on the floor, and fizzles out there, on a wall of the [ConstKeys.ROOM] or on
- * a hit, and on the wooden shield of Mega Man. It passes through blocks, so a fist's top does not stop it. A full charged shot of a player ends it too and flies
- * on, but not the shot that broke it out of its orb ([ConstKeys.SOURCE]); all other shots pass through it.
+ * a hit, and on the wooden shield of Mega Man. It passes through blocks, so a fist's top does not stop it. Any attack of a
+ * player ends it too, but not one that hit the orb that it was broken out of ([ConstKeys.SOURCE]).
  */
-class WilyMechBurstPiece(services: MegaServices) : AbstractProjectile(services, size = Size.SMALL) {
+class WilyMechBurstPiece(services: MegaServices) : AbstractProjectile(services, size = Size.SMALL),
+    IHealthEntity, IDamageableEntity {
 
     companion object {
         const val TAG = "WilyMechBurstPiece"
@@ -55,6 +61,9 @@ class WilyMechBurstPiece(services: MegaServices) : AbstractProjectile(services, 
         /** The drawn radius, in art px. */
         const val RADIUS = 4f
         private const val HIT_RADIUS = 3.5f
+
+        /** How far, in art px, the area that takes hits reaches past the one that hurts. */
+        private const val DAMAGEABLE_MARGIN = 2f
 
         private const val REGION = "phase_3/burst_orb/piece"
         private const val CELL_SIZE = 16
@@ -66,11 +75,14 @@ class WilyMechBurstPiece(services: MegaServices) : AbstractProjectile(services, 
         private val frames = Array<TextureRegion>()
     }
 
+    override val invincible: Boolean
+        get() = fizzling
+
     private val launch = Vector2()
     private val room = GameRectangle()
     private var gravity = 0f
     private var duration = 0f
-    private var sourceShot = WilyMechBurstOrb.NO_SHOT
+    private val attacks = CountedPlayerAttacks()
     private var fizzling = false
     private var stateTime = 0f
 
@@ -84,12 +96,13 @@ class WilyMechBurstPiece(services: MegaServices) : AbstractProjectile(services, 
         }
         super.init()
         addComponent(UpdatablesComponent({ delta -> update(delta) }))
+        addComponent(PointsComponent().also { it.putPoints(ConstKeys.HEALTH, 1) })
     }
 
     /**
      * @param spawnProps [ConstKeys.OWNER] the boss, [ConstKeys.POSITION] the center, [ConstKeys.TRAJECTORY] the launch
      * velocity and [ConstKeys.GRAVITY] the downward acceleration in game px, [ConstKeys.DURATION], [ConstKeys.ROOM],
-     * and [ConstKeys.SOURCE] the `spawnOrder` of the shot that broke its orb, if one did.
+     * and [ConstKeys.SOURCE] the [CountedPlayerAttacks] of its orb, if a player broke that one.
      */
     override fun onSpawn(spawnProps: Properties) {
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
@@ -99,11 +112,9 @@ class WilyMechBurstPiece(services: MegaServices) : AbstractProjectile(services, 
         body.physics.velocity.set(launch)
         gravity = spawnProps.get(ConstKeys.GRAVITY, Float::class)!!
         duration = spawnProps.get(ConstKeys.DURATION, Float::class)!!
-        sourceShot = spawnProps.getOrDefault(
-            ConstKeys.SOURCE,
-            WilyMechBurstOrb.NO_SHOT,
-            Long::class
-        )
+        attacks.clear()
+        spawnProps.get(ConstKeys.SOURCE, CountedPlayerAttacks::class)?.let { attacks.setTo(it) }
+        setHealthToMax()
         room.set(spawnProps.get(ConstKeys.ROOM, GameRectangle::class)!!)
         fizzling = false
         stateTime = 0f
@@ -123,12 +134,14 @@ class WilyMechBurstPiece(services: MegaServices) : AbstractProjectile(services, 
         fizzle()
     }
 
-    override fun hitProjectile(projectileFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
-        if (fizzling) return
-        val shot = WilyMechBurstOrb.breakingShot(projectileFixture) ?: return
-        if (shot.spawnOrder == sourceShot) return
+    override fun canBeDamagedBy(damager: IDamagerEntity) = !invincible && damager.rootPlayer != null &&
+        !attacks.contains(damager) && WilyMechBurstOrb.damageFrom(damager) > 0
+
+    override fun takeDamageFrom(damager: IDamagerEntity): Boolean {
+        depleteHealth()
         requestToPlaySound(SoundAsset.ENEMY_DAMAGE_SOUND, false)
         fizzle()
+        return true
     }
 
     override fun onBossDefeated(boss: AbstractBoss) = fizzle()
@@ -141,6 +154,7 @@ class WilyMechBurstPiece(services: MegaServices) : AbstractProjectile(services, 
     }
 
     private fun update(delta: Float) {
+        attacks.forgetEnded()
         stateTime += delta
         if (fizzling) {
             if (stateTime >= FIZZLE_FRAMES * FRAME_DUR) destroy()
@@ -167,6 +181,8 @@ class WilyMechBurstPiece(services: MegaServices) : AbstractProjectile(services, 
         val radius = HIT_RADIUS * ConstVals.GAME_PX_PER_NES_PX
         body.addFixture(Fixture(body, FixtureType.PROJECTILE, GameCircle().setRadius(radius)))
         body.addFixture(Fixture(body, FixtureType.DAMAGER, GameCircle().setRadius(radius)))
+        val damageableRadius = (HIT_RADIUS + DAMAGEABLE_MARGIN) * ConstVals.GAME_PX_PER_NES_PX
+        body.addFixture(Fixture(body, FixtureType.DAMAGEABLE, GameCircle().setRadius(damageableRadius)))
         addComponent(DrawableShapesComponent(debugShapeSuppliers = gdxArrayOf({ body.getBounds() }), debug = true))
         return BodyComponentCreator.create(this, body)
     }
