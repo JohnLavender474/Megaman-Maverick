@@ -378,10 +378,10 @@ object WilyCapsuleHitShapes {
      */
     fun barrelCenter(mount: WilyCapsuleBarrelMount, frameAboveBody: Float, out: Vector2): Vector2 {
         val half = BARREL_CELL_SIZE / 2f
-        val bottom = mount == WilyCapsuleBarrelMount.BOTTOM
+        val onBottomMount = mount == WilyCapsuleBarrelMount.BOTTOM
         frameOffset(
-            x = (if (bottom) BOTTOM_CELL_LEFT else BARREL_CELL_LEFT) + half,
-            y = (if (bottom) BOTTOM_CELL_TOP else BARREL_CELL_TOP) + half,
+            x = (if (onBottomMount) BOTTOM_CELL_LEFT else BARREL_CELL_LEFT) + half,
+            y = (if (onBottomMount) BOTTOM_CELL_TOP else BARREL_CELL_TOP) + half,
             frameAboveBody = frameAboveBody,
             out = out
         )
@@ -490,7 +490,7 @@ object WilyCapsuleHitShapes {
         )
     }
 
-    private fun frameOffset(x: Float, y: Float, frameAboveBody: Float, out: Vector2) {
+    fun frameOffset(x: Float, y: Float, frameAboveBody: Float, out: Vector2) {
         val px = ConstVals.GAME_PX_PER_NES_PX
         val half = FRAME_SIZE / 2f
         out.set((x - half) * px, (half - y) * px + frameAboveBody)

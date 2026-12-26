@@ -197,8 +197,8 @@ class WilyCapsuleSlingshot {
             megamanBounds.getWidth() / tile,
             megamanBounds.getHeight() / tile
         )
-        val mirrored = hull.x < ROOM_WIDTH / 2f
-        if (mirrored) {
+        val roomMirrored = hull.x < ROOM_WIDTH / 2f
+        if (roomMirrored) {
             hull.x = ROOM_WIDTH - hull.x
             megaman.setX(ROOM_WIDTH - megaman.getMaxX())
         }
@@ -206,12 +206,12 @@ class WilyCapsuleSlingshot {
         val anchorX = if (fake) Phase2ConstVals.TENTACLE_OFFSET_X else -Phase2ConstVals.TENTACLE_OFFSET_X
         for (i in 0 until POINTS.size) {
             planLine(point = POINTS[i], bottomBarrel = bottomBarrel, strainRatio = 1f)
-            val far = POINTS[i] != avoid && lineStrain.dst(lineStop) >= MIN_FLIGHT
-            val gap = if (far) lineGap(POINTS[i]) else Float.NaN
-            val fair = shotGap(anchorX = anchorX, point = POINTS[i]) >= shotClearance &&
+            val flightLongEnough = POINTS[i] != avoid && lineStrain.dst(lineStop) >= MIN_FLIGHT
+            val gap = if (flightLongEnough) lineGap(POINTS[i]) else Float.NaN
+            val shotLeavesSpace = shotGap(anchorX = anchorX, point = POINTS[i]) >= shotClearance &&
                 (!bottomBarrel || fitsUnderBottomBarrel(stepOut = STAB_WAY_OUT)) &&
                 (gap >= PASSING_GAP || !stopsDrop(POINTS[i]))
-            gaps[i] = if (fair || !waits) gap else Float.NaN
+            gaps[i] = if (shotLeavesSpace || !waits) gap else Float.NaN
         }
         val picked = pick(random)
         if (picked == NO_POINT) return avoid != null && aim(
@@ -226,16 +226,16 @@ class WilyCapsuleSlingshot {
         )
 
         point = POINTS[picked]
-        leftClaw = mirrored == fake
+        leftClaw = roomMirrored == fake
         planLine(
             point = point,
             bottomBarrel = bottomBarrel,
             strainRatio = if (fake) FAKE_STRAIN_RATIO else 1f
         )
-        plantDirection.set(if (mirrored) -point.directionX else point.directionX, point.directionY)
-        toRoom(x = point.x, y = point.y, mirrored = mirrored, room = room, out = plant)
-        toRoom(x = lineStrain.x, y = lineStrain.y, mirrored = mirrored, room = room, out = strain)
-        toRoom(x = lineStop.x, y = lineStop.y, mirrored = mirrored, room = room, out = stop)
+        plantDirection.set(if (roomMirrored) -point.directionX else point.directionX, point.directionY)
+        toRoom(x = point.x, y = point.y, roomMirrored = roomMirrored, room = room, out = plant)
+        toRoom(x = lineStrain.x, y = lineStrain.y, roomMirrored = roomMirrored, room = room, out = strain)
+        toRoom(x = lineStop.x, y = lineStop.y, roomMirrored = roomMirrored, room = room, out = stop)
         rest.set(strain).sub(stop).nor().scl(BOUNCE_DISTANCE * tile).add(stop)
         return true
     }
@@ -274,11 +274,11 @@ class WilyCapsuleSlingshot {
         val width = megaman.getWidth()
         val height = megaman.getHeight()
         megaman.set(minOf(left, toX), bottom, abs(toX - left) + width, feet + STANDING_HEIGHT - bottom)
-        val clear = hullGap(hull) >= STAB_CLEARANCE && hullGap(lineStrain) >= STAB_CLEARANCE &&
+        val lineClearOfMegaman = hullGap(hull) >= STAB_CLEARANCE && hullGap(lineStrain) >= STAB_CLEARANCE &&
             shotGap(anchorX = -Phase2ConstVals.TENTACLE_OFFSET_X, point = point) > 0f &&
             (!bottomBarrel || (bottomBarrelGap(hull) >= STAB_CLEARANCE && bottomBarrelGap(lineStrain) >= STAB_CLEARANCE))
         megaman.set(toX, bottom, width, height)
-        val fits = clear && (!bottomBarrel || fitsUnderBottomBarrel(stepOut = 0f))
+        val fits = lineClearOfMegaman && (!bottomBarrel || fitsUnderBottomBarrel(stepOut = 0f))
         megaman.set(left, feet, width, height)
         return fits
     }
@@ -468,6 +468,6 @@ class WilyCapsuleSlingshot {
         maxOf(0f, bottom - megaman.getMaxY(), megaman.getY() - top)
     )
 
-    private fun toRoom(x: Float, y: Float, mirrored: Boolean, room: GameRectangle, out: Vector2): Vector2 =
-        out.set(if (mirrored) ROOM_WIDTH - x else x, y).scl(ConstVals.PPM.toFloat()).add(room.getX(), room.getY())
+    private fun toRoom(x: Float, y: Float, roomMirrored: Boolean, room: GameRectangle, out: Vector2): Vector2 =
+        out.set(if (roomMirrored) ROOM_WIDTH - x else x, y).scl(ConstVals.PPM.toFloat()).add(room.getX(), room.getY())
 }

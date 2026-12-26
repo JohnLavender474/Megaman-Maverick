@@ -139,19 +139,6 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
          */
         private const val DAMAGE_BUMP = 4
 
-        /**
-         * True when an axe or a moon scythe at [shot] passes [shieldFixture] by: a shield of a barrel, and also a shield
-         * of the capsule while the shot touches a shield box of a barrel, since the capsule's boxes meet the barrel's
-         * (the skull's rows over a barrel and next to its inner end) and a shot as big as a tile touches both at once.
-         * Never a shield that stands in for the bare capsule of the stand-up: no shot may reach Dr. Wily there.
-         */
-        fun cutsThrough(shieldFixture: IFixture, shot: IGameShape2D): Boolean {
-            val entity = shieldFixture.getEntity()
-            if (entity is WilyCapsuleBarrel) return true
-            return entity is WilyFinalBoss && !entity.shieldsBareCapsule(shieldFixture) &&
-                entity.capsuleBarrelTouches(shot)
-        }
-
         private const val SIDE_PREFIX = "phase_2/barrel/"
         private const val BOTTOM_PREFIX = "phase_2/barrel/bottom/"
         private const val INTACT = "intact"
@@ -172,6 +159,19 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         private val bottomRegions = ObjectMap<String, TextureRegion>()
         private val bottomDebris = Array<TextureRegion>()
         private var mountRegion: TextureRegion? = null
+
+        /**
+         * True when an axe or a moon scythe at [shot] passes [shieldFixture] by: a shield of a barrel, and also a shield
+         * of the capsule while the shot touches a shield box of a barrel, since the capsule's boxes meet the barrel's
+         * (the skull's rows over a barrel and next to its inner end) and a shot as big as a tile touches both at once.
+         * Never a shield that stands in for the bare capsule of the stand-up: no shot may reach Dr. Wily there.
+         */
+        fun cutsThrough(shieldFixture: IFixture, shot: IGameShape2D): Boolean {
+            val entity = shieldFixture.getEntity()
+            if (entity is WilyCapsuleBarrel) return true
+            return entity is WilyFinalBoss && !entity.shieldsBareCapsule(shieldFixture) &&
+                entity.capsuleBarrelTouches(shot)
+        }
 
         private fun strip(region: TextureRegion, cell: Int, out: Array<TextureRegion>) {
             for (i in 0 until region.regionWidth / cell) out.add(TextureRegion(region, i * cell, 0, cell, cell))
@@ -201,7 +201,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
     private var blinkInTime = 0f
 
     /** True while the stand-up of phase 3 mends this barrel: the boss sets the blink's time ([mendBlink]). */
-    private var mending = false
+    private var mendsInStandUp = false
 
     /** True once the skull of the defeated mech has thrown the barrel off: only its debris shows. */
     private var blownOff = false
@@ -218,7 +218,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         super.init()
         addComponent(defineBodyComponent())
         addComponent(defineSpritesComponent())
-        addComponent(UpdatablesComponent({ delta -> update(delta) }))
+        addComponent(defineUpdatablesComponent())
     }
 
     private fun loadRegions() {
@@ -254,7 +254,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         hitPauseTimer.setToEnd()
         timeSinceBreak = Float.MAX_VALUE
         blinkInTime = 0f
-        mending = false
+        mendsInStandUp = false
         blownOff = false
         standUpDamage = 0
         followOwner()
@@ -339,7 +339,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         timeSinceBreak = 0f
         brokenTimer.resetDuration(if (services.gameState.hardMode) BROKEN_DURATION_HARD else BROKEN_DURATION)
         blinkInTime = 0f
-        mending = false
+        mendsInStandUp = false
         placeFixtures()
         services.audio.playSound(SoundAsset.WILY_BARREL_BREAK_SOUND, false)
         owner!!.onCapsuleBarrelBroken()
@@ -355,7 +355,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         followOwner()
         hitPauseTimer.update(delta)
         if (timeSinceBreak < Float.MAX_VALUE) timeSinceBreak += delta
-        if (broken && !mending) updateRespawn(delta)
+        if (broken && !mendsInStandUp) updateRespawn(delta)
         placeFixtures()
         takeSpinHits()
     }
@@ -382,7 +382,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         hitPauseTimer.setToEnd()
         timeSinceBreak = Float.MAX_VALUE
         blinkInTime = 0f
-        mending = false
+        mendsInStandUp = false
     }
 
     /** True when phase 2 broke the barrel or cost it health: the stand-up of phase 3 mends that. */
@@ -396,7 +396,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
      */
     fun mendBlink(time: Float) {
         if (!broken || brokenInStandUp) return
-        mending = true
+        mendsInStandUp = true
         blinkInTime = time
     }
 
@@ -477,6 +477,8 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
             shield.setActive(shieldsOn)
         }
     }
+
+    private fun defineUpdatablesComponent() = UpdatablesComponent({ delta -> update(delta) })
 
     private fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.ABSTRACT)

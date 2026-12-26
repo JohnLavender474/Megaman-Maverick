@@ -79,7 +79,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         /** A recoil's sweep peaks at no more than this many times the lash speed. */
         private const val LASH_PEAK_SCALE = 2f
 
-        // Floor stab: the tip stops this far above the floor, so the blade bites into it
         const val FLOOR_TIP_HEIGHT = 0.75f
         private const val FLOOR_STAB_MIN_DROP = 1f
 
@@ -175,8 +174,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
     private val lines = Array<GameLine>()
 
-    // --- The body: joint points from the anchor to the tip ---
-
     private val chain = WilyCapsuleTentacleChain(SEGMENT_COUNT + 1)
 
     // --- Joint entities ---
@@ -188,8 +185,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
     private val anchor = Vector2()
     private val idleOffsetGoal = Vector2()
-
-    // --- Time, drift and the idle head's follow ---
 
     private var time = 0f
     private val drift = WilyCapsuleClawDrift()
@@ -203,8 +198,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     // --- Lunge state ---
 
     private val lungeTarget = Vector2()
-
-    // --- Held moves and the return ---
 
     private val reachPath = WilyCapsuleTentacleReachPath()
     private var reachProgress = 0f
@@ -293,7 +286,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         logTimer = 0f
 
         pinned = false
-
         stabsFloor = false
         stuckInFloor = false
         lashSpeed = 0f
@@ -356,7 +348,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         keepOutExits.clear()
         headKeepOutExits.clear()
         lashGrounds.clear()
-
         lines.clear()
 
         jointPositions.clear()
@@ -1073,18 +1064,18 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
             val maxX = box.getMaxX() + pad
             val minY = box.getY() - pad - padBelow
             val maxY = box.getMaxY() + pad
-            val below = from.y <= box.getY()
-            val blocksGoal = isGoal && below && from.x > box.getX() && from.x < box.getMaxX()
+            val cameFromBelow = from.y <= box.getY()
+            val blocksGoal = isGoal && cameFromBelow && from.x > box.getX() && from.x < box.getMaxX()
             if (point.x <= minX || point.x >= maxX || point.y <= minY || (point.y >= maxY && !blocksGoal)) {
                 exits[i] = NO_EXIT
                 continue
             }
-            if (exits[i] == NO_EXIT || (exits[i] == EXIT_TOP && below)) exits[i] = when {
+            if (exits[i] == NO_EXIT || (exits[i] == EXIT_TOP && cameFromBelow)) exits[i] = when {
                 from.y >= maxY -> EXIT_TOP
                 from.x <= minX -> EXIT_LEFT
                 from.x >= maxX -> EXIT_RIGHT
-                below && !isGoal -> EXIT_BOTTOM
-                anchor.y >= maxY && !below -> EXIT_TOP
+                cameFromBelow && !isGoal -> EXIT_BOTTOM
+                anchor.y >= maxY && !cameFromBelow -> EXIT_TOP
                 (if (isGoal) anchor.x else point.x) < (minX + maxX) / 2f -> EXIT_LEFT
                 else -> EXIT_RIGHT
             }

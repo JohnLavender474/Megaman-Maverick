@@ -233,7 +233,7 @@ object WilyShipBreakup {
     /** A flame frame is drawn with its bottom on the anchor: the frame center is this many art px above it. */
     const val FLAME_CENTER_ABOVE_ANCHOR = 8
 
-    /** A piece leaves smoke when its frame is larger than this. */
+    /** A piece leaves smoke when its frame is this size or larger. */
     private const val PIECE_SMOKE_MIN_FRAME = 27
 
     const val STAGE_REGION = "breakup/stage"
@@ -251,29 +251,6 @@ object WilyShipBreakup {
 
     val FLY_UP_SMOKE_XS = intArrayOf(-57, 64, -80, 10, 92)
 
-    private fun piece(
-        key: String,
-        size: Int,
-        stage: Int,
-        offsetX: Int,
-        offsetY: Int,
-        velocityX: Float,
-        velocityY: Float,
-        stepTime: Float,
-        clockwise: Boolean
-    ) = WilyShipPartDef(
-        key = "breakup/pieces/$key",
-        frameSize = size,
-        offsetX = offsetX,
-        offsetY = offsetY,
-        velocityX = velocityX,
-        velocityY = velocityY,
-        stepTime = stepTime,
-        clockwise = clockwise,
-        smokeTrail = size >= PIECE_SMOKE_MIN_FRAME,
-        stage = stage
-    )
-
     val PIECES = gdxArrayOf(
         piece("wing_left", 46, 2, -102, -8, -1f, 9f, 0.10f, false),
         piece("spike_right", 20, 2, 69, -4, 4f, 12f, 0.05f, true),
@@ -284,29 +261,6 @@ object WilyShipBreakup {
         piece("pod_plate_left", 30, 4, -56, -5, -3f, 12f, 0.07f, false),
         piece("thruster_small_left", 24, 4, -38, -43, -2.5f, 4f, 0.09f, false),
         piece("spike_left", 20, 4, -58, 12, -3f, 14f, 0.05f, false)
-    )
-
-    private fun chunk(
-        key: String,
-        size: Int,
-        offsetX: Int,
-        offsetY: Int,
-        velocityX: Float,
-        velocityY: Float,
-        stepTime: Float,
-        clockwise: Boolean,
-        smokeTrail: Boolean
-    ) = WilyShipPartDef(
-        key = "breakup/chunks/$key",
-        frameSize = size,
-        offsetX = offsetX,
-        offsetY = offsetY,
-        velocityX = velocityX,
-        velocityY = velocityY,
-        stepTime = stepTime,
-        clockwise = clockwise,
-        smokeTrail = smokeTrail,
-        stage = 0
     )
 
     /** Every second row (the 1st, the 3rd, ...) leaves smoke. */
@@ -345,16 +299,6 @@ object WilyShipBreakup {
         "breakup/junk/ember"
     )
     val JUNK_SIZES = intArrayOf(16, 16, 16, 16, 16, 16, 16, 16, 10, 8, 8)
-
-    private fun burst(time: Float, direction: WilyShipBurstDirection, x: Int, y: Int) =
-        WilyShipBreakupEvent.burst(time, direction, x, y)
-
-    private fun at(time: Float, type: WilyShipBreakupEventType, x: Int, y: Int) =
-        WilyShipBreakupEvent.at(time, type, x, y)
-
-    private fun junk(time: Float, count: Int, x: Int, y: Int) = WilyShipBreakupEvent.junk(time, count, x, y)
-
-    private fun stage(time: Float, stage: Int) = WilyShipBreakupEvent.stage(time, stage)
 
     /** The 3 s break-up of the phase 1 ship, before it flies up; t is seconds from the defeat. */
     val BREAKUP_EVENTS = gdxArrayOf(
@@ -477,6 +421,62 @@ object WilyShipBreakup {
 
     /** The most boxes of any stage or the wreck. */
     const val MAX_BOXES = 5
+
+    private fun piece(
+        key: String,
+        size: Int,
+        stage: Int,
+        offsetX: Int,
+        offsetY: Int,
+        velocityX: Float,
+        velocityY: Float,
+        stepTime: Float,
+        clockwise: Boolean
+    ) = WilyShipPartDef(
+        key = "breakup/pieces/$key",
+        frameSize = size,
+        offsetX = offsetX,
+        offsetY = offsetY,
+        velocityX = velocityX,
+        velocityY = velocityY,
+        stepTime = stepTime,
+        clockwise = clockwise,
+        smokeTrail = size >= PIECE_SMOKE_MIN_FRAME,
+        stage = stage
+    )
+
+    private fun chunk(
+        key: String,
+        size: Int,
+        offsetX: Int,
+        offsetY: Int,
+        velocityX: Float,
+        velocityY: Float,
+        stepTime: Float,
+        clockwise: Boolean,
+        smokeTrail: Boolean
+    ) = WilyShipPartDef(
+        key = "breakup/chunks/$key",
+        frameSize = size,
+        offsetX = offsetX,
+        offsetY = offsetY,
+        velocityX = velocityX,
+        velocityY = velocityY,
+        stepTime = stepTime,
+        clockwise = clockwise,
+        smokeTrail = smokeTrail,
+        stage = 0
+    )
+
+    private fun burst(time: Float, direction: WilyShipBurstDirection, x: Int, y: Int) =
+        WilyShipBreakupEvent.burst(time, direction, x, y)
+
+    private fun at(time: Float, type: WilyShipBreakupEventType, x: Int, y: Int) =
+        WilyShipBreakupEvent.at(time, type, x, y)
+
+    private fun junk(time: Float, count: Int, x: Int, y: Int) = WilyShipBreakupEvent.junk(time, count, x, y)
+
+    private fun stage(time: Float, stage: Int) = WilyShipBreakupEvent.stage(time, stage)
 
     /** The sprite shake of the break-up in art px (y), at [time] into it. */
     fun breakupShakeY(time: Float) = BREAKUP_SHAKE[(time / SHAKE_STEP).toInt() % BREAKUP_SHAKE.size]

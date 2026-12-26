@@ -105,10 +105,10 @@ class WilyCapsuleTentacleRecoilPath {
         else if (preferredX.isNaN()) (from.x + sweepDirection * SWEEP_DISTANCE * tile)
             .coerceIn(bounds.getX(), bounds.getMaxX())
         else preferredX
-        val clear = !preferredX.isNaN() || !otherX.isNaN()
+        val hasClearSide = !preferredX.isNaN() || !otherX.isNaN()
         val direction = if (farX >= from.x) 1f else -1f
         val reach = abs(farX - from.x)
-        val drop = if (clear && megaman.y < from.y - BELOW_MARGIN * tile) dropAt(
+        val drop = if (hasClearSide && megaman.y < from.y - BELOW_MARGIN * tile) dropAt(
             fromY = from.y,
             farX = farX,
             direction = direction,

@@ -7,6 +7,7 @@ import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb
+import com.megaman.maverick.game.utils.OwnedArray
 
 /**
  * The volley of two phase 2 orbs from one capsule place ([WilyCapsuleOrbSpots.plan]): where each orb leaves its hole,
@@ -148,10 +149,10 @@ class WilyCapsuleOrbSpots(
     }
 
     /** The spots, as body centers in game px, in the order of their keys. */
-    val spots = Array<Vector2>()
+    val spots = OwnedArray { Vector2() }
 
     /** The index of the last spot picked, -1 for none since [load] or [reset]. */
-    var last = -1
+    var lastSpotIndex = -1
         private set
 
     private var platforms = FloatArray(8)
@@ -171,7 +172,7 @@ class WilyCapsuleOrbSpots(
         var index = 1
         while (spawnProps.containsKey("$SPOT_KEY_PREFIX$index")) {
             val spot = spawnProps.get("$SPOT_KEY_PREFIX$index", RectangleMapObject::class)!!
-            spots.add(spot.rectangle.getCenter(Vector2()))
+            spot.rectangle.getCenter(spots.add())
             index++
         }
         if (spots.isEmpty) throw IllegalStateException("WilyCapsuleOrbSpots: no ${SPOT_KEY_PREFIX}1 in the spawn props")
@@ -184,11 +185,11 @@ class WilyCapsuleOrbSpots(
             grounds[i * 4 + 2] = box.getMaxX()
             grounds[i * 4 + 3] = box.getMaxY()
         }
-        last = -1
+        lastSpotIndex = -1
     }
 
     fun reset() {
-        last = -1
+        lastSpotIndex = -1
     }
 
     /**
@@ -275,7 +276,7 @@ class WilyCapsuleOrbSpots(
     /**
      * Picks the spot of the next volley for the capsule at [capsule] and Mega Man's box [target] moving at [velocity]
      * (game px per second), in [room] (see the class doc), judging only the orbs that fire: the left one with
-     * [leftFires], the right one with [rightFires]; returns its index, which [last] keeps.
+     * [leftFires], the right one with [rightFires]; returns its index, which [lastSpotIndex] keeps.
      */
     fun choose(
         capsule: Vector2,
@@ -331,7 +332,7 @@ class WilyCapsuleOrbSpots(
                 if (later == SURE) sureNext++
                 if (pause.dst(targetCenter) < FAIR_DISTANCE * ConstVals.PPM) fair = 0
             }
-            val notLast = if (i != last) 1 else 0
+            val notLast = if (i != lastSpotIndex) 1 else 0
             val rank = ((((4 - riskNow - riskNext) * 10 + sureNow) * 10 + likelyNow) * 10 + sureNext) * 100 +
                 fair * 10 + notLast
             val distance = spots[i].dst(capsule)
@@ -341,7 +342,7 @@ class WilyCapsuleOrbSpots(
                 bestDistance = distance
             }
         }
-        last = best
+        lastSpotIndex = best
         return best
     }
 }

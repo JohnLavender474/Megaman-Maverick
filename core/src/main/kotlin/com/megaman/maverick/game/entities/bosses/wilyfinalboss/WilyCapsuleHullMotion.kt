@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
+import com.badlogic.gdx.math.Interpolation
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.time.Timer
@@ -77,16 +78,14 @@ class WilyCapsuleHullMotion {
     fun updateHop(delta: Float) {
         if (!leanTimer.isFinished()) {
             leanTimer.update(delta)
-            anchor.set(hopFrom).lerp(leanTo, smoothstep(leanTimer.getRatio()))
+            anchor.set(hopFrom).lerp(leanTo, Interpolation.smooth.apply(leanTimer.getRatio()))
             if (leanTimer.isFinished()) hopFrom.set(leanTo)
             return
         }
         if (hopTimer.isFinished()) return
         hopTimer.update(delta)
-        anchor.set(hopFrom).lerp(hopTo, smoothstep(hopTimer.getRatio()))
+        anchor.set(hopFrom).lerp(hopTo, Interpolation.smooth.apply(hopTimer.getRatio()))
     }
-
-    private fun smoothstep(ratio: Float) = ratio * ratio * (3f - 2f * ratio)
 
     /**
      * The bob runs only when [bobOn] and no hop runs; its weight eases. The pull moves toward [pullGoal] (an offset
@@ -96,7 +95,7 @@ class WilyCapsuleHullMotion {
         bobClock = (bobClock + delta) % BOB_PERIOD
         val weightStep = delta / BOB_EASE_DUR
         bobWeight = if (bobOn && !hopping) minOf(1f, bobWeight + weightStep) else maxOf(0f, bobWeight - weightStep)
-        val eased = bobWeight * bobWeight * (3f - 2f * bobWeight)
+        val eased = Interpolation.smooth.apply(bobWeight)
         bobOffset = BOB_AMPLITUDE * eased * MathUtils.sin(MathUtils.PI2 * bobClock / BOB_PERIOD)
 
         val speed = if (pullGoal.isZero) PULL_RELEASE_SPEED else PULL_SPEED

@@ -5,6 +5,7 @@ import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.random.GameRandom
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.megaman.maverick.game.ConstVals
+import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb
 import kotlin.math.abs
 
 /**
@@ -93,7 +94,18 @@ object WilyCapsuleStations {
             val maxX = PLATFORM_LEFT_X[i] + PLATFORM_WIDTH + STANDING_HALF_WIDTH + margin
             val minY = PLATFORM_TOP - margin
             val maxY = PLATFORM_TOP + STANDING_HEIGHT + margin
-            if (segmentHitsBox(fromX, fromY, toX, toY, minX, minY, maxX, maxY)) return true
+            val pathHitsSpace = WilyCapsuleOrb.sweptCircleHitsBox(
+                ax = fromX,
+                ay = fromY,
+                bx = toX,
+                by = toY,
+                radius = 0f,
+                minX = minX,
+                minY = minY,
+                maxX = maxX,
+                maxY = maxY
+            )
+            if (pathHitsSpace) return true
         }
         return false
     }
@@ -130,40 +142,5 @@ object WilyCapsuleStations {
             pause = if (PLATFORM_LEFT_X[i] < ROOM_CENTER_X) minX else maxX
         }
         return pause.coerceIn(ORB_PAUSE_WALL_GAP, ROOM_WIDTH - ORB_PAUSE_WALL_GAP)
-    }
-
-    private fun segmentHitsBox(
-        fromX: Float,
-        fromY: Float,
-        toX: Float,
-        toY: Float,
-        minX: Float,
-        minY: Float,
-        maxX: Float,
-        maxY: Float
-    ): Boolean {
-        var enter = 0f
-        var exit = 1f
-        val dx = toX - fromX
-        val dy = toY - fromY
-        if (abs(dx) < MathUtils.FLOAT_ROUNDING_ERROR) {
-            if (fromX < minX || fromX > maxX) return false
-        } else {
-            var near = (minX - fromX) / dx
-            var far = (maxX - fromX) / dx
-            if (near > far) near = far.also { far = near }
-            enter = maxOf(enter, near)
-            exit = minOf(exit, far)
-        }
-        if (abs(dy) < MathUtils.FLOAT_ROUNDING_ERROR) {
-            if (fromY < minY || fromY > maxY) return false
-        } else {
-            var near = (minY - fromY) / dy
-            var far = (maxY - fromY) / dy
-            if (near > far) near = far.also { far = near }
-            enter = maxOf(enter, near)
-            exit = minOf(exit, far)
-        }
-        return enter <= exit
     }
 }

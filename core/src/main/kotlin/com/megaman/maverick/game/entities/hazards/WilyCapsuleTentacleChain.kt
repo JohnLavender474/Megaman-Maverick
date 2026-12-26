@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.entities.hazards
 
+import com.badlogic.gdx.math.Interpolation
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
@@ -229,12 +230,12 @@ class WilyCapsuleTentacleChain(val pointCount: Int) {
             delta = delta,
             anchor = anchor,
             head = head,
-            driven = mode == BodyMode.RECOIL
+            headDrivesSway = mode == BodyMode.RECOIL
         )
         carry(
             anchor = anchor,
             head = head,
-            bends = mode != BodyMode.TRAVEL && mode != BodyMode.RETURN
+            bodyBends = mode != BodyMode.TRAVEL && mode != BodyMode.RETURN
         )
         growTrail(anchor = anchor, head = head)
         fitLength(delta = delta, anchor = anchor, head = head)
@@ -262,11 +263,11 @@ class WilyCapsuleTentacleChain(val pointCount: Int) {
         render(anchor = anchor, head = head)
     }
 
-    private fun updateSway(delta: Float, anchor: Vector2, head: Vector2, driven: Boolean) {
+    private fun updateSway(delta: Float, anchor: Vector2, head: Vector2, headDrivesSway: Boolean) {
         if (delta <= 0f) return
         val length = head.dst(anchor)
         var goal = 0f
-        if (driven && length > 0.001f) {
+        if (headDrivesSway && length > 0.001f) {
             val sideSpeed = ((head.y - lastHead.y) * (head.x - anchor.x) - (head.x - lastHead.x) * (head.y - anchor.y)) /
                 (length * delta)
             goal = (-sideSpeed * SWAY_LAG).coerceIn(-SWAY_MAX * ConstVals.PPM, SWAY_MAX * ConstVals.PPM)
@@ -275,17 +276,17 @@ class WilyCapsuleTentacleChain(val pointCount: Int) {
         sway += swayVelocity * delta
     }
 
-    private fun carry(anchor: Vector2, head: Vector2, bends: Boolean) {
+    private fun carry(anchor: Vector2, head: Vector2, bodyBends: Boolean) {
         val anchorX = anchor.x - lastAnchor.x
         val anchorY = anchor.y - lastAnchor.y
-        val headX = if (bends) head.x - lastHead.x else 0f
-        val headY = if (bends) head.y - lastHead.y else 0f
+        val headX = if (bodyBends) head.x - lastHead.x else 0f
+        val headY = if (bodyBends) head.y - lastHead.y else 0f
         lastAnchor.set(anchor)
         lastHead.set(head)
         if (anchorX == 0f && anchorY == 0f && headX == 0f && headY == 0f) return
         for (i in 0 until DENSE) {
             val along = i.toFloat() / (DENSE - 1)
-            val weight = if (bends) along else smoothstep(along)
+            val weight = if (bodyBends) along else Interpolation.smooth.apply(along)
             body[i].add(headX + (anchorX - headX) * weight, headY + (anchorY - headY) * weight)
         }
     }
@@ -351,7 +352,7 @@ class WilyCapsuleTentacleChain(val pointCount: Int) {
         val errX = anchor.x - body[DENSE - 1].x
         val errY = anchor.y - body[DENSE - 1].y
         for (i in 0 until DENSE) {
-            val weight = smoothstep(i.toFloat() / (DENSE - 1))
+            val weight = Interpolation.smooth.apply(i.toFloat() / (DENSE - 1))
             body[i].add(errX * weight, errY * weight)
         }
     }
@@ -372,7 +373,7 @@ class WilyCapsuleTentacleChain(val pointCount: Int) {
     /** The drawn body (the stored one, the slither, the strike's blend) and the evenly spaced points on it. */
     private fun render(anchor: Vector2, head: Vector2) {
         val length = polylineLength(pts = body, size = DENSE)
-        val straight = smoothstep(straightness)
+        val straight = Interpolation.smooth.apply(straightness)
         val amplitude = WAVE_AMPLITUDE * ConstVals.PPM * waveScale * (1f - straight)
         val wavePhase = MathUtils.PI2 * time / WAVE_PERIOD
         val chord = maxOf(head.dst(anchor), 0.001f)
@@ -459,10 +460,5 @@ class WilyCapsuleTentacleChain(val pointCount: Int) {
         val lengthSquared = abx * abx + aby * aby
         if (lengthSquared < 0.0001f) return 0f
         return (((point.x - a.x) * abx + (point.y - a.y) * aby) / lengthSquared).coerceIn(0f, 1f)
-    }
-
-    private fun smoothstep(ratio: Float): Float {
-        val x = ratio.coerceIn(0f, 1f)
-        return x * x * (3f - 2f * x)
     }
 }

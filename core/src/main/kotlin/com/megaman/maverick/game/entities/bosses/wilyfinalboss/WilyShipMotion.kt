@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
+import com.badlogic.gdx.math.Interpolation
 import com.badlogic.gdx.math.MathUtils
 import com.megaman.maverick.game.ConstVals
 import kotlin.math.roundToInt
@@ -42,7 +43,7 @@ class WilyShipMotion {
     }
 
     private fun bobOffsetNesPx(): Int {
-        val eased = bobWeight * bobWeight * (3f - 2f * bobWeight)
+        val eased = Interpolation.smooth.apply(bobWeight)
         return (BOB_AMPLITUDE_NES_PX * eased * MathUtils.sin(MathUtils.PI2 * bobClock / BOB_PERIOD)).roundToInt()
     }
 }

@@ -51,7 +51,7 @@ class WilyShipFlightFx {
         private val TILT_STREAKS = arrayOf(intArrayOf(-3, 40), intArrayOf(45, 43), intArrayOf(146, 17))
 
         /** The offset of streak [index] for the pose, or null when the pose has no such streak. */
-        fun streakOffset(index: Int, tilt: Boolean): IntArray? = (if (tilt) TILT_STREAKS else FLY_STREAKS)
+        fun streakOffset(index: Int, inTiltPose: Boolean): IntArray? = (if (inTiltPose) TILT_STREAKS else FLY_STREAKS)
             .getOrNull(index)
 
         /** The draw offset in NES px against the travel while the fly-by waits to launch. */
@@ -91,7 +91,7 @@ class WilyShipFlightFx {
         spawnClock = 0f
         nextAfterimage = 0
         boom.age = Float.MAX_VALUE
-        afterimages.forEach { it.age = Float.MAX_VALUE }
+        for (i in 0 until afterimages.size) afterimages[i].age = Float.MAX_VALUE
     }
 
     /** @param x the world position of the ship draw center, where a new afterimage stays. */
@@ -99,7 +99,7 @@ class WilyShipFlightFx {
         this.flying = flying
         clock = (clock + delta) % (LOOP_FRAMES * FRAME_DUR)
         boom.age += delta
-        afterimages.forEach { it.age += delta }
+        for (i in 0 until afterimages.size) afterimages[i].age += delta
 
         if (!flying) {
             spawnClock = 0f
@@ -108,18 +108,17 @@ class WilyShipFlightFx {
         spawnClock += delta
         if (spawnClock < AFTERIMAGE_DELAY) return
         spawnClock -= AFTERIMAGE_DELAY
-
         place(afterimages[nextAfterimage], x, y, flipX, tilt)
         nextAfterimage = (nextAfterimage + 1) % AFTERIMAGE_COUNT
     }
 
-    fun launch(x: Float, y: Float, flipX: Boolean) = place(boom, x, y, flipX, tilt = false)
+    fun launch(x: Float, y: Float, flipX: Boolean) = place(boom, x, y, flipX, inTiltPose = false)
 
-    private fun place(ghost: WilyShipFxGhost, x: Float, y: Float, flipX: Boolean, tilt: Boolean) {
+    private fun place(ghost: WilyShipFxGhost, x: Float, y: Float, flipX: Boolean, inTiltPose: Boolean) {
         ghost.x = x
         ghost.y = y
         ghost.flipX = flipX
-        ghost.tilt = tilt
+        ghost.tilt = inTiltPose
         ghost.age = 0f
     }
 }

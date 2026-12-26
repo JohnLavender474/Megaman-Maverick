@@ -32,16 +32,15 @@ internal class WilyPlayerSilhouette(private val mask: () -> WilyHullAlpha) {
         val minY = maxOf(bottom, box.y + player.drawOffsetY)
         val maxY = minOf(top, box.y + box.height + player.drawOffsetY)
         if (maxX <= minX || maxY <= minY) return
-        val alpha = mask()
-        check(hull.texture.width == alpha.width && hull.texture.height == alpha.height) {
+        check(hull.texture.width == mask().width && hull.texture.height == mask().height) {
             "Wily hull texture must use the WilyFinalBoss-0 atlas page"
         }
         val u0 = vertices[3]
         val v0 = vertices[4]
         val u1 = vertices[13]
         val v1 = vertices[14]
-        val columns = kotlin.math.abs((u1 * alpha.width).roundToInt() - (u0 * alpha.width).roundToInt())
-        val rows = kotlin.math.abs((v1 * alpha.height).roundToInt() - (v0 * alpha.height).roundToInt())
+        val columns = kotlin.math.abs((u1 * mask().width).roundToInt() - (u0 * mask().width).roundToInt())
+        val rows = kotlin.math.abs((v1 * mask().height).roundToInt() - (v0 * mask().height).roundToInt())
         if (columns == 0 || rows == 0) return
         val dx = (right - left) / columns
         val dy = (top - bottom) / rows
@@ -53,12 +52,12 @@ internal class WilyPlayerSilhouette(private val mask: () -> WilyHullAlpha) {
             var x = firstX
             while (x < lastX) {
                 val v = v0 + (v1 - v0) * (y + 0.5f) / rows
-                val value = alpha.at(
+                val value = mask().at(
                     u = u0 + (u1 - u0) * (x + 0.5f) / columns,
                     v = v
                 )
                 val start = x++
-                while (x < lastX && alpha.at(
+                while (x < lastX && mask().at(
                         u = u0 + (u1 - u0) * (x + 0.5f) / columns,
                         v = v
                     ) == value) x++
@@ -84,15 +83,6 @@ internal class WilyHullAlpha(
     private val opaqueBits: ByteArray,
     private val partialPixels: ByteArray?
 ) {
-    fun at(u: Float, v: Float): Int {
-        val x = (u * width).toInt().coerceIn(0, width - 1)
-        val y = (v * height).toInt().coerceIn(0, height - 1)
-        val index = y * width + x
-        val pixels = partialPixels
-        if (pixels != null) return pixels[index].toInt() and 255
-        return if (opaqueBits[index ushr 3].toInt() and (1 shl (index and 7)) != 0) 255 else 0
-    }
-
     companion object {
         /** The Wily atlas packs its hull frames unrotated on this single, nearest-filtered page. */
         fun load(): WilyHullAlpha {
@@ -128,5 +118,14 @@ internal class WilyHullAlpha(
                 pixmap.dispose()
             }
         }
+    }
+
+    fun at(u: Float, v: Float): Int {
+        val x = (u * width).toInt().coerceIn(0, width - 1)
+        val y = (v * height).toInt().coerceIn(0, height - 1)
+        val index = y * width + x
+        val pixels = partialPixels
+        if (pixels != null) return pixels[index].toInt() and 255
+        return if (opaqueBits[index ushr 3].toInt() and (1 shl (index and 7)) != 0) 255 else 0
     }
 }

@@ -42,10 +42,14 @@ object WilyCapsuleJetFlame {
      */
     fun place(flameBox: WilyMechFistBox, side: Int, frameAboveBody: Float, box: GameRectangle, offset: Vector2) {
         val px = ConstVals.GAME_PX_PER_NES_PX
-        val half = WilyCapsuleHitShapes.FRAME_SIZE / 2f
         val centerX = WilyCapsuleFx.JET_CELLS[side * 2] + (flameBox.left + flameBox.right) / 2f
         val centerY = WilyCapsuleFx.JET_CELLS[side * 2 + 1] + (flameBox.top + flameBox.bottom) / 2f
         box.setSize((flameBox.right - flameBox.left) * px, (flameBox.bottom - flameBox.top) * px)
-        offset.set((centerX - half) * px, (half - centerY) * px + frameAboveBody)
+        WilyCapsuleHitShapes.frameOffset(
+            x = centerX,
+            y = centerY,
+            frameAboveBody = frameAboveBody,
+            out = offset
+        )
     }
 }

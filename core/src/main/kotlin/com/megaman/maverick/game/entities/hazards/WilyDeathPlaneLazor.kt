@@ -122,9 +122,7 @@ class WilyDeathPlaneLazor(services: MegaServices) : MegaGameEntity(services), IB
         grounds.clear()
         val groundRects = spawnProps.get(ConstKeys.GROUND) as Array<*>
         for (i in 0 until groundRects.size) grounds.add().set(groundRects[i] as GameRectangle)
-
         strips.clear()
-
         beamFrame = 0
         beamFrameTimer.reset()
 
@@ -141,7 +139,6 @@ class WilyDeathPlaneLazor(services: MegaServices) : MegaGameEntity(services), IB
     fun aim(x: Float, topY: Float) {
         beamCenterX = x
         beamTopY = topY
-
         val noGroundFootY = topY - MAX_LENGTH * ConstVals.PPM
         strips.clear()
         var lowestFootY = topY
