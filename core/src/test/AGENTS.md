@@ -17,6 +17,13 @@ mocks only for the engine, the assets and the audio. `MegamanHeartTankTest` show
 - Do not make many calls to a MockK mock. MockK keeps each call with a full stack trace, and a mock in a static field
   keeps them for the whole run, against a small test heap (`core/build.gradle`). A spec with many steps can call
   `clearAllMocks(answers = false)` in `afterEach` (`ProtomanTest`).
+- Do not call `verify` (or `every`) in a loop, for example once per simulated tick. Each call on a `Unit` function
+  leaves a MockK "temporary mock" that is never released, for the whole run. To check a call each tick, stub it once
+  with an answer that counts (`WilyFinalBossPhase3TransitionTest.countMusicCalls`). (2026-12-18, branch
+  `mega-refactor-077j-wily-final-boss`: about 424 000 such mocks filled the 1 GiB test heap.)
+- Do not step the game in a loop without `GameObjectPools.performNextReclaim()` once per step, as the game does each
+  frame (`BossRig.tick`). Without it, every scratch object of the test stays in one bucket, and the free list keeps
+  that peak for the whole run. (2026-12-21: `WilyFinalBossRig.tick` left about 250 MB live after its package.)
 - Do not mock a `TextureAtlas`, a `Texture` or a region. An entity init reads them once per region it makes (a
   `Megaman` init about 25 000 times). Use the real ones of `TestAtlas.kt`: `oneRegionAtlas`, `TestAtlas` and
   `testTexture`, and stub only `assets.get(..., TextureAtlas::class.java)`.

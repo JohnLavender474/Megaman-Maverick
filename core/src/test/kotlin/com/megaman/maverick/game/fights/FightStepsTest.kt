@@ -23,6 +23,7 @@ import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.SecondPlayerEntity
 import com.megaman.maverick.game.screens.levels.stats.BossHealthHandler
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.utils.GameObjectPools
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotContain
@@ -119,6 +120,7 @@ private class StageFight(
     fun tick() {
         fight.update(DELTA)
         fight.services.events.run()
+        GameObjectPools.performNextReclaim()
     }
 
     fun throughIntro() {

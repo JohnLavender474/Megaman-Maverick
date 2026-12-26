@@ -1,6 +1,6 @@
 # Art
 
-Read this file before you draw, fix or convert art (sprites, tiles, backgrounds). Atlases and packing are in
+Read this file before you draw, fix or convert art (sprites, tiles, backgrounds) or make a sound. Atlases and packing are in
 `assets.md`.
 
 - **NES pixel size and NES palette** (owner, 2026-11-22, branch `078e`: round-4 art had pixels smaller than an NES
@@ -49,6 +49,15 @@ Read this file before you draw, fix or convert art (sprites, tiles, backgrounds)
       empty rows of the frame (in game px).
   - **Check by script** in each art round: the 2 px grid, the palette and the color counts. Old art keeps its look
     until a task changes it; do not redo old art only for this rule.
+
+- **NES sounds** (owner, 2026-12-24, branch `077j`: a new crash sound had a metal ring of sine tones, which no NES can
+  play). New sounds use only what the NES sound chip (2A03) can play, unless the owner says otherwise:
+  - At most 2 pulse channels, 1 triangle channel and 1 noise channel at once, with the values that the chip's registers
+    allow, changed 60 times per second.
+  - No other tones and no added effects: no sine tones, distortion, equalizer or smooth fades. After the render, only
+    the volume and the length change.
+  - The brief of a sound names this rule, and the report names each place where the sound departs from it. Old sounds
+    keep their form until a task changes them.
 
 - **Credit the original and the update.** When new art in the game builds on existing art (a tileset, a sprite sheet
   or a background used as the premise), the `CREDITS` section of the root `README.md` names both, with the pattern

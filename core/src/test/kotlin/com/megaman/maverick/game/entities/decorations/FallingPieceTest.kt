@@ -39,6 +39,7 @@ import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.testTexture
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
 import com.megaman.maverick.game.world.contacts.MegaContactFilter
 import com.megaman.maverick.game.world.contacts.megaContactRules
@@ -115,6 +116,7 @@ class FallingPieceTest : DescribeSpec({
     fun step(piece: FallingPiece, delta: Float = DT) {
         engine.update(delta)
         piece.getComponent(SpritesComponent::class)!!.preProcess(delta)
+        GameObjectPools.performNextReclaim()
     }
 
     fun spawnWith(spawnProps: Properties): FallingPiece {
@@ -140,6 +142,8 @@ class FallingPieceTest : DescribeSpec({
         FallingPieceDef.BLOCK_CHIP, FallingPieceDef.ASTEROID_CHIP -> BlockPieceColor.GOLD.chipKeys[0]
         FallingPieceDef.WOOD_CRATE -> FallingPiece.WOOD_CRATE_REGIONS[3]
         FallingPieceDef.MOON_HEAD_LARGE, FallingPieceDef.MOON_HEAD_SMALL -> DEBRIS_KEY
+        FallingPieceDef.WILY_PLATFORM_CHUNK, FallingPieceDef.WILY_CUBE_JUNK, FallingPieceDef.WILY_FIST_JUNK ->
+            DEBRIS_KEY
     }
 
     fun expectedSize(def: FallingPieceDef) = when (def) {
@@ -147,6 +151,9 @@ class FallingPieceTest : DescribeSpec({
         FallingPieceDef.BLOCK, FallingPieceDef.BLOCK_CHIP, FallingPieceDef.ASTEROID_CHIP -> PPM to PPM
         FallingPieceDef.WOOD_CRATE -> 6f to 6f
         FallingPieceDef.MOON_HEAD_LARGE, FallingPieceDef.MOON_HEAD_SMALL -> REGION_WIDTH * 2f to REGION_HEIGHT * 2f
+        FallingPieceDef.WILY_PLATFORM_CHUNK -> REGION_WIDTH / 4 * 2f to REGION_HEIGHT * 2f
+        FallingPieceDef.WILY_CUBE_JUNK -> REGION_WIDTH / 2 * 2f to REGION_HEIGHT * 2f
+        FallingPieceDef.WILY_FIST_JUNK -> REGION_WIDTH / 3 * 2f to REGION_HEIGHT * 2f
     }
 
     fun expectStartOf(piece: FallingPiece, def: FallingPieceDef) {
@@ -395,7 +402,8 @@ class FallingPieceTest : DescribeSpec({
         }
 
         val moonDefs = listOf(FallingPieceDef.MOON_HEAD_LARGE, FallingPieceDef.MOON_HEAD_SMALL)
-        val culledDefs = moonDefs + FallingPieceDef.INTRO_BOSS_SHARD
+        val culledDefs = moonDefs + FallingPieceDef.INTRO_BOSS_SHARD + FallingPieceDef.WILY_PLATFORM_CHUNK +
+            FallingPieceDef.WILY_CUBE_JUNK + FallingPieceDef.WILY_FIST_JUNK
         val otherDefs = FallingPieceDef.entries - culledDefs.toSet()
 
         moonDefs.forEach { def ->

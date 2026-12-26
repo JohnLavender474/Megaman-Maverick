@@ -41,6 +41,7 @@ import kotlin.math.ceil
 
 private const val CLAW_ROW_IN_SPRITE = 29f / 48f
 private const val TOLERANCE = 0.001f
+private const val CLIMB_FRAMES_PER_DRAW = 0.4f
 
 class MegamanWallClimbTest : DescribeSpec({
 
@@ -296,8 +297,8 @@ class MegamanWallClimbTest : DescribeSpec({
         fun gripAndDraw(button: MegaControllerButton) {
             grip(button)
             animator().animate(
-                rig.megaman.require(SpritesComponent::class).sprites[MEGAMAN_SPRITE_KEY]!!,
-                SPAWNED_RIG_DELTA
+                sprite = rig.megaman.require(SpritesComponent::class).sprites[MEGAMAN_SPRITE_KEY]!!,
+                delta = CLIMB_FRAMES_PER_DRAW * MegamanAnimationDefs.WALL_CLIMB_FRAME_DUR
             )
         }
 

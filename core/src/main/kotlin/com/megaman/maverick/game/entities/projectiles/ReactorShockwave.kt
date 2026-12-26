@@ -34,7 +34,7 @@ import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getPositionPoint
 import kotlin.math.abs
 
-class ReactorShockwave(services: MegaServices) : AbstractProjectile(services) {
+open class ReactorShockwave(services: MegaServices) : AbstractProjectile(services) {
 
     companion object {
         const val TAG = "ReactorShockwave"
@@ -45,42 +45,81 @@ class ReactorShockwave(services: MegaServices) : AbstractProjectile(services) {
         private const val WALL_SENSOR_SIZE = 0.5f
         private const val SPRITE_SIZE = 3f
         private const val FRAME_DUR = 0.05f
-        private const val DISSIPATE_FRAMES = 6
+        const val DISSIPATE_FRAMES = 6
         private const val DISSIPATE_FRAME_DUR = 0.05f
         private var region: TextureRegion? = null
         private var dissipateRegion: TextureRegion? = null
     }
 
-    private var climbing = false
-    private var dissipating = false
-    private var movingRight = false
-    private var wallOnRight = false
-    private lateinit var wave: Animation
-    private lateinit var dissipate: Animation
-    private lateinit var wallSensor: Fixture
-    private lateinit var damagerFixture: Fixture
+    /** True on a wall. */
+    protected var climbing = false
+
+    /** On a wall: the wave runs down it. */
+    protected var descending = false
+    protected var dissipating = false
+        private set
+    protected var movingRight = false
+    protected var wallOnRight = false
+    protected lateinit var wave: Animation
+        private set
+    protected lateinit var dissipate: Animation
+        private set
+    protected lateinit var wallSensor: Fixture
+        private set
+    protected lateinit var damagerFixture: Fixture
+        private set
 
     override fun init(vararg params: Any) {
-        if (region == null) region = services.assets.getTextureRegion(TextureAsset.PROJECTILES_1.source, "$TAG/wave")
-        if (dissipateRegion == null) dissipateRegion =
-            services.assets.getTextureRegion(TextureAsset.PROJECTILES_1.source, "$TAG/dissipate")
+        wave = Animation(
+            region = waveRegion(),
+            rows = 1,
+            columns = 8,
+            frameDuration = FRAME_DUR,
+            loop = true
+        )
+        dissipate = Animation(
+            region = dissipateRegion(),
+            rows = 1,
+            columns = DISSIPATE_FRAMES,
+            frameDuration = DISSIPATE_FRAME_DUR,
+            loop = false
+        )
         super.init()
-        wave = Animation(region!!, 1, 8, FRAME_DUR, loop = true)
-        dissipate = Animation(dissipateRegion!!, 1, DISSIPATE_FRAMES, DISSIPATE_FRAME_DUR, loop = false)
         addComponent(UpdatablesComponent(update@{ delta ->
             if (dissipating) {
                 dissipate.update(delta)
                 if (dissipate.isFinished()) destroy()
                 return@update
             }
-            wave.update(delta)
-            if (climbing && hasClimbedOutOfRoom()) startDissipating()
+            updateWave(delta)
         }))
     }
+
+    protected open fun waveRegion() = region
+        ?: services.assets.getTextureRegion(
+            atlas = TextureAsset.PROJECTILES_1.source,
+            region = "$TAG/wave"
+        ).also { region = it }
+
+    protected open fun dissipateRegion() = dissipateRegion
+        ?: services.assets.getTextureRegion(
+            atlas = TextureAsset.PROJECTILES_1.source,
+            region = "$TAG/dissipate"
+        )
+            .also { dissipateRegion = it }
+
+    /** Runs each frame until the wave dissipates. */
+    protected open fun updateWave(delta: Float) {
+        wave.update(delta)
+        if (climbing && hasClimbedOutOfRoom()) startDissipating()
+    }
+
+    protected open fun shownAnimation() = if (dissipating) dissipate else wave
 
     override fun onSpawn(spawnProps: Properties) {
         super.onSpawn(spawnProps)
         climbing = false
+        descending = false
         dissipating = false
         wallOnRight = false
         damagerFixture.setActive(true)
@@ -120,14 +159,14 @@ class ReactorShockwave(services: MegaServices) : AbstractProjectile(services) {
         body.physics.velocity.set(0f, speed)
     }
 
-    private fun startDissipating() {
+    protected fun startDissipating() {
         dissipating = true
         body.physics.velocity.setZero()
         damagerFixture.setActive(false)
         wallSensor.setActive(false)
     }
 
-    private fun setBodySize(width: Float, height: Float) {
+    protected fun setBodySize(width: Float, height: Float) {
         body.setSize(width * ConstVals.PPM, height * ConstVals.PPM)
         (damagerFixture.rawShape as GameRectangle).setSize(width * ConstVals.PPM, height * ConstVals.PPM)
         wallSensor.offsetFromBodyAttachment.y = (height - WALL_SENSOR_SIZE) * ConstVals.PPM / 2f
@@ -168,7 +207,7 @@ class ReactorShockwave(services: MegaServices) : AbstractProjectile(services) {
         sprite.setSize(SPRITE_SIZE * ConstVals.PPM)
         val component = SpritesComponent(sprite)
         component.putPreProcess { _, _ ->
-            sprite.setRegion((if (dissipating) dissipate else wave).getCurrentRegion())
+            sprite.setRegion(shownAnimation().getCurrentRegion())
             sprite.setOriginCenter()
             val halfSprite = SPRITE_SIZE * ConstVals.PPM / 2f
             val centerY = body.getY() + body.getHeight() / 2f
@@ -182,13 +221,13 @@ class ReactorShockwave(services: MegaServices) : AbstractProjectile(services) {
                 wallOnRight -> {
                     sprite.rotation = RIGHT_WALL_ROTATION
                     sprite.setCenter(body.getMaxX() - halfSprite, centerY)
-                    sprite.setFlip(true, false)
+                    sprite.setFlip(!descending, false)
                 }
 
                 else -> {
                     sprite.rotation = LEFT_WALL_ROTATION
                     sprite.setCenter(body.getX() + halfSprite, centerY)
-                    sprite.setFlip(false, false)
+                    sprite.setFlip(descending, false)
                 }
             }
         }

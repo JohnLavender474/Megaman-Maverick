@@ -54,12 +54,10 @@ open class Bullet(services: MegaServices) : AbstractProjectile(services), IDirec
         private const val BOUNCE_MAX = 1
 
         const val DEFAULT = "default"
-        const val LAZOR = "lazor"
 
         private val regions = ObjectMap<String, TextureRegion>()
         private val animDefs = orderedMapOf(
-            "default" pairTo AnimationDef(),
-            "lazor" pairTo AnimationDef(2, 2, 0.1f, true)
+            "default" pairTo AnimationDef()
         )
     }
 

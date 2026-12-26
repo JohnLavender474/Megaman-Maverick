@@ -70,6 +70,9 @@ or before you write play checks or hand over a play test.
   play. Do not run Gradle (not even `lwjgl3:jar`): the run scripts (`./gradlew lwjgl3:run`) compile the change when
   the owner launches, so a build of your own only adds a wait. Do not write new unit tests, run mutation checks,
   update broken tests or dispatch review agents in these rounds.
+  A brief for a subagent in such a round carries these limits, and asks for no measurement sweeps and no GIFs, unless
+  the owner asks for them (owner, 2026-12-22, branch `077j`: an agent spent almost 1.5 hours on proof of a design that
+  one play test could reject).
   When the owner says the moveset is final, do one pass: tests for the final design, mutation checks, the full
   automated checks and the review before the play test. Meanwhile, keep the spec in plain words: one line per rule of
   behavior that must stay true (and one line per existing test that a round broke), in

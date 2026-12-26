@@ -7,6 +7,7 @@ import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.random.SeededRandom
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.megaman.maverick.game.ConstVals
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -19,7 +20,7 @@ import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
 
-private const val GRID = StormRoomMap.GAME_PX_PER_NES_PX
+private const val GRID = ConstVals.GAME_PX_PER_NES_PX
 private const val STEP = 1f / 60f
 private const val SLOW = 100f
 private const val FAST = 300f

@@ -13,6 +13,7 @@ object ConstVals {
     const val VIEW_WIDTH = 16f
     const val VIEW_HEIGHT = 14f
     const val PPM = 32
+    const val GAME_PX_PER_NES_PX = 2f
     const val STANDARD_RESISTANCE_X = 6f // * (FIXED_TIME_STEP / (1 / 150f))
     const val STANDARD_RESISTANCE_Y = 4f // * (FIXED_TIME_STEP / (1 / 150f))
     const val MAX_HEALTH = 30
@@ -153,6 +154,7 @@ object ConstKeys {
     const val ID = "id"
     const val GROUP = "group"
     const val WALL = "wall"
+    const val WALLS = "walls"
     const val A = "a"
     const val B = "b"
     const val SURFACE = "surface"

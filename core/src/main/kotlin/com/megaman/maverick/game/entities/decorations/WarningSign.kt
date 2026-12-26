@@ -28,6 +28,10 @@ class WarningSign(services: MegaServices) : MegaGameEntity(services), ISpritesEn
 
     companion object {
         const val TAG = "WarningSign"
+
+        private const val FRAMES = 2
+        private const val FRAME_DUR = 0.16f
+
         private var region: TextureRegion? = null
     }
 
@@ -70,7 +74,13 @@ class WarningSign(services: MegaServices) : MegaGameEntity(services), ISpritesEn
         .build()
 
     private fun defineAnimationsComponent() = AnimationsComponentBuilder(this)
-        .key(TAG).animator(Animator(Animation(region!!, 2, 1, 0.1f, true)))
+        .key(TAG).animator(Animator(Animation(
+            region = region!!,
+            rows = 1,
+            columns = FRAMES,
+            frameDuration = FRAME_DUR,
+            loop = true
+        )))
         .build()
 
     override fun getType() = EntityType.DECORATION

@@ -36,6 +36,7 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
+import com.megaman.maverick.game.entities.hazards.WilyCapsuleBarrel
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.world.body.*
@@ -109,6 +110,9 @@ class Axe(services: MegaServices) : AbstractProjectile(services), IAnimatedEntit
                 PreciousGem::class,
                 PreciousShard::class,
                 PreciousGemBomb::class,
+            ) || WilyCapsuleBarrel.cutsThrough(
+                shieldFixture = shieldFixture,
+                shot = thisShape
             )
         ) return
 

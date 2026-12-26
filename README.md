@@ -211,6 +211,87 @@ comprehensive listing of the credits for the artwork used in this game.
 #### Other Bosses
 
 - Final Boss (Wily) - [kwad_rat](https://www.fiverr.com/kwad_rat)
+- Wily Capsule
+  - Original by [kwad_rat](https://www.fiverr.com/kwad_rat) (Final Boss (Wily))
+  - Updated by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+  - Glass, thrusters and damage effects inspired by Claude Fable 5.2's Wily Ship Thruster Flames and the existing claw
+    spark, steam and dust effects
+- Wily Capsule claw arm break-up (the bursting joints and claws of phase 2, their pieces and blades)
+  - Original joints and claw by [kwad_rat](https://www.fiverr.com/kwad_rat) (Final Boss (Wily))
+  - Updated by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+- Wily Ship Thruster Flames
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by [kwad_rat](https://www.fiverr.com/kwad_rat) (Final Boss (Wily)): the thruster puffs
+- Wily Plasma Pellet
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Wily Ship Mouth Glow (the warm-up before a pellet volley)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by the Wily Plasma Pellet (its colors)
+- Wily Ship Laser Beam, its ground impact and its sparks
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by the old Wily ship laser beam
+- Wily Ship Laser Muzzle Flare
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Wily Ship Laser Fire Sound
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Wily Ship Flight Effects (launch boom, shock arc, speed streaks and afterimages)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - The afterimages are silhouettes of [kwad_rat](https://www.fiverr.com/kwad_rat)'s hull frames
+- Wily Stage 3 capsule hall, lift shaft and hangar backgrounds
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by the earlier Wily Stage 3 lab wall of this game: the capsules
+- Wily Bomb Blast
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by the Wily ship bomb (its fire colors)
+- Wily Swoop Eruption
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by the ground explosion of the game
+- Wily Warning Sign
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Wily Flight Arrows (the fly-by, fly-in and swoop telegraphs)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by the old Wily warning sign
+- Wily Ship Missile Launch (the missiles loading into the larger holes, the launch fire, and the up-facing frames)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Edits [kwad_rat](https://www.fiverr.com/kwad_rat)'s missile frames of the Final Boss (Wily)
+- Wily Ship Breakup (stages, wreck, pieces, junk and explosions)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - The stages, the wreck and the pieces are cut from and drawn over [kwad_rat](https://www.fiverr.com/kwad_rat)'s hull frames of the Final Boss (Wily)
+- Wily Capsule Cannon Orbs (cannon smolder, charge-up, launch muzzle, orb flight, pause, launch burst and explosion)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - The cannon art follows the holes of [kwad_rat](https://www.fiverr.com/kwad_rat)'s capsule frames of the Final Boss (Wily)
+- Wily Mech (phase 3: body and light levels, reactor glow, shoulder spikes, jaw plate, rocket fists, veins, damage
+  states, impact dust, platform chunks, the original cubes, and the fists' crack and junk)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by [kwad_rat](https://www.fiverr.com/kwad_rat) (Final Boss (Wily)): the capsule's colors and shading
+  - The vein joints start from the joint frame of the phase 2 capsule claws; the platform chunks are cut from the Wily
+    Stage 3 tileset
+- Wily Mech destruction (the cracking body, jaw plate and skull of phase 3, and their pieces)
+  - Original body and jaw plate by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Original capsule by [kwad_rat](https://www.fiverr.com/kwad_rat) (Final Boss (Wily)), updated by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+  - Updated by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+- Wily Mech rupture, final blast, fist blast and ember trail (the blasts of the mech's defeat and of a destroyed fist)
+  - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+- Wily Mech glass cubes, shards and printer light
+  - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+- Wily Mech Dive Fist (the slanted rocket fist of phase 3, its flames and its aura)
+  - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+  - Inspired by the Wily Mech rocket fists: the shape and the colors
+- Wily Mech Crash Waves (the red waves of a fist's crash in phase 3)
+  - A red palette of Reactor Man's slam shockwave and its dissipation, made by Claude Fable 5.2, an AI model by
+    [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Recolored by Claude Opus 5.6, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Wily Mech Burst Orbs (the lobbed orbs of phase 3, their bursts and pieces)
+  - Made by Claude Opus 5.6, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by the Wily Capsule Cannon Orbs: the colors; the skulls are taken from their frames
+- Wily Mech Electric Orb and Pillar (the electric orbs of phase 3, their charge in the mouth, their pillars and sounds)
+  - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+  - Inspired by the Wily Mech mouth barrel: the slot and the place of the discharge
+  - Inspired by the Wily Ship Mouth Glow: the timing of the charge and the recoil
+- Wily Mech Palm Eye (the open hand of phase 3, its eye and the eye's orb)
+  - Original hand, eye and orb by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Eye updated by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+  - Inspired by the Wily Mech rocket fists: the nozzle, the cuff, the knuckles and the colors
 - Maverick Robot (Intro Boss)
   - Original by [Ansimuz](https://ansimuz.itch.io/mega-bot)
   - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
@@ -519,6 +600,25 @@ List of creators and the stages in which their artwork is used. Some stages cont
 - Megaman 6 sounds: https://www.sounds-resource.com/nes/megaman6/sound/3619/
 - Sandstorm sounds (`storm_gust_loop`, `storm_telegraph`, `storm_gust_hit`)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Wily laser ground scrape (`lazor_scrape_loop`)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Wily roar, phase 1 second health bar (`wily_roar`)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Wily capsule sounds, phases 2 and 3 (`capsule_*`: tells, claw and body attacks, walk, hop, roar, collapse, recovery
+  and the cannon orbs' charge-up and flight loop), except the ones below
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Wily capsule slingshot sounds (`capsule_slingshot_strain`, `capsule_slingshot_snap`)
+  - Made by Claude Opus 5.6, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Wily final boss phase 3 sounds (`wily_fist_*`, `wily_eye_*`, `wily_cube_*`, `wily_mouth_*`, `wily_lob_*`,
+  `wily_big_lob_*`, `wily_barrel_*`, `wily_jaw_*`, `wily_head_*`, `wily_mech_*`, `wily_platform_smash`,
+  `wily_ground_smash`) and the cannon orbs' launch, strike and explosion (`capsule_orb_launch`, `capsule_orb_strike`,
+  `capsule_orb_explosion`), except the fist wall hit and the two glass shatters below
+  - Made by Claude Opus 5.6, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Wily Mech glass shatters (`wily_cube_crash`, `wily_cube_break`)
+  - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+- Wily Mech fist wall hit (`wily_fist_wall_hit`)
+  - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+  - Inspired by the original wall hit by Claude Opus 5.6
 - Starkner sounds (`starkner_blackhole_loop`, `starkner_supernova_charge`, `starkner_supernova_shot`,
   `starkner_meteor_fall`, `starkner_meteor_crash`, `starkner_dash`, `starkner_bounce`, `starkner_twinkle_vanish`,
   `starkner_twinkle_appear`)

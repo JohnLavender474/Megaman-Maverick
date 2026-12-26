@@ -16,6 +16,7 @@ import com.megaman.maverick.game.entities.bosses.glacierman.GlacierManRig
 import com.megaman.maverick.game.entities.bosses.glacierman.STEP
 import com.megaman.maverick.game.entities.bosses.glacierman.T
 import com.megaman.maverick.game.entities.projectiles.FallingIcicle.FallingIcicleState
+import com.megaman.maverick.game.utils.GameObjectPools
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
@@ -52,8 +53,10 @@ class FallingIcicleTest : DescribeSpec({
         return animator.keySupplier(animator.currentKey)
     }
 
-    fun step(icicle: FallingIcicle) =
+    fun step(icicle: FallingIcicle) {
         icicle.getComponent(UpdatablesComponent::class)!!.updatables.values().forEach { it.update(STEP) }
+        GameObjectPools.performNextReclaim()
+    }
 
     fun falling(icicle: FallingIcicle) = icicle.body.physics.gravityOn
 

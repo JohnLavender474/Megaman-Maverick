@@ -75,6 +75,9 @@ class HomingMissile(services: MegaServices) : AbstractProjectile(services), IHea
         get() = !damageTimer.isFinished()
 
     private val initTimer = Timer()
+
+    /** The projectile rule runs on contact begin only, so a block touched during the grace is passed, not hit later. */
+    private val blockGraceTimer = Timer()
     private val recalcTimer = Timer(RECALC_DELAY)
     private val damageTimer = Timer(DAMAGE_DURATION)
 
@@ -116,6 +119,9 @@ class HomingMissile(services: MegaServices) : AbstractProjectile(services), IHea
         initTimer.resetDuration(
             spawnProps.getOrDefault("${ConstKeys.INIT}_${ConstKeys.DELAY}", 0f, Float::class)
         )
+        blockGraceTimer.resetDuration(
+            spawnProps.getOrDefault("${ConstKeys.BLOCK}_${ConstKeys.DELAY}", 0f, Float::class)
+        )
         recalcTimer.reset()
 
         damageTimer.setToEnd()
@@ -136,6 +142,7 @@ class HomingMissile(services: MegaServices) : AbstractProjectile(services), IHea
 
     override fun hitBlock(blockFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
         GameLogger.debug(TAG, "hitBlock(): blockFixture=$blockFixture")
+        if (!blockGraceTimer.isFinished()) return
         explodeAndDie()
     }
 
@@ -161,7 +168,8 @@ class HomingMissile(services: MegaServices) : AbstractProjectile(services), IHea
             damager != owner &&
             damager !is Explosion &&
             damager !is HomingMissile &&
-            damager !is BigAssMaverickRobotOrb
+            damager !is BigAssMaverickRobotOrb &&
+            damager !is WilyCapsuleOrb
 
     override fun takeDamageFrom(damager: IDamagerEntity): Boolean {
         GameLogger.debug(TAG, "takeDamageFrom(): damager=$damager")
@@ -197,6 +205,7 @@ class HomingMissile(services: MegaServices) : AbstractProjectile(services), IHea
     }
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
+        blockGraceTimer.update(delta)
         ttl.update(delta)
         if (ttl.isFinished()) {
             explodeAndDie()

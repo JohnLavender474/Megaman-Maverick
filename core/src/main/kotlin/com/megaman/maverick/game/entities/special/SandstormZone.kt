@@ -113,8 +113,8 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         private const val TELEGRAPH_PUSH_SCALE = 0.5f
         private const val HIT_SHAKE_DURATION = 0.4f
         private const val HIT_SHAKE_INTERVAL = 0.04f
-        private const val HIT_SHAKE_X = 2f * StormRoomMap.GAME_PX_PER_NES_PX / ConstVals.PPM
-        private const val HIT_SHAKE_Y = 1f * StormRoomMap.GAME_PX_PER_NES_PX / ConstVals.PPM
+        private const val HIT_SHAKE_X = 2f * ConstVals.GAME_PX_PER_NES_PX / ConstVals.PPM
+        private const val HIT_SHAKE_Y = 1f * ConstVals.GAME_PX_PER_NES_PX / ConstVals.PPM
         private const val PUSH_VIEW_BUFFER = 2f * ConstVals.PPM
         private const val PLAYER_THIN_DUST_RADIUS = 22f
         private const val MET_THIN_DUST_RADIUS = 19f
@@ -193,7 +193,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
                 width = width,
                 wind = wind
             )
-            val scale = StormRoomMap.GAME_PX_PER_NES_PX
+            val scale = ConstVals.GAME_PX_PER_NES_PX
             drawer.draw(
                 region.texture,
                 worldLeft * scale,
@@ -522,7 +522,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     fun isTailPast(worldX: Float): Boolean {
         if (!inGustTail) return false
         services.gameCamera.toGameRectangle(tailView)
-        val viewX = (worldX - tailView.getX()) / StormRoomMap.GAME_PX_PER_NES_PX
+        val viewX = (worldX - tailView.getX()) / ConstVals.GAME_PX_PER_NES_PX
         val formulaX = if (wind == Facing.RIGHT) StormSheetLayout.VIEW_WIDTH - viewX else viewX
         return formulaX >= StormSheetLayout.veilTailAt(lookTime.tailTime) - StormSheetLayout.RAMP / 2f
     }
@@ -786,7 +786,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         gatherThinDust()
         gatherDustFreeColumns()
         services.gameCamera.toGameRectangle(drawView)
-        val viewLeft = floor(drawView.getX() / StormRoomMap.GAME_PX_PER_NES_PX).toInt()
+        val viewLeft = floor(drawView.getX() / ConstVals.GAME_PX_PER_NES_PX).toInt()
         sheetLayout.layOut(
             time = lookTime,
             room = roomRects,
@@ -796,7 +796,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
                 worldRight = viewLeft + StormSheetLayout.VIEW_WIDTH,
                 wind = wind
             ),
-            viewTop = -ceil(drawView.getMaxY() / StormRoomMap.GAME_PX_PER_NES_PX).toInt(),
+            viewTop = -ceil(drawView.getMaxY() / ConstVals.GAME_PX_PER_NES_PX).toInt(),
             sunlightEnabled = sunlightEnabled,
             quads = quads
         )
@@ -821,7 +821,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
             val center = player.body.getCenter()
             gaps.addPlayer(
                 x = windX(center.x),
-                y = -center.y / StormRoomMap.GAME_PX_PER_NES_PX,
+                y = -center.y / ConstVals.GAME_PX_PER_NES_PX,
                 radius = PLAYER_THIN_DUST_RADIUS
             )
         }
@@ -830,14 +830,14 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
             val center = (mets[i] as IBodyEntity).body.getCenter()
             gaps.addMet(
                 x = windX(center.x),
-                y = -center.y / StormRoomMap.GAME_PX_PER_NES_PX,
+                y = -center.y / ConstVals.GAME_PX_PER_NES_PX,
                 radius = MET_THIN_DUST_RADIUS
             )
         }
     }
 
     private fun windX(worldX: Float): Float {
-        val x = worldX / StormRoomMap.GAME_PX_PER_NES_PX
+        val x = worldX / ConstVals.GAME_PX_PER_NES_PX
         return if (wind == Facing.RIGHT) -x else x
     }
 
@@ -847,8 +847,8 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         val tornadoes = MegaGameEntities.getOfTag(SandTornado.TAG).orderedItems()
         for (i in 0 until tornadoes.size) {
             val column = (tornadoes[i] as SandTornado).activeColumn ?: continue
-            val worldLeft = floor(column.getX() / StormRoomMap.GAME_PX_PER_NES_PX).toInt()
-            val worldRight = ceil(column.getMaxX() / StormRoomMap.GAME_PX_PER_NES_PX).toInt()
+            val worldLeft = floor(column.getX() / ConstVals.GAME_PX_PER_NES_PX).toInt()
+            val worldRight = ceil(column.getMaxX() / ConstVals.GAME_PX_PER_NES_PX).toInt()
             val left = StormRoomRects.windLeft(
                 worldLeft = worldLeft,
                 worldRight = worldRight,
@@ -856,9 +856,9 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
             )
             columns.add(
                 left = left,
-                top = -ceil(column.getMaxY() / StormRoomMap.GAME_PX_PER_NES_PX).toInt(),
+                top = -ceil(column.getMaxY() / ConstVals.GAME_PX_PER_NES_PX).toInt(),
                 right = left + worldRight - worldLeft,
-                bottom = -floor(column.getY() / StormRoomMap.GAME_PX_PER_NES_PX).toInt()
+                bottom = -floor(column.getY() / ConstVals.GAME_PX_PER_NES_PX).toInt()
             )
         }
     }

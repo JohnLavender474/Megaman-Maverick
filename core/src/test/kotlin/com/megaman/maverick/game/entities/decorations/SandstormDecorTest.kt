@@ -24,6 +24,7 @@ import com.megaman.maverick.game.entities.special.wakeStormZones
 import com.megaman.maverick.game.state.Performance
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.testTexture
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.weather.StormPhase
 import com.megaman.maverick.game.weather.tiledMap
 import io.kotest.assertions.throwables.shouldThrow
@@ -78,6 +79,7 @@ class SandstormDecorTest : DescribeSpec({
     fun frame() {
         engine.update(STEP)
         services.events.run()
+        GameObjectPools.performNextReclaim()
     }
 
     fun step(seconds: Float) = repeat(Math.round(seconds / STEP)) { frame() }

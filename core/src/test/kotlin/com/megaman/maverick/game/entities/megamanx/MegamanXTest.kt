@@ -42,6 +42,7 @@ import com.megaman.maverick.game.entities.state.TagsComponent
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.BodyKeys
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.BodyLabel
@@ -77,6 +78,7 @@ class MegamanXTest : DescribeSpec({
         buttons.forEach { (button, status) -> frame = frame.with(button, status) }
         controllerSystem.update(delta)
         x.buster.update(delta)
+        GameObjectPools.performNextReclaim()
     }
 
     fun hold(button: MegaControllerButton, seconds: Float) {

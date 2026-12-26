@@ -46,6 +46,7 @@ import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.setBodySense
@@ -99,6 +100,7 @@ class MegamanXSabreTest : DescribeSpec({
         x.endKickLockOnBlock()
         x.keepStartPresses()
         x.resetAirMovesOnLanding()
+        GameObjectPools.performNextReclaim()
     }
 
     fun ticks(seconds: Float, vararg pairs: Pair<MegaControllerButton, ButtonStatus>) {

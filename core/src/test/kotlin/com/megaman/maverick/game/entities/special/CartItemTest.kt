@@ -29,6 +29,7 @@ import com.megaman.maverick.game.entities.items.HealthBulb
 import com.megaman.maverick.game.levels.LevelDefinition
 import com.megaman.maverick.game.levels.LevelState
 import com.megaman.maverick.game.state.GameState
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
 import com.megaman.maverick.game.world.contacts.MegaContactFilter
@@ -74,6 +75,7 @@ class CartItemTest : DescribeSpec({
     fun step(frames: Int, cartSpeed: Float) = repeat(frames) {
         cart.body.physics.velocity.x = cartSpeed
         engine.update(STEP)
+        GameObjectPools.performNextReclaim()
     }
 
     beforeEach {

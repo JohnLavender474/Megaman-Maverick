@@ -31,3 +31,5 @@ before (the D-1000 eye's idle glide moves its body here, and its shot logic read
 - A visual that belongs to a gameplay timer (a damage blink, a beam on a timer, an explosion) stays logic, so it stops
   during the fill.
 - An entity that moves its body here (the D-1000 eye) is an exception; it is named above.
+- `WilyFinalBoss` runs its ship visuals here only in a frame whose logic did not run, and in its logic otherwise:
+  moved after the logic, they changed their look outside the fill (item `077j`).

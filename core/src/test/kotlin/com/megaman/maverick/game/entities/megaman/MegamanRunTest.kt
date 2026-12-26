@@ -34,6 +34,7 @@ import com.megaman.maverick.game.players.playerRunButton
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.setBodySense
 import io.kotest.core.spec.style.DescribeSpec
@@ -78,6 +79,7 @@ class MegamanRunTest : DescribeSpec({
             .with(MegaControllerButton.LEFT, left)
             .with(MegaControllerButton.RIGHT, right)
         controllerSystem.update(DELTA)
+        GameObjectPools.performNextReclaim()
     }
 
     fun holdBoth(lastPressed: Facing) {

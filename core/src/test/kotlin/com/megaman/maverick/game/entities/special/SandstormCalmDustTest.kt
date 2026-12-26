@@ -31,7 +31,7 @@ import kotlin.math.abs
 
 private const val PPM = ConstVals.PPM.toFloat()
 private const val DELTA = 1f / 120f
-private const val GRID = StormRoomMap.GAME_PX_PER_NES_PX
+private const val GRID = ConstVals.GAME_PX_PER_NES_PX
 private const val CLUSTER_WIDTH = 12f
 private const val CURL_CAPACITY = 8
 

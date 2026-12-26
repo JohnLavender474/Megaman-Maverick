@@ -3,6 +3,7 @@ package com.megaman.maverick.game.weather
 import com.badlogic.gdx.utils.IntArray as GdxIntArray
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.megaman.maverick.game.ConstVals
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
@@ -194,7 +195,7 @@ class StormRoomRects {
     }
 
     private fun addLip(pocket: GameRectangle) {
-        val nesPx = StormRoomMap.GAME_PX_PER_NES_PX
+        val nesPx = ConstVals.GAME_PX_PER_NES_PX
         val worldLeft = (pocket.getX() / nesPx).roundToInt()
         val worldRight = (pocket.getMaxX() / nesPx).roundToInt()
         val leeWidth = worldRight - worldLeft

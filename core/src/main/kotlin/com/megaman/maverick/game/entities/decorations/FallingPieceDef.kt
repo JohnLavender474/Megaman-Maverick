@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.entities.decorations
 
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistBlast
 import com.megaman.maverick.game.entities.utils.TickFrames
 
 enum class FallingPieceDef(
@@ -101,6 +102,60 @@ enum class FallingPieceDef(
         blink = null,
         life = 1.2f,
         cullable = true,
+        snapToNesGrid = true
+    ),
+
+    /**
+     * The 4 pieces of a `WilyArenaPlatform` or a `WilyArenaGround`: one strip, the spawn angle (0, 90, 180, 270) picks
+     * the piece.
+     */
+    WILY_PLATFORM_CHUNK(
+        gravity = -35f,
+        fallClamp = null,
+        frictionX = false,
+        jitter = 0f,
+        size = FallingPieceSize.RegionScale(TickFrames.SCALE),
+        spin = null,
+        blink = null,
+        life = 1.2f,
+        cullable = true,
+        poses = 4,
+        snapToNesGrid = true
+    ),
+
+    /**
+     * A glass shard of a broken `WilyMechCube` keeps the cut chosen at spawn, blinks from the
+     * first frame like [DEBRIS], and falls through the floor and off the screen.
+     */
+    WILY_CUBE_JUNK(
+        gravity = -35f,
+        fallClamp = 12f,
+        frictionX = false,
+        jitter = 0f,
+        size = FallingPieceSize.RegionScale(TickFrames.SCALE),
+        spin = null,
+        blink = 0.033f,
+        cullable = true,
+        poses = 2,
+        snapToNesGrid = true
+    ),
+
+    /**
+     * A junk piece of a destroyed `WilyMechFist`: as [WILY_CUBE_JUNK], but its strip has 3 looks (as on the left fist,
+     * as on the right fist, as on a down fist) and the spawn angle picks one (`WilyMechFistBlast.lookAngle`); it shows
+     * when the fist's crack has ended.
+     */
+    WILY_FIST_JUNK(
+        gravity = -35f,
+        fallClamp = 12f,
+        frictionX = false,
+        jitter = 0f,
+        size = FallingPieceSize.RegionScale(TickFrames.SCALE),
+        spin = null,
+        blink = 0.033f,
+        cullable = true,
+        poses = 3,
+        showDelay = WilyMechFistBlast.JUNK_SHOW_DELAY,
         snapToNesGrid = true
     )
 }

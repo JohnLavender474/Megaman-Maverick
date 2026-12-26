@@ -20,13 +20,13 @@ import com.maverick.game.engine.drawables.sprites.splitAndFlatten
 import com.maverick.game.engine.entities.contracts.ICullableEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
-import com.megaman.maverick.game.weather.StormRoomMap
 
 /**
  * A beam of sunlight that shines through a [RiftBackdrop] into the cave, drawn in front of the tiles and behind the
@@ -34,7 +34,7 @@ import com.megaman.maverick.game.weather.StormRoomMap
  * its rift. Each region is baked for one placement in the map: its frames hold the lit back-wall pixels under that
  * rect, cast from its crack away from the sun, so the art is never mirrored. Moving the object, or changing the wall
  * or the crack under it, needs a re-bake of its region. The rect must be exactly the frame size at
- * [StormRoomMap.GAME_PX_PER_NES_PX] game px per art px: the beam draws at its native size and never stretches. The
+ * [ConstVals.GAME_PX_PER_NES_PX] game px per art px: the beam draws at its native size and never stretches. The
  * beam reads the rift's `storm_level` from that map object at its spawn: the calmer the storm, the denser the beam
  * ([RiftStormLevel.sunBeamDensityRow]). At the levels where the haze hides the sun, the beam spawns and draws nothing.
  */
@@ -115,8 +115,8 @@ class SunBeam(services: MegaServices) : MegaGameEntity(services), ISpritesEntity
         )
 
         bounds.set(spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!)
-        val width = frames[0].regionWidth * StormRoomMap.GAME_PX_PER_NES_PX
-        val height = frames[0].regionHeight * StormRoomMap.GAME_PX_PER_NES_PX
+        val width = frames[0].regionWidth * ConstVals.GAME_PX_PER_NES_PX
+        val height = frames[0].regionHeight * ConstVals.GAME_PX_PER_NES_PX
         if (bounds.getWidth() != width || bounds.getHeight() != height) throw IllegalArgumentException(
             "$TAG (id=$mapObjectId) with ${ConstKeys.REGION}=$region is ${bounds.getWidth()} x ${bounds.getHeight()} " +
                 "px. Make its rect $width x $height px, the frame size of its art: the beam is never stretched."

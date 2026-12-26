@@ -36,6 +36,7 @@ import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.players.updateAButtonTask
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.Receivers
@@ -97,6 +98,7 @@ class MegamanSpawnedRig(stubAtlases: (MegaServices) -> Unit = ::stubOneRegionAtl
         press(*pairs)
         system.update(SPAWNED_RIG_DELTA)
         megaman.updateAButtonTask()
+        GameObjectPools.performNextReclaim()
     }
 
     fun ground(value: Boolean) {

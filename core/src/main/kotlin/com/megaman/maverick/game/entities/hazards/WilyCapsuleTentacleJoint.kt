@@ -52,6 +52,9 @@ class WilyCapsuleTentacleJoint(services: MegaServices) : MegaGameEntity(services
 
     override var owner: WilyCapsuleTentacle? = null
 
+    /** The joint's point in its claw's body, from the anchor joint (0); its sprite turns with the body there. */
+    var chainIndex = 0
+
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
@@ -99,16 +102,22 @@ class WilyCapsuleTentacleJoint(services: MegaServices) : MegaGameEntity(services
 
     private fun defineSpritesComponent() = SpritesComponentBuilder()
         .sprite(
-            TAG, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 5))
+            key = TAG,
+            sprite = GameSprite(DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = 7
+            ))
                 .also { it.setSize(SPRITE_SIZE * ConstVals.PPM) }
         )
         .preProcess { _, sprite ->
             sprite.setCenter(body.getCenter())
 
-            val anchor = owner!!.getAnchor(GameObjectPools.fetch(Vector2::class))!!
-            val target = owner!!.getTarget(GameObjectPools.fetch(Vector2::class))!!
-            val dx = target.x - anchor.x
-            val dy = target.y - anchor.y
+            val direction = owner!!.bodyDirection(
+                index = chainIndex,
+                out = GameObjectPools.fetch(Vector2::class)
+            )
+            val dx = direction.x
+            val dy = direction.y
 
             // Base sprite points left; flip X when pointing right, flip Y when pointing down
             sprite.setFlip(dx > 0f, dy < 0f)

@@ -6,8 +6,8 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.drawables.sprites.splitAndFlatten
+import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.weather.StormRoomMap
 import com.megaman.maverick.game.weather.drawDebrisPiece
 import com.megaman.maverick.game.weather.drawDebrisRect
 
@@ -15,7 +15,7 @@ import com.megaman.maverick.game.weather.drawDebrisRect
 object SandGrainArt {
 
     const val COLORS = 5
-    const val SIZE = StormRoomMap.GAME_PX_PER_NES_PX
+    const val SIZE = ConstVals.GAME_PX_PER_NES_PX
     private const val REGION = "Decor/grain"
 
     val frames = Array<TextureRegion>()

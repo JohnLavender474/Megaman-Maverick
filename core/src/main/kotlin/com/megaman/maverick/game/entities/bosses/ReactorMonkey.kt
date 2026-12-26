@@ -365,8 +365,7 @@ class ReactorMonkey(services: MegaServices) :
     override val damageNegotiator: IDamageNegotiator = object : BossDamageNegotiator() {
         override fun get(damager: IDamagerEntity) = DAMAGE[damager::class]?.get(damager) ?: 0
     }
-    override val healthPhases = 2
-    override val healthBarRegions = gdxArrayOf(ConstKeys.STANDARD, BossBitsBar.PHASE_2_BITS)
+    override val healthBarRegionsByGroup = gdxArrayOf(gdxArrayOf(ConstKeys.STANDARD, BossBitsBar.PHASE_2_BITS))
 
     override lateinit var facing: Facing
 

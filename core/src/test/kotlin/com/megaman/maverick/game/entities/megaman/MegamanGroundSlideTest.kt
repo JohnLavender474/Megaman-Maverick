@@ -48,6 +48,7 @@ import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.setBodySense
@@ -85,6 +86,7 @@ class MegamanGroundSlideTest : DescribeSpec({
         press(*pairs)
         system.update(DELTA)
         body.preProcess()
+        GameObjectPools.performNextReclaim()
     }
 
     fun start() = step(MegaControllerButton.DOWN to ButtonStatus.PRESSED, MegaControllerButton.A to ButtonStatus.JUST_PRESSED)

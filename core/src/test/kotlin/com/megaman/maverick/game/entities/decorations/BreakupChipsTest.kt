@@ -29,6 +29,7 @@ import com.megaman.maverick.game.entities.projectiles.Asteroid
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.testTexture
+import com.megaman.maverick.game.utils.GameObjectPools
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every
@@ -80,7 +81,10 @@ class BreakupChipsTest : DescribeSpec({
         return component.sprites.values().map { it as GameSprite }.toList()
     }
 
-    fun step(seconds: Float) = repeat((seconds / DT).roundToInt()) { engine.update(DT) }
+    fun step(seconds: Float) = repeat((seconds / DT).roundToInt()) {
+        engine.update(DT)
+        GameObjectPools.performNextReclaim()
+    }
 
     describe("the chips of a broken block") {
 

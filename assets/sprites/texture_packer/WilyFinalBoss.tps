@@ -111,7 +111,7 @@
                 <key>sortBy</key>
                 <enum type="AlgorithmBasicSettings::SortBy">Best</enum>
                 <key>order</key>
-                <enum type="AlgorithmBasicSettings::Order">Ascending</enum>
+                <enum type="AlgorithmBasicSettings::Order">Descending</enum>
             </struct>
             <key>polygon</key>
             <struct type="AlgorithmPolygonSettings">
@@ -183,7 +183,6 @@
             <key type="filename">../frames/WilyFinalBoss/phase_1/open_hatch_frozen.png</key>
             <key type="filename">../frames/WilyFinalBoss/phase_1/tilt.png</key>
             <key type="filename">../frames/WilyFinalBoss/phase_1/tilt_frozen.png</key>
-            <key type="filename">../frames/WilyFinalBoss/phase_3/fake/bounce.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>
                 <point_f>0.5,0.5</point_f>
@@ -215,6 +214,9 @@
             </struct>
             <key type="filename">../frames/WilyFinalBoss/defeated/jump.png</key>
             <key type="filename">../frames/WilyFinalBoss/defeated/still.png</key>
+            <key type="filename">../frames/WilyFinalBoss/phase_1/thruster_down_l.png</key>
+            <key type="filename">../frames/WilyFinalBoss/phase_1/thruster_down_m.png</key>
+            <key type="filename">../frames/WilyFinalBoss/phase_1/thruster_down_s.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>
                 <point_f>0.5,0.5</point_f>
@@ -241,21 +243,6 @@
                 <rect>64,96,128,192</rect>
                 <key>scale9Paddings</key>
                 <rect>64,96,128,192</rect>
-                <key>scale9FromFile</key>
-                <false/>
-            </struct>
-            <key type="filename">../frames/WilyFinalBoss/phase_1/hover_lazors.png</key>
-            <struct type="IndividualSpriteSettings">
-                <key>pivotPoint</key>
-                <point_f>0.5,0.5</point_f>
-                <key>spriteScale</key>
-                <double>1</double>
-                <key>scale9Enabled</key>
-                <false/>
-                <key>scale9Borders</key>
-                <rect>64,192,128,384</rect>
-                <key>scale9Paddings</key>
-                <rect>64,192,128,384</rect>
                 <key>scale9FromFile</key>
                 <false/>
             </struct>
@@ -334,7 +321,9 @@
                 <key>scale9FromFile</key>
                 <false/>
             </struct>
-            <key type="filename">../frames/WilyFinalBoss/phase_1/tilt_lazors.png</key>
+            <key type="filename">../frames/WilyFinalBoss/phase_1/thruster_side_l.png</key>
+            <key type="filename">../frames/WilyFinalBoss/phase_1/thruster_side_m.png</key>
+            <key type="filename">../frames/WilyFinalBoss/phase_1/thruster_side_s.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>
                 <point_f>0.5,0.5</point_f>
@@ -343,16 +332,15 @@
                 <key>scale9Enabled</key>
                 <false/>
                 <key>scale9Borders</key>
-                <rect>64,128,128,256</rect>
+                <rect>16,4,32,8</rect>
                 <key>scale9Paddings</key>
-                <rect>64,128,128,256</rect>
+                <rect>16,4,32,8</rect>
                 <key>scale9FromFile</key>
                 <false/>
             </struct>
             <key type="filename">../frames/WilyFinalBoss/phase_2/angry.png</key>
             <key type="filename">../frames/WilyFinalBoss/phase_2/hover.png</key>
             <key type="filename">../frames/WilyFinalBoss/phase_3/angry.png</key>
-            <key type="filename">../frames/WilyFinalBoss/phase_3/fake/hover.png</key>
             <key type="filename">../frames/WilyFinalBoss/phase_3/hover.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>
@@ -369,7 +357,6 @@
                 <false/>
             </struct>
             <key type="filename">../frames/WilyFinalBoss/phase_2/frozen.png</key>
-            <key type="filename">../frames/WilyFinalBoss/phase_3/fake/missiles.png</key>
             <key type="filename">../frames/WilyFinalBoss/phase_3/frozen.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>
