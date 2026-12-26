@@ -682,10 +682,27 @@ stateDiagram-v2
     0.1 s after the shot; its burst hurts for 0.15 s, 13 art px around it (20 for the big one).
   - The pieces: two skim the floor to both sides for 84 art px (to jump), and two fly an arc that goes over a standing
     Mega Man and lands 62 art px out.
-  - "Landed" is the rest on the floor after the last arc. A landed orb bounces shots off with the shield ding, takes no
-    damage and keeps its fuse (owner, 2026-12-24). In the air, and through all its bounces, shots pass through it, so that
-    it never protects Wily: there it can cross the line of a wall shot, or of a needle, an axe or a moon scythe that rises
-    from the floor to the head. Shots also pass through the pieces.
+  - A full charged shot of a player (`ChargedShot.fullyCharged`: Mega Man, Mega Man X) breaks an orb where it is, in the
+    air, at a wall or at rest, and flies on (owner, 2026-12-25, after a play test in hard mode: "the attacks can pile up
+    and become way too much for the player to dodge"). It never bounces off a landed orb. The orb goes with the harmless
+    spark, not with its burst, whose art is flat for the floor. What comes out starts at the orb's center.
+    - The big orb breaks into 2 medium orbs (`SPLIT`), which land 64 art px to each side, both on the open side near a
+      wall, and go on as after its own burst: 2 more arcs, rest, burst.
+    - A medium orb breaks into 2 pieces, in place of 4 with a burst. They rise 30 art px and come down 40 art px to each
+      side, with no bounce and no skimming piece.
+    - A piece, also one of a normal burst, goes for good.
+    - The way of what comes out: it rises first, so it goes over a Mega Man near the orb, and falls no faster than after
+      a burst on the floor: from higher up its arc takes longer (medium orbs 0.7 to 1.05 s, hard 0.6 to 0.9 s; pieces
+      0.8 to 1.3 s). Its landing keeps clear of the shooter's place at the hit (`WilyMechLobs.clearLandingX`): a medium orb
+      by half a bounce (31 art px), short of him, so that its next arc goes over him; a piece by 24.
+    - What comes out ignores the shot that made it for good (its `spawnOrder` as `ConstKeys.SOURCE`), also after that
+      shot has bounced. Another shot breaks a medium orb after its first 0.1 s, a piece at once.
+    - A broken orb never lives on longer than one that is left alone, so the card's end below needs no rule of its own:
+      it can only come earlier, and never before the plate has closed after the pattern's last shot.
+  - For all other shots an orb is iron. "Landed" is the rest on the floor after the last arc. A landed orb bounces them off
+    with the shield ding, takes no damage and keeps its fuse (owner, 2026-12-24). In the air, and through all its bounces,
+    they pass through it, so that it never protects Wily: there it can cross the line of a wall shot, or of a needle, an
+    axe or a moon scythe that rises from the floor to the head. They also pass through the pieces.
   - The orbs and the pieces pass through blocks and through every fist, solid or not: a bounce never starts on a fist, and
     a fist's top is no shelter. From its first touchdown an orb draws over the fists, so that none hides it. A piece ends on
     the floor, at a wall or on a hit. The orbs run on their own clock, also in a freeze of the boss.

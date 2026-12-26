@@ -13,6 +13,7 @@ import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameCircle
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.common.shapes.IGameShape2D
 import com.maverick.game.engine.damage.IDamageableEntity
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
@@ -20,12 +21,14 @@ import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
 import com.maverick.game.engine.drawables.sprites.setCenter
+import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
+import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
@@ -40,11 +43,15 @@ import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
+import com.megaman.maverick.game.world.body.Receivers
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
+import com.megaman.maverick.game.world.body.getEntity
+import com.megaman.maverick.game.world.body.setReceiver
 import kotlin.math.abs
 import kotlin.math.round
 
@@ -164,14 +171,21 @@ enum class WilyMechBurstOrbState { FLYING, LANDED, BURSTING, POPPING }
  * breaks into two more orbs instead.
  *
  * It runs on its own clock from its spawn, so it always ends, and it moves by that clock: it passes through blocks, a
- * solid fist too, and touches down where its arc ends. It is iron: one that rests on the floor bounces shots off
- * (owner, 2026-12-24) and takes no damage. Shots pass through it while it flies and bounces, where it can cross a line of
- * fire to the open head, also that of a needle, an axe or a moon scythe that rises from the floor.
+ * solid fist too, and touches down where its arc ends.
+ *
+ * A full charged shot of a player breaks it where it is and flies on ([breakBy]): a big one into two
+ * [WilyMechBurstOrbKind.SPLIT] orbs, a medium one into two pieces. To any other shot it is iron: one that rests on the
+ * floor bounces it off (owner, 2026-12-24) and takes no damage. Such shots pass through it while it flies and bounces,
+ * where it can cross a line of fire to the open head, also that of a needle, an axe or a moon scythe that rises from the
+ * floor.
  */
 class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
 
     companion object {
         const val TAG = "WilyMechBurstOrb"
+
+        /** The [ConstKeys.SOURCE] of an orb or a piece that no shot made. */
+        const val NO_SHOT = -1L
 
         /** Harmless while it comes out of the slot. */
         private const val EMERGE_DUR = 0.1f
@@ -189,6 +203,16 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         private const val ARC_DISTANCE = 62f
         private const val ARC_RISE = 46f
         private const val ARC_DUR = 0.95f
+
+        /** The arc of the two pieces of an orb that a shot broke, in art px: lower and shorter than after a burst. */
+        private const val SHOT_PIECE_DISTANCE = 40f
+        private const val SHOT_PIECE_RISE = 30f
+
+        /** What a shot breaks an orb into comes down at least this far from the shooter's place at the hit, in art px. */
+        private const val SHOT_PIECE_CLEARANCE = 24f
+
+        /** Half a bounce: the next arc of a [WilyMechBurstOrbKind.SPLIT] orb then has its middle over the shooter. */
+        private val SHOT_ORB_CLEARANCE = WilyMechBurstOrbKind.SPLIT.bounceLength / 2f
 
         /** How far an orb goes over the place of its wall hit before it falls, in art px. */
         private const val WALL_REBOUND_RISE = 8f
@@ -222,6 +246,12 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         private val orbFrames = Array<Array<TextureRegion>>()
         private val burstFrames = Array<Array<TextureRegion>>()
         private val popFrames = Array<TextureRegion>()
+
+        /** The full charged shot of a player that [fixture] belongs to, or null for anything else. */
+        fun breakingShot(fixture: IFixture): ChargedShot? {
+            val shot = fixture.getEntity() as? ChargedShot ?: return null
+            return if (shot.fullyCharged && shot.owner.asPlayer != null) shot else null
+        }
     }
 
     var kind = WilyMechBurstOrbKind.LOBBED
@@ -247,6 +277,7 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
     private var arcTime = 0f
     private var bouncesLeft = 0
     private var touchedDown = false
+    private var sourceShot = NO_SHOT
 
     /** 1 to the right, -1 to the left: the way of the next arc. */
     private var bounceSign = 1f
@@ -296,7 +327,8 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
     /**
      * @param spawnProps [ConstKeys.OWNER] the boss, [ConstKeys.TYPE] the [WilyMechBurstOrbKind], [ConstKeys.POSITION]
      * the center, [ConstKeys.TARGET] the center at the first touch of the floor or a wall, [ConstKeys.GROUND] the y of
-     * the floor, [ConstKeys.RIGHT] true when it bounces on to the right, [ConstKeys.ROOM].
+     * the floor, [ConstKeys.RIGHT] true when it bounces on to the right, [ConstKeys.ROOM], and [ConstKeys.SOURCE] the
+     * `spawnOrder` of the shot that broke the big orb it comes from, if one did.
      */
     override fun onSpawn(spawnProps: Properties) {
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
@@ -313,10 +345,28 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         bounceSoundTime = BOUNCE_SOUND_INTERVAL
         arcTime = 0f
         arcDuration = if (services.gameState.hardMode) kind.flightDurationHard else kind.flightDuration
+        var rise = kind.rise * ConstVals.GAME_PX_PER_NES_PX
+        sourceShot = spawnProps.getOrDefault(
+            ConstKeys.SOURCE,
+            NO_SHOT,
+            Long::class
+        )
+        if (sourceShot != NO_SHOT) {
+            rise = riseFrom(
+                center = start,
+                rise = kind.rise,
+                radius = kind.radius
+            )
+            arcDuration = WilyMechLobs.arcDuration(
+                dy = landing.y - start.y,
+                rise = rise,
+                gravity = splitLeapGravity()
+            )
+        }
         gravity = WilyMechLobs.arc(
             dx = landing.x - start.x,
             dy = landing.y - start.y,
-            rise = kind.rise * ConstVals.GAME_PX_PER_NES_PX,
+            rise = rise,
             duration = arcDuration,
             velocity = launch
         )
@@ -325,6 +375,26 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         body.physics.velocity.set(launch)
         enterState(WilyMechBurstOrbState.FLYING)
     }
+
+    /** The fall of a [WilyMechBurstOrbKind.SPLIT] orb that leaps out of a big one at rest: from higher up it takes longer. */
+    private fun splitLeapGravity() = WilyMechLobs.arc(
+        dx = 0f,
+        dy = (WilyMechBurstOrbKind.SPLIT.radius - WilyMechBurstOrbKind.BIG.radius) * ConstVals.GAME_PX_PER_NES_PX,
+        rise = WilyMechBurstOrbKind.SPLIT.rise * ConstVals.GAME_PX_PER_NES_PX,
+        duration = arcDuration,
+        velocity = GameObjectPools.fetch(Vector2::class)
+    )
+
+    /** The art px [rise] in game px, less what the ceiling over [center] takes off. */
+    private fun riseFrom(center: Vector2, rise: Float, radius: Float) = ConstVals.GAME_PX_PER_NES_PX *
+        WilyMechLobs.riseUnderCeiling(
+            rise = rise,
+            y = WilyMechFistMotion.toArtY(
+                room = room,
+                gameY = center.y
+            ),
+            radius = radius
+        )
 
     /**
      * True when it bursts within [seconds], or has burst; never for a big one, whose two orbs still come. Its pieces fly
@@ -339,6 +409,56 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
     }
 
     override fun canDamage(damageable: IDamageableEntity) = hurts && super.canDamage(damageable)
+
+    override fun hitProjectile(projectileFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
+        if (state >= WilyMechBurstOrbState.BURSTING) return
+        val shot = breakingShot(projectileFixture) ?: return
+        if (shot.spawnOrder != sourceShot) breakBy(shot)
+    }
+
+    /**
+     * Breaks it where it is, with the harmless spark in place of the burst. What comes out ignores [shot] for good, and
+     * comes down clear of the shooter's place.
+     */
+    private fun breakBy(shot: ChargedShot) {
+        GameLogger.debug(TAG, "breakBy(): kind=$kind, state=$state, shot=${shot.spawnOrder}")
+        val big = kind == WilyMechBurstOrbKind.BIG
+        val shooterX = WilyMechFistMotion.toArtX(
+            room = room,
+            gameX = shot.owner.asPlayer!!.body.getCenter().x
+        )
+        val from = breakPlace(GameObjectPools.fetch(Vector2::class))
+        pop()
+        requestToPlaySound(if (big) SoundAsset.WILY_BIG_LOB_BURST_SOUND else SoundAsset.WILY_LOB_BURST_SOUND, false)
+        for (i in 0 until 2) {
+            if (big) spawnSplitOrb(
+                from = from,
+                second = i == 1,
+                shot = shot,
+                shooterX = shooterX
+            ) else spawnShotPiece(
+                from = from,
+                side = if (i == 0) -1f else 1f,
+                shot = shot,
+                shooterX = shooterX
+            )
+        }
+    }
+
+    /** The center, kept in the room: the last frame of an arc can go a little past the floor or a wall. */
+    private fun breakPlace(out: Vector2): Vector2 {
+        val px = ConstVals.GAME_PX_PER_NES_PX
+        val center = body.getCenter()
+        val left = room.getX() + px * WilyMechLobs.wallX(
+            left = true,
+            radius = kind.radius
+        )
+        val right = room.getX() + px * WilyMechLobs.wallX(
+            left = false,
+            radius = kind.radius
+        )
+        return out.set(center.x.coerceIn(left, right), center.y.coerceAtLeast(floorY + kind.radius * px))
+    }
 
     /** The mech is defeated: the orb goes with a harmless spark, and with no pieces. */
     override fun onBossDefeated(boss: AbstractBoss) = pop()
@@ -454,8 +574,14 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         if (kind == WilyMechBurstOrbKind.BIG) {
             requestToPlaySound(SoundAsset.WILY_BIG_LOB_BURST_SOUND, false)
             shake()
-            spawnSplitOrb(second = false)
-            spawnSplitOrb(second = true)
+            spawnSplitOrb(
+                from = landing,
+                second = false
+            )
+            spawnSplitOrb(
+                from = landing,
+                second = true
+            )
             return
         }
         requestToPlaySound(SoundAsset.WILY_LOB_BURST_SOUND, false)
@@ -465,29 +591,37 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         spawnArcPiece(side = 1f)
     }
 
-    private fun spawnSplitOrb(second: Boolean) {
+    /** @param shot the shot that broke the big orb, if one did: then the orb comes down clear of [shooterX] (art px). */
+    private fun spawnSplitOrb(from: Vector2, second: Boolean, shot: ChargedShot? = null, shooterX: Float = 0f) {
         val split = WilyMechBurstOrbKind.SPLIT
         val px = ConstVals.GAME_PX_PER_NES_PX
-        val artX = WilyMechLobs.splitX(
-            x = WilyMechFistMotion.toArtX(
-                room = room,
-                gameX = landing.x
-            ),
+        val fromX = WilyMechFistMotion.toArtX(
+            room = room,
+            gameX = from.x
+        )
+        val splitX = WilyMechLobs.splitX(
+            x = fromX,
             second = second
         )
-        val splitX = room.getX() + artX * px
+        val landingX = if (shot == null) splitX else WilyMechLobs.clearLandingX(
+            fromX = fromX,
+            landingX = splitX,
+            playerX = shooterX,
+            clearance = SHOT_ORB_CLEARANCE
+        )
         val orb = MegaEntityFactory.fetch(WilyMechBurstOrb::class)!!
         orb.spawn(
             props(
                 ConstKeys.OWNER pairTo owner,
                 ConstKeys.TYPE pairTo split,
-                ConstKeys.POSITION pairTo landing,
+                ConstKeys.POSITION pairTo from,
                 ConstKeys.TARGET pairTo GameObjectPools.fetch(Vector2::class).set(
-                    splitX,
+                    room.getX() + landingX * px,
                     floorY + split.radius * px
                 ),
                 ConstKeys.GROUND pairTo floorY,
-                ConstKeys.RIGHT pairTo (splitX > landing.x),
+                ConstKeys.RIGHT pairTo (splitX > fromX),
+                ConstKeys.SOURCE pairTo (shot?.spawnOrder ?: NO_SHOT),
                 ConstKeys.ROOM pairTo room,
                 ConstKeys.CULL_OUT_OF_BOUNDS pairTo false
             )
@@ -507,13 +641,9 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
 
     /** Over a standing Mega Man near the orb, and down to the floor. */
     private fun spawnArcPiece(side: Float) {
-        val px = ConstVals.GAME_PX_PER_NES_PX
         val velocity = GameObjectPools.fetch(Vector2::class)
-        val gravity = WilyMechLobs.arc(
-            dx = side * ARC_DISTANCE * px,
-            dy = (WilyMechBurstPiece.RADIUS - kind.radius) * px,
-            rise = ARC_RISE * px,
-            duration = ARC_DUR,
+        val gravity = burstPieceArc(
+            side = side,
             velocity = velocity
         )
         spawnPiece(
@@ -524,7 +654,66 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         )
     }
 
-    private fun spawnPiece(position: Vector2, velocity: Vector2, gravity: Float, duration: Float) {
+    /** [WilyMechLobs.arc] of an arc piece of a burst on the floor. */
+    private fun burstPieceArc(side: Float, velocity: Vector2) = WilyMechLobs.arc(
+        dx = side * ARC_DISTANCE * ConstVals.GAME_PX_PER_NES_PX,
+        dy = (WilyMechBurstPiece.RADIUS - kind.radius) * ConstVals.GAME_PX_PER_NES_PX,
+        rise = ARC_RISE * ConstVals.GAME_PX_PER_NES_PX,
+        duration = ARC_DUR,
+        velocity = velocity
+    )
+
+    /** Out of an orb that [shot] broke: over a Mega Man near the orb, and down clear of [shooterX] (art px). */
+    private fun spawnShotPiece(from: Vector2, side: Float, shot: ChargedShot, shooterX: Float) {
+        val px = ConstVals.GAME_PX_PER_NES_PX
+        val fromX = WilyMechFistMotion.toArtX(
+            room = room,
+            gameX = from.x
+        )
+        val landingX = WilyMechLobs.clearLandingX(
+            fromX = fromX,
+            landingX = fromX + side * SHOT_PIECE_DISTANCE,
+            playerX = shooterX,
+            clearance = SHOT_PIECE_CLEARANCE
+        )
+        val velocity = GameObjectPools.fetch(Vector2::class)
+        val dy = floorY + WilyMechBurstPiece.RADIUS * px - from.y
+        val rise = riseFrom(
+            center = from,
+            rise = SHOT_PIECE_RISE,
+            radius = WilyMechBurstPiece.RADIUS
+        )
+        val duration = WilyMechLobs.arcDuration(
+            dy = dy,
+            rise = rise,
+            gravity = burstPieceArc(
+                side = side,
+                velocity = velocity
+            )
+        )
+        val gravity = WilyMechLobs.arc(
+            dx = (landingX - fromX) * px,
+            dy = dy,
+            rise = rise,
+            duration = duration,
+            velocity = velocity
+        )
+        spawnPiece(
+            position = from,
+            velocity = velocity,
+            gravity = gravity,
+            duration = duration,
+            source = shot.spawnOrder
+        )
+    }
+
+    private fun spawnPiece(
+        position: Vector2,
+        velocity: Vector2,
+        gravity: Float,
+        duration: Float,
+        source: Long = NO_SHOT
+    ) {
         val piece = MegaEntityFactory.fetch(WilyMechBurstPiece::class)!!
         piece.spawn(
             props(
@@ -533,6 +722,7 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
                 ConstKeys.TRAJECTORY pairTo velocity,
                 ConstKeys.GRAVITY pairTo gravity,
                 ConstKeys.DURATION pairTo duration,
+                ConstKeys.SOURCE pairTo source,
                 ConstKeys.ROOM pairTo room,
                 ConstKeys.CULL_OUT_OF_BOUNDS pairTo false
             )
@@ -561,6 +751,7 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         body.addFixture(damager)
         val shield = Fixture(body, FixtureType.SHIELD, GameCircle())
         shield.drawingColor = Color.CYAN
+        shield.setReceiver(Receivers.FILTER) { other -> breakingShot(other) == null }
         body.addFixture(shield)
         body.preProcess.put(ConstKeys.DEFAULT) {
             (projectile.rawShape as GameCircle).setRadius(body.getWidth() / 2f)
