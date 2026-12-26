@@ -26,6 +26,9 @@ private const val TIP_HALF = 0.375f
 private fun stationTiles(station: Int) =
     WilyCapsuleStations.position(station, GameRectangle(0f, 0f, 16f * T, 14f * T), Vector2()).scl(1f / T)
 
+/** The high stations come first: left, center and right. */
+private val HIGH_STATIONS = 0..2
+
 /** The claw tip of [pose] (tiles from the claw's anchor) for the hull at [hullX], [hullY] (tiles). */
 private fun tip(hullX: Float, hullY: Float, leftClaw: Boolean, pose: Vector2) = Vector2(
     hullX + (if (leftClaw) -1f else 1f) * Phase2ConstVals.TENTACLE_OFFSET_X + pose.x,
@@ -51,8 +54,7 @@ class WilyCapsuleStationsTest : DescribeSpec({
 
     describe("platforms") {
         it("parks the high side stations so that the hanging claw tip is at a platform's inner edge, not over it") {
-            for (station in 0 until WilyCapsuleStations.COUNT) {
-                if (!WilyCapsuleStations.isHigh(station)) continue
+            for (station in HIGH_STATIONS) {
                 val hull = stationTiles(station)
                 for (leftClaw in listOf(true, false)) {
                     val hang = WilyCapsuleTells.pose(
@@ -231,10 +233,9 @@ class WilyCapsuleStationsTest : DescribeSpec({
                     room = room,
                     random = random
                 )
-                WilyCapsuleStations.isHigh(station) shouldBe true
+                (station in HIGH_STATIONS) shouldBe true
                 val chosen = abs(WilyCapsuleStations.position(station, room, Vector2()).x - megamanX)
-                for (other in 0 until WilyCapsuleStations.COUNT) {
-                    if (!WilyCapsuleStations.isHigh(other)) continue
+                for (other in HIGH_STATIONS) {
                     val distance = abs(WilyCapsuleStations.position(other, room, Vector2()).x - megamanX)
                     withClue("Mega Man at tile $megamanTile, station $station vs $other") {
                         (chosen <= distance) shouldBe true

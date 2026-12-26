@@ -87,57 +87,10 @@ class WilyShipMotionTest : DescribeSpec({
         it("starts from 0 after a reset") {
             val motion = WilyShipMotion()
             motion.runFor(0.5f, bobOn = true)
-            motion.kick(2)
             motion.reset()
             motion.offsetY shouldBe 0f
             motion.update(STEP, bobOn = false)
             motion.offsetY shouldBe 0f
-        }
-    }
-
-    describe("recoil") {
-        it("shows from the next update, steps 2 -> 1 -> 0 NES px up, and ends after the recoil time") {
-            val motion = WilyShipMotion()
-            motion.update(STEP, bobOn = false)
-            motion.kick(2)
-            withClue("not in the frame of the kick") { motion.offsetY shouldBe 0f }
-            val offsets = mutableListOf<Float>()
-            motion.runFor(0.3f, bobOn = false) { offsets.add(it) }
-            offsets.first() shouldBe 2f * NES_PX
-            offsets.forEach { it.isWholeNesPx() shouldBe true }
-            offsets.zipWithNext().forEach { (a, b) -> (b <= a) shouldBe true }
-            offsets shouldContain 1f * NES_PX
-            val lastNonZero = offsets.indexOfLast { it != 0f }
-            withClue("the kick lasts ${WilyShipMotion.RECOIL_DUR} s") {
-                abs((lastNonZero + 1) * STEP - WilyShipMotion.RECOIL_DUR) shouldBeLessThanOrEqual STEP
-            }
-        }
-
-        it("goes down for a negative kick") {
-            val motion = WilyShipMotion()
-            motion.kick(-2)
-            motion.update(STEP, bobOn = false)
-            motion.offsetY shouldBe -2f * NES_PX
-        }
-
-        it("holds a small kick of 1 NES px for the whole recoil time") {
-            val motion = WilyShipMotion()
-            motion.kick(1)
-            val offsets = mutableListOf<Float>()
-            motion.runFor(0.3f, bobOn = false) { offsets.add(it) }
-            offsets.filter { it != 0f }.toSet() shouldBe setOf(NES_PX)
-        }
-
-        it("adds to the bob and keeps whole NES px") {
-            val motion = WilyShipMotion()
-            motion.runFor(2f, bobOn = true)
-            val bobOnly = WilyShipMotion()
-            bobOnly.runFor(2f, bobOn = true)
-            motion.kick(2)
-            motion.update(STEP, bobOn = true)
-            bobOnly.update(STEP, bobOn = true)
-            motion.offsetY shouldBe bobOnly.offsetY + 2f * NES_PX
-            motion.offsetY.isWholeNesPx() shouldBe true
         }
     }
 })

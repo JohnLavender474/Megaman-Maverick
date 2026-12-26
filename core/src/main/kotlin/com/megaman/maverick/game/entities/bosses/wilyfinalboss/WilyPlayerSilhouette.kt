@@ -84,8 +84,6 @@ internal class WilyHullAlpha(
     private val opaqueBits: ByteArray,
     private val partialPixels: ByteArray?
 ) {
-    constructor(width: Int, height: Int, pixels: ByteArray) : this(width, height, ByteArray(0), pixels)
-
     fun at(u: Float, v: Float): Int {
         val x = (u * width).toInt().coerceIn(0, width - 1)
         val y = (v * height).toInt().coerceIn(0, height - 1)

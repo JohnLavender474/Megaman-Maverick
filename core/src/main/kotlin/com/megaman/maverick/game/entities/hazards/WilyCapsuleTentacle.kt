@@ -59,11 +59,10 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         // Lunge movement
         private const val LUNGE_SPEED = 11f
         private const val LUNGE_SPEED_HARD = 13f
-        private const val LUNGE_PAUSE_DURATION = 0.15f
         private const val RETURN_SPEED = 18f
 
         /**
-         * A SIMPLE stab springs from rest to its speed at [STAB_ACCELERATION] (tiles per second squared), and eases to
+         * A stab springs from rest to its speed at [STAB_ACCELERATION] (tiles per second squared), and eases to
          * [BITE_SPEED] over its last [BITE_EASE_DISTANCE] (tiles).
          */
         private const val STAB_ACCELERATION = 150f
@@ -128,19 +127,10 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         private const val EXIT_LEFT = 2
         private const val EXIT_RIGHT = 3
         private const val EXIT_BOTTOM = 4
-
-        // Multi-step: pull 2nd lunge slightly toward anchor so it's not directly at Mega Man
-        private const val MULTI_STEP_PULL_TOWARD_ANCHOR = 0.2f
-
-        // Lunge-past-and-swipe
-        private const val LUNGE_PAST_OVERSHOOT = 3f
-        private const val SWIPE_DISTANCE = 6f
-        private const val SWIPE_HORIZONTAL_EXTEND = 3f
-        private const val COIL_BACK_DISTANCE = 3f
-        private const val COIL_BACK_SPEED = 12f
     }
 
-    enum class LungeType { SIMPLE, MULTI_STEP, LUNGE_PAST_AND_SWIPE }
+    // TODO: remove with the lungeType parameter of lunge() when WilyFinalBoss no longer passes it (077j)
+    enum class LungeType { SIMPLE }
 
     override var on = true
 
@@ -212,8 +202,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
     // --- Lunge state ---
 
-    private var pauseTimer = 0f
-
     private val lungeTarget = Vector2()
 
     // --- Held moves and the return ---
@@ -223,9 +211,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     private var holdBackLeft = 0f
     private val homeVelocity = Vector2()
     private val heading = Vector2()
-
-    private var coilingBack = false
-    private val coilBackTarget = Vector2()
 
     private var pinned = false
 
@@ -283,14 +268,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     var floorContactY = 0f
         private set
 
-    // Cycles SIMPLE → MULTI_STEP → LUNGE_PAST_AND_SWIPE → SIMPLE → …
-    // setIndex(-1) before first use so that the first next() returns SIMPLE.
-    private var currentLungeType = LungeType.SIMPLE
-
-    // Phase 0 = first step, phase 1 = second step (for MULTI_STEP and LUNGE_PAST_AND_SWIPE)
-    private var lungePhase = 0
-    private var lungeCount = 0
-
     // Logging timer
     private var logTimer = 0f
 
@@ -315,8 +292,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         time = 0f
         logTimer = 0f
 
-        pauseTimer = 0f
-
         pinned = false
 
         stabsFloor = false
@@ -337,14 +312,9 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         floorContactTime = 0f
         floorContactY = 0f
 
-        coilingBack = false
         reachProgress = 0f
         holdBackLeft = 0f
         homeVelocity.setZero()
-
-        lungePhase = 0
-        lungeCount = 0
-        currentLungeType = LungeType.SIMPLE
 
         val anchorPos = spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!.getCenter()
         anchor.set(anchorPos)
@@ -421,18 +391,15 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     }
 
     /**
-     * @param floorY the floor under the target. A SIMPLE stab that points down then goes on to the floor at the
-     * target's x and sticks there for [STICK_DURATION]; other lunge types ignore it.
+     * @param floorY the floor under the target. A stab that points down then goes on to the floor at the target's x and
+     * sticks there for [STICK_DURATION].
      * @param speed the speed of the lunge toward its target, in tiles per second.
      * @param lashSpeed above 0, the recoil of the stab sweeps sideways at about this speed (tiles per second), inside
      * [lashBounds]; 0 for a recoil straight home.
      */
     fun lunge(
-        target: Vector2 = targetPlayer.body.getCenter(),
-        lungeType: LungeType = when {
-            services.gameState.hardMode -> services.random.pick(LungeType.entries)
-            else -> services.random.pickOf(LungeType.SIMPLE, LungeType.MULTI_STEP)
-        },
+        target: Vector2,
+        lungeType: LungeType = LungeType.SIMPLE,
         floorY: Float? = null,
         speed: Float = if (services.gameState.hardMode) LUNGE_SPEED_HARD else LUNGE_SPEED,
         lashSpeed: Float = 0f
@@ -444,40 +411,15 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         lashPending = lashSpeed > 0f
         lashing = false
         stabSpeed = 0f
-        lungePhase = 0
-        coilingBack = false
-        currentLungeType = lungeType
-        stabsFloor = lungeType == LungeType.SIMPLE && stabReachesFloor(floorY)
-        GameLogger.debug(TAG, "lunge(): type=$currentLungeType, target=$target, stabsFloor=$stabsFloor")
+        stabsFloor = stabReachesFloor(floorY)
+        GameLogger.debug(TAG, "lunge(): type=$lungeType, target=$target, stabsFloor=$stabsFloor")
 
-        when (currentLungeType) {
-            LungeType.SIMPLE -> {
-                if (stabsFloor) floorContactY = floorY!!
-                simpleStabTarget(
-                    target = target,
-                    floorY = floorY,
-                    out = lungeTarget
-                )
-            }
-
-            LungeType.MULTI_STEP -> lungeTarget.set(target)
-            LungeType.LUNGE_PAST_AND_SWIPE -> {
-                // Overshoot past the target in the anchor→target direction
-                val dx = target.x - anchor.x
-                val dy = target.y - anchor.y
-                val dist = sqrt((dx * dx + dy * dy).toDouble()).toFloat()
-                if (dist > 0.0001f) {
-                    val dirX = dx / dist
-                    val dirY = dy / dist
-                    lungeTarget.set(
-                        target.x + dirX * LUNGE_PAST_OVERSHOOT * ConstVals.PPM,
-                        target.y + dirY * LUNGE_PAST_OVERSHOOT * ConstVals.PPM
-                    )
-                } else lungeTarget.set(target)
-                // Swipe direction is decided when the first pause ends
-            }
-        }
-
+        if (stabsFloor) floorContactY = floorY!!
+        stabTarget(
+            target = target,
+            floorY = floorY,
+            out = lungeTarget
+        )
         stabLength = lungeTarget.dst(currentTipTarget)
         tentacle!!.setState(TentacleState.LUNGING)
     }
@@ -490,7 +432,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
      * @param lashSpeed as in [lunge].
      */
     fun pin(
-        target: Vector2 = targetPlayer.body.getCenter(),
+        target: Vector2,
         floorY: Float? = null,
         speed: Float = if (services.gameState.hardMode) LUNGE_SPEED_HARD else LUNGE_SPEED,
         lashSpeed: Float = 0f
@@ -504,19 +446,18 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
         lunge(
             target = target,
-            lungeType = LungeType.SIMPLE,
             floorY = floorY,
             speed = speed,
             lashSpeed = lashSpeed
         )
     }
 
-    /** A SIMPLE stab at a floor this far below the anchor goes on to the floor. */
+    /** A stab at a floor this far below the anchor goes on to the floor. */
     private fun stabReachesFloor(floorY: Float?) =
         floorY != null && floorY < anchor.y - FLOOR_STAB_MIN_DROP * ConstVals.PPM
 
-    /** Where a SIMPLE stab at [target] stops: over the floor at [floorY] when it reaches the floor, else the target. */
-    private fun simpleStabTarget(target: Vector2, floorY: Float?, out: Vector2): Vector2 =
+    /** Where a stab at [target] stops: over the floor at [floorY] when it reaches the floor, else the target. */
+    private fun stabTarget(target: Vector2, floorY: Float?, out: Vector2): Vector2 =
         if (stabReachesFloor(floorY)) out.set(target.x, floorY!! + FLOOR_TIP_HEIGHT * ConstVals.PPM) else out.set(target)
 
     /**
@@ -563,7 +504,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         plantDirection.set(direction)
         holdSpeed = speed
         lungeTarget.set(target)
-        coilingBack = false
         stabsFloor = false
         holdBackLeft = 0f
         reachProgress = 0f
@@ -594,7 +534,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         holding = true
         holdSpeed = speed
         lungeTarget.set(target)
-        coilingBack = false
         stabsFloor = false
         if (moving && turnsInPlace) {
             reachProgress = 0f
@@ -914,39 +853,36 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     }
 
     /**
-     * A stab (or a coil): the tip moves straight to its target. A SIMPLE stab eases in and out ([easedStabSpeed]), and
-     * one that bites in the air flows into its recoil in the same frame.
+     * A stab: the tip moves straight to its target and eases in and out ([easedStabSpeed]). A stab that bites in the air
+     * flows into its recoil in the same frame.
      */
     private fun updateStab(delta: Float) {
-        val simple = currentLungeType == LungeType.SIMPLE
-        val target = if (coilingBack) coilBackTarget else lungeTarget
-        val dx = target.x - currentTipTarget.x
-        val dy = target.y - currentTipTarget.y
+        val dx = lungeTarget.x - currentTipTarget.x
+        val dy = lungeTarget.y - currentTipTarget.y
         val dist = sqrt((dx * dx + dy * dy).toDouble()).toFloat()
-        if (simple) stabSpeed = easedStabSpeed(distance = dist / ConstVals.PPM, delta = delta)
-        val speed = if (simple) stabSpeed else lungingTipSpeed()
-        val step = speed * delta * ConstVals.PPM
+        stabSpeed = easedStabSpeed(distance = dist / ConstVals.PPM, delta = delta)
+        val step = stabSpeed * delta * ConstVals.PPM
         if (dist > step) {
             currentTipTarget.x += dx / dist * step
             currentTipTarget.y += dy / dist * step
         } else {
-            currentTipTarget.set(target)
-            if (coilingBack) coilingBack = false
-            else if (simple && !stabsFloor) {
+            currentTipTarget.set(lungeTarget)
+            if (stabsFloor) arrive()
+            else {
                 val velocity = GameObjectPools.fetch(Vector2::class)
-                if (dist > 0.001f) velocity.set(dx, dy).scl(speed * ConstVals.PPM / dist) else velocity.setZero()
+                if (dist > 0.001f) velocity.set(dx, dy).scl(stabSpeed * ConstVals.PPM / dist) else velocity.setZero()
                 startRecoil(velocity)
                 updateRecoil(if (step > 0f) delta * (1f - dist / step) else 0f)
-            } else arrive()
+            }
         }
-        if (simple && stabLength > 0f) {
-            val done = 1f - currentTipTarget.dst(target) / stabLength
+        if (stabLength > 0f) {
+            val done = 1f - currentTipTarget.dst(lungeTarget) / stabLength
             chain.straightGoal = ((done - STRETCH_START) / (STRETCH_END - STRETCH_START)).coerceIn(0f, 1f)
         }
         tentacle!!.setTarget(currentTipTarget)
     }
 
-    /** The speed (tiles per second) of a SIMPLE stab with [distance] (tiles) to go. */
+    /** The speed (tiles per second) of a stab with [distance] (tiles) to go. */
     private fun easedStabSpeed(distance: Float, delta: Float): Float {
         val braking = (lungeSpeed * lungeSpeed - BITE_SPEED * BITE_SPEED) / BITE_EASE_DISTANCE
         return minOf(
@@ -985,9 +921,8 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         tentacle!!.setTarget(currentTipTarget)
     }
 
-    /** The tip reached its target: a stab sticks or pauses, a plant stands, a held move holds. */
+    /** The tip reached its target: a stab sticks, a plant stands, a held move holds. */
     private fun arrive() {
-        pauseTimer = 0f
         if (stabsFloor) {
             stabsFloor = false
             stuckInFloor = true
@@ -1006,69 +941,18 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
             if (planted) floorContactTime += delta
             return
         }
-        if (stuckInFloor) {
-            floorContactTime += delta
-            if (floorContactTime >= STICK_DURATION) {
-                stuckInFloor = false
-                pinned = false
-                startRecoil(velocity = GameObjectPools.fetch(Vector2::class).setZero())
-            }
-            return
-        }
-        pauseTimer += delta
-        if (pauseTimer < LUNGE_PAUSE_DURATION) return
-        pauseTimer = 0f
-        when (currentLungeType) {
-            LungeType.SIMPLE -> error("A SIMPLE stab recoils from its bite or its stick, with no pause")
-
-            LungeType.MULTI_STEP -> {
-                if (lungePhase == 0) {
-                    // Fire the second lunge, pulled slightly toward the anchor
-                    // so it's not aimed perfectly at Mega Man
-                    lungePhase = 1
-                    val megaCenter = targetPlayer.body.getCenter()
-                    lungeTarget.set(
-                        megaCenter.x + (anchor.x - megaCenter.x) * MULTI_STEP_PULL_TOWARD_ANCHOR,
-                        megaCenter.y + (anchor.y - megaCenter.y) * MULTI_STEP_PULL_TOWARD_ANCHOR
-                    )
-                    tentacle!!.setState(TentacleState.LUNGING)
-                } else startReturn()
-            }
-
-            LungeType.LUNGE_PAST_AND_SWIPE -> {
-                if (lungePhase == 0) {
-                    // Coil back before swiping
-                    val swipeUp = targetPlayer.body.getY() > currentTipTarget.y
-                    val swipeDir = if (swipeUp) 1f else -1f
-
-                    // Extend further horizontally away from the anchor during swipe
-                    val horizDir = if (currentTipTarget.x > anchor.x) 1f else -1f
-                    val horizExtend = horizDir * SWIPE_HORIZONTAL_EXTEND * ConstVals.PPM
-
-                    // Swipe target
-                    lungeTarget.set(
-                        currentTipTarget.x + horizExtend,
-                        currentTipTarget.y + swipeDir * SWIPE_DISTANCE * ConstVals.PPM
-                    )
-
-                    // Coil back target (opposite direction vertically, same horizontal extend)
-                    coilBackTarget.set(
-                        currentTipTarget.x + horizExtend * 0.5f,
-                        currentTipTarget.y - swipeDir * COIL_BACK_DISTANCE * ConstVals.PPM
-                    )
-                    coilingBack = true
-
-                    lungePhase = 1
-                    tentacle!!.setState(TentacleState.LUNGING)
-                } else startReturn()
-            }
-        }
+        check(stuckInFloor) { "A stab recoils from its bite or its stick, with no pause" }
+        floorContactTime += delta
+        if (floorContactTime < STICK_DURATION) return
+        stuckInFloor = false
+        pinned = false
+        startRecoil(velocity = GameObjectPools.fetch(Vector2::class).setZero())
     }
 
     /**
-     * The return of a held move, or of a stab that is not SIMPLE: the head backs along its body at [RETURN_SPEED] until the body is [HOME_LEAD] longer than the rest
-     * distance. After a short stab at a platform rider it backs on until it is out of the keep-out box, at most to the
-     * anchor, where it waits while a pulled hull holds the anchor in the box. Then the claw is idle, and the idle head's
+     * The return of a held move: the head backs along its body at [RETURN_SPEED] until the body is [HOME_LEAD] longer than
+     * the rest distance. A head in a keep-out box backs on until it is out of the box, at most to the anchor, where it
+     * waits while a pulled hull holds the anchor in the box. Then the claw is idle, and the idle head's
      * follow ([IDLE_FOLLOW_RATE]) takes the head home from where it is, at the speed and in the direction it backed, so
      * it turns home no tighter than [WilyCapsuleTentacleReachPath.TURN_RADIUS].
      */
@@ -1091,9 +975,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         headKeepOutExits.clear()
         tentacle!!.setState(TentacleState.IDLE)
     }
-
-    /** The speed (tiles per second) of the tip in a lunge or a coil. */
-    private fun lungingTipSpeed() = if (coilingBack) COIL_BACK_SPEED else lungeSpeed
 
     /** Moves the tip along its recoil; at its end the tip is on the idle head, and the claw is idle. */
     private fun updateRecoil(delta: Float) {
@@ -1124,13 +1005,10 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
             TentacleState.LUNGING -> when {
                 holding -> WilyCapsuleTentacleChain.BodyMode.TRAVEL
                 recoiling -> WilyCapsuleTentacleChain.BodyMode.RECOIL
-                currentLungeType == LungeType.SIMPLE -> WilyCapsuleTentacleChain.BodyMode.STRIKE
-                else -> WilyCapsuleTentacleChain.BodyMode.STRAIGHT
+                else -> WilyCapsuleTentacleChain.BodyMode.STRIKE
             }
 
-            TentacleState.PAUSING -> if (holding || stuckInFloor) WilyCapsuleTentacleChain.BodyMode.HELD
-            else WilyCapsuleTentacleChain.BodyMode.STRAIGHT
-
+            TentacleState.PAUSING -> WilyCapsuleTentacleChain.BodyMode.HELD
             TentacleState.RETURNING -> if (recoiling) WilyCapsuleTentacleChain.BodyMode.RECOIL
             else WilyCapsuleTentacleChain.BodyMode.RETURN
         }

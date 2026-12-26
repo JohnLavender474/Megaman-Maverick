@@ -39,7 +39,6 @@ class WilyShipFlightFx {
         const val AFTERIMAGE_LIFE = 0.1f
         const val AFTERIMAGE_COUNT = 3
         const val STREAK_COUNT = 4
-        const val TILT_STREAK_COUNT = 3
         const val PULL_BACK_PX = 8f
         const val BOOM_BEHIND_PX = 88f
 

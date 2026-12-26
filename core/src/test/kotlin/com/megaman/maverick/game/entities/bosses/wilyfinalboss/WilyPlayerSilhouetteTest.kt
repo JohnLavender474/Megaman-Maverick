@@ -28,7 +28,12 @@ class WilyPlayerSilhouetteTest : DescribeSpec({
     val mask = ByteArray(TEST_TEXTURE_SIZE * TEST_TEXTURE_SIZE).let {
         it[0] = 255.toByte()
         it[TEST_TEXTURE_SIZE + 1] = 128.toByte()
-        WilyHullAlpha(TEST_TEXTURE_SIZE, TEST_TEXTURE_SIZE, it)
+        WilyHullAlpha(
+            width = TEST_TEXTURE_SIZE,
+            height = TEST_TEXTURE_SIZE,
+            opaqueBits = ByteArray(0),
+            partialPixels = it
+        )
     }
 
     fun draw(hull: GameSprite, player: GameSprite): List<FloatArray> {

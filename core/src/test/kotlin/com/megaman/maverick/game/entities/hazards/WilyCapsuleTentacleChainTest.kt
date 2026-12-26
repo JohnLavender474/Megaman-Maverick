@@ -193,9 +193,10 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
         chain.reset(anchor, head)
         for (point in path.drop(1)) chain.drive(anchor, head, point, speed = 8f, mode = BodyMode.TRAVEL)
         chain.farthestOffLine() shouldBeGreaterThan 1f
-        repeat(9) { chain.step(anchor = anchor, head = head, mode = BodyMode.STRAIGHT) }
+        chain.straightGoal = 1f
+        repeat(9) { chain.step(anchor = anchor, head = head, mode = BodyMode.STRIKE) }
         chain.farthestOffLine() shouldBeLessThan 0.001f
-        chain.drive(anchor, head, Vector2(8f, -2f), speed = 12f, mode = BodyMode.STRAIGHT) {
+        chain.drive(anchor, head, Vector2(8f, -2f), speed = 12f, mode = BodyMode.STRIKE) {
             chain.farthestOffLine() shouldBeLessThan 0.001f
             val links = chain.links()
             for (link in links) link shouldBe (links.average().toFloat() plusOrMinus 0.001f)

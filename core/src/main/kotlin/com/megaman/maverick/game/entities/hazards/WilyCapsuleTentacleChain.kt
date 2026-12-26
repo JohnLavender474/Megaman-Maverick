@@ -30,8 +30,8 @@ import kotlin.math.sqrt
  *   into the capsule, so the body never folds up between them;
  * - a body whose head hangs or holds still relaxes toward the straight anchor-to-head line ([RELAX_TIME]), and so
  *   does a body whose head is near the anchor ([NEAR_LENGTH]);
- * - [BodyMode.STRIKE] (a stab) blends the body toward the straight line by [straightGoal], and [BodyMode.STRAIGHT]
- *   fully, in [STRAIGHTEN_TIME] at the fastest; a body that got fully straight resets the trail. After it the slither
+ * - [BodyMode.STRIKE] (a stab) blends the body toward the straight line by [straightGoal], in
+ *   [STRAIGHTEN_TIME] at the fastest; a body that got fully straight resets the trail. After it the slither
  *   melts back in over [MELT_TIME];
  * - in [BodyMode.RECOIL] the middle of the body also lags the head's sideways move on a loose spring ([SWAY_RATE],
  *   [SWAY_DAMPING]), so it swings past when the head slows.
@@ -130,10 +130,7 @@ class WilyCapsuleTentacleChain(val pointCount: Int) {
         RECOIL,
 
         /** A strike that stretches out: the body bends between its ends and straightens by [straightGoal]. */
-        STRIKE,
-
-        /** A strike: the body snaps straight from the anchor to the head. */
-        STRAIGHT
+        STRIKE
     }
 
     private val points = Array<Vector2>(pointCount)
@@ -237,7 +234,7 @@ class WilyCapsuleTentacleChain(val pointCount: Int) {
         carry(
             anchor = anchor,
             head = head,
-            bends = mode != BodyMode.TRAVEL && mode != BodyMode.RETURN && mode != BodyMode.STRAIGHT
+            bends = mode != BodyMode.TRAVEL && mode != BodyMode.RETURN
         )
         growTrail(anchor = anchor, head = head)
         fitLength(delta = delta, anchor = anchor, head = head)
@@ -251,11 +248,7 @@ class WilyCapsuleTentacleChain(val pointCount: Int) {
         if (relaxTime > 0f) relax(anchor = anchor, head = head, ratio = 1f - exp(-delta / relaxTime))
         val near = 1f - head.dst(anchor) / (NEAR_LENGTH * ConstVals.PPM)
         if (near > 0f) relax(anchor = anchor, head = head, ratio = near)
-        val wantStraight = when (mode) {
-            BodyMode.STRAIGHT -> 1f
-            BodyMode.STRIKE -> straightGoal
-            else -> 0f
-        }
+        val wantStraight = if (mode == BodyMode.STRIKE) straightGoal else 0f
         straightness += (wantStraight - straightness).coerceIn(-delta / MELT_TIME, delta / STRAIGHTEN_TIME)
         if (straightness >= 0.999f) relax(anchor = anchor, head = head, ratio = 1f)
         val wantScale = when (mode) {

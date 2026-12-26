@@ -11,7 +11,7 @@ The history of the design is in item `077j` (its branch ticket and PR #511).
 flowchart LR
     Boss["WilyFinalBoss<br/>states, body, sprites"] --> Volleys["WilyPlasmaVolleys<br/>pellet directions of a volley"]
     Boss --> WarmUp["WilyVolleyWarmUp<br/>mouth glow and jaw before a volley"]
-    Boss --> Motion["WilyShipMotion<br/>bob and recoil: one draw offset"]
+    Boss --> Motion["WilyShipMotion<br/>bob: one draw offset"]
     Boss --> Thrusters["WilyShipThrusters<br/>which flame each pod shows"]
     Boss --> Fx["WilyShipFlightFx<br/>boom, arc, streaks, afterimages"]
     Boss --> ShipLight["WilyShipLight<br/>thruster light on the hangar, phase 1"]
@@ -1600,8 +1600,7 @@ stateDiagram-v2
   straight near full stretch; the head's velocity never jumps from a stab to its idle drift, but at a floor stick; a
   held move's return backs along its body; the paths of the held moves and the tells turn no tighter than 1.5 tiles; the idle head never lunges (at most 10 tiles per second from its
   anchor) and its drift stays bounded and out of sync between the claws; a claw draws no path line
-  (`WilyFinalBossPhase2ClawBodyTest`, `WilyCapsuleTentacleChainTest`, `WilyCapsuleTentacleLashPathTest`,
-  `WilyCapsuleClawDriftTest`).
+  (`WilyFinalBossPhase2ClawBodyTest`, `WilyCapsuleTentacleChainTest`, `WilyCapsuleClawDriftTest`).
 - A block of the room (floor, wall, step, bump, platform; not the ceiling) under the hull or a barrel shows as a flat silhouette, in every phase, as Mega Man does
   (`WilyPlayerSilhouette`; owner, 2026-12-22).
 - The boss spawns after the room transition, so the map object `WilyMechSilhouette` shows the lying mech from the start
@@ -1646,8 +1645,7 @@ stateDiagram-v2
 - A dodge of a lash must stay possible with a reaction of 0.4 s (normal) or 0.3 s
   (hard) after a cue (the stab or the stick); the lash's tip is 1.5 tiles past its stab no sooner than
   0.2 s after that reaction, it never dips under its stab before a downward curl, and its curl, up or
-  down, keeps 2 tiles from Mega Man (`WilyFinalBossPhase2WhipTest`, `WilyFinalBossPhase2LashCurlTest`,
-  `WilyCapsuleTentacleLashPathTest`).
+  down, keeps 2 tiles from Mega Man (`WilyFinalBossPhase2WhipTest`, `WilyFinalBossPhase2LashCurlTest`).
 - A tell is one entry per card in `WilyCapsuleTells`; a new card gets a pose, a face of the existing phase 2 frames
   and a sound there, and its own state in the boss. A tell's claw path never passes the space where Mega Man stands on
   a platform (`WilyCapsuleTells.tellPose`), and no rest pose puts a tip there. An idle claw tip, drift included,

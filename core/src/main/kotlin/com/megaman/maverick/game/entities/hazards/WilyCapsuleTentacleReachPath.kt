@@ -54,16 +54,11 @@ class WilyCapsuleTentacleReachPath {
     var length = 0f
         private set
 
-    /** The plan fell back to a straight line: the head turns where it stands. */
-    var straight = false
-        private set
-
     /** A straight line from ([fromX], [fromY]) to ([toX], [toY]). */
     fun planStraight(fromX: Float, fromY: Float, toX: Float, toY: Float) {
         segmentCount = 0
         addLine(fromX = fromX, fromY = fromY, toX = toX, toY = toY)
         commitCurrent()
-        straight = true
     }
 
     /**
@@ -264,7 +259,6 @@ class WilyCapsuleTentacleReachPath {
             lengths[i] = bestLengths[i]
         }
         commitCurrent()
-        straight = false
         return true
     }
 

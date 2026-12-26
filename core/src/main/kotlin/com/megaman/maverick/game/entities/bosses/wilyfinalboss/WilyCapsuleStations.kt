@@ -47,8 +47,6 @@ object WilyCapsuleStations {
 
     val PLATFORM_COUNT = PLATFORM_LEFT_X.size
 
-    fun isHigh(station: Int) = station < HIGH_COUNT
-
     fun position(station: Int, room: GameRectangle, out: Vector2): Vector2 =
         out.set(room.getX() + X[station] * ConstVals.PPM, room.getY() + Y[station] * ConstVals.PPM)
 
