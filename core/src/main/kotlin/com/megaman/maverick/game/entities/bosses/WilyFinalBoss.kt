@@ -577,6 +577,7 @@ class WilyFinalBoss(services: MegaServices) :
                     regions.put(frozenKey, bossAtlas.findRegion(frozenRegion))
                 }
             }
+            loadFrozenVolleyMouth()
 
             loadGlowFrames(
                 region = bossAtlas.findRegion(MOUTH_GLOW_REGION),
@@ -719,6 +720,15 @@ class WilyFinalBoss(services: MegaServices) :
         buildStateMachines()
         addComponent(defineAnimationsComponent())
         addComponent(defineVisualUpdatesComponent())
+    }
+
+    /** With no frozen art for the volley jaw, the open jaw stands in: without this key a freeze loses the jaw's time. */
+    private fun loadFrozenVolleyMouth() {
+        val key = "phase_1/$VOLLEY_MOUTH"
+        val frozenKey = "${key}_frozen"
+        if (regions.containsKey(frozenKey)) return
+        animDefs.put(frozenKey, animDefs[key].copy())
+        regions.put(frozenKey, regions[key])
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -4226,6 +4236,8 @@ class WilyFinalBoss(services: MegaServices) :
             comboAttack = null
             megaSwoopsLeft = 0
             megaBombRunsLeft = 0
+            hoverPatternIndex = 0
+            lastSwoopFollowedByFlyBy = false
 
             if (lazorRumbling) services.audio.stopSound(SoundAsset.LAZOR_SCRAPE_LOOP_SOUND)
             lazorRumbling = false
@@ -6750,6 +6762,7 @@ class WilyFinalBoss(services: MegaServices) :
          * [Phase2ConstVals.ORB_PAUSE_DURATION] after the latest arrival.
          */
         private fun spawnCannonOrbs() {
+            if (barrelBroken(-1) && barrelBroken(1) && barrelBroken(0)) return
             val center = body.getCenter()
             orbSpots.plan(center, room, volley)
             val firesBottom = !barrelBroken(0)
