@@ -117,6 +117,14 @@ class WilyMechMouthBarrel {
         else -> LOCKED_FRAME
     }
 
+    fun flameSlot(flameFrame: Int) = when {
+        !locked -> MOVING_FRAME
+        flameFrame < 0 -> LOCKED_FRAME
+        timeSinceShot < FLASH_DUR -> FLASH_FRAME
+        flameFrame >= 5 -> HOT_FRAME
+        else -> CHARGE_FRAME
+    }
+
     /** The frame for the light of the cube printer ([WilyMechCubePrinter.glow]; 0 in a freeze and at the defeat). */
     fun printFrame(glow: Float) = when {
         !locked -> MOVING_FRAME

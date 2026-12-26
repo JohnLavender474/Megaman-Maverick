@@ -1603,7 +1603,11 @@ class WilyFinalBoss(services: MegaServices) :
         val dark = frozen || defeated
         val printer = phase3Handler.cubePrinter
         val frame = if (printer.phase == WilyMechCubePrinterPhase.OFF)
-            barrel.frame(if (dark) WilyVolleyWarmUp.NONE else phase3Handler.mouthWarmUpTime())
+            when {
+                dark -> barrel.printFrame(0f)
+                phase3Handler.mouthGlowsForElectricOrb() -> barrel.frame(phase3Handler.mouthWarmUpTime())
+                else -> barrel.flameSlot(phase3Handler.mouthFlameFrame())
+            }
         else barrel.printFrame(if (dark) 0f else printer.glow)
         sprite.setRegion(mouthBarrelFrames[frame])
         placeMechPart(
@@ -1980,13 +1984,17 @@ class WilyFinalBoss(services: MegaServices) :
             else -> WilyVolleyWarmUp.NONE
         }
         val inPhase1 = currentPhase == WilyFinalBossPhase.PHASE_1
-        sprite.hidden = !(if (inPhase1) WilyVolleyWarmUp.shipGlowShown(time) else WilyVolleyWarmUp.glowShown(time))
-        if (sprite.hidden) return
         val electric = currentPhase == WilyFinalBossPhase.PHASE_3 && phase3Handler.mouthGlowsForElectricOrb()
+        val frame = when {
+            time == WilyVolleyWarmUp.NONE -> -1
+            inPhase1 -> if (WilyVolleyWarmUp.shipGlowShown(time)) WilyVolleyWarmUp.shipGlowFrame(time) else -1
+            electric -> if (WilyVolleyWarmUp.glowShown(time)) WilyVolleyWarmUp.glowFrame(time) else -1
+            else -> phase3Handler.mouthFlameFrame()
+        }
+        sprite.hidden = frame < 0
+        if (sprite.hidden) return
         val frames = if (electric) electricGlowFrames else mouthGlowFrames
-        sprite.setRegion(
-            frames[if (inPhase1) WilyVolleyWarmUp.shipGlowFrame(time) else WilyVolleyWarmUp.glowFrame(time)]
-        )
+        sprite.setRegion(frames[frame])
         val mouth = GameObjectPools.fetch(Vector2::class)
         if (currentPhase == WilyFinalBossPhase.PHASE_3) {
             phase3Handler.mouthCenter(mouth)
@@ -8395,7 +8403,9 @@ class WilyFinalBoss(services: MegaServices) :
         fun mouthWarmUpTime() = mouthOrbs.warmUpTime().takeIf { jawPlate.phase == WilyMechJawPlatePhase.OPEN }
             ?: WilyVolleyWarmUp.NONE
 
-        fun mouthGlowsForElectricOrb() = mouthOrbs.glowsForElectricOrb()
+        fun mouthFlameFrame() = mouthOrbs.flameFrame(mouthWarmUpTime())
+
+        fun mouthGlowsForElectricOrb() = mouthOrbs.active && mouthOrbs.glowsForElectricOrb()
 
         fun mouthCenter(out: Vector2) = WilyMechFistMotion.toGame(
             room = room,

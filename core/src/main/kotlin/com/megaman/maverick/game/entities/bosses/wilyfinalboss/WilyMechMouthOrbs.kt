@@ -29,7 +29,7 @@ enum class WilyMechMouthPattern(val lobs: Boolean) {
 /**
  * The clock of a mouth pattern: it runs only while the jaw plate is fully open, and the boss keeps the plate open for at
  * least [openDuration], so that no pattern is cut. The first shot comes [WilyVolleyWarmUp.LEAD] after the plate is open,
- * behind the mouth glow of phase 1.
+ * behind the glow of the barrel.
  *
  * @param fire Shoots one orb: its angle in degrees to the right of straight down, or of the line to Mega Man when the
  * second value is true.
@@ -48,6 +48,11 @@ class WilyMechMouthOrbs(
     companion object {
         /** From the last shot to the plate's close: the barrel ([WilyMechMouthBarrel]) is down by then. */
         private const val CLOSE_DELAY = 0.3f
+
+        private const val FLAME_STEP = 0.025f
+        private val IGNITION = intArrayOf(0, 1, 2, 3, 2, 4, 3, 5)
+        private val FLICKER = intArrayOf(4, 6, 5, 6, 5, 4, 5, 6, 4, 5, 6)
+        private val FADE = intArrayOf(5, 2)
 
         private const val FAN_STEP = 20f
         private const val FAN_VOLLEYS = 3
@@ -202,6 +207,20 @@ class WilyMechMouthOrbs(
         }
         if (shotsFired == 0) return WilyVolleyWarmUp.NONE
         return WilyVolleyWarmUp.afterShot(clock - shotTime(shotsFired - 1))
+    }
+
+    /** A stream holds warmUpTime at LEAD. Only the pattern clock keeps advancing through every shot. */
+    fun flameFrame(warmUpTime: Float): Int {
+        if (warmUpTime < 0f) return -1
+        if (shotsFired > 0) {
+            val sinceShot = clock - shotTime(shotsFired - 1)
+            val step = (sinceShot / FLAME_STEP).toInt()
+            if (step == 0) return if (shotsFired % 2 == 1) WilyVolleyWarmUp.SHOT_FRAME else 7
+            if (warmUpTime > WilyVolleyWarmUp.LEAD) return FADE.getOrElse(step - 1) { -1 }
+        }
+        val ignition = (warmUpTime / FLAME_STEP).toInt()
+        if (ignition < IGNITION.size) return IGNITION[ignition]
+        return FLICKER[(clock / FLAME_STEP).toInt() % FLICKER.size]
     }
 
     private fun shotCount() = when (pattern) {

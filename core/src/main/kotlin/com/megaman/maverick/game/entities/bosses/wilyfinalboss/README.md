@@ -100,7 +100,7 @@ flowchart LR
 - A sprite pre-process and an animator run in no fixed order. So both call the same functions of the boss (ship
   hidden, ship flip, thruster case) on the current state; neither reads another sprite.
 
-- Every pellet volley has a warm-up (`WilyVolleyWarmUp`): the mouth glow and the jaw (`phase_1/volley_mouth`, the
+- Every phase 1 pellet volley has a warm-up (`WilyVolleyWarmUp`): the mouth glow and the jaw (`phase_1/mouth_glow`, the
   frames of `open_mouth`, which the roar keeps) start together 0.6 s before the shot (`SHIP_LEAD`; owner, 2026-12-26:
   0.4 s was "still not enough time before the volley"), and the shot fires as glow frame 8 starts. The glow swells in
   pulses over the same strip, so that no frame stands still. The boss reads the warm-up time from what times the shots:
@@ -678,7 +678,7 @@ stateDiagram-v2
   - The skull orbs and the barrels sound the same in phase 2.
 - The mouth orbs (`MOUTH_ORBS`; `WilyMechMouthOrbs`): the fists move away from the start of the card's tell, so that they
   are off the walls when the head opens; the plate opens with no punch, and the mouth shoots phase 1
-  pellets behind the phase 1 mouth glow, 1 s after the plate's tell starts: an aimed fan whose every other volley has
+  pellets behind the orange barrel flame, 1 s after the plate's tell starts: an aimed fan whose every other volley has
   its gap on Mega Man (stage 1), a fixed curtain with alternating gaps (from stage 2), a stream that sweeps from the
   side away from him (stage 3; in hard mode it comes back between the first orbs). A pattern holds the plate
   open until 0.3 s after its last shot (`WilyMechMouthOrbs.openDuration`) when the stage's window is shorter. While every barrel is broken, the punch and plate fires the aimed fan in place of the barrel orbs.
@@ -835,8 +835,11 @@ stateDiagram-v2
   px past its place), locks its lugs on the plate's rails, and sinks back 0.1 s after the pattern's last orb, so it is
   down before the plate closes; if the plate moves first, the barrel rides with it and the plate covers it. The middle
   of the slot is the mouth (art 128, 98): the orbs spawn where they did, so no pattern, angle or gap changed. The slot
-  is as wide as the glow and faces the room, so it does not turn. The slot warms, turns hot 0.2 s before a shot and
-  white at the shot, when the barrel kicks 2 art px down; the glow moves with it. The barrel orbs of the punch and plate and the sortie show no barrel. It sets no clock, and has a shield only in the
+  is as wide as the glow and faces the room, so it does not turn. The orange flame uses the ship's glow art
+  at 0.025 s per step. It builds for 0.2 s and flickers for the rest of the 0.4 s warning. The pattern clock keeps
+  the flicker moving through a sweep or walk. Each shot briefly replaces it with a burst (frames 8 and 7 in turn).
+  The slot follows the flame and flashes white as the barrel kicks 2 art px down. The glow rides with it and goes
+  dark 0.075 s after the last shot. The green electric warning keeps its own 0.05 s steps. The barrel orbs of the punch and plate and the sortie show no barrel. It sets no clock, and has a shield only in the
   cube print;
   its top is at art y 91, under the cockpit, and the head's damageable box (to y 94) is as it was. A freeze holds it
   dark, the defeat sinks it into the open plate, and `Phase3Handler.init` and `reset` stow it at once. In hard mode it

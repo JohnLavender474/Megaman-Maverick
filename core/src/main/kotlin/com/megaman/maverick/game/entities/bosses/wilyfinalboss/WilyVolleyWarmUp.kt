@@ -4,10 +4,10 @@ import kotlin.math.min
 
 /**
  * The tell of a pellet volley: a mouth glow, and in phase 1 the jaw, before the shot. A warm-up time is the time since
- * the start of the tell, or [NONE]. The glow does not loop, and the shot fires as frame [SHOT_FRAME] starts.
+ * the start of the tell, or [NONE]. The orange barrel flame has its own loop in [WilyMechMouthOrbs].
  *
  * Two tells share the strip of [GLOW_FRAMES] frames of [GLOW_FRAME_DUR]:
- * - The mouth of phase 3 plays it once, [LEAD] before the shot.
+ * - The green electric charge of phase 3 plays it once, [LEAD] before the shot.
  * - The ship of phase 1 (`ship` in the names) starts [SHIP_LEAD] before the shot (owner, 2026-12-26: 0.4 s was "still
  *   not enough time before the volley"). Its glow swells in pulses ([SHIP_GLOW_STEPS]), so that no frame stands still.
  *   The jaw is open at the shot and has closed [SHIP_JAW_DUR] after the start.
