@@ -290,8 +290,8 @@ stateDiagram-v2
   shield and its hole fires no orb, and once docked their damagers, whole or stub, are the head's cannon damagers (in
   the stand-up too). A break in phase 3 costs the boss no health and changes only Wily's face (scared 0.4 s, then angry,
   1 s in all; `Phase3Handler.startBreakFace`): the state machine, the fists, the cubes and the jaw plate run on. A
-  volley that charges when a barrel breaks fires from the barrels that are whole when it flies out; with every barrel
-  broken by then the aimed fan comes from the mouth.
+  volley that charges when a barrel breaks fires from the barrels that are whole when it flies out; when the last whole
+  barrel breaks, the charge-up ends at once, and the plate opens for the aimed fan from the mouth.
 - The barrel respawn, in phases 2 and 3 (owner, 2026-12-23: "blink in and respawn after being destroyed"): a barrel
   stays a stub for `WilyCapsuleBarrel.BROKEN_DURATION` (15 s, hard 10 s; a break takes 3 to 4 s of hits), then a new one
   blinks in over the stub for 1 s, faster in the last 0.4 s, and is whole with full health and a power-up sound
@@ -315,8 +315,9 @@ stateDiagram-v2
     mend.
   - The blink runs, and the barrel completes, only between moves that it would change
     (`WilyFinalBoss.capsuleBarrelsMayRespawn`). Phase 2: not in a dive, a charge, a slingshot, a walk or a collapse, nor
-    from the start of a volley hover to the end of the launch muzzle. Phase 3: only while the jaw plate is closed (not in a cube print), so a
-    head window or a volley ends with the barrels that it started with. A hold shows the plain stub, and the blink then
+    from the start of a volley hover to the end of the launch muzzle. Phase 3: only while the jaw plate is closed (not
+    in a cube print), and not from the start of a volley's charge-up until its plate opens, so a head window or a volley
+    ends with the barrels that it started with. A hold shows the plain stub, and the blink then
     starts over.
   - It completes only with no player within 0.25 tiles of its boxes; until then it blinks on.
 - A launched phase 2 orb steers (owner, 2026-12-19): each frame it tests its swept path (its body width, so a graze
@@ -1159,7 +1160,9 @@ stateDiagram-v2
   - The punches of slam + punch, double punch, plate and sortie: the fist goes to its lane in the same hold, then red.
     Before a plate or a sortie, the first sign is the other fist, which moves away for 0.9 s (hard 0.85 s), or, when both
     are away already, the punching fist, which comes down to its rest place. It starts its hold only there.
-  - Plate: its tell frame (0.3 s) and drop (0.32 s, a pound), under the cannon charge-up with its sound, 1.1 s in all.
+  - Plate: the cannon charge-up with its sound on the shut head, 1.1 s. The orbs fly out and pause (0.94 s, or 0.99 s with
+    the bottom barrel). The plate's tell frame (0.3 s) is the end of that pause, so its flash warns of the launch, and the
+    plate drops (0.32 s, a pound) as the orbs launch.
   - Sortie: the plate's tell frame and drop, then the head shakes for 0.3 s.
   - Cubes: the parted plate, the barrel, the light in its slot and the charge sound (the tell), then the print and a 0.5 s hang.
   - Taunt: no attack comes, so the plate shows no white flash: it waits 0.3 s and drops (0.32 s). A taunt with an orb warns
@@ -1276,7 +1279,8 @@ stateDiagram-v2
   | 3, hard | 16.5 | 0.5 s | 0.8 s | 0.5 s | 20.5 s of 65 |
 
   The table is from before the slower burst orbs (2026-12-25), which make each lob card 2 to 4 s longer, and
-  from before the longer electric card (2026-12-25; its open plate is now 0.9 to 1.9 s longer than on 2026-12-24).
+  from before the longer electric card (2026-12-25; its open plate is now 0.9 to 1.9 s longer than on 2026-12-24), and
+  from before the volley under the shut plate (2026-12-25; it makes each punch and plate 1.7 to 1.8 s longer).
 - The sortie: the plate drops with no volley and no charge-up, and holds open; the head shakes 0.3 s on its dock, leaves
   to the side with no fist, swings down over the floor to the middle of the room and back
   (`WilyMechSortie`), redocks with a clunk and a shake, and the plate closes. Its ways out and back are curves that meet
@@ -1328,10 +1332,16 @@ stateDiagram-v2
     a row. Unlike the gloat of phase 2 it stops nothing: the attack that hit him runs to its end, or to its stuck fist,
     first.
 - Phase 3 fires the same orbs from the holes of the whole barrels: the side holes, and in hard mode
-  the bottom barrel's mouth too (owner, 2026-12-21), one volley per plate, 0.5 s after the plate opens. The side orbs
+  the bottom barrel's mouth too (owner, 2026-12-21), one volley per punch and plate, and in no other card. The volley
+  charges, flies out and waits under the shut plate, in both modes (owner, 2026-12-25: "should not shoot homing skull orbs
+  while the mouth is open (jaw is down) [...] the barrel is covered behind the jaw, but the homing skull orb is drawn in
+  front of the jaw"). The plate then opens for its full window, 1.74 s after the start of the charge-up (1.79 s with the
+  bottom barrel), so the card is that much longer than with the volley in the window, and the window has no charge-up or
+  waiting orb in it. Orbs that are shot down before their launch bring the plate sooner, but not before the launch muzzle
+  ends. The shut plate ends at art y 113, over the mouth of the bottom barrel (y 120). The side orbs
   pause at art x 64 and 192, clear of the walls that Mega Man climbs to shoot at the head. The bottom hole
   has no art of its own: it shows the side charge-up and launch muzzle turned a quarter turn to point down, and no
-  idle smolder.
+  idle smolder. No hole shows any of this art from the plate's tell on.
 - The phase 3 defeat (3.64 s to Dr. Wily's exit, `Phase3Handler.startDefeat`): every attack ends, and the boss and its
   fists hurt nobody from the last hit on; only launched orbs and pellets fly on. The whole mech is destroyed (owner,
   2026-12-24: "Let's make the entire head, mech body, etc. be destroyed at the end of the boss fight"): at the end
@@ -1521,6 +1531,8 @@ stateDiagram-v2
   orbs may end later. A floor orb and its pieces stay below the line of fire to the open head at the walls; only the wall
   orbs cross it, not in the first 2.8 s of the open plate. Every lob leaves a way through on the floor.
   Every attack of a player hurts a lobbed orb in each state before its burst; no shot passes through one or bounces off.
+- No capsule orb leaves its hole, flies out or waits in phase 3 while the jaw plate is down or moves
+  (`Phase3Handler.updatePlateCard`): the open plate covers the bottom barrel, and the orbs draw over the plate.
 - A shield of the jaw plate or of the chin never covers the damageable box of phase 3 or a level line of fire to it, also
   while the head is off its dock.
 - The whole drawn jaw plate hurts in every frame of the fight: a change of its drops or its art keeps the boxes

@@ -142,11 +142,6 @@ class WilyMechJawPlate {
         time = 0f
     }
 
-    /** Keeps the open plate open for at least [duration] more seconds. */
-    fun keepOpen(duration: Float) {
-        openDuration = maxOf(openDuration, time + duration)
-    }
-
     /** The mech is defeated: the plate drops from where it hangs, and stays open. */
     fun hangOpen() {
         val hangsAt = frame

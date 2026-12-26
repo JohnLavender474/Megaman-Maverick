@@ -1824,7 +1824,7 @@ class WilyFinalBoss(services: MegaServices) :
      * The strip of one cannon hole ([placeCannon]): the launch muzzle just after a volley flies out, the charge-up
      * before it, the idle smolder otherwise; null when the hole shows nothing. Only the hole of a whole barrel shows
      * art ([Phase2Handler.barrelBroken]): the bottom hole only in hard mode, and it has no idle art. Phase 3 shows the
-     * art only while the jaw plate is fully open.
+     * art only under the shut jaw plate of the plate card.
      */
     private fun cannonStrip(side: Int): WilyCapsuleCannonStrip? {
         if (defeated || frozen || phaseTransitionHandler.active) return null
@@ -4497,7 +4497,6 @@ class WilyFinalBoss(services: MegaServices) :
         const val WALK_PLANT_SHAKE_Y = 0.002f
     }
 
-    /** Phase 3 fires one volley per attack: the charge-up runs in IDLE, and FIRED waits for the next attack. */
     private enum class DivePhase { REACH, GRIP, PULL, HOLD, ASCEND }
 
     private enum class ChargePhase { REACH, APPROACH, HOLD, RETURN }
@@ -4509,6 +4508,9 @@ class WilyFinalBoss(services: MegaServices) :
     private enum class CollapsePhase { SAG, HOLD, RECOVER }
 
     private enum class VolleyPhase { NONE, HOP, CHARGE }
+
+    /** The volley of the phase 3 plate card, under the shut plate: the charge-up, then the orbs until they launch. */
+    private enum class PlateVolleyPhase { NONE, CHARGE, OUT }
 
     /**
      * Phase 2, the capsule with two claws. Each cycle: a hover (a lean and a hop to a station, then a settle), then the
@@ -6807,9 +6809,6 @@ class WilyFinalBoss(services: MegaServices) :
         /** The head counts as docked within this many art px of its dock: the shake of the sortie moves it by 2. */
         const val DOCKED_REACH = 4f
 
-        /** The volley flies out this long after the plate is fully open. */
-        const val VOLLEY_DELAY = 0.5f
-
         /**
          * The most shots of an electric card in hard mode: two pillars and two volleys, so that the card never has a
          * third pillar and ends on a volley (owner, 2026-12-25).
@@ -7036,11 +7035,11 @@ class WilyFinalBoss(services: MegaServices) :
         private var palmFist: WilyMechFist? = null
         private var slamCubesClock = 0f
 
-        /** True once the volley of the current plate card has flown out. */
-        private var volleyFired = false
+        /** [PlateVolleyPhase.NONE] but in the plate card, from its start until its plate opens. */
+        private var plateVolley = PlateVolleyPhase.NONE
 
-        /** Seconds since the plate card started: the clock of the cannon charge-up. */
-        private var plateClock = 0f
+        /** Seconds into the charge-up of the cannons. */
+        private var volleyChargeClock = 0f
 
         // The orbs of the volley until they launch
         private var leftOrb: WilyCapsuleOrb? = null
@@ -7262,36 +7261,40 @@ class WilyFinalBoss(services: MegaServices) :
         }
 
         /**
-         * Only while the plate is closed and not parted for the cubes: a side that is open when the head window starts
-         * stays open until its end, and no hole joins a volley that charges.
+         * Only while the plate is closed and not parted for the cubes, and no volley charges or waits to launch: a side
+         * that is open when the head window starts stays open until its end, and no hole joins a volley that charges.
          */
-        fun barrelsMayRespawn() = jawPlate.phase == WilyMechJawPlatePhase.CLOSED && !jawPlate.openForPrint
+        fun barrelsMayRespawn() = jawPlate.phase == WilyMechJawPlatePhase.CLOSED && !jawPlate.openForPrint &&
+            plateVolley == PlateVolleyPhase.NONE
 
         private fun firesFromBarrel() = !phase2Handler.barrelBroken(-1) || !phase2Handler.barrelBroken(1) ||
             !phase2Handler.barrelBroken(0)
 
         /**
-         * The charge-up sound starts with the plate's tell: tell, drop and [Phase3ConstVals.VOLLEY_DELAY] add up to
-         * about the sound's length ([WilyCapsuleCannons.CHARGE_UP_SOUND_DURATION]), so it ends near the launch.
+         * The plate card: the barrels charge up and fire under the shut plate, and the plate opens for its window as the
+         * orbs launch ([updatePlateCard]). The open plate covers the bottom barrel, and the orbs draw over the plate, so
+         * an orb that left its hole then would pass through the plate (owner, 2026-12-25).
          */
         private fun startPlateCard() {
-            volleyFired = false
-            plateClock = 0f
-            if (firesFromBarrel()) {
-                openPlate(headWindow())
-                requestToPlaySound(SoundAsset.CAPSULE_ORB_CHARGE_UP_SOUND, false)
-            } else {
-                volleyFired = true
-                openPlateForMouthOrbs(WilyMechMouthPattern.AIMED_FAN)
-                requestToPlaySound(SoundAsset.WILY_MOUTH_WARM_UP_SOUND, false)
+            if (!firesFromBarrel()) {
+                openPlateForFan()
+                return
             }
+            plateVolley = PlateVolleyPhase.CHARGE
+            volleyChargeClock = 0f
+            requestToPlaySound(SoundAsset.CAPSULE_ORB_CHARGE_UP_SOUND, false)
+        }
+
+        /** With every barrel broken, the plate card opens the plate at once, and the fan of the mouth comes. */
+        private fun openPlateForFan() {
+            plateVolley = PlateVolleyPhase.NONE
+            openPlateForMouthOrbs(WilyMechMouthPattern.AIMED_FAN)
+            requestToPlaySound(SoundAsset.WILY_MOUTH_WARM_UP_SOUND, false)
         }
 
         override fun init(vararg params: Any) {
             GameLogger.debug(TAG, "Phase3Handler: init()")
             jawPlate.reset()
-            volleyFired = false
-            plateClock = 0f
             nextPunchSide = WilyMechSide.LEFT
             pattern.reset()
             plateTaunts = false
@@ -8261,7 +8264,6 @@ class WilyFinalBoss(services: MegaServices) :
          * away since the card's tell.
          */
         private fun startMouthCard(): Boolean {
-            volleyFired = true
             val patterns = pattern.stage.mouthPatterns
             openPlateForMouthOrbs(patterns[mouthCards++ % patterns.size])
             requestToPlaySound(SoundAsset.WILY_MOUTH_WARM_UP_SOUND, false)
@@ -8280,7 +8282,6 @@ class WilyFinalBoss(services: MegaServices) :
                 hardMode = hardMode
             )
             openPlateForStartedMouthOrbs()
-            volleyFired = true
             requestToPlaySound(SoundAsset.WILY_MOUTH_WARM_UP_SOUND, false)
             return true
         }
@@ -8625,10 +8626,11 @@ class WilyFinalBoss(services: MegaServices) :
                 if (punchChainsSortie) startSortieCard() else startPlateCard()
                 headCardStarted = true
             }
-            if (headCardStarted && jawPlate.phase != WilyMechJawPlatePhase.CLOSED) {
-                if (punchChainsSortie) updateSortie(delta) else updatePlate(delta)
-                if (jawPlate.phase == WilyMechJawPlatePhase.CLOSE || jawPlate.phase == WilyMechJawPlatePhase.CLOSED)
-                    punch?.releaseStuck()
+            if (headCardStarted &&
+                (plateVolley != PlateVolleyPhase.NONE || jawPlate.phase != WilyMechJawPlatePhase.CLOSED)
+            ) {
+                if (punchChainsSortie) updateSortie(delta) else updatePlateCard(delta)
+                if (plateVolley == PlateVolleyPhase.NONE && plateCloses()) punch?.releaseStuck()
                 return false
             }
 
@@ -8648,6 +8650,7 @@ class WilyFinalBoss(services: MegaServices) :
             punchStarted = false
             punchChainsHeadCard = false
             headCardStarted = false
+            plateVolley = PlateVolleyPhase.NONE
             punchChainsSortie = false
             sortieClock = -1f
             tauntChained = false
@@ -8716,8 +8719,6 @@ class WilyFinalBoss(services: MegaServices) :
         /** The sortie's plate drops as the plate card's does, with no volley; the head flies once it is open. */
         private fun startSortieCard() {
             openPlate(headWindow())
-            volleyFired = true
-            plateClock = 0f
             sortieClock = -1f
         }
 
@@ -8774,7 +8775,6 @@ class WilyFinalBoss(services: MegaServices) :
          * goes to the other side of the room, and bounces to Mega Man's wall only after the close.
          */
         private fun openPlateToTaunt() {
-            volleyFired = true
             tauntsOpened++
             val interval = if (services.gameState.hardMode) pattern.stage.tauntOrbIntervalHard
             else pattern.stage.tauntOrbInterval
@@ -8831,23 +8831,46 @@ class WilyFinalBoss(services: MegaServices) :
             else -> WilyShipThrusterCase.HEAD_HOVER
         }
 
-        private fun updatePlate(delta: Float) {
-            plateClock += delta
+        /**
+         * The plate and its volley ([startPlateCard]). The plate's tell runs in the end of the orbs' pause, so its white
+         * flash warns of their launch, and the plate moves only as they launch. Orbs that are shot down bring the plate
+         * sooner. A freeze holds the plate, not the orbs.
+         */
+        private fun updatePlateCard(delta: Float) {
             updateJawPlate(delta)
             setHeadFixtures()
             updateMouthOrbs(delta)
-            if (!volleyFired && jawPlate.phase == WilyMechJawPlatePhase.OPEN &&
-                jawPlate.time >= Phase3ConstVals.VOLLEY_DELAY
-            ) {
-                // A barrel that broke while the volley charged fires no orb; with every barrel gone the fan comes.
-                if (firesFromBarrel()) spawnCannonOrbs()
-                else {
-                    startMouthOrbs(WilyMechMouthPattern.AIMED_FAN)
-                    jawPlate.keepOpen(mouthOrbs.openDuration())
+            when (plateVolley) {
+                PlateVolleyPhase.NONE -> {}
+
+                PlateVolleyPhase.CHARGE -> {
+                    volleyChargeClock += delta
+                    // A barrel that breaks in the charge-up fires no orb; the last one to break ends the charge-up
+                    if (!firesFromBarrel()) {
+                        services.audio.stopSound(SoundAsset.CAPSULE_ORB_CHARGE_UP_SOUND)
+                        openPlateForFan()
+                    } else if (volleyChargeClock >= WilyCapsuleCannons.CHARGE_UP_SOUND_DURATION) {
+                        spawnCannonOrbs()
+                        plateVolley = PlateVolleyPhase.OUT
+                    }
                 }
-                volleyFired = true
+
+                PlateVolleyPhase.OUT ->
+                    if (timeSinceVolley >= WilyCapsuleCannons.LAUNCH_MUZZLE_DURATION &&
+                        timeToOrbLaunch() <= WilyMechJawPlate.TELL_DUR
+                    ) {
+                        plateVolley = PlateVolleyPhase.NONE
+                        openPlate(headWindow())
+                    }
             }
         }
+
+        /** Seconds until the last orb of the volley launches; 0 when none waits. */
+        private fun timeToOrbLaunch() = maxOf(
+            leftOrb?.timeToLaunch() ?: 0f,
+            rightOrb?.timeToLaunch() ?: 0f,
+            bottomOrb?.timeToLaunch() ?: 0f
+        )
 
         /**
          * The head's damageable fixture is on only while the plate leaves it open to shots. The skull's and the chin's
@@ -9029,17 +9052,13 @@ class WilyFinalBoss(services: MegaServices) :
             )
         }
 
-        /** True while the plate is fully open for a volley of the barrels: the only time the cannons show. */
-        fun cannonsShown() = jawPlate.phase == WilyMechJawPlatePhase.OPEN && !punchChainsSortie && !taunting() &&
-            stateMachines.get(WilyFinalBossPhase.PHASE_3).getCurrentElement() != WilyPhase3State.MOUTH_ORBS
+        /** True in the plate card until its plate opens: the only time the cannons show. */
+        fun cannonsShown() = plateVolley != PlateVolleyPhase.NONE
 
-        fun volleyPending() = !volleyFired
+        fun volleyPending() = plateVolley == PlateVolleyPhase.CHARGE
 
         /** The charge-up's progress, 0 to 1, from the plate card's start to the volley. */
-        fun getCannonTimeRatio(): Float {
-            val volleyTime = WilyMechJawPlate.TELL_DUR + WilyMechJawPlate.DROP_DUR + Phase3ConstVals.VOLLEY_DELAY
-            return (plateClock / volleyTime).coerceIn(0f, 1f)
-        }
+        fun getCannonTimeRatio() = (volleyChargeClock / WilyCapsuleCannons.CHARGE_UP_SOUND_DURATION).coerceIn(0f, 1f)
 
         /**
          * Flies a volley out of the holes of the whole barrels; the bottom barrel exists only in hard mode. Each orb
@@ -9410,8 +9429,6 @@ class WilyFinalBoss(services: MegaServices) :
         override fun reset() {
             GameLogger.debug(TAG, "Phase3Handler: reset()")
             jawPlate.reset()
-            volleyFired = false
-            plateClock = 0f
             pattern.reset()
             plateTaunts = false
             tauntsOpened = 0
