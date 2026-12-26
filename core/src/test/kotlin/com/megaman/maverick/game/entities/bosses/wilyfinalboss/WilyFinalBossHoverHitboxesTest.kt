@@ -72,7 +72,7 @@ class WilyFinalBossHoverHitboxesTest : DescribeSpec({
             val hull = rig.boss.body.getCenter(Vector2()).add(0f, HULL_ABOVE_BODY * T)
             val table = WilyShipHitboxes.hover(jawStep = 0)
             for (type in listOf(FixtureType.DAMAGER, FixtureType.SHIELD)) withClue(type) {
-                val expected = table.filter { type == FixtureType.DAMAGER || it.shielded }
+                val expected = table.filter { type == FixtureType.DAMAGER || it.hasShield }
                 val boxes = activeBoxes(type).map { it.shape as GameRectangle }
                 boxes shouldHaveSize expected.size
                 for (part in expected) withClue("art x ${part.minX}..${part.maxX}, y ${part.minY}..${part.maxY}") {

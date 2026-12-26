@@ -128,8 +128,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         private const val EXIT_BOTTOM = 4
     }
 
-    // TODO: remove with the lungeType parameter of lunge() when WilyFinalBoss no longer passes it (077j)
-    enum class LungeType { SIMPLE }
 
     override var on = true
 
@@ -390,7 +388,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
      */
     fun lunge(
         target: Vector2,
-        lungeType: LungeType = LungeType.SIMPLE,
         floorY: Float? = null,
         speed: Float = if (services.gameState.hardMode) LUNGE_SPEED_HARD else LUNGE_SPEED,
         lashSpeed: Float = 0f
@@ -403,7 +400,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         lashing = false
         stabSpeed = 0f
         stabsFloor = stabReachesFloor(floorY)
-        GameLogger.debug(TAG, "lunge(): type=$lungeType, target=$target, stabsFloor=$stabsFloor")
+        GameLogger.debug(TAG, "lunge(): target=$target, stabsFloor=$stabsFloor")
 
         if (stabsFloor) floorContactY = floorY!!
         stabTarget(
@@ -679,7 +676,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         for (i in 0 until jointEntities.size) breakup.addPart(
             sprite = jointEntities[i].sprites[WilyCapsuleTentacleJoint.TAG],
             center = jointPositions[i],
-            claw = false,
+            isClaw = false,
             step = i,
             hullShare = if (clawStays) 1f - i.toFloat() / clawIndex else 1f
         )
@@ -687,7 +684,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         breakup.addPart(
             sprite = claw.sprites[WilyCapsuleTentacleScissor.TAG],
             center = jointPositions[clawIndex],
-            claw = true,
+            isClaw = true,
             step = clawIndex,
             hullShare = if (clawStays) 0f else 1f
         )

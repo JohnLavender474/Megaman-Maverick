@@ -232,7 +232,7 @@ class WilyPlaneBody(services: MegaServices) : MegaGameEntity(services), IBodyEnt
             damagers.add(damager)
             debugShapes.add { damager.drawingColor = Color.RED; damager }
 
-            if (!boxes[i].shielded) continue
+            if (!boxes[i].hasShield) continue
             val shield = Fixture(body, FixtureType.SHIELD, GameRectangle())
             shield.attachedToBody = false
             body.addFixture(shield)
@@ -245,7 +245,7 @@ class WilyPlaneBody(services: MegaServices) : MegaGameEntity(services), IBodyEnt
             for (i in 0 until boxes.size) {
                 val box = boxes[i]
                 placeBox(damagers[i], box.minX, box.maxX, box.minY, box.maxY)
-                if (box.shielded) placeBox(shields[shieldIndex++], box.minX, box.maxX, box.minY, box.maxY)
+                if (box.hasShield) placeBox(shields[shieldIndex++], box.minX, box.maxX, box.minY, box.maxY)
             }
         }
 

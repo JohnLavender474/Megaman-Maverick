@@ -35,9 +35,9 @@ object WilyMechLobs {
     private const val LEFT_WALL_X = WilyMechFistMotion.NEAR_WALL_X
 
     /** The first orb of a pair lands on Mega Man, the second one on the other side of the room. */
-    fun pairX(playerX: Float, second: Boolean): Float {
+    fun pairX(playerX: Float, isSecondOrb: Boolean): Float {
         val aimed = playerX.coerceIn(MIN_X, MAX_X)
-        if (!second) return aimed
+        if (!isSecondOrb) return aimed
         val mirrored = 2f * MIDDLE_X - aimed
         return when {
             abs(mirrored - aimed) >= PAIR_MIN_DISTANCE -> mirrored
@@ -50,7 +50,7 @@ object WilyMechLobs {
     fun walkX(fromLeft: Boolean) = if (fromLeft) LEFT_WALL_X + WALK_START_X else RIGHT_WALL_X - WALK_START_X
 
     /** The center x of an orb of [radius] at the left or the right wall. */
-    fun wallX(left: Boolean, radius: Float) = if (left) LEFT_WALL_X + radius else RIGHT_WALL_X - radius
+    fun wallX(atLeftWall: Boolean, radius: Float) = if (atLeftWall) LEFT_WALL_X + radius else RIGHT_WALL_X - radius
 
     /** The height at which the orbs meet the walls: that of Mega Man at the shot, as far as the arc can go. */
     fun wallY(playerY: Float) = playerY.coerceIn(WALL_MIN_Y, WALL_MAX_Y)
@@ -61,11 +61,11 @@ object WilyMechLobs {
     /** The x of an orb of [radius] that would be at [x] if there were no walls: they reflect it. */
     fun reflectedX(x: Float, radius: Float): Float {
         val min = wallX(
-            left = true,
+            atLeftWall = true,
             radius = radius
         )
         val max = wallX(
-            left = false,
+            atLeftWall = false,
             radius = radius
         )
         return when {

@@ -99,15 +99,15 @@ class WilyFlightArrow(services: MegaServices) : MegaGameEntity(services), ISprit
     }
 
     /**
-     * An arrow from [tailX] to [endX] (the head tip, or the stop center when [stop]) on the row [y] (game px). The
-     * length is cut to whole pieces.
+     * An arrow from [tailX] to [endX] (the head tip, or the stop center when [endsAtStop]) on the row [y] (game px).
+     * The length is cut to whole pieces.
      */
-    fun showLine(tailX: Float, endX: Float, y: Float, stop: Boolean) {
+    fun showLine(tailX: Float, endX: Float, y: Float, endsAtStop: Boolean) {
         mode = Mode.LINE
         this.tailX = tailX
         pointsLeft = endX < tailX
         pieceCount = (abs(endX - tailX) / PIECE_WIDTH).toInt().coerceAtMost(MAX_PIECES)
-        endsAtStop = stop
+        this.endsAtStop = endsAtStop
         center.set(endX, y)
     }
 

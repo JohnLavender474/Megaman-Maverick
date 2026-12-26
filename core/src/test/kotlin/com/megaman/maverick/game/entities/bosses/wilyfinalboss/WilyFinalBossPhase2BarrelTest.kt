@@ -61,9 +61,9 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
         rig.tick()
     }
 
-    fun barrel(right: Boolean) = rig.barrels().single { !it.bottom && it.right == right }
+    fun barrel(right: Boolean) = rig.barrels().single { !it.isBottomBarrel && it.isRightBarrel == right }
 
-    fun point(barrel: WilyCapsuleBarrel) = if (barrel.right) RIGHT_BARREL_POINT else LEFT_BARREL_POINT
+    fun point(barrel: WilyCapsuleBarrel) = if (barrel.isRightBarrel) RIGHT_BARREL_POINT else LEFT_BARREL_POINT
 
     /** One buster shot at the middle of [barrel], after its hit pause: it must touch one of the barrel's shields. */
     fun shoot(barrel: WilyCapsuleBarrel) {
@@ -303,7 +303,7 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
             rig.untilPhaseStarts() shouldBe true
             val barrels = rig.barrels()
             barrels shouldHaveSize 2
-            for (barrel in barrels) withClue("right=${barrel.right}") {
+            for (barrel in barrels) withClue("right=${barrel.isRightBarrel}") {
                 barrel.broken shouldBe false
                 barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH
                 fixturesOf(barrel, FixtureType.SHIELD).shouldNotBeEmpty()

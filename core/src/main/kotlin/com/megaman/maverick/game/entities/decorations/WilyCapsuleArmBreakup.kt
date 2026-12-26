@@ -182,14 +182,14 @@ class WilyCapsuleArmBreakup(services: MegaServices) : MegaGameEntity(services), 
      * @param step the place of the part in its arm, 0 at the hull.
      * @param hullShare how much of the hull's move the part follows until it bursts, 0 to 1.
      */
-    fun addPart(sprite: GameSprite, center: Vector2, claw: Boolean, step: Int, hullShare: Float) {
+    fun addPart(sprite: GameSprite, center: Vector2, isClaw: Boolean, step: Int, hullShare: Float) {
         val part = parts.add()
         part.wasDrawn = sprite.texture != null
         if (part.wasDrawn) part.region.setRegion(sprite)
         part.width = sprite.width
         part.height = sprite.height
         part.rotation = sprite.rotation
-        part.isClaw = claw
+        part.isClaw = isClaw
         part.burstTime = step * STEP_TIME
         part.hullShare = hullShare
         part.restCenter.set(center)

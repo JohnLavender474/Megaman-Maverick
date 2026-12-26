@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
+import com.badlogic.gdx.math.Interpolation
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleBarrel
@@ -106,14 +107,15 @@ object WilyMechStandUp {
     private const val REACTOR_GLOW_DUR = 0.85f
 
     /** The capsule's way across from where phase 2 ended to the dock, 0 to 1, eased in and out. */
-    fun driftXRatio(time: Float) = eased((time / DRIFT_X_DUR).coerceIn(0f, 1f))
+    fun driftXRatio(time: Float) = Interpolation.smooth.apply((time / DRIFT_X_DUR).coerceIn(0f, 1f))
 
     /** The capsule's way up or down to the dock, as [driftXRatio]. */
-    fun driftYRatio(time: Float) = eased(((time - DRIFT_Y_START) / (DRIFT_DUR - DRIFT_Y_START)).coerceIn(0f, 1f))
+    fun driftYRatio(time: Float) =
+        Interpolation.smooth.apply(((time - DRIFT_Y_START) / (DRIFT_DUR - DRIFT_Y_START)).coerceIn(0f, 1f))
 
     /** The jaw plate's way from the mech, where it hangs open, to its shut place on the capsule, 0 to 1. */
     fun plateUpRatio(time: Float) =
-        eased(((time - PLATE_UP_START) / (PLATE_SHUT_TIME - PLATE_UP_START)).coerceIn(0f, 1f))
+        Interpolation.smooth.apply(((time - PLATE_UP_START) / (PLATE_SHUT_TIME - PLATE_UP_START)).coerceIn(0f, 1f))
 
     fun plateShut(time: Float) = time >= PLATE_SHUT_TIME
 
@@ -178,7 +180,7 @@ object WilyMechStandUp {
             time < SMASH_FALL_START -> out.set(restX, restY).lerp(
                 SMASH_X,
                 SMASH_HOVER_Y,
-                eased((time - SMASH_START) / SMASH_RISE_DUR)
+                Interpolation.smooth.apply((time - SMASH_START) / SMASH_RISE_DUR)
             )
 
             time < FLOOR_HIT_TIME -> out.set(
@@ -194,7 +196,7 @@ object WilyMechStandUp {
             time < SMASH_WALL_FALL_START -> out.set(SMASH_X, SMASH_FLOOR_Y).lerp(
                 SMASH_WALL_X,
                 SMASH_WALL_HOVER_Y,
-                eased((time - FLOOR_LIFT_TIME) / SMASH_HOP_DUR)
+                Interpolation.smooth.apply((time - FLOOR_LIFT_TIME) / SMASH_HOP_DUR)
             )
 
             time < WALL_STEP_HIT_TIME -> out.set(
@@ -210,15 +212,13 @@ object WilyMechStandUp {
             else -> out.set(SMASH_WALL_X, SMASH_FLOOR_Y).lerp(
                 restX,
                 restY,
-                eased((time - WALL_STEP_LIFT_TIME) / SMASH_RETURN_DUR)
+                Interpolation.smooth.apply((time - WALL_STEP_LIFT_TIME) / SMASH_RETURN_DUR)
             )
         }
         return if (time < WALL_STEP_LIFT_TIME) WilyMechFistPose.DOWN else WilyMechFistPose.SIDE
     }
 
     private fun Vector2.lerp(toX: Float, toY: Float, ratio: Float) = set(x + (toX - x) * ratio, y + (toY - y) * ratio)
-
-    private fun eased(ratio: Float) = ratio * ratio * (3f - 2f * ratio)
 
     private fun fallY(fromY: Float, ratio: Float) = fromY + (SMASH_FLOOR_Y - fromY) * ratio * ratio
 

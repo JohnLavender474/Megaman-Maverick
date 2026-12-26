@@ -10,7 +10,7 @@ class WilyShipFlightFxTest : DescribeSpec({
     var x = 0f
 
     fun WilyShipFlightFx.fly(ticks: Int, flying: Boolean = true) = repeat(ticks) {
-        update(STEP, flying, x = ++x, y = 50f, flipX = true, tilt = false)
+        update(STEP, flying, x = ++x, y = 50f, flipX = true, inTiltPose = false)
     }
 
     describe("afterimages") {

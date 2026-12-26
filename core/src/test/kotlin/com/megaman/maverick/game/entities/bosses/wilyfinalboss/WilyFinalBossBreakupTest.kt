@@ -100,7 +100,7 @@ class WilyFinalBossBreakupTest : DescribeSpec({
             damagers shouldContainExactlyInAnyOrder boxes.map { it.toBox(centerX, centerY) }
         }
         withClue("$label shields") {
-            shields shouldContainExactlyInAnyOrder boxes.filter { it.shielded }.map { it.toBox(centerX, centerY) }
+            shields shouldContainExactlyInAnyOrder boxes.filter { it.hasShield }.map { it.toBox(centerX, centerY) }
         }
         withClue("$label hull box center x is the body center x") {
             centerX shouldBe (body.getCenter(Vector2()).x plusOrMinus PX)

@@ -21,7 +21,7 @@ class WilyShipFxGhost {
         internal set
     var flipX = false
         internal set
-    var tilt = false
+    var inTiltPose = false
         internal set
     internal var age = Float.MAX_VALUE
 }
@@ -95,7 +95,7 @@ class WilyShipFlightFx {
     }
 
     /** @param x the world position of the ship draw center, where a new afterimage stays. */
-    fun update(delta: Float, flying: Boolean, x: Float, y: Float, flipX: Boolean, tilt: Boolean) {
+    fun update(delta: Float, flying: Boolean, x: Float, y: Float, flipX: Boolean, inTiltPose: Boolean) {
         this.flying = flying
         clock = (clock + delta) % (LOOP_FRAMES * FRAME_DUR)
         boom.age += delta
@@ -108,7 +108,7 @@ class WilyShipFlightFx {
         spawnClock += delta
         if (spawnClock < AFTERIMAGE_DELAY) return
         spawnClock -= AFTERIMAGE_DELAY
-        place(afterimages[nextAfterimage], x, y, flipX, tilt)
+        place(afterimages[nextAfterimage], x, y, flipX, inTiltPose)
         nextAfterimage = (nextAfterimage + 1) % AFTERIMAGE_COUNT
     }
 
@@ -118,7 +118,7 @@ class WilyShipFlightFx {
         ghost.x = x
         ghost.y = y
         ghost.flipX = flipX
-        ghost.tilt = inTiltPose
+        ghost.inTiltPose = inTiltPose
         ghost.age = 0f
     }
 }

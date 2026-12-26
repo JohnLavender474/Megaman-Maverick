@@ -172,12 +172,12 @@ class WilyCapsuleSlingshot {
      * Aims a snap of the hull at [hullCenter] at a point on the other side of [room], for Mega Man in [megamanBounds].
      * It picks among the points whose shot does not touch him and whose line leaves him a way out: at random one of
      * those whose line meets him, else the one that passes nearest; once in [ANY_POINT_ODDS] any of them, so that one
-     * line does not come again and again while he stays. A [fake] uses the other claw and half the strain; the snap
-     * after it passes the fake's point as [avoid], and takes it only when no other fits. Nothing moves the aim after
-     * that.
+     * line does not come again and again while he stays. A fake ([isFakeSnap]) uses the other claw and half the
+     * strain; the snap after it passes the fake's point as [avoid], and takes it only when no other fits. Nothing
+     * moves the aim after that.
      *
-     * Returns false, and leaves the last aim, when no point fits him where he is now and the hull still [waits] for him
-     * to go; else every point fits.
+     * Returns false, and leaves the last aim, when no point fits him where he is now and the hull still waits for him
+     * to go ([hullWaits]); else every point fits.
      */
     fun aim(
         hullCenter: Vector2,
@@ -185,9 +185,9 @@ class WilyCapsuleSlingshot {
         room: GameRectangle,
         bottomBarrel: Boolean,
         random: GameRandom,
-        fake: Boolean,
+        isFakeSnap: Boolean,
         avoid: WilyCapsuleSlingshotPoint?,
-        waits: Boolean
+        hullWaits: Boolean
     ): Boolean {
         val tile = ConstVals.PPM.toFloat()
         hull.set(hullCenter).sub(room.getX(), room.getY()).scl(1f / tile)
@@ -203,7 +203,7 @@ class WilyCapsuleSlingshot {
             megaman.setX(ROOM_WIDTH - megaman.getMaxX())
         }
         val shotClearance = if (megaman.getY() < ON_FLOOR_MAX_Y) SHOT_CLEARANCE_ON_FLOOR else SHOT_CLEARANCE
-        val anchorX = if (fake) Phase2ConstVals.TENTACLE_OFFSET_X else -Phase2ConstVals.TENTACLE_OFFSET_X
+        val anchorX = if (isFakeSnap) Phase2ConstVals.TENTACLE_OFFSET_X else -Phase2ConstVals.TENTACLE_OFFSET_X
         for (i in 0 until POINTS.size) {
             planLine(point = POINTS[i], bottomBarrel = bottomBarrel, strainRatio = 1f)
             val flightLongEnough = POINTS[i] != avoid && lineStrain.dst(lineStop) >= MIN_FLIGHT
@@ -211,7 +211,7 @@ class WilyCapsuleSlingshot {
             val shotLeavesSpace = shotGap(anchorX = anchorX, point = POINTS[i]) >= shotClearance &&
                 (!bottomBarrel || fitsUnderBottomBarrel(stepOut = STAB_WAY_OUT)) &&
                 (gap >= PASSING_GAP || !stopsDrop(POINTS[i]))
-            gaps[i] = if (shotLeavesSpace || !waits) gap else Float.NaN
+            gaps[i] = if (shotLeavesSpace || !hullWaits) gap else Float.NaN
         }
         val picked = pick(random)
         if (picked == NO_POINT) return avoid != null && aim(
@@ -220,17 +220,17 @@ class WilyCapsuleSlingshot {
             room = room,
             bottomBarrel = bottomBarrel,
             random = random,
-            fake = fake,
+            isFakeSnap = isFakeSnap,
             avoid = null,
-            waits = waits
+            hullWaits = hullWaits
         )
 
         point = POINTS[picked]
-        leftClaw = roomMirrored == fake
+        leftClaw = roomMirrored == isFakeSnap
         planLine(
             point = point,
             bottomBarrel = bottomBarrel,
-            strainRatio = if (fake) FAKE_STRAIN_RATIO else 1f
+            strainRatio = if (isFakeSnap) FAKE_STRAIN_RATIO else 1f
         )
         plantDirection.set(if (roomMirrored) -point.directionX else point.directionX, point.directionY)
         toRoom(x = point.x, y = point.y, roomMirrored = roomMirrored, room = room, out = plant)

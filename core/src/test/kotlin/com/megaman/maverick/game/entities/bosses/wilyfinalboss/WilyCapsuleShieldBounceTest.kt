@@ -137,7 +137,9 @@ class WilyCapsuleShieldBounceTest : DescribeSpec({
             val flights = flyLanes(weapon, BARREL_LANES)
             flights.ends.filterValues { it != end } shouldBe emptyMap()
             withClue("a shot touches several shield boxes at once") { flights.mostAtOnce shouldBeGreaterThan 1 }
-            for (barrel in rig.barrels().filter { !it.bottom }) withClue("${barrel.mount} lost health once in its hit pause") {
+            for (barrel in rig.barrels().filter { !it.isBottomBarrel }) withClue(
+                "${barrel.mount} lost health once in its hit pause"
+            ) {
                 WilyCapsuleBarrel.MAX_HEALTH - barrel.health shouldBeInRange 5..6
             }
         }

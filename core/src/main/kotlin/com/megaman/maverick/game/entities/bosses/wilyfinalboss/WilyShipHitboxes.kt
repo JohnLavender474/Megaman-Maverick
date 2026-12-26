@@ -107,7 +107,7 @@ object WilyShipHitboxes {
         maxX = maxX,
         minY = minY,
         maxY = maxY,
-        shielded = false
+        hasShield = false
     )
 
     private fun shielded(minX: Int, maxX: Int, minY: Int, maxY: Int) = WilyShipBreakupBox(
@@ -115,6 +115,6 @@ object WilyShipHitboxes {
         maxX = maxX,
         minY = minY,
         maxY = maxY,
-        shielded = true
+        hasShield = true
     )
 }

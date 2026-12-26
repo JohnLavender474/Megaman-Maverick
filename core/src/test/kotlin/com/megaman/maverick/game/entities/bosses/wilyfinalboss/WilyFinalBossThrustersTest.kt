@@ -175,7 +175,7 @@ class WilyFinalBossThrustersTest : DescribeSpec({
     fun checkBoxes(fixtures: FixturesRead, pose: Array<WilyShipBreakupBox>) {
         val expected = pose.flatMap { box ->
             val size = "${(box.maxX - box.minX) * NES / T}x${(box.maxY - box.minY) * NES / T}"
-            if (box.shielded) listOf("DAMAGER $size", "SHIELD $size") else listOf("DAMAGER $size")
+            if (box.hasShield) listOf("DAMAGER $size", "SHIELD $size") else listOf("DAMAGER $size")
         }
         val boxes = fixtures.boxes.filter { it.startsWith("DAMAGER") || it.startsWith("SHIELD") }
         boxes shouldContainExactlyInAnyOrder expected

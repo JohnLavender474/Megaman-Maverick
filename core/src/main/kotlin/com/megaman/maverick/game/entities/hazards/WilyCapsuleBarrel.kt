@@ -84,7 +84,7 @@ import com.megaman.maverick.game.world.body.setReceiver
  * whole barrel's shields bounce shots (an axe and a moon scythe cut through, a charged shot bursts) and cost it health,
  * docked or in the sortie, with the jaw plate open or closed; the open plate hangs over a docked bottom
  * barrel and bounces the shots at it. A broken stub has no shield, and the damagers, whole or
- * stub, hurt on contact ([WilyFinalBoss.capsuleBarrelDamagersOn]). In the stand-up they take hits, blink and break in
+ * stub, hurt on contact ([WilyFinalBoss.capsuleBarrelFixturesOn]). In the stand-up they take hits, blink and break in
  * the same way (owner, 2026-12-24), and a barrel that breaks there stays broken into the fight, where its broken time
  * then runs. A break in phase 3 only changes Wily's face ([WilyFinalBoss.onCapsuleBarrelBroken]).
  *
@@ -182,9 +182,9 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
 
     var mount = WilyCapsuleBarrelMount.LEFT
         private set
-    val right: Boolean
+    val isRightBarrel: Boolean
         get() = mount == WilyCapsuleBarrelMount.RIGHT
-    val bottom: Boolean
+    val isBottomBarrel: Boolean
         get() = mount == WilyCapsuleBarrelMount.BOTTOM
     var health = MAX_HEALTH
         private set
@@ -445,13 +445,13 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
 
     /**
      * Fits the shields and the damagers to the whole barrel, or the damagers to the stub once it is broken. The shields
-     * work in phase 2 and on the docked phase 3 capsule ([WilyFinalBoss.capsuleBarrelShieldsOn]), the damagers too
-     * ([WilyFinalBoss.capsuleBarrelDamagersOn]).
+     * work in phase 2 and on the docked phase 3 capsule, the damagers too
+     * ([WilyFinalBoss.capsuleBarrelFixturesOn]).
      */
     private fun placeFixtures() {
         val owner = owner
-        val damagersOn = owner?.capsuleBarrelDamagersOn() == true
-        val shieldsOn = owner?.capsuleBarrelShieldsOn() == true && !broken
+        val damagersOn = owner?.capsuleBarrelFixturesOn() == true
+        val shieldsOn = damagersOn && !broken
         val count = WilyCapsuleHitShapes.barrelBoxCount(
             mount = mount,
             broken = broken
@@ -568,11 +568,11 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         val center = owner.capsuleBarrelDrawCenter(mount = mount, out = GameObjectPools.fetch(Vector2::class))
         val px = ConstVals.GAME_PX_PER_NES_PX.toFloat()
         val cell = WilyCapsuleHitShapes.BARREL_CELL_SIZE * px
-        if (!bottom) {
+        if (!isBottomBarrel) {
             sprite.mountShown = false
-            val rightIntact = right && key == INTACT
+            val rightIntact = isRightBarrel && key == INTACT
             sprite.setRegion(sideRegions[if (rightIntact) INTACT_RIGHT else key])
-            sprite.setFlip(right && !rightIntact, false)
+            sprite.setFlip(isRightBarrel && !rightIntact, false)
             sprite.setSize(cell, cell)
             sprite.setPosition(center.x - cell / 2f, center.y - cell / 2f)
             return
@@ -599,7 +599,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
     }
 
     private fun placeDebris(sprite: GameSprite) {
-        val frames = if (bottom) bottomDebris else sideDebris
+        val frames = if (isBottomBarrel) bottomDebris else sideDebris
         val frame = (timeSinceBreak / DEBRIS_FRAME_DUR).toInt()
         val owner = owner
         if (owner == null) {
@@ -613,7 +613,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         }
         sprite.hidden = false
         sprite.setRegion(frames[frame])
-        sprite.setFlip(right, false)
+        sprite.setFlip(isRightBarrel, false)
         val size = frames[frame].regionHeight * ConstVals.GAME_PX_PER_NES_PX.toFloat()
         sprite.setSize(size, size)
         val center = owner.capsuleBarrelDrawCenter(mount = mount, out = GameObjectPools.fetch(Vector2::class))

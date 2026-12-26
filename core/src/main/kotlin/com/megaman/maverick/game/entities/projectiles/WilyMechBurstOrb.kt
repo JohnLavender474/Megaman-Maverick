@@ -583,11 +583,11 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services), I
         val px = ConstVals.GAME_PX_PER_NES_PX
         val center = body.getCenter()
         val left = room.getX() + px * WilyMechLobs.wallX(
-            left = true,
+            atLeftWall = true,
             radius = kind.radius
         )
         val right = room.getX() + px * WilyMechLobs.wallX(
-            left = false,
+            atLeftWall = false,
             radius = kind.radius
         )
         return out.set(center.x.coerceIn(left, right), center.y.coerceAtLeast(floorY + kind.radius * px))

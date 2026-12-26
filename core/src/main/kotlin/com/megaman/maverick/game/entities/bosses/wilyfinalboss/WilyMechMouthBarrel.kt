@@ -72,7 +72,7 @@ class WilyMechMouthBarrel {
     private var extension = 0f
     private var timeSinceShot = COOL_DUR
 
-    val shown: Boolean
+    val isShown: Boolean
         get() = extension > 0f
 
     val isLocked: Boolean

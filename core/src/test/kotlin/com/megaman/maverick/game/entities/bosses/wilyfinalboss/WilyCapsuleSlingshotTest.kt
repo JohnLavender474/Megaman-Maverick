@@ -49,9 +49,9 @@ private fun aimed(
         room = ROOM,
         bottomBarrel = bottomBarrel,
         random = random,
-        fake = fake,
+        isFakeSnap = fake,
         avoid = avoid,
-        waits = waits
+        hullWaits = waits
     )
     return if (aims) slingshot else null
 }

@@ -115,7 +115,7 @@ class WilyMechMouthOrbs(
         private const val WALL_INTERVAL_HARD = 1.2f
     }
 
-    var active = false
+    var patternIsRunning = false
         private set
     var pattern = WilyMechMouthPattern.AIMED_FAN
         private set
@@ -133,7 +133,7 @@ class WilyMechMouthOrbs(
 
     /** @param sweepsFromLeft where a sweep or a walk starts: away from Mega Man, so that he sees it come. */
     fun start(pattern: WilyMechMouthPattern, hardMode: Boolean, sweepsFromLeft: Boolean) {
-        active = true
+        patternIsRunning = true
         this.pattern = pattern
         firesHardVersion = hardMode
         sweepSign = if (sweepsFromLeft) 1f else -1f
@@ -163,7 +163,7 @@ class WilyMechMouthOrbs(
     }
 
     fun stop() {
-        active = false
+        patternIsRunning = false
     }
 
     /** Seconds that the plate must stay open for the pattern that was started. */
@@ -171,7 +171,7 @@ class WilyMechMouthOrbs(
 
     /** Returns true when at least one orb was shot. */
     fun update(delta: Float): Boolean {
-        if (!active) return false
+        if (!patternIsRunning) return false
         clock += delta
         var firesNow = false
         while (shotsFired < shotCount() && clock >= shotTime(shotsFired)) {
@@ -183,7 +183,8 @@ class WilyMechMouthOrbs(
     }
 
     /** True with no pattern set, and once the pattern's last orb left [delay] seconds ago. */
-    fun spent(delay: Float) = !active || (shotsFired >= shotCount() && clock - shotTime(shotsFired - 1) >= delay)
+    fun spent(delay: Float) = !patternIsRunning ||
+        (shotsFired >= shotCount() && clock - shotTime(shotsFired - 1) >= delay)
 
     /**
      * True while the mouth glow is that of an electric orb: from its warm-up to the end of its recoil, also when the next
@@ -197,7 +198,7 @@ class WilyMechMouthOrbs(
 
     /** The time of the mouth glow ([WilyVolleyWarmUp]); it stays bright through a sweep and the train of a walk. */
     fun warmUpTime(): Float {
-        if (!active) return WilyVolleyWarmUp.NONE
+        if (!patternIsRunning) return WilyVolleyWarmUp.NONE
         if (shotsFired < shotCount()) {
             val inStream = pattern == WilyMechMouthPattern.SWEEP ||
                 (pattern == WilyMechMouthPattern.LOB_WALK && shotsFired < floorShotCount())

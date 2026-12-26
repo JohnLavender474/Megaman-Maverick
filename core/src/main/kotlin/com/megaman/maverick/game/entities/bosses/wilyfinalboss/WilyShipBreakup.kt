@@ -139,14 +139,14 @@ class WilyShipFlameAnchor(val stage: Int, val x: Int, val y: Int)
 
 /**
  * A hitbox of the breaking hull or of the whole ship ([WilyShipHitboxes]), in art px from the hull frame center: x from
- * [minX] to [maxX], y (up) from [minY] to [maxY]. Each box is a damager; a [shielded] box is a shield too.
+ * [minX] to [maxX], y (up) from [minY] to [maxY]. Each box is a damager; a [hasShield] box is a shield too.
  */
 class WilyShipBreakupBox(
     val minX: Int,
     val maxX: Int,
     val minY: Int,
     val maxY: Int,
-    val shielded: Boolean
+    val hasShield: Boolean
 )
 
 /**
@@ -391,13 +391,13 @@ object WilyShipBreakup {
     /** The right pod has lost its thruster from this stage on, so its thruster flame is hidden. */
     const val RIGHT_THRUSTER_LOST_STAGE = 3
 
-    private val BODY = WilyShipBreakupBox(-64, 64, -44, 20, shielded = false)
-    private val THRUSTER_LEFT = WilyShipBreakupBox(-80, -48, -40, 8, shielded = true)
-    private val THRUSTER_RIGHT = WilyShipBreakupBox(48, 80, -40, 8, shielded = true)
-    private val THRUSTER_RIGHT_TORN = WilyShipBreakupBox(48, 80, -31, 8, shielded = true)
-    private val WING_LEFT = WilyShipBreakupBox(-120, -72, -20, 4, shielded = true)
-    private val WING_RIGHT = WilyShipBreakupBox(72, 120, -20, 4, shielded = true)
-    private val WING_RIGHT_NO_TIP = WilyShipBreakupBox(72, 103, -20, 4, shielded = true)
+    private val BODY = WilyShipBreakupBox(-64, 64, -44, 20, hasShield = false)
+    private val THRUSTER_LEFT = WilyShipBreakupBox(-80, -48, -40, 8, hasShield = true)
+    private val THRUSTER_RIGHT = WilyShipBreakupBox(48, 80, -40, 8, hasShield = true)
+    private val THRUSTER_RIGHT_TORN = WilyShipBreakupBox(48, 80, -31, 8, hasShield = true)
+    private val WING_LEFT = WilyShipBreakupBox(-120, -72, -20, 4, hasShield = true)
+    private val WING_RIGHT = WilyShipBreakupBox(72, 120, -20, 4, hasShield = true)
+    private val WING_RIGHT_NO_TIP = WilyShipBreakupBox(72, 103, -20, 4, hasShield = true)
 
     /**
      * The hitboxes of stage n (0 to [LAST_STAGE]) are entry n: the hover boxes, each cut to the opaque art of the
@@ -413,10 +413,10 @@ object WilyShipBreakup {
 
     /** The hitboxes of the wreck, in art px from the wreck frame center: no left wing, only the right wing's stub. */
     val WRECK_BOXES = gdxArrayOf(
-        WilyShipBreakupBox(-64, 64, -36, 28, shielded = false),
-        WilyShipBreakupBox(-80, -48, -32, 16, shielded = true),
-        WilyShipBreakupBox(48, 80, -32, 14, shielded = true),
-        WilyShipBreakupBox(80, 104, -26, -6, shielded = true)
+        WilyShipBreakupBox(-64, 64, -36, 28, hasShield = false),
+        WilyShipBreakupBox(-80, -48, -32, 16, hasShield = true),
+        WilyShipBreakupBox(48, 80, -32, 14, hasShield = true),
+        WilyShipBreakupBox(80, 104, -26, -6, hasShield = true)
     )
 
     /** The most boxes of any stage or the wreck. */
