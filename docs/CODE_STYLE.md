@@ -102,9 +102,10 @@ them.
   Kotlin function or constructor gets two or more arguments, name each argument and put each on its own line. A call
   with one argument needs no name. Kotlin cannot name the arguments of a Java method (for example LibGDX
   `Vector2.set(x, y)` or `OrderedMap.put(key, value)`) or of a lambda, so those calls stay positional.
-  Two more kinds of call may stay positional on one line (owner, 2026-12-24, PR #615): a Kotlin standard library
-  function, such as `maxOf(a, b)`, and a read of `Properties`, such as `get(key, Type::class)` or
-  `getOrDefault(key, default, Type::class)`.
+  Three more kinds of call may stay positional on one line: a Kotlin standard library function, such as
+  `maxOf(a, b)`, and a read of `Properties`, such as `get(key, Type::class)` or
+  `getOrDefault(key, default, Type::class)` (owner, 2026-12-24, PR #615); and a `GameLogger` call, such as
+  `GameLogger.error(TAG, message, e)` (owner, 2026-12-26, PR #597).
 
   ```kotlin
   spawnShot(
@@ -203,7 +204,8 @@ them.
 
 - **Class-level properties go together at the top** (owner, 2026-12-15, PR #535). Declare all properties of a class
   (`val`, `var`, and lambdas held in a field) in one group above its functions, after the companion object and the
-  `init` blocks. Do not put a new property next to the function that uses it.
+  `init` blocks. Do not put a new property next to the function that uses it. A property that an `init` block reads
+  goes above that `init`, because Kotlin needs it initialized first (owner, 2026-12-26, PR #597).
 
   ```kotlin
   class WorldSystem(...) {
