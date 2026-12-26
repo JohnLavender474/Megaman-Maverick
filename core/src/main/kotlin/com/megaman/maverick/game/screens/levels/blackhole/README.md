@@ -16,7 +16,7 @@ sequenceDiagram
     S->>F: take(player)
     alt taken
         S->>H: ON_TAKEN: the hole fades out
-        F->>F: AWAY, at the next update SHAFT for a lone player, then ARRIVING
+        F->>F: AWAY, at the next update SHAFT for a lone player, then RETURNED, then ARRIVING
     else refused
         Note over H: the hole asks again while the player stays in the core
     end
@@ -54,6 +54,9 @@ stay. `take` runs inside the event delivery, so a turn or a gate of the same fra
 - A return to another room sends `SET_TO_ROOM_NO_TRANS`. `GauntletMaster` then ends its wave, as when the player walks
   out; a checkpoint in the gauntlet's own room keeps the wave.
 - The hole that took a player closes, so it does not take the same player again at the return.
-- `BlackHoleShaftView` covers the world for one more frame than the shaft lasts, because the camera reaches the
-  checkpoint only at the end of the frame of the return.
+- At the end of the shaft the players return to the checkpoint first, and the tear opens later. In between
+  (`RETURNED`) the world runs, `BlackHoleShaftView` still covers it, and the players stay held. A block that left the
+  view during the play before the fall is gone, and it spawns only when the view is back at the checkpoint, so a search
+  for free space in the frame of the return would miss it. The wait ends with the first world step after the
+  spawners saw the view at the checkpoint, in most cases 2 frames after the return. Do not replace it by a time.
 - A map needs no property for this. Each Starkner black hole can take a player.

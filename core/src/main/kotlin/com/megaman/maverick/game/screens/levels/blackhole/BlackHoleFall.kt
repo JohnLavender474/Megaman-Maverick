@@ -45,6 +45,7 @@ class BlackHoleFall(
     private val dropSpots: WarpSpotTest,
     private val playerMovesHeld: () -> Boolean,
     private val takeRefused: () -> Boolean,
+    private val worldSteps: () -> Int,
     private val returnToCheckpoint: () -> Unit,
     private val checkpointProps: (PlayerSlot) -> Properties
 ) : Updatable, Resettable {
@@ -58,7 +59,7 @@ class BlackHoleFall(
         private val HELD_GROUPS = arrayOf(MegaLockGroup.MOVEMENT, MegaLockGroup.BEHAVIORS, MegaLockGroup.DAMAGE)
     }
 
-    private enum class FallPhase { NONE, AWAY, SHAFT, ARRIVING }
+    private enum class FallPhase { NONE, AWAY, SHAFT, RETURNED, ARRIVING }
 
     val shaftTime: Float
         get() = shaftTimer.time
@@ -72,6 +73,7 @@ class BlackHoleFall(
     val hasFallingPlayer: Boolean
         get() = players.any { phaseOf(it) != FallPhase.NONE }
 
+    private var stepBeforeSpawns: Int? = null
     private val shaftTimer = Timer(FALL_TIME)
     private val players = services.players
     private val phases = Array(players.capacity) { FallPhase.NONE }
@@ -103,15 +105,14 @@ class BlackHoleFall(
         return true
     }
 
-    /** [coversWorld] stays true in the frame in which the shaft ends: the camera reaches the checkpoint at its end. */
     override fun update(delta: Float) {
-        coversWorld = inShaft
         if (inShaft) {
             shaftTimer.update(delta)
             if (shaftTimer.isFinished()) endShaft()
             return
         }
 
+        if (coversWorld) updateCover()
         players.forEach { player ->
             if (phaseOf(player) == FallPhase.NONE) return@forEach
             if (!player.existenceState.liveAfterUpdate) {
@@ -123,6 +124,7 @@ class BlackHoleFall(
             holdBody(player)
             when (phaseOf(player)) {
                 FallPhase.AWAY -> updateAway(player)
+                FallPhase.RETURNED -> if (!coversWorld) dropAtCheckpoint(player)
                 FallPhase.ARRIVING -> updateArrival(player)
                 FallPhase.SHAFT, FallPhase.NONE -> {}
             }
@@ -133,7 +135,18 @@ class BlackHoleFall(
         players.forEach { if (phaseOf(it) != FallPhase.NONE) release(it) }
         inShaft = false
         coversWorld = false
+        stepBeforeSpawns = null
         shaftTimer.reset()
+    }
+
+    /**
+     * The view reaches the checkpoint at the end of the frame of the return. The next update runs before the spawners see
+     * that view, so the first world step after it holds the blocks that were culled during the fall.
+     */
+    private fun updateCover() {
+        val step = stepBeforeSpawns
+        if (step == null) stepBeforeSpawns = worldSteps()
+        else if (worldSteps() != step) coversWorld = false
     }
 
     private fun phaseOf(player: IPlayer) = phases[player.slot.index]
@@ -211,18 +224,32 @@ class BlackHoleFall(
     private fun endShaft() {
         GameLogger.debug(TAG, "endShaft()")
         inShaft = false
+        stepBeforeSpawns = null
         returnToCheckpoint()
         players.forEach {
             if (phaseOf(it) != FallPhase.SHAFT) return@forEach
             standUp(it)
             val spawn = checkpointProps(it.slot).get(ConstKeys.BOUNDS, GameRectangle::class)!!
-            arrive(
+            place(
                 player = it,
                 x = spawn.getX() + spawn.getWidth() / 2f,
-                y = spawn.getY() + it.body.getHeight() / 2f,
-                staysInView = false
+                y = spawn.getY() + it.body.getHeight() / 2f
+            )
+            setPhase(
+                player = it,
+                phase = FallPhase.RETURNED
             )
         }
+    }
+
+    private fun dropAtCheckpoint(player: IPlayer) {
+        val spot = tearCenters[player.slot.index]
+        arrive(
+            player = player,
+            x = spot.x,
+            y = spot.y,
+            staysInView = false
+        )
     }
 
     /** A slide or a crouch at the take leaves the body low: the frozen world does not grow it back. */
@@ -267,6 +294,11 @@ class BlackHoleFall(
     }
 
     /** The tear reads its place at the next engine update, so each player has an own center. */
+    private fun place(player: IPlayer, x: Float, y: Float) {
+        player.body.setCenter(tearCenters[player.slot.index].set(x, y))
+        player.body.restartStep()
+    }
+
     private fun arrive(player: IPlayer, x: Float, y: Float, staysInView: Boolean) {
         val up = GameObjectPools.fetch(Vector2::class).setToDirection(services.gravity.direction)
         var height = 0f
@@ -286,15 +318,25 @@ class BlackHoleFall(
             if (!nextSpotIsFree || nextSpotIsOutOfView) break
             height += DROP_HEIGHT_STEP
         }
-        val tearCenter = tearCenters[player.slot.index].set(x, y).mulAdd(up, height * ConstVals.PPM)
-        GameLogger.debug(TAG, "arrive(): player=$player, tearCenter=$tearCenter, height=$height")
-        player.body.setCenter(tearCenter)
-        player.body.restartStep()
+        openTear(
+            player = player,
+            x = x + up.x * height * ConstVals.PPM,
+            y = y + up.y * height * ConstVals.PPM
+        )
+    }
+
+    private fun openTear(player: IPlayer, x: Float, y: Float) {
+        GameLogger.debug(TAG, "openTear(): player=$player, x=$x, y=$y")
+        place(
+            player = player,
+            x = x,
+            y = y
+        )
         setPhase(
             player = player,
             phase = FallPhase.ARRIVING
         )
-        MegaEntityFactory.fetch(BlackHoleTear::class)!!.spawn(props(ConstKeys.POSITION pairTo tearCenter))
+        MegaEntityFactory.fetch(BlackHoleTear::class)!!.spawn(props(ConstKeys.POSITION pairTo tearCenters[player.slot.index]))
         services.audio.playSound(
             key = SoundAsset.STARKNER_TWINKLE_APPEAR_SOUND,
             loop = false

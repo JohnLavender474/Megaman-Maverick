@@ -418,6 +418,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
                 fights.active || !endLevelEventHandler.finished || slotRespawnRule == SlotRespawnRule.AT_SPAWN ||
                     (viewEdges != null && game.players.any { viewEdges.isHeld(it) })
             },
+            worldSteps = { game.getSystem(WorldSystem::class)!!.stepSerial },
             returnToCheckpoint = ::returnToCheckpoint,
             checkpointProps = ::slotRespawnProps
         )
@@ -982,7 +983,8 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
 
         playerStatsHandler.update(delta)
 
-        if (!game.clock.paused && (blackHoleFall.inShaft || endLevelEventHandler.finished)) blackHoleFall.update(delta)
+        if (!game.clock.paused && (blackHoleFall.coversWorld || endLevelEventHandler.finished))
+            blackHoleFall.update(delta)
         val worldRuns = !blackHoleFall.inShaft
 
         if (!game.clock.paused && worldRuns) {
