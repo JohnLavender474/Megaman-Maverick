@@ -2,16 +2,26 @@ package com.megaman.maverick.game.entities.enemies
 
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
+import com.maverick.game.engine.audio.AudioComponent
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.body
+import com.maverick.game.engine.events.Event
+import com.maverick.game.engine.locks.LocksComponent
+import com.maverick.game.engine.points.PointsComponent
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.decorations.FallingPiece
 import com.megaman.maverick.game.entities.hazards.SpikeTooth
+import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
+import com.megaman.maverick.game.entities.projectiles.Fireball
+import com.megaman.maverick.game.entities.projectiles.MagmaWave
+import com.megaman.maverick.game.entities.state.WeaponWindupComponent
+import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.state.Performance
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.isSensing
@@ -409,6 +419,140 @@ class SpikeCopterTest : DescribeSpec({
             rig.ticksUntil(1.5f) { teeth().isEmpty() } shouldBe true
             withClue("the shot keeps going right") { (shot.body.physics.velocity.x > 0f) shouldBe true }
             rig.liveOf<FallingPiece>(FallingPiece.TAG).count { it.key.startsWith(SpikeTooth.TAG) } shouldBe 12
+        }
+    }
+
+    describe("a single SpikeTooth") {
+        fun floor() {
+            rig.block(
+                x = -30f,
+                y = 0f,
+                width = 90f,
+                height = 1f
+            )
+            rig.placePlayer(
+                x = 40f,
+                y = 1f
+            )
+        }
+
+        fun landedTooth(): SpikeTooth {
+            val tooth = MegaEntityFactory.fetch(SpikeTooth::class)!!
+            tooth.spawn(
+                props(
+                    ConstKeys.POSITION pairTo Vector2(0f, 3f * MET_PPM),
+                    ConstKeys.CULL_OUT_OF_BOUNDS pairTo false
+                )
+            ) shouldBe true
+            rig.engine.update(0f)
+            rig.ticksUntil(2f) { tooth.body.isSensing(BodySense.FEET_ON_GROUND) } shouldBe true
+            return tooth
+        }
+
+        fun fireball(owner: Any, direction: Float) {
+            val shot = MegaEntityFactory.fetch(Fireball::class)!!
+            shot.spawn(
+                props(
+                    ConstKeys.OWNER pairTo owner,
+                    ConstKeys.POSITION pairTo Vector2(-3f * MET_PPM, 1.25f * MET_PPM),
+                    ConstKeys.TRAJECTORY pairTo Vector2(direction * MegamanValues.BULLET_VEL * MET_PPM, 0f)
+                )
+            ) shouldBe true
+        }
+
+        fun shards() = rig.liveOf<FallingPiece>(FallingPiece.TAG).count { it.key.startsWith(SpikeTooth.TAG) }
+
+        it("stays when it damages the player") {
+            floor()
+            val tooth = landedTooth()
+            rig.placePlayer(
+                x = -0.5f,
+                y = 1f
+            )
+            rig.player.addComponent(rig.player.damageRecovery)
+            rig.player.addComponent(LocksComponent(MegaLockGroup.entries.size))
+            rig.player.addComponent(WeaponWindupComponent())
+            rig.player.addComponent(AudioComponent())
+            rig.engine.updateSystemMembershipsFor(rig.player)
+            val health = rig.player.getComponent(PointsComponent::class)!!.getPoints(ConstKeys.HEALTH)
+            val before = health.current
+            rig.ticks(1f)
+            withClue("the tooth damaged the player") { (health.current < before) shouldBe true }
+            withClue("the tooth is still there") { teeth().contains(tooth) shouldBe true }
+            shards() shouldBe 0
+        }
+
+        it("is shattered by a special weapon shot of the player, which is not a Bullet") {
+            floor()
+            landedTooth()
+            fireball(
+                owner = rig.player,
+                direction = 1f
+            )
+            rig.ticksUntil(1.5f) { teeth().isEmpty() } shouldBe true
+            shards() shouldBe 3
+        }
+
+        it("is not shattered by a Bullet of the player") {
+            floor()
+            val tooth = landedTooth()
+            rig.bullet(
+                x = -3f,
+                y = 1.25f
+            )
+            rig.ticks(1.5f)
+            teeth().contains(tooth) shouldBe true
+            shards() shouldBe 0
+        }
+
+        it("is not shattered by a shot of an enemy") {
+            floor()
+            val tooth = landedTooth()
+            fireball(
+                owner = copter(
+                    centerX = -10f * MET_PPM,
+                    centerY = 8f * MET_PPM
+                ),
+                direction = 1f
+            )
+            rig.ticks(1.5f)
+            teeth().contains(tooth) shouldBe true
+            shards() shouldBe 0
+        }
+
+        it("lets a MagmaWave through its shield with no disintegration") {
+            floor()
+            val tooth = landedTooth()
+            val wave = MegaEntityFactory.fetch(MagmaWave::class)!!
+            wave.spawn(
+                props(
+                    ConstKeys.OWNER pairTo rig.player,
+                    ConstKeys.POSITION pairTo Vector2(-1f * MET_PPM, 1f * MET_PPM),
+                    ConstKeys.TRAJECTORY pairTo Vector2(MET_PPM, 0f),
+                    ConstKeys.DIRECTION pairTo Direction.UP,
+                    ConstKeys.FACING pairTo Facing.RIGHT
+                )
+            ) shouldBe true
+            var passed = false
+            rig.ticksUntil(2f) {
+                passed = wave.body.getCenter().x > tooth.body.getCenter().x + 8f
+                passed || wave.disintegrating
+            }
+            withClue("the wave went past the tooth") { passed shouldBe true }
+            wave.disintegrating shouldBe false
+        }
+
+        for (type in arrayOf(EventType.LEVEL_RESET, EventType.BEGIN_ROOM_TRANS, EventType.GATE_INIT_OPENING)) {
+            it("is culled on $type") {
+                floor()
+                val tooth = landedTooth()
+                rig.ticks(0.1f)
+                teeth().contains(tooth) shouldBe true
+                rig.services.events.submitEvent(Event(type, props()))
+                rig.services.events.run()
+                rig.ticks(0.1f)
+                teeth().contains(tooth) shouldBe false
+            }
         }
     }
 })
