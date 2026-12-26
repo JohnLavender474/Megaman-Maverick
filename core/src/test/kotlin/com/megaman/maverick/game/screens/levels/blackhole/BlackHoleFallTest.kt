@@ -2,6 +2,7 @@ package com.megaman.maverick.game.screens.levels.blackhole
 
 import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
+import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.math.Vector3
 import com.maverick.game.engine.GameEngine
@@ -71,6 +72,8 @@ private class FallRig(playerCount: Int = 1) {
     var takeRefused = false
     var returns = 0
     var worldSteps = true
+    var outletSpot: Vector2? = null
+    val takenAt = mutableListOf<Vector2>()
     private var steps = 0
     val viewCenter = Vector3(200f, 40f, 0f)
     val fall: BlackHoleFall
@@ -124,9 +127,21 @@ private class FallRig(playerCount: Int = 1) {
                         height = SIZE
                     )
                 )
+            },
+            closestOutlet = { point ->
+                takenAt.add(Vector2(point))
+                outletSpot?.let { outletAt(it) }
             }
         )
     }
+
+    private fun outletAt(center: Vector2) = BlackHoleOutlet(
+        checkpoint = RectangleMapObject(),
+        bounds = GameRectangle().setSize(
+            width = 3f * PPM,
+            height = 2f * PPM
+        ).setCenter(center)
+    )
 
     fun block(x: Float, y: Float) {
         val body = Body(
@@ -420,6 +435,60 @@ class BlackHoleFallTest : DescribeSpec({
             rig.fall.take(rig.first) shouldBe true
             rig.update(0f)
             rig.fall.shaftTime shouldBe 0f
+        }
+    }
+
+    describe("an outlet") {
+        it("opens the tear at its center, also under a low ceiling, and holds the player there until then") {
+            val rig = FallRig()
+            val spot = Vector2(450f, FLOOR_TOP + HEIGHT / 2f + 4f)
+            rig.outletSpot = spot
+            rig.block(
+                x = 0f,
+                y = FLOOR_TOP + HEIGHT + 0.25f * PPM
+            )
+            rig.takeIntoShaft(rig.first)
+            while (rig.fall.inShaft) rig.update(STEP)
+            rig.first.body.getCenter() shouldBe spot
+            rig.fall.coversWorld shouldBe true
+            rig.tears() shouldBe emptyList()
+
+            rig.runToTear()
+            rig.tears() shouldBe listOf(spot)
+            rig.first.body.getCenter() shouldBe spot
+        }
+
+        it("does not raise the tear in free space") {
+            val rig = FallRig()
+            val spot = Vector2(450f, 300f)
+            rig.outletSpot = spot
+            rig.takeIntoShaft(rig.first)
+            rig.runToTear()
+
+            rig.tears() shouldBe listOf(spot)
+        }
+
+        it("is one for both players, from the place where the lowest slot was taken, with the slot offset") {
+            val rig = FallRig(playerCount = 2)
+            rig.outletSpot = Vector2(450f, 100f)
+            rig.fall.take(rig.second!!)
+            rig.run(1f)
+            val firstTakenAt = Vector2(rig.first.body.getCenter())
+            rig.takeIntoShaft(rig.first)
+            rig.runToTear()
+
+            rig.takenAt shouldBe listOf(firstTakenAt)
+            rig.tears() shouldBe listOf(Vector2(450f, 100f), Vector2(450f + PPM, 100f))
+        }
+
+        it("does not change the place next to the partner in the away form") {
+            val rig = FallRig(playerCount = 2)
+            rig.outletSpot = Vector2(450f, 100f)
+            rig.fall.take(rig.second!!)
+            rig.run(BlackHoleFall.FALL_TIME + 2f * STEP)
+
+            rig.takenAt shouldBe emptyList()
+            rig.tears().single().x shouldBe (200f + PPM plusOrMinus 0.01f)
         }
     }
 

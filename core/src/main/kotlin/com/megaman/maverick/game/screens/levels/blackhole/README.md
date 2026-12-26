@@ -29,7 +29,7 @@ of the view holds a player, for a frozen player, and in PvP. The core then only 
 
 | Form | When | The world | The return |
 |---|---|---|---|
-| Shaft | No other human player is in the stage | Frozen: the screen updates no entity and draws `BlackHoleShaftView` in its place | At the current checkpoint |
+| Shaft | No other human player is in the stage | Frozen: the screen updates no entity and draws `BlackHoleShaftView` in its place | At the outlet of the current checkpoint, or over the checkpoint when it has none |
 | Away | Another human player is in the stage (co-op) | Runs on for the partner; the player is hidden and held | Next to the partner, as `SlotRespawn` places a player |
 
 Both take `FALL_TIME`. When the partner of an away player dies or falls too, the shaft starts for all.
@@ -43,6 +43,8 @@ stay. `take` runs inside the event delivery, so a turn or a gate of the same fra
 | Type | Job |
 |---|---|
 | `BlackHoleFall` | The phases of each player, the locks, the place of the tear |
+| `BlackHoleOutlets` | The outlets of the map, and the one that is closest to a point for a checkpoint |
+| `BlackHoleOutletsLayerBuilder` (`screens/levels/tiled/layers/`) | Reads and checks the outlets of the Tiled map |
 | `BlackHoleShaftView` | Draws the shaft from the time of the fall. It changes no player |
 | `BlackHoleTear` (`entities/decorations/`) | The tear that the player drops out of |
 
@@ -59,4 +61,22 @@ stay. `take` runs inside the event delivery, so a turn or a gate of the same fra
   view during the play before the fall is gone, and it spawns only when the view is back at the checkpoint, so a search
   for free space in the frame of the return would miss it. The wait ends with the first world step after the
   spawners saw the view at the checkpoint, in most cases 2 frames after the return. Do not replace it by a time.
-- A map needs no property for this. Each Starkner black hole can take a player.
+- Each Starkner black hole can take a player, with no property in the map.
+
+## Outlets
+
+An outlet marks where the tear of a checkpoint opens. Without one, the tear opens up to `MAX_DROP_HEIGHT` tiles over the
+checkpoint, lower under a ceiling, with no test for hazards, the room edge or a block on the spawn. Place an outlet at
+each checkpoint that a black hole can send a player to.
+
+- An outlet is a rectangle named `BlackHoleOutlet` in the object layer `black_hole_outlets`. It is 96x64 px, the
+  size of the tear, but only its center counts: the player drops out of the center, with no search for free space.
+- Its property `checkpoint` (type `object`) links it to a spawn of the `player` layer in the same room. The level
+  load fails with the object id when the link is missing, is not a player spawn, or is in another room.
+- A checkpoint can have more than one outlet. The outlet closest to the place where the hole took the player wins.
+- The link is to the object, not to its name. Two checkpoints with one name each need their own outlet.
+- All players who fall through the shaft come out of one outlet: that of the lowest slot. The other slots are offset
+  from it as at a checkpoint without `player_2`, so keep 1 more tile free on that side.
+- The return keeps the gravity and the room of the checkpoint, and the view goes to the outlet. A later checkpoint in
+  that view becomes the current one, as in normal play.
+- The away form ignores the outlets.

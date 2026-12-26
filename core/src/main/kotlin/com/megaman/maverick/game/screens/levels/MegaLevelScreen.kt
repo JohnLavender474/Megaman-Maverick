@@ -105,6 +105,8 @@ import com.megaman.maverick.game.screens.levels.camera.isPastCameraEdge
 import com.megaman.maverick.game.screens.levels.camera.PartnerSpot
 import com.megaman.maverick.game.screens.levels.camera.WarpSpotTest
 import com.megaman.maverick.game.screens.levels.blackhole.BlackHoleFall
+import com.megaman.maverick.game.screens.levels.blackhole.BlackHoleOutlet
+import com.megaman.maverick.game.screens.levels.blackhole.BlackHoleOutlets
 import com.megaman.maverick.game.screens.levels.blackhole.BlackHoleShaftView
 import com.megaman.maverick.game.screens.levels.events.BossSpawnEventHandler
 import com.megaman.maverick.game.screens.levels.events.EndLevelEventHandler
@@ -239,6 +241,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
     private var viewEdges: CameraViewEdges? = null
     private var slotRespawn: SlotRespawn? = null
     private lateinit var blackHoleFall: BlackHoleFall
+    private var blackHoleOutlets = BlackHoleOutlets()
     private lateinit var blackHoleShaftView: BlackHoleShaftView
     private var gateRunning = false
     private var playersFocus: PlayersFocus? = null
@@ -420,7 +423,13 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
             },
             worldSteps = { game.getSystem(WorldSystem::class)!!.stepSerial },
             returnToCheckpoint = ::returnToCheckpoint,
-            checkpointProps = ::slotRespawnProps
+            checkpointProps = ::slotRespawnProps,
+            closestOutlet = { point ->
+                blackHoleOutlets.closest(
+                    checkpoint = playerCheckpointMan.currentSpawn!!,
+                    point = point
+                )
+            }
         )
         blackHoleShaftView = BlackHoleShaftView(game.assets)
         val playersFocus = viewEdges?.let { edges ->
@@ -616,6 +625,10 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         @Suppress("UNCHECKED_CAST")
         val scrolls = result.get(ConstKeys.CAMERA_SCROLLS) as Array<CameraScrollSection>?
         cameraScroll.sections = scrolls ?: Array()
+
+        @Suppress("UNCHECKED_CAST")
+        val outlets = result.get(ConstKeys.BLACK_HOLE_OUTLETS) as Array<BlackHoleOutlet>?
+        blackHoleOutlets = BlackHoleOutlets(outlets ?: Array())
 
         game.consumeLaunchRoom()?.let { startAtLaunchRoom(it, playerSpawns, gameRooms) }
 
@@ -1006,7 +1019,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         if (worldRuns) engine.update(delta)
 
         if (!game.clock.paused && worldRuns) {
-            playerCheckpointMan.run()
+            if (!blackHoleFall.coversWorld) playerCheckpointMan.run()
 
             backgrounds.forEach { it.update(delta) }
             game.cameraController.update(delta)

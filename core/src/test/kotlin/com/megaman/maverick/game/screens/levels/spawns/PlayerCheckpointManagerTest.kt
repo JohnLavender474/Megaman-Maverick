@@ -68,6 +68,21 @@ class PlayerCheckpointManagerTest : DescribeSpec({
         }
     }
 
+    describe("currentSpawn") {
+        it("is the map object itself, not another one with the same name") {
+            val first = spawn("9b", 0f)
+            val second = spawn("9b", 2000f)
+            val camera = camera(farAway)
+            val manager = PlayerCheckpointManager(camera)
+            manager.set(spawns(first, second))
+            (manager.currentSpawn === first) shouldBe true
+
+            camera.position.set(2000f, 0f, 0f)
+            manager.run()
+            (manager.currentSpawn === second) shouldBe true
+        }
+    }
+
     describe("run") {
         it("changes the current spawn when the camera overlaps a remaining spawn") {
             val camera = camera(farAway)

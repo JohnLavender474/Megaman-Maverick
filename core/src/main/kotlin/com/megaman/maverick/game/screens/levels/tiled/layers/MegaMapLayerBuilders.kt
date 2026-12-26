@@ -35,6 +35,7 @@ class MegaMapLayerBuilders(private val mapLayerParams: MegaMapLayerBuildersParam
         ConstKeys.GAME_ROOMS pairTo { GameRoomsLayerBuilder() },
         ConstKeys.CAMERA_SECTIONS pairTo { CameraSectionsLayerBuilder() },
         ConstKeys.PLAYER pairTo { PlayerLayerBuilder() },
+        ConstKeys.BLACK_HOLE_OUTLETS pairTo { BlackHoleOutletsLayerBuilder() },
         ConstKeys.ENEMIES pairTo { SpawnersLayerBuilder(mapLayerParams) },
         ConstKeys.BLOCKS pairTo { SpawnersLayerBuilder(mapLayerParams) },
         ConstKeys.ITEMS pairTo { SpawnersLayerBuilder(mapLayerParams) },

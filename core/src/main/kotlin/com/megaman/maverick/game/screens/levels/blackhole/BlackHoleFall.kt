@@ -37,7 +37,9 @@ import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.players.MegaPlayer
 import com.megaman.maverick.game.screens.levels.camera.PartnerSpot
 import com.megaman.maverick.game.screens.levels.camera.WarpSpotTest
+import com.megaman.maverick.game.screens.levels.spawns.slotSpawnProps
 import com.megaman.maverick.game.utils.GameObjectPools
+import com.megaman.maverick.game.utils.extensions.getCenter
 
 class BlackHoleFall(
     private val services: MegaServices,
@@ -47,7 +49,8 @@ class BlackHoleFall(
     private val takeRefused: () -> Boolean,
     private val worldSteps: () -> Int,
     private val returnToCheckpoint: () -> Unit,
-    private val checkpointProps: (PlayerSlot) -> Properties
+    private val checkpointProps: (PlayerSlot) -> Properties,
+    private val closestOutlet: (Vector2) -> BlackHoleOutlet?
 ) : Updatable, Resettable {
 
     companion object {
@@ -74,6 +77,7 @@ class BlackHoleFall(
         get() = players.any { phaseOf(it) != FallPhase.NONE }
 
     private var stepBeforeSpawns: Int? = null
+    private var outlet: BlackHoleOutlet? = null
     private val shaftTimer = Timer(FALL_TIME)
     private val players = services.players
     private val phases = Array(players.capacity) { FallPhase.NONE }
@@ -81,6 +85,7 @@ class BlackHoleFall(
     private val looks = Array(players.capacity) { GameSprite() }
     private val best = Vector2()
     private val fallback = Vector2()
+    private val takenAt = Array(players.capacity) { Vector2() }
     private val tearCenters = Array(players.capacity) { Vector2() }
 
     fun isAway(player: IPlayer) = phaseOf(player) == FallPhase.AWAY
@@ -124,7 +129,7 @@ class BlackHoleFall(
             holdBody(player)
             when (phaseOf(player)) {
                 FallPhase.AWAY -> updateAway(player)
-                FallPhase.RETURNED -> if (!coversWorld) dropAtCheckpoint(player)
+                FallPhase.RETURNED -> if (!coversWorld) openTearAtReturn(player)
                 FallPhase.ARRIVING -> updateArrival(player)
                 FallPhase.SHAFT, FallPhase.NONE -> {}
             }
@@ -136,6 +141,7 @@ class BlackHoleFall(
         inShaft = false
         coversWorld = false
         stepBeforeSpawns = null
+        outlet = null
         shaftTimer.reset()
     }
 
@@ -169,6 +175,7 @@ class BlackHoleFall(
             player = player,
             phase = FallPhase.AWAY
         )
+        player.body.getCenter(takenAt[player.slot.index])
         val sprites = player.require(SpritesComponent::class).sprites
         looks[player.slot.index].set(sprites[sprites.orderedKeys().first()])
         player.require(WeaponWindupComponent::class).stop()
@@ -226,15 +233,11 @@ class BlackHoleFall(
         inShaft = false
         stepBeforeSpawns = null
         returnToCheckpoint()
+        outlet = outletForAll()
         players.forEach {
             if (phaseOf(it) != FallPhase.SHAFT) return@forEach
             standUp(it)
-            val spawn = checkpointProps(it.slot).get(ConstKeys.BOUNDS, GameRectangle::class)!!
-            place(
-                player = it,
-                x = spawn.getX() + spawn.getWidth() / 2f,
-                y = spawn.getY() + it.body.getHeight() / 2f
-            )
+            placeAtReturn(it)
             setPhase(
                 player = it,
                 phase = FallPhase.RETURNED
@@ -242,8 +245,51 @@ class BlackHoleFall(
         }
     }
 
-    private fun dropAtCheckpoint(player: IPlayer) {
+    private fun outletForAll(): BlackHoleOutlet? {
+        players.forEach { if (phaseOf(it) == FallPhase.SHAFT) return closestOutlet(takenAt[it.slot.index]) }
+        return null
+    }
+
+    private fun placeAtReturn(player: IPlayer) {
+        val outlet = outlet
+        if (outlet == null) {
+            val spawn = checkpointProps(player.slot).get(ConstKeys.BOUNDS, GameRectangle::class)!!
+            place(
+                player = player,
+                x = spawn.getX() + spawn.getWidth() / 2f,
+                y = spawn.getY() + player.body.getHeight() / 2f
+            )
+            return
+        }
+
+        val outletProps = props(
+            ConstKeys.BOUNDS pairTo outlet.bounds,
+            ConstKeys.DIRECTION pairTo services.gravity.direction.name.lowercase()
+        )
+        val center = slotSpawnProps(
+            slot = player.slot,
+            spawnProps = outletProps
+        ).get(ConstKeys.BOUNDS, GameRectangle::class)!!.getCenter()
+        place(
+            player = player,
+            x = center.x,
+            y = center.y
+        )
+    }
+
+    private fun openTearAtReturn(player: IPlayer) {
         val spot = tearCenters[player.slot.index]
+        if (outlet != null) {
+            openTear(
+                player = player,
+                x = spot.x,
+                y = spot.y
+            )
+            return
+        }
+
+        // TODO: with no outlet for the checkpoint, the tear opens up to 3 tiles over it, with no test for hazards, the
+        //  room edge or a block on the spawn; place an outlet there (item 205)
         arrive(
             player = player,
             x = spot.x,
