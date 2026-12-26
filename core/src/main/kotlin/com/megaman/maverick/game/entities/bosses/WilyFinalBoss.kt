@@ -2855,6 +2855,16 @@ class WilyFinalBoss(services: MegaServices) :
                 Vector2(1f, -1f)
             )
         )
+
+        /** Shuts the lane beside the ship that the other two leave open; its own lanes are nearer the beams. */
+        val PELLET_SPREAD_GAP_SWAP = WilyPlasmaVolleyPattern.Spread(
+            gdxArrayOf(
+                Vector2(-0.75f, -1f),
+                Vector2(-0.18f, -1f),
+                Vector2(0.18f, -1f),
+                Vector2(0.75f, -1f)
+            )
+        )
         val PELLET_AIMED_AT_PLAYER = WilyPlasmaVolleyPattern.AimedAtPlayer(gdxArrayOf(-22.5f, 0f, 22.5f))
 
         /**
@@ -2871,19 +2881,19 @@ class WilyFinalBoss(services: MegaServices) :
             WilyLazorVolley(swayDegrees = 67f, pattern = PELLET_SPREAD_1),
             WilyLazorVolley(swayDegrees = 104f, pattern = PELLET_SPREAD_2),
             WilyLazorVolley(swayDegrees = 217f, pattern = PELLET_SPREAD_2),
-            WilyLazorVolley(swayDegrees = 284f, pattern = PELLET_SPREAD_1),
+            WilyLazorVolley(swayDegrees = 284f, pattern = PELLET_SPREAD_GAP_SWAP),
             WilyLazorVolley(swayDegrees = 397f, pattern = PELLET_SPREAD_2),
-            WilyLazorVolley(swayDegrees = 464f, pattern = PELLET_SPREAD_1)
+            WilyLazorVolley(swayDegrees = 464f, pattern = PELLET_SPREAD_GAP_SWAP)
         )
         val LAZOR_VOLLEYS_HARD = gdxArrayOf(
             WilyLazorVolley(swayDegrees = 67f, pattern = PELLET_SPREAD_1),
-            WilyLazorVolley(swayDegrees = 103.5f, pattern = PELLET_SPREAD_1),
+            WilyLazorVolley(swayDegrees = 103.5f, pattern = PELLET_SPREAD_GAP_SWAP),
             WilyLazorVolley(swayDegrees = 209f, pattern = PELLET_SPREAD_2),
             WilyLazorVolley(swayDegrees = 245.5f, pattern = PELLET_SPREAD_1),
-            WilyLazorVolley(swayDegrees = 282f, pattern = PELLET_SPREAD_2),
+            WilyLazorVolley(swayDegrees = 282f, pattern = PELLET_SPREAD_GAP_SWAP),
             WilyLazorVolley(swayDegrees = 389f, pattern = PELLET_SPREAD_2),
             WilyLazorVolley(swayDegrees = 425.5f, pattern = PELLET_SPREAD_1),
-            WilyLazorVolley(swayDegrees = 462f, pattern = PELLET_SPREAD_2)
+            WilyLazorVolley(swayDegrees = 462f, pattern = PELLET_SPREAD_GAP_SWAP)
         )
 
         // The pellet barrage (second bar only): from the top middle, volleys aimed at the player, then a fly-out. Each
