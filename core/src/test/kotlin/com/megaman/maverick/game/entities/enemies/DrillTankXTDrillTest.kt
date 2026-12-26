@@ -1437,6 +1437,44 @@ class DrillTankXTDrillTest : DescribeSpec({
             }
         }
 
+        it("does not shake a block that took the pooled instance of a drilled cell that was culled mid-grind") {
+            val tank = drillableScene(-1)
+            val drilled = MegaGameEntities.getOfId(
+                drillableCellId(
+                    column = -1,
+                    row = 0
+                )
+            ).first() as DrillableBlock
+            var swapped = false
+            var strangerShakes = 0
+            nextLeftBout(
+                sequence = DELTA_SEQUENCES[1],
+                tank = tank
+            ) { f ->
+                if (!swapped && f.time > THRUST_DUR + 0.1f) {
+                    drilled.destroy()
+                    rig.engine.update(0f)
+                    drilled.spawn(
+                        props(
+                            ConstKeys.ID pairTo drillableCellId(
+                                column = -6,
+                                row = 0
+                            ),
+                            ConstKeys.BOUNDS pairTo GameRectangle(
+                                x = -6 * MET_PPM,
+                                y = 0f,
+                                width = MET_PPM,
+                                height = MET_PPM
+                            )
+                        )
+                    ) shouldBe true
+                    swapped = true
+                } else if (swapped && drilled.drawShakeX != 0f) strangerShakes++
+            }
+            swapped.shouldBeTrue()
+            strangerShakes shouldBe 0
+        }
+
         it("keeps the upper cell free of drill pieces: pieces stay in the drilled cell") {
             val tank = drillableScene(-1)
             val sequence = DELTA_SEQUENCES[1]

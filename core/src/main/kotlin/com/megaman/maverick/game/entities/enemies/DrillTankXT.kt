@@ -214,6 +214,7 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
     private var grindFloorY = 0f
     private val grindCracks = Array<WallCrack>()
     private val drilledCells = Array<DrillableBlock>()
+    private val drilledCellCracks = Array<WallCrack>()
     private val seeThroughSprites = Array<GameSprite>()
 
     override fun init(vararg params: Any) {
@@ -271,6 +272,7 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
         isDrillGrinding = false
         grindCracks.clear()
         drilledCells.clear()
+        drilledCellCracks.clear()
 
         FacingUtils.setFacingOf(this)
         movePauseOnSwapFacing.setToEnd()
@@ -325,7 +327,9 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
 
             if (isDrillGrinding) {
                 for (index in 0 until grindCracks.size) grindCracks[index].grow(grindTime())
-                for (index in 0 until drilledCells.size) shakeCell(drilledCells[index])
+                for (index in 0 until drilledCells.size) {
+                    if (isStillDrilled(index)) shakeCell(drilledCells[index])
+                }
             }
             updateDrillCone()
         }
@@ -380,6 +384,7 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
             )
             grindCracks.add(crack)
             drilledCells.add(cell)
+            drilledCellCracks.add(crack)
             shakeCell(cell)
         }
     }
@@ -409,9 +414,14 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
         isDrillGrinding = false
         for (index in 0 until grindCracks.size) grindCracks[index].stopGrowing()
         grindCracks.clear()
-        for (index in 0 until drilledCells.size) drilledCells[index].endDrillBout()
+        for (index in 0 until drilledCells.size) if (isStillDrilled(index)) drilledCells[index].endDrillBout()
         drilledCells.clear()
+        drilledCellCracks.clear()
     }
+
+    // A culled cell is freed to the pool and can spawn again as another cell, so the instance in `drilledCells` is the
+    // drilled cell only while it still holds the crack of the bout.
+    private fun isStillDrilled(index: Int) = drilledCells[index].crack === drilledCellCracks[index]
 
     private fun drilledBlockBroken(): Boolean {
         val block = drilledBlock
