@@ -10,6 +10,7 @@ import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.enums.Size
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.objectSetOf
+import com.maverick.game.engine.common.extensions.setToDirection
 import com.maverick.game.engine.common.interfaces.ISizable
 import com.maverick.game.engine.common.objects.GamePair
 import com.maverick.game.engine.common.objects.Properties
@@ -56,6 +57,7 @@ import com.megaman.maverick.game.entities.shooting
 import com.megaman.maverick.game.entities.state.SandReactionComponent
 import com.megaman.maverick.game.entities.state.sandReaction
 import com.megaman.maverick.game.entities.state.SandReaction
+import com.megaman.maverick.game.entities.utils.GroundProbe
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.players.asPlayer
@@ -92,6 +94,8 @@ abstract class AbstractEnemy(
         const val WEAPON_CHANCE = 50
 
         const val LARGE_ITEM_CHANCE = 25
+
+        private const val SMALLEST_ITEM_HEIGHT = 0.5f
 
         private const val SPAWN_BLINK_INTERVAL = 0.05f
 
@@ -133,6 +137,11 @@ abstract class AbstractEnemy(
     }
     private var dropItemOnDeath = true
     private val deathEffects = ObjectSet<EnemyDeathEffect>()
+    private val dropPlaceProbe = GroundProbe(
+        owner = this,
+        levelState = services.levelState
+    )
+    private val dropPlace = GameRectangle()
     protected var onDamageInflictedTo: ((IDamageableEntity) -> Unit)? = null
 
     private val spawnBlinkTimer = Timer(0f)
@@ -212,10 +221,34 @@ abstract class AbstractEnemy(
 
     protected open fun collectDeathEffects(out: ObjectSet<EnemyDeathEffect>) {
         out.add(EnemyDeathEffect.DISINTEGRATE)
-        // TODO: body senses reset before onDestroy, so the block check never stops a drop; it moves to the item drop
-        //  system (item 048)
-        if (dropItemOnDeath && killer !is ISuppressesEnemyItemDrop && !body.isSensing(BodySense.BODY_TOUCHING_BLOCK))
+        // TODO: the block check moves to the item drop system (item 048)
+        if (dropItemOnDeath && killer !is ISuppressesEnemyItemDrop && !isDropPlaceInsideBlock())
             out.add(EnemyDeathEffect.DROP_ITEM)
+    }
+
+    /**
+     * An item spawns with its feet at the body center. The collision handler lifts it out of a floor only while its top
+     * is above the surface; an item that is wholly inside a block can be moved through the block.
+     */
+    private fun isDropPlaceInsideBlock(): Boolean {
+        val itemFeet = body.getCenter()
+        if (!isInsideBlock(itemFeet)) return false
+
+        val itemTop = GameObjectPools.fetch(Vector2::class)
+            .setToDirection(services.gravity.direction)
+            .scl(SMALLEST_ITEM_HEIGHT * ConstVals.PPM)
+            .add(itemFeet)
+        return isInsideBlock(itemTop)
+    }
+
+    private fun isInsideBlock(point: Vector2): Boolean {
+        dropPlace.set(
+            x = point.x,
+            y = point.y,
+            width = 0f,
+            height = 0f
+        )
+        return dropPlaceProbe.overlapsBlockingSolid(dropPlace)
     }
 
     override fun onSpawn(spawnProps: Properties) {

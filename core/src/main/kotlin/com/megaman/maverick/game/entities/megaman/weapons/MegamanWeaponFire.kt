@@ -14,6 +14,7 @@ import com.maverick.game.engine.common.utils.OrbitUtils
 import com.maverick.game.engine.entities.input
 import com.maverick.game.engine.entities.isAnyBehaviorActive
 import com.maverick.game.engine.entities.isBehaviorActive
+import com.maverick.game.engine.entities.resetBehavior
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.assets.SoundAsset
@@ -418,6 +419,10 @@ internal fun fireAxeSwinger(megaman: Megaman, state: WeaponState, stat: MegaChar
     }
 }
 
+/**
+ * The end of a jump sets the up speed to 0, and the spin blocks the jump in the next behaviors update. So the jump ends
+ * here, before the bounce is set.
+ */
 internal fun fireNeedleSpin(megaman: Megaman, state: WeaponState, stat: MegaChargeStatus) {
     megaman.services.audio.playSound(SoundAsset.WHOOSH_SOUND, loop = false)
     GameLogger.debug(TAG, "fireNeedleSpin()")
@@ -466,6 +471,8 @@ internal fun fireNeedleSpin(megaman: Megaman, state: WeaponState, stat: MegaChar
 
         state.addSpawned(MegaChargeStatus.NOT_CHARGED, needle)
     }
+
+    megaman.resetBehavior(BehaviorType.JUMPING)
 
     val vel = megaman.body.physics.velocity
 

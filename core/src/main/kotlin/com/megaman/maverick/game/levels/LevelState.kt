@@ -44,6 +44,11 @@ class LevelState {
     val currentRoom: RectangleMapObject?
         get() = currentRoomSupplier?.invoke()
 
+    fun resetFloatingPointsCombo() {
+        timeSinceLastFloatingPoints = 0f
+        lastFloatingPointsType = null
+    }
+
     fun getRooms(out: Array<RectangleMapObject>): Array<RectangleMapObject> {
         val rooms = roomsSupplier?.invoke()
         if (rooms != null) out.addAll(rooms)

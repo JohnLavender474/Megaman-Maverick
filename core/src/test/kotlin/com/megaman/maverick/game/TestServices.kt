@@ -13,6 +13,7 @@ import com.maverick.game.engine.common.random.GameRandom
 import com.maverick.game.engine.common.random.SeededRandom
 import com.maverick.game.engine.events.EventsManager
 import com.maverick.game.engine.groups.GroupsSystem
+import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.entities.EntityClassResolver
 import com.megaman.maverick.game.levels.LevelState
@@ -43,7 +44,10 @@ fun testServices(
     gameState: GameState = GameState(),
     players: MegaPlayers = MegaPlayers(),
     gravity: WorldGravity = WorldGravity(players),
-    levelState: LevelState = LevelState().apply { currentLevel = MaverickLevels.TEST_1 },
+    levelState: LevelState = LevelState().apply {
+        currentLevel = MaverickLevels.TEST_1
+        worldContainer = SimpleGridWorldContainer(ConstVals.PPM)
+    },
     clock: GameClock = GameClock(),
     settings: GameSettings = GameSettings().apply { performance = Performance.MEDIUM },
     updatables: OrderedMap<String, Updatable> = OrderedMap(),

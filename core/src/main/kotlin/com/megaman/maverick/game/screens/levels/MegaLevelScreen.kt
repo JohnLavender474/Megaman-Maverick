@@ -546,7 +546,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
 
         game.levelState.coins = 0
         game.levelState.levelPoints = 0
-        game.levelState.timeSinceLastFloatingPoints = 0f
+        game.levelState.resetFloatingPointsCombo()
     }
 
     override fun getLayerBuilders() =
