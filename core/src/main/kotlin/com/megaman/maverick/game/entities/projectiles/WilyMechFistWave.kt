@@ -150,6 +150,7 @@ class WilyMechFistWave(services: MegaServices) : ReactorShockwave(services) {
             if (!bounds.overlaps(other.body.getBounds())) continue
             other.end()
             end()
+            return
         }
     }
 
