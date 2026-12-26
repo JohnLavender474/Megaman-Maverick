@@ -215,12 +215,9 @@ class MetMovementTest : DescribeSpec({
             rig.ticksUntil(2f) { met.key() in DESPERATE_KEYS } shouldBe true
             rig.forgetBullets()
             val x = met.body.getX()
-            var runFrames = 0
-            repeat(180) {
+            repeat(180) { frame ->
                 rig.tick()
-                (met.key() in DESPERATE_KEYS) shouldBe true
-                runFrames = if (met.key() == "NoHelmetRun") runFrames + 1 else 0
-                withClue("consecutive NoHelmetRun frames") { (runFrames <= 1) shouldBe true }
+                withClue("frame $frame") { met.key() shouldBe "NoHelmetStand" }
                 met.facing shouldBe Facing.RIGHT
                 met.body.getX() shouldBe (x plusOrMinus 0.01f)
             }

@@ -143,6 +143,7 @@ class Animation : IAnimation {
 
     override fun reset() {
         elapsedTime = startTime
+        currentIndex = 0
     }
 
     override fun copy() = Animation(this)

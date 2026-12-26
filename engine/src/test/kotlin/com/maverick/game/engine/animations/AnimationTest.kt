@@ -158,6 +158,7 @@ class AnimationTest :
             it("should reset the animation correctly") {
                 animation.update(0.75f)
                 animation.reset()
+                animation.currentIndex shouldBe 0
                 animation.elapsedTime shouldBe 0f
                 animation.isFinished() shouldBe false
             }
