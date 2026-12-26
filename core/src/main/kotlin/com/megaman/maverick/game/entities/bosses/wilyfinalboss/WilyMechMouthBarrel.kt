@@ -75,7 +75,7 @@ class WilyMechMouthBarrel {
     val shown: Boolean
         get() = extension > 0f
 
-    val locked: Boolean
+    val isLocked: Boolean
         get() = extension >= DEPLOY_DUR
 
     /** Rises while [wanted], sinks otherwise; the same steps both ways. */
@@ -100,7 +100,7 @@ class WilyMechMouthBarrel {
      */
     fun dropOn(plateFrame: Int): Int {
         val own = when {
-            !locked -> RISE_DROPS[(extension / RISE_STEP_DUR).toInt().coerceAtMost(RISE_DROPS.size - 1)]
+            !isLocked -> RISE_DROPS[(extension / RISE_STEP_DUR).toInt().coerceAtMost(RISE_DROPS.size - 1)]
             else -> RECOIL_DROPS.getOrElse((timeSinceShot / RECOIL_STEP_DUR).toInt()) { 0 }
         }
         return own + WilyMechJawPlate.dropOf(plateFrame) - WilyMechJawPlate.dropOf(WilyMechJawPlate.OPEN_FRAME)
@@ -108,7 +108,7 @@ class WilyMechMouthBarrel {
 
     /** The frame for the [warmUpTime] of the mouth glow ([WilyVolleyWarmUp]; `NONE` in a freeze and at the defeat). */
     fun frame(warmUpTime: Float) = when {
-        !locked -> MOVING_FRAME
+        !isLocked -> MOVING_FRAME
         timeSinceShot < FLASH_DUR -> FLASH_FRAME
         warmUpTime >= 0f && warmUpTime < WilyVolleyWarmUp.LEAD ->
             if (warmUpTime >= WilyVolleyWarmUp.LEAD / 2f) HOT_FRAME else CHARGE_FRAME
@@ -118,7 +118,7 @@ class WilyMechMouthBarrel {
     }
 
     fun flameSlot(flameFrame: Int) = when {
-        !locked -> MOVING_FRAME
+        !isLocked -> MOVING_FRAME
         flameFrame < 0 -> LOCKED_FRAME
         timeSinceShot < FLASH_DUR -> FLASH_FRAME
         flameFrame >= 5 -> HOT_FRAME
@@ -127,7 +127,7 @@ class WilyMechMouthBarrel {
 
     /** The frame for the light of the cube printer ([WilyMechCubePrinter.glow]; 0 in a freeze and at the defeat). */
     fun printFrame(glow: Float) = when {
-        !locked -> MOVING_FRAME
+        !isLocked -> MOVING_FRAME
         glow <= 0f -> LOCKED_FRAME
         glow < 0.5f -> CHARGE_FRAME
         else -> HOT_FRAME

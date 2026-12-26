@@ -129,13 +129,13 @@ object WilyMechFistFlame {
     )
 
     /**
-     * The boxes of a side, down or dive fist in [pose] for the fist of [side]: the red jet ([red]), or the blue glow,
-     * which [flares]. A dive fist shows its glow only in a hold, so it has no calm one.
+     * The boxes of a side, down or dive fist in [pose] for the fist of [side]: the red jet ([isRed]), or the blue glow,
+     * long while it [isFlaring]. A dive fist shows its glow only in a hold, so it has no calm one.
      */
-    fun boxes(pose: WilyMechFistPose, red: Boolean, flares: Boolean, side: WilyMechSide): Array<WilyMechFistBox> {
+    fun boxes(pose: WilyMechFistPose, isRed: Boolean, isFlaring: Boolean, side: WilyMechSide): Array<WilyMechFistBox> {
         val boxes = when {
-            red -> RED
-            flares -> FLARE
+            isRed -> RED
+            isFlaring -> FLARE
             else -> CALM
         }
         return boxes.of(

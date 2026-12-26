@@ -67,6 +67,11 @@ class WilyMechJawPlate {
         const val SPARK_INTERVAL = 2f
         const val SPARK_INTERVAL_LEVEL_2 = 0.8f
 
+        const val TELL_DUR = 0.3f
+        const val DROP_FRAME_DUR = 0.08f
+        const val DROP_DUR = (OPEN_FRAME - FIRST_DROP_FRAME) * DROP_FRAME_DUR
+        const val CLOSE_DUR = 0.4f
+
         /** How far each frame of the plate has dropped, in art px: the spark rides on the crack. */
         private val FRAME_DROPS = intArrayOf(0, 0, 4, 14, 28, 45, 44)
 
@@ -79,12 +84,6 @@ class WilyMechJawPlate {
             val frame = ((time % interval) / SPARK_FRAME_DUR).toInt()
             return if (frame < SPARK_FRAMES) frame else -1
         }
-
-        const val TELL_DUR = 0.3f
-        const val DROP_FRAME_DUR = 0.08f
-        const val DROP_DUR = (OPEN_FRAME - FIRST_DROP_FRAME) * DROP_FRAME_DUR
-
-        const val CLOSE_DUR = 0.4f
     }
 
     var phase = WilyMechJawPlatePhase.CLOSED

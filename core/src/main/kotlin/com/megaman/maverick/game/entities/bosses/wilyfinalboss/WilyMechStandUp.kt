@@ -88,7 +88,8 @@ object WilyMechStandUp {
     const val SMASH_WALL_X = WilyMechFistMotion.SLAM_MIN_X
     const val SMASH_HOVER_Y = 44f
     const val SMASH_WALL_HOVER_Y = 118f
-    const val SMASH_FLOOR_Y = 208f + WilyMechFistMotion.STUCK_DEPTH - WilyMechFistMotion.FIST_LONG / 2f
+    const val SMASH_FLOOR_Y = WilyMechFistMotion.FLOOR_Y + WilyMechFistMotion.STUCK_DEPTH -
+        WilyMechFistMotion.FIST_LONG / 2f
 
     /** The center of a down fist whose knuckles are at the platform's top (art y 112). */
     private const val SMASH_PLATFORM_Y = 112f - WilyMechFistMotion.FIST_LONG / 2f
@@ -101,6 +102,8 @@ object WilyMechStandUp {
 
     /** The start of the fists' power-on beat ([WilyMechFistPowerOn]): it ends, and the fists are live, at [END]. */
     const val FIST_POWER_ON_TIME = END - WilyMechFistPowerOn.STAND_UP_DUR
+
+    private const val REACTOR_GLOW_DUR = 0.85f
 
     /** The capsule's way across from where phase 2 ended to the dock, 0 to 1, eased in and out. */
     fun driftXRatio(time: Float) = eased((time / DRIFT_X_DUR).coerceIn(0f, 1f))
@@ -151,8 +154,6 @@ object WilyMechStandUp {
             else -> 0f
         }
     }
-
-    private const val REACTOR_GLOW_DUR = 0.85f
 
     fun reactorLit(glowTime: Float) = glowTime >= 0.3f && glowTime < 0.725f
 

@@ -4,6 +4,8 @@ import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.utils.Array
+import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.updatables.UpdatablesSystem
@@ -13,6 +15,7 @@ import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.lights.LightConsumer
 import com.megaman.maverick.game.utils.extensions.getCenter
+import com.megaman.maverick.game.utils.extensions.requireRegion
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -48,8 +51,11 @@ class HangarBackground(game: MegamanMaverickGame, o: RectangleMapObject) : Backg
         private const val ART_HEIGHT = 224
 
         private fun sheet(game: MegamanMaverickGame) = game.assets
-            .get(TextureAsset.BACKGROUNDS_10.source, com.badlogic.gdx.graphics.g2d.TextureAtlas::class.java)
-            .findRegion(REGION)
+            .getTextureAtlas(TextureAsset.BACKGROUNDS_10.source)
+            .requireRegion(
+                name = REGION,
+                tag = "HangarBackground"
+            )
 
         private fun quadrant(sheet: TextureRegion, level: Int) =
             TextureRegion(sheet, (level % 2) * ART_WIDTH, (level / 2) * ART_HEIGHT, ART_WIDTH, ART_HEIGHT)
@@ -61,8 +67,12 @@ class HangarBackground(game: MegamanMaverickGame, o: RectangleMapObject) : Backg
     private val lightKey = o.properties.get(ConstKeys.KEY, -1, Int::class.javaObjectType)
     private val left = o.rectangle.x
     private val top = o.rectangle.y + o.rectangle.height
-    private val lit = (1..HangarLights.LEVELS).map { quadrant(sheet(game), it) }
+    private val lit = Array<TextureRegion>()
     private val lights = HangarLights()
+
+    init {
+        for (level in 1..HangarLights.LEVELS) lit.add(quadrant(sheet(game), level))
+    }
 
     private val addLight = LightConsumer { keys, center, radius, radiance ->
         if (keys.contains(lightKey)) lights.add(center.x, center.y, radius.toFloat(), radiance.toInt())
@@ -70,11 +80,20 @@ class HangarBackground(game: MegamanMaverickGame, o: RectangleMapObject) : Backg
 
     override fun update(delta: Float) {
         super.update(delta)
-        // The light stays as it is while the world stands still, for example in a health refill.
-        if (game.engine.systems.any { it is UpdatablesSystem && !it.on }) return
+        if (worldStandsStill()) return
         lights.begin()
         game.services.lights.forEachLight(addLight)
         lights.end(delta)
+    }
+
+    /** For example in a health refill: the light stays as it is. */
+    private fun worldStandsStill(): Boolean {
+        val systems = game.engine.systems
+        for (i in 0 until systems.size) {
+            val system = systems[i]
+            if (system is UpdatablesSystem && !system.on) return true
+        }
+        return false
     }
 
     override fun reset() {
@@ -82,11 +101,10 @@ class HangarBackground(game: MegamanMaverickGame, o: RectangleMapObject) : Backg
         lights.clear()
     }
 
+    /** `super.draw` leaves the drawer on this background's camera, moved by the shake times the parallax. */
     override fun draw(drawer: Batch) {
         super.draw(drawer)
         if (lights.size == 0) return
-
-        // super.draw leaves the drawer on this background's camera, moved by the shake times the parallax.
         val camera = viewport.camera.position
         val shift = if (doMove.invoke()) cameraDrawOffset else Vector2.Zero
         val gameCamera = game.gameCamera.position

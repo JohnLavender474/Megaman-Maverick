@@ -70,9 +70,9 @@ open class ReactorShockwave(services: MegaServices) : AbstractProjectile(service
         private set
 
     override fun init(vararg params: Any) {
-        super.init()
         wave = Animation(waveRegion(), 1, 8, FRAME_DUR, loop = true)
         dissipate = Animation(dissipateRegion(), 1, DISSIPATE_FRAMES, DISSIPATE_FRAME_DUR, loop = false)
+        super.init()
         addComponent(UpdatablesComponent(update@{ delta ->
             if (dissipating) {
                 dissipate.update(delta)

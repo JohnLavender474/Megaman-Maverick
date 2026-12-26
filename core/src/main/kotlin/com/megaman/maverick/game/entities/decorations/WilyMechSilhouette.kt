@@ -2,6 +2,7 @@ package com.megaman.maverick.game.entities.decorations
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.objects.Properties
@@ -19,6 +20,7 @@ import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechPose
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.utils.extensions.requireRegion
 
 /**
  * The lying mech in the hangar while the player enters the boss room. The boss spawns only after the room transition;
@@ -32,6 +34,8 @@ class WilyMechSilhouette(services: MegaServices) : MegaGameEntity(services), ISp
         private const val SPIKE_LEFT = "spike_left"
         private const val SPIKE_RIGHT = "spike_right"
 
+        private val frames = ObjectMap<String, TextureRegion>()
+
         fun destroyAll() = MegaGameEntities.getOfTag(TAG).toList().forEach { it.destroy() }
     }
 
@@ -40,6 +44,18 @@ class WilyMechSilhouette(services: MegaServices) : MegaGameEntity(services), ISp
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
+        if (frames.isEmpty) {
+            loadLyingFrame(
+                region = WilyMechPose.BODY_LIGHT_REGION,
+                width = WilyMechPose.BODY_CELL_WIDTH,
+                height = WilyMechPose.BODY_CELL_HEIGHT
+            )
+            loadLyingFrame(
+                region = WilyMechPose.SPIKE_LIGHT_REGION,
+                width = WilyMechPose.SPIKE_CELL_WIDTH,
+                height = WilyMechPose.SPIKE_CELL_HEIGHT
+            )
+        }
         super.init()
         addComponent(defineSpritesComponent())
     }
@@ -48,6 +64,14 @@ class WilyMechSilhouette(services: MegaServices) : MegaGameEntity(services), ISp
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
         super.onSpawn(spawnProps)
         room.set(spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!)
+    }
+
+    private fun loadLyingFrame(region: String, width: Int, height: Int) {
+        val strip = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source).requireRegion(
+            name = region,
+            tag = TAG
+        )
+        frames.put(region, TextureRegion(strip, WilyMechPose.LYING_SILHOUETTE_FRAME * width, 0, width, height))
     }
 
     private fun defineSpritesComponent() = SpritesComponentBuilder()
@@ -78,12 +102,9 @@ class WilyMechSilhouette(services: MegaServices) : MegaGameEntity(services), ISp
     ).apply { setFlip(right, false) }
 
     private fun lyingSprite(region: String, value: Int, width: Int, height: Int): GameSprite {
-        val strip = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source).findRegion(region)
-            ?: throw IllegalStateException("Missing region $region")
-        val frame = TextureRegion(strip, WilyMechPose.LYING_SILHOUETTE_FRAME * width, 0, width, height)
-        return GameSprite(frame, DrawingPriority(DrawingSection.BACKGROUND, value)).apply {
-            setSize((width * ConstVals.GAME_PX_PER_NES_PX).toFloat(), (height * ConstVals.GAME_PX_PER_NES_PX).toFloat())
-        }
+        val sprite = GameSprite(frames[region], DrawingPriority(DrawingSection.BACKGROUND, value))
+        sprite.setSize(width * ConstVals.GAME_PX_PER_NES_PX, height * ConstVals.GAME_PX_PER_NES_PX)
+        return sprite
     }
 
     private fun place(sprite: GameSprite, x: Int, y: Int, height: Int) {

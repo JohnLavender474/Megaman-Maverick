@@ -1,7 +1,6 @@
 package com.megaman.maverick.game.entities.decorations
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion
-import com.badlogic.gdx.math.MathUtils
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
@@ -29,6 +28,8 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipDebrisFie
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipPartDef
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.utils.extensions.loadStrip
+import com.megaman.maverick.game.utils.misc.NesPixelGrid
 
 /**
  * Draws the cosmetic parts and effects of the Wily ship's break-up ([field]): the boss and its falling wreck spawn
@@ -59,9 +60,15 @@ class WilyShipDebris(services: MegaServices) : MegaGameEntity(services), ISprite
             val atlas = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source)
             fun load(key: String, count: Int, size: Int) {
                 if (frames.containsKey(key)) return
-                val region = atlas.findRegion(key) ?: throw IllegalStateException("$TAG: missing region $key")
                 val strip = Array<TextureRegion>()
-                for (i in 0 until count) strip.add(TextureRegion(region, i * size, 0, size, size))
+                atlas.loadStrip(
+                    name = key,
+                    tag = TAG,
+                    frames = count,
+                    width = size,
+                    height = size,
+                    out = strip
+                )
                 frames.put(key, strip)
             }
 
@@ -129,9 +136,7 @@ class WilyShipDebris(services: MegaServices) : MegaGameEntity(services), ISprite
         sprite.setSize(size, size)
         sprite.setOriginCenter()
         sprite.rotation = particle.drawRotation
-        sprite.setPosition(onGrid(particle.x) - size / 2f, onGrid(particle.y) - size / 2f)
+        sprite.setPosition(NesPixelGrid.snap(particle.x) - size / 2f, NesPixelGrid.snap(particle.y) - size / 2f)
         sprite.priority.value = if (particle.tumbling) 2 else 3
     }
-
-    private fun onGrid(value: Float) = MathUtils.round(value / PX) * PX
 }

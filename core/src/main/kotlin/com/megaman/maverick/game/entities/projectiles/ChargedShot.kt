@@ -187,12 +187,11 @@ class ChargedShot(services: MegaServices) : AbstractProjectile(services), IAnima
     override fun hitSand(sandFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) =
         explodeAndDie()
 
+    /** A [WilyCapsuleBarrel] took the damage in its own receiver before this; a shot can touch several of its boxes. */
     override fun hitShield(shieldFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
         val shieldEntity = shieldFixture.getEntity()
         if (shieldEntity == owner || (shieldEntity is IOwnable<*> && shieldEntity.owner == owner)) return
 
-        // A barrel took the damage in its own receiver before this call; the shot bursts there instead of bouncing, once
-        // for all the boxes that it touches in one frame
         if (shieldEntity is WilyCapsuleBarrel) {
             if (existenceState == EntityExistenceState.LIVE) explodeAndDie()
             return

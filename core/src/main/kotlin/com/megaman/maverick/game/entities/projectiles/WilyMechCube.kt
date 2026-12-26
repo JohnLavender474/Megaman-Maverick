@@ -50,6 +50,7 @@ import com.megaman.maverick.game.entities.utils.GroundProbe
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.players.rootPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
+import com.megaman.maverick.game.utils.extensions.loadStrip
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
@@ -180,14 +181,39 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (appearFrames.isEmpty) {
-            loadStrip(name = "appear", frames = 4, out = appearFrames)
-            loadStrip(name = "idle", frames = 2, out = idleFrames)
-            loadStrip(
-                name = "launch",
+            val atlas = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source)
+            atlas.loadStrip(
+                name = "${REGION_PREFIX}appear",
+                tag = TAG,
+                frames = 4,
+                width = CELL_SIZE,
+                height = CELL_SIZE,
+                out = appearFrames
+            )
+            atlas.loadStrip(
+                name = "${REGION_PREFIX}idle",
+                tag = TAG,
+                frames = 2,
+                width = CELL_SIZE,
+                height = CELL_SIZE,
+                out = idleFrames
+            )
+            atlas.loadStrip(
+                name = "${REGION_PREFIX}launch",
+                tag = TAG,
                 frames = 6,
+                width = CELL_SIZE,
+                height = CELL_SIZE,
                 out = launchFrames
             )
-            loadStrip(name = "break", frames = 4, out = breakFrames)
+            atlas.loadStrip(
+                name = "${REGION_PREFIX}break",
+                tag = TAG,
+                frames = 4,
+                width = CELL_SIZE,
+                height = CELL_SIZE,
+                out = breakFrames
+            )
             white = services.assets.getTextureAtlas(TextureAsset.COLORS.source).findRegion(WHITE_REGION)!!
         }
         super.init()
@@ -196,13 +222,6 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
             levelState = services.levelState
         )
         addComponent(UpdatablesComponent({ delta -> update(delta) }))
-    }
-
-    private fun loadStrip(name: String, frames: Int, out: Array<TextureRegion>) {
-        val atlas = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source)
-        val strip = atlas.findRegion("$REGION_PREFIX$name")
-            ?: throw IllegalStateException("$TAG: no region $REGION_PREFIX$name in the WilyFinalBoss atlas; repack it")
-        for (i in 0 until frames) out.add(TextureRegion(strip, i * CELL_SIZE, 0, CELL_SIZE, CELL_SIZE))
     }
 
     /**
@@ -508,26 +527,20 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
         body.physics.applyFrictionX = false
         body.physics.applyFrictionY = false
         body.drawingColor = Color.GRAY
-
         val debugShapes = Array<() -> IDrawableShape?>()
         debugShapes.add { body.getBounds() }
-
         val projectile = Fixture(body, FixtureType.PROJECTILE, GameRectangle().setSize(BODY_SIZE * ConstVals.PPM))
         body.addFixture(projectile)
-
         val damager = Fixture(body, FixtureType.DAMAGER, GameRectangle().setSize(BODY_SIZE * ConstVals.PPM))
         damager.drawingColor = Color.RED
         body.addFixture(damager)
         debugShapes.add { if (damager.isActive()) damager else null }
-
         val damageable = Fixture(body, FixtureType.DAMAGEABLE, GameRectangle().setSize(BODY_SIZE * ConstVals.PPM))
         body.addFixture(damageable)
-
         body.preProcess.put(ConstKeys.DEFAULT) { body.forEachFixture { it.setActive(solid) } }
         body.postProcess.put(ConstKeys.DEFAULT) {
             if (state == WilyMechCubeState.FLYING && enteredSolid()) crash()
         }
-
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
         return BodyComponentCreator.create(this, body)
     }

@@ -173,13 +173,13 @@ class WilyMechMouthOrbs(
     fun update(delta: Float): Boolean {
         if (!active) return false
         clock += delta
-        var fired = false
+        var firesNow = false
         while (shotsFired < shotCount() && clock >= shotTime(shotsFired)) {
             fireShot(shotsFired)
             shotsFired++
-            fired = true
+            firesNow = true
         }
-        return fired
+        return firesNow
     }
 
     /** True with no pattern set, and once the pattern's last orb left [delay] seconds ago. */
@@ -290,7 +290,7 @@ class WilyMechMouthOrbs(
             WilyMechMouthPattern.ALTERNATING_GAPS -> fireSpread(
                 orbs = if (gapInMiddle) 8 else 7,
                 step = GAPS_STEP,
-                aimed = false
+                isAimed = false
             )
 
             WilyMechMouthPattern.SWEEP -> {
@@ -315,10 +315,10 @@ class WilyMechMouthOrbs(
     private fun fireFan(gapInMiddle: Boolean, step: Float) = fireSpread(
         orbs = (if (firesHardVersion) 5 else 3) + if (gapInMiddle) 1 else 0,
         step = step,
-        aimed = true
+        isAimed = true
     )
 
-    private fun fireSpread(orbs: Int, step: Float, aimed: Boolean) {
-        for (i in 0 until orbs) fire((i - (orbs - 1) / 2f) * step, aimed)
+    private fun fireSpread(orbs: Int, step: Float, isAimed: Boolean) {
+        for (i in 0 until orbs) fire((i - (orbs - 1) / 2f) * step, isAimed)
     }
 }

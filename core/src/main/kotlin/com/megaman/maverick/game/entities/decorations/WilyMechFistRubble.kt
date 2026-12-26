@@ -29,6 +29,7 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechImpactFac
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.utils.GameObjectPools
+import com.megaman.maverick.game.utils.extensions.loadStrip
 
 /**
  * Draws the rubble of one phase 3 fist ([impact]): each `WilyMechFist` spawns its own and tells it its hits and
@@ -74,35 +75,39 @@ class WilyMechFistRubble(services: MegaServices) : MegaGameEntity(services), ISp
         GameLogger.debug(TAG, "init()")
         if (collarFrames.isEmpty) {
             val atlas = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source)
-            val collar = atlas.findRegion(WilyMechFistImpact.COLLAR_REGION)
-            for (i in 0 until COLLAR_FRAMES) collarFrames.add(
-                TextureRegion(
-                    collar,
-                    i * WilyMechFistImpact.COLLAR_WIDTH,
-                    0,
-                    WilyMechFistImpact.COLLAR_WIDTH,
-                    WilyMechFistImpact.COLLAR_HEIGHT
-                )
+            atlas.loadStrip(
+                name = WilyMechFistImpact.COLLAR_REGION,
+                tag = TAG,
+                frames = COLLAR_FRAMES,
+                width = WilyMechFistImpact.COLLAR_WIDTH,
+                height = WilyMechFistImpact.COLLAR_HEIGHT,
+                out = collarFrames
             )
-            val heap = atlas.findRegion(WilyMechFistImpact.HEAP_REGION)
-            for (i in 0 until COLLAR_FRAMES) heapFrames.add(
-                TextureRegion(
-                    heap,
-                    i * WilyMechFistImpact.COLLAR_WIDTH,
-                    0,
-                    WilyMechFistImpact.COLLAR_WIDTH,
-                    WilyMechFistImpact.HEAP_HEIGHT
-                )
+            atlas.loadStrip(
+                name = WilyMechFistImpact.HEAP_REGION,
+                tag = TAG,
+                frames = COLLAR_FRAMES,
+                width = WilyMechFistImpact.COLLAR_WIDTH,
+                height = WilyMechFistImpact.HEAP_HEIGHT,
+                out = heapFrames
             )
-            val chunk = atlas.findRegion(WilyMechFistImpact.CHUNK_REGION)
-            val chunkSize = WilyMechFistImpact.CHUNK_CELL_SIZE
-            for (i in 0 until CHUNK_FRAMES)
-                chunkFrames.add(TextureRegion(chunk, i * chunkSize, 0, chunkSize, chunkSize))
-            val puff = atlas.findRegion(WilyMechFistImpact.PUFF_REGION)
-            val puffSize = WilyMechFistImpact.PUFF_CELL_SIZE
-            val puffCount = WilyMechFistImpact.PUFF_BIG_FRAMES + WilyMechFistImpact.PUFF_MID_FRAMES +
-                WilyMechFistImpact.PUFF_SMALL_FRAMES
-            for (i in 0 until puffCount) puffFrames.add(TextureRegion(puff, i * puffSize, 0, puffSize, puffSize))
+            atlas.loadStrip(
+                name = WilyMechFistImpact.CHUNK_REGION,
+                tag = TAG,
+                frames = CHUNK_FRAMES,
+                width = WilyMechFistImpact.CHUNK_CELL_SIZE,
+                height = WilyMechFistImpact.CHUNK_CELL_SIZE,
+                out = chunkFrames
+            )
+            atlas.loadStrip(
+                name = WilyMechFistImpact.PUFF_REGION,
+                tag = TAG,
+                frames = WilyMechFistImpact.PUFF_BIG_FRAMES + WilyMechFistImpact.PUFF_MID_FRAMES +
+                    WilyMechFistImpact.PUFF_SMALL_FRAMES,
+                width = WilyMechFistImpact.PUFF_CELL_SIZE,
+                height = WilyMechFistImpact.PUFF_CELL_SIZE,
+                out = puffFrames
+            )
         }
         super.init()
         addComponent(UpdatablesComponent({ delta -> update(delta) }))

@@ -110,10 +110,10 @@ class WilyMechPalm(
         get() = (beat == WilyMechPalmBeat.WATCH || beat == WilyMechPalmBeat.RETRACT) &&
             time < WilyMechPalmPose.SHUTTER_MOVE_DUR
 
-    val upright: Boolean
+    val isUpright: Boolean
         get() = beat != WilyMechPalmBeat.TELL
 
-    val turns: Boolean
+    val isTurning: Boolean
         get() = beat == WilyMechPalmBeat.TURN || beat == WilyMechPalmBeat.TURN_BACK
 
     private var inHardMode = false

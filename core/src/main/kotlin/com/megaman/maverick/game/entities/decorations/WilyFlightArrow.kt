@@ -20,6 +20,7 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.utils.extensions.loadStrip
 import kotlin.math.abs
 
 /**
@@ -58,8 +59,8 @@ class WilyFlightArrow(services: MegaServices) : MegaGameEntity(services), ISprit
     private var mode = Mode.OFF
     private var tailX = 0f
     private var pieceCount = 0
-    private var leftward = false
-    private var stop = false
+    private var pointsLeft = false
+    private var endsAtStop = false
     private val center = Vector2()
     private var time = 0f
 
@@ -68,9 +69,15 @@ class WilyFlightArrow(services: MegaServices) : MegaGameEntity(services), ISprit
         if (frames.isEmpty) {
             val atlas = services.assets.getTextureAtlas(TextureAsset.DECORATIONS_1.source)
             fun load(key: String, width: Int, height: Int) {
-                val region = atlas.findRegion("$TAG/$key") ?: throw IllegalStateException("Region is null: $key")
                 val out = Array<TextureRegion>()
-                region.split(width, height)[0].forEach { out.add(it) }
+                atlas.loadStrip(
+                    name = "$TAG/$key",
+                    tag = TAG,
+                    frames = FRAMES,
+                    width = width,
+                    height = height,
+                    out = out
+                )
                 frames.put(key, out)
             }
             load("tail", PIECE_ART_WIDTH, PIECE_ART_HEIGHT)
@@ -98,9 +105,9 @@ class WilyFlightArrow(services: MegaServices) : MegaGameEntity(services), ISprit
     fun showLine(tailX: Float, endX: Float, y: Float, stop: Boolean) {
         mode = Mode.LINE
         this.tailX = tailX
-        leftward = endX < tailX
+        pointsLeft = endX < tailX
         pieceCount = (abs(endX - tailX) / PIECE_WIDTH).toInt().coerceAtMost(MAX_PIECES)
-        this.stop = stop
+        endsAtStop = stop
         center.set(endX, y)
     }
 
@@ -130,7 +137,7 @@ class WilyFlightArrow(services: MegaServices) : MegaGameEntity(services), ISprit
         stopSprite.setSize((STOP_ART_SIZE * ART_PX).toFloat())
         sprites.put("stop", stopSprite)
         preProcessFuncs.put("stop") { _, _ ->
-            stopSprite.hidden = mode != Mode.LINE || !stop
+            stopSprite.hidden = mode != Mode.LINE || !endsAtStop
             if (!stopSprite.hidden) {
                 stopSprite.setRegion(frame("stop"))
                 stopSprite.setCenter(center.x, center.y)
@@ -157,12 +164,12 @@ class WilyFlightArrow(services: MegaServices) : MegaGameEntity(services), ISprit
 
         val key = when {
             index == 0 -> "tail"
-            index == pieceCount - 1 && !stop -> "head"
+            index == pieceCount - 1 && !endsAtStop -> "head"
             else -> "shaft"
         }
         sprite.setRegion(frame(key))
-        sprite.setFlip(leftward, false)
-        val left = if (leftward) tailX - (index + 1) * PIECE_WIDTH else tailX + index * PIECE_WIDTH
+        sprite.setFlip(pointsLeft, false)
+        val left = if (pointsLeft) tailX - (index + 1) * PIECE_WIDTH else tailX + index * PIECE_WIDTH
         sprite.setPosition(left, center.y - sprite.height / 2f)
     }
 

@@ -18,7 +18,7 @@ object WilyMechHeadFall {
     const val GRAVITY = 30f
 
     /** The floor of the room, in art px from its top. */
-    const val FLOOR_Y = 208f
+    const val FLOOR_Y = WilyMechFistMotion.FLOOR_Y
 
     /** How far the head is under its dock, in art px, when its chin (art y 101 on the dock) is on the floor. */
     const val LANDING_DROP = FLOOR_Y - 101f

@@ -53,6 +53,7 @@ import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.players.rootPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
+import com.megaman.maverick.game.utils.extensions.loadStrip
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBody
@@ -374,10 +375,15 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services), I
     }
 
     private fun loadStrip(name: String, cellSize: Int, frames: Int): Array<TextureRegion> {
-        val strip = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source).findRegion(name)
-            ?: throw IllegalStateException("$TAG: no region $name in the WilyFinalBoss atlas; repack it")
         val out = Array<TextureRegion>()
-        for (i in 0 until frames) out.add(TextureRegion(strip, i * cellSize, 0, cellSize, cellSize))
+        services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source).loadStrip(
+            name = name,
+            tag = TAG,
+            frames = frames,
+            width = cellSize,
+            height = cellSize,
+            out = out
+        )
         return out
     }
 
@@ -548,18 +554,21 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services), I
      */
     private fun breakBy(player: IPlayer) {
         GameLogger.debug(TAG, "breakBy(): kind=$kind, state=$state, player=$player")
-        val big = kind == WilyMechBurstOrbKind.BIG
+        val isBigOrb = kind == WilyMechBurstOrbKind.BIG
         val shooterX = WilyMechFistMotion.toArtX(
             room = room,
             gameX = player.body.getCenter().x
         )
         val from = placeInRoom(GameObjectPools.fetch(Vector2::class))
         pop()
-        requestToPlaySound(if (big) SoundAsset.WILY_BIG_LOB_BURST_SOUND else SoundAsset.WILY_LOB_BURST_SOUND, false)
+        requestToPlaySound(
+            if (isBigOrb) SoundAsset.WILY_BIG_LOB_BURST_SOUND else SoundAsset.WILY_LOB_BURST_SOUND,
+            false
+        )
         for (i in 0 until 2) {
-            if (big) spawnSplitOrb(
+            if (isBigOrb) spawnSplitOrb(
                 from = from,
-                second = i == 1,
+                isSecondOrb = i == 1,
                 shooterX = shooterX
             ) else spawnShotPiece(
                 from = from,
@@ -711,11 +720,11 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services), I
             shake()
             spawnSplitOrb(
                 from = landing,
-                second = false
+                isSecondOrb = false
             )
             spawnSplitOrb(
                 from = landing,
-                second = true
+                isSecondOrb = true
             )
             return
         }
@@ -727,7 +736,7 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services), I
     }
 
     /** @param shooterX the art x of the player who broke the big orb, if one did: the orb comes down clear of it. */
-    private fun spawnSplitOrb(from: Vector2, second: Boolean, shooterX: Float? = null) {
+    private fun spawnSplitOrb(from: Vector2, isSecondOrb: Boolean, shooterX: Float? = null) {
         val split = WilyMechBurstOrbKind.SPLIT
         val px = ConstVals.GAME_PX_PER_NES_PX
         val fromX = WilyMechFistMotion.toArtX(
@@ -736,7 +745,7 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services), I
         )
         val splitX = WilyMechLobs.splitX(
             x = fromX,
-            second = second
+            isSecondOrb = isSecondOrb
         )
         val landingX = if (shooterX == null) splitX else WilyMechLobs.clearLandingX(
             fromX = fromX,

@@ -75,7 +75,8 @@ class HomingMissile(services: MegaServices) : AbstractProjectile(services), IHea
         get() = !damageTimer.isFinished()
 
     private val initTimer = Timer()
-    // The projectile rule runs on contact begin only, so a block touched during the grace is passed, not hit later.
+
+    /** The projectile rule runs on contact begin only, so a block touched during the grace is passed, not hit later. */
     private val blockGraceTimer = Timer()
     private val recalcTimer = Timer(RECALC_DELAY)
     private val damageTimer = Timer(DAMAGE_DURATION)

@@ -65,7 +65,7 @@ class WilyMechFistWaveCourse {
         private const val STUCK_FIST_OUT = WilyMechFistMotion.FIST_LONG - WilyMechFistMotion.STUCK_DEPTH
 
         private const val RIGHT_WALL_X = WilyMechFistMotion.FAR_WALL_X
-        private const val LEFT_WALL_X = WilyMechPose.BODY_CELL_WIDTH - RIGHT_WALL_X
+        private const val LEFT_WALL_X = WilyMechFistMotion.NEAR_WALL_X
 
         fun fitsOnFloor(fromX: Float, headingX: Float) = floorAhead(
             fromX = fromX,
@@ -80,7 +80,7 @@ class WilyMechFistWaveCourse {
     val center = Vector2()
     var onWall = false
         private set
-    var descending = false
+    var comesDownWall = false
         private set
     var wallOnRight = false
         private set
@@ -117,7 +117,7 @@ class WilyMechFistWaveCourse {
         from.set(fromX, fromY)
         speed = tilesPerSecond * ConstVals.PPM / ConstVals.GAME_PX_PER_NES_PX
         startsOnFloor = headingX != 0f
-        descending = headingY < 0f
+        comesDownWall = headingY < 0f
         growDistance = 0f
         growDuration = if (inHardMode) GROW_DUR_HARD else GROW_DUR
         when {
@@ -133,7 +133,7 @@ class WilyMechFistWaveCourse {
                 endDistance = minOf(reach, cornerDistance + climb)
             }
 
-            descending -> {
+            comesDownWall -> {
                 wallOnRight = fromX > WilyMechPose.BODY_CELL_WIDTH / 2f
                 movingRight = !wallOnRight
                 cornerDistance = maxOf(0f, WilyMechElectricAim.FLOOR_Y - fromY - LENGTH)
@@ -163,18 +163,18 @@ class WilyMechFistWaveCourse {
             if (time < growDuration) growDistance * time / growDuration
             else growDistance + speed * (time - growDuration)
         )
-        val turned = if (startsOnFloor) distance > cornerDistance else descending && distance >= cornerDistance
-        val legDistance = LENGTH / 2f + if (turned) distance - cornerDistance else distance
+        val hasTurned = if (startsOnFloor) distance > cornerDistance else comesDownWall && distance >= cornerDistance
+        val legDistance = LENGTH / 2f + if (hasTurned) distance - cornerDistance else distance
         val wallX = if (wallOnRight) RIGHT_WALL_X else LEFT_WALL_X
-        onWall = startsOnFloor == turned
+        onWall = startsOnFloor == hasTurned
         if (onWall) {
-            val startY = if (turned) WilyMechElectricAim.FLOOR_Y else from.y
+            val startY = if (hasTurned) WilyMechElectricAim.FLOOR_Y else from.y
             center.set(
                 wallX + if (wallOnRight) -HEIGHT / 2f else HEIGHT / 2f,
-                startY + if (descending) legDistance else -legDistance
+                startY + if (comesDownWall) legDistance else -legDistance
             )
         } else {
-            val startX = if (turned) wallX else from.x
+            val startX = if (hasTurned) wallX else from.x
             center.set(
                 startX + if (movingRight) legDistance else -legDistance,
                 WilyMechElectricAim.FLOOR_Y - HEIGHT / 2f

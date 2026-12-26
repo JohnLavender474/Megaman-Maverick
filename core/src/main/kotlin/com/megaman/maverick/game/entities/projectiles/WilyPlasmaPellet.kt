@@ -1,7 +1,6 @@
 package com.megaman.maverick.game.entities.projectiles
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion
-import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
@@ -41,6 +40,7 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.utils.AnimationUtils
 import com.megaman.maverick.game.utils.OwnedArray
+import com.megaman.maverick.game.utils.misc.NesPixelGrid
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.BodyFixtureDef
 import com.megaman.maverick.game.world.body.FixtureType
@@ -116,13 +116,10 @@ class WilyPlasmaPellet(services: MegaServices) : AbstractProjectile(services), I
     override fun onSpawn(spawnProps: Properties) {
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
         super.onSpawn(spawnProps)
-
         removeCullOnOutOfGameCam()
         outOfCameraCull.reset()
-
         body.setCenter(spawnProps.get(ConstKeys.POSITION, Vector2::class)!!)
         trajectory.set(spawnProps.get(ConstKeys.TRAJECTORY, Vector2::class)!!)
-
         grounds.clear()
         val groundRects = spawnProps.get(ConstKeys.GROUND) as Array<*>?
         if (groundRects != null) for (i in 0 until groundRects.size) grounds.add().set(groundRects[i] as GameRectangle)
@@ -137,15 +134,12 @@ class WilyPlasmaPellet(services: MegaServices) : AbstractProjectile(services), I
         }
         setEmberOffset(nearEmberOffset, NEAR_EMBER_DISTANCE)
         setEmberOffset(farEmberOffset, FAR_EMBER_DISTANCE)
-
         bursting = false
         burstTimer.reset()
     }
 
     private fun setEmberOffset(out: Vector2, distance: Float) {
-        out.set(trajectory).nor().scl(-distance)
-        val nesPx = ConstVals.GAME_PX_PER_NES_PX
-        out.set(MathUtils.round(out.x / nesPx) * nesPx, MathUtils.round(out.y / nesPx) * nesPx)
+        NesPixelGrid.snap(out.set(trajectory).nor().scl(-distance))
     }
 
     override fun canDamage(damageable: IDamageableEntity) =

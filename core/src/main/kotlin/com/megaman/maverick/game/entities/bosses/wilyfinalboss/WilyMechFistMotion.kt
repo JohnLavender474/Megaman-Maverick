@@ -119,6 +119,12 @@ object WilyMechFistMotion {
      */
     const val FAR_WALL_X = 252f
 
+    /** The wall of the left fist's own side: [FAR_WALL_X] mirrored. */
+    const val NEAR_WALL_X = WilyMechPose.BODY_CELL_WIDTH - FAR_WALL_X
+
+    /** The top of the room's floor. */
+    const val FLOOR_Y = 208f
+
     /** The center x of a left fist stuck in the far wall: the wall covers [STUCK_DEPTH] px of it. */
     const val STUCK_CENTER_X = FAR_WALL_X + STUCK_DEPTH - FIST_LONG / 2f
 
@@ -157,6 +163,9 @@ object WilyMechFistMotion {
 
     fun mirrorX(x: Float, side: WilyMechSide) =
         if (side == WilyMechSide.LEFT) x else WilyMechPose.BODY_CELL_WIDTH - x
+
+    /** True for a thing of [radius] at the art [x] that goes into the left or the right wall. */
+    fun isInSideWall(x: Float, radius: Float) = x > FAR_WALL_X - radius || x < NEAR_WALL_X + radius
 
     /** The center y of a side fist that flies on [lane]. */
     fun laneCenterY(lane: WilyMechFistLane) = when (lane) {

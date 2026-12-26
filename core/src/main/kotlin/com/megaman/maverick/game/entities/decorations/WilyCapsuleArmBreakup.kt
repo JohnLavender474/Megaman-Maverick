@@ -29,6 +29,7 @@ import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacle
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.OwnedArray
+import com.megaman.maverick.game.utils.extensions.loadStrip
 
 /**
  * Draws the end of the two claw arms of the Wily capsule as phase 2 ends: they burst from the hull to the claw, one part
@@ -104,11 +105,11 @@ class WilyCapsuleArmBreakup(services: MegaServices) : MegaGameEntity(services), 
     /** One joint or claw: how the arm drew it last, and where it is. */
     private class ArmPart {
         val region = TextureRegion()
-        var drawn = false
+        var wasDrawn = false
         var width = 0f
         var height = 0f
         var rotation = 0f
-        var claw = false
+        var isClaw = false
         var burstTime = 0f
         var hullShare = 0f
         val restCenter = Vector2()
@@ -139,33 +140,36 @@ class WilyCapsuleArmBreakup(services: MegaServices) : MegaGameEntity(services), 
 
     private fun loadRegions() {
         val atlas = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source)
-        fun load(key: String, frames: Int, cell: Int, out: Array<TextureRegion>) {
-            val strip = atlas.findRegion(key)
-                ?: throw IllegalStateException("$TAG: no region $key in the WilyFinalBoss atlas; repack it")
-            for (i in 0 until frames) out.add(TextureRegion(strip, i * cell, 0, cell, cell))
-        }
-        load(
-            key = "phase_2/joints/burst",
+        atlas.loadStrip(
+            name = "phase_2/joints/burst",
+            tag = TAG,
             frames = BURST_FRAME_ENDS.size,
-            cell = BURST_CELL,
+            width = BURST_CELL,
+            height = BURST_CELL,
             out = jointBurstFrames
         )
-        load(
-            key = "phase_2/joints/pieces",
+        atlas.loadStrip(
+            name = "phase_2/joints/pieces",
+            tag = TAG,
             frames = PIECES,
-            cell = PIECE_CELL,
+            width = PIECE_CELL,
+            height = PIECE_CELL,
             out = pieceRegions
         )
-        load(
-            key = "phase_2/scissors/break",
+        atlas.loadStrip(
+            name = "phase_2/scissors/break",
+            tag = TAG,
             frames = BURST_FRAME_ENDS.size,
-            cell = BURST_CELL,
+            width = BURST_CELL,
+            height = BURST_CELL,
             out = clawBurstFrames
         )
-        load(
-            key = "phase_2/scissors/blades",
+        atlas.loadStrip(
+            name = "phase_2/scissors/blades",
+            tag = TAG,
             frames = BLADES,
-            cell = BLADE_CELL,
+            width = BLADE_CELL,
+            height = BLADE_CELL,
             out = bladeRegions
         )
     }
@@ -180,12 +184,12 @@ class WilyCapsuleArmBreakup(services: MegaServices) : MegaGameEntity(services), 
      */
     fun addPart(sprite: GameSprite, center: Vector2, claw: Boolean, step: Int, hullShare: Float) {
         val part = parts.add()
-        part.drawn = sprite.texture != null
-        if (part.drawn) part.region.setRegion(sprite)
+        part.wasDrawn = sprite.texture != null
+        if (part.wasDrawn) part.region.setRegion(sprite)
         part.width = sprite.width
         part.height = sprite.height
         part.rotation = sprite.rotation
-        part.claw = claw
+        part.isClaw = claw
         part.burstTime = step * STEP_TIME
         part.hullShare = hullShare
         part.restCenter.set(center)
@@ -262,16 +266,16 @@ class WilyCapsuleArmBreakup(services: MegaServices) : MegaGameEntity(services), 
         val part = parts[index]
         val age = time - part.burstTime
         if (age <= 0f) {
-            sprite.hidden = !part.drawn
+            sprite.hidden = !part.wasDrawn
             if (sprite.hidden) return
             sprite.setRegion(part.region)
             sprite.setSize(part.width, part.height)
-            sprite.priority.value = if (part.claw) CLAW_DRAW_VALUE else JOINT_DRAW_VALUE
+            sprite.priority.value = if (part.isClaw) CLAW_DRAW_VALUE else JOINT_DRAW_VALUE
         } else {
             val frame = burstFrame(age)
             sprite.hidden = frame < 0
             if (sprite.hidden) return
-            sprite.setRegion(if (part.claw) clawBurstFrames[frame] else jointBurstFrames[frame])
+            sprite.setRegion(if (part.isClaw) clawBurstFrames[frame] else jointBurstFrames[frame])
             sprite.setSize(BURST_CELL * PX, BURST_CELL * PX)
             sprite.priority.value = BURST_DRAW_VALUE
         }
@@ -286,8 +290,8 @@ class WilyCapsuleArmBreakup(services: MegaServices) : MegaGameEntity(services), 
         val part = parts[partIndex]
         val age = flightAge(part)
         if (age < 0f || index >= pieceCount(part)) return
-        if (part.claw && (age / BLADE_BLINK_TIME).toInt() % 2 != 0) return
-        val turnTime = if (part.claw) BLADE_TURN_TIME else PIECE_TURN_TIME
+        if (part.isClaw && (age / BLADE_BLINK_TIME).toInt() % 2 != 0) return
+        val turnTime = if (part.isClaw) BLADE_TURN_TIME else PIECE_TURN_TIME
         val turn = 90f * (age / turnTime).toInt()
         val offset = flightOffset(
             part = part,
@@ -297,34 +301,34 @@ class WilyCapsuleArmBreakup(services: MegaServices) : MegaGameEntity(services), 
         )
         placeFlying(
             sprite = sprite,
-            region = if (part.claw) bladeRegions[index] else pieceRegions[index],
+            region = if (part.isClaw) bladeRegions[index] else pieceRegions[index],
             part = part,
             x = offset.x,
             y = offset.y,
-            rotation = (if (part.claw) part.rotation else 0f) +
+            rotation = (if (part.isClaw) part.rotation else 0f) +
                 if (velocityX(part = part, index = index) < 0f) -turn else turn
         )
     }
 
-    private fun pieceCount(part: ArmPart) = if (part.claw) BLADES else PIECES
+    private fun pieceCount(part: ArmPart) = if (part.isClaw) BLADES else PIECES
 
     /** Seconds since the pieces of [part] came free; below 0 before. */
     private fun flightAge(part: ArmPart) = time - part.burstTime - FREE_TIME
 
     /** The start speed to the side. The blade more to the left on the turned claw flies left, so they never cross. */
     private fun velocityX(part: ArmPart, index: Int): Float {
-        if (!part.claw) return PIECE_VELOCITIES[2 * index]
+        if (!part.isClaw) return PIECE_VELOCITIES[2 * index]
         val clawUpsideDown = MathUtils.cosDeg(part.rotation) < 0f
         return if ((index == 0) != clawUpsideDown) -BLADE_SPEED_X else BLADE_SPEED_X
     }
 
     private fun velocityY(part: ArmPart, index: Int) =
-        if (part.claw) BLADE_SPEED_Y else PIECE_VELOCITIES[2 * index + 1]
+        if (part.isClaw) BLADE_SPEED_Y else PIECE_VELOCITIES[2 * index + 1]
 
     /** Puts in [out] how far (art px) a piece is off the center of [part]; a blade starts where the turned claw has it. */
     private fun flightOffset(part: ArmPart, index: Int, age: Float, out: Vector2): Vector2 {
         out.setZero()
-        if (part.claw) out.set(if (index == 0) -BLADE_X else BLADE_X, BLADE_Y).rotateDeg(part.rotation)
+        if (part.isClaw) out.set(if (index == 0) -BLADE_X else BLADE_X, BLADE_Y).rotateDeg(part.rotation)
         return out.add(
             velocityX(part = part, index = index) * age,
             velocityY(part = part, index = index) * age - GRAVITY * age * age / 2f
@@ -361,7 +365,7 @@ class WilyCapsuleArmBreakup(services: MegaServices) : MegaGameEntity(services), 
         )
         val x = part.center.x + offset.x * PX
         val y = part.center.y + offset.y * PX
-        val reach = (if (part.claw) BLADE_REACH else PIECE_REACH) * PX
+        val reach = (if (part.isClaw) BLADE_REACH else PIECE_REACH) * PX
         val view = services.gameCamera.getRotatedBounds(GameObjectPools.fetch(GameRectangle::class))
         val falls = velocityY(part = part, index = index) < GRAVITY * age
         if (falls && y + reach < view.getY()) return true

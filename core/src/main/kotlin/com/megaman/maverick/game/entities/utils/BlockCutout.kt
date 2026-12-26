@@ -40,7 +40,7 @@ class BlockCutout(private val levelState: LevelState, private val artPx: Int) {
     private var areaColumns = 0
     private var areaRows = 0
 
-    // per block found: first column, end column (exclusive), first row, end row (exclusive)
+    /** Four ints per block found: first column, end column (exclusive), first row, end row (exclusive). */
     private val blockCells = IntArray()
     private val cuts = IntArray()
     private val openRows = IntArray()
@@ -55,7 +55,6 @@ class BlockCutout(private val levelState: LevelState, private val artPx: Int) {
         this.area.set(area)
         areaColumns = MathUtils.round(area.getWidth() / artPx)
         areaRows = MathUtils.round(area.getHeight() / artPx)
-
         blockCells.clear()
         val container = levelState.worldContainer
         if (container != null) {
@@ -91,12 +90,10 @@ class BlockCutout(private val levelState: LevelState, private val artPx: Int) {
     private fun buildPieces() {
         piecePool.addAll(pieces)
         pieces.clear()
-
         cuts.clear()
         cuts.add(0, areaColumns)
         for (i in 0 until blockCells.size step 4) cuts.add(blockCells[i], blockCells[i + 1])
         cuts.sort()
-
         lastOpenRows.clear()
         var bandStart = 0
         var bandEnd = 0

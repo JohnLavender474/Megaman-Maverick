@@ -1,7 +1,6 @@
 package com.megaman.maverick.game.entities.decorations
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion
-import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.GameLogger
@@ -32,6 +31,8 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechSide
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.utils.GameObjectPools
+import com.megaman.maverick.game.utils.extensions.loadStrip
+import com.megaman.maverick.game.utils.misc.NesPixelGrid
 
 /**
  * The explosion of a destroyed fist of the phase 3 mech ([WilyMechFistBlast]). It lives on its own, so it plays on when
@@ -79,45 +80,45 @@ class WilyMechFistExplosion(services: MegaServices) : MegaGameEntity(services), 
         FallingPiece.load(services, PIECE_KEYS, TextureAsset.WILY_FINAL_BOSS)
         if (blastFrames.isEmpty) {
             val atlas = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source)
-            fun strip(region: String) = atlas.findRegion(region)
-                ?: throw IllegalStateException("$TAG: no region $region in the WilyFinalBoss atlas; repack it")
-
-            val sideCrack = strip(WilyMechFistBlast.SIDE_CRACK_REGION)
-            val downCrack = strip(WilyMechFistBlast.DOWN_CRACK_REGION)
-            for (i in 0 until WilyMechFistBlast.CRACK_FRAMES) {
-                sideCrackFrames.add(
-                    TextureRegion(
-                        sideCrack,
-                        i * WilyMechFistMotion.SIDE_CELL_WIDTH,
-                        0,
-                        WilyMechFistMotion.SIDE_CELL_WIDTH,
-                        WilyMechFistMotion.SIDE_CELL_HEIGHT
-                    )
-                )
-                downCrackFrames.add(
-                    TextureRegion(
-                        downCrack,
-                        i * WilyMechFistMotion.DOWN_CELL_WIDTH,
-                        0,
-                        WilyMechFistMotion.DOWN_CELL_WIDTH,
-                        WilyMechFistMotion.DOWN_CELL_HEIGHT
-                    )
-                )
-            }
-            val diveRed = strip(WilyMechFistGlowLook.DIVE_BODY_REGION)
-            val diveCell = WilyMechFistMotion.DIVE_CELL_SIZE
-            for (i in 0 until WilyMechFistGlowLook.BODY_FRAMES) diveRedFrames.add(
-                TextureRegion(diveRed, i * diveCell, 0, diveCell, diveCell)
+            atlas.loadStrip(
+                name = WilyMechFistBlast.SIDE_CRACK_REGION,
+                tag = TAG,
+                frames = WilyMechFistBlast.CRACK_FRAMES,
+                width = WilyMechFistMotion.SIDE_CELL_WIDTH,
+                height = WilyMechFistMotion.SIDE_CELL_HEIGHT,
+                out = sideCrackFrames
             )
-            val blast = strip(WilyMechFistBlast.BLAST_REGION)
-            val blastCell = WilyMechFistBlast.BLAST_CELL
-            for (i in 0 until WilyMechFistBlast.BLAST_FRAMES) blastFrames.add(
-                TextureRegion(blast, i * blastCell, 0, blastCell, blastCell)
+            atlas.loadStrip(
+                name = WilyMechFistBlast.DOWN_CRACK_REGION,
+                tag = TAG,
+                frames = WilyMechFistBlast.CRACK_FRAMES,
+                width = WilyMechFistMotion.DOWN_CELL_WIDTH,
+                height = WilyMechFistMotion.DOWN_CELL_HEIGHT,
+                out = downCrackFrames
             )
-            val ember = strip(WilyMechFistBlast.EMBER_REGION)
-            val emberCell = WilyMechFistBlast.EMBER_CELL
-            for (i in 0 until WilyMechFistBlast.EMBER_FRAMES) emberFrames.add(
-                TextureRegion(ember, i * emberCell, 0, emberCell, emberCell)
+            atlas.loadStrip(
+                name = WilyMechFistGlowLook.DIVE_BODY_REGION,
+                tag = TAG,
+                frames = WilyMechFistGlowLook.BODY_FRAMES,
+                width = WilyMechFistMotion.DIVE_CELL_SIZE,
+                height = WilyMechFistMotion.DIVE_CELL_SIZE,
+                out = diveRedFrames
+            )
+            atlas.loadStrip(
+                name = WilyMechFistBlast.BLAST_REGION,
+                tag = TAG,
+                frames = WilyMechFistBlast.BLAST_FRAMES,
+                width = WilyMechFistBlast.BLAST_CELL,
+                height = WilyMechFistBlast.BLAST_CELL,
+                out = blastFrames
+            )
+            atlas.loadStrip(
+                name = WilyMechFistBlast.EMBER_REGION,
+                tag = TAG,
+                frames = WilyMechFistBlast.EMBER_FRAMES,
+                width = WilyMechFistBlast.EMBER_CELL,
+                height = WilyMechFistBlast.EMBER_CELL,
+                out = emberFrames
             )
         }
         super.init()
@@ -157,7 +158,7 @@ class WilyMechFistExplosion(services: MegaServices) : MegaGameEntity(services), 
                 piece = piece,
                 pose = pose,
                 side = side,
-                stuck = stuck,
+                wasStuck = stuck,
                 out = GameObjectPools.fetch(Vector2::class)
             )
             FallingPiece.spawn(
@@ -230,8 +231,8 @@ class WilyMechFistExplosion(services: MegaServices) : MegaGameEntity(services), 
         sprite.setSize(region.regionWidth * PX, region.regionHeight * PX)
         sprite.setFlip(!down && side == WilyMechSide.RIGHT, upright)
         sprite.setPosition(
-            onGrid(center.x - centerInCellX * PX),
-            onGrid(center.y - (if (upright) centerInCellY else region.regionHeight - centerInCellY) * PX)
+            NesPixelGrid.snap(center.x - centerInCellX * PX),
+            NesPixelGrid.snap(center.y - (if (upright) centerInCellY else region.regionHeight - centerInCellY) * PX)
         )
     }
 
@@ -253,7 +254,7 @@ class WilyMechFistExplosion(services: MegaServices) : MegaGameEntity(services), 
             WilyMechFistPose.UPRIGHT -> -90f
         }
         sprite.setFlip(side == WilyMechSide.RIGHT, false)
-        sprite.setPosition(onGrid(center.x - size / 2f), onGrid(center.y - size / 2f))
+        sprite.setPosition(NesPixelGrid.snap(center.x - size / 2f), NesPixelGrid.snap(center.y - size / 2f))
     }
 
     private fun placeEmber(sprite: GameSprite, index: Int) {
@@ -266,14 +267,15 @@ class WilyMechFistExplosion(services: MegaServices) : MegaGameEntity(services), 
         val place = WilyMechFistBlast.emberPlace(
             index = index,
             age = age,
-            mirrored = side == WilyMechSide.RIGHT,
+            isMirrored = side == WilyMechSide.RIGHT,
             out = GameObjectPools.fetch(Vector2::class)
         )
         val size = WilyMechFistBlast.EMBER_CELL * PX
         sprite.setRegion(emberFrames[frame])
         sprite.setSize(size, size)
-        sprite.setPosition(onGrid(center.x + place.x * PX - size / 2f), onGrid(center.y + place.y * PX - size / 2f))
+        sprite.setPosition(
+            NesPixelGrid.snap(center.x + place.x * PX - size / 2f),
+            NesPixelGrid.snap(center.y + place.y * PX - size / 2f)
+        )
     }
-
-    private fun onGrid(value: Float) = MathUtils.round(value / PX) * PX
 }

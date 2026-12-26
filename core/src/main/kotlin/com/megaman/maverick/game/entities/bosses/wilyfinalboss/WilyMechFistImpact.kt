@@ -270,7 +270,7 @@ class WilyMechFistImpact {
         val fistFrom = hitCenter - WilyMechFistMotion.FIST_SHORT / 2f
         val fistTo = hitCenter + WilyMechFistMotion.FIST_SHORT / 2f
         val end = minOf(WilyMechFistMotion.FAR_WALL_X, hitCenter + COLLAR_WIDTH / 2f)
-        var from = maxOf(leftWall(), hitCenter - COLLAR_WIDTH / 2f)
+        var from = maxOf(WilyMechFistMotion.NEAR_WALL_X, hitCenter - COLLAR_WIDTH / 2f)
         while (from < end - 0.5f && segmentCount < MAX_SEGMENTS) {
             val partTop = groundTopAt(from + 0.5f)
             val to = surfaceEnd(
@@ -279,7 +279,6 @@ class WilyMechFistImpact {
                 toRight = true
             )
             val isUnderFist = to > fistFrom + 1f && from < fistTo - 1f
-            // A higher block: its tiles cover the fist, which shows only where the fist is behind it
             if (isUnderFist || partTop > top - 0.5f) addSegment(
                 surface = partTop,
                 blockFrom = surfaceEnd(
@@ -305,7 +304,7 @@ class WilyMechFistImpact {
             center = centerY
         )
         val wall = if (facing == WilyMechImpactFacing.LEFT) WilyMechFistMotion.FAR_WALL_X
-        else WilyMechPose.BODY_CELL_WIDTH - WilyMechFistMotion.FAR_WALL_X
+        else WilyMechFistMotion.NEAR_WALL_X
         addSegment(
             surface = wall,
             blockFrom = 0f,
@@ -518,7 +517,6 @@ class WilyMechFistImpact {
     private fun addPuff(offset: Float, speed: Float, size: Int, delay: Float) {
         val segment = segmentAt(hitCenter + offset)
         val along = (hitCenter + offset).coerceIn(segmentFroms[segment], segmentTos[segment])
-        // Its way to rest is speed / drag: it ends at most PUFF_OVERHANG past the end of its block
         val room = if (speed < 0f) segmentBlockFroms[segment] - PUFF_OVERHANG - along
         else segmentBlockTos[segment] + PUFF_OVERHANG - along
         val alongSpeed = if (abs(speed) > abs(room) * PUFF_DRAG) room * PUFF_DRAG else speed
@@ -590,7 +588,7 @@ class WilyMechFistImpact {
             return
         }
         chunkSpeedYs[index] += CHUNK_GRAVITY * delta
-        val leftWall = leftWall()
+        val leftWall = WilyMechFistMotion.NEAR_WALL_X
         var x = chunkXs[index] + chunkSpeedXs[index] * delta
         if (x < leftWall || x > WilyMechFistMotion.FAR_WALL_X) {
             x = x.coerceIn(leftWall, WilyMechFistMotion.FAR_WALL_X)
@@ -604,7 +602,6 @@ class WilyMechFistImpact {
                 chunkYs[index] = y
             }
 
-            // The side of a higher block: the chunk turns back
             chunkYs[index] + CHUNK_FOOT > top + 0.5f -> {
                 chunkSpeedXs[index] = -chunkSpeedXs[index] * CHUNK_SLIDE
                 chunkYs[index] = minOf(y, groundTopAt(chunkXs[index]) - CHUNK_FOOT)
@@ -637,9 +634,8 @@ class WilyMechFistImpact {
      * ground with another top over it, or the wall.
      */
     private fun surfaceEnd(x: Float, top: Float, toRight: Boolean): Float {
-        val wall = if (toRight) WilyMechFistMotion.FAR_WALL_X else leftWall()
+        val wall = if (toRight) WilyMechFistMotion.FAR_WALL_X else WilyMechFistMotion.NEAR_WALL_X
         var at = x
-        // Each pass goes to the next edge of a ground; the grounds have 2 edges each
         for (pass in 0 until 2 * MAX_GROUNDS) {
             var edge = wall
             for (i in 0 until groundCount) {
@@ -667,8 +663,6 @@ class WilyMechFistImpact {
     private fun nearerEdge(edge: Float, other: Float, at: Float, toRight: Boolean) =
         if (toRight) (if (other > at && other < edge) other else edge)
         else if (other < at && other > edge) other else edge
-
-    private fun leftWall() = WilyMechPose.BODY_CELL_WIDTH - WilyMechFistMotion.FAR_WALL_X
 
     private fun artX(along: Float, out: Float, surface: Float) = when (facing) {
         WilyMechImpactFacing.UP -> along

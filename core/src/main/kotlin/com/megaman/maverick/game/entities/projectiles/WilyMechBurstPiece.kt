@@ -34,11 +34,11 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.damage.CountedPlayerAttacks
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistMotion
-import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechPose
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.contracts.IHealthEntity
 import com.megaman.maverick.game.players.rootPlayer
+import com.megaman.maverick.game.utils.extensions.loadStrip
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
@@ -89,10 +89,14 @@ class WilyMechBurstPiece(services: MegaServices) : AbstractProjectile(services, 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (frames.isEmpty) {
-            val strip = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source).findRegion(REGION)
-                ?: throw IllegalStateException("$TAG: no region $REGION in the WilyFinalBoss atlas; repack it")
-            for (i in 0 until FLIGHT_FRAMES + FIZZLE_FRAMES)
-                frames.add(TextureRegion(strip, i * CELL_SIZE, 0, CELL_SIZE, CELL_SIZE))
+            services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source).loadStrip(
+                name = REGION,
+                tag = TAG,
+                frames = FLIGHT_FRAMES + FIZZLE_FRAMES,
+                width = CELL_SIZE,
+                height = CELL_SIZE,
+                out = frames
+            )
         }
         super.init()
         addComponent(UpdatablesComponent({ delta -> update(delta) }))
@@ -164,8 +168,7 @@ class WilyMechBurstPiece(services: MegaServices) : AbstractProjectile(services, 
             room = room,
             gameX = body.getCenter().x
         )
-        val atWall = x > WilyMechFistMotion.FAR_WALL_X - RADIUS ||
-            x < WilyMechPose.BODY_CELL_WIDTH - WilyMechFistMotion.FAR_WALL_X + RADIUS
+        val atWall = WilyMechFistMotion.isInSideWall(x = x, radius = RADIUS)
         if (atWall || stateTime >= duration || (owner as? WilyFinalBoss)?.defeated == true) {
             fizzle()
             return

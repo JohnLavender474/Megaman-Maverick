@@ -53,7 +53,6 @@ abstract class AbstractProjectile(services: MegaServices, override var size: Siz
 
     override fun onSpawn(spawnProps: Properties) {
         super.onSpawn(spawnProps)
-
         struckShields.clear()
 
         owner = spawnProps.get(ConstKeys.OWNER, IGameEntity::class)

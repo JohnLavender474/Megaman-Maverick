@@ -94,10 +94,10 @@ class WilySwoopEruption(services: MegaServices) : MegaGameEntity(services), IBod
         private var region: TextureRegion? = null
 
         private fun rect(left: Float, top: Float, right: Float, bottom: Float) =
-            FireShape(circle = false, a = left, b = top, c = right, d = bottom)
+            FireShape(isCircle = false, a = left, b = top, c = right, d = bottom)
 
         private fun circle(centerX: Float, centerY: Float, radius: Float) =
-            FireShape(circle = true, a = centerX, b = centerY, c = radius, d = 0f)
+            FireShape(isCircle = true, a = centerX, b = centerY, c = radius, d = 0f)
 
         private fun frameAt(time: Float) =
             if (time < ERUPT_TIME) (time / CRACK_FRAME_DUR).toInt()
@@ -105,7 +105,7 @@ class WilySwoopEruption(services: MegaServices) : MegaGameEntity(services), IBod
     }
 
     /** A rect is (left, top, right, bottom) and a circle is (center x, center y, radius), in art px of the frame. */
-    private class FireShape(val circle: Boolean, val a: Float, val b: Float, val c: Float, val d: Float)
+    private class FireShape(val isCircle: Boolean, val a: Float, val b: Float, val c: Float, val d: Float)
 
     override var owner: IGameEntity? = null
 
@@ -126,12 +126,9 @@ class WilySwoopEruption(services: MegaServices) : MegaGameEntity(services), IBod
     override fun onSpawn(spawnProps: Properties) {
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
         super.onSpawn(spawnProps)
-
         owner = spawnProps.get(ConstKeys.OWNER) as IGameEntity?
-
         val groundPoint = spawnProps.get(ConstKeys.POSITION, Vector2::class)!!
         body.setBottomCenterToPoint(groundPoint)
-
         timer.reset()
         shaken = false
     }
@@ -166,19 +163,16 @@ class WilySwoopEruption(services: MegaServices) : MegaGameEntity(services), IBod
     private fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.ABSTRACT)
         body.setSize(SPRITE_WIDTH * ConstVals.PPM, SPRITE_HEIGHT * ConstVals.PPM)
-
         val debugShapes = Array<() -> IDrawableShape?>()
-
         var maxRects = 0
         var maxCircles = 0
         for (f in 0 until FIRE_SHAPES.size) {
             val shapes = FIRE_SHAPES[f]
             var circles = 0
-            for (s in 0 until shapes.size) if (shapes[s].circle) circles++
+            for (s in 0 until shapes.size) if (shapes[s].isCircle) circles++
             maxRects = maxOf(maxRects, shapes.size - circles)
             maxCircles = maxOf(maxCircles, circles)
         }
-
         val rects = Array<Fixture>()
         val circles = Array<Fixture>()
         for (type in arrayOf(FixtureType.DAMAGER, FixtureType.EXPLOSION)) {
@@ -195,14 +189,11 @@ class WilySwoopEruption(services: MegaServices) : MegaGameEntity(services), IBod
                 }
             }
         }
-
         body.preProcess.put(ConstKeys.DEFAULT) {
             for (i in 0 until rects.size) rects[i].setActive(false)
             for (i in 0 until circles.size) circles[i].setActive(false)
-
             val frame = frameAt(timer.time)
             if (frame >= FIRE_SHAPES.size) return@put
-
             val frameLeft = body.getX()
             val frameTop = body.getY() + FRAME_ART_HEIGHT * ART_PX
             val shapes = FIRE_SHAPES[frame]
@@ -210,7 +201,7 @@ class WilySwoopEruption(services: MegaServices) : MegaGameEntity(services), IBod
             var circleIndex = 0
             for (s in 0 until shapes.size) {
                 val shape = shapes[s]
-                if (shape.circle) {
+                if (shape.isCircle) {
                     for (type in 0 until 2) {
                         val fixture = circles[type * maxCircles + circleIndex]
                         fixture.setActive(true)
@@ -234,9 +225,7 @@ class WilySwoopEruption(services: MegaServices) : MegaGameEntity(services), IBod
                 }
             }
         }
-
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
-
         return BodyComponentCreator.create(this, body)
     }
 

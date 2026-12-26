@@ -32,6 +32,8 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCubeJunkP
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.utils.GameObjectPools
+import com.megaman.maverick.game.utils.extensions.loadStrip
+import com.megaman.maverick.game.utils.misc.NesPixelGrid
 
 /**
  * One burst of a cube of the phase 3 mech. It throws the glass shards as [FallingPiece]s
@@ -65,14 +67,15 @@ class WilyMechCubeDebris(services: MegaServices) : MegaGameEntity(services), ISp
         FallingPiece.load(services, PIECE_KEYS, TextureAsset.WILY_FINAL_BOSS)
         if (effectFrames.isEmpty) {
             val atlas = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source)
-            fun strip(region: String) = atlas.findRegion(region)
-                ?: throw IllegalStateException("$TAG: no region $region in the WilyFinalBoss atlas; repack it")
-
             WilyMechCubeJunkEffect.entries.forEach { effect ->
-                val strip = strip(effect.region)
                 val frames = Array<TextureRegion>()
-                for (i in 0 until effect.frames) frames.add(
-                    TextureRegion(strip, i * effect.width, 0, effect.width, effect.height)
+                atlas.loadStrip(
+                    name = effect.region,
+                    tag = TAG,
+                    frames = effect.frames,
+                    width = effect.width,
+                    height = effect.height,
+                    out = frames
                 )
                 effectFrames.put(effect, frames)
             }
@@ -195,8 +198,6 @@ class WilyMechCubeDebris(services: MegaServices) : MegaGameEntity(services), ISp
         sprite.setSize(width, height)
         sprite.setOriginCenter()
         sprite.rotation = particle.rotation
-        sprite.setPosition(onGrid(particle.x) - width / 2f, onGrid(particle.y) - height / 2f)
+        sprite.setPosition(NesPixelGrid.snap(particle.x) - width / 2f, NesPixelGrid.snap(particle.y) - height / 2f)
     }
-
-    private fun onGrid(value: Float) = MathUtils.round(value / PX) * PX
 }

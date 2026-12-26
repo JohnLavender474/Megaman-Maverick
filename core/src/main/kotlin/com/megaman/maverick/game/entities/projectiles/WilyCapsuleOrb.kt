@@ -37,6 +37,7 @@ import com.megaman.maverick.game.entities.blocks.WilyArenaPlatform
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.players.rootPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
+import com.megaman.maverick.game.utils.extensions.loadStrip
 import com.megaman.maverick.game.world.body.*
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -302,10 +303,6 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
             val tableDamage = StandardDamageNegotiator.get(Size.MEDIUM, damager)
             return if (tableDamage <= 0) 0 else maxOf(tableDamage * DAMAGE_SCALAR, MIN_DAMAGE)
         }
-
-        private fun splitStrip(region: TextureRegion, frameSize: Int, frames: Int, out: Array<TextureRegion>) {
-            for (i in 0 until frames) out.add(TextureRegion(region, i * frameSize, 0, frameSize, frameSize))
-        }
     }
 
     enum class WilyCapsuleOrbState { FLYING_OUT, PAUSING, FLYING, EXPLODING }
@@ -354,12 +351,41 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
             val atlas = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source)
             for (angle in FLIGHT_ANGLES) {
                 val frames = Array<TextureRegion>()
-                splitStrip(atlas.findRegion("$TAG/flight", angle), FLIGHT_FRAME_SIZE, FLIGHT_FRAMES, frames)
+                atlas.loadStrip(
+                    name = "$TAG/flight",
+                    tag = TAG,
+                    frames = FLIGHT_FRAMES,
+                    width = FLIGHT_FRAME_SIZE,
+                    height = FLIGHT_FRAME_SIZE,
+                    out = frames,
+                    index = angle
+                )
                 flightFrames.add(frames)
             }
-            splitStrip(atlas.findRegion("$TAG/pause"), PAUSE_FRAME_SIZE, PAUSE_FRAMES, pauseFrames)
-            splitStrip(atlas.findRegion("$TAG/$LAUNCH_BURST"), LAUNCH_BURST_FRAME_SIZE, LAUNCH_BURST_FRAMES, launchBurstFrames)
-            splitStrip(atlas.findRegion("$TAG/explosion"), EXPLOSION_FRAME_SIZE, EXPLOSION_FRAMES, explosionFrames)
+            atlas.loadStrip(
+                name = "$TAG/pause",
+                tag = TAG,
+                frames = PAUSE_FRAMES,
+                width = PAUSE_FRAME_SIZE,
+                height = PAUSE_FRAME_SIZE,
+                out = pauseFrames
+            )
+            atlas.loadStrip(
+                name = "$TAG/$LAUNCH_BURST",
+                tag = TAG,
+                frames = LAUNCH_BURST_FRAMES,
+                width = LAUNCH_BURST_FRAME_SIZE,
+                height = LAUNCH_BURST_FRAME_SIZE,
+                out = launchBurstFrames
+            )
+            atlas.loadStrip(
+                name = "$TAG/explosion",
+                tag = TAG,
+                frames = EXPLOSION_FRAMES,
+                width = EXPLOSION_FRAME_SIZE,
+                height = EXPLOSION_FRAME_SIZE,
+                out = explosionFrames
+            )
         }
         super.init()
         addComponent(defineUpdatablesComponent())
@@ -537,7 +563,6 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
         launchPoint.set(center)
         launchBurstTime = 0f
         enterState(WilyCapsuleOrbState.FLYING)
-        // The orbs of a volley launch in the same frame: one strike sound, not one per orb
         requestToPlaySound(SoundAsset.CAPSULE_ORB_STRIKE_SOUND, false)
     }
 
@@ -546,21 +571,16 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
         body.physics.applyFrictionX = false
         body.physics.applyFrictionY = false
         body.drawingColor = Color.GRAY
-
         val debugShapes = Array<() -> IDrawableShape?>()
         debugShapes.add { body.getBounds() }
-
         val projectileFixture = Fixture(body, FixtureType.PROJECTILE, GameCircle())
         body.addFixture(projectileFixture)
         projectileFixture.drawingColor = Color.RED
         debugShapes.add { projectileFixture }
-
         val damagerFixture = Fixture(body, FixtureType.DAMAGER, GameCircle())
         body.addFixture(damagerFixture)
-
         val damageableFixture = Fixture(body, FixtureType.DAMAGEABLE, GameCircle())
         body.addFixture(damageableFixture)
-
         body.preProcess.put(ConstKeys.DEFAULT) {
             (projectileFixture.rawShape as GameCircle).setRadius(body.getWidth() / 2f)
             (damagerFixture.rawShape as GameCircle).setRadius(body.getWidth() / 2f)
@@ -569,9 +589,7 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
             body.forEachFixture { it.setActive(hurts) }
             damageableFixture.setActive(!invincible)
         }
-
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
-
         return BodyComponentCreator.create(this, body)
     }
 

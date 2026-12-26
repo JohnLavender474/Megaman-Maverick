@@ -85,14 +85,10 @@ class WilyBombBlast(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     override fun onSpawn(spawnProps: Properties) {
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
         super.onSpawn(spawnProps)
-
         owner = spawnProps.get(ConstKeys.OWNER) as IGameEntity?
-
         val groundPoint = spawnProps.get(ConstKeys.POSITION, Vector2::class)!!
         body.setCenter(groundPoint)
-
         timer.reset()
-
         requestToPlaySound(SoundAsset.WILY_BOMB_BLAST_SOUND, false)
     }
 
@@ -115,25 +111,19 @@ class WilyBombBlast(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     private fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.ABSTRACT)
         body.setSize(2f * RADIUS * ConstVals.PPM)
-
         val debugShapes = Array<() -> IDrawableShape?>()
-
         val explosionFixture = Fixture(body, FixtureType.EXPLOSION, GameCircle().setRadius(RADIUS * ConstVals.PPM))
         body.addFixture(explosionFixture)
-
         val damagerFixture = Fixture(body, FixtureType.DAMAGER, GameCircle().setRadius(RADIUS * ConstVals.PPM))
         damagerFixture.drawingColor = Color.RED
         body.addFixture(damagerFixture)
         debugShapes.add { if (damagerFixture.isActive()) damagerFixture else null }
-
         body.preProcess.put(ConstKeys.DEFAULT) {
             val active = timer.time < ACTIVE_DUR
             explosionFixture.setActive(active)
             damagerFixture.setActive(active)
         }
-
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
-
         return BodyComponentCreator.create(this, body)
     }
 

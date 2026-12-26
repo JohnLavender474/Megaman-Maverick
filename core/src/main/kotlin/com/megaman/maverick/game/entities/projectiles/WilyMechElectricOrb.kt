@@ -34,6 +34,7 @@ import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.utils.GameObjectPools
+import com.megaman.maverick.game.utils.extensions.loadStrip
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getCenter
@@ -134,12 +135,14 @@ class WilyMechElectricOrb(services: MegaServices) : AbstractProjectile(services)
         val strips = WilyMechElectricStrip.entries
         for (i in 0 until strips.size) {
             val strip = strips[i]
-            val name = "$REGION_PREFIX${strip.name.lowercase()}"
-            val region = atlas.findRegion(name)
-                ?: throw IllegalStateException("$TAG: no region $name in the WilyFinalBoss atlas; repack it")
             val frames = Array<TextureRegion>()
-            for (frame in 0 until strip.frames) frames.add(
-                TextureRegion(region, frame * strip.cellWidth, 0, strip.cellWidth, strip.cellHeight)
+            atlas.loadStrip(
+                name = "$REGION_PREFIX${strip.name.lowercase()}",
+                tag = TAG,
+                frames = strip.frames,
+                width = strip.cellWidth,
+                height = strip.cellHeight,
+                out = frames
             )
             regions.add(frames)
         }
@@ -358,14 +361,14 @@ class WilyMechElectricOrb(services: MegaServices) : AbstractProjectile(services)
         sprite.setRegion(region, 0, strip.cellHeight - reach, strip.cellWidth, reach)
         placeOnPillar(
             sprite = sprite,
-            far = false
+            onFarSurface = false
         )
     }
 
-    /** The splash of the pillar on its surface or, once it reaches that, [far] on the opposite one, in step. */
-    private fun placeContact(sprite: GameSprite, far: Boolean) {
+    /** The splash of the pillar on its surface or, once it reaches that, on the opposite one, in step. */
+    private fun placeContact(sprite: GameSprite, onFarSurface: Boolean) {
         val strip = pillarStrip()
-        val shown = strip != null && (!far || pillarReach() >= pillarLength())
+        val shown = strip != null && (!onFarSurface || pillarReach() >= pillarLength())
         sprite.hidden = !shown
         if (strip == null || !shown) return
         val firstFrame = when (strip) {
@@ -381,18 +384,18 @@ class WilyMechElectricOrb(services: MegaServices) : AbstractProjectile(services)
         )
         placeOnPillar(
             sprite = sprite,
-            far = far
+            onFarSurface = onFarSurface
         )
     }
 
     /**
-     * Stands the sprite's region on the pillar's surface or, turned round, on the [far] one. The turns are steps of 90
-     * degrees around the bottom center.
+     * Stands the sprite's region on the pillar's surface or, turned round, on the opposite one
+     * ([onFarSurface]). The turns are steps of 90 degrees around the bottom center.
      */
-    private fun placeOnPillar(sprite: GameSprite, far: Boolean) {
+    private fun placeOnPillar(sprite: GameSprite, onFarSurface: Boolean) {
         val px = ConstVals.GAME_PX_PER_NES_PX
         val width = sprite.regionWidth * px
-        val along = if (far) pillarLength() * px else 0f
+        val along = if (onFarSurface) pillarLength() * px else 0f
         sprite.setBounds(
             surfacePoint.x + surface.growsX * along - width / 2f,
             surfacePoint.y + surface.growsY * along,
@@ -400,6 +403,6 @@ class WilyMechElectricOrb(services: MegaServices) : AbstractProjectile(services)
             sprite.regionHeight * px
         )
         sprite.setOrigin(width / 2f, 0f)
-        sprite.rotation = surface.rotation + if (far) 180f else 0f
+        sprite.rotation = surface.rotation + if (onFarSurface) 180f else 0f
     }
 }

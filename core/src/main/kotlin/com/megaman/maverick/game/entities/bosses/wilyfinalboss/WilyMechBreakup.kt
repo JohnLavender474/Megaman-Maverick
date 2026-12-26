@@ -256,14 +256,14 @@ object WilyMechBreakup {
 
     /** True while [piece] shows [age] seconds after its release: it blinks at the end of its life. */
     fun pieceShown(piece: WilyMechBreakupPiece, age: Float): Boolean {
-        val pilotWindow = piece.part == WilyMechBreakupPart.HEAD && piece.number == PILOT_WINDOW_NUMBER
-        if (age < 0f || age >= if (pilotWindow) PILOT_WINDOW_LIFE else PIECE_LIFE) return false
+        val isPilotWindow = piece.part == WilyMechBreakupPart.HEAD && piece.number == PILOT_WINDOW_NUMBER
+        if (age < 0f || age >= if (isPilotWindow) PILOT_WINDOW_LIFE else PIECE_LIFE) return false
         return age < PIECE_BLINK_START || ((age - PIECE_BLINK_START) / PIECE_BLINK_INTERVAL).toInt() % 2 == 1
     }
 
-    /** Puts in [out] how far [piece] is from its start [age] seconds after its release; [grounded]: off the floor. */
-    fun pieceOffset(piece: WilyMechBreakupPiece, age: Float, grounded: Boolean, out: Vector2): Vector2 {
-        val lift = if (grounded && piece.part == WilyMechBreakupPart.HEAD) GROUNDED_LIFT else 0f
+    /** Puts in [out] how far [piece] is from its start [age] seconds after its release; [isGrounded]: off the floor. */
+    fun pieceOffset(piece: WilyMechBreakupPiece, age: Float, isGrounded: Boolean, out: Vector2): Vector2 {
+        val lift = if (isGrounded && piece.part == WilyMechBreakupPart.HEAD) GROUNDED_LIFT else 0f
         return out.set(piece.velocityX * age, (piece.velocityY + lift) * age + 0.5f * GRAVITY * age * age)
     }
 

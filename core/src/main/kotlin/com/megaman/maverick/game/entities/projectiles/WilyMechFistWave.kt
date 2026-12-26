@@ -2,6 +2,7 @@ package com.megaman.maverick.game.entities.projectiles
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.common.objects.Properties
@@ -48,7 +49,7 @@ class WilyMechFistWave(services: MegaServices) : ReactorShockwave(services) {
         private var crashes = 0
 
         /** Every wave between its spawn and its destruction: the waves that [meetOthers] looks at. */
-        private val live = ArrayList<WilyMechFistWave>()
+        private val live = Array<WilyMechFistWave>()
 
         /** The token that the waves of one crash share. */
         fun newCrash() = ++crashes
@@ -77,7 +78,7 @@ class WilyMechFistWave(services: MegaServices) : ReactorShockwave(services) {
         super.onSpawn(spawnProps)
         room.set(spawnProps.get(ConstKeys.ROOM, GameRectangle::class)!!)
         crash = spawnProps.get(CRASH, Int::class)!!
-        if (!live.contains(this)) live.add(this)
+        if (!live.contains(this, true)) live.add(this)
         val position = spawnProps.get(ConstKeys.POSITION, Vector2::class)!!
         val trajectory = spawnProps.get(ConstKeys.TRAJECTORY, Vector2::class)!!
         course.start(
@@ -106,7 +107,7 @@ class WilyMechFistWave(services: MegaServices) : ReactorShockwave(services) {
 
     override fun onDestroy() {
         super.onDestroy()
-        live.remove(this)
+        live.removeValue(this, true)
     }
 
     override fun canDamage(damageable: IDamageableEntity) =
@@ -145,7 +146,8 @@ class WilyMechFistWave(services: MegaServices) : ReactorShockwave(services) {
      */
     private fun meetOthers() {
         val bounds = body.getBounds()
-        for (other in live) {
+        for (i in 0 until live.size) {
+            val other = live[i]
             if (other === this || other.dissipating || other.crash == crash) continue
             if (!bounds.overlaps(other.body.getBounds())) continue
             other.end()
@@ -162,7 +164,7 @@ class WilyMechFistWave(services: MegaServices) : ReactorShockwave(services) {
 
     private fun placeBody() {
         climbing = course.onWall
-        descending = course.descending
+        descending = course.comesDownWall
         wallOnRight = course.wallOnRight
         movingRight = course.movingRight
         setBodySize(

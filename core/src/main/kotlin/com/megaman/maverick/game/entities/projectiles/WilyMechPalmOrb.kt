@@ -28,10 +28,10 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistMotion
-import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechPose
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.utils.OwnedArray
+import com.megaman.maverick.game.utils.extensions.loadStrip
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
@@ -77,27 +77,26 @@ class WilyMechPalmOrb(services: MegaServices) : AbstractProjectile(services) {
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (orbFrames.isEmpty) {
-            loadStrip(
+            val atlas = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source)
+            atlas.loadStrip(
                 name = ORB_REGION,
-                cellSize = ORB_CELL_SIZE,
+                tag = TAG,
                 frames = ORB_FRAMES,
+                width = ORB_CELL_SIZE,
+                height = ORB_CELL_SIZE,
                 out = orbFrames
             )
-            loadStrip(
+            atlas.loadStrip(
                 name = BURST_REGION,
-                cellSize = BURST_CELL_SIZE,
+                tag = TAG,
                 frames = BURST_FRAMES,
+                width = BURST_CELL_SIZE,
+                height = BURST_CELL_SIZE,
                 out = burstFrames
             )
         }
         super.init()
         addComponent(UpdatablesComponent({ delta -> update(delta) }))
-    }
-
-    private fun loadStrip(name: String, cellSize: Int, frames: Int, out: Array<TextureRegion>) {
-        val strip = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source).findRegion(name)
-            ?: throw IllegalStateException("$TAG: no region $name in the WilyFinalBoss atlas; repack it")
-        for (i in 0 until frames) out.add(TextureRegion(strip, i * cellSize, 0, cellSize, cellSize))
     }
 
     /**
@@ -155,8 +154,7 @@ class WilyMechPalmOrb(services: MegaServices) : AbstractProjectile(services) {
             room = room,
             gameY = center.y
         )
-        return x > WilyMechFistMotion.FAR_WALL_X - RADIUS ||
-            x < WilyMechPose.BODY_CELL_WIDTH - WilyMechFistMotion.FAR_WALL_X + RADIUS || y < RADIUS
+        return WilyMechFistMotion.isInSideWall(x = x, radius = RADIUS) || y < RADIUS
     }
 
     private fun onGround(): Boolean {

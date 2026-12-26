@@ -32,7 +32,7 @@ object WilyMechLobs {
 
     private const val MIDDLE_X = (MIN_X + MAX_X) / 2f
     private const val RIGHT_WALL_X = WilyMechFistMotion.FAR_WALL_X
-    private const val LEFT_WALL_X = WilyMechPose.BODY_CELL_WIDTH - RIGHT_WALL_X
+    private const val LEFT_WALL_X = WilyMechFistMotion.NEAR_WALL_X
 
     /** The first orb of a pair lands on Mega Man, the second one on the other side of the room. */
     fun pairX(playerX: Float, second: Boolean): Float {
@@ -76,13 +76,13 @@ object WilyMechLobs {
     }
 
     /** The two orbs of a big orb at [x] land on both sides of it; near a wall, both on the open side. */
-    fun splitX(x: Float, second: Boolean): Float {
+    fun splitX(x: Float, isSecondOrb: Boolean): Float {
         val left = x - SPLIT_DISTANCE
         val right = x + SPLIT_DISTANCE
         return when {
-            left < MIN_X -> if (second) right + SPLIT_DISTANCE else right
-            right > MAX_X -> if (second) left - SPLIT_DISTANCE else left
-            else -> if (second) right else left
+            left < MIN_X -> if (isSecondOrb) right + SPLIT_DISTANCE else right
+            right > MAX_X -> if (isSecondOrb) left - SPLIT_DISTANCE else left
+            else -> if (isSecondOrb) right else left
         }
     }
 

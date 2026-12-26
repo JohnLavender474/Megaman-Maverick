@@ -110,12 +110,12 @@ object WilyMechFistBlast {
         return if (frame < EMBER_FRAMES) frame else -1
     }
 
-    /** The place of ember [index] at [age], in art px from the fist's center, y up; [mirrored] for a right fist. */
-    fun emberPlace(index: Int, age: Float, mirrored: Boolean, out: Vector2): Vector2 {
+    /** The place of ember [index] at [age], in art px from the fist's center, y up; [isMirrored] for a right fist. */
+    fun emberPlace(index: Int, age: Float, isMirrored: Boolean, out: Vector2): Vector2 {
         val time = age - EMBER_STARTS[index]
         val x = EMBER_PLACES[index * 2] + EMBER_SPEEDS[index * 2] * time
         val y = EMBER_PLACES[index * 2 + 1] + (EMBER_SPEEDS[index * 2 + 1] + EMBER_RISE) * time
-        return out.set(if (mirrored) -x else x, y)
+        return out.set(if (isMirrored) -x else x, y)
     }
 
     /**
@@ -152,14 +152,15 @@ object WilyMechFistBlast {
         }
 
     /**
-     * The start velocity of [piece] in tiles per second, y up: away from the fist's center, plus the lift. A [stuck]
-     * fist throws no piece into the surface that holds it: the floor under a down fist, the wall ahead of a side fist.
+     * The start velocity of [piece] in tiles per second, y up: away from the fist's center, plus the lift. A fist that
+     * [wasStuck] throws no piece into the surface that held it: the floor under a down fist, the wall ahead of a side
+     * fist.
      */
     fun pieceVelocity(
         piece: WilyMechFistJunkPiece,
         pose: WilyMechFistPose,
         side: WilyMechSide,
-        stuck: Boolean,
+        wasStuck: Boolean,
         out: Vector2
     ): Vector2 {
         piecePlace(
@@ -172,7 +173,7 @@ object WilyMechFistBlast {
         if (length == 0f) out.set(0f, 1f) else out.scl(1f / length)
         val ratio = (piece.ordinal * 3 % JUNK_SPEED_STEPS) / (JUNK_SPEED_STEPS - 1f)
         out.scl((JUNK_MIN_SPEED + (JUNK_MAX_SPEED - JUNK_MIN_SPEED) * ratio) * piece.speedScale)
-        if (stuck) when {
+        if (wasStuck) when {
             pose == WilyMechFistPose.DOWN -> out.y = abs(out.y)
             side == WilyMechSide.RIGHT -> out.x = abs(out.x)
             else -> out.x = -abs(out.x)

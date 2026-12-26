@@ -23,11 +23,10 @@ enum class WilyMechElectricSurface(val growsX: Float, val growsY: Float, val rot
 object WilyMechElectricAim {
 
     const val CEILING_Y = 16f
-    const val FLOOR_Y = 208f
+    const val FLOOR_Y = WilyMechFistMotion.FLOOR_Y
     const val HEIGHT = FLOOR_Y - CEILING_Y
 
-    private const val LEFT_WALL_X = WilyMechPose.BODY_CELL_WIDTH - WilyMechFistMotion.FAR_WALL_X
-    const val WIDTH = WilyMechFistMotion.FAR_WALL_X - LEFT_WALL_X
+    const val WIDTH = WilyMechFistMotion.FAR_WALL_X - WilyMechFistMotion.NEAR_WALL_X
 
     /** Half of the drawn pillar; its damager is a little narrower (`WilyMechElectricOrb`). */
     private const val HALF_THICKNESS = 23f
@@ -47,12 +46,12 @@ object WilyMechElectricAim {
 
     /** @param orb the index of the electric orb in its attack: the direction of the pillars alternates. */
     fun surface(playerX: Float, playerY: Float, orb: Int): WilyMechElectricSurface {
-        val high = playerY < HIGH_PLAYER_Y
-        val across = high == (orb % 2 == 0)
+        val isHighUp = playerY < HIGH_PLAYER_Y
+        val goesAcross = isHighUp == (orb % 2 == 0)
         return when {
-            across && playerX < WilyMechPose.BODY_CELL_WIDTH / 2f -> WilyMechElectricSurface.LEFT_WALL
-            across -> WilyMechElectricSurface.RIGHT_WALL
-            high -> WilyMechElectricSurface.CEILING
+            goesAcross && playerX < WilyMechPose.BODY_CELL_WIDTH / 2f -> WilyMechElectricSurface.LEFT_WALL
+            goesAcross -> WilyMechElectricSurface.RIGHT_WALL
+            isHighUp -> WilyMechElectricSurface.CEILING
             else -> WilyMechElectricSurface.FLOOR
         }
     }
@@ -63,14 +62,14 @@ object WilyMechElectricAim {
         return when (surface) {
             WilyMechElectricSurface.FLOOR -> out.set(pillarX(playerX), FLOOR_Y)
             WilyMechElectricSurface.CEILING -> out.set(pillarX(playerX), CEILING_Y)
-            WilyMechElectricSurface.LEFT_WALL -> out.set(LEFT_WALL_X, acrossY)
+            WilyMechElectricSurface.LEFT_WALL -> out.set(WilyMechFistMotion.NEAR_WALL_X, acrossY)
             WilyMechElectricSurface.RIGHT_WALL -> out.set(WilyMechFistMotion.FAR_WALL_X, acrossY)
         }
     }
 
     /** On Mega Man, but never with a gap to a wall that is too narrow to dodge a pellet in. */
     private fun pillarX(playerX: Float): Float {
-        val first = LEFT_WALL_X + HALF_THICKNESS
+        val first = WilyMechFistMotion.NEAR_WALL_X + HALF_THICKNESS
         val last = WilyMechFistMotion.FAR_WALL_X - HALF_THICKNESS
         return when {
             playerX < first + MIN_LANE / 2f -> first

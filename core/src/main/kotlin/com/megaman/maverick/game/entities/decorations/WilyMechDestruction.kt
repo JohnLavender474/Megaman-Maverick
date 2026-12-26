@@ -33,6 +33,8 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipBreakupEf
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.utils.GameObjectPools
+import com.megaman.maverick.game.utils.extensions.loadStrip
+import com.megaman.maverick.game.utils.extensions.requireRegion
 
 /**
  * Draws the end of the phase 3 mech ([WilyMechBreakup]): the ruptures, the cracking plate, body and skull, their pieces
@@ -102,51 +104,52 @@ class WilyMechDestruction(services: MegaServices) : MegaGameEntity(services), IS
 
     private fun loadRegions() {
         val atlas = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source)
-        fun load(key: String, frames: Int, width: Int, height: Int, out: Array<TextureRegion>) {
-            val strip = atlas.findRegion(key)
-                ?: throw IllegalStateException("$TAG: no region $key in the WilyFinalBoss atlas; repack it")
-            for (i in 0 until frames) out.add(TextureRegion(strip, i * width, 0, width, height))
-        }
-
-        WilyMechBreakupPart.entries.forEach { part ->
-            load(
-                key = part.splitRegion,
-                frames = 2,
-                width = part.cellWidth,
-                height = part.cellHeight,
-                out = splitFramesOf(part)
-            )
-        }
-        WilyMechBreakup.PIECES.forEach { piece ->
+        val parts = WilyMechBreakupPart.entries
+        for (i in 0 until parts.size) atlas.loadStrip(
+            name = parts[i].splitRegion,
+            tag = TAG,
+            frames = 2,
+            width = parts[i].cellWidth,
+            height = parts[i].cellHeight,
+            out = splitFramesOf(parts[i])
+        )
+        for (i in 0 until WilyMechBreakup.PIECES.size) {
+            val piece = WilyMechBreakup.PIECES[i]
             pieceRegions.add(
-                atlas.findRegion(piece.part.pieceRegion, piece.number) ?: throw IllegalStateException(
-                    "$TAG: no region ${piece.part.pieceRegion} ${piece.number} in the WilyFinalBoss atlas; repack it"
+                atlas.requireRegion(
+                    name = piece.part.pieceRegion,
+                    tag = TAG,
+                    index = piece.number
                 )
             )
         }
-        load(
-            key = WilyMechBreakup.RUPTURE_REGION,
+        atlas.loadStrip(
+            name = WilyMechBreakup.RUPTURE_REGION,
+            tag = TAG,
             frames = WilyMechBreakup.RUPTURE_FRAMES,
             width = WilyMechBreakup.RUPTURE_CELL,
             height = WilyMechBreakup.RUPTURE_CELL,
             out = ruptureFrames
         )
-        load(
-            key = WilyShipBreakupEffect.FLAME.key,
+        atlas.loadStrip(
+            name = WilyShipBreakupEffect.FLAME.key,
+            tag = TAG,
             frames = WilyShipBreakupEffect.FLAME.frames,
             width = WilyShipBreakupEffect.FLAME.frameSize,
             height = WilyShipBreakupEffect.FLAME.frameSize,
             out = flameFrames
         )
-        load(
-            key = WilyMechBreakup.EMBER_TRAIL_REGION,
+        atlas.loadStrip(
+            name = WilyMechBreakup.EMBER_TRAIL_REGION,
+            tag = TAG,
             frames = WilyMechBreakup.EMBER_TRAIL_FRAMES,
             width = WilyMechBreakup.EMBER_TRAIL_CELL,
             height = WilyMechBreakup.EMBER_TRAIL_CELL,
             out = puffFrames
         )
-        load(
-            key = WilyMechBreakup.NOVA_REGION,
+        atlas.loadStrip(
+            name = WilyMechBreakup.NOVA_REGION,
+            tag = TAG,
             frames = WilyMechBreakup.NOVA_FRAMES,
             width = WilyMechBreakup.NOVA_CELL,
             height = WilyMechBreakup.NOVA_CELL,
@@ -283,7 +286,7 @@ class WilyMechDestruction(services: MegaServices) : MegaGameEntity(services), IS
         val offset = WilyMechBreakup.pieceOffset(
             piece = piece,
             age = age,
-            grounded = grounded,
+            isGrounded = grounded,
             out = GameObjectPools.fetch(Vector2::class)
         )
         return cellOf(piece.part, out).add(piece.x + offset.x, piece.y + offset.y)
