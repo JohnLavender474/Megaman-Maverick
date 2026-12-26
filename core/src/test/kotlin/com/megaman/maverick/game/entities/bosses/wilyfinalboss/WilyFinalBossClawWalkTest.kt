@@ -24,6 +24,9 @@ private val AIMED_STAMPS = Phase2ConstVals.WALK_ATTACK_STAMPS.sum()
 /** The places under the platforms where a stamp comes down on Mega Man: his center x and his feet, in tiles. */
 private val STAMP_PLACES = SPOTS.filter { it.feet <= 4f }
 
+/** Below the 0.8 at which the clock waits for the next volley hover: a walk that starts here could still run it. */
+private const val RUNNING_CLOCK_RATIO = 0.7f
+
 /** One step of the walk, read from the ticks: the claw that stepped, where it hung and where it planted. */
 private class WalkStep(
     val leftClaw: Boolean,
@@ -46,7 +49,6 @@ private class WalkRun(
     val hullYs: List<Float>,
     val mostLiftedClaws: Int,
     val maxRaiseDriftX: Float,
-    val maxCannonClockDrift: Float,
     val orbSpawnsInWalk: Int,
     val stamps: Int,
     val shakes: Int
@@ -97,8 +99,6 @@ private fun runWalk(hardMode: Boolean, megamanX: Float, feet: Float = 1f): WalkR
         val liftFoot = Array(2) { Vector2() }
         var mostLiftedClaws = 0
         var maxRaiseDriftX = 0f
-        val cannonClock = rig.cannonTimeRatio
-        var maxCannonClockDrift = 0f
         var orbs = 0
         var ticks = 0
         while (rig.phase2State == "WALK") {
@@ -109,7 +109,6 @@ private fun runWalk(hardMode: Boolean, megamanX: Float, feet: Float = 1f): WalkR
             if (rig.phase2State != "WALK") break
             orbs += rig.spawnLog.count { it is WilyCapsuleOrb } - orbsBefore
             hullYs.add(rig.boss.body.getCenter(Vector2()).y)
-            maxCannonClockDrift = maxOf(maxCannonClockDrift, abs(rig.cannonTimeRatio - cannonClock))
             mostLiftedClaws = maxOf(mostLiftedClaws, claws.count { !it.planted })
             for (i in 0..1) {
                 val claw = claws[i]
@@ -169,7 +168,6 @@ private fun runWalk(hardMode: Boolean, megamanX: Float, feet: Float = 1f): WalkR
             hullYs = hullYs,
             mostLiftedClaws = mostLiftedClaws,
             maxRaiseDriftX = maxRaiseDriftX,
-            maxCannonClockDrift = maxCannonClockDrift,
             orbSpawnsInWalk = orbs,
             stamps = rig.soundRequests().count { it == SoundAsset.CAPSULE_WALK_STAMP_SOUND } - stampsBefore,
             shakes = rig.eventsOf(EventType.SHAKE_CAM) - shakesBefore
@@ -252,9 +250,37 @@ class WilyFinalBossClawWalkTest : DescribeSpec({
         }
 
         it("fires no cannon orbs during the walk") {
-            for (run in listOf(normal, hard)) {
-                run.orbSpawnsInWalk shouldBe 0
-                run.maxCannonClockDrift shouldBe (0f plusOrMinus 0.0001f)
+            for (run in listOf(normal, hard)) run.orbSpawnsInWalk shouldBe 0
+        }
+
+        for (hardMode in listOf(false, true)) {
+            it("holds the cannon clock still, also one that a hover would run on (hard=$hardMode)") {
+                val rig = WilyFinalBossRig(
+                    hardMode = hardMode,
+                    stepsCannonOrbs = true
+                )
+                try {
+                    rig.toPhase2()
+                    rig.landPlayers()
+                    repeat(10) { rig.hitWithBullet() shouldBe true }
+                    rig.putMegaman(
+                        x = 3f,
+                        feet = 1f
+                    )
+                    withClue("a walk starts before the clock is at its hold") {
+                        rig.ticksUntil(600f) {
+                            rig.releaseShots()
+                            rig.phase2State == "WALK" && rig.cannonTimeRatio < RUNNING_CLOCK_RATIO
+                        } shouldBe true
+                    }
+                    val clock = rig.cannonTimeRatio
+                    while (rig.phase2State == "WALK") {
+                        rig.cannonTimeRatio shouldBe clock
+                        rig.tick()
+                    }
+                } finally {
+                    rig.dispose()
+                }
             }
         }
 
