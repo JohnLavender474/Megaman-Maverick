@@ -62,7 +62,10 @@ class MegaCollisionHandlerTest : DescribeSpec({
         }
 
         it("puts a body that stands on it on top") {
-            MegaCollisionHandler { emptyContainer }.handleCollision(staticBody, dynamicBody) shouldBe true
+            MegaCollisionHandler { emptyContainer }.handleCollision(
+                body1 = staticBody,
+                body2 = dynamicBody
+            ) shouldBe true
 
             dynamicBody.getY() shouldBe 10f
         }
@@ -84,7 +87,10 @@ class MegaCollisionHandlerTest : DescribeSpec({
                 val body = turnedBody(direction)
                 body.addFeetBlock(block)
 
-                MegaCollisionHandler { emptyContainer }.handleCollision(staticBody, body) shouldBe true
+                MegaCollisionHandler { emptyContainer }.handleCollision(
+                    body1 = staticBody,
+                    body2 = body
+                ) shouldBe true
 
                 withClue("$direction") {
                     feetEdge[direction]!!(body.getBounds(GameRectangle())) shouldBe blockEdge[direction]!!
@@ -95,7 +101,10 @@ class MegaCollisionHandlerTest : DescribeSpec({
         it("lets a body pass whose pass-through key returns true") {
             dynamicBody.putProperty(BodyKeys.PASS_THROUGH_ONE_WAY) { true }
 
-            MegaCollisionHandler { emptyContainer }.handleCollision(staticBody, dynamicBody) shouldBe true
+            MegaCollisionHandler { emptyContainer }.handleCollision(
+                body1 = staticBody,
+                body2 = dynamicBody
+            ) shouldBe true
 
             dynamicBody.getY() shouldBe 9f
         }
@@ -124,7 +133,10 @@ class MegaCollisionHandlerTest : DescribeSpec({
                 val body = turnedBody(direction)
                 body.setBodySense(BodySense.FEET_ON_GROUND, true)
 
-                MegaCollisionHandler { emptyContainer }.handleCollision(staticBody, body) shouldBe true
+                MegaCollisionHandler { emptyContainer }.handleCollision(
+                    body1 = staticBody,
+                    body2 = body
+                ) shouldBe true
 
                 withClue("$direction") {
                     headEdge[direction]!!(body.getBounds(GameRectangle())) shouldBe blockEdge[direction]!!
@@ -139,7 +151,10 @@ class MegaCollisionHandlerTest : DescribeSpec({
             Direction.entries.forEach { direction ->
                 val body = turnedBody(direction)
 
-                MegaCollisionHandler { emptyContainer }.handleCollision(staticBody, body) shouldBe true
+                MegaCollisionHandler { emptyContainer }.handleCollision(
+                    body1 = staticBody,
+                    body2 = body
+                ) shouldBe true
 
                 withClue("$direction") {
                     body.getX() shouldBe 4f
@@ -155,13 +170,19 @@ class MegaCollisionHandlerTest : DescribeSpec({
         it("moves a body whose fall-through key returns true to the top of the block") {
             dynamicBody.putProperty(BodyKeys.FALL_THROUGH_PRESS_UP) { true }
 
-            MegaCollisionHandler { emptyContainer }.handleCollision(staticBody, dynamicBody) shouldBe true
+            MegaCollisionHandler { emptyContainer }.handleCollision(
+                body1 = staticBody,
+                body2 = dynamicBody
+            ) shouldBe true
 
             dynamicBody.getMaxY() shouldBe 10f
         }
 
         it("leaves a body without the key to the standard collision, which pushes it out on top") {
-            MegaCollisionHandler { emptyContainer }.handleCollision(staticBody, dynamicBody)
+            MegaCollisionHandler { emptyContainer }.handleCollision(
+                body1 = staticBody,
+                body2 = dynamicBody
+            )
 
             dynamicBody.getY() shouldBe 10f
         }
@@ -171,27 +192,51 @@ class MegaCollisionHandlerTest : DescribeSpec({
         val ppm = ConstVals.PPM.toFloat()
 
         fun seamBlockBody(y: Float): Body {
-            val body = Body(BodyType.STATIC, 0f, y, ppm, ppm)
+            val body = Body(
+                type = BodyType.STATIC,
+                x = 0f,
+                y = y,
+                width = ppm,
+                height = ppm
+            )
             val seamBlock = mockk<DrillableBlock>(relaxed = true)
             every { seamBlock.body } returns body
-            body.putProperty(ConstKeys.ENTITY, seamBlock)
+            body.putProperty(
+                key = ConstKeys.ENTITY,
+                p = seamBlock
+            )
             return body
         }
 
         it("does not push a body that jumps up beside the wall down out of that face") {
             val lowerBody = seamBlockBody(ppm)
             val upperBody = seamBlockBody(2f * ppm)
-            val jumper = Body(BodyType.DYNAMIC, ppm, 0.5f * ppm, ppm, 1.4f * ppm)
-            jumper.putProperty(ConstKeys.ENTITY, mockk<MegaGameEntity>(relaxed = true))
+            val jumper = Body(
+                type = BodyType.DYNAMIC,
+                x = ppm,
+                y = 0.5f * ppm,
+                width = ppm,
+                height = 1.4f * ppm
+            )
+            jumper.putProperty(
+                key = ConstKeys.ENTITY,
+                p = mockk<MegaGameEntity>(relaxed = true)
+            )
             jumper.beginStep(1)
-            jumper.setPosition(ppm - 2f, 0.7f * ppm)
+            jumper.setPosition(
+                x = ppm - 2f,
+                y = 0.7f * ppm
+            )
             val container = SimpleGridWorldContainer(ConstVals.PPM)
             container.addBody(lowerBody)
             container.addBody(upperBody)
             container.addBody(jumper)
 
             MegaCollisionHandler { container }
-                .handleCollision(upperBody, jumper) shouldBe true
+                .handleCollision(
+                    body1 = upperBody,
+                    body2 = jumper
+                ) shouldBe true
 
             jumper.getY() shouldBe 0.7f * ppm
             jumper.getX() shouldBe ppm

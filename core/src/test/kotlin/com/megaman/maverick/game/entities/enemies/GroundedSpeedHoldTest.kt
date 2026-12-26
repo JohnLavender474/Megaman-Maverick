@@ -29,6 +29,7 @@ class GroundedSpeedHoldTest : DescribeSpec({
 
     beforeEach {
         rig = MetRig()
+        rig.services.stubDrillTankRegions()
         rig.floor()
         rig.block(-31f, 1f, 1f, 20f)
         rig.block(30f, 1f, 1f, 20f)
@@ -110,7 +111,10 @@ class GroundedSpeedHoldTest : DescribeSpec({
         }
 
         it("SpikeTooth") {
-            shouldHoldItsSpeedIntoTheFloor(spawnAt(SpikeTooth::class), 10f)
+            shouldHoldItsSpeedIntoTheFloor(
+                entity = spawnAt(SpikeTooth::class),
+                seconds = 10f
+            )
         }
 
         it("Spike with gravity on") {

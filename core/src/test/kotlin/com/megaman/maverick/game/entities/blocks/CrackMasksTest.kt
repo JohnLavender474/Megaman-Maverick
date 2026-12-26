@@ -17,15 +17,20 @@ class CrackMasksTest : DescribeSpec({
         for (stage in 1..WallCracks.MAX_STAGE) {
             it("is open exactly on the opaque black pixels of crack_grow_$stage.png") {
                 val strip = ImageIO.read(File("$CRACK_FRAMES_DIR/crack_grow_$stage.png"))
-                strip.width shouldBe CrackMasks.SIZE
-                strip.height shouldBe CrackMasks.SIZE * WallCrack.GROWTH_FRAMES
+                strip.width shouldBe CrackMasks.ART_SIZE
+                strip.height shouldBe CrackMasks.ART_SIZE * WallCrack.GROWTH_FRAMES
                 var open = 0
-                for (frame in 0 until WallCrack.GROWTH_FRAMES) for (row in 0 until CrackMasks.SIZE)
-                    for (depth in 0 until CrackMasks.SIZE) {
-                        val pixelOpen = strip.getRGB(depth, frame * CrackMasks.SIZE + row) == OPEN_ARGB
+                for (frame in 0 until WallCrack.GROWTH_FRAMES) for (row in 0 until CrackMasks.ART_SIZE)
+                    for (depth in 0 until CrackMasks.ART_SIZE) {
+                        val pixelOpen = strip.getRGB(depth, frame * CrackMasks.ART_SIZE + row) == OPEN_ARGB
                         if (pixelOpen) open++
                         withClue("stage $stage frame $frame row $row depth $depth") {
-                            CrackMasks.isOpen(stage, frame, row, depth) shouldBe pixelOpen
+                            CrackMasks.isOpen(
+                                stage = stage,
+                                frame = frame,
+                                row = row,
+                                depth = depth
+                            ) shouldBe pixelOpen
                         }
                     }
                 open shouldBeGreaterThan 0
@@ -33,13 +38,33 @@ class CrackMasksTest : DescribeSpec({
         }
 
         it("is closed outside the 16 x 16 decal") {
-            for (row in -1..CrackMasks.SIZE) {
-                CrackMasks.isOpen(3, 4, row, -1).shouldBeFalse()
-                CrackMasks.isOpen(3, 4, row, CrackMasks.SIZE).shouldBeFalse()
+            for (row in -1..CrackMasks.ART_SIZE) {
+                CrackMasks.isOpen(
+                    stage = 3,
+                    frame = 4,
+                    row = row,
+                    depth = -1
+                ).shouldBeFalse()
+                CrackMasks.isOpen(
+                    stage = 3,
+                    frame = 4,
+                    row = row,
+                    depth = CrackMasks.ART_SIZE
+                ).shouldBeFalse()
             }
-            for (depth in 0 until CrackMasks.SIZE) {
-                CrackMasks.isOpen(3, 4, -1, depth).shouldBeFalse()
-                CrackMasks.isOpen(3, 4, CrackMasks.SIZE, depth).shouldBeFalse()
+            for (depth in 0 until CrackMasks.ART_SIZE) {
+                CrackMasks.isOpen(
+                    stage = 3,
+                    frame = 4,
+                    row = -1,
+                    depth = depth
+                ).shouldBeFalse()
+                CrackMasks.isOpen(
+                    stage = 3,
+                    frame = 4,
+                    row = CrackMasks.ART_SIZE,
+                    depth = depth
+                ).shouldBeFalse()
             }
         }
     }

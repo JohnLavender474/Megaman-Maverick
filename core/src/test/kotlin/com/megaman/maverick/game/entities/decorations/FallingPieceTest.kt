@@ -135,7 +135,7 @@ class FallingPieceTest : DescribeSpec({
         )
 
     fun keyOf(def: FallingPieceDef) = when (def) {
-        FallingPieceDef.DEBRIS, FallingPieceDef.CHUNK, FallingPieceDef.INTRO_BOSS_SHARD -> DEBRIS_KEY
+        FallingPieceDef.DEBRIS, FallingPieceDef.DRILLED_BLOCK_CHUNK, FallingPieceDef.INTRO_BOSS_SHARD -> DEBRIS_KEY
         FallingPieceDef.BLOCK -> BlockPieceColor.GOLD.regionKey
         FallingPieceDef.BLOCK_CHIP, FallingPieceDef.ASTEROID_CHIP -> BlockPieceColor.GOLD.chipKeys[0]
         FallingPieceDef.WOOD_CRATE -> FallingPiece.WOOD_CRATE_REGIONS[3]
@@ -143,7 +143,8 @@ class FallingPieceTest : DescribeSpec({
     }
 
     fun expectedSize(def: FallingPieceDef) = when (def) {
-        FallingPieceDef.DEBRIS, FallingPieceDef.CHUNK, FallingPieceDef.INTRO_BOSS_SHARD -> REGION_WIDTH * 2f to REGION_HEIGHT * 2f
+        FallingPieceDef.DEBRIS, FallingPieceDef.DRILLED_BLOCK_CHUNK, FallingPieceDef.INTRO_BOSS_SHARD ->
+            REGION_WIDTH * 2f to REGION_HEIGHT * 2f
         FallingPieceDef.BLOCK, FallingPieceDef.BLOCK_CHIP, FallingPieceDef.ASTEROID_CHIP -> PPM to PPM
         FallingPieceDef.WOOD_CRATE -> 6f to 6f
         FallingPieceDef.MOON_HEAD_LARGE, FallingPieceDef.MOON_HEAD_SMALL -> REGION_WIDTH * 2f to REGION_HEIGHT * 2f
@@ -251,12 +252,16 @@ class FallingPieceTest : DescribeSpec({
         }
 
         it("never hides block, wood crate and chunk pieces, and never turns a chunk") {
-            listOf(FallingPieceDef.BLOCK, FallingPieceDef.WOOD_CRATE, FallingPieceDef.CHUNK).forEach { def ->
+            listOf(
+                FallingPieceDef.BLOCK,
+                FallingPieceDef.WOOD_CRATE,
+                FallingPieceDef.DRILLED_BLOCK_CHUNK
+            ).forEach { def ->
                 val piece = spawn(def, keyOf(def))
                 repeat(100) {
                     step(piece)
                     piece.sprite().hidden shouldBe false
-                    if (def == FallingPieceDef.CHUNK) piece.sprite().rotation shouldBe 0f
+                    if (def == FallingPieceDef.DRILLED_BLOCK_CHUNK) piece.sprite().rotation shouldBe 0f
                 }
             }
         }
@@ -467,8 +472,10 @@ class FallingPieceTest : DescribeSpec({
             val before = mutableSetOf<MegaGameEntity>()
             MegaGameEntities.getOfType(EntityType.DECORATION).forEach { before.add(it) }
             FallingPiece.throwDebris(
-                arrayOf(DEBRIS_KEY, DEBRIS_KEY), Vector2(5f * PPM, 5f * PPM), SeededRandom(Random(1L)),
-                FallingPieceDef.CHUNK
+                keys = arrayOf(DEBRIS_KEY, DEBRIS_KEY),
+                position = Vector2(5f * PPM, 5f * PPM),
+                random = SeededRandom(Random(1L)),
+                def = FallingPieceDef.DRILLED_BLOCK_CHUNK
             )
             engine.update(0f)
             val thrown = mutableListOf<FallingPiece>()

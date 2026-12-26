@@ -1,11 +1,7 @@
 package com.megaman.maverick.game.entities.enemies
 
-import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
-import com.maverick.game.engine.animations.AnimationsComponent
-import com.maverick.game.engine.animations.Animator
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
@@ -17,7 +13,6 @@ import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.world.body.Fixture
 import com.maverick.game.engine.world.body.IFixtureType
 import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.TestAtlas
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.blocks.CrackMasks
@@ -31,9 +26,11 @@ import com.megaman.maverick.game.entities.blocks.wallCracksOf
 import com.megaman.maverick.game.entities.decorations.FallingPiece
 import com.megaman.maverick.game.entities.explosions.AsteroidExplosion
 import com.megaman.maverick.game.entities.projectiles.Rock
-import com.megaman.maverick.game.testTexture
 import com.megaman.maverick.game.world.body.FixtureType
 import com.badlogic.gdx.utils.ObjectMap
+import com.megaman.maverick.game.DELTA_SEQUENCES
+import com.megaman.maverick.game.DeltaSequence
+import com.megaman.maverick.game.DeltaSequenceStepper
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -51,7 +48,6 @@ import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
-import io.mockk.every
 import kotlin.math.floor
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -79,13 +75,6 @@ private const val EFFECT_FRAME_DUR = 0.05f
 private const val SPARKS_FRAMES = 10
 private const val SPARKS_LOOP_START = 5
 private const val GRIT_FRAMES = 5
-private const val DRILL_SPIN_REGION_X = 0
-private const val DRILL_HOT_REGION_X = 100
-private const val SPARKS_REGION_X = 200
-private const val GRIT_REGION_X = 300
-private const val HOUSING_REGION_X = 400
-private const val TILE_A_REGION_X = 500
-private const val TILE_B_REGION_X = 600
 private const val HOUSING_WIDTH = 14f
 private const val HOUSING_HEIGHT = 22f
 private const val HOUSING_ART_HEIGHT = 11
@@ -98,21 +87,7 @@ private val DRILLABLE_CHUNKS = listOf(
     "DrillableBlock/chunk_grit", "DrillableBlock/chunk_grit"
 )
 
-private class DrillDeltaSequence(val name: String, val deltas: FloatArray) {
-    val maxDelta = deltas.max()
-}
-
-private val DRILL_DELTA_SEQUENCES = arrayOf(
-    DrillDeltaSequence("30 fps", floatArrayOf(1f / 30f)),
-    DrillDeltaSequence("60 fps", floatArrayOf(1f / 60f)),
-    DrillDeltaSequence("90 fps", floatArrayOf(1f / 90f)),
-    DrillDeltaSequence("mixed", floatArrayOf(1f / 60f, 1f / 30f, 1f / 90f, 1f / 45f, 1f / 60f))
-)
-
-private fun DrillTankXT.bodyKey(): String {
-    val animator = getComponent(AnimationsComponent::class)!!.getAnimator(DrillTankXT.TAG) as Animator
-    return animator.keySupplier(animator.currentKey)!!
-}
+private fun DrillTankXT.bodyKey() = animationKey(DrillTankXT.TAG)
 
 private fun DrillTankXT.cone(type: IFixtureType): Triangle {
     val fixtures = body.fixtures[type]!!
@@ -120,27 +95,10 @@ private fun DrillTankXT.cone(type: IFixtureType): Triangle {
     throw IllegalStateException("No cone fixture of type $type")
 }
 
-private fun Triangle.vertex(index: Int) = getVertex(index, Vector2())
-
-/**
- * `DrillTankXT` caches its regions from the first atlas it reads, for the whole test run: each spec that spawns one
- * calls this before the spawn.
- */
-internal fun MetRig.stubDrillTankRegions() {
-    val texture = testTexture()
-    val anyRegion = AtlasRegion(texture, 0, 0, 64, 64)
-    val regions = mapOf(
-        "DrillTankXT/drill_spin" to AtlasRegion(texture, DRILL_SPIN_REGION_X, 0, 41, 33),
-        "DrillTankXT/drill_spin_hot" to AtlasRegion(texture, DRILL_HOT_REGION_X, 0, 41, 66),
-        "DrillTankXT/grind_sparks" to AtlasRegion(texture, SPARKS_REGION_X, 0, 16, 240),
-        "DrillTankXT/grit_puff" to AtlasRegion(texture, GRIT_REGION_X, 0, 16, 120),
-        "DrillTankXT/drill_housing" to AtlasRegion(texture, HOUSING_REGION_X, 0, 7, 77),
-        "DrillableBlock/a" to AtlasRegion(texture, TILE_A_REGION_X, 0, 16, 16),
-        "DrillableBlock/b" to AtlasRegion(texture, TILE_B_REGION_X, 0, 16, 16)
-    )
-    val atlas = TestAtlas { name -> regions[name] ?: anyRegion }
-    every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
-}
+private fun Triangle.vertex(index: Int) = getVertex(
+    vertexIndex = index,
+    pos = Vector2()
+)
 
 private fun GameSprite.regionLeft() = (minOf(u, u2) * texture.width).roundToInt()
 
@@ -149,7 +107,7 @@ private class DrawnDrill(
     val x: Float,
     val maxX: Float,
     val hidden: Boolean,
-    val hot: Boolean,
+    val drillIsHot: Boolean,
     val hotLevel: Int
 )
 
@@ -159,20 +117,40 @@ private fun DrillTankXT.drawnDrill(preProcess: Boolean = true): DrawnDrill {
     if (preProcess) preProcessSprites()
     val drill = sprites["drill_spin"]!!
     val tipX = if (facing == Facing.LEFT) drill.x + drill.width - DRILL_SPRITE_WIDTH else drill.x + DRILL_SPRITE_WIDTH
-    val hot = drill.regionLeft() >= DRILL_HOT_REGION_X
-    val hotLevel = if (hot) drill.regionY / DRILL_ART_HEIGHT / DRILL_SPIN_FRAMES else -1
-    return DrawnDrill(tipX, drill.x, drill.x + drill.width, drill.hidden, hot, hotLevel)
+    val drillIsHot = drill.regionLeft() >= DRILL_HOT_REGION_X
+    val hotLevel = if (drillIsHot) drill.regionY / DRILL_ART_HEIGHT / DRILL_SPIN_FRAMES else -1
+    return DrawnDrill(
+        tipX = tipX,
+        x = drill.x,
+        maxX = drill.x + drill.width,
+        hidden = drill.hidden,
+        drillIsHot = drillIsHot,
+        hotLevel = hotLevel
+    )
 }
 
-private class DrawnEffect(val hidden: Boolean, val frame: Int, val x: Float, val maxX: Float, val y: Float,
-                          val height: Float)
+private class DrawnEffect(
+    val hidden: Boolean,
+    val frame: Int,
+    val x: Float,
+    val maxX: Float,
+    val y: Float,
+    val height: Float
+)
 
 private fun DrillTankXT.drawnEffect(key: String, regionX: Int, preProcess: Boolean = true): DrawnEffect {
     if (preProcess) preProcessSprites()
     val sprite = sprites[key]!!
     if (!sprite.hidden) sprite.regionLeft() shouldBe regionX
     val frame = if (sprite.hidden) -1 else sprite.regionY / EFFECT_ART_HEIGHT
-    return DrawnEffect(sprite.hidden, frame, sprite.x, sprite.x + sprite.width, sprite.y, sprite.height)
+    return DrawnEffect(
+        hidden = sprite.hidden,
+        frame = frame,
+        x = sprite.x,
+        maxX = sprite.x + sprite.width,
+        y = sprite.y,
+        height = sprite.height
+    )
 }
 
 private fun sparksFrameOf(frame: Int) =
@@ -201,7 +179,14 @@ private fun DrillTankXT.seeThroughPieces(preProcess: Boolean = true): Array<SeeT
     var index = 0
     while (true) {
         val sprite = sprites["see_through_$index"] ?: break
-        if (!sprite.hidden) pieces.add(SeeThroughPiece(sprite.x, sprite.x + sprite.width, sprite.y, sprite.height))
+        if (!sprite.hidden) pieces.add(
+            SeeThroughPiece(
+                x = sprite.x,
+                maxX = sprite.x + sprite.width,
+                y = sprite.y,
+                height = sprite.height
+            )
+        )
         index++
     }
     return pieces
@@ -232,15 +217,13 @@ private class Bout(val facing: Facing, val frames: Array<DrillFrame>, val endTim
 class DrillTankXTDrillTest : DescribeSpec({
 
     lateinit var rig: MetRig
-    var time = 0f
-    var frame = 0
+    lateinit var stepper: DeltaSequenceStepper
 
-    fun newRig() = MetRig(cameraTiles = 400f).also { it.stubDrillTankRegions() }
+    fun newRig() = MetRig(cameraTiles = 400f).also { it.services.stubDrillTankRegions() }
 
     beforeEach {
         rig = newRig()
-        time = 0f
-        frame = 0
+        stepper = DeltaSequenceStepper(rig.engine)
     }
 
     afterEach { rig.dispose() }
@@ -248,36 +231,29 @@ class DrillTankXTDrillTest : DescribeSpec({
     fun freshRig() {
         rig.dispose()
         rig = newRig()
-        time = 0f
-        frame = 0
+        stepper = DeltaSequenceStepper(rig.engine)
     }
 
-    fun step(sequence: DrillDeltaSequence): Float {
-        val delta = sequence.deltas[frame % sequence.deltas.size]
-        rig.engine.update(delta)
-        time += delta
-        frame++
-        return delta
-    }
+    fun floor() = rig.block(
+        x = -30f,
+        y = -1f,
+        width = 80f,
+        height = 1f
+    )
 
-    fun stepUntil(sequence: DrillDeltaSequence, maxSeconds: Float, done: () -> Boolean): Boolean {
-        val end = time + maxSeconds
-        while (time < end) {
-            if (done()) return true
-            step(sequence)
-        }
-        return done()
-    }
-
-    fun floor() = rig.block(-30f, -1f, 80f, 1f)
-
-    fun crackable(x: Float, y: Float, width: Float, height: Float, id: Int?): CrackableBlock {
+    fun crackable(x: Float, y: Float, width: Float, height: Float, id: Int): CrackableBlock {
         val block = CrackableBlock(rig.services)
-        val spawnProps = props(
-            ConstKeys.BOUNDS pairTo GameRectangle(x * MET_PPM, y * MET_PPM, width * MET_PPM, height * MET_PPM)
-        )
-        if (id != null) spawnProps.put(ConstKeys.ID, id)
-        block.spawn(spawnProps) shouldBe true
+        block.spawn(
+            props(
+                ConstKeys.ID pairTo id,
+                ConstKeys.BOUNDS pairTo GameRectangle(
+                    x = x * MET_PPM,
+                    y = y * MET_PPM,
+                    width = width * MET_PPM,
+                    height = height * MET_PPM
+                )
+            )
+        ) shouldBe true
         return block
     }
 
@@ -286,7 +262,12 @@ class DrillTankXTDrillTest : DescribeSpec({
         tank.spawn(
             props(
                 ConstKeys.ID pairTo 1,
-                ConstKeys.BOUNDS pairTo GameRectangle((centerX - 1f) * MET_PPM, 0f, 2f * MET_PPM, 1.5f * MET_PPM),
+                ConstKeys.BOUNDS pairTo GameRectangle(
+                    x = (centerX - 1f) * MET_PPM,
+                    y = 0f,
+                    width = 2f * MET_PPM,
+                    height = 1.5f * MET_PPM
+                ),
                 ConstKeys.CULL_OUT_OF_BOUNDS pairTo false,
                 ConstKeys.CULL_EVENTS pairTo false
             )
@@ -295,9 +276,15 @@ class DrillTankXTDrillTest : DescribeSpec({
         return tank
     }
 
-    fun playerRightEdgeAt(x: Float) = rig.placePlayer(x - rig.playerBody.getWidth() / MET_PPM, 0f)
+    fun playerRightEdgeAt(x: Float) = rig.placePlayer(
+        x = x - rig.playerBody.getWidth() / MET_PPM,
+        y = 0f
+    )
 
-    fun playerLeftEdgeAt(x: Float) = rig.placePlayer(x, 0f)
+    fun playerLeftEdgeAt(x: Float) = rig.placePlayer(
+        x = x,
+        y = 0f
+    )
 
     fun playerBounds() = rig.playerBody.getBounds(GameRectangle())
 
@@ -306,68 +293,123 @@ class DrillTankXTDrillTest : DescribeSpec({
         val drill = tank.drawnDrill(preProcess = false)
         val damager = tank.cone(FixtureType.DAMAGER)
         return DrillFrame(
-            drillTime,
-            tank.bodyKey(),
-            tank.facing,
-            tank.thrustOf(drill.tipX),
-            drill,
-            damager.vertex(0),
-            damager.vertex(1),
-            damager.vertex(2),
-            tank.cone(FixtureType.SHIELD).vertex(0),
-            tank.body.getY(),
-            tank.drawnEffect("grind_sparks", SPARKS_REGION_X, preProcess = false),
-            tank.drawnEffect("grit_puff", GRIT_REGION_X, preProcess = false),
-            liveAsteroidExplosions(),
-            liveRocks()
+            time = drillTime,
+            key = tank.bodyKey(),
+            facing = tank.facing,
+            thrust = tank.thrustOf(drill.tipX),
+            drill = drill,
+            damagerTip = damager.vertex(0),
+            damagerTop = damager.vertex(1),
+            damagerBottom = damager.vertex(2),
+            shieldTip = tank.cone(FixtureType.SHIELD).vertex(0),
+            bodyY = tank.body.getY(),
+            sparks = tank.drawnEffect(
+                key = "grind_sparks",
+                regionX = SPARKS_REGION_X,
+                preProcess = false
+            ),
+            grit = tank.drawnEffect(
+                key = "grit_puff",
+                regionX = GRIT_REGION_X,
+                preProcess = false
+            ),
+            asteroidExplosions = liveAsteroidExplosions(),
+            rocks = liveRocks()
         )
     }
 
     fun nextBout(
-        sequence: DrillDeltaSequence,
+        sequence: DeltaSequence,
         tank: DrillTankXT,
         onFrame: (DrillFrame) -> Unit = {}
     ): Bout {
-        stepUntil(sequence, 12f) { tank.bodyKey() == "drill" } shouldBe true
+        stepper.stepUntil(
+            sequence = sequence,
+            maxSeconds = 12f
+        ) { tank.bodyKey() == "drill" } shouldBe true
         val facing = tank.facing
         val frames = Array<DrillFrame>()
         var drillTime = 0f
-        frames.add(recordFrame(tank, drillTime).also(onFrame))
+        frames.add(
+            recordFrame(
+                tank = tank,
+                drillTime = drillTime
+            ).also(onFrame)
+        )
         while (tank.bodyKey() == "drill") {
-            drillTime += step(sequence)
+            drillTime += stepper.step(sequence)
             if (tank.bodyKey() != "drill") break
-            frames.add(recordFrame(tank, drillTime).also(onFrame))
+            frames.add(
+                recordFrame(
+                    tank = tank,
+                    drillTime = drillTime
+                ).also(onFrame)
+            )
             if (drillTime > BOUT_DUR + 1f) break
         }
-        return Bout(facing, frames, drillTime, tank.bodyKey(), tank.facing)
+        return Bout(
+            facing = facing,
+            frames = frames,
+            endTime = drillTime,
+            endKey = tank.bodyKey(),
+            endFacing = tank.facing
+        )
     }
 
     fun wallScene(facing: Facing): DrillTankXT {
         floor()
-        crackable(-2f, 0f, 2f, 3f, LEFT_WALL_ID)
-        crackable(8f, 0f, 2f, 3f, RIGHT_WALL_ID)
-        if (facing == Facing.LEFT) rig.placePlayer(-1.5f, 3f) else rig.placePlayer(8.5f, 3f)
+        crackable(
+            x = -2f,
+            y = 0f,
+            width = 2f,
+            height = 3f,
+            id = LEFT_WALL_ID
+        )
+        crackable(
+            x = 8f,
+            y = 0f,
+            width = 2f,
+            height = 3f,
+            id = RIGHT_WALL_ID
+        )
+        rig.placePlayer(
+            x = if (facing == Facing.LEFT) -1.5f else 8.5f,
+            y = 3f
+        )
         return tank(4f)
     }
 
     fun postScene(facing: Facing, playerGap: Float): DrillTankXT {
         floor()
         return if (facing == Facing.LEFT) {
-            rig.block(-0.25f, 0f, 0.25f, 12f)
+            rig.block(
+                x = -0.25f,
+                y = 0f,
+                width = 0.25f,
+                height = 12f
+            )
             playerRightEdgeAt(-0.25f - playerGap)
             tank(2f)
         } else {
-            rig.block(8f, 0f, 0.25f, 12f)
+            rig.block(
+                x = 8f,
+                y = 0f,
+                width = 0.25f,
+                height = 12f
+            )
             playerLeftEdgeAt(8.25f + playerGap)
             tank(6f)
         }
     }
 
     describe("the drill thrust") {
-        for (sequence in DRILL_DELTA_SEQUENCES) for (facing in listOf(Facing.LEFT, Facing.RIGHT)) {
+        for (sequence in DELTA_SEQUENCES) for (facing in listOf(Facing.LEFT, Facing.RIGHT)) {
             it("goes out 32 px in 0.25 s, grinds, comes back, then the tank turns ($facing, ${sequence.name})") {
                 val tank = wallScene(facing)
-                val bout = nextBout(sequence, tank)
+                val bout = nextBout(
+                    sequence = sequence,
+                    tank = tank
+                )
                 bout.facing shouldBe facing
                 val frames = bout.frames
                 frames[0].thrust shouldBe (0f plusOrMinus 0.01f)
@@ -414,7 +456,10 @@ class DrillTankXTDrillTest : DescribeSpec({
             it("shows the housing over the drill from thrust 1 art px, frame min(t, 7) - 1, fixed to the body ($facing)") {
                 val tank = wallScene(facing)
                 var shownFrames = 0
-                nextBout(DRILL_DELTA_SEQUENCES[1], tank) { f ->
+                nextBout(
+                    sequence = DELTA_SEQUENCES[1],
+                    tank = tank
+                ) { f ->
                     val housing = tank.sprites["drill_housing"]!!
                     val thrustArtPx = (f.thrust / 2f).roundToInt()
                     withClue("t=${f.time} thrust art px=$thrustArtPx") {
@@ -445,7 +490,10 @@ class DrillTankXTDrillTest : DescribeSpec({
                 val tank = wallScene(facing)
                 val faceX = if (facing == Facing.LEFT) 0f else 8f * MET_PPM
                 tank.drawnDrill().let { it.maxX - it.x } shouldBe DRILL_SPRITE_WIDTH
-                val bout = nextBout(DRILL_DELTA_SEQUENCES[1], tank)
+                val bout = nextBout(
+                    sequence = DELTA_SEQUENCES[1],
+                    tank = tank
+                )
                 for (index in 0 until bout.frames.size) {
                     val f = bout.frames[index]
                     withClue("$facing t=${f.time}") {
@@ -458,65 +506,72 @@ class DrillTankXTDrillTest : DescribeSpec({
     }
 
     describe("the grind effects") {
-        for (sequence in DRILL_DELTA_SEQUENCES) for (facing in listOf(Facing.LEFT, Facing.RIGHT)) {
+        for (sequence in DELTA_SEQUENCES) for (facing in listOf(Facing.LEFT, Facing.RIGHT)) {
             it("show the hot drill only in the grind and the first 0.1 s of the pull back ($facing, ${sequence.name})") {
                 val tank = wallScene(facing)
-                val bout = nextBout(sequence, tank)
-                var warm = 0
-                var hot = 0
-                var coolDown = 0
+                val bout = nextBout(
+                    sequence = sequence,
+                    tank = tank
+                )
+                var warmFrames = 0
+                var hotFrames = 0
+                var coolDownFrames = 0
                 for (index in 0 until bout.frames.size) {
                     val f = bout.frames[index]
-                    val grind = f.time - THRUST_DUR
+                    val grindTime = f.time - THRUST_DUR
                     withClue("t=${f.time}") {
                         when {
-                            grind < -TIME_TOLERANCE -> f.drill.hot.shouldBeFalse()
-                            grind > TIME_TOLERANCE && grind < DRILL_WARM_DUR - TIME_TOLERANCE -> {
-                                f.drill.hot.shouldBeTrue()
+                            grindTime < -TIME_TOLERANCE -> f.drill.drillIsHot.shouldBeFalse()
+                            grindTime > TIME_TOLERANCE && grindTime < DRILL_WARM_DUR - TIME_TOLERANCE -> {
+                                f.drill.drillIsHot.shouldBeTrue()
                                 f.drill.hotLevel shouldBe 0
-                                warm++
+                                warmFrames++
                             }
-                            grind > DRILL_WARM_DUR + TIME_TOLERANCE && grind < GRIND_DUR - TIME_TOLERANCE -> {
-                                f.drill.hot.shouldBeTrue()
+                            grindTime > DRILL_WARM_DUR + TIME_TOLERANCE && grindTime < GRIND_DUR - TIME_TOLERANCE -> {
+                                f.drill.drillIsHot.shouldBeTrue()
                                 f.drill.hotLevel shouldBe 1
-                                hot++
+                                hotFrames++
                             }
-                            grind > GRIND_DUR + TIME_TOLERANCE &&
-                                grind < GRIND_DUR + DRILL_WARM_DUR - TIME_TOLERANCE -> {
-                                f.drill.hot.shouldBeTrue()
+                            grindTime > GRIND_DUR + TIME_TOLERANCE &&
+                                grindTime < GRIND_DUR + DRILL_WARM_DUR - TIME_TOLERANCE -> {
+                                f.drill.drillIsHot.shouldBeTrue()
                                 f.drill.hotLevel shouldBe 0
-                                coolDown++
+                                coolDownFrames++
                             }
-                            grind > GRIND_DUR + DRILL_WARM_DUR + TIME_TOLERANCE -> f.drill.hot.shouldBeFalse()
+                            grindTime > GRIND_DUR + DRILL_WARM_DUR + TIME_TOLERANCE ->
+                                f.drill.drillIsHot.shouldBeFalse()
                         }
                     }
                 }
-                warm shouldBeGreaterThan 0
-                hot shouldBeGreaterThan 0
-                coolDown shouldBeGreaterThan 0
-                tank.drawnDrill().hot.shouldBeFalse()
+                warmFrames shouldBeGreaterThan 0
+                hotFrames shouldBeGreaterThan 0
+                coolDownFrames shouldBeGreaterThan 0
+                tank.drawnDrill().drillIsHot.shouldBeFalse()
             }
 
             it("play the sparks and the grit puffs only in the grind, at the frames of the grind time " +
                 "($facing, ${sequence.name})") {
                 val tank = wallScene(facing)
-                val bout = nextBout(sequence, tank)
+                val bout = nextBout(
+                    sequence = sequence,
+                    tank = tank
+                )
                 var checked = 0
                 for (index in 0 until bout.frames.size) {
                     val f = bout.frames[index]
-                    val grind = f.time - THRUST_DUR
+                    val grindTime = f.time - THRUST_DUR
                     withClue("t=${f.time}") {
                         when {
-                            grind > TIME_TOLERANCE && grind < GRIND_DUR - TIME_TOLERANCE -> {
+                            grindTime > TIME_TOLERANCE && grindTime < GRIND_DUR - TIME_TOLERANCE -> {
                                 f.sparks.hidden.shouldBeFalse()
                                 f.grit.hidden.shouldBeFalse()
-                                val low = floor((grind - TIME_TOLERANCE) / EFFECT_FRAME_DUR).toInt()
-                                val high = floor((grind + TIME_TOLERANCE) / EFFECT_FRAME_DUR).toInt()
+                                val low = floor((grindTime - TIME_TOLERANCE) / EFFECT_FRAME_DUR).toInt()
+                                val high = floor((grindTime + TIME_TOLERANCE) / EFFECT_FRAME_DUR).toInt()
                                 f.sparks.frame shouldBeIn listOf(sparksFrameOf(low), sparksFrameOf(high))
                                 f.grit.frame shouldBeIn listOf(low % GRIT_FRAMES, high % GRIT_FRAMES)
                                 checked++
                             }
-                            grind < -TIME_TOLERANCE || grind > GRIND_DUR + TIME_TOLERANCE -> {
+                            grindTime < -TIME_TOLERANCE || grindTime > GRIND_DUR + TIME_TOLERANCE -> {
                                 f.sparks.hidden.shouldBeTrue()
                                 f.grit.hidden.shouldBeTrue()
                             }
@@ -529,7 +584,10 @@ class DrillTankXTDrillTest : DescribeSpec({
             it("draw no effect past the wall face and spawn no AsteroidExplosion ($facing, ${sequence.name})") {
                 val tank = wallScene(facing)
                 val faceX = if (facing == Facing.LEFT) 0f else 8f * MET_PPM
-                val bout = nextBout(sequence, tank)
+                val bout = nextBout(
+                    sequence = sequence,
+                    tank = tank
+                )
                 var shown = 0
                 var maxRocks = 0
                 for (index in 0 until bout.frames.size) {
@@ -554,10 +612,13 @@ class DrillTankXTDrillTest : DescribeSpec({
     }
 
     describe("the drill damager and shield") {
-        for (sequence in DRILL_DELTA_SEQUENCES) for (facing in listOf(Facing.LEFT, Facing.RIGHT)) {
+        for (sequence in DELTA_SEQUENCES) for (facing in listOf(Facing.LEFT, Facing.RIGHT)) {
             it("are one cone, 50 x 22 px, at the drawn tip, mirrored by facing ($facing, ${sequence.name})") {
                 val tank = wallScene(facing)
-                val bout = nextBout(sequence, tank)
+                val bout = nextBout(
+                    sequence = sequence,
+                    tank = tank
+                )
                 for (index in 0 until bout.frames.size) {
                     val f = bout.frames[index]
                     withClue("t=${f.time}") {
@@ -576,11 +637,17 @@ class DrillTankXTDrillTest : DescribeSpec({
 
         for (facing in listOf(Facing.LEFT, Facing.RIGHT)) {
             it("reach a player body behind a thin wall at full thrust, not at rest ($facing)") {
-                val tank = postScene(facing, playerGap = 0f)
+                val tank = postScene(
+                    facing = facing,
+                    playerGap = 0f
+                )
                 var restOverlaps = false
                 var fullOverlaps = false
                 var maxThrust = 0f
-                nextBout(DRILL_DELTA_SEQUENCES[1], tank) { f ->
+                nextBout(
+                    sequence = DELTA_SEQUENCES[1],
+                    tank = tank
+                ) { f ->
                     val overlaps = tank.cone(FixtureType.DAMAGER).overlaps(playerBounds())
                     maxThrust = maxOf(maxThrust, f.thrust)
                     if (f.thrust < 0.5f) restOverlaps = restOverlaps || overlaps
@@ -593,36 +660,52 @@ class DrillTankXTDrillTest : DescribeSpec({
             }
 
             it("do not reach a player 2 tiles behind the thin wall ($facing)") {
-                val tank = postScene(facing, playerGap = 2f)
-                nextBout(DRILL_DELTA_SEQUENCES[1], tank) {
+                val tank = postScene(
+                    facing = facing,
+                    playerGap = 2f
+                )
+                nextBout(
+                    sequence = DELTA_SEQUENCES[1],
+                    tank = tank
+                ) {
                     tank.cone(FixtureType.DAMAGER).overlaps(playerBounds()).shouldBeFalse()
                 }
             }
 
             it("send back a shot that hits the cone past the thin wall ($facing)") {
-                val tank = postScene(facing, playerGap = 3f)
-                val sequence = DRILL_DELTA_SEQUENCES[1]
-                stepUntil(sequence, 12f) { tank.bodyKey() == "drill" } shouldBe true
+                val tank = postScene(
+                    facing = facing,
+                    playerGap = 3f
+                )
+                val sequence = DELTA_SEQUENCES[1]
+                stepper.stepUntil(
+                    sequence = sequence,
+                    maxSeconds = 12f
+                ) { tank.bodyKey() == "drill" } shouldBe true
                 var drillTime = 0f
-                while (drillTime < THRUST_DUR + 0.02f) drillTime += step(sequence)
+                while (drillTime < THRUST_DUR + 0.02f) drillTime += stepper.step(sequence)
                 val shotDirection = if (facing == Facing.LEFT) 1f else -1f
                 val startX = if (facing == Facing.LEFT) -3f else 11f
-                val shot = rig.bullet(startX, CONE_TIP_Y / MET_PPM, shotDirection)
+                val shot = rig.bullet(
+                    x = startX,
+                    y = CONE_TIP_Y / MET_PPM,
+                    direction = shotDirection
+                )
                 val tankHealth = tank.getCurrentHealth()
-                var bounced = false
+                var shotBounced = false
                 while (drillTime < THRUST_DUR + GRIND_DUR - 0.02f) {
-                    drillTime += step(sequence)
+                    drillTime += stepper.step(sequence)
                     if (!shot.existenceState.liveNow) break
-                    if (shot.body.physics.velocity.x * shotDirection < 0f) bounced = true
+                    if (shot.body.physics.velocity.x * shotDirection < 0f) shotBounced = true
                 }
-                bounced.shouldBeTrue()
+                shotBounced.shouldBeTrue()
                 tank.getCurrentHealth() shouldBe tankHealth
             }
         }
     }
 
     describe("the wall cracks") {
-        for (sequence in DRILL_DELTA_SEQUENCES) {
+        for (sequence in DELTA_SEQUENCES) {
             it("grow 1, 2, 3 at one spot, stop at 3, and each wall keeps its own (${sequence.name})") {
                 val tank = wallScene(Facing.LEFT)
                 val cracks = rig.services.levelState.wallCracksOf(LEFT_WALL_ID).cracks
@@ -634,7 +717,10 @@ class DrillTankXTDrillTest : DescribeSpec({
                     withClue("bouts=$bouts, x=${tank.body.getX()}, facing=${tank.facing}") {
                         bouts shouldBeLessThan 12
                     }
-                    val bout = nextBout(sequence, tank)
+                    val bout = nextBout(
+                        sequence = sequence,
+                        tank = tank
+                    )
                     if (bout.facing != Facing.LEFT) continue
                     leftBouts++
                     withClue("left bout $leftBouts") {
@@ -655,13 +741,37 @@ class DrillTankXTDrillTest : DescribeSpec({
 
         it("start a new crack more than 0.5 tile from a crack, and advance one within it") {
             val cracks = WallCracks()
-            cracks.drill(0f, 0f, drilledFromLeft = true).shouldNotBeNull().stage shouldBe 1
-            cracks.drill(0f, 0.6f * MET_PPM, drilledFromLeft = true).shouldNotBeNull().stage shouldBe 1
-            cracks.drill(0f, 0.4f * MET_PPM, drilledFromLeft = true).shouldNotBeNull().stage shouldBe 2
-            cracks.drill(0f, 0f, drilledFromLeft = false).shouldNotBeNull().stage shouldBe 1
+            cracks.drill(
+                faceX = 0f,
+                floorY = 0f,
+                drilledFromLeft = true
+            ).shouldNotBeNull().stage shouldBe 1
+            cracks.drill(
+                faceX = 0f,
+                floorY = 0.6f * MET_PPM,
+                drilledFromLeft = true
+            ).shouldNotBeNull().stage shouldBe 1
+            cracks.drill(
+                faceX = 0f,
+                floorY = 0.4f * MET_PPM,
+                drilledFromLeft = true
+            ).shouldNotBeNull().stage shouldBe 2
+            cracks.drill(
+                faceX = 0f,
+                floorY = 0f,
+                drilledFromLeft = false
+            ).shouldNotBeNull().stage shouldBe 1
             cracks.cracks.size shouldBe 3
-            cracks.drill(0f, 0f, drilledFromLeft = true).shouldNotBeNull().stage shouldBe 3
-            cracks.drill(0f, 0f, drilledFromLeft = true).shouldBeNull()
+            cracks.drill(
+                faceX = 0f,
+                floorY = 0f,
+                drilledFromLeft = true
+            ).shouldNotBeNull().stage shouldBe 3
+            cracks.drill(
+                faceX = 0f,
+                floorY = 0f,
+                drilledFromLeft = true
+            ).shouldBeNull()
             cracks.cracks[0].stage shouldBe 3
             cracks.cracks.size shouldBe 3
         }
@@ -673,36 +783,83 @@ class DrillTankXTDrillTest : DescribeSpec({
         }
 
         for (facing in listOf(Facing.LEFT, Facing.RIGHT)) {
-            it("are not made in a plain block or a crackable block with no id, and the drill still drills ($facing)") {
+            it("are not made in a plain block, the drill still drills, and a crackable block needs an id ($facing)") {
                 floor()
-                rig.block(-2f, 0f, 2f, 3f)
-                val noId = crackable(8f, 0f, 2f, 3f, id = null)
-                if (facing == Facing.LEFT) rig.placePlayer(-1.5f, 3f) else rig.placePlayer(8.5f, 3f)
+                rig.block(
+                    x = -2f,
+                    y = 0f,
+                    width = 2f,
+                    height = 3f
+                )
+                rig.block(
+                    x = 8f,
+                    y = 0f,
+                    width = 2f,
+                    height = 3f
+                )
+                rig.placePlayer(
+                    x = if (facing == Facing.LEFT) -1.5f else 8.5f,
+                    y = 3f
+                )
                 val tank = tank(4f)
                 for (bout in 0 until 2) {
-                    val frames = nextBout(DRILL_DELTA_SEQUENCES[1], tank).frames
+                    val frames = nextBout(
+                        sequence = DELTA_SEQUENCES[1],
+                        tank = tank
+                    ).frames
                     var max = 0f
                     for (index in 0 until frames.size) max = maxOf(max, frames[index].thrust)
                     max shouldBe MAX_THRUST
                 }
                 rig.services.levelState.objectData.size shouldBe 0
-                noId.crackSprite().hidden.shouldBeTrue()
+                val blockWithNoId = CrackableBlock(rig.services)
+                blockWithNoId.spawn(
+                    props(
+                        ConstKeys.BOUNDS pairTo GameRectangle(
+                            x = 8f * MET_PPM,
+                            y = 0f,
+                            width = 2f * MET_PPM,
+                            height = 3f * MET_PPM
+                        )
+                    )
+                ) shouldBe true
+                shouldThrow<IllegalArgumentException> { rig.engine.update(0f) }
+                blockWithNoId.destroy()
+                rig.engine.update(0f)
+                rig.services.levelState.objectData.size shouldBe 0
             }
         }
 
         it("are drawn again by a crackable block that is culled and spawned again with the same id") {
             floor()
-            val wall = crackable(-2f, 0f, 2f, 3f, LEFT_WALL_ID)
-            rig.placePlayer(-1.5f, 3f)
+            val wall = crackable(
+                x = -2f,
+                y = 0f,
+                width = 2f,
+                height = 3f,
+                id = LEFT_WALL_ID
+            )
+            rig.placePlayer(
+                x = -1.5f,
+                y = 3f
+            )
             val tank = tank(4f)
-            nextBout(DRILL_DELTA_SEQUENCES[1], tank)
+            nextBout(
+                sequence = DELTA_SEQUENCES[1],
+                tank = tank
+            )
             wall.destroy()
             rig.engine.update(0f)
             wall.existenceState.liveNow.shouldBeFalse()
             wall.spawn(
                 props(
                     ConstKeys.ID pairTo LEFT_WALL_ID,
-                    ConstKeys.BOUNDS pairTo GameRectangle(-2f * MET_PPM, 0f, 2f * MET_PPM, 3f * MET_PPM)
+                    ConstKeys.BOUNDS pairTo GameRectangle(
+                        x = -2f * MET_PPM,
+                        y = 0f,
+                        width = 2f * MET_PPM,
+                        height = 3f * MET_PPM
+                    )
                 )
             ) shouldBe true
             rig.engine.update(0f)
@@ -714,12 +871,27 @@ class DrillTankXTDrillTest : DescribeSpec({
             sprite.growthFrame() shouldBe 4
         }
 
-        for (sequence in DRILL_DELTA_SEQUENCES) {
+        for (sequence in DELTA_SEQUENCES) {
             it("show the growth frame of the grind time, then the resting stage (${sequence.name})") {
                 floor()
-                val wall = crackable(-2f, 0f, 2f, 3f, LEFT_WALL_ID)
-                crackable(8f, 0f, 2f, 3f, RIGHT_WALL_ID)
-                rig.placePlayer(-1.5f, 3f)
+                val wall = crackable(
+                    x = -2f,
+                    y = 0f,
+                    width = 2f,
+                    height = 3f,
+                    id = LEFT_WALL_ID
+                )
+                crackable(
+                    x = 8f,
+                    y = 0f,
+                    width = 2f,
+                    height = 3f,
+                    id = RIGHT_WALL_ID
+                )
+                rig.placePlayer(
+                    x = -1.5f,
+                    y = 3f
+                )
                 val tank = tank(4f)
                 var leftBouts = 0
                 while (leftBouts < 3) {
@@ -727,25 +899,28 @@ class DrillTankXTDrillTest : DescribeSpec({
                         if (it.isEmpty) 0 else it[0].stage
                     }
                     var checked = 0
-                    val bout = nextBout(sequence, tank) { f ->
+                    val bout = nextBout(
+                        sequence = sequence,
+                        tank = tank
+                    ) { f ->
                         if (f.facing != Facing.LEFT) return@nextBout
                         val sprite = wall.crackSprite()
                         withClue("bout ${leftBouts + 1} t=${f.time}") {
-                            val grind = f.time - THRUST_DUR
+                            val grindTime = f.time - THRUST_DUR
                             when {
-                                grind < -TIME_TOLERANCE ->
+                                grindTime < -TIME_TOLERANCE ->
                                     if (stageBefore == 0) sprite.hidden.shouldBeTrue()
                                     else sprite.growthFrame() shouldBe 4
 
-                                grind > TIME_TOLERANCE && grind < GRIND_DUR - TIME_TOLERANCE -> {
+                                grindTime > TIME_TOLERANCE && grindTime < GRIND_DUR - TIME_TOLERANCE -> {
                                     sprite.hidden.shouldBeFalse()
-                                    val low = min(floor((grind - TIME_TOLERANCE) / 0.1f).toInt(), 4)
-                                    val high = min(floor((grind + TIME_TOLERANCE) / 0.1f).toInt(), 4)
+                                    val low = min(floor((grindTime - TIME_TOLERANCE) / 0.1f).toInt(), 4)
+                                    val high = min(floor((grindTime + TIME_TOLERANCE) / 0.1f).toInt(), 4)
                                     sprite.growthFrame() shouldBeIn listOf(low, high)
                                     checked++
                                 }
 
-                                grind > GRIND_DUR + TIME_TOLERANCE -> sprite.growthFrame() shouldBe 4
+                                grindTime > GRIND_DUR + TIME_TOLERANCE -> sprite.growthFrame() shouldBe 4
                             }
                         }
                     }
@@ -759,13 +934,25 @@ class DrillTankXTDrillTest : DescribeSpec({
 
         it("show the resting stage at once when the tank dies in the grind") {
             floor()
-            val wall = crackable(-2f, 0f, 2f, 3f, LEFT_WALL_ID)
-            rig.placePlayer(-1.5f, 3f)
+            val wall = crackable(
+                x = -2f,
+                y = 0f,
+                width = 2f,
+                height = 3f,
+                id = LEFT_WALL_ID
+            )
+            rig.placePlayer(
+                x = -1.5f,
+                y = 3f
+            )
             val tank = tank(4f)
-            val sequence = DRILL_DELTA_SEQUENCES[1]
-            stepUntil(sequence, 12f) { tank.bodyKey() == "drill" } shouldBe true
+            val sequence = DELTA_SEQUENCES[1]
+            stepper.stepUntil(
+                sequence = sequence,
+                maxSeconds = 12f
+            ) { tank.bodyKey() == "drill" } shouldBe true
             var drillTime = 0f
-            while (drillTime < THRUST_DUR + 0.15f) drillTime += step(sequence)
+            while (drillTime < THRUST_DUR + 0.15f) drillTime += stepper.step(sequence)
             wall.crackSprite().growthFrame() shouldBe 1
             tank.destroy()
             rig.engine.update(0f)
@@ -773,9 +960,15 @@ class DrillTankXTDrillTest : DescribeSpec({
             crack.growing.shouldBeFalse()
             crack.stage shouldBe 1
             wall.crackSprite().growthFrame() shouldBe 4
-            tank.drawnEffect("grind_sparks", SPARKS_REGION_X).hidden.shouldBeTrue()
-            tank.drawnEffect("grit_puff", GRIT_REGION_X).hidden.shouldBeTrue()
-            tank.drawnDrill().hot.shouldBeFalse()
+            tank.drawnEffect(
+                key = "grind_sparks",
+                regionX = SPARKS_REGION_X
+            ).hidden.shouldBeTrue()
+            tank.drawnEffect(
+                key = "grit_puff",
+                regionX = GRIT_REGION_X
+            ).hidden.shouldBeTrue()
+            tank.drawnDrill().drillIsHot.shouldBeFalse()
         }
     }
 
@@ -783,32 +976,68 @@ class DrillTankXTDrillTest : DescribeSpec({
         val block = DrillableBlock(rig.services)
         block.spawn(
             props(
-                ConstKeys.ID pairTo drillableCellId(column, row),
-                ConstKeys.BOUNDS pairTo GameRectangle(column * MET_PPM, row * MET_PPM, MET_PPM, MET_PPM)
+                ConstKeys.ID pairTo drillableCellId(
+                    column = column,
+                    row = row
+                ),
+                ConstKeys.BOUNDS pairTo GameRectangle(
+                    x = column * MET_PPM,
+                    y = row * MET_PPM,
+                    width = MET_PPM,
+                    height = MET_PPM
+                )
             )
         ) shouldBe true
         return block
     }
 
-    fun damageOf(column: Int, row: Int) = rig.services.levelState.drillableBlockDamageOf(drillableCellId(column, row))
+    fun damageOf(column: Int, row: Int) = rig.services.levelState.drillableBlockDamageOf(
+        drillableCellId(
+            column = column,
+            row = row
+        )
+    )
 
     fun drillableWall(vararg columns: Int): ObjectMap<Int, DrillableBlock> {
         val cells = ObjectMap<Int, DrillableBlock>()
-        for (column in columns) for (row in 0 until 3) cells.put(drillableCellId(column, row), drillable(column, row))
+        for (column in columns) for (row in 0 until 3) {
+            val id = drillableCellId(
+                column = column,
+                row = row
+            )
+            cells.put(
+                id,
+                drillable(
+                    column = column,
+                    row = row
+                )
+            )
+        }
         return cells
     }
 
     fun drillableScene(vararg columns: Int): DrillTankXT {
         floor()
         drillableWall(*columns)
-        rig.block(8f, 0f, 2f, 3f)
-        rig.placePlayer(columns.min() + 0.5f, 3f)
+        rig.block(
+            x = 8f,
+            y = 0f,
+            width = 2f,
+            height = 3f
+        )
+        rig.placePlayer(
+            x = columns.min() + 0.5f,
+            y = 3f
+        )
         return tank(4f)
     }
 
-    fun nextLeftBout(sequence: DrillDeltaSequence, tank: DrillTankXT, onFrame: (DrillFrame) -> Unit = {}): Bout {
+    fun nextLeftBout(sequence: DeltaSequence, tank: DrillTankXT, onFrame: (DrillFrame) -> Unit = {}): Bout {
         while (true) {
-            val bout = nextBout(sequence, tank) { if (it.facing == Facing.LEFT) onFrame(it) }
+            val bout = nextBout(
+                sequence = sequence,
+                tank = tank
+            ) { if (it.facing == Facing.LEFT) onFrame(it) }
             if (bout.facing == Facing.LEFT) return bout
         }
     }
@@ -818,7 +1047,10 @@ class DrillTankXTDrillTest : DescribeSpec({
             val cells = drillableWall(-2, -1)
             rig.engine.update(0f)
             for (column in -2..-1) for (row in 0 until 3) {
-                val cell = cells[drillableCellId(column, row)]
+                val cell = cells[drillableCellId(
+                    column = column,
+                    row = row
+                )]
                 cell.getComponent(SpritesComponent::class)!!.preProcess(0f)
                 withClue("column $column row $row") {
                     cell.sprites["tile"]!!.regionLeft() shouldBe
@@ -827,26 +1059,49 @@ class DrillTankXTDrillTest : DescribeSpec({
             }
         }
 
-        for (sequence in DRILL_DELTA_SEQUENCES) {
+        for (sequence in DELTA_SEQUENCES) {
             it("crack the 2 cells of the column in front of the tip in bouts 1 and 2, and break them in bout 3 " +
                 "(${sequence.name})") {
                 val tank = drillableScene(-1)
                 for (bout in 1..3) {
-                    nextLeftBout(sequence, tank)
+                    nextLeftBout(
+                        sequence = sequence,
+                        tank = tank
+                    )
                     withClue("left bout $bout") {
                         for (row in 0 until 2) {
-                            val damage = damageOf(-1, row)
+                            val damage = damageOf(
+                                column = -1,
+                                row = row
+                            )
                             damage.crack.shouldNotBeNull().stage shouldBe bout
                             damage.crack!!.growing.shouldBeFalse()
                             damage.broken shouldBe (bout == 3)
-                            MegaGameEntities.getOfId(drillableCellId(-1, row)).any {
+                            MegaGameEntities.getOfId(
+                                drillableCellId(
+                                    column = -1,
+                                    row = row
+                                )
+                            ).any {
                                 it.existenceState.liveNow
                             } shouldBe (bout < 3)
                         }
-                        damageOf(-1, 0).crackKind shouldBe DrillableBlockCrackKind.DRILL
-                        damageOf(-1, 1).crackKind shouldBe DrillableBlockCrackKind.VIBRATION
-                        damageOf(-1, 2).crack.shouldBeNull()
-                        damageOf(-1, 2).broken.shouldBeFalse()
+                        damageOf(
+                            column = -1,
+                            row = 0
+                        ).crackKind shouldBe DrillableBlockCrackKind.DRILL
+                        damageOf(
+                            column = -1,
+                            row = 1
+                        ).crackKind shouldBe DrillableBlockCrackKind.VIBRATION
+                        damageOf(
+                            column = -1,
+                            row = 2
+                        ).crack.shouldBeNull()
+                        damageOf(
+                            column = -1,
+                            row = 2
+                        ).broken.shouldBeFalse()
                     }
                 }
                 val pieces = MegaGameEntities.getOfTag(FallingPiece.TAG)
@@ -860,50 +1115,116 @@ class DrillTankXTDrillTest : DescribeSpec({
 
             it("tunnel on: the tank drills the next column after it breaks one (${sequence.name})") {
                 val tank = drillableScene(-2, -1)
-                for (bout in 1..3) nextLeftBout(sequence, tank)
-                damageOf(-1, 0).broken.shouldBeTrue()
-                damageOf(-2, 0).crack.shouldBeNull()
+                for (bout in 1..3) nextLeftBout(
+                    sequence = sequence,
+                    tank = tank
+                )
+                damageOf(
+                    column = -1,
+                    row = 0
+                ).broken.shouldBeTrue()
+                damageOf(
+                    column = -2,
+                    row = 0
+                ).crack.shouldBeNull()
                 for (bout in 1..3) {
-                    nextLeftBout(sequence, tank)
-                    damageOf(-2, 0).crack.shouldNotBeNull().stage shouldBe bout
-                    damageOf(-2, 1).crack.shouldNotBeNull().stage shouldBe bout
+                    nextLeftBout(
+                        sequence = sequence,
+                        tank = tank
+                    )
+                    damageOf(
+                        column = -2,
+                        row = 0
+                    ).crack.shouldNotBeNull().stage shouldBe bout
+                    damageOf(
+                        column = -2,
+                        row = 1
+                    ).crack.shouldNotBeNull().stage shouldBe bout
                 }
-                damageOf(-2, 0).broken.shouldBeTrue()
-                damageOf(-2, 1).broken.shouldBeTrue()
-                damageOf(-2, 2).crack.shouldBeNull()
-                damageOf(-1, 2).crack.shouldBeNull()
+                damageOf(
+                    column = -2,
+                    row = 0
+                ).broken.shouldBeTrue()
+                damageOf(
+                    column = -2,
+                    row = 1
+                ).broken.shouldBeTrue()
+                damageOf(
+                    column = -2,
+                    row = 2
+                ).crack.shouldBeNull()
+                damageOf(
+                    column = -1,
+                    row = 2
+                ).crack.shouldBeNull()
                 tank.existenceState.liveNow.shouldBeTrue()
             }
         }
 
         it("keep their crack across a cull and a spawn, and a broken cell does not spawn again") {
             val tank = drillableScene(-1)
-            val sequence = DRILL_DELTA_SEQUENCES[1]
-            nextLeftBout(sequence, tank)
-            val cell = MegaGameEntities.getOfId(drillableCellId(-1, 0)).first() as DrillableBlock
+            val sequence = DELTA_SEQUENCES[1]
+            nextLeftBout(
+                sequence = sequence,
+                tank = tank
+            )
+            val cell = MegaGameEntities.getOfId(
+                drillableCellId(
+                    column = -1,
+                    row = 0
+                )
+            ).first() as DrillableBlock
             cell.destroy()
             rig.engine.update(0f)
             cell.existenceState.liveNow.shouldBeFalse()
-            val respawned = drillable(-1, 0)
+            val respawned = drillable(
+                column = -1,
+                row = 0
+            )
             rig.engine.update(0f)
             respawned.crack.shouldNotBeNull().stage shouldBe 1
             respawned.getComponent(SpritesComponent::class)!!.preProcess(0f)
             respawned.sprites["crack"]!!.hidden.shouldBeFalse()
-            nextLeftBout(sequence, tank)
-            nextLeftBout(sequence, tank)
-            damageOf(-1, 0).broken.shouldBeTrue()
+            nextLeftBout(
+                sequence = sequence,
+                tank = tank
+            )
+            nextLeftBout(
+                sequence = sequence,
+                tank = tank
+            )
+            damageOf(
+                column = -1,
+                row = 0
+            ).broken.shouldBeTrue()
             val again = DrillableBlock(rig.services)
             again.spawn(
                 props(
-                    ConstKeys.ID pairTo drillableCellId(-1, 0),
-                    ConstKeys.BOUNDS pairTo GameRectangle(-MET_PPM, 0f, MET_PPM, MET_PPM)
+                    ConstKeys.ID pairTo drillableCellId(
+                        column = -1,
+                        row = 0
+                    ),
+                    ConstKeys.BOUNDS pairTo GameRectangle(
+                        x = -MET_PPM,
+                        y = 0f,
+                        width = MET_PPM,
+                        height = MET_PPM
+                    )
                 )
             ) shouldBe false
             rig.services.levelState.objectData.clear()
             again.spawn(
                 props(
-                    ConstKeys.ID pairTo drillableCellId(-1, 0),
-                    ConstKeys.BOUNDS pairTo GameRectangle(-MET_PPM, 0f, MET_PPM, MET_PPM)
+                    ConstKeys.ID pairTo drillableCellId(
+                        column = -1,
+                        row = 0
+                    ),
+                    ConstKeys.BOUNDS pairTo GameRectangle(
+                        x = -MET_PPM,
+                        y = 0f,
+                        width = MET_PPM,
+                        height = MET_PPM
+                    )
                 )
             ) shouldBe true
         }
@@ -911,7 +1232,16 @@ class DrillTankXTDrillTest : DescribeSpec({
         it("need a map-object id") {
             val block = DrillableBlock(rig.services)
             shouldThrow<IllegalArgumentException> {
-                block.spawn(props(ConstKeys.BOUNDS pairTo GameRectangle(0f, 0f, MET_PPM, MET_PPM)))
+                block.spawn(
+                    props(
+                        ConstKeys.BOUNDS pairTo GameRectangle(
+                            x = 0f,
+                            y = 0f,
+                            width = MET_PPM,
+                            height = MET_PPM
+                        )
+                    )
+                )
             }
         }
     }
@@ -922,30 +1252,37 @@ class DrillTankXTDrillTest : DescribeSpec({
         crackOf: () -> WallCrack?,
         shakeOf: () -> Float,
         bouts: Int,
-        sequence: DrillDeltaSequence
+        sequence: DeltaSequence
     ): Int {
         var shown = 0
         for (bout in 1..bouts) {
-            nextLeftBout(sequence, tank) { f ->
+            nextLeftBout(
+                sequence = sequence,
+                tank = tank
+            ) { f ->
                 val pieces = tank.seeThroughPieces(preProcess = false)
                 if (pieces.isEmpty) return@nextLeftBout
-                val crack = crackOf().shouldNotBeNull()
-                val shake = shakeOf()
-                withClue("bout $bout t=${f.time} stage=${crack.stage} frame=${crack.shownFrame()}") {
+                crackOf().shouldNotBeNull()
+                withClue("bout $bout t=${f.time} stage=${crackOf()!!.stage} frame=${crackOf()!!.shownFrame()}") {
                     f.key shouldBe "drill"
                     for (index in 0 until pieces.size) {
                         val piece = pieces[index]
                         piece.height shouldBe 2f
-                        piece.y + piece.height shouldBeLessThanOrEqual crack.floorY + MET_PPM
-                        val row = CRACK_ART_SIZE - 1 - ((piece.y - crack.floorY) / 2f).roundToInt()
-                        val firstDepth = ((faceX + shake - piece.maxX) / 2f).roundToInt()
-                        val lastDepth = ((faceX + shake - piece.x) / 2f).roundToInt() - 1
-                        ((faceX + shake - piece.maxX) / 2f) shouldBe (firstDepth.toFloat() plusOrMinus 0.001f)
+                        piece.y + piece.height shouldBeLessThanOrEqual crackOf()!!.floorY + MET_PPM
+                        val row = CRACK_ART_SIZE - 1 - ((piece.y - crackOf()!!.floorY) / 2f).roundToInt()
+                        val firstDepth = ((faceX + shakeOf() - piece.maxX) / 2f).roundToInt()
+                        val lastDepth = ((faceX + shakeOf() - piece.x) / 2f).roundToInt() - 1
+                        ((faceX + shakeOf() - piece.maxX) / 2f) shouldBe (firstDepth.toFloat() plusOrMinus 0.001f)
                         firstDepth shouldBeGreaterThanOrEqual 0
                         lastDepth shouldBeLessThan SEE_THROUGH_MAX_DEPTH
                         for (depth in firstDepth..lastDepth) {
                             withClue("row $row depth $depth") {
-                                CrackMasks.isOpen(crack.stage, crack.shownFrame(), row, depth).shouldBeTrue()
+                                CrackMasks.isOpen(
+                                    stage = crackOf()!!.stage,
+                                    frame = crackOf()!!.shownFrame(),
+                                    row = row,
+                                    depth = depth
+                                ).shouldBeTrue()
                             }
                             shown++
                         }
@@ -958,20 +1295,44 @@ class DrillTankXTDrillTest : DescribeSpec({
     }
 
     describe("the see-through cracks") {
-        for (sequence in DRILL_DELTA_SEQUENCES) {
+        for (sequence in DELTA_SEQUENCES) {
             it("show the drill only on open crack pixels of a crackable block, at most 16 px deep (${sequence.name})") {
                 val tank = wallScene(Facing.LEFT)
-                val shown = checkSeeThrough(tank, 0f, {
-                    rig.services.levelState.wallCracksOf(LEFT_WALL_ID).cracks.let { if (it.isEmpty) null else it[0] }
-                }, { 0f }, bouts = 4, sequence = sequence)
+                val shown = checkSeeThrough(
+                    tank = tank,
+                    faceX = 0f,
+                    crackOf = {
+                        rig.services.levelState.wallCracksOf(LEFT_WALL_ID).cracks.let {
+                            if (it.isEmpty) null else it[0]
+                        }
+                    },
+                    shakeOf = { 0f },
+                    bouts = 4,
+                    sequence = sequence
+                )
                 shown shouldBeGreaterThan 0
             }
 
             it("show the drill only on open crack pixels of a drillable block, at most 16 px deep (${sequence.name})") {
                 val tank = drillableScene(-1)
-                val drilledCell = MegaGameEntities.getOfId(drillableCellId(-1, 0)).first() as DrillableBlock
+                val drilledCell = MegaGameEntities.getOfId(
+                    drillableCellId(
+                        column = -1,
+                        row = 0
+                    )
+                ).first() as DrillableBlock
                 val shown = checkSeeThrough(
-                    tank, 0f, { damageOf(-1, 0).crack }, { drilledCell.drawShakeX }, bouts = 3, sequence = sequence
+                    tank = tank,
+                    faceX = 0f,
+                    crackOf = {
+                        damageOf(
+                            column = -1,
+                            row = 0
+                        ).crack
+                    },
+                    shakeOf = { drilledCell.drawShakeX },
+                    bouts = 3,
+                    sequence = sequence
                 )
                 shown shouldBeGreaterThan 0
             }
@@ -979,13 +1340,29 @@ class DrillTankXTDrillTest : DescribeSpec({
 
         it("show no piece on a block with no crack and none outside the drill") {
             floor()
-            rig.block(-2f, 0f, 2f, 3f)
-            rig.block(8f, 0f, 2f, 3f)
-            rig.placePlayer(-1.5f, 3f)
+            rig.block(
+                x = -2f,
+                y = 0f,
+                width = 2f,
+                height = 3f
+            )
+            rig.block(
+                x = 8f,
+                y = 0f,
+                width = 2f,
+                height = 3f
+            )
+            rig.placePlayer(
+                x = -1.5f,
+                y = 3f
+            )
             val tank = tank(4f)
-            val sequence = DRILL_DELTA_SEQUENCES[1]
+            val sequence = DELTA_SEQUENCES[1]
             for (bout in 0 until 2) {
-                nextBout(sequence, tank) { tank.seeThroughPieces().isEmpty.shouldBeTrue() }
+                nextBout(
+                    sequence = sequence,
+                    tank = tank
+                ) { tank.seeThroughPieces().isEmpty.shouldBeTrue() }
                 tank.seeThroughPieces().isEmpty.shouldBeTrue()
             }
         }
@@ -1003,30 +1380,48 @@ class DrillTankXTDrillTest : DescribeSpec({
     }
 
     describe("the drillable block shake") {
-        for (sequence in DRILL_DELTA_SEQUENCES) {
+        for (sequence in DELTA_SEQUENCES) {
             it("jitters the drilled cell by 2 px every 0.05 s and the upper cell by 2 px every 0.1 s, only in the " +
                 "grind; the body stays put (${sequence.name})") {
                 val tank = drillableScene(-1)
-                val drilled = MegaGameEntities.getOfId(drillableCellId(-1, 0)).first() as DrillableBlock
-                val upper = MegaGameEntities.getOfId(drillableCellId(-1, 1)).first() as DrillableBlock
-                val top = MegaGameEntities.getOfId(drillableCellId(-1, 2)).first() as DrillableBlock
+                val drilled = MegaGameEntities.getOfId(
+                    drillableCellId(
+                        column = -1,
+                        row = 0
+                    )
+                ).first() as DrillableBlock
+                val upper = MegaGameEntities.getOfId(
+                    drillableCellId(
+                        column = -1,
+                        row = 1
+                    )
+                ).first() as DrillableBlock
+                val top = MegaGameEntities.getOfId(
+                    drillableCellId(
+                        column = -1,
+                        row = 2
+                    )
+                ).first() as DrillableBlock
                 for (bout in 1..2) {
                     val drilledShakes = HashSet<Float>()
                     val upperShakes = HashSet<Float>()
-                    nextLeftBout(sequence, tank) { f ->
-                        val grind = f.time - THRUST_DUR
+                    nextLeftBout(
+                        sequence = sequence,
+                        tank = tank
+                    ) { f ->
+                        val grindTime = f.time - THRUST_DUR
                         withClue("bout $bout t=${f.time}") {
                             drilled.body.getX() shouldBe -MET_PPM
                             upper.body.getX() shouldBe -MET_PPM
                             top.drawnTileX() shouldBe 0f
                             when {
-                                grind > TIME_TOLERANCE && grind < GRIND_DUR - TIME_TOLERANCE -> {
+                                grindTime > TIME_TOLERANCE && grindTime < GRIND_DUR - TIME_TOLERANCE -> {
                                     val drilledX = drilled.drawnTileX()
                                     drilledShakes.add(drilledX)
                                     upperShakes.add(upper.drawnTileX())
                                     drilled.drawnCrackX() shouldBe drilledX
                                 }
-                                grind < -TIME_TOLERANCE || grind > GRIND_DUR + TIME_TOLERANCE -> {
+                                grindTime < -TIME_TOLERANCE || grindTime > GRIND_DUR + TIME_TOLERANCE -> {
                                     drilled.drawnTileX() shouldBe 0f
                                     upper.drawnTileX() shouldBe 0f
                                     drilled.drawnCrackX() shouldBe 0f
@@ -1044,9 +1439,12 @@ class DrillTankXTDrillTest : DescribeSpec({
 
         it("keeps the upper cell free of drill pieces: pieces stay in the drilled cell") {
             val tank = drillableScene(-1)
-            val sequence = DRILL_DELTA_SEQUENCES[1]
+            val sequence = DELTA_SEQUENCES[1]
             var shown = 0
-            for (bout in 1..3) nextLeftBout(sequence, tank) {
+            for (bout in 1..3) nextLeftBout(
+                sequence = sequence,
+                tank = tank
+            ) {
                 val pieces = tank.seeThroughPieces(preProcess = false)
                 for (index in 0 until pieces.size) {
                     pieces[index].y shouldBeGreaterThanOrEqual 0f

@@ -22,9 +22,12 @@ import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import kotlin.math.abs
+import kotlin.math.floor
 import kotlin.math.round
 
-private const val GRID = 8f
+private const val GRID = 0.25f * MET_PPM
+private const val SMALL_OVERSHOOT = 0.0625f * MET_PPM
+private const val BIG_OVERSHOOT = 0.28125f * MET_PPM
 private const val COPTER_SPEED = 3f * MET_PPM
 private const val LINE = 32f * GRID
 private val FIXED_STEP = Performance.MEDIUM.fixedStep
@@ -35,16 +38,46 @@ private class FrameScenario(
     val name: String,
     val facing: Facing,
     val steps: IntArray,
-    val flyBack: Boolean,
+    val copterFliesBack: Boolean,
     val maxOvershoot: Float
 )
 
 private val FRAME_SCENARIOS = arrayOf(
-    FrameScenario("approach", Facing.RIGHT, intArrayOf(4, 4), flyBack = false, maxOvershoot = 0.01f),
-    FrameScenario("small overshoot", Facing.RIGHT, intArrayOf(10), flyBack = false, maxOvershoot = 2f),
-    FrameScenario("big overshoot", Facing.RIGHT, intArrayOf(20, 4, 4, 4, 4), flyBack = true, maxOvershoot = 9f),
-    FrameScenario("overshoot twice", Facing.RIGHT, intArrayOf(20, 20), flyBack = true, maxOvershoot = 9f),
-    FrameScenario("big overshoot, facing left", Facing.LEFT, intArrayOf(20, 4, 4, 4, 4), flyBack = true, maxOvershoot = 9f)
+    FrameScenario(
+        name = "approach",
+        facing = Facing.RIGHT,
+        steps = intArrayOf(4, 4),
+        copterFliesBack = false,
+        maxOvershoot = 0.01f
+    ),
+    FrameScenario(
+        name = "small overshoot",
+        facing = Facing.RIGHT,
+        steps = intArrayOf(10),
+        copterFliesBack = false,
+        maxOvershoot = SMALL_OVERSHOOT
+    ),
+    FrameScenario(
+        name = "big overshoot",
+        facing = Facing.RIGHT,
+        steps = intArrayOf(20, 4, 4, 4, 4),
+        copterFliesBack = true,
+        maxOvershoot = BIG_OVERSHOOT
+    ),
+    FrameScenario(
+        name = "overshoot twice",
+        facing = Facing.RIGHT,
+        steps = intArrayOf(20, 20),
+        copterFliesBack = true,
+        maxOvershoot = BIG_OVERSHOOT
+    ),
+    FrameScenario(
+        name = "big overshoot, facing left",
+        facing = Facing.LEFT,
+        steps = intArrayOf(20, 4, 4, 4, 4),
+        copterFliesBack = true,
+        maxOvershoot = BIG_OVERSHOOT
+    )
 )
 
 class SpikeCopterTest : DescribeSpec({
@@ -59,7 +92,12 @@ class SpikeCopterTest : DescribeSpec({
         val copter = MegaEntityFactory.fetch(SpikeCopter::class)!!
         copter.spawn(
             props(
-                ConstKeys.BOUNDS pairTo GameRectangle(centerX - MET_PPM / 2f, centerY - MET_PPM / 2f, MET_PPM, MET_PPM),
+                ConstKeys.BOUNDS pairTo GameRectangle(
+                    x = centerX - MET_PPM / 2f,
+                    y = centerY - MET_PPM / 2f,
+                    width = MET_PPM,
+                    height = MET_PPM
+                ),
                 ConstKeys.CULL_OUT_OF_BOUNDS pairTo false,
                 ConstKeys.CULL_EVENTS pairTo false
             )
@@ -85,8 +123,16 @@ class SpikeCopterTest : DescribeSpec({
     fun isOnGrid(x: Float) = abs(x - round(x / GRID) * GRID) < 0.001f
 
     fun lowerFloor() {
-        rig.block(-30f, -4f, 90f, 1f)
-        rig.placePlayer(40f, -3f)
+        rig.block(
+            x = -30f,
+            y = -4f,
+            width = 90f,
+            height = 1f
+        )
+        rig.placePlayer(
+            x = 40f,
+            y = -3f
+        )
     }
 
     describe("a SpikeCopter drop") {
@@ -95,11 +141,20 @@ class SpikeCopterTest : DescribeSpec({
                 for (offset in 0 until GRID.toInt()) {
                     it("happens on an 8 px line within 1.5 s: ${round(1f / delta).toInt()} fps, $facing, offset $offset px") {
                         lowerFloor()
-                        if (facing == Facing.LEFT) rig.placePlayer(-25f, -3f)
+                        if (facing == Facing.LEFT) rig.placePlayer(
+                            x = -25f,
+                            y = -3f
+                        )
                         val startX = 5f * GRID + offset
-                        val copter = copter(startX, 5f * MET_PPM)
+                        val copter = copter(
+                            centerX = startX,
+                            centerY = 5f * MET_PPM
+                        )
                         val xs = Array<Float>()
-                        val time = stepUntilTeeth(delta, 1.5f) { xs.add(copter.body.getCenter().x) }
+                        val time = stepUntilTeeth(
+                            delta = delta,
+                            maxSeconds = 1.5f
+                        ) { xs.add(copter.body.getCenter().x) }
                         withClue("time to drop") { time shouldBeLessThan 1.5f }
                         val centerX = copter.body.getCenter().x
                         withClue("copter center $centerX on an 8 px line") { isOnGrid(centerX) shouldBe true }
@@ -123,11 +178,17 @@ class SpikeCopterTest : DescribeSpec({
         }
 
         for (scenario in FRAME_SCENARIOS) {
-            it("frame scenario '${scenario.name}': drops on the line, fly-back ${scenario.flyBack}") {
+            it("frame scenario '${scenario.name}': drops on the line, fly-back ${scenario.copterFliesBack}") {
                 lowerFloor()
-                if (scenario.facing == Facing.LEFT) rig.placePlayer(-25f, -3f)
+                if (scenario.facing == Facing.LEFT) rig.placePlayer(
+                    x = -25f,
+                    y = -3f
+                )
                 val sign = scenario.facing.value
-                val copter = copter(LINE - sign * (GRID / 2f + COPTER_SPEED), 5f * MET_PPM)
+                val copter = copter(
+                    centerX = LINE - sign * (GRID / 2f + COPTER_SPEED),
+                    centerY = 5f * MET_PPM
+                )
                 step(0.5f)
                 step(0.5f)
                 withClue("no drop during the warm-up") { teeth().size shouldBe 0 }
@@ -139,7 +200,7 @@ class SpikeCopterTest : DescribeSpec({
                     step(steps * FIXED_STEP)
                     val pastLine = (copter.body.getCenter().x - LINE) * sign
                     val headingBack = copter.body.physics.velocity.x * sign < 0f
-                    if (pastLine > 2f) withClue("speed after an overshoot of $pastLine px") {
+                    if (pastLine > SMALL_OVERSHOOT) withClue("speed after an overshoot of $pastLine px") {
                         headingBack shouldBe true
                     }
                     if (headingBack) flewBack = true
@@ -148,46 +209,66 @@ class SpikeCopterTest : DescribeSpec({
                 step(FIXED_STEP)
                 withClue("4 teeth dropped") { teeth().size shouldBe 4 }
                 copter.body.getCenter().x shouldBe (LINE plusOrMinus 0.001f)
-                flewBack shouldBe scenario.flyBack
+                flewBack shouldBe scenario.copterFliesBack
                 withClue("overshoot") { maxPastLine shouldBeLessThan scenario.maxOvershoot }
             }
         }
 
         it("drops on a line in the new direction when the player changes side during the wait") {
             lowerFloor()
-            val copter = copter(10f * GRID + GRID / 2f, 5f * MET_PPM)
-            var time = 0f
-            while (time < 1.0f) {
-                step(1f / 60f)
-                time += 1f / 60f
-            }
+            val copter = copter(
+                centerX = 10f * GRID + GRID / 2f,
+                centerY = 5f * MET_PPM
+            )
+            rig.ticks(1f)
             withClue("no drop before the turn") { teeth().size shouldBe 0 }
-            rig.placePlayer(-25f, -3f)
+            rig.placePlayer(
+                x = -25f,
+                y = -3f
+            )
             val turnX = copter.body.getCenter().x
             withClue("turn at $turnX, between two lines") { isOnGrid(turnX) shouldBe false }
-            stepUntilTeeth(1f / 60f, 1.5f)
+            stepUntilTeeth(
+                delta = 1f / 60f,
+                maxSeconds = 1.5f
+            )
             teeth().size shouldBe 4
             copter.facing shouldBe Facing.LEFT
-            copter.body.getCenter().x shouldBe (kotlin.math.floor(turnX / GRID) * GRID plusOrMinus 0.001f)
+            copter.body.getCenter().x shouldBe (floor(turnX / GRID) * GRID plusOrMinus 0.001f)
         }
     }
 
     describe("SpikeTooth") {
         it("lands flush: teeth over a ledge rest on its top, the others fall to the floor below") {
-            rig.block(-30f, 0f, 30f, 1f)
-            rig.block(-30f, -4f, 90f, 1f)
-            rig.placePlayer(40f, -3f)
-            val copter = copter(-COPTER_SPEED - GRID / 2f, 5f * MET_PPM)
-            stepUntilTeeth(1f / 60f, 1.5f)
+            rig.block(
+                x = -30f,
+                y = 0f,
+                width = 30f,
+                height = 1f
+            )
+            rig.block(
+                x = -30f,
+                y = -4f,
+                width = 90f,
+                height = 1f
+            )
+            rig.placePlayer(
+                x = 40f,
+                y = -3f
+            )
+            val copter = copter(
+                centerX = -COPTER_SPEED - GRID / 2f,
+                centerY = 5f * MET_PPM
+            )
+            stepUntilTeeth(
+                delta = 1f / 60f,
+                maxSeconds = 1.5f
+            )
             copter.destroy()
-            var time = 0f
-            while (time < 3f) {
-                rig.tick()
-                time += 1f / 60f
-            }
+            rig.ticks(3f)
             val sorted = teeth().sortedBy { it.body.getX() }
             sorted.size shouldBe 4
-            sorted.map { it.body.getX() } shouldBe listOf(-16f, -8f, 0f, 8f)
+            sorted.map { it.body.getX() } shouldBe listOf(-2f * GRID, -GRID, 0f, GRID)
             sorted[0].body.getY() shouldBe (MET_PPM plusOrMinus 0.001f)
             sorted[1].body.getY() shouldBe (MET_PPM plusOrMinus 0.001f)
             sorted[2].body.getY() shouldBe (-3f * MET_PPM plusOrMinus 0.001f)
@@ -195,10 +276,24 @@ class SpikeCopterTest : DescribeSpec({
         }
 
         it("rests flush and still for 30 s from the first grounded step, with no sink, slide or hover") {
-            rig.block(-30f, 0f, 90f, 1f)
-            rig.placePlayer(40f, 1f)
-            val copter = copter(5f * GRID + GRID / 2f, 8f * MET_PPM)
-            stepUntilTeeth(1f / 60f, 1.5f)
+            rig.block(
+                x = -30f,
+                y = 0f,
+                width = 90f,
+                height = 1f
+            )
+            rig.placePlayer(
+                x = 40f,
+                y = 1f
+            )
+            val copter = copter(
+                centerX = 5f * GRID + GRID / 2f,
+                centerY = 8f * MET_PPM
+            )
+            stepUntilTeeth(
+                delta = 1f / 60f,
+                maxSeconds = 1.5f
+            )
             copter.destroy()
             val lefts = teeth().sortedBy { it.body.getX() }.map { it.body.getX() }
             var time = 0f
@@ -221,10 +316,24 @@ class SpikeCopterTest : DescribeSpec({
 
         for (turn in arrayOf(Direction.DOWN, Direction.LEFT, Direction.RIGHT)) {
             it("stays put on the floor when the world gravity turns $turn") {
-                rig.block(-30f, 0f, 90f, 1f)
-                rig.placePlayer(40f, 1f)
-                val copter = copter(5f * GRID, 5f * MET_PPM)
-                stepUntilTeeth(1f / 60f, 1.5f)
+                rig.block(
+                    x = -30f,
+                    y = 0f,
+                    width = 90f,
+                    height = 1f
+                )
+                rig.placePlayer(
+                    x = 40f,
+                    y = 1f
+                )
+                val copter = copter(
+                    centerX = 5f * GRID,
+                    centerY = 5f * MET_PPM
+                )
+                stepUntilTeeth(
+                    delta = 1f / 60f,
+                    maxSeconds = 1.5f
+                )
                 copter.destroy()
                 rig.ticks(2f)
                 val landed = teeth().map { it.body.getX() to it.body.getY() }
@@ -237,8 +346,16 @@ class SpikeCopterTest : DescribeSpec({
 
         it("a tooth with sideways speed stays flush on the floor and keeps that speed") {
             val speed = 2f * MET_PPM
-            rig.block(-30f, 0f, 90f, 1f)
-            rig.placePlayer(40f, 1f)
+            rig.block(
+                x = -30f,
+                y = 0f,
+                width = 90f,
+                height = 1f
+            )
+            rig.placePlayer(
+                x = 40f,
+                y = 1f
+            )
             val tooth = MegaEntityFactory.fetch(SpikeTooth::class)!!
             tooth.spawn(
                 props(
@@ -262,14 +379,33 @@ class SpikeCopterTest : DescribeSpec({
         }
 
         it("lets a charged shot pass through all 4 teeth, and each tooth breaks into 3 shards") {
-            rig.block(-30f, 0f, 90f, 1f)
-            rig.placePlayer(40f, 1f)
-            val copter = copter(5f * GRID, 5f * MET_PPM)
-            stepUntilTeeth(1f / 60f, 1.5f)
+            rig.block(
+                x = -30f,
+                y = 0f,
+                width = 90f,
+                height = 1f
+            )
+            rig.placePlayer(
+                x = 40f,
+                y = 1f
+            )
+            val copter = copter(
+                centerX = 5f * GRID,
+                centerY = 5f * MET_PPM
+            )
+            stepUntilTeeth(
+                delta = 1f / 60f,
+                maxSeconds = 1.5f
+            )
             copter.destroy()
             rig.ticks(2f)
             teeth().size shouldBe 4
-            val shot = rig.chargedShot(full = true, x = -6f, y = 1.51f, direction = 1f)
+            val shot = rig.chargedShot(
+                full = true,
+                x = -6f,
+                y = 1.51f,
+                direction = 1f
+            )
             rig.ticksUntil(1.5f) { teeth().isEmpty() } shouldBe true
             withClue("the shot keeps going right") { (shot.body.physics.velocity.x > 0f) shouldBe true }
             rig.liveOf<FallingPiece>(FallingPiece.TAG).count { it.key.startsWith(SpikeTooth.TAG) } shouldBe 12
