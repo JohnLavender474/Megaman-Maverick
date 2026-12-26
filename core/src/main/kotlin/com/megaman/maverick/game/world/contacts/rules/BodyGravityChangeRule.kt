@@ -6,6 +6,7 @@ import com.maverick.game.engine.common.interfaces.IDirectional
 import com.maverick.game.engine.world.body.IFixture
 import com.maverick.game.engine.world.contacts.IContactRule
 import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.entities.contracts.IGravityChangeZone
 import com.megaman.maverick.game.entities.contracts.IScalableGravityEntity
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.players.WorldGravity
@@ -20,8 +21,14 @@ class BodyGravityChangeRule(private val gravity: WorldGravity) : IContactRule {
 
     override fun onContinue(a: IFixture, b: IFixture, delta: Float) = continueContact(a, b)
 
-    private fun <T> changeDirection(entity: T, direction: Direction) where T : MegaGameEntity, T : IDirectional {
-        if (entity.asPlayer != null) gravity.set(direction) else entity.direction = direction
+    private fun <T> changeDirection(entity: T, direction: Direction, gravityChangeFixture: IFixture)
+        where T : MegaGameEntity, T : IDirectional {
+        if (entity.asPlayer == null) {
+            entity.direction = direction
+            return
+        }
+        gravity.set(direction)
+        (gravityChangeFixture.getEntity() as IGravityChangeZone).onPlayerGravityChanged()
     }
 
     // TODO: the body point is on the real side; a gravity changer across a wrap edge is missed (item 109, ticket #149)
@@ -67,7 +74,7 @@ class BodyGravityChangeRule(private val gravity: WorldGravity) : IContactRule {
             if (canChangeGravityRotation) {
                 val direction = gravityChangeFixture.getProperty(ConstKeys.DIRECTION, Direction::class) ?: return
                 if (entity is IDirectional && entity.direction != direction)
-                    changeDirection(entity, direction)
+                    changeDirection(entity, direction, gravityChangeFixture)
             }
         }
     }
@@ -104,6 +111,7 @@ class BodyGravityChangeRule(private val gravity: WorldGravity) : IContactRule {
         if (!gravityChangeFixture.getShape().contains(bodyPointToCheck)) return
 
         val entity = bodyFixture.getEntity()
-        if (entity is IDirectional && entity.direction != direction) changeDirection(entity, direction)
+        if (entity is IDirectional && entity.direction != direction)
+            changeDirection(entity, direction, gravityChangeFixture)
     }
 }

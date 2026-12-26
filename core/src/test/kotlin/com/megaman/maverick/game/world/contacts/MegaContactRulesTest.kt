@@ -22,6 +22,7 @@ import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.decorations.Splash
 import com.megaman.maverick.game.entities.decorations.Splash.SplashType
+import com.megaman.maverick.game.entities.contracts.IGravityChangeZone
 import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.PlayPhaseComponent
 import com.megaman.maverick.game.players.MegaPlayers
@@ -70,11 +71,12 @@ class MegaContactRulesTest : DescribeSpec({
 
     fun sandFixture() = Fixture(Body(BodyType.STATIC, 0f, 0f, 32f, 32f), FixtureType.SAND, GameRectangle(0f, 0f, 32f, 32f))
 
-    fun gravityChangeFixture(direction: Direction): Fixture {
+    fun gravityChangeFixture(direction: Direction, zone: IGravityChangeZone): Fixture {
         val fixture = Fixture(
             Body(BodyType.ABSTRACT, -64f, -64f, 160f, 160f), FixtureType.GRAVITY_CHANGE, GameRectangle(0f, 0f, 160f, 160f)
         )
         fixture.putProperty(ConstKeys.DIRECTION, direction)
+        fixture.putProperty(ConstKeys.ENTITY, zone)
         return fixture
     }
 
@@ -139,10 +141,13 @@ class MegaContactRulesTest : DescribeSpec({
             val player = entity()
             register(player, PlayPhase.IN_PLAY)
 
-            table.dispatch(ProcessState.BEGIN, fixture(player, FixtureType.BODY), gravityChangeFixture(Direction.LEFT), 0f)
+            val zone = mockk<MegaGameEntity>(relaxed = true, moreInterfaces = *arrayOf(IGravityChangeZone::class)) as IGravityChangeZone
+
+            table.dispatch(ProcessState.BEGIN, fixture(player, FixtureType.BODY), gravityChangeFixture(Direction.LEFT, zone), 0f)
 
             gravity.direction shouldBe Direction.LEFT
             player.direction shouldBe Direction.LEFT
+            verify(exactly = 1) { zone.onPlayerGravityChanged() }
         }
 
         it("sets only the direction of a non-player entity") {
@@ -150,9 +155,12 @@ class MegaContactRulesTest : DescribeSpec({
             register(player, PlayPhase.IN_PLAY)
             val other = entity()
 
-            table.dispatch(ProcessState.BEGIN, gravityChangeFixture(Direction.DOWN), fixture(other, FixtureType.BODY), 0f)
+            val zone = mockk<MegaGameEntity>(relaxed = true, moreInterfaces = *arrayOf(IGravityChangeZone::class)) as IGravityChangeZone
+
+            table.dispatch(ProcessState.BEGIN, gravityChangeFixture(Direction.DOWN, zone), fixture(other, FixtureType.BODY), 0f)
 
             other.direction shouldBe Direction.DOWN
+            verify(exactly = 0) { zone.onPlayerGravityChanged() }
             gravity.direction shouldBe Direction.UP
             player.direction shouldBe Direction.UP
         }

@@ -32,6 +32,11 @@ object ConstVals {
     const val DEFAULT_PATHFINDING_MAX_DISTANCE = 100
     const val DEFAULT_RETURN_BEST_PATH = true
     const val GAME_CAM_ROTATE_TIME = 0.75f
+    const val GRAVITY_TURN_DELAY = 0.25f
+    const val GRAVITY_TURN_FADE_IN = 0.25f
+    const val GRAVITY_TURN_FADE_OUT = 0.25f
+    const val GRAVITY_TURN_HOLD_BEFORE = GRAVITY_TURN_DELAY + GRAVITY_TURN_FADE_IN
+    const val GRAVITY_TURN_TOTAL = GRAVITY_TURN_HOLD_BEFORE + GAME_CAM_ROTATE_TIME + GRAVITY_TURN_FADE_OUT
     const val DEFAULT_PARALLAX_X = 5f / 16f
     const val DEFAULT_PARALLAX_Y = 0f
     /** Three frames at 60 FPS. A fill runs bit `i` at [ConstFuncs.fillBitTime], not at `i * DUR_PER_BIT`. */
