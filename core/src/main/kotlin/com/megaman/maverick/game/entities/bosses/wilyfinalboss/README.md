@@ -300,8 +300,7 @@ stateDiagram-v2
   blinks in over the stub for 1 s, faster in the last 0.4 s, and is whole with full health and a power-up sound
   (`WILY_BARREL_MEND_SOUND`), as often as it breaks. Until then it is `broken` in every way, and the blink is only
   drawn.
-  The hole, the volley hovers, the spot pick and the slingshot's clearance ask `barrelBroken` each time, so they recover
-  with it.
+  The hole, the volley hovers and the spot pick ask `barrelBroken` each time, so they recover with it.
   - The broken time runs through every move, a gloat and a break reaction; it holds in a freeze and in both
     transitions. A defeated boss gets no barrel.
   - The stand-up mends the barrels (`WilyMechStandUp.BARRELS_BLINK_TIME`, 3.5 s, as the neck meets the capsule: the
@@ -1417,16 +1416,29 @@ stateDiagram-v2
   - The grab points are fixed, and each grab is far-reaching (owner, 2026-12-22: an aim at Mega Man's place made short
     snaps that inched forward and squeezed him into a corner). `WilyCapsuleSlingshotPoint` holds 7 points per side,
     mirrored. The claw always grabs on the side opposite the hull, and each flight is 6 tiles or more.
+  - The stab (owner, 2026-12-26: a ducking player sat the whole attack out; as the meteor of Inferno Man that always
+    falls on the player): the free claw stabs Mega Man's place, moving or not, in every snap but a fake and the snap
+    after it (its free claw is still across the room), so at most 3 times in both modes. A second `WarningSign` and the
+    chomping claw show it together with the sign of the grab point; the place is fixed from then on. The two claws leave
+    together. The stab goes over in an arc and comes straight down on the ground under him, or level into the wall that
+    he hangs on (0.35 s near the hull, 0.55 s on average), stands for 0.12 s, lifts 2.5 tiles straight off, so that it
+    does not sweep low, and goes home. The hull does not fly before the claw has lifted.
+  - No stab when he has no way out of it (`WilyCapsuleSlingshot.stabLeavesWayOut`): 1.2 tiles to a side, or down the
+    wall, upright, clear of the hull at its rest and its strain. So a Mega Man who ducks under a low hull on his side is
+    not stabbed there; the hull flies to the other side next, and the stab comes from there.
   - The choice: a point fits when neither the claw's shot nor its arm touches Mega Man, and when the line leaves him a
-    way out: no claw under him in the gap that he drops through, and no whole bottom barrel lower than his duck. Of the
-    points that fit, the snap takes at random one whose line meets him, else the nearest line; once in 4 snaps it takes
-    any that fits, so that he cannot learn one row of lines by standing still. When no point fits, the hull waits for
-    him to move, 1 s at most, and then takes any point.
+    way out: no claw under him in the gap that he drops through, and no bottom barrel, whole or broken, lower than his
+    duck, also after a step out of the corner from a stab. Of the points that fit, the snap takes at random one whose
+    line meets him, else the nearest line; once in 4 snaps it takes any that fits, so that he cannot learn one row of
+    lines by standing still. When no point fits, the hull waits for him to move, 1 s at most, and then takes any point.
   - The ways out: on the floor he ducks under the low crossing (`LOW`, also in the corners), and stands under the
     others; from a wall or a wall step he drops to the floor; from a platform he drops off it. The skull reaches 3.25
     tiles over the hull center, so no crossing passes under a platform rider and over a ducking Mega Man at the same
     time: the low points do not fit while he is on the platform on their side.
-  - With the bottom barrel of hard mode whole, the attack starts 1.3 tiles higher, so that he fits under the barrel.
+  - In hard mode the attack starts 1.3 tiles higher, so that he fits under the bottom barrel. A broken one counts as
+    whole: its stub hangs to 1.73 tiles over the room's bottom on the low crossing, under his duck (2 tiles). After a
+    last snap that ends lower than that start, the hull first rises straight up to that height, then goes level to the
+    center.
   - In hard mode one snap after the first starts with a fake: the far claw plants and the hull strains half as far, then
     the other claw plants at another point for the real snap, with its own full warning.
   - Sounds: a creak (`CAPSULE_SLINGSHOT_STRAIN_SOUND`) from the start of each strain, a fake's too, cut as the strain
@@ -1507,11 +1519,13 @@ stateDiagram-v2
 - Every part of the phase 3 mech draws in `BACKGROUND`, behind the tiles; a new part takes a `WilyMechPose`
   `*_DRAW_VALUE`. A fist and its glow and flame draw over the head
   and the jaw plate in every state (`WilyFinalBossPhase3FistDrawTest`).
-- A slingshot snap and a charge leave a way out, with 0.25 tiles to spare and no slide, to a Mega Man who starts to
-  move 0.5 s (hard 0.4 s) after the claw plants or the aim locks; for each place in the room some slingshot line hits
-  who stays there, and a charge hits who stays. A slingshot's grab points never move, and its strain and flight are one
-  straight line toward the claw. A change of a hull or claw outline, or of a number in `WilyCapsuleSlingshot` or of the
-  jaws in `WilyCapsuleTells`, keeps `WilyFinalBossPhase2SlingshotTest` and `WilyFinalBossPhase2LungeTest` green.
+- A charge leaves a way out, with 0.25 tiles to spare and no slide, to a Mega Man who starts to move 0.5 s (hard 0.4 s)
+  after the aim locks, and hits who stays. A slingshot snap and its stab together leave a way out with no slide to one
+  who starts to move 0.45 s after the signs show; the low crossing passes 0.18 tiles over his duck (hard 0.05; his hurt
+  box is 1 tile high). The lines alone miss who ducks on the flat floor; the stab hits who stays there. A slingshot's
+  grab points never move, and its strain and flight are one straight line toward the claw. A change of a hull or claw
+  outline, or of a number in `WilyCapsuleSlingshot` or of the jaws in `WilyCapsuleTells`, keeps
+  `WilyFinalBossPhase2SlingshotTest` and `WilyFinalBossPhase2LungeTest` green.
 - A fist's flight never reaches a place sooner than it did at the steady speeds that its dodge windows were set with
   (punch 14, hard 16; ram 14, hard 17; slam 18 tiles per second): a slower start pays for a higher top speed. The
   fist's position never jumps in one frame. A free fist draws back before a move that is no attack,

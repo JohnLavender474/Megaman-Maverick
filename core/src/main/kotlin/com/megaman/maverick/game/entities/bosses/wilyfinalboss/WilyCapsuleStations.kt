@@ -30,7 +30,7 @@ object WilyCapsuleStations {
 
     private val PLATFORM_LEFT_X = floatArrayOf(2f, 12f)
     private const val PLATFORM_WIDTH = 2f
-    private const val PLATFORM_TOP = 7f
+    const val PLATFORM_TOP = 7f
 
     /** Where Mega Man is over a platform: half his width past each edge, and his height above the top. */
     private const val STANDING_HALF_WIDTH = 0.5f
@@ -113,6 +113,11 @@ object WilyCapsuleStations {
 
     /** Whether feet at [feetY] (tiles) are below the platforms: on the floor, a step, or in a jump from there. */
     fun feetBelowPlatforms(feetY: Float) = feetY < PLATFORM_TOP - BELOW_PLATFORMS_GAP
+
+    /** Whether a Mega Man centered on [x] with his feet at [feetY] (tiles) stands on a platform or falls onto one. */
+    fun overPlatform(x: Float, feetY: Float) = !feetBelowPlatforms(feetY) && PLATFORM_LEFT_X.any {
+        x > it - STANDING_HALF_WIDTH && x < it + PLATFORM_WIDTH + STANDING_HALF_WIDTH
+    }
 
     /**
      * Where a cannon orb that flies out toward [x] (tiles) pauses: inside the room, and never over a platform. A point

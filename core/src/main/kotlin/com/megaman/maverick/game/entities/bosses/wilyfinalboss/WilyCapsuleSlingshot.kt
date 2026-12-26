@@ -7,6 +7,7 @@ import com.maverick.game.engine.common.shapes.GameRectangle
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase2ConstVals
 import com.megaman.maverick.game.utils.GameObjectPools
+import kotlin.math.abs
 
 /**
  * The fixed grab points of the slingshot on the left side of the room, in tiles from its bottom left; the right side
@@ -101,6 +102,18 @@ class WilyCapsuleSlingshot {
         /** The bottom barrel passes this high over the floor or higher: over a ducking Mega Man, with 0.25 to spare. */
         private const val DUCKING_SPACE_TOP = 2.15f
 
+        /**
+         * The way out of a stab: Mega Man, upright, goes this far to a side of its place, or down the wall, with
+         * [STAB_CLEARANCE] to the hull. On the floor the wall steps stop him.
+         */
+        private const val STAB_WAY_OUT = 1.2f
+        private const val STAB_CLEARANCE = 0.1f
+        private const val STANDING_HEIGHT = 1.5f
+        private const val WALL_X = 0.25f
+        private const val WALL_STEP_WIDTH = 1f
+        private const val WALL_STEP_TOP = 3f
+        private const val FLOOR_TOP = 1f
+
         private const val SAMPLES = 32
         private const val ROOM_WIDTH = 16f
         private const val NO_POINT = -1
@@ -145,8 +158,8 @@ class WilyCapsuleSlingshot {
 
     /**
      * Sets [out] to where the attack starts: beside the wall on the side of the room away from [megamanX], level with
-     * [WilyCapsuleSlingshotPoint.LOW]; with the [bottomBarrel] on, level with [WilyCapsuleSlingshotPoint.LEDGE], so
-     * that Mega Man fits under it.
+     * [WilyCapsuleSlingshotPoint.LOW]; with the [bottomBarrel] on, whole or broken, level with
+     * [WilyCapsuleSlingshotPoint.LEDGE], so that Mega Man fits under it.
      */
     fun startPoint(megamanX: Float, room: GameRectangle, bottomBarrel: Boolean, out: Vector2): Vector2 {
         val gap = (HULL_WALL_GAP + BOUNCE_DISTANCE) * ConstVals.PPM
@@ -196,7 +209,8 @@ class WilyCapsuleSlingshot {
             val far = POINTS[i] != avoid && lineStrain.dst(lineStop) >= MIN_FLIGHT
             val gap = if (far) lineGap(POINTS[i]) else Float.NaN
             val fair = shotGap(anchorX = anchorX, point = POINTS[i]) >= shotClearance &&
-                (!bottomBarrel || fitsUnderBottomBarrel()) && (gap >= PASSING_GAP || !stopsDrop(POINTS[i]))
+                (!bottomBarrel || fitsUnderBottomBarrel(stepOut = STAB_WAY_OUT)) &&
+                (gap >= PASSING_GAP || !stopsDrop(POINTS[i]))
             gaps[i] = if (fair || !waits) gap else Float.NaN
         }
         val picked = pick(random)
@@ -224,6 +238,49 @@ class WilyCapsuleSlingshot {
         toRoom(x = lineStop.x, y = lineStop.y, mirrored = mirrored, room = room, out = stop)
         rest.set(strain).sub(stop).nor().scl(BOUNCE_DISTANCE * tile).add(stop)
         return true
+    }
+
+    /**
+     * Whether a stab of the free claw at Mega Man's place, at the time of the last [aim], leaves him a way out: a place
+     * beside it that he reaches upright, clear of the hull where it is and where it strains to and clear of the claw's
+     * shot, and that the bottom barrel then passes over a duck. A hull that hangs low over a ducking Mega Man leaves him
+     * none. On the wall ([onWall]) he drops to the wall step, or to the floor beside it when the stab reaches the step;
+     * neither the hull nor the planted claw may be under him.
+     */
+    fun stabLeavesWayOut(onWall: Boolean, bottomBarrel: Boolean): Boolean {
+        val left = megaman.getX()
+        val feet = megaman.getY()
+        if (onWall) {
+            val onStep = feet - STAB_WAY_OUT >= WALL_STEP_TOP
+            val inward = if (left < ROOM_WIDTH / 2f) STAB_WAY_OUT else -STAB_WAY_OUT
+            return !stopsDrop(point) && wayOutClear(
+                toX = if (onStep) left else left + inward,
+                bottom = if (onStep) WALL_STEP_TOP else FLOOR_TOP,
+                bottomBarrel = bottomBarrel
+            )
+        }
+        val lowest = if (feet < WALL_STEP_TOP) WALL_STEP_WIDTH else WALL_X
+        val highest = ROOM_WIDTH - lowest - megaman.getWidth()
+        for (toX in floatArrayOf(left - STAB_WAY_OUT, left + STAB_WAY_OUT)) {
+            if (toX in lowest..highest && wayOutClear(toX = toX, bottom = feet, bottomBarrel = bottomBarrel)) return true
+        }
+        return false
+    }
+
+    /** Whether an upright Mega Man goes from his place to [toX] (his left side), down to [bottom], and ducks there. */
+    private fun wayOutClear(toX: Float, bottom: Float, bottomBarrel: Boolean): Boolean {
+        val left = megaman.getX()
+        val feet = megaman.getY()
+        val width = megaman.getWidth()
+        val height = megaman.getHeight()
+        megaman.set(minOf(left, toX), bottom, abs(toX - left) + width, feet + STANDING_HEIGHT - bottom)
+        val clear = hullGap(hull) >= STAB_CLEARANCE && hullGap(lineStrain) >= STAB_CLEARANCE &&
+            shotGap(anchorX = -Phase2ConstVals.TENTACLE_OFFSET_X, point = point) > 0f &&
+            (!bottomBarrel || (bottomBarrelGap(hull) >= STAB_CLEARANCE && bottomBarrelGap(lineStrain) >= STAB_CLEARANCE))
+        megaman.set(toX, bottom, width, height)
+        val fits = clear && (!bottomBarrel || fitsUnderBottomBarrel(stepOut = 0f))
+        megaman.set(left, feet, width, height)
+        return fits
     }
 
     /** The seconds that the snap takes at a top speed of [topSpeed] tiles per second. */
@@ -308,14 +365,17 @@ class WilyCapsuleSlingshot {
         return maxOf(0f, gap)
     }
 
-    /** Whether the bottom barrel passes over a ducking Mega Man, or stops before it reaches him. */
-    private fun fitsUnderBottomBarrel(): Boolean {
+    /**
+     * Whether the bottom barrel passes over a ducking Mega Man, or stops before it reaches him; also when a stab sends
+     * him [stepOut] tiles out of the corner that the barrel stops short of.
+     */
+    private fun fitsUnderBottomBarrel(stepOut: Float): Boolean {
         if (!WilyCapsuleStations.feetBelowPlatforms(megaman.getY())) return true
         val sample = GameObjectPools.fetch(Vector2::class)
         for (i in 0..SAMPLES) {
             sample.set(hull).lerp(lineStop, i / SAMPLES.toFloat())
             val overMegaman = sample.x + BOTTOM_BARREL_HALF_WIDTH > megaman.getX() &&
-                sample.x - BOTTOM_BARREL_HALF_WIDTH < megaman.getMaxX()
+                sample.x - BOTTOM_BARREL_HALF_WIDTH < megaman.getMaxX() + stepOut
             if (overMegaman && sample.y - BOTTOM_BARREL_REACH < DUCKING_SPACE_TOP) return false
         }
         return true

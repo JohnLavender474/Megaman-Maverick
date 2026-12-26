@@ -96,6 +96,7 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleLight
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleOrbSpots
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleOrbVolley
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleSlingshot
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleSlingshotPoint
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleStations
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleTells
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleWalkGait
@@ -4431,6 +4432,17 @@ class WilyFinalBoss(services: MegaServices) :
         /** A warning sign shows the grab point for at least this long (seconds) before the claw shoots out to it. */
         const val SLINGSHOT_WARN_DURATION = 0.6f
         const val SLINGSHOT_WARN_DURATION_HARD = 0.45f
+
+        /**
+         * The stab of the free claw at Mega Man starts with the shot to the grab point, after the same warning. Its speed
+         * covers the straight distance in this time, near or far; its arc is a little longer. The claw stands for the
+         * hold, lifts straight off by the lift (tiles), so that it does not sweep low, and goes home. The hull flies once
+         * it has lifted.
+         */
+        const val SLINGSHOT_STAB_DURATION = 0.35f
+        const val SLINGSHOT_STAB_HOLD = 0.12f
+        const val SLINGSHOT_STAB_LIFT = 2.5f
+        const val SLINGSHOT_STAB_LIFT_SPEED = 20f
         const val SLINGSHOT_STRAIN_DURATION = 0.5f
         const val SLINGSHOT_STRAIN_DURATION_HARD = 0.45f
         const val SLINGSHOT_SHAKE_STEP = 0.05f
@@ -4647,6 +4659,15 @@ class WilyFinalBoss(services: MegaServices) :
         private val slingshotWarnTimer = Timer()
         private var slingshotSign: WarningSign? = null
         private var slingshotWaitTime = 0f
+
+        // The stab of the free claw: warned, then out until it lets go. Its target does not move after the warning
+        private var slingshotStabWarned = false
+        private var slingshotStabOut = false
+        private var slingshotStabLifts = false
+        private var slingshotStabOnWall = false
+        private val slingshotStabTarget = Vector2()
+        private val slingshotStabDirection = Vector2(0f, -1f)
+        private var slingshotStabSign: WarningSign? = null
         private val slingshotGhosts = Array<Vector2>().also { ghosts ->
             repeat(Phase2ConstVals.SLINGSHOT_GHOSTS) { ghosts.add(Vector2()) }
         }
@@ -5564,6 +5585,8 @@ class WilyFinalBoss(services: MegaServices) :
 
             slingshotSign = MegaEntityFactory.fetch(WarningSign::class)!!
             slingshotSign!!.spawn(props(ConstKeys.CENTER pairTo center))
+            slingshotStabSign = MegaEntityFactory.fetch(WarningSign::class)!!
+            slingshotStabSign!!.spawn(props(ConstKeys.CENTER pairTo center))
 
             for (i in 0 until WilyCapsuleStations.PLATFORM_COUNT) {
                 val space = WilyCapsuleStations.platformSpace(
@@ -5666,6 +5689,12 @@ class WilyFinalBoss(services: MegaServices) :
             slingshotShot = false
             slingshotWarned = false
             slingshotWaitTime = 0f
+            slingshotStabWarned = false
+            slingshotStabOut = false
+            slingshotStabLifts = false
+            slingshotStabOnWall = false
+            slingshotStabTarget.setZero()
+            slingshotStabDirection.set(0f, -1f)
             slingshotGhostCount = 0
             slingshotGhostTime = 0f
 
@@ -6295,6 +6324,8 @@ class WilyFinalBoss(services: MegaServices) :
             slingshotFaking = false
             slingshotShot = false
             slingshotWarned = false
+            slingshotStabWarned = false
+            slingshotStabOut = false
             setClawDrift(false)
             setClawsKeepOut(false)
             poseClawForSlingshot(claw = leftTentacle, leftClaw = true)
@@ -6315,21 +6346,25 @@ class WilyFinalBoss(services: MegaServices) :
 
         private fun slingshotClaw() = if (slingshot.leftClaw) leftTentacle else rightTentacle
 
-        /** The hard-mode bottom barrel is on, whole: Mega Man does not fit under it on the low crossing. */
-        private fun hasBottomBarrel() = !barrelBroken(0)
+        private fun slingshotFreeClaw() = if (slingshot.leftClaw) rightTentacle else leftTentacle
+
+        /** The hard-mode bottom barrel is on: a ducking Mega Man fits under neither it nor its stub on the low crossing. */
+        private fun hasBottomBarrel() = bottomBarrel != null
 
         /**
          * The slingshot ([WilyCapsuleSlingshot] picks the places): the hull folds its claws and drops to its start beside
          * the wall away from Mega Man, then snaps from side to side. In each snap a claw shoots out to a grab point on the
          * other side and plants, the hull strains straight back from it, holds for a moment, flies to it on the same line,
          * and bounces a little back while the claw lets go. A fake only strains; the other claw then plants at another
-         * point for the snap. After the last snap the hull goes level to the room's center, so that it rises clear of a
-         * Mega Man on a platform.
+         * point for the snap. In each snap with no fake the free claw stabs the place where Mega Man was at the warning
+         * ([aimSlingshotStab]). After the last snap the hull goes level to the room's center, so that it rises clear of a
+         * Mega Man on a platform; with the bottom barrel on, it first rises straight up until he fits under that.
          */
         private fun updateSlingshot(phase2StateMachine: StateMachine<WilyPhase2State>, delta: Float) {
             val anchor = hullMotion.anchor
             val centerX = room.getX() + room.getWidth() / 2f
             val hardMode = services.gameState.hardMode
+            if (slingshotStabOut) updateSlingshotStab()
             when (slingshotPhase) {
                 SlingshotPhase.GATHER -> {
                     slingshotTimer.update(delta)
@@ -6378,7 +6413,7 @@ class WilyFinalBoss(services: MegaServices) :
 
                 SlingshotPhase.COIL -> {
                     slingshotTimer.update(delta)
-                    if (!slingshotTimer.isFinished()) return
+                    if (!slingshotTimer.isFinished() || slingshotStabOut) return
                     slingshotPhase = SlingshotPhase.SNAP
                     slingshotTimer.resetDuration(
                         slingshot.snapDuration(
@@ -6418,8 +6453,12 @@ class WilyFinalBoss(services: MegaServices) :
                 }
 
                 SlingshotPhase.RECENTER -> {
-                    val center = GameObjectPools.fetch(Vector2::class).set(centerX, anchor.y)
-                    if (!stepAnchorToward(center, Phase2ConstVals.SLINGSHOT_RECENTER_SPEED, delta)) return
+                    val duckY = room.getY() + WilyCapsuleSlingshotPoint.LEDGE.y * ConstVals.PPM
+                    val goal = GameObjectPools.fetch(Vector2::class)
+                    val rises = hasBottomBarrel() && anchor.y < duckY
+                    if (rises) goal.set(anchor.x, duckY) else goal.set(centerX, anchor.y)
+                    val there = stepAnchorToward(goal, Phase2ConstVals.SLINGSHOT_RECENTER_SPEED, delta)
+                    if (rises || !there) return
                     slingshotPhase = SlingshotPhase.ASCEND
                     poseClawsAtRest(GameObjectPools.fetch(Vector2::class).set(centerX, slingshotReturnY))
                 }
@@ -6434,10 +6473,12 @@ class WilyFinalBoss(services: MegaServices) :
             }
         }
 
-        /** The warning sign shows from the pick of a grab point until the claw is planted there. */
+        /** The warning signs show from the pick of a grab point until each claw is planted. */
         private fun updateSlingshotSign() {
             slingshotSign?.on = currentState() == WilyPhase2State.SLINGSHOT &&
                 slingshotPhase == SlingshotPhase.SHOOT && slingshotWarned
+            slingshotStabSign?.on = currentState() == WilyPhase2State.SLINGSHOT &&
+                (slingshotStabWarned || (slingshotStabOut && !slingshotStabLifts && slingshotFreeClaw()?.planted != true))
         }
 
         /** True while the hull pulls away from the planted claw, or holds there before the snap, and nothing pauses it. */
@@ -6482,6 +6523,7 @@ class WilyFinalBoss(services: MegaServices) :
             slingshotWaitTime = if (aimed) 0f else slingshotWaitTime + delta
             if (!aimed) return
             if (fakes) slingshotFakeSnap = Phase2ConstVals.SLINGSHOT_NO_FAKE
+            if (!fakes && !slingshotFaking) aimSlingshotStab()
             slingshotFaking = fakes
             slingshotWarned = true
             slingshotWarnTimer.resetDuration(
@@ -6490,6 +6532,83 @@ class WilyFinalBoss(services: MegaServices) :
             )
             slingshotSign?.center?.set(slingshot.plant)
             requestToPlaySound(SoundAsset.CAPSULE_AIM_LOCK_SOUND, false)
+        }
+
+        /**
+         * Warns of a stab of the free claw at Mega Man's place now, moving or not: the ground under him, or the wall that
+         * he hangs on. No stab when the hull leaves him no way out of it, and none with a fake or in the snap after it,
+         * whose free claw is still across the room.
+         */
+        private fun aimSlingshotStab() {
+            val megaman = targetPlayer.body.getBounds()
+            val center = megaman.getCenter()
+            val floorY = floorUnderMegaman()
+            val leftWall = !megamanInRightHalf()
+            slingshotStabOnWall = floorY == null && WilyCapsuleWalkGait.atWall(
+                leftWall = leftWall,
+                megaman = megaman,
+                grounds = groundBlocks,
+                room = room
+            )
+            if (!slingshot.stabLeavesWayOut(onWall = slingshotStabOnWall, bottomBarrel = hasBottomBarrel())) return
+            if (slingshotStabOnWall) {
+                val gap = WilyCapsuleWalkGait.WALL_PLANT_SIDE_GAP * ConstVals.PPM
+                slingshotStabTarget.set(if (leftWall) room.getX() + gap else room.getMaxX() - gap, center.y)
+                slingshotStabDirection.set(if (leftWall) -1f else 1f, 0f)
+            } else {
+                val overPlatform = WilyCapsuleStations.overPlatform(
+                    x = (center.x - room.getX()) / ConstVals.PPM,
+                    feetY = (megaman.getY() - room.getY()) / ConstVals.PPM
+                )
+                val groundY = when {
+                    floorY != null -> floorY
+                    overPlatform -> room.getY() + WilyCapsuleStations.PLATFORM_TOP * ConstVals.PPM
+                    else -> WilyCapsuleWalkGait.floorTopAt(center.x, groundBlocks, WilyCapsuleWalkGait.MEGAMAN_HALF_WIDTH)
+                }
+                slingshotStabTarget.set(center.x, groundY + WilyCapsuleWalkGait.PLANT_HEIGHT * ConstVals.PPM)
+                slingshotStabDirection.set(0f, -1f)
+            }
+            slingshotStabWarned = true
+            slingshotStabSign?.center?.set(slingshotStabTarget)
+            slingshotFreeClaw()?.chomping = true
+        }
+
+        /** The free claw goes over in an arc and comes straight down on the warned place, so its arm passes overhead. */
+        private fun launchSlingshotStab() {
+            slingshotStabWarned = false
+            val claw = slingshotFreeClaw() ?: return
+            claw.chomping = false
+            slingshotStabOut = true
+            slingshotStabLifts = false
+            val distance = claw.getTarget(GameObjectPools.fetch(Vector2::class))!!.dst(slingshotStabTarget) / ConstVals.PPM
+            val speed = distance / Phase2ConstVals.SLINGSHOT_STAB_DURATION
+            if (slingshotStabOnWall) claw.plantOnWall(
+                target = slingshotStabTarget,
+                direction = slingshotStabDirection,
+                speed = speed
+            ) else claw.plant(
+                target = slingshotStabTarget,
+                floorY = slingshotStabTarget.y - WilyCapsuleWalkGait.PLANT_HEIGHT * ConstVals.PPM,
+                speed = speed
+            )
+        }
+
+        /** The claw of a stab lifts off after its hold, then goes home; the hull holds until it has lifted. */
+        private fun updateSlingshotStab() {
+            val claw = slingshotFreeClaw()
+            if (claw?.holding != true) {
+                slingshotStabOut = false
+                return
+            }
+            if (claw.planted && claw.floorContactTime >= Phase2ConstVals.SLINGSHOT_STAB_HOLD) {
+                slingshotStabLifts = true
+                val lift = GameObjectPools.fetch(Vector2::class).set(slingshotStabDirection)
+                    .scl(-Phase2ConstVals.SLINGSHOT_STAB_LIFT * ConstVals.PPM).add(slingshotStabTarget)
+                claw.reachAndHold(target = lift, speed = Phase2ConstVals.SLINGSHOT_STAB_LIFT_SPEED)
+            }
+            if (!slingshotStabLifts || !claw.holdReached) return
+            claw.releaseHold()
+            slingshotStabOut = false
         }
 
         /** Shoots the claw to the warned grab point, once it is home; a fake claw that still holds lets go then. */
@@ -6501,6 +6620,7 @@ class WilyFinalBoss(services: MegaServices) :
             if (rightTentacle !== fakeClaw && rightTentacle?.isIdle() != true) return
             fakeClaw?.releaseHold()
             slingshotShot = true
+            if (slingshotStabWarned) launchSlingshotStab()
             val claw = slingshotClaw() ?: return
             val distance = claw.getTarget(GameObjectPools.fetch(Vector2::class))!!.dst(slingshot.plant) / ConstVals.PPM
             claw.shootAndPlant(
@@ -6804,6 +6924,8 @@ class WilyFinalBoss(services: MegaServices) :
 
             slingshotSign?.destroy()
             slingshotSign = null
+            slingshotStabSign?.destroy()
+            slingshotStabSign = null
 
             leftOrb?.destroy()
             rightOrb?.destroy()
