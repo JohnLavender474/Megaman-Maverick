@@ -25,16 +25,19 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
+import com.megaman.maverick.game.entities.utils.TickFrames
 import com.megaman.maverick.game.world.body.*
 
-class BikerGravel(services: MegaServices) : AbstractProjectile(services, size = Size.SMALL) {
+class BikerGravel(services: MegaServices) : AbstractProjectile(
+    services = services,
+    size = Size.SMALL
+) {
 
     companion object {
         const val TAG = "BikerGravel"
 
         private const val BODY_SIZE = 0.25f
         private const val GRAVITY = -30f
-        private const val GAME_PX_PER_ART_PX = 2f
 
         private val regionKeys = gdxArrayOf("gravel1", "gravel2", "gravel3")
         private val regions = Array<TextureRegion>()
@@ -46,7 +49,10 @@ class BikerGravel(services: MegaServices) : AbstractProjectile(services, size = 
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
             val atlas = services.assets.getTextureAtlas(TextureAsset.ENEMIES_1.source)
-            for (index in 0 until regionKeys.size) regions.add(atlas.findRegion("$TAG/${regionKeys[index]}"))
+            for (index in 0 until regionKeys.size) {
+                val key = "$TAG/${regionKeys[index]}"
+                regions.add(atlas.findRegion(key) ?: throw IllegalStateException("Region is null: $key"))
+            }
         }
         super.init()
     }
@@ -74,17 +80,28 @@ class BikerGravel(services: MegaServices) : AbstractProjectile(services, size = 
         body.physics.applyFrictionX = false
         body.physics.applyFrictionY = false
         body.physics.gravity.y = GRAVITY * ConstVals.PPM
-
-        addComponent(DrawableShapesComponent(debugShapeSuppliers = gdxArrayOf({ body.getBounds() }), debug = true))
-
+        addComponent(
+            DrawableShapesComponent(
+                debugShapeSuppliers = gdxArrayOf({ body.getBounds() }),
+                debug = true
+            )
+        )
         return BodyComponentCreator.create(this, body, BodyFixtureDef.of(FixtureType.PROJECTILE, FixtureType.DAMAGER))
     }
 
     override fun defineSpritesComponent() = SpritesComponentBuilder()
-        .sprite(TAG, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 5)))
+        .sprite(
+            key = TAG,
+            sprite = GameSprite(
+                DrawingPriority(
+                    section = DrawingSection.PLAYGROUND,
+                    value = 5
+                )
+            )
+        )
         .preProcess { _, sprite ->
             sprite.setRegion(region)
-            sprite.setSize(region.regionWidth * GAME_PX_PER_ART_PX, region.regionHeight * GAME_PX_PER_ART_PX)
+            sprite.setSize(region.regionWidth * TickFrames.SCALE, region.regionHeight * TickFrames.SCALE)
             sprite.setCenter(body.getCenter())
         }
         .build()

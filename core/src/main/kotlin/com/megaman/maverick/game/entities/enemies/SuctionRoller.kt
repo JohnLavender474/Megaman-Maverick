@@ -285,14 +285,14 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
     private var stareSettled = false
     private var stareLeash = 0f
 
-    /** Cleared by the key-change listener when the animator leaves the plant (end, freeze, latch, roll). */
+    /** Cleared by the key-change listener when the animator leaves the plant (end, freeze, flatten, latch, roll). */
     private var plantKey: String? = null
     private var animKey: String? = null
     private lateinit var animations: ObjectMap<String, IAnimation>
     private var stareEyeClock = 0f
     private var stareLook = 2
 
-    private var flattening = false
+    private var isBeingFlattened = false
     private var flattenProgress = 0f
     private var drumFromLeft = false
     private var framesSincePressed = 0
@@ -368,8 +368,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
         animKey = null
 
         frozen = false
-
-        flattening = false
+        isBeingFlattened = false
         flattenProgress = 0f
         drumFromLeft = false
         framesSincePressed = 0
@@ -384,12 +383,12 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
         frozen = false
     }
 
-    override fun canDamage(damageable: IDamageableEntity) = !flattening && super.canDamage(damageable)
+    override fun canDamage(damageable: IDamageableEntity) = !isBeingFlattened && super.canDamage(damageable)
 
-    override fun canBeDamagedBy(damager: IDamagerEntity) = !flattening && super.canBeDamagedBy(damager)
+    override fun canBeDamagedBy(damager: IDamagerEntity) = !isBeingFlattened && super.canBeDamagedBy(damager)
 
     override fun flattenUnder(drum: GameRectangle): Float {
-        if (!flattening) {
+        if (!isBeingFlattened) {
             if (!canStartFlatten(drum)) return 0f
             startFlatten(drum)
         }
@@ -400,9 +399,8 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
     }
 
     private fun canStartFlatten(drum: GameRectangle): Boolean {
-        // TODO: a frozen SuctionRoller is not flattened; this may need tuning (ticket #484)
+        // TODO: a frozen SuctionRoller is not flattened; this may need tuning (ticket #118)
         if (frozen) return false
-
         return standsUprightOnFloor() && !isHealthDepleted() &&
             abs(drum.getY() - body.getY()) <= FLATTEN_FLOOR_TOLERANCE * ConstVals.PPM
     }
@@ -413,11 +411,14 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
 
     private fun startFlatten(drum: GameRectangle) {
         GameLogger.debug(TAG, "startFlatten()")
-        flattening = true
+        isBeingFlattened = true
         flattenProgress = 0f
         drumFromLeft = axleX(drum) < body.getCenter().x
         setVelocityAlongFloor(0f)
-        requestToPlaySound(SoundAsset.PANCAKE_SOUND, loop = false)
+        requestToPlaySound(
+            source = SoundAsset.PANCAKE_SOUND,
+            loop = false
+        )
     }
 
     private fun axleX(drum: GameRectangle) = drum.getX() + drum.getWidth() / 2f
@@ -431,7 +432,6 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
 
     private fun drumRestHeight(): Float {
         if (flattenProgress <= FLATTEN_SINK_START) return DRUM_REST_HEIGHT_MAX * ConstVals.PPM
-
         val sunk = (flattenProgress - FLATTEN_SINK_START) / (1f - FLATTEN_SINK_START)
         return (DRUM_REST_HEIGHT_MAX + (DRUM_REST_HEIGHT_PANCAKE - DRUM_REST_HEIGHT_MAX) * sunk) * ConstVals.PPM
     }
@@ -469,7 +469,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
         updatablesComponent.add { delta ->
             freezeHandler.update(delta)
 
-            if (flattening) {
+            if (isBeingFlattened) {
                 updateFlatten(delta)
                 return@add
             }
@@ -805,7 +805,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
     }
 
     private fun onGravityRequest(value: Direction, sensesOfThisStepStale: Boolean) {
-        if (flattening || value == gravityDirection) return
+        if (isBeingFlattened || value == gravityDirection) return
         gravityDirection = value
         resetReachability()
         when (state) {
@@ -1226,11 +1226,11 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
         }
 
         body.preProcess.put(ConstKeys.DIRECTION) {
-            if (!frozen && !flattening) syncWorldGravity(sensesOfThisStepStale = false)
+            if (!frozen && !isBeingFlattened) syncWorldGravity(sensesOfThisStepStale = false)
         }
         body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
-            if (flattening) setVelocityAlongFloor(0f)
+            if (isBeingFlattened) setVelocityAlongFloor(0f)
             else if (!frozen) when (state) {
                 SurfaceState.LATCH -> {
                     body.physics.velocity.setZero()
@@ -1311,7 +1311,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
         component.putPreProcess(TAG) { _, _ ->
             sprite.setFlip(spriteFlipped(), false)
             sprite.hidden = damageBlink || pancakeHidden
-            sprite.priority.value = if (flattening) FLATTENED_SPRITE_PRIORITY_VALUE else 0
+            sprite.priority.value = if (isBeingFlattened) FLATTENED_SPRITE_PRIORITY_VALUE else 0
 
             val position = when {
                 inWallPose() -> if (facing == Facing.LEFT) worldSideOfLocalLeft() else worldSideOfLocalLeft().opposite()
@@ -1350,7 +1350,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
                 .setKeySupplier {
                     when {
                         frozen -> "frozen"
-                        flattening -> FLATTEN_KEYS[flattenStage()]
+                        isBeingFlattened -> FLATTEN_KEYS[flattenStage()]
                         state == SurfaceState.LATCH || latchPending() -> "latch"
                         state == SurfaceState.STARE && stareSettled -> settledStareKey()
                         else -> "walk"

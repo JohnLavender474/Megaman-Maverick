@@ -53,7 +53,7 @@ class SpikeTooth(services: MegaServices) : MegaGameEntity(services), IBodyEntity
         const val TAG = "SpikeTooth"
 
         const val WIDTH = 0.25f
-        const val HEIGHT = 0.5f
+        private const val HEIGHT = 0.5f
 
         private const val GRAVITY = 22.5f
         private val STANDARD_GRAVITY = StandardGravity(
@@ -69,8 +69,15 @@ class SpikeTooth(services: MegaServices) : MegaGameEntity(services), IBodyEntity
     override var owner: IGameEntity? = null
 
     override fun init(vararg params: Any) {
-        if (region == null) region = services.assets.getTextureRegion(TextureAsset.HAZARDS_1.source, "$TAG/tooth")
-        FallingPiece.load(services, SHARDS, TextureAsset.HAZARDS_1)
+        if (region == null) region = services.assets.getTextureRegion(
+            atlas = TextureAsset.HAZARDS_1.source,
+            region = "$TAG/tooth"
+        )
+        FallingPiece.load(
+            services = services,
+            keys = SHARDS,
+            asset = TextureAsset.HAZARDS_1
+        )
         super.init()
         addComponent(AudioComponent())
         addComponent(defineBodyComponent())
@@ -89,8 +96,15 @@ class SpikeTooth(services: MegaServices) : MegaGameEntity(services), IBodyEntity
 
     private fun shatter() {
         destroy()
-        FallingPiece.throwDebris(SHARDS, body.getCenter(), services.random)
-        services.audio.playSound(SoundAsset.THUMP_SOUND, loop = false)
+        FallingPiece.throwDebris(
+            keys = SHARDS,
+            position = body.getCenter(),
+            random = services.random
+        )
+        services.audio.playSound(
+            key = SoundAsset.THUMP_SOUND,
+            loop = false
+        )
     }
 
     private fun defineCullablesComponent() = CullablesComponent(
@@ -102,7 +116,10 @@ class SpikeTooth(services: MegaServices) : MegaGameEntity(services), IBodyEntity
 
     private fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.DYNAMIC)
-        body.setSize(WIDTH * ConstVals.PPM, HEIGHT * ConstVals.PPM)
+        body.setSize(
+            width = WIDTH * ConstVals.PPM,
+            height = HEIGHT * ConstVals.PPM
+        )
         body.physics.applyFrictionX = false
         body.physics.applyFrictionY = false
         body.drawingColor = Color.GRAY
@@ -114,19 +131,35 @@ class SpikeTooth(services: MegaServices) : MegaGameEntity(services), IBodyEntity
         bodyFixture.setReceiver(Receivers.HIT_BY_BODY) { entity, _ ->
             if (entity is SpikeTooth && entity.body.getY() < body.getY()) shatter()
         }
-        // TODO: maybe fewer special weapons break a tooth (ticket #484)
+        // TODO: maybe fewer special weapons break a tooth (ticket #118)
         bodyFixture.setReceiver(Receivers.HIT_BY_PROJECTILE) { projectile ->
             if (projectile.owner.asPlayer != null && projectile !is Bullet) shatter()
         }
         body.addFixture(bodyFixture)
 
-        val shieldFixture = Fixture(body, FixtureType.SHIELD, GameRectangle(body))
-        shieldFixture.putProperty(ConstKeys.PASS_THROUGH, true)
+        val shieldFixture = Fixture(
+            body = body,
+            type = FixtureType.SHIELD,
+            rawShape = GameRectangle(body)
+        )
+        shieldFixture.putProperty(
+            key = ConstKeys.PASS_THROUGH,
+            p = true
+        )
         body.addFixture(shieldFixture)
 
-        val feetFixture =
-            Fixture(body, FixtureType.FEET, GameRectangle().setSize(0.2f * ConstVals.PPM, 0.1f * ConstVals.PPM))
-        feetFixture.setReceiver(Receivers.HIT_BY_BLOCK, ProcessState.BEGIN) { block, _ ->
+        val feetFixture = Fixture(
+            body = body,
+            type = FixtureType.FEET,
+            rawShape = GameRectangle().setSize(
+                width = 0.2f * ConstVals.PPM,
+                height = 0.1f * ConstVals.PPM
+            )
+        )
+        feetFixture.setReceiver(
+            key = Receivers.HIT_BY_BLOCK,
+            state = ProcessState.BEGIN
+        ) { block, _ ->
             body.setY(block.body.getMaxY())
             body.physics.velocity.y = 0f
             requestToPlaySound(SoundAsset.CRASH_BOMBER_SOUND, false)

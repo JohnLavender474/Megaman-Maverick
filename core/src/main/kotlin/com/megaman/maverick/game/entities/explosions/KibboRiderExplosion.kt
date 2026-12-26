@@ -53,7 +53,10 @@ class KibboRiderExplosion(services: MegaServices) : MegaGameEntity(services), IB
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
-        if (region == null) region = services.assets.getTextureRegion(TextureAsset.ENEMIES_1.source, "$TAG/explode")
+        if (region == null) region = services.assets.getTextureRegion(
+            atlas = TextureAsset.ENEMIES_1.source,
+            region = "$TAG/explode"
+        )
         super.init()
         addComponent(defineBodyComponent())
         addComponent(defineSpritesComponent())
@@ -85,18 +88,35 @@ class KibboRiderExplosion(services: MegaServices) : MegaGameEntity(services), IB
 
     private fun defineSpritesComponent() = SpritesComponentBuilder()
         .sprite(
-            GameSprite(DrawingPriority(DrawingSection.FOREGROUND, 10))
-                .also { sprite -> sprite.setSize(SPRITE_SIZE * ConstVals.PPM) }
+            GameSprite(
+                DrawingPriority(
+                    section = DrawingSection.FOREGROUND,
+                    value = 10
+                )
+            ).also { sprite -> sprite.setSize(SPRITE_SIZE * ConstVals.PPM) }
         )
         .preProcess { _, sprite ->
             sprite.setFlip(isFacing(Facing.RIGHT), false)
             val position = Position.BOTTOM_CENTER
-            sprite.setPosition(body.getPositionPoint(position), position)
+            sprite.setPosition(
+                p = body.getPositionPoint(position),
+                pos = position
+            )
         }
         .build()
 
-    private fun defineAnimationsComponent() =
-        AnimationsComponent(this, Animator(Animation(region!!, FRAMES, 1, FRAME_DUR, false)))
+    private fun defineAnimationsComponent() = AnimationsComponent(
+        entity = this,
+        animator = Animator(
+            Animation(
+                region = region!!,
+                rows = FRAMES,
+                columns = 1,
+                frameDuration = FRAME_DUR,
+                loop = false
+            )
+        )
+    )
 
     override fun getType() = EntityType.EXPLOSION
 }

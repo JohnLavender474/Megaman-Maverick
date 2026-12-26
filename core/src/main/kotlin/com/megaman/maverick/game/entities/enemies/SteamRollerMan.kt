@@ -53,6 +53,7 @@ import com.megaman.maverick.game.entities.explosions.AsteroidExplosion
 import com.megaman.maverick.game.entities.projectiles.Rock
 import com.megaman.maverick.game.entities.projectiles.Rock.RockSize
 import com.megaman.maverick.game.entities.state.mapObjectId
+import com.megaman.maverick.game.entities.utils.TickFrames
 import com.megaman.maverick.game.utils.AnimationUtils
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getBoundingRectangle
@@ -96,7 +97,6 @@ class SteamRollerMan(services: MegaServices) : AbstractEnemy(services), IAnimate
         private const val DRUM_HEIGHT = 1.3125f
         private const val DRUM_OFFSET_X = 0.9375f
 
-        private const val ART_PIXEL_SIZE = 2f
         private const val MAX_LIFT_ART_PIXELS = 8
         private const val ROLL_KEY = "roll"
         private const val ROLL_BODY_KEY = "roll_body"
@@ -114,11 +114,27 @@ class SteamRollerMan(services: MegaServices) : AbstractEnemy(services), IAnimate
             "idle" pairTo AnimationDef(2, 1, gdxArrayOf(0.4f, 0.1f), true),
             "reverse" pairTo AnimationDef(2, 1, 0.1f, true),
             "roll" pairTo AnimationDef(2, 1, 0.1f, true),
-            "smash" pairTo AnimationDef(2, 2, 0.1f, false),
-            ROLL_BODY_KEY pairTo AnimationDef(2, 1, 0.1f, true)
+            "smash" pairTo AnimationDef(
+                rows = 2,
+                cols = 2,
+                duration = 0.1f,
+                loop = false
+            ),
+            ROLL_BODY_KEY pairTo AnimationDef(
+                rows = 2,
+                cols = 1,
+                duration = 0.1f,
+                loop = true
+            )
         )
         private val DRUM_ARM_BENDS = gdxArrayOf(0, 2, 5, 8)
-        private val drumArmAnimDef = AnimationDef(2, 1, 0.1f, true)
+        private val DRUM_ARM_KEYS = DRUM_ARM_BENDS.map { bend -> "${DRUM_ARM_KEY}_$bend" }.toGdxArray()
+        private val drumArmAnimDef = AnimationDef(
+            rows = 2,
+            cols = 1,
+            duration = 0.1f,
+            loop = true
+        )
         private val regions = ObjectMap<String, TextureRegion>()
         private val STATE_KEYS = SteamRollerManState.entries.map { it.name.lowercase() }.toTypedArray()
     }
@@ -143,8 +159,8 @@ class SteamRollerMan(services: MegaServices) : AbstractEnemy(services), IAnimate
     ).also { it.drawingColor = Color.GREEN }
 
     private val drumArea = GameRectangle().setSize(
-        DRUM_WIDTH * ConstVals.PPM,
-        DRUM_HEIGHT * ConstVals.PPM
+        width = DRUM_WIDTH * ConstVals.PPM,
+        height = DRUM_HEIGHT * ConstVals.PPM
     ).also { it.drawingColor = Color.ORANGE }
     private var drumLift = 0f
 
@@ -159,7 +175,7 @@ class SteamRollerMan(services: MegaServices) : AbstractEnemy(services), IAnimate
                 val bend = DRUM_ARM_BENDS[index]
                 val region = atlas.findRegion("$TAG/$DRUM_ARM_KEY", bend)
                     ?: throw IllegalStateException("Region is null: $DRUM_ARM_KEY index $bend")
-                regions.put(drumArmKey(bend), region)
+                regions.put(DRUM_ARM_KEYS[index], region)
             }
         }
         super.init()
@@ -189,7 +205,6 @@ class SteamRollerMan(services: MegaServices) : AbstractEnemy(services), IAnimate
 
         stateMachine.reset()
         stateTimers.values().forEach { it.reset() }
-
         drumLift = 0f
     }
 
@@ -251,7 +266,7 @@ class SteamRollerMan(services: MegaServices) : AbstractEnemy(services), IAnimate
 
             setSmashAreaPosition()
             setDrumAreaPosition()
-            // TODO: the SMASH slam does not flatten a SuctionRoller; this may need tuning (ticket #484)
+            // TODO: the SMASH slam does not flatten a SuctionRoller; this may need tuning (ticket #118)
             drumLift = if (currentState == SteamRollerManState.SMASH) 0f else flattenUnderDrum()
 
             when (currentState) {
@@ -383,22 +398,28 @@ class SteamRollerMan(services: MegaServices) : AbstractEnemy(services), IAnimate
             placeOnBody(sprite)
         }
         .sprite(
-            DRUM_ARM_KEY,
-            GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, DRUM_ARM_SPRITE_PRIORITY_VALUE)).also { sprite ->
-                sprite.setSize(7f * ConstVals.PPM, 6f * ConstVals.PPM)
-            }
+            key = DRUM_ARM_KEY,
+            sprite = GameSprite(
+                DrawingPriority(
+                    section = DrawingSection.PLAYGROUND,
+                    value = DRUM_ARM_SPRITE_PRIORITY_VALUE
+                )
+            ).also { sprite -> sprite.setSize(7f * ConstVals.PPM, 6f * ConstVals.PPM) }
         )
         .preProcess { _, sprite ->
             sprite.hidden = damageBlink || !drawsSplitDrum()
             placeOnBody(sprite)
-            sprite.translateY(liftArtPixels() * ART_PIXEL_SIZE)
+            sprite.translateY(liftArtPixels() * TickFrames.SCALE)
         }
         .build()
 
     private fun placeOnBody(sprite: GameSprite) {
         sprite.setFlip(isFacing(Facing.LEFT), false)
         val position = Position.BOTTOM_CENTER
-        sprite.setPosition(body.getPositionPoint(position), position)
+        sprite.setPosition(
+            p = body.getPositionPoint(position),
+            pos = position
+        )
         sprite.translateX(0.75f * ConstVals.PPM * -facing.value)
     }
 
@@ -409,11 +430,17 @@ class SteamRollerMan(services: MegaServices) : AbstractEnemy(services), IAnimate
                 if (isRollKey(oldKey) && isRollKey(newKey))
                     animator.animations[newKey]!!.setCurrentTime(animator.animations[oldKey]!!.getCurrentTime())
             }
-            .applyToAnimations { animations -> AnimationUtils.loadAnimationDefs(animDefs, animations, regions) }
+            .applyToAnimations { animations ->
+                AnimationUtils.loadAnimationDefs(
+                    animDefs = animDefs,
+                    animations = animations,
+                    regions = regions
+                )
+            }
             .build()
 
         val drumArmAnimator = AnimatorBuilder()
-            .setKeySupplier { if (drawsSplitDrum()) drumArmKey(drumArmBend(liftArtPixels())) else null }
+            .setKeySupplier { if (drawsSplitDrum()) drumArmKeyFor(liftArtPixels()) else null }
             .setOnChangeKeyListener { animator, _, newKey ->
                 if (newKey == null) return@setOnChangeKeyListener
                 val bodyAnimation = bodyAnimator.currentAnimation
@@ -421,8 +448,12 @@ class SteamRollerMan(services: MegaServices) : AbstractEnemy(services), IAnimate
                 animator.animations[newKey]!!.setCurrentTime(rollTime)
             }
             .applyToAnimations { animations ->
-                val keys = (0 until DRUM_ARM_BENDS.size).map { index -> drumArmKey(DRUM_ARM_BENDS[index]) }
-                AnimationUtils.loadAnimationDef(drumArmAnimDef, animations, regions, keys)
+                AnimationUtils.loadAnimationDef(
+                    animDef = drumArmAnimDef,
+                    animations = animations,
+                    regions = regions,
+                    keys = DRUM_ARM_KEYS
+                )
             }
             .build()
 
@@ -436,19 +467,17 @@ class SteamRollerMan(services: MegaServices) : AbstractEnemy(services), IAnimate
 
     private fun isRollKey(key: String?) = key == ROLL_KEY || key == ROLL_BODY_KEY
 
-    private fun drumArmKey(bend: Int) = "${DRUM_ARM_KEY}_$bend"
-
-    private fun liftArtPixels() = (drumLift / ART_PIXEL_SIZE).roundToInt().coerceIn(0, MAX_LIFT_ART_PIXELS)
+    private fun liftArtPixels() = (drumLift / TickFrames.SCALE).roundToInt().coerceIn(0, MAX_LIFT_ART_PIXELS)
 
     private fun drawsSplitDrum() = currentState == SteamRollerManState.ROLL && liftArtPixels() > 0
 
-    private fun drumArmBend(liftArtPixels: Int): Int {
-        var nearest = DRUM_ARM_BENDS[0]
+    private fun drumArmKeyFor(liftArtPixels: Int): String {
+        var nearest = 0
         for (index in 1 until DRUM_ARM_BENDS.size) {
-            val bend = DRUM_ARM_BENDS[index]
-            if (abs(bend - liftArtPixels) < abs(nearest - liftArtPixels)) nearest = bend
+            val distance = abs(DRUM_ARM_BENDS[index] - liftArtPixels)
+            if (distance < abs(DRUM_ARM_BENDS[nearest] - liftArtPixels)) nearest = index
         }
-        return nearest
+        return DRUM_ARM_KEYS[nearest]
     }
 
     private fun buildStateMachine() = EnumStateMachineBuilder.create<SteamRollerManState>()
@@ -517,7 +546,12 @@ class SteamRollerMan(services: MegaServices) : AbstractEnemy(services), IAnimate
             val bounds = (enemy as IBodyEntity).body.getBounds()
             if (!bounds.overlaps(drumArea)) continue
             val restHeight = enemy.flattenUnder(drumArea)
-            lift = max(lift, drumLiftOver(bounds.getX(), bounds.getMaxX(), restHeight))
+            val liftOverEnemy = drumLiftOver(
+                left = bounds.getX(),
+                right = bounds.getMaxX(),
+                restHeight = restHeight
+            )
+            lift = max(lift, liftOverEnemy)
         }
         return lift
     }

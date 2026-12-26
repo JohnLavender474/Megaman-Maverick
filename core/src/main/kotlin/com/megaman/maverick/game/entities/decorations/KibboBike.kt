@@ -5,7 +5,6 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
-import com.maverick.game.engine.animations.Animation
 import com.maverick.game.engine.animations.AnimationsComponentBuilder
 import com.maverick.game.engine.animations.Animator
 import com.maverick.game.engine.animations.IAnimation
@@ -43,10 +42,12 @@ import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
 import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
+import com.megaman.maverick.game.utils.AnimationUtils
 import com.megaman.maverick.game.world.body.getPositionPoint
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.FixtureType
+import com.megaman.maverick.game.world.body.StandardGravity
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.isSensing
 import kotlin.math.abs
@@ -60,8 +61,12 @@ class KibboBike(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
 
         private const val GROUND_DECEL = 16f
 
-        private const val GRAVITY = -56.25f
-        private const val GROUND_GRAVITY = -0.15f
+        private const val GRAVITY = 56.25f
+        private const val GROUND_GRAVITY = 0.15f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GROUND_GRAVITY,
+            air = GRAVITY
+        )
 
         private const val BODY_WIDTH = 2f
         private const val BODY_HEIGHT = 1.5f
@@ -69,8 +74,18 @@ class KibboBike(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         private const val SPRITE_SIZE = 4f
 
         private val animDefs = orderedMapOf(
-            "ride" pairTo AnimationDef(2, 1, 0.1f, true),
-            "jump" pairTo AnimationDef(2, 1, 0.1f, true),
+            "ride" pairTo AnimationDef(
+                rows = 2,
+                cols = 1,
+                duration = 0.1f,
+                loop = true
+            ),
+            "jump" pairTo AnimationDef(
+                rows = 2,
+                cols = 1,
+                duration = 0.1f,
+                loop = true
+            ),
             "park" pairTo AnimationDef()
         )
         private val regions = ObjectMap<String, TextureRegion>()
@@ -85,10 +100,12 @@ class KibboBike(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
-        if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.ENEMIES_1.source)
-            animDefs.keys().forEach { key -> regions.put(key, atlas.findRegion("$TAG/$key")) }
-        }
+        if (regions.isEmpty) AnimationUtils.loadRegions(
+            tag = TAG,
+            atlas = services.assets.getTextureAtlas(TextureAsset.ENEMIES_1.source),
+            keys = animDefs.keys(),
+            regions = regions
+        )
         super.init()
         addComponent(defineBodyComponent())
         addComponent(defineSpritesComponent())
@@ -105,8 +122,14 @@ class KibboBike(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         body.physics.velocity.set(spawnProps.get(ConstKeys.VELOCITY, Float::class)!!, 0f)
         cullOnEvents.reset()
         cullOutOfBounds.reset()
-        putCullable(ConstKeys.CULL_EVENTS, cullOnEvents)
-        putCullable(ConstKeys.CULL_OUT_OF_BOUNDS, cullOutOfBounds)
+        putCullable(
+            key = ConstKeys.CULL_EVENTS,
+            cullable = cullOnEvents
+        )
+        putCullable(
+            key = ConstKeys.CULL_OUT_OF_BOUNDS,
+            cullable = cullOutOfBounds
+        )
     }
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
@@ -119,53 +142,82 @@ class KibboBike(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
 
     private fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.DYNAMIC)
-        body.setSize(BODY_WIDTH * ConstVals.PPM, BODY_HEIGHT * ConstVals.PPM)
+        body.setSize(
+            width = BODY_WIDTH * ConstVals.PPM,
+            height = BODY_HEIGHT * ConstVals.PPM
+        )
         body.physics.applyFrictionX = false
         body.drawingColor = Color.GRAY
-
         val debugShapes = Array<() -> IDrawableShape?>()
         debugShapes.add { body.getBounds() }
 
-        val leftFixture = Fixture(body, FixtureType.SIDE, GameRectangle().setSize(0.1f * ConstVals.PPM))
-        leftFixture.putProperty(ConstKeys.SIDE, ConstKeys.LEFT)
+        val leftFixture = Fixture(
+            body = body,
+            type = FixtureType.SIDE,
+            rawShape = GameRectangle().setSize(0.1f * ConstVals.PPM)
+        )
+        leftFixture.putProperty(
+            key = ConstKeys.SIDE,
+            p = ConstKeys.LEFT
+        )
         leftFixture.offsetFromBodyAttachment.x = -body.getWidth() / 2f
         body.addFixture(leftFixture)
         debugShapes.add { leftFixture }
 
-        val rightFixture = Fixture(body, FixtureType.SIDE, GameRectangle().setSize(0.1f * ConstVals.PPM))
-        rightFixture.putProperty(ConstKeys.SIDE, ConstKeys.RIGHT)
+        val rightFixture = Fixture(
+            body = body,
+            type = FixtureType.SIDE,
+            rawShape = GameRectangle().setSize(0.1f * ConstVals.PPM)
+        )
+        rightFixture.putProperty(
+            key = ConstKeys.SIDE,
+            p = ConstKeys.RIGHT
+        )
         rightFixture.offsetFromBodyAttachment.x = body.getWidth() / 2f
         body.addFixture(rightFixture)
         debugShapes.add { rightFixture }
 
-        val feetFixture =
-            Fixture(body, FixtureType.FEET, GameRectangle().setSize(FEET_WIDTH * ConstVals.PPM, 0.1f * ConstVals.PPM))
+        val feetFixture = Fixture(
+            body = body,
+            type = FixtureType.FEET,
+            rawShape = GameRectangle().setSize(
+                width = FEET_WIDTH * ConstVals.PPM,
+                height = 0.1f * ConstVals.PPM
+            )
+        )
         feetFixture.offsetFromBodyAttachment.y = -body.getHeight() / 2f
         body.addFixture(feetFixture)
         debugShapes.add { feetFixture }
 
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
-            body.physics.gravity.y = ConstVals.PPM * when {
-                body.isSensing(BodySense.FEET_ON_GROUND) -> GROUND_GRAVITY
-                else -> GRAVITY
-            }
             val velocityX = body.physics.velocity.x
             if ((velocityX < 0f && body.isSensing(BodySense.SIDE_TOUCHING_BLOCK_LEFT)) ||
                 (velocityX > 0f && body.isSensing(BodySense.SIDE_TOUCHING_BLOCK_RIGHT))
             ) body.physics.velocity.x = 0f
         }
 
-        addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
-
+        addComponent(
+            DrawableShapesComponent(
+                debugShapeSuppliers = debugShapes,
+                debug = true
+            )
+        )
         return BodyComponentCreator.create(this, body)
     }
 
     private fun defineSpritesComponent() = SpritesComponentBuilder()
-        .sprite(TAG, GameSprite().also { sprite -> sprite.setSize(SPRITE_SIZE * ConstVals.PPM) })
+        .sprite(
+            key = TAG,
+            sprite = GameSprite().also { sprite -> sprite.setSize(SPRITE_SIZE * ConstVals.PPM) }
+        )
         .preProcess { _, sprite ->
             sprite.setFlip(isFacing(Facing.RIGHT), false)
             val position = Position.BOTTOM_CENTER
-            sprite.setPosition(body.getPositionPoint(position), position)
+            sprite.setPosition(
+                p = body.getPositionPoint(position),
+                pos = position
+            )
         }
         .build()
 
@@ -177,14 +229,20 @@ class KibboBike(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
 
     private fun defineAnimationsComponent() = AnimationsComponentBuilder(this)
         .key(TAG)
-        .animator(Animator({ animationKey() }, buildAnimations()))
+        .animator(
+            Animator(
+                keySupplier = { animationKey() },
+                animations = buildAnimations()
+            )
+        )
         .build()
 
     private fun buildAnimations(): ObjectMap<String, IAnimation> {
-        animDefs.forEach { entry ->
-            val (rows, columns, durations, loop) = entry.value
-            animations.put(entry.key, Animation(regions[entry.key], rows, columns, durations, loop))
-        }
+        AnimationUtils.loadAnimationDefs(
+            animDefs = animDefs,
+            animations = animations,
+            regions = regions
+        )
         return animations
     }
 

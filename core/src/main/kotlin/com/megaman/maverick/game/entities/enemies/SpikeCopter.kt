@@ -320,15 +320,17 @@ class SpikeCopter(services: MegaServices) : AbstractEnemy(services, size = Size.
             dropLineSet = true
         }
         val distanceAhead = (dropLineX - centerX) * dropLineDirection.value
-        val crossed = distanceAhead <= 0f
-        if (abs(distanceAhead) <= DROP_LINE_SNAP_RANGE * ConstVals.PPM || (crossed && flyingBackToDropLine)) {
+        val hasCrossedDropLine = distanceAhead <= 0f
+        if (abs(distanceAhead) <= DROP_LINE_SNAP_RANGE * ConstVals.PPM ||
+            (hasCrossedDropLine && flyingBackToDropLine)
+        ) {
             body.setX(dropLineX - body.getWidth() / 2f)
             body.physics.velocity.x = 0f
             dropLineSet = false
             flyingBackToDropLine = false
             return true
         }
-        if (crossed) {
+        if (hasCrossedDropLine) {
             flyingBackToDropLine = true
             dropLineDirection = dropLineDirection.opposite()
         }
