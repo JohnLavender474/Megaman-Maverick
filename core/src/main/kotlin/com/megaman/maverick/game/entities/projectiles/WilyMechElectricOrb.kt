@@ -79,9 +79,19 @@ class WilyMechElectricOrb(services: MegaServices) : AbstractProjectile(services)
 
         private const val FRAME_DUR = 0.05f
 
-        /** The last two frames of the crackle are the swell just before the burning; hard mode leaves out the two before. */
+        /**
+         * The warning in steps of [FRAME_DUR]: 0.85 s, in hard mode 0.8 s (owner, 2026-12-25: too short to escape). From the
+         * corner under it, Mega Man needs 0.79 s to run out: 0.3 s to react, and 43 art px.
+         */
+        private const val CRACKLE_STEPS = 17
+        private const val CRACKLE_STEPS_HARD = 16
+
+        /**
+         * The last two frames of the crackle are the swell just before the burning. The ones before it play once, then
+         * those from [CRACKLE_LOOP_FRAME] on, after the splash of the hit, repeat until the swell.
+         */
         private const val SWELL_FRAMES = 2
-        private const val CRACKLE_FRAMES_HARD = 8
+        private const val CRACKLE_LOOP_FRAME = 3
 
         /** The line shoots out of the surface in this time. */
         private const val REACH_DUR = 0.1f
@@ -204,7 +214,7 @@ class WilyMechElectricOrb(services: MegaServices) : AbstractProjectile(services)
             WilyMechElectricOrbState.FLYING ->
                 if (stateTime >= flightDuration) hitSurface() else body.physics.velocity.set(trajectory)
 
-            WilyMechElectricOrbState.CRACKLING -> if (stateTime >= crackleFrames() * FRAME_DUR) burn()
+            WilyMechElectricOrbState.CRACKLING -> if (stateTime >= crackleSteps() * FRAME_DUR) burn()
             WilyMechElectricOrbState.BURNING ->
                 if (stateTime >= durationOf(WilyMechElectricStrip.BURN)) enterState(WilyMechElectricOrbState.FADING)
 
@@ -215,8 +225,7 @@ class WilyMechElectricOrb(services: MegaServices) : AbstractProjectile(services)
 
     private fun durationOf(strip: WilyMechElectricStrip) = strip.frames * FRAME_DUR
 
-    private fun crackleFrames() =
-        if (services.gameState.hardMode) CRACKLE_FRAMES_HARD else WilyMechElectricStrip.CRACKLE.frames
+    private fun crackleSteps() = if (services.gameState.hardMode) CRACKLE_STEPS_HARD else CRACKLE_STEPS
 
     private fun hitSurface() {
         GameLogger.debug(TAG, "hitSurface(): surface=$surface, surfacePoint=$surfacePoint")
@@ -324,9 +333,11 @@ class WilyMechElectricOrb(services: MegaServices) : AbstractProjectile(services)
 
     private fun pillarFrame(strip: WilyMechElectricStrip): Int {
         if (strip != WilyMechElectricStrip.CRACKLE) return step().coerceAtMost(strip.frames - 1)
-        val frames = crackleFrames()
-        val step = step().coerceAtMost(frames - 1)
-        return if (step < frames - SWELL_FRAMES) step else step + strip.frames - frames
+        val steps = crackleSteps()
+        val step = step().coerceAtMost(steps - 1)
+        if (step >= steps - SWELL_FRAMES) return step + strip.frames - steps
+        if (step < CRACKLE_LOOP_FRAME) return step
+        return CRACKLE_LOOP_FRAME + (step - CRACKLE_LOOP_FRAME) % (strip.frames - SWELL_FRAMES - CRACKLE_LOOP_FRAME)
     }
 
     /** How much of the pillar's length shows, in whole art px. */

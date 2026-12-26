@@ -61,6 +61,14 @@ class WilyPlasmaPellet(services: MegaServices) : AbstractProjectile(services), I
     companion object {
         const val TAG = "WilyPlasmaPellet"
 
+        /**
+         * Tiles per second: one speed for every pellet of the fight, in each phase and mode (owner, 2026-12-25). In a phase
+         * 1 lazor volley it is the speed down, so that all pellets land together: a diagonal flies faster
+         * (`WilyPlasmaVolleyPattern.Spread`). The places of the phase 1 lazor volleys in the sway (`WilyLazorVolley`) and the delays of the electric card
+         * (`WilyMechMouthOrbs.startElectric`) are set for it.
+         */
+        const val SPEED = 7f
+
         const val BURST_DUR = 0.16f
         const val NEAR_EMBER_DISTANCE = 10f
         const val FAR_EMBER_DISTANCE = 18f

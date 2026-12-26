@@ -2823,7 +2823,6 @@ class WilyFinalBoss(services: MegaServices) :
         /** Times PPM is the shake event's Y; the camera shake scales it by PPM again: 0.002 is about 2 game px. */
         const val LAZOR_SHAKE_Y = 0.002f
 
-        const val PELLET_SPEED = 10f
         val PELLET_SPREAD_1 = WilyPlasmaVolleyPattern.Spread(
             gdxArrayOf(
                 Vector2(-0.75f, -1f),
@@ -2850,27 +2849,28 @@ class WilyFinalBoss(services: MegaServices) :
          * slowly and Mega Man between them has a wide place on the flat floor. In the middle of the room he must run and
          * hop with the beams, and the gaps of a volley fell on the edges of the floor bumps (owner, 2026-12-26: a volley
          * "requires him to stand off of a ledge about halfway"). Angles, not seconds, keep a volley at its place at
-         * each of the [LAZOR_ANGULAR_SPEEDS]. The turns leave room from about 70 to 122, 228 to 305 and 408 to 485
-         * degrees. Two volleys are at least [WilyVolleyWarmUp.SHIP_JAW_DUR] apart at the fastest sway, so that the jaw
-         * closes between them.
+         * each of the [LAZOR_ANGULAR_SPEEDS]. The pellets are down at Mega Man about 0.75 to 1 s after the shot, up to 45
+         * degrees later, so the volleys fire ahead of the place where they land: a change of [WilyPlasmaPellet.SPEED]
+         * moves these angles. Two volleys are at least [WilyVolleyWarmUp.SHIP_JAW_DUR] apart at the fastest sway, so that
+         * the jaw closes between them.
          */
         val LAZOR_VOLLEYS = gdxArrayOf(
-            WilyLazorVolley(swayDegrees = 75f, pattern = PELLET_SPREAD_1),
-            WilyLazorVolley(swayDegrees = 120f, pattern = PELLET_SPREAD_2),
-            WilyLazorVolley(swayDegrees = 231f, pattern = PELLET_SPREAD_2),
-            WilyLazorVolley(swayDegrees = 300f, pattern = PELLET_SPREAD_1),
-            WilyLazorVolley(swayDegrees = 411f, pattern = PELLET_SPREAD_2),
-            WilyLazorVolley(swayDegrees = 480f, pattern = PELLET_SPREAD_1)
+            WilyLazorVolley(swayDegrees = 67f, pattern = PELLET_SPREAD_1),
+            WilyLazorVolley(swayDegrees = 104f, pattern = PELLET_SPREAD_2),
+            WilyLazorVolley(swayDegrees = 217f, pattern = PELLET_SPREAD_2),
+            WilyLazorVolley(swayDegrees = 284f, pattern = PELLET_SPREAD_1),
+            WilyLazorVolley(swayDegrees = 397f, pattern = PELLET_SPREAD_2),
+            WilyLazorVolley(swayDegrees = 464f, pattern = PELLET_SPREAD_1)
         )
         val LAZOR_VOLLEYS_HARD = gdxArrayOf(
-            WilyLazorVolley(swayDegrees = 75f, pattern = PELLET_SPREAD_1),
-            WilyLazorVolley(swayDegrees = 120f, pattern = PELLET_SPREAD_1),
-            WilyLazorVolley(swayDegrees = 229f, pattern = PELLET_SPREAD_2),
-            WilyLazorVolley(swayDegrees = 265.5f, pattern = PELLET_SPREAD_1),
-            WilyLazorVolley(swayDegrees = 302f, pattern = PELLET_SPREAD_2),
-            WilyLazorVolley(swayDegrees = 409f, pattern = PELLET_SPREAD_2),
-            WilyLazorVolley(swayDegrees = 445.5f, pattern = PELLET_SPREAD_1),
-            WilyLazorVolley(swayDegrees = 482f, pattern = PELLET_SPREAD_2)
+            WilyLazorVolley(swayDegrees = 67f, pattern = PELLET_SPREAD_1),
+            WilyLazorVolley(swayDegrees = 103.5f, pattern = PELLET_SPREAD_1),
+            WilyLazorVolley(swayDegrees = 209f, pattern = PELLET_SPREAD_2),
+            WilyLazorVolley(swayDegrees = 245.5f, pattern = PELLET_SPREAD_1),
+            WilyLazorVolley(swayDegrees = 282f, pattern = PELLET_SPREAD_2),
+            WilyLazorVolley(swayDegrees = 389f, pattern = PELLET_SPREAD_2),
+            WilyLazorVolley(swayDegrees = 425.5f, pattern = PELLET_SPREAD_1),
+            WilyLazorVolley(swayDegrees = 462f, pattern = PELLET_SPREAD_2)
         )
 
         // The pellet barrage (second bar only): from the top middle, volleys aimed at the player, then a fly-out. Each
@@ -3027,7 +3027,7 @@ class WilyFinalBoss(services: MegaServices) :
         private var lazorRumbling = false
         private val lazorShakeTimer = Timer(Phase1ConstVals.LAZOR_SHAKE_DUR).setToEnd()
 
-        val pelletVolleys = WilyPlasmaVolleys(Phase1ConstVals.PELLET_SPEED)
+        val pelletVolleys = WilyPlasmaVolleys(WilyPlasmaPellet.SPEED)
         private var lazorVolleysFired = 0
 
         /** From the shot of a lazor volley until its jaw has closed. */
@@ -8411,7 +8411,7 @@ class WilyFinalBoss(services: MegaServices) :
                 trajectory.set(targetPlayer.body.getCenter()).sub(mouth)
                 if (trajectory.isZero) trajectory.set(0f, -1f)
             }
-            trajectory.nor().scl(mouthOrbs.pelletSpeed * ConstVals.PPM).rotateDeg(angle)
+            trajectory.nor().scl(WilyPlasmaPellet.SPEED * ConstVals.PPM).rotateDeg(angle)
             val orb = MegaEntityFactory.fetch(WilyPlasmaPellet::class)!!
             orb.spawn(
                 props(

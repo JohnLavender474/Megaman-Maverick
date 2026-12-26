@@ -46,10 +46,6 @@ class WilyMechMouthOrbs(
 ) {
 
     companion object {
-        /** Tiles per second; a pellet flies at most 10. */
-        private const val SPEED = 7.5f
-        private const val SPEED_HARD = 9f
-
         /** From the last shot to the plate's close: the barrel ([WilyMechMouthBarrel]) is down by then. */
         private const val CLOSE_DELAY = 0.3f
 
@@ -76,7 +72,7 @@ class WilyMechMouthOrbs(
         private const val SWEEP_STEP = 16f
         private const val SWEEP_ORBS = 10
         private const val SWEEP_INTERVAL = 0.2f
-        private const val SWEEP_INTERVAL_HARD = 0.12f
+        private const val SWEEP_INTERVAL_HARD = 0.155f
 
         private const val PAIRS = 1
         private const val PAIR_WALL_SHOTS = 1
@@ -127,13 +123,6 @@ class WilyMechMouthOrbs(
     private var electricVolleyDelay = 0f
     private var electricOrbDelay = 0f
 
-    /**
-     * Tiles per second of the pellets of the current pattern. Those behind the electric pillars fly at the normal speed
-     * in hard mode too (owner, 2026-12-25).
-     */
-    val pelletSpeed: Float
-        get() = if (firesHardVersion && pattern != WilyMechMouthPattern.ELECTRIC_AND_FAN) SPEED_HARD else SPEED
-
     val lastShotWasElectric: Boolean
         get() = shotsFired > 0 && isElectric(shotsFired - 1)
 
@@ -151,10 +140,10 @@ class WilyMechMouthOrbs(
      * Starts [WilyMechMouthPattern.ELECTRIC_AND_FAN] with [shots] orbs and volleys in all, an orb first.
      *
      * @param volleyDelay From an orb to its volley. The pillar has burned out before the pellets are down at Mega Man when
-     * it is at least 1.1 s, or 0.85 s in hard mode: the longest flight, the warning and the burn of a pillar, less the
+     * it is at least 1.4 s, or 1.2 s in hard mode: the longest flight, the warning and the burn of a pillar, less the
      * flight of a pellet.
      * @param orbDelay From a volley to the next orb. That orb leaves after the last pillar has burned out (no third threat
-     * beside the volley) when both delays together are at least 1.75 s, or 1.52 s in hard mode: the longest flight, the
+     * beside the volley) when both delays together are at least 2.1 s, or 1.92 s in hard mode: the longest flight, the
      * warning and the burn of a pillar.
      */
     fun startElectric(shots: Int, volleyDelay: Float, orbDelay: Float, hardMode: Boolean) {

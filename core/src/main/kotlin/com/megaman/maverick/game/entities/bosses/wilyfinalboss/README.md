@@ -111,6 +111,12 @@ flowchart LR
   volleys asked for a very fast reaction, and one for a stand half off a ledge). With the fixed delay before, some fired
   as the ship crossed the room: the beams made Mega Man run and hop, and the gaps fell on the edges of the floor bumps.
   Hard mode fires three volleys at the last two turns, normal mode two.
+- Every pellet of the fight, in phase 1 and out of the phase 3 mouth, flies at 7 tiles per second in both modes
+  (`WilyPlasmaPellet.SPEED`; owner, 2026-12-25: "Make sure that the speed of pellets is the same across all 3 phases";
+  before, 10 in phase 1, 7.5 or 9 in phase 3). In a lazor volley it is the speed down, so that all pellets of the volley
+  land together: its diagonals fly at 7.8 to 9.9. Phase 2 has no pellets. The lazor volleys fire 8 to 20 degrees of the sway
+  earlier than at 10, so that their pellets land while the beams are still slow. At 6.5 the fastest sway leaves no
+  such place for three volleys at a turn.
 
 - The boss health fill holds the logic, but the ship must not look still (`updatables/README.md`). So the flight
   effects, the hangar lights, the flame flicker, the capsule light clock and the hover bob also run in the boss's
@@ -756,33 +762,35 @@ stateDiagram-v2
   - Shots in all: 3, 4 and 4 by stage (hard one more, at most 4: `ELECTRIC_SHOTS_HARD_MAX`). A card has two pillars at
     most, and with 4 shots it ends on a volley: orb, volley, orb, volley (owner, 2026-12-25, after a play test: "pillar
     -> volley -> pillar -> volley -> pillar. The last pillar needs to be removed.").
-  - A volley leaves 1.2, 1.2 and 1.1 s after its orb by stage (hard 1.15, 1.15 and 1.05 s), and the next orb 1.1, 1.1 and
-    0.9 s after the volley (hard 0.9, 0.9 and 0.8 s). The owner asked for more delay twice: 2026-12-24, and 2026-12-25 on
-    hard mode ("the attacks can pile up and become way too much for the player to dodge [...] tone down the volleys that
-    follow electric pillars: a bit more delay, a bit more spread out and dodge-able"). Before that, the volley came
-    0.8 to 0.9 s after the orb in hard mode, so its pellets reached Mega Man while the pillar beside him could still burn.
+  - A volley leaves 1.8, 1.8 and 1.7 s after its orb by stage (hard 1.75, 1.75 and 1.65 s), and the next orb 1.35, 1.35
+    and 1.15 s after the volley (hard 1.15, 1.15 and 1.05 s). The owner asked for more delay in three play tests:
+    2026-12-24, and twice 2026-12-25 on hard mode ("the attacks can pile up and become way too much for the player to dodge
+    [...] tone down the volleys that follow electric pillars: a bit more delay, a bit more spread out and dodge-able", then
+    "Slightly reduce the speed of the pellets. Add a bit more delay between each pellet volley and pillar orb").
   - The fan has its own step, 24 degrees (hard 28) in place of 20, with the same 3 and 4 pellets in turn (hard 5 and 6):
     the first one is on Mega Man, the second has its gap on him. The fan of the mouth orbs keeps its 20 degrees.
-    Its pellets fly at 7.5 tiles per second in both modes (owner, 2026-12-25: "slow them a bit"); the other pellets of the
-    mouth fly at 9 in hard mode. The last of them is gone 1.35 s after its shot, before the next pillar can burn (1.5 s).
-  - The plate is open as for every mouth pattern (`WilyMechMouthOrbs.openDuration`, nothing caps it): 3.0, 4.2 and 3.8 s
-    (hard 3.9, 3.9 and 3.6 s). Wily is open to hits all along. Stages 2 and 3 pass the 3.4 s that the owner earlier wanted
-    as the most in normal mode; the later wishes for more delay win, and the shot counts stay.
+    The last of its pellets is gone 1.45 s after its shot, before the next pillar can burn (2.1 s).
+  - The plate is open as for every mouth pattern (`WilyMechMouthOrbs.openDuration`, nothing caps it): 3.9, 5.7 and 5.3 s
+    (hard 5.4, 5.4 and 5.1 s). Wily is open to hits all along. It passes the 3.4 s that the owner earlier wanted as the
+    most in normal mode; the later wishes for more delay win, and the shot counts stay.
   - The orb (18 art px) flies straight at 12 tiles per second (hard 14.5), 0.5 to 0.75 s, and hurts. At the surface a
-    thin line crackles over the pillar's whole length for 0.5 s (hard 0.4 s), harmless: it is the only warning. Then the
-    pillar burns for 0.5 s and fades for 0.2 s, harmless again. Two pillars never burn at once. The next orb leaves after
+    thin line crackles over the pillar's whole length for 0.85 s (hard 0.8 s), harmless: it is the only warning (owner,
+    2026-12-25: 0.5 and 0.4 s were too short to escape). Then the pillar burns for 0.5 s and fades for 0.2 s,
+    harmless again. Two pillars never burn at once. The next orb leaves after
     the last pillar has burned out, in every stage and mode, also at the longest flight (0.75 s, hard 0.62 s): the two
-    delays together (at least 2 s, hard 1.85 s) are more than the flight, warning and burn of a pillar, at most 1.75 s
-    (hard 1.52 s). A pillar has also burned out before the pellets of its volley come down to a standing Mega Man, at
-    least 0.69 s after their shot.
+    delays together (at least 2.85 s, hard 2.7 s) are more than the flight, warning and burn of a pillar, at most 2.1 s
+    (hard 1.92 s). A pillar has also burned out before the pellets of its volley come down to a standing Mega Man, at
+    least 0.74 s after their shot.
   - A pillar is drawn 46 art px thick and hurts over 40. From the floor or the ceiling it covers the full height, from a
     wall the full width. The direction alternates: Mega Man down low gets one out of the floor at his place, then one
     across; high on a wall (center over art y 136) he gets the one across at his height, then one out of the ceiling
     down his wall.
   - The way out: a pillar beside a wall touches it or leaves at least 48 art px, and the rest of the room is free. One
     across ends at art y 179 or higher, so who stands or slides on the floor (184) is safe under it; it is too thick to
-    jump over. The volley after it leaves a place 1.6 times Mega Man's width (hard 2 times) between two pellets on
-    the floor under the mouth, and more to the sides.
+    jump over. After 0.3 s to react to the line, a run out of a pillar takes 0.33 s from its middle and 0.49 s from the
+    corner beside a wall; a drop off the wall out of one across takes 0.27 s at most. The volley after it leaves a
+    place 1.6 times Mega Man's width (hard 2 times) between two pellets on the floor under the mouth, and more to the
+    sides.
   - It draws over the mech, the plate and the fists, and passes through them; both fists are away in this card. It meets
     no shot, and it never hurts Wily, a barrel or a fist.
   - The card ends when the plate closes and the last pillar burns (`electricOrbsCome`). Only a card that keeps both
@@ -791,9 +799,9 @@ stateDiagram-v2
     pillar fades at once.
   - An electric orb has its own green charge in the slot of the mouth barrel, on the clock of the pellets' glow, which
     keeps its orange for the volleys (`glowsForElectricOrb`). So the mouth shows which shot comes.
-  - The strips: every frame lasts 0.05 s. `crackle` ends with 2 frames of swell (0.1 s); hard mode leaves out frames 6
-    and 7. The shaft (`crackle`, `burn`, `fade`) shows the bottom rows of its cell, as long as the pillar reaches; the
-    line shoots out in 0.1 s. `contact` is the splash on the surface, and turned round on the opposite one, with one
+  - The strips: every frame lasts 0.05 s. `crackle` ends with 2 frames of swell (0.1 s); before them, frames 3 to
+    7 repeat after the splash of the hit (0 to 2) for as long as the warning lasts. The shaft
+    (`crackle`, `burn`, `fade`) shows the bottom rows of its cell, as long as the pillar reaches; the line shoots out in 0.1 s. `contact` is the splash on the surface, and turned round on the opposite one, with one
     frame per frame of the three shafts. In `PLAYGROUND`: shaft 4, charge 5, contact 7, orb 8, all in front of the plate
     and the mouth barrel. The orb is no contact for the plate: it flies past it to its surface.
 - The mouth barrel (owner, 2026-12-23: the glow and the pellets came "from seemingly just mid-air";
@@ -1246,7 +1254,8 @@ stateDiagram-v2
   | 2, hard | 14.0 | 0.9 s | 1.2 s | 0.6 s | 18.8 s of 69 |
   | 3, hard | 16.5 | 0.5 s | 0.8 s | 0.5 s | 20.5 s of 65 |
 
-  The table is from before the slower burst orbs (2026-12-25), which make each lob card 2 to 4 s longer.
+  The table is from before the slower burst orbs (2026-12-25), which make each lob card 2 to 4 s longer, and
+  from before the longer electric card (2026-12-25; its open plate is now 0.9 to 1.9 s longer than on 2026-12-24).
 - The sortie: the plate drops with no volley and no charge-up, and holds open; the head shakes 0.3 s on its dock, leaves
   to the side with no fist, swings down over the floor to the middle of the room and back
   (`WilyMechSortie`), redocks with a clunk and a shake, and the plate closes. Its ways out and back are curves that meet
