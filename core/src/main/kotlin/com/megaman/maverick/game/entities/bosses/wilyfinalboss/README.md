@@ -28,6 +28,7 @@ flowchart LR
     Boss --> HitShapes["WilyCapsuleHitShapes<br/>phase 2 shields and damageable shapes, jaw plate shields"]
     Boss --> Barrels["WilyCapsuleBarrel (hazards)<br/>barrel: shields, damagers, health, break"]
     Boss --> CapsuleFx["WilyCapsuleFx<br/>capsule jets, hit spark, smoke, backfire"]
+    Boss --> JetFlame["WilyCapsuleJetFlame<br/>damager boxes of the capsule's jet flames, phase 2"]
     Boss --> MechPattern["WilyMechAttackPattern<br/>next card of phase 3"]
     Boss --> PartTell["WilyMechPartTell<br/>tell of the fist or the mouth before an attack"]
     Boss --> MechStage["WilyMechHealthStage<br/>round, idles, counts, mouth patterns per stage"]
@@ -1328,7 +1329,7 @@ stateDiagram-v2
     the claw shoots out there, and until it plants; the point is fixed from the sign on. A fake shows it too.
   - The claw marks where the hull goes, on one straight line (owner, 2026-12-21: the first version was too fast, and its
     bent way was hard to predict). A snap: one claw shoots out (0.2 s) and plants; the hull strains up to 1.4 tiles
-    straight back, shaking along the line, with its jets (0.5 s, hard 0.45 s), and holds (0.1 s), both with the strained
+    straight back, shaking along the line (0.5 s, hard 0.45 s), and holds (0.1 s), both with the strained
     face. Then it flies along the same line until it meets the surface, with three ghosts behind it and no overshoot,
     and bounces 1 tile back while the claw comes home (0.45 s, hard 0.35 s). The next snap starts there.
   - A snap runs by speed, not by a fixed time: at most 11 tiles per second (hard 13), with a short speed-up and a short
@@ -1478,8 +1479,15 @@ stateDiagram-v2
   speed. It replaces the rule that a warm-up never moves the shot of a lazor volley (2026-12-17).
 - Two lazor volleys, and two barrage volleys, stay at least `WilyVolleyWarmUp.SHIP_JAW_DUR` apart, so that the jaw closes
   before the next warm-up.
-- The flames of the phase 1 ship, the capsule's jets, and the break-up's pieces, chunks, junk and effects are
-  decorative: no fixtures, no damage. The flames under the phase 3 head hurt while they are drawn (owner, 2026-12-24),
+- The flames of the phase 1 ship, the capsule's backfire, and the break-up's pieces, chunks, junk and effects are
+  decorative: no fixtures, no damage.
+- The flames of the capsule's jets hurt in phase 2 for exactly as long as they are drawn (owner, 2026-12-25, as the
+  flames of the fists; `WilyCapsuleJetFlame`), as the touch of the hull does. The boxes end 2.75 tiles under the hull
+  center (the burst 3.125), 0.56 to 1.19 tiles to each side of it: 0.8 (1.2) tiles under the skirt, inside the width of
+  the hull and over the tip of the bottom barrel. They must leave Mega Man his ways out, so the jets are out
+  (`Phase2Handler.jetsCut`) in a collapse, in a walk once the claws carry the hull, and in a slingshot from its drop on;
+  they light again with the hull 5.75 tiles over the floor. A new low place of the hull keeps this.
+- The flames under the phase 3 head hurt while they are drawn (owner, 2026-12-24),
   with boxes inside the picture, and leave a standing Mega Man free at the lowest point of the sortie.
 - An arm keeps the anchor joint, 3 joints and the claw, evenly spaced along the drawn body in every move; the body
   of a held move follows the head's trail and no joint leaves it by more than the slither (0.35 tiles); a stab's body is
@@ -1502,7 +1510,7 @@ stateDiagram-v2
   and its launch burst (10). No boss sprite draws over a joint (`WilyFinalBossPhase2DrawOrderTest`).
 - The capsule effects (`WilyCapsuleFx`, art notes in the task folder): the glass draws over every face of phases 2
   and 3, in the hull sprite. The two jets burn under the flying capsule, the burst strip while a hop speeds up; they
-  hide when it is frozen, collapsed, docked or blinking. A hit spark plays where a shot hits, or at the frame's center
+  hide when it is frozen, cut (`Phase2Handler.jetsCut`), docked or blinking. A hit spark plays where a shot hits, or at the frame's center
   when the shot is off the art. Damage smoke (from a quarter of the phase's health lost) and backfire (from half, only
   with the jets on) come more often as health falls; smoke is released where it spawns, a backfire stays on its
   nozzle. Docked in phase 3 the effects draw with the head damage (`WilyCapsuleFxTest`).

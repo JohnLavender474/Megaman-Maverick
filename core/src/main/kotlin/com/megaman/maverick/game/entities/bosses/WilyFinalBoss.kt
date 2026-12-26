@@ -91,6 +91,7 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleDiveGr
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleCard
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleHealthStage
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleHullMotion
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleJetFlame
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleLight
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleOrbSpots
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleOrbVolley
@@ -2047,9 +2048,16 @@ class WilyFinalBoss(services: MegaServices) :
         return shipDrawCenter(out).add(-half, half + breakupShakeY() * ConstVals.GAME_PX_PER_NES_PX)
     }
 
-    /** The jets burn under the flying capsule: not frozen, collapsed, docked or hidden. */
+    /**
+     * The jets burn under the flying capsule: not frozen, docked, hidden or cut ([Phase2Handler.jetsCut]). In phase 2
+     * their flames hurt for exactly as long.
+     */
     private fun capsuleJetsShown() = capsuleShown() && !capsuleDocked() && !frozen && !shipHidden() &&
-        !capsuleCollapsed()
+        !(currentPhase == WilyFinalBossPhase.PHASE_2 && phase2Handler.jetsCut)
+
+    /** The strip of both jets: the burst while the hull speeds up into a hop, the idle burn otherwise. */
+    private fun capsuleJetStrip() = if (currentPhase == WilyFinalBossPhase.PHASE_2 && phase2Handler.jetsBurst())
+        WilyCapsuleFxStrip.JET_BURST else WilyCapsuleFxStrip.JET_IDLE
 
     /**
      * The capsule effects age, and smoke and backfire spawn by the share of the phase's health lost; nothing shows off
@@ -2123,12 +2131,10 @@ class WilyFinalBoss(services: MegaServices) :
         }
     }
 
-    /** A jet: the burst while the hull speeds up into a hop, the idle burn otherwise. */
     private fun placeCapsuleJet(sprite: GameSprite, side: Int) {
         sprite.hidden = !capsuleJetsShown()
         if (sprite.hidden) return
-        val strip = if (currentPhase == WilyFinalBossPhase.PHASE_2 && phase2Handler.jetsBurst())
-            WilyCapsuleFxStrip.JET_BURST else WilyCapsuleFxStrip.JET_IDLE
+        val strip = capsuleJetStrip()
         val px = ConstVals.GAME_PX_PER_NES_PX.toFloat()
         val topLeft = capsuleFrameTopLeft(GameObjectPools.fetch(Vector2::class))
         sprite.setRegion(capsuleFxFrames[strip][capsuleFx.jetFrame()])
@@ -4445,6 +4451,12 @@ class WilyFinalBoss(services: MegaServices) :
         const val COLLAPSE_HULL_HEIGHT = 4f
         const val COLLAPSE_RECOVER_RISE = 2f
 
+        /**
+         * Jets that were cut light again with the hull center this far (tiles) over the lowest floor: the burst flame
+         * then hurts from 2.625 tiles over it, clear of a Mega Man who stands on a floor bump (2.5).
+         */
+        const val JETS_LIGHT_HEIGHT = 5.75f
+
         // The claw walk: the capsule backs off, then attacks, in turn. The tell of each aimed stamp (a still hang by Mega
         // Man, then two chops) and the stamp speed are the same in both modes; hard mode moves the lifted claw and the
         // hull faster. A back-off step stamps away from Mega Man, with a short hang and no chops
@@ -4641,6 +4653,18 @@ class WilyFinalBoss(services: MegaServices) :
         // Collapse state
         private var collapsePhase = CollapsePhase.SAG
         private val collapseTimer = Timer()
+
+        /**
+         * True while the jets are out, so that their flames hurt no one where he has to be: in a collapse, whose hull is
+         * open to him; while the claws carry the hull in a walk, over his head on a bump; and from the drop of a
+         * slingshot on, whose low crossing he ducks under. They light again once the hull is
+         * [Phase2ConstVals.JETS_LIGHT_HEIGHT] over the floor.
+         */
+        var jetsCut = false
+            private set
+
+        /** [WilyCapsuleJetFlame.MAX_BOXES] damagers for the flame of the left jet, then those for the right one. */
+        private val jetFlameDamagers = Array<Fixture>()
 
         /** The time since the collapse began; the steam frames follow it. */
         var collapseTime = 0f
@@ -5565,6 +5589,7 @@ class WilyFinalBoss(services: MegaServices) :
             collapsePhase = CollapsePhase.SAG
             collapseTimer.setToEnd()
             collapseTime = 0f
+            jetsCut = false
             walkPhase = WalkPhase.DESCEND
             walkAttacksStarted = 0
             walkBackingOff = false
@@ -5770,7 +5795,54 @@ class WilyFinalBoss(services: MegaServices) :
             body.addFixture(topBodyFixture)
             debugShapes.add { topBodyFixture }
 
+            jetFlameDamagers.clear()
+            repeat(2 * WilyCapsuleJetFlame.MAX_BOXES) {
+                val flameDamager = Fixture(
+                    body = body,
+                    type = FixtureType.DAMAGER,
+                    rawShape = GameRectangle(),
+                    active = false
+                )
+                body.addFixture(flameDamager)
+                jetFlameDamagers.add(flameDamager)
+                flameDamager.drawingColor = Color.YELLOW
+                debugShapes.add { if (flameDamager.isActive()) flameDamager else null }
+            }
+            body.preProcess.put(ConstKeys.DEFAULT) { placeJetFlameDamagers() }
+
             BodyComponentCreator.amend(this@WilyFinalBoss, bodyComponent)
+        }
+
+        /** Puts the flame damagers on the drawn jets ([capsuleJetsShown]); jets that are not drawn have none. */
+        private fun placeJetFlameDamagers() {
+            for (i in 0 until jetFlameDamagers.size) jetFlameDamagers[i].setActive(false)
+            if (!capsuleJetsShown()) return
+            val boxes = WilyCapsuleJetFlame.boxes(capsuleJetStrip())
+            for (side in 0..1) for (index in 0 until boxes.size) {
+                val damager = jetFlameDamagers[side * WilyCapsuleJetFlame.MAX_BOXES + index]
+                WilyCapsuleJetFlame.place(
+                    flameBox = boxes[index],
+                    side = side,
+                    frameAboveBody = SHIP_DRAW_ABOVE_BODY * ConstVals.PPM,
+                    box = damager.rawShape as GameRectangle,
+                    offset = damager.offsetFromBodyAttachment
+                )
+                damager.setActive(true)
+            }
+        }
+
+        /** Cuts the jets in the states that [jetsCut] names, and lights them once the hull is high enough after them. */
+        private fun updateJetsCut() {
+            val cutsJets = when (currentState()) {
+                WilyPhase2State.COLLAPSE -> collapsed()
+                WilyPhase2State.WALK -> walkPhase != WalkPhase.DESCEND
+                WilyPhase2State.SLINGSHOT ->
+                    slingshotPhase != SlingshotPhase.GATHER && slingshotPhase != SlingshotPhase.ASCEND
+
+                else -> false
+            }
+            val lightY = WilyCapsuleWalkGait.baseFloorY(groundBlocks) + Phase2ConstVals.JETS_LIGHT_HEIGHT * ConstVals.PPM
+            jetsCut = cutsJets || (jetsCut && body.getCenter().y < lightY)
         }
 
         fun getCannonTimeRatio() = cannonTimer.getRatio()
@@ -5826,6 +5898,7 @@ class WilyFinalBoss(services: MegaServices) :
 
             body.setCenter(hullMotion.hullCenter(GameObjectPools.fetch(Vector2::class)))
             body.physics.velocity.setZero()
+            updateJetsCut()
 
             updateAnchors()
         }
@@ -6668,12 +6741,8 @@ class WilyFinalBoss(services: MegaServices) :
             return barrel == null || barrel.broken
         }
 
-        /**
-         * The jets burst while the hull speeds up into a hop ([WilyCapsuleHullMotion.hopAccelerating]), and while it
-         * strains against a claw of the slingshot.
-         */
-        fun jetsBurst() = hullMotion.hopAccelerating ||
-            (currentState() == WilyPhase2State.SLINGSHOT && slingshotPhase == SlingshotPhase.STRAIN)
+        /** The jets burst while the hull speeds up into a hop ([WilyCapsuleHullMotion.hopAccelerating]). */
+        fun jetsBurst() = hullMotion.hopAccelerating
 
         /** The phase ends: the orbs that have not launched pop where they are; launched orbs fly on. */
         fun popUnlaunchedOrbs() {
