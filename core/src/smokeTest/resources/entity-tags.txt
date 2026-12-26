@@ -75,6 +75,7 @@ bosses.TimberWalker: TimberWalker
 bosses.TimberWoman: TimberWoman
 bosses.WilyFinalBoss: WilyFinalBoss
 decorations.AirConditioner: AirConditioner
+decorations.BlackHoleTear: BlackHoleTear
 decorations.BlackHoleTornCopy: BlackHoleTornCopy
 decorations.BulletResidual: BulletResidual
 decorations.ChargedShotResidual: ChargedShotResidual

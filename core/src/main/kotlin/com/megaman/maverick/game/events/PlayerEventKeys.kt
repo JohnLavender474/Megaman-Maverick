@@ -9,5 +9,7 @@ object PlayerEventKeys {
 
     val SLOT = PropertyKey<PlayerSlot>(ConstKeys.SLOT)
 
+    val ON_TAKEN = PropertyKey<() -> Unit>("on_taken")
+
     val SLOTS = PropertyKey<Array<PlayerSlot>>(ConstKeys.SLOTS)
 }

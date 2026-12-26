@@ -67,6 +67,14 @@ class MegaLevelScreenEventsTest : DescribeSpec({
         }
     }
 
+    describe("MegaLevelScreen and the black hole") {
+        it("listens to a player in a black hole") {
+            val mask = MegaLevelScreen(mockk<MegamanMaverickGame>(relaxed = true)).eventKeyMask
+
+            mask.contains(EventType.PLAYER_IN_BLACK_HOLE) shouldBe true
+        }
+    }
+
     describe("MegaLevelScreen and GAME_COMPLETE") {
         it("listens to GAME_COMPLETE") {
             val screen = MegaLevelScreen(mockk<MegamanMaverickGame>(relaxed = true))

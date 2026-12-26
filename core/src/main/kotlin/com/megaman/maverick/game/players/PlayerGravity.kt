@@ -12,6 +12,7 @@ import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.utils.extensions.startSmoothFollow
+import com.megaman.maverick.game.utils.extensions.toCameraDirection
 
 fun Direction.upSign() = when (this) {
     Direction.UP, Direction.RIGHT -> 1f
@@ -66,7 +67,7 @@ fun MegaPlayer.turnBodyAndCamera(value: Direction, onCameraTurnStart: () -> Unit
     if (value == body.direction) return
     body.direction = value
     services.cameraController.startSmoothFollow()
-    val cameraDirection = if (value.isVertical()) value else value.getOpposite()
+    val cameraDirection = value.toCameraDirection()
     if (services.gameCamera.direction == cameraDirection) return
     services.events.submitEvent(
         Event(EventType.START_GAME_CAM_ROTATION, props(ConstKeys.DIRECTION pairTo cameraDirection))

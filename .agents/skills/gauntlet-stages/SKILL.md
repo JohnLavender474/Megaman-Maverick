@@ -91,6 +91,7 @@ Reference stage: `assets/tiled_maps/tmx/Gauntlet1_v2.tmx` (design notes in
 | Event | Result |
 |---|---|
 | Player leaves the room during a wave (`BEGIN_ROOM_TRANS`) | All enemies are destroyed; the master resets. Re-entering starts again from wave 1. |
+| Player is moved to another room with no transition during a wave (`SET_TO_ROOM_NO_TRANS`, for example a black hole returns the player to a checkpoint in an earlier room) | The wave's enemies are destroyed; the master resets. A checkpoint in the gauntlet's own room keeps the wave. |
 | Player leaves a cleared room and comes back | The master stays cleared; the gate stays open. |
 | Player dies (`PLAYER_JUST_DIED`) | Every master resets, cleared ones too. On `LEVEL_RESET` (the respawn routine sends it) every gauntlet gate locks again. |
 | Level start or respawn in a gauntlet room (`PLAYER_READY`) | The master starts after `start_delay`. |

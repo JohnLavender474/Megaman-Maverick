@@ -85,8 +85,8 @@ src('DEFAULT_PERFORMANCE', 1, 'lwjgl3/src/main/kotlin/com/megaman/maverick/game/
     'DEFAULT_PERFORMANCE', 'flag', 'MEDIUM is the launch default',
     pattern='DEFAULT_PERFORMANCE = Performance.MEDIUM.name')
 
-src('CAMERA_FOCUS_HEIGHT', 1.5, CORE + 'entities/megaman/Megaman.kt', 'cameraFocusHeight', 'tiles',
-    'camera focus = body bottom center + focus height / 2', pattern='override val cameraFocusHeight = MEGAMAN_BODY_HEIGHT')
+src('CAMERA_FOCUS_HEIGHT', 1.5, CORE + 'entities/megaman/Megaman.kt', 'standingBodyHeight', 'tiles',
+    'camera focus = body bottom center + focus height / 2', pattern='override val standingBodyHeight = MEGAMAN_BODY_HEIGHT')
 
 # ---- blocks --------------------------------------------------------------------------------------------------------
 B = CORE + 'entities/blocks/Block.kt'

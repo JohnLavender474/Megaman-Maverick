@@ -9,6 +9,7 @@ import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.camera.CameraView
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.ProcessState
+import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.interfaces.IDirectional
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
@@ -16,7 +17,10 @@ import com.maverick.game.engine.common.shapes.GameCircle
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.entities.body
+import com.maverick.game.engine.events.Event
+import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.players.IPlayer
+import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.points.PointsSystem
 import com.maverick.game.engine.systems.GameSystem
 import com.maverick.game.engine.updatables.UpdatablesSystem
@@ -40,6 +44,8 @@ import com.megaman.maverick.game.entities.enemies.Starkner.StarknerState
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.StarknerShard
+import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.events.PlayerEventKeys
 import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.players.BlackHolePullLookComponent
 import com.megaman.maverick.game.players.MegaPlayers
@@ -52,6 +58,7 @@ import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.utils.VelocityAlterator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.Receivers
+import com.megaman.maverick.game.world.body.getBody
 import com.megaman.maverick.game.world.body.getCenter
 import com.megaman.maverick.game.world.body.receiver
 import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
@@ -155,6 +162,28 @@ class StarknerBlackHoleTest : DescribeSpec({
         val bodyFixture = Fixture(entity.body, FixtureType.BODY)
         bodyFixture.putProperty(ConstKeys.ENTITY, entity)
         return bodyFixture
+    }
+
+    fun pullFor(hole: Starkner, bodyFixture: IFixture, seconds: Float) = repeat(MathUtils.round(seconds / FRAME)) {
+        VelocityAlterator.alterate(
+            body = bodyFixture.getBody(),
+            alteration = pullOf(hole).invoke(bodyFixture, FRAME, ProcessState.CONTINUE)
+        )
+        engine.update(FRAME)
+        services.events.run()
+    }
+
+    fun livePlayer() = registeredPlayer().also { it.existenceState = EntityExistenceState.LIVE }
+
+    fun takeRequests(): Array<Event> {
+        val requests = Array<Event>()
+        services.events.addListener(object : IEventListener {
+            override val eventKeyMask = objectSetOf<Any>(EventType.PLAYER_IN_BLACK_HOLE)
+            override fun onEvent(event: Event) {
+                requests.add(event)
+            }
+        })
+        return requests
     }
 
     /** The move of one frame at the pull of [tiles] tiles, in game px. */
@@ -275,6 +304,137 @@ class StarknerBlackHoleTest : DescribeSpec({
             }
 
             (player.body.getCenter().dst(holeCenter()) < Starkner.BLACKHOLE_CORE_RADIUS * PPM) shouldBe true
+        }
+
+        it("asks the level to take a player who stays in its core, after the take time and again until taken") {
+            val hole = openBlackHole()
+            val requests = takeRequests()
+            val player = livePlayer()
+            val bodyFixture = bodyFixtureAt(
+                entity = player,
+                x = HOLE_X,
+                y = HOLE_Y
+            )
+
+            pullFor(
+                hole = hole,
+                bodyFixture = bodyFixture,
+                seconds = Starkner.BLACKHOLE_TAKE_TIME - 2f * FRAME
+            )
+            requests.size shouldBe 0
+
+            pullFor(
+                hole = hole,
+                bodyFixture = bodyFixture,
+                seconds = 4f * FRAME
+            )
+            requests.size shouldBe 1
+            requests.first().getProperty(PlayerEventKeys.SLOT) shouldBe PlayerSlot(0)
+
+            pullFor(
+                hole = hole,
+                bodyFixture = bodyFixture,
+                seconds = Starkner.BLACKHOLE_TAKE_TIME
+            )
+            requests.size shouldBe 2
+        }
+
+        it("counts the time in the core from zero again for a player who left it") {
+            val hole = openBlackHole()
+            val requests = takeRequests()
+            val player = livePlayer()
+            val bodyFixture = bodyFixtureAt(
+                entity = player,
+                x = HOLE_X,
+                y = HOLE_Y
+            )
+            pullFor(
+                hole = hole,
+                bodyFixture = bodyFixture,
+                seconds = Starkner.BLACKHOLE_TAKE_TIME - 3f * FRAME
+            )
+            player.body.setCenter(
+                x = (HOLE_X + 3f) * PPM,
+                y = HOLE_Y * PPM
+            )
+            pullFor(
+                hole = hole,
+                bodyFixture = bodyFixture,
+                seconds = FRAME
+            )
+            player.body.setCenter(holeCenter())
+
+            pullFor(
+                hole = hole,
+                bodyFixture = bodyFixture,
+                seconds = Starkner.BLACKHOLE_TAKE_TIME - 3f * FRAME
+            )
+
+            requests.size shouldBe 0
+            pullFor(
+                hole = hole,
+                bodyFixture = bodyFixture,
+                seconds = 5f * FRAME
+            )
+            requests.size shouldBe 1
+        }
+
+        it("asks for every player in its core at once, also for one who came in later") {
+            val hole = openBlackHole()
+            val requests = takeRequests()
+            val firstFixture = bodyFixtureAt(
+                entity = livePlayer(),
+                x = HOLE_X,
+                y = HOLE_Y
+            )
+            pullFor(
+                hole = hole,
+                bodyFixture = firstFixture,
+                seconds = Starkner.BLACKHOLE_TAKE_TIME / 2f
+            )
+            val secondFixture = bodyFixtureAt(
+                entity = livePlayer(),
+                x = HOLE_X,
+                y = HOLE_Y
+            )
+            pullOf(hole).invoke(secondFixture, FRAME, ProcessState.CONTINUE)
+
+            pullFor(
+                hole = hole,
+                bodyFixture = firstFixture,
+                seconds = Starkner.BLACKHOLE_TAKE_TIME / 2f + 2f * FRAME
+            )
+
+            requests.size shouldBe 2
+        }
+
+        it("fades out when the level took the player, and then pulls no more") {
+            val hole = spawnBlackHole(Starkner.BLACKHOLE_DURATION_KEY to 100f)
+            runFor(Starkner.BLACKHOLE_FADE_DUR + FRAME)
+            val requests = takeRequests()
+            val player = livePlayer()
+            val bodyFixture = bodyFixtureAt(
+                entity = player,
+                x = HOLE_X,
+                y = HOLE_Y
+            )
+            pullFor(
+                hole = hole,
+                bodyFixture = bodyFixture,
+                seconds = Starkner.BLACKHOLE_TAKE_TIME + 2f * FRAME
+            )
+
+            requests.first().getProperty(PlayerEventKeys.ON_TAKEN)!!.invoke()
+            runFor(2f * FRAME)
+            hole.existenceState shouldBe EntityExistenceState.LIVE
+            fixture(
+                starkner = hole,
+                type = FixtureType.FORCE
+            ).isActive() shouldBe false
+
+            runFor(Starkner.BLACKHOLE_FADE_DUR)
+            engine.update(0f)
+            hole.existenceState shouldBe EntityExistenceState.UNSPAWNED
         }
 
         it("shows the ring at its pull range only while it is open") {

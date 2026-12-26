@@ -16,22 +16,24 @@ class PlayerCheckpointManager(
     private val onChangeSpawn: ((RectangleMapObject?, RectangleMapObject?) -> Unit)? = null
 ) : Runnable, Resettable {
 
+    var currentSpawn: RectangleMapObject? = null
+        private set
+
     val currentSpawnProps: Properties?
-        get() = current?.let get@{
+        get() = currentSpawn?.let get@{
             val props = it.toProps()
-            props.put(ConstKeys.BOUNDS, current?.rectangle?.toGameRectangle())
+            props.put(ConstKeys.BOUNDS, currentSpawn?.rectangle?.toGameRectangle())
             return@get props
         }
 
     private val spawns = Array<RectangleMapObject>()
-    private var current: RectangleMapObject? = null
 
     private val reusableArray = Array<RectangleMapObject>()
     private val cameraBounds = GameRectangle()
 
     fun set(spawns: Array<RectangleMapObject>) {
         this.spawns.addAll(spawns)
-        current = popFirstSpawn()
+        currentSpawn = popFirstSpawn()
     }
 
     fun startAt(spawn: RectangleMapObject) {
@@ -42,7 +44,7 @@ class PlayerCheckpointManager(
             val other = iter.next()
             if (other == spawn || launchOrder(other) < startOrder) iter.remove()
         }
-        current = spawn
+        currentSpawn = spawn
     }
 
     /** Uses string order ("10" sorts before "2"). Maps can preserve the order when renaming checkpoints. */
@@ -78,16 +80,16 @@ class PlayerCheckpointManager(
         if (spawns.isEmpty) return
 
         val new = popIfInCamera()
-        if (new != null && new != current) {
-            val old = current
+        if (new != null && new != currentSpawn) {
+            val old = currentSpawn
             onChangeSpawn?.invoke(new, old)
-            current = new
+            currentSpawn = new
         }
     }
 
     override fun reset() {
         spawns.clear()
-        current = null
+        currentSpawn = null
     }
 
     fun remove(name: String) {

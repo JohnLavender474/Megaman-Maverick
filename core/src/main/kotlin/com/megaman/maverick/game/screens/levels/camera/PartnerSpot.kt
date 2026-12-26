@@ -40,9 +40,15 @@ class PartnerSpot(private val spots: WarpSpotTest, private val view: CameraView,
 
     fun isInView(player: IPlayer): Boolean {
         val center = player.body.getCenter()
-        return center.x > viewCenter.x - view.viewWidth / 2f && center.x < viewCenter.x + view.viewWidth / 2f &&
-            center.y > viewCenter.y - view.viewHeight / 2f && center.y < viewCenter.y + view.viewHeight / 2f
+        return isInView(
+            x = center.x,
+            y = center.y
+        )
     }
+
+    fun isInView(x: Float, y: Float) =
+        x > viewCenter.x - view.viewWidth / 2f && x < viewCenter.x + view.viewWidth / 2f &&
+            y > viewCenter.y - view.viewHeight / 2f && y < viewCenter.y + view.viewHeight / 2f
 
     private fun tryAt(player: IPlayer, x: Float, y: Float, out: Vector2, needsGround: Boolean): Boolean {
         val size = player.body

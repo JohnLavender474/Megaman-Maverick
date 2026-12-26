@@ -102,9 +102,10 @@ them.
   Kotlin function or constructor gets two or more arguments, name each argument and put each on its own line. A call
   with one argument needs no name. Kotlin cannot name the arguments of a Java method (for example LibGDX
   `Vector2.set(x, y)` or `OrderedMap.put(key, value)`) or of a lambda, so those calls stay positional.
-  Two more kinds of call may stay positional on one line (owner, 2026-12-24, PR #615): a Kotlin standard library
-  function, such as `maxOf(a, b)`, and a read of `Properties`, such as `get(key, Type::class)` or
-  `getOrDefault(key, default, Type::class)`.
+  Four more kinds of call may stay positional on one line: a Kotlin standard library function, such as `maxOf(a, b)`,
+  and a read of `Properties`, such as `get(key, Type::class)` or `getOrDefault(key, default, Type::class)` (owner,
+  2026-12-24, PR #615); a level call of the logger, such as `GameLogger.debug(TAG, "...")`, and a read of an event
+  property, `event.getProperty(key, Type::class)` (owner, 2026-12-25, PR #581).
 
   ```kotlin
   spawnShot(
@@ -191,7 +192,7 @@ them.
 
 - **No blank lines between short statements.** Several one-line calls or assignments in a function or lambda body
   stay in one block. A blank line goes only between real groups: multi-line blocks, a `return` after a block, class
-  members.
+  members. In a spec, a blank line may also go between the arrange, act and assert steps (owner, 2026-12-26, PR #581).
 
   ```kotlin
   override fun onSpawn(spawnProps: Properties) {
@@ -348,7 +349,7 @@ them.
   of its own kind) uses its `TAG`. `core/src/smokeTest/resources/entity-tags.txt` lists the tags of every entity
   class; update it when a class or its tags change.
 - **Texture regions** shared by all instances go in a companion `ObjectMap` and load once in `init()`, before
-  `super.init()`.
+  `super.init()`. The frames of one strip that are read by index may go in an `Array` (owner, 2026-12-26, PR #581).
 - **Components** are built in `define...Component()` methods and added in `init()`. Body fixtures use `FixtureType`;
   build the body component with `BodyComponentCreator.create(this, body, BodyFixtureDef.of(...))`.
 - **Properties.** Build them with `props(ConstKeys.OWNER pairTo this, ConstKeys.POSITION pairTo spawn)`. Read them with
