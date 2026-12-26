@@ -17,7 +17,7 @@ class MoonNebula(game: MegamanMaverickGame, it: RectangleMapObject) : AnimatedBa
     modelWidth = 16f * ConstVals.PPM,
     modelHeight = 14f * ConstVals.PPM,
     rows = 3,
-    columns = 4,
+    columns = 5,
     animRows = 2,
     animColumns = 2,
     duration = 0.3f,

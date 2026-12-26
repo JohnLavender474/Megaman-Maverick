@@ -86,6 +86,7 @@ decorations.DecorLaserTube: DecorLaserTube
 decorations.DefeatBlast: DefeatBlast
 decorations.DesertSupport: DesertSupport
 decorations.DustPuff: DustPuff
+decorations.FacilityLamp: FacilityLamp
 decorations.FallingLeaf: FallingLeaf
 decorations.FallingLeaves: FallingLeaves
 decorations.FallingPiece: FallingPiece

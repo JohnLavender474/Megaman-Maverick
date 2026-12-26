@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.11.0" name="MoonFacilityTiles" tilewidth="32" tileheight="32" tilecount="216" columns="8">
- <image source="../png/MoonFacilityTiles.png" width="256" height="864"/>
+<tileset version="1.10" tiledversion="1.11.0" name="MoonFacilityTiles" tilewidth="32" tileheight="32" tilecount="320" columns="8">
+ <image source="../png/MoonFacilityTiles.png" width="256" height="1280"/>
  <tile id="35">
   <animation>
    <frame tileid="35" duration="1400"/>
