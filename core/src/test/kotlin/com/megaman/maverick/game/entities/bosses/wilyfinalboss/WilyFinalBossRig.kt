@@ -31,6 +31,7 @@ import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.points.PointsSystem
 import com.maverick.game.engine.state.StateMachine
 import com.maverick.game.engine.updatables.UpdatablesComponent
+import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
@@ -55,6 +56,12 @@ import com.megaman.maverick.game.entities.hazards.WilyPlaneBody
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.HomingMissile
 import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb
+import com.megaman.maverick.game.entities.projectiles.WilyMechBurstOrb
+import com.megaman.maverick.game.entities.projectiles.WilyMechBurstPiece
+import com.megaman.maverick.game.entities.projectiles.WilyMechCube
+import com.megaman.maverick.game.entities.projectiles.WilyMechElectricOrb
+import com.megaman.maverick.game.entities.projectiles.WilyMechFistWave
+import com.megaman.maverick.game.entities.projectiles.WilyMechPalmOrb
 import com.megaman.maverick.game.entities.projectiles.WilyPlaneBomb
 import com.megaman.maverick.game.entities.projectiles.WilyPlasmaPellet
 import com.megaman.maverick.game.entities.special.DrWily
@@ -176,6 +183,7 @@ internal class WilyFinalBossRig(
     private val assets = mockk<AssetManager>(relaxed = true)
     private val texture = testTexture()
     private var ticks = 0
+    private var spawnCount = 0L
 
     private val recorder = object : IEventListener {
         override val eventKeyMask = objectSetOf<Any>(*EventType.entries.toTypedArray())
@@ -186,6 +194,7 @@ internal class WilyFinalBossRig(
     }
 
     init {
+        every { engine.spawnCount } answers { spawnCount }
         every { engine.spawn(any(), any()) } answers {
             val entity = firstArg<IGameEntity>()
             val properties = secondArg<Properties>()
@@ -195,6 +204,7 @@ internal class WilyFinalBossRig(
             }
             if (!entity.canSpawn(properties)) return@answers false
             entity.existenceState = EntityExistenceState.SPAWN_QUEUED
+            spawnCount++
             queued.add(entity to properties)
             spawnLog.add(entity)
             if (entity is WilyPlasmaPellet) pelletSpawns.add(
@@ -244,6 +254,7 @@ internal class WilyFinalBossRig(
         val region = AtlasRegion(texture, 0, 0, 64, 64)
         val atlas = TestAtlas { if (it.endsWith("_frozen_frozen")) null else region }
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
+        services.levelState.worldContainer = SimpleGridWorldContainer(ConstVals.PPM)
         services.events.addListener(recorder)
         if (hardMode) services.gameState.setDifficultyMode(DifficultyMode.HARD)
         MegaEntityFactory.init(services)
@@ -353,7 +364,7 @@ internal class WilyFinalBossRig(
         processSpawns()
         val stepped = spawned.filter {
             it.existenceState.liveNow &&
-                (it === boss || it is DrWily || it.isClawPart() || it.isMechFist() || it is WilyCapsuleBarrel ||
+                (it === boss || it is DrWily || it.isClawPart() || it.isMechFist() || it.isMechShot() || it is WilyCapsuleBarrel ||
                     it is WilyPlaneBody ||
                     it is WilyShipDebris || (stepsCannonOrbs && it is WilyCapsuleOrb))
         }
@@ -365,7 +376,7 @@ internal class WilyFinalBossRig(
             body.translate(body.physics.velocity.x * STEP, body.physics.velocity.y * STEP)
             body.postProcess()
         }
-        stepFistPlates()
+        stepFistBlocks()
         logic.forEach { entity ->
             entity.getComponent(UpdatablesComponent::class)?.updatables?.values()?.toList()?.forEach { it.update(STEP) }
         }
@@ -488,11 +499,14 @@ internal class WilyFinalBossRig(
 
     private fun IGameEntity.isMechFist() = this is WilyMechFist
 
+    private fun IGameEntity.isMechShot() = this is WilyMechCube || this is WilyMechBurstOrb ||
+        this is WilyMechBurstPiece || this is WilyMechElectricOrb || this is WilyMechPalmOrb || this is WilyMechFistWave
+
     /**
-     * Moves the top plate (a `Block`) of each fist as one world step does after the fist's body pre-process set its
+     * Moves the block of each fist as one world step does after the fist's body pre-process set its
      * velocity: the pre-process stores the prior position (`getPositionDelta`), then the velocity of one fixed step.
      */
-    private fun stepFistPlates() {
+    private fun stepFistBlocks() {
         val step = services.settings.performance.fixedStep
         for (i in 0 until spawned.size) {
             val block = spawned[i] as? Block ?: continue

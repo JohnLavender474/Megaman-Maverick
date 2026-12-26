@@ -73,6 +73,14 @@ class WilyFinalBossBreakupTest : DescribeSpec({
         rig.tick()
     }
 
+    /** Ticks past the damage blink of the last hit, which hides the flames with the ship. */
+    fun untilShipShows() {
+        rig.ticksUntil(1f) {
+            preProcessSprites()
+            !rig.shipSprite.hidden
+        } shouldBe true
+    }
+
     fun startBreakup() {
         rig.spawnBoss()
         rig.hitWithBullet() shouldBe true
@@ -100,14 +108,11 @@ class WilyFinalBossBreakupTest : DescribeSpec({
     }
 
     describe("the break-up of the phase 1 ship") {
-        it("shows the 4 stages in order, by the timeline, and never blinks") {
+        it("shows the 4 stages in order, by the timeline") {
             startBreakup()
             val shownAt = mutableListOf<Int>()
             var lastKey = rig.animKey
-            var blinked = false
             rig.ticksUntil(3.1f) {
-                preProcessSprites()
-                if (rig.shipSprite.hidden) blinked = true
                 if (rig.animKey != lastKey) {
                     shownAt.add(rig.tickIndex)
                     lastKey = rig.animKey
@@ -115,8 +120,21 @@ class WilyFinalBossBreakupTest : DescribeSpec({
                 false
             }
             lastKey shouldBe stageKey(4)
-            blinked shouldBe false
             shownAt.size shouldBe 4
+        }
+
+        it("blinks from the last hit as from any hit, and shows without a break after the blink") {
+            rig.spawnBoss()
+            rig.hitWithBullet() shouldBe true
+            rig.killPhase()
+            val hiddenInBlink = mutableListOf<Boolean>()
+            repeat((3f / STEP).toInt()) {
+                rig.tick()
+                preProcessSprites()
+                if (rig.shipSprite.hidden) hiddenInBlink.add(rig.boss.damaged)
+            }
+            hiddenInBlink.size shouldBeGreaterThan 0
+            hiddenInBlink.all { it } shouldBe true
         }
 
         it("cuts the damagers and the shields to the art of each stage, in the frame after the stage shows") {
@@ -142,10 +160,10 @@ class WilyFinalBossBreakupTest : DescribeSpec({
         it("hides the right pod's thruster flame from stage 3 on") {
             startBreakup()
             untilStage(2)
-            preProcessSprites()
+            untilShipShows()
             sprite(WilyFinalBoss.THRUSTER_RIGHT_POD).hidden shouldBe false
             untilStage(3)
-            preProcessSprites()
+            untilShipShows()
             sprite(WilyFinalBoss.THRUSTER_RIGHT_POD).hidden shouldBe true
             sprite(WilyFinalBoss.THRUSTER_LEFT_POD).hidden shouldBe false
         }

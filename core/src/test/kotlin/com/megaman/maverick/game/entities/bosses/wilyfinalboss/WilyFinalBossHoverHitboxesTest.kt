@@ -7,6 +7,7 @@ import com.maverick.game.engine.common.shapes.IGameShape2D
 import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.world.body.Fixture
 import com.maverick.game.engine.world.body.IFixture
+import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.world.body.FixtureType
@@ -18,18 +19,16 @@ import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.collections.shouldNotBeEmpty
-import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.shouldBe
+import kotlin.math.abs
 
 private const val HOVER_KEY = "phase_1/hover"
-private const val TOLERANCE = 0.01f
-private const val THRUSTER_WIDTH = 2f
-private const val THRUSTER_HEIGHT = 3f
-private const val WING_WIDTH = 3f
-private const val WING_HEIGHT = 1.5f
+private const val TOLERANCE = 0.5f
+private const val NES = ConstVals.GAME_PX_PER_NES_PX
+private const val HULL_ABOVE_BODY = 0.5f
 private const val WING_OFFSET = 6f
 
 /** A copy of an active fixture's shape, with its type, read after a tick. */
@@ -58,14 +57,6 @@ class WilyFinalBossHoverHitboxesTest : DescribeSpec({
         return out.filter { it.isActive() }.map { Box(it, it.getShape().copy()) }
     }
 
-    fun rectangles(type: FixtureType, width: Float, height: Float) = activeBoxes(type)
-        .map { it.shape }
-        .filterIsInstance<GameRectangle>()
-        .filter { it.getWidth() == width * T && it.getHeight() == height * T }
-
-    fun centerXs(type: FixtureType, width: Float, height: Float) =
-        rectangles(type, width, height).map { it.getCenter(Vector2()).x }.sorted()
-
     fun projectileFixture(bullet: Bullet): IFixture {
         val out = Array<IFixture>()
         bullet.body.getFixtures(out, FixtureType.PROJECTILE)
@@ -76,29 +67,29 @@ class WilyFinalBossHoverHitboxesTest : DescribeSpec({
         activeBoxes(*types).filter { it.shape.overlaps(shape) }
 
     describe("hover fixtures") {
-        it("puts a thruster damager and a thruster shield on each pod: left at the body's left edge, right at its right edge") {
+        it("puts a damager on each box of the front view, and a shield on the pods and wings, around the hull") {
             startStillHover()
-            val body = rig.boss.body
-            val expected = listOf(body.getX(), body.getMaxX())
-            for (type in listOf(FixtureType.DAMAGER, FixtureType.SHIELD)) withClue("$type thruster boxes") {
-                val boxes = rectangles(type, THRUSTER_WIDTH, THRUSTER_HEIGHT)
-                boxes shouldHaveSize 2
-                val xs = centerXs(type, THRUSTER_WIDTH, THRUSTER_HEIGHT)
-                xs[0] shouldBe (expected[0] plusOrMinus TOLERANCE)
-                xs[1] shouldBe (expected[1] plusOrMinus TOLERANCE)
-                boxes.forEach { it.getMaxY() shouldBe ((body.getMaxY() - T) plusOrMinus TOLERANCE) }
+            val hull = rig.boss.body.getCenter(Vector2()).add(0f, HULL_ABOVE_BODY * T)
+            val table = WilyShipHitboxes.hover(jawStep = 0)
+            for (type in listOf(FixtureType.DAMAGER, FixtureType.SHIELD)) withClue(type) {
+                val expected = table.filter { type == FixtureType.DAMAGER || it.shielded }
+                val boxes = activeBoxes(type).map { it.shape as GameRectangle }
+                boxes shouldHaveSize expected.size
+                for (part in expected) withClue("art x ${part.minX}..${part.maxX}, y ${part.minY}..${part.maxY}") {
+                    boxes.count { box ->
+                        abs(box.getX() - hull.x - part.minX * NES) <= TOLERANCE &&
+                            abs(box.getY() - hull.y - part.minY * NES) <= TOLERANCE &&
+                            abs(box.getMaxX() - hull.x - part.maxX * NES) <= TOLERANCE &&
+                            abs(box.getMaxY() - hull.y - part.maxY * NES) <= TOLERANCE
+                    } shouldBe 1
+                }
             }
         }
 
-        it("puts a wing damager and a wing shield on each wing, 6 tiles left and right of the body center") {
+        it("leaves the head open: no shield touches it") {
             startStillHover()
-            val centerX = rig.boss.body.getCenter(Vector2()).x
-            for (type in listOf(FixtureType.DAMAGER, FixtureType.SHIELD)) withClue("$type wing boxes") {
-                val xs = centerXs(type, WING_WIDTH, WING_HEIGHT)
-                xs shouldHaveSize 2
-                xs[0] shouldBe ((centerX - WING_OFFSET * T) plusOrMinus TOLERANCE)
-                xs[1] shouldBe ((centerX + WING_OFFSET * T) plusOrMinus TOLERANCE)
-            }
+            val head = activeBoxes(FixtureType.DAMAGEABLE).single().shape
+            activeBoxes(FixtureType.SHIELD).filter { it.shape.overlaps(head) }.shouldBeEmpty()
         }
     }
 

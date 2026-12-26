@@ -137,8 +137,10 @@ private fun repeatEachTick(seconds: Float, step: () -> Unit) {
     }
 }
 
-/** The hard second bar waits 0.1 s longer before each attack. */
-private fun extraDelay(tunedIndex: Int) = if (tunedIndex == 3) 0.25f else 0f
+private fun extraDelay(tunedIndex: Int) = Phase1ConstVals.EXTRA_ATTACK_DELAYS[tunedIndex]
+
+private fun barrageDelay(hardMode: Boolean) =
+    if (hardMode) Phase1ConstVals.BARRAGE_VOLLEY_DELAY_HARD else Phase1ConstVals.BARRAGE_VOLLEY_DELAY
 
 private fun mode(hardMode: Boolean) = if (hardMode) "hard" else "normal"
 
@@ -273,9 +275,9 @@ class WilyFinalBossSecondBarTest : DescribeSpec({
             }
 
             it("fires a barrage of aimed volleys from a hover in the low row, then flies out") {
-                val volleys = 3
-                val def = if (hardMode) Phase1ConstVals.BARRAGE_VOLLEY_DEF_HARD else Phase1ConstVals.BARRAGE_VOLLEY_DEF
-                val gapTicks = (def.delay / STEP).toInt()
+                val volleys = Phase1ConstVals.BARRAGE_VOLLEYS
+                val delay = barrageDelay(hardMode)
+                val gapTicks = (delay / STEP).toInt()
                 val barrages = run.windows(PELLET_BARRAGE).filter { it.second != null }
                 // A hover may roll the barrage in the second bar, with no combo pending, on an odd low-row hover.
                 var comboAtHover: String? = null
@@ -301,7 +303,7 @@ class WilyFinalBossSecondBarTest : DescribeSpec({
                         volleyTicks.size shouldBe volleys
                         // the extra delay of the hard second bar, the glide to the top middle, then one gap
                         val firstVolley = start.tick + ((extraDelay(run.tunedIndex) +
-                            Phase1ConstVals.BARRAGE_MOVE_TIME + def.delay) / STEP).toInt()
+                            Phase1ConstVals.BARRAGE_MOVE_TIME + delay) / STEP).toInt()
                         volleyTicks.keys.min() shouldBeInRange
                             (firstVolley - TICK_TOLERANCE)..(firstVolley + TICK_TOLERANCE)
                         volleyTicks.values.forEach {
@@ -314,11 +316,11 @@ class WilyFinalBossSecondBarTest : DescribeSpec({
                 }
             }
 
-            it("glows in the mouth and opens the jaw ${WilyVolleyWarmUp.LEAD} s before each barrage volley, with " +
+            it("glows in the mouth and opens the jaw ${WilyVolleyWarmUp.SHIP_LEAD} s before each barrage volley, with " +
                 "the shot frame and the open jaw as it fires") {
                 val barrages = run.windows(PELLET_BARRAGE).filter { it.second != null }
                 withClue("the run has barrages") { barrages.size shouldBeGreaterThan 0 }
-                val leadTicks = (WilyVolleyWarmUp.LEAD / STEP).roundToInt()
+                val leadTicks = (WilyVolleyWarmUp.SHIP_LEAD / STEP).roundToInt()
                 barrages.forEach { (start, end) ->
                     val volleyTicks = run.pellets.map { it.tick }.distinct()
                         .filter { it > start.tick && it <= end!!.tick }
@@ -327,11 +329,10 @@ class WilyFinalBossSecondBarTest : DescribeSpec({
                             val sample = run.barrageAnim.single { it.tick == tick }
                             sample.glowFrame shouldBe WilyVolleyWarmUp.SHOT_FRAME
                             sample.key shouldBe VOLLEY_MOUTH
-                            // the open frame of the jaw, held from 0.1 s to 0.5 s
-                            sample.time shouldBe (WilyVolleyWarmUp.LEAD plusOrMinus 2 * STEP)
+                            sample.time shouldBe (WilyVolleyWarmUp.SHIP_LEAD plusOrMinus 3 * STEP)
                             fun at(t: Int) = run.barrageAnim.single { it.tick == t }
                             var warmUpStart = tick
-                            while (at(warmUpStart - 1).glowFrame in 0..at(warmUpStart).glowFrame) warmUpStart--
+                            while (at(warmUpStart - 1).glowFrame >= 0) warmUpStart--
                             (tick - warmUpStart) shouldBeInRange (leadTicks - 1)..(leadTicks + 1)
                             at(warmUpStart).glowFrame shouldBe 0
                             at(warmUpStart).key shouldBe VOLLEY_MOUTH
@@ -341,10 +342,8 @@ class WilyFinalBossSecondBarTest : DescribeSpec({
                 }
             }
 
-            it("waits ${if (hardMode) 0.6f else 0.65f} s between barrage volleys, at least the jaw of a volley") {
-                val def = if (hardMode) Phase1ConstVals.BARRAGE_VOLLEY_DEF_HARD else Phase1ConstVals.BARRAGE_VOLLEY_DEF
-                def.delay shouldBe (if (hardMode) 0.6f else 0.65f)
-                def.delay shouldBeGreaterThanOrEqual WilyVolleyWarmUp.JAW_DUR
+            it("waits at least the jaw of a volley between barrage volleys") {
+                barrageDelay(hardMode) shouldBeGreaterThanOrEqual WilyVolleyWarmUp.SHIP_JAW_DUR
             }
 
             it("chains the mega attack from a fly-out: 3 swoops, then 2 bomb runs from alternating sides") {

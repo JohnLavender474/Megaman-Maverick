@@ -1,76 +1,91 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
+import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
-import com.megaman.maverick.game.utils.OwnedArray
+import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals
+import com.megaman.maverick.game.entities.projectiles.WilyPlasmaPellet
+import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
+import io.kotest.matchers.floats.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.shouldBe
 
 private const val PPM = ConstVals.PPM.toFloat()
-private const val SPEED = 10f * PPM
-private val SPREAD_1_X = listOf(-0.75f, -0.5f, 0f, 0.5f, 0.75f)
-private val SPREAD_2_X = listOf(-1f, -0.75f, -0.5f, 0.5f, 0.75f, 1f)
+private const val SPEED = WilyPlasmaPellet.SPEED * PPM
 private val MOUTH = Vector2(8f * PPM, 10f * PPM)
-
-private fun OwnedArray<Vector2>.shouldBeSpread(xs: List<Float>) {
-    size shouldBe xs.size
-    for (i in xs.indices) {
-        this[i].x shouldBe (xs[i] * SPEED plusOrMinus 0.01f)
-        this[i].y shouldBe (-SPEED plusOrMinus 0.01f)
-    }
-}
 
 class WilyPlasmaVolleysTest : DescribeSpec({
 
-    val normal = WilyFinalBoss.Phase1ConstVals.PELLET_VOLLEYS
-    val hard = WilyFinalBoss.Phase1ConstVals.PELLET_VOLLEYS_HARD
-    val player = Vector2(3f * PPM, 2f * PPM)
+    val volleys = WilyPlasmaVolleys(WilyPlasmaPellet.SPEED)
 
-    fun volleys() = WilyPlasmaVolleys(WilyFinalBoss.Phase1ConstVals.PELLET_SPEED)
-
-    describe("NORMAL") {
-        it("waits 0.75 s between volleys") {
-            normal.delay shouldBe 0.75f
-        }
-
-        it("cycles the 5-pellet spread, the 6-pellet spread and a rest at 10 tiles/s down") {
-            val volleys = volleys()
-            repeat(2) {
-                volleys.takeRest(normal) shouldBe false
-                volleys.next(normal, MOUTH, player).shouldBeSpread(SPREAD_1_X)
-                volleys.takeRest(normal) shouldBe false
-                volleys.next(normal, MOUTH, player).shouldBeSpread(SPREAD_2_X)
-                volleys.takeRest(normal) shouldBe true
+    describe("a spread") {
+        it("sends one pellet along each direction, all at the same fall speed, wherever the target is") {
+            val spread = Phase1ConstVals.PELLET_SPREAD_2
+            listOf(Vector2(3f * PPM, 2f * PPM), MOUTH).forEach { target ->
+                val trajectories = volleys.trajectories(
+                    pattern = spread,
+                    mouth = MOUTH,
+                    target = target
+                )
+                trajectories.size shouldBe spread.directions.size
+                for (i in 0 until trajectories.size) {
+                    trajectories[i].x shouldBe (spread.directions[i].x * SPEED plusOrMinus 0.01f)
+                    trajectories[i].y shouldBe (-SPEED plusOrMinus 0.01f)
+                }
             }
         }
     }
 
-    describe("HARD") {
-        it("waits 0.5 s between volleys") {
-            hard.delay shouldBe 0.5f
+    describe("a volley aimed at the player") {
+        it("centers its fan on the target, at the pellet speed") {
+            val aimed = Phase1ConstVals.PELLET_AIMED_AT_PLAYER
+            val target = Vector2(3f * PPM, 2f * PPM)
+            val aimDegrees = Vector2(target).sub(MOUTH).angleDeg()
+            val trajectories = volleys.trajectories(
+                pattern = aimed,
+                mouth = MOUTH,
+                target = target
+            )
+            trajectories.size shouldBe aimed.angleOffsetsDeg.size
+            for (i in 0 until trajectories.size) {
+                trajectories[i].len() shouldBe (SPEED plusOrMinus 0.01f)
+                trajectories[i].angleDeg() shouldBe (aimDegrees + aimed.angleOffsetsDeg[i] plusOrMinus 0.01f)
+            }
         }
 
-        it("cycles the two spreads and a rest") {
-            val volleys = volleys()
-            repeat(2) {
-                volleys.next(hard, MOUTH, player).shouldBeSpread(SPREAD_1_X)
-                volleys.next(hard, MOUTH, player).shouldBeSpread(SPREAD_2_X)
-                volleys.takeRest(hard) shouldBe true
-            }
+        it("goes straight down at a target in the mouth") {
+            val trajectories = volleys.trajectories(
+                pattern = Phase1ConstVals.PELLET_AIMED_AT_PLAYER,
+                mouth = MOUTH,
+                target = MOUTH
+            )
+            trajectories[1].x shouldBe (0f plusOrMinus 0.01f)
+            trajectories[1].y shouldBe (-SPEED plusOrMinus 0.01f)
         }
     }
 
-    describe("reset") {
-        it("starts again at the first spread") {
-            val volleys = volleys()
-            volleys.next(hard, MOUTH, player)
-            volleys.next(hard, MOUTH, player)
+    describe("the volleys of a lazor attack") {
+        mapOf(
+            "normal" to Phase1ConstVals.LAZOR_VOLLEYS,
+            "hard" to Phase1ConstVals.LAZOR_VOLLEYS_HARD
+        ).forEach { (mode, attack) ->
+            it("leave time for the jaw to close between two shots at the fastest sway, in $mode mode") {
+                val degreesPerSecond = Phase1ConstVals.LAZOR_ANGULAR_SPEEDS.max() * MathUtils.radiansToDegrees
+                for (i in 1 until attack.size) withClue("volley ${i + 1}") {
+                    val gap = (attack[i].swayDegrees - attack[i - 1].swayDegrees) / degreesPerSecond
+                    gap shouldBeGreaterThanOrEqual WilyVolleyWarmUp.SHIP_JAW_DUR
+                }
+            }
 
-            volleys.reset()
-
-            volleys.next(hard, MOUTH, player).shouldBeSpread(SPREAD_1_X)
+            it("shut the lane beside the ship at the end of each turn after the first, in $mode mode") {
+                listOf(270f, 450f).forEach { turn ->
+                    withClue("the turn at $turn degrees") {
+                        val ofTurn = attack.filter { it.swayDegrees > turn - 90f && it.swayDegrees < turn + 90f }
+                        ofTurn.last().pattern shouldBe Phase1ConstVals.PELLET_SPREAD_GAP_SWAP
+                    }
+                }
+            }
         }
     }
 })

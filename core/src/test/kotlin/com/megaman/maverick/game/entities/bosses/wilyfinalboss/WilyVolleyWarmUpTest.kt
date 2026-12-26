@@ -3,6 +3,7 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 
 class WilyVolleyWarmUpTest : DescribeSpec({
 
@@ -29,14 +30,37 @@ class WilyVolleyWarmUpTest : DescribeSpec({
             WilyVolleyWarmUp.glowFrame(0.499f) shouldBe WilyVolleyWarmUp.GLOW_FRAMES - 1
         }
 
-        it("hides the glow after its last frame and the jaw after it closes") {
+        it("hides the glow after its last frame") {
             WilyVolleyWarmUp.glowShown(WilyVolleyWarmUp.NONE) shouldBe false
             WilyVolleyWarmUp.glowShown(0f) shouldBe true
             WilyVolleyWarmUp.glowShown(0.499f) shouldBe true
             WilyVolleyWarmUp.glowShown(0.5f) shouldBe false
-            WilyVolleyWarmUp.jawShown(0.5f) shouldBe true
-            WilyVolleyWarmUp.jawShown(WilyVolleyWarmUp.JAW_DUR) shouldBe false
-            WilyVolleyWarmUp.jawShown(WilyVolleyWarmUp.NONE) shouldBe false
+        }
+    }
+
+    describe("the ship's warm-up") {
+        it("starts ${WilyVolleyWarmUp.SHIP_LEAD} s before the shot and shows the shot frame at the shot") {
+            WilyVolleyWarmUp.beforeShipShot(WilyVolleyWarmUp.SHIP_LEAD + 0.01f) shouldBe WilyVolleyWarmUp.NONE
+            WilyVolleyWarmUp.beforeShipShot(WilyVolleyWarmUp.SHIP_LEAD) shouldBe 0f
+            WilyVolleyWarmUp.shipGlowFrame(0f) shouldBe 0
+            WilyVolleyWarmUp.shipGlowFrame(WilyVolleyWarmUp.beforeShipShot(0f)) shouldBe WilyVolleyWarmUp.SHOT_FRAME
+            WilyVolleyWarmUp.shipGlowFrame(WilyVolleyWarmUp.afterShipShot(0f)) shouldBe WilyVolleyWarmUp.SHOT_FRAME
+        }
+
+        it("changes its glow frame each ${WilyVolleyWarmUp.GLOW_FRAME_DUR} s up to the shot") {
+            val steps = (WilyVolleyWarmUp.SHIP_LEAD / WilyVolleyWarmUp.GLOW_FRAME_DUR).toInt()
+            (0..steps).map { WilyVolleyWarmUp.shipGlowFrame(it * WilyVolleyWarmUp.GLOW_FRAME_DUR) }
+                .zipWithNext { before, after -> before shouldNotBe after }
+        }
+
+        it("keeps the jaw open past the glow and ends as the jaw has closed") {
+            val afterShot = WilyVolleyWarmUp.SHIP_JAW_DUR - WilyVolleyWarmUp.SHIP_LEAD
+            val closing = WilyVolleyWarmUp.afterShipShot(afterShot - 0.01f)
+            WilyVolleyWarmUp.shipJawShown(closing) shouldBe true
+            WilyVolleyWarmUp.shipGlowShown(closing) shouldBe false
+            WilyVolleyWarmUp.afterShipShot(afterShot + 0.01f) shouldBe WilyVolleyWarmUp.NONE
+            WilyVolleyWarmUp.shipJawShown(WilyVolleyWarmUp.NONE) shouldBe false
+            WilyVolleyWarmUp.shipGlowShown(WilyVolleyWarmUp.NONE) shouldBe false
         }
     }
 })

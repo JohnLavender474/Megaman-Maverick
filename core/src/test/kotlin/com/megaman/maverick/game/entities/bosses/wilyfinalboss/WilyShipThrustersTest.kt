@@ -5,6 +5,7 @@ import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 
 private const val LAST_ART_PX = WilyShipThrusters.ART_FRAME_PX - 1
+private val HEAD_CASES = listOf(WilyShipThrusterCase.HEAD_HOVER, WilyShipThrusterCase.HEAD_BOOST)
 
 /** The expected flame of one pod: strip, tier, flip and the art anchor and pivot as drawn. */
 private data class Flame(
@@ -135,7 +136,7 @@ class WilyShipThrustersTest : DescribeSpec({
                 withClue("$case frozen") {
                     thrusters.selectFor(case, velocityX = 20f, frozen = true) shouldBe (null to null)
                 }
-                withClue("$case out of phase 1") {
+                if (case !in HEAD_CASES) withClue("$case out of phase 1") {
                     thrusters.selectFor(case, velocityX = 20f, inPhase1 = false) shouldBe (null to null)
                 }
                 withClue("$case ship hidden") {
@@ -143,6 +144,14 @@ class WilyShipThrustersTest : DescribeSpec({
                 }
             }
             thrusters.selectFor(WilyShipThrusterCase.NO_FLAMES, velocityX = 20f) shouldBe (null to null)
+        }
+
+        it("shows both flames under the phase 3 head in its sortie, out of phase 1 too") {
+            val thrusters = WilyShipThrusters()
+            for (case in HEAD_CASES) withClue(case) {
+                val (left, right) = thrusters.selectFor(case, inPhase1 = false)
+                (left != null && right != null) shouldBe true
+            }
         }
 
         it("hides side flight while the ship stands still (bomb run wait, fly-by done)") {

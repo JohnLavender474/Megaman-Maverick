@@ -16,7 +16,7 @@ import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.world.body.FixtureType
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
-import io.kotest.matchers.collections.shouldContainAll
+import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.ints.shouldBeGreaterThanOrEqual
@@ -171,22 +171,28 @@ class WilyFinalBossThrustersTest : DescribeSpec({
         if (hover.size < 20) null else FlyIn(reads.subList(start, arrival), hover)
     }
 
-    /** Fly-by fixtures: head r 3, 2 tiles to the front; the fly-by body shield, tail and underbelly; no pod or wing. */
+    /** The damagers and shields of the drawn pose are exactly the boxes of its table in [WilyShipHitboxes]. */
+    fun checkBoxes(fixtures: FixturesRead, pose: Array<WilyShipBreakupBox>) {
+        val expected = pose.flatMap { box ->
+            val size = "${(box.maxX - box.minX) * NES / T}x${(box.maxY - box.minY) * NES / T}"
+            if (box.shielded) listOf("DAMAGER $size", "SHIELD $size") else listOf("DAMAGER $size")
+        }
+        val boxes = fixtures.boxes.filter { it.startsWith("DAMAGER") || it.startsWith("SHIELD") }
+        boxes shouldContainExactlyInAnyOrder expected
+    }
+
+    /** Fly-by fixtures: head r 3, 2 tiles to the front, and the boxes of the side view. */
     fun checkFlyByFixtures(fixtures: FixturesRead, velocityX: Float) {
         fixtures.headRadius shouldBe (3f plusOrMinus TOL)
         fixtures.headOffsetX shouldBe ((2f * velocityX.sign) plusOrMinus TOL)
-        fixtures.boxes.shouldContainAll("SHIELD 4.0x4.0", "DAMAGER 2.0x4.0", "DAMAGER 6.0x1.0")
-        fixtures.boxes.none { it.endsWith(" 2.0x3.0") || it.endsWith(" 3.0x1.5") } shouldBe true
+        checkBoxes(fixtures, WilyShipHitboxes.SIDE_FLIGHT)
     }
 
-    /** Hover fixtures: head r 2.5 centered; a shield and a damager on each pod and each wing; no fly-by parts. */
-    fun checkHoverFixtures(fixtures: FixturesRead) {
+    /** Front view fixtures: head r 2.5 centered, and the boxes of [pose]. */
+    fun checkFrontFixtures(fixtures: FixturesRead, pose: Array<WilyShipBreakupBox>) {
         fixtures.headRadius shouldBe (2.5f plusOrMinus TOL)
         fixtures.headOffsetX shouldBe (0f plusOrMinus TOL)
-        for (box in listOf("SHIELD 2.0x3.0", "DAMAGER 2.0x3.0", "SHIELD 3.0x1.5", "DAMAGER 3.0x1.5")) {
-            withClue(box) { fixtures.boxes.count { it == box } shouldBe 2 }
-        }
-        fixtures.boxes.none { it in setOf("SHIELD 4.0x4.0", "DAMAGER 2.0x4.0", "DAMAGER 6.0x1.0") } shouldBe true
+        checkBoxes(fixtures, pose)
     }
 
     fun ThrusterRead.retroPod(): SpriteRead =
@@ -236,10 +242,9 @@ class WilyFinalBossThrustersTest : DescribeSpec({
         withClue("just inside the retro lead, tick ${justInside.tick}") {
             checkRetro(justInside)
             justInside.retroPod().key shouldBe SIDE_L
-            checkHoverFixtures(justInside.fixtures)
-            withClue("the same fixtures as in the slow-down (tick ${midSlowDown.tick}) and the hover after it") {
+            checkFrontFixtures(justInside.fixtures, WilyShipHitboxes.TILT)
+            withClue("the same fixtures as in the slow-down (tick ${midSlowDown.tick})") {
                 justInside.fixtures.boxes shouldBe midSlowDown.fixtures.boxes
-                justInside.fixtures.boxes shouldBe flyIn.hover.last().fixtures.boxes
             }
         }
 
@@ -249,7 +254,7 @@ class WilyFinalBossThrustersTest : DescribeSpec({
             val read = ticks[i]
             val drawnBefore = ticks[i - 1]
             withClue("fly-in tick ${read.tick} ($i): fixtures follow the pose drawn on tick ${drawnBefore.tick}") {
-                if (drawnBefore.ship.key == TILT) checkHoverFixtures(read.fixtures)
+                if (drawnBefore.ship.key == TILT) checkFrontFixtures(read.fixtures, WilyShipHitboxes.TILT)
                 else checkFlyByFixtures(read.fixtures, read.velocityX)
             }
         }
@@ -273,13 +278,14 @@ class WilyFinalBossThrustersTest : DescribeSpec({
             tiers.contains(WilyShipThrusters.animKey(WilyShipFlameStrip.SIDE, WilyShipFlameTier.M)) shouldBe true
             tiers.contains(WilyShipThrusters.animKey(WilyShipFlameStrip.SIDE, WilyShipFlameTier.S)) shouldBe true
         }
-        flyIn.hover.forEach { read ->
+        flyIn.hover.forEachIndexed { i, read ->
             withClue("hover after the fly-in, tick ${read.tick}") {
                 read.ship.key shouldBe HOVER
                 read.ship.flipX shouldBe false
                 read.left.key shouldBe DOWN_S
                 read.right.key shouldBe DOWN_S
-                checkHoverFixtures(read.fixtures)
+                val pose = if (i == 0) WilyShipHitboxes.TILT else WilyShipHitboxes.hover(jawStep = 0)
+                checkFrontFixtures(read.fixtures, pose)
             }
         }
     }
@@ -419,7 +425,7 @@ class WilyFinalBossThrustersTest : DescribeSpec({
     }
 
     describe("fly-in retro lead") {
-        it("long fly-ins in both directions: tilt, retro L and hover fixtures from the lead before the slow-down") {
+        it("long fly-ins in both directions: tilt, retro L and tilt fixtures from the lead before the slow-down") {
             rig.dispose()
             rig = WilyFinalBossRig(editSpawnProps = ::longFlyIns)
             spawnAndLand()
