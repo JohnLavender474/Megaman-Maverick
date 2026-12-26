@@ -885,8 +885,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     /**
      * Puts in [pullAlteration] the pull on [player]'s body ([playerBody]) for a step of [delta] seconds. Each move away
      * from the core but his own sideways one is cancelled; that one beats the pull, by at least
-     * [BLACKHOLE_ESCAPE_SPEED]. A player whose center ends in the core sheds torn copies of his sprite, and the hole
-     * takes him after [BLACKHOLE_TAKE_TIME].
+     * [BLACKHOLE_ESCAPE_SPEED]. A player whose center ends in the core sheds torn copies of his sprite.
      */
     private fun pullPlayer(player: IPlayer, playerBody: IBody, delta: Float) {
         val lateral = GameObjectPools.fetch(Vector2::class)
@@ -924,10 +923,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         timesInCore.clear()
     }
 
-    /**
-     * Flashes torn copies of each player in the core; drops the ones that are no longer live or no longer pulled. When
-     * one stayed for [BLACKHOLE_TAKE_TIME], asks the level to take all of them, because the hole then closes.
-     */
+    /** Flashes torn copies of each player in the core; drops the ones that are no longer live or no longer pulled. */
     private fun updatePlayersInCore(delta: Float) {
         if (playersInCore.isEmpty) return
         if (!blackHoleOpen) {
@@ -964,7 +960,6 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         )
     }
 
-    /** Starts the fade out of an open black hole, so it does not take the same player again when he comes back. */
     private fun closeBlackHole() {
         if (blackHoleOpen) stateTimer.update(stateTimer.duration - BLACKHOLE_FADE_DUR - stateTimer.time)
     }

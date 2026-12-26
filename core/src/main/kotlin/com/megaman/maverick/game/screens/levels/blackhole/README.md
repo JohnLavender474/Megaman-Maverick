@@ -42,7 +42,7 @@ stay. `take` runs inside the event delivery, so a turn or a gate of the same fra
 
 | Type | Job |
 |---|---|
-| `BlackHoleFall` | The stages of each player, the locks, the place of the tear |
+| `BlackHoleFall` | The phases of each player, the locks, the place of the tear |
 | `BlackHoleShaftView` | Draws the shaft from the time of the fall. It changes no player |
 | `BlackHoleTear` (`entities/decorations/`) | The tear that the player drops out of |
 

@@ -81,7 +81,7 @@ A hypothetical player class:
 ```kotlin
 class Dasher(services: MegaServices) : MegaPlayer(services) {
 
-    override val cameraFocusHeight = 1.5f
+    override val standingBodyHeight = 1.5f
 
     override fun onPlayerSpawn(spawnProps: Properties) {
         dashTimer.reset()

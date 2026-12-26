@@ -191,7 +191,7 @@ class GauntletMaster(services: MegaServices) : MegaGameEntity(services), IEventL
                 val roomObject = event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)!!
                 if (roomObject.name != room && state != GauntletState.CLEARED) {
                     GameLogger.debug(TAG, "onEvent(): key=$key, SET_TO_ROOM_NO_TRANS: room=${roomObject.name}")
-                    children.forEach { it.destroy() }
+                    for (index in 0 until children.size) children[index].destroy()
                     resetGauntlet()
                 }
                 startIfInRoom(roomObject)

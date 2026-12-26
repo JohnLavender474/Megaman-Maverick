@@ -110,7 +110,7 @@ class MegamanX(services: MegaServices) : MegaPlayer(services), ISpritesEntity, I
     internal val pushOffTimer = Timer(MegamanXValues.PUSH_OFF_TIME).setToEnd()
     internal val wallDelayTimer = Timer(MegamanXValues.WALL_DELAY_AFTER_JUMP).setToEnd()
 
-    override val cameraFocusHeight = MegamanXValues.BODY_HEIGHT
+    override val standingBodyHeight = MegamanXValues.BODY_HEIGHT
 
     override fun onPlayerSpawn(spawnProps: Properties) {
         buster.reset()

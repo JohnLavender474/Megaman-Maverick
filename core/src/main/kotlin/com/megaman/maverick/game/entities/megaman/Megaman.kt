@@ -223,7 +223,7 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
 
     internal val wallSlideNotAllowedTimer = Timer(MegamanValues.WALLSLIDE_NOT_ALLOWED_DELAY)
 
-    override val cameraFocusHeight = MEGAMAN_BODY_HEIGHT
+    override val standingBodyHeight = MEGAMAN_BODY_HEIGHT
 
     override fun init(vararg params: Any) {
         super.init()

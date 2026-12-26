@@ -129,7 +129,7 @@ class Protoman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, I
 
     override var gravityScalar = 1f
 
-    override val cameraFocusHeight = ProtomanValues.BODY_HEIGHT
+    override val standingBodyHeight = ProtomanValues.BODY_HEIGHT
 
     internal val playerGravity = PlayerGravityComponent(
         PlayerGravityValues(

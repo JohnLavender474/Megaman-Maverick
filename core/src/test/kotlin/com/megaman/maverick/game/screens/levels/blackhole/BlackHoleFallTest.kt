@@ -143,6 +143,7 @@ private class FallRig(playerCount: Int = 1) {
     private fun player(slot: Int, x: Float): TestHealthPlayer {
         val player = TestHealthPlayer(services)
         player.addComponent(WeaponWindupComponent())
+        player.addComponent(SpritesComponent(GameSprite()))
         player.body.setSize(
             width = SIZE,
             height = HEIGHT
@@ -171,7 +172,12 @@ private class FallRig(playerCount: Int = 1) {
 
     fun tears(): List<Vector2> {
         val spawned = mutableListOf<Properties>()
-        verify(atLeast = 0) { engine.spawn(ofType<BlackHoleTear>(), capture(spawned)) }
+        verify(atLeast = 0) {
+            engine.spawn(
+                entity = ofType<BlackHoleTear>(),
+                spawnProps = capture(spawned)
+            )
+        }
         return spawned.map { it.get(ConstKeys.POSITION, Vector2::class)!! }
     }
 }
@@ -195,7 +201,7 @@ class BlackHoleFallTest : DescribeSpec({
 
             rig.fall.inShaft shouldBe false
             rig.fall.isAway(rig.first) shouldBe true
-            rig.fall.active shouldBe true
+            rig.fall.hasFallingPlayer shouldBe true
             rig.first.isHeld() shouldBe true
             rig.first.playPhase shouldBe PlayPhase.PRE_PLAY
             rig.first.body.physics.velocity shouldBe Vector2()
@@ -229,7 +235,7 @@ class BlackHoleFallTest : DescribeSpec({
             rig.takeRefused = true
             rig.fall.take(rig.first) shouldBe false
 
-            rig.fall.active shouldBe false
+            rig.fall.hasFallingPlayer shouldBe false
             rig.first.isFree() shouldBe true
             rig.first.playPhase shouldBe PlayPhase.IN_PLAY
         }
@@ -283,7 +289,7 @@ class BlackHoleFallTest : DescribeSpec({
             rig.first.isFree() shouldBe true
             rig.first.playPhase shouldBe PlayPhase.IN_PLAY
             rig.first.recovery.recovering shouldBe true
-            rig.fall.active shouldBe false
+            rig.fall.hasFallingPlayer shouldBe false
         }
 
         it("covers the world until the frame after the return") {
@@ -510,7 +516,7 @@ class BlackHoleFallTest : DescribeSpec({
             val shaft = FallRig()
             shaft.takeIntoShaft(shaft.first)
             shaft.fall.reset()
-            shaft.fall.active shouldBe false
+            shaft.fall.hasFallingPlayer shouldBe false
             shaft.fall.inShaft shouldBe false
             shaft.first.isFree() shouldBe true
 
@@ -526,7 +532,7 @@ class BlackHoleFallTest : DescribeSpec({
             rig.second.existenceState = EntityExistenceState.UNSPAWNED
             rig.run(STEP)
 
-            rig.fall.active shouldBe false
+            rig.fall.hasFallingPlayer shouldBe false
             rig.second.isFree() shouldBe true
         }
     }

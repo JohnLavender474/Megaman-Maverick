@@ -124,7 +124,9 @@ import com.megaman.maverick.game.screens.menus.level.LevelPauseScreen
 import com.megaman.maverick.game.spawns.ISpawner
 import com.megaman.maverick.game.spawns.SpawnsManager
 import com.megaman.maverick.game.state.SlotRespawnRule
+import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getRotatedBounds
+import com.megaman.maverick.game.utils.extensions.toCameraDirection
 import com.megaman.maverick.game.utils.extensions.toProps
 import com.megaman.maverick.game.utils.interfaces.IShapeDebuggable
 import com.megaman.maverick.game.world.body.getBounds
@@ -405,7 +407,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
             spots = partnerSpot,
             beams = Array(game.players.capacity) { BeamDown(game.assets) { game.addDrawable(it) } },
             spawnProps = ::slotRespawnProps,
-            hold = { playerMovesHeld() || blackHoleFall.active }
+            hold = { playerMovesHeld() || blackHoleFall.hasFallingPlayer }
         ) else null
         blackHoleFall = BlackHoleFall(
             services = game.services,
@@ -663,11 +665,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
     private fun playerMovesHeld() =
         !respawn.finished || game.levelState.roomTransition || game.cameraView.rotating || gateRunning
 
-    /**
-     * Moves the camera, the gravity and the current room to the checkpoint, with no [EventType.LEVEL_RESET]: the
-     * entities of the level stay as they are. The gravity is set after the camera is turned, so that the players do
-     * not start a camera turn.
-     */
+    /** The gravity is set after the camera is turned, so that the players do not start a camera turn. */
     private fun returnToCheckpoint() {
         val spawnProps = checkpointSpawnProps()
         GameLogger.debug(TAG, "returnToCheckpoint(): spawnProps=$spawnProps")
@@ -675,29 +673,35 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         val gravity = Direction.valueOf(
             spawnProps.getOrDefault(ConstKeys.DIRECTION, ConstKeys.UP, String::class).uppercase()
         )
-        val cameraDirection = if (gravity.isVertical()) gravity else gravity.getOpposite()
-        backgrounds.forEach { background -> background.immediateRotation(cameraDirection) }
+        val cameraDirection = gravity.toCameraDirection()
+        for (index in 0 until backgrounds.size) backgrounds[index].immediateRotation(cameraDirection)
         game.cameraRotation.snap(cameraDirection)
         game.cameraController.reset()
         game.cameraController.applyOrientation()
         game.gravity.set(gravity)
         cameraFollow.stopSmoothFollow()
         if (!cameraShake.isFinished) cameraShake.stop()
-
-        val center = spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!.getCenter(Vector2())
-        val left = roomBounds.currentGameRoom
-        val room = roomBounds.gameRooms?.firstOrNull { it.rectangle.contains(center) }
-        if (room == null || room == left) return
+        val center = spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!.getCenter()
+        val priorRoom = roomBounds.currentGameRoom
+        val room = gameRoomAt(center)
+        if (room == null || room == priorRoom) return
         eventsMan.submitEvent(
             Event(
                 key = EventType.SET_TO_ROOM_NO_TRANS,
                 properties = props(
                     ConstKeys.ROOM pairTo room,
-                    ConstKeys.PRIOR pairTo left
+                    ConstKeys.PRIOR pairTo priorRoom
                 )
             )
         )
         eventsMan.submitEvent(Event(EventType.PLAYER_RETURNED_TO_CHECKPOINT))
+    }
+
+    private fun gameRoomAt(point: Vector2): RectangleMapObject? {
+        val gameRooms = roomBounds.gameRooms ?: return null
+        for (index in 0 until gameRooms.size)
+            if (gameRooms[index].rectangle.contains(point)) return gameRooms[index]
+        return null
     }
 
     private fun resetLevelForRespawn() {

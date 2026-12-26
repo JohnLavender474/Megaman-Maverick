@@ -42,10 +42,10 @@ class BlackHoleShaftView(private val assets: AssetManager) {
 
         private const val BACK_SPEED = 4f
         private const val SHELF_SPEED = 18f
-        private const val SHELF_WIDTH = 48f
-        private const val BEAM_WIDTH = 16f
+        private const val SHELF_WIDTH = 3f
+        private const val BEAM_WIDTH = 1f
         private const val BEAM_VARIANTS = 3
-        private const val BOOK_SIZE = 24f
+        private const val BOOK_SIZE = 1.5f
         private const val BOOK_FRAMES = 4
         private const val BOOK_ROWS = 4
         private val BEAMS = gdxArrayOf(
@@ -142,7 +142,7 @@ class BlackHoleShaftView(private val assets: AssetManager) {
     private val beams = Array<TextureRegion>()
     private val books = Array<TextureRegion>()
     private val playerSprite = GameSprite()
-    private var loaded = false
+    private var regionsLoaded = false
 
     fun draw(drawer: Batch, fall: BlackHoleFall, players: MegaPlayers) {
         load()
@@ -168,7 +168,7 @@ class BlackHoleShaftView(private val assets: AssetManager) {
                 drawer = drawer,
                 region = beams[beam.variant],
                 x = beam.x * NesPixelGrid.PIXEL,
-                width = BEAM_WIDTH * NesPixelGrid.PIXEL,
+                width = BEAM_WIDTH * ConstVals.PPM,
                 offset = offsetOf(
                     time = time,
                     speed = beam.speed
@@ -183,14 +183,14 @@ class BlackHoleShaftView(private val assets: AssetManager) {
             drawer = drawer,
             region = shelf,
             x = 0f,
-            width = SHELF_WIDTH * NesPixelGrid.PIXEL,
+            width = SHELF_WIDTH * ConstVals.PPM,
             offset = shelfOffset
         )
         drawColumn(
             drawer = drawer,
             region = shelf,
             x = VIEW_WIDTH,
-            width = -SHELF_WIDTH * NesPixelGrid.PIXEL,
+            width = -SHELF_WIDTH * ConstVals.PPM,
             offset = shelfOffset
         )
         for (i in 0 until BOOKS.size) drawBook(
@@ -216,7 +216,7 @@ class BlackHoleShaftView(private val assets: AssetManager) {
     }
 
     private fun drawBook(drawer: Batch, book: ShaftBook, time: Float) {
-        val size = BOOK_SIZE * NesPixelGrid.PIXEL
+        val size = BOOK_SIZE * ConstVals.PPM
         val path = VIEW_HEIGHT + size
         val y = NesPixelGrid.snap((book.start * path + time * book.speed * ConstVals.PPM) % path - size)
         val frame = MathUtils.floor(time * book.framesPerSec) % BOOK_FRAMES
@@ -237,7 +237,7 @@ class BlackHoleShaftView(private val assets: AssetManager) {
     }
 
     private fun load() {
-        if (loaded) return
+        if (regionsLoaded) return
         black = assets.getTextureRegion(
             atlas = TextureAsset.COLORS.source,
             region = ConstKeys.BLACK
@@ -255,6 +255,6 @@ class BlackHoleShaftView(private val assets: AssetManager) {
             columns = BOOK_FRAMES,
             out = books
         )
-        loaded = true
+        regionsLoaded = true
     }
 }

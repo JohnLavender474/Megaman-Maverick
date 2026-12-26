@@ -96,8 +96,7 @@ abstract class MegaPlayer(services: MegaServices) : AbstractHealthEntity(service
 
     abstract val shooting: Boolean
 
-    /** Must be the height of the standing body, in tiles: `BlackHoleFall` also sets the body to it. */
-    abstract val cameraFocusHeight: Float
+    abstract val standingBodyHeight: Float
 
     internal abstract fun defineBodyComponent(): BodyComponent
 
@@ -244,7 +243,7 @@ abstract class MegaPlayer(services: MegaServices) : AbstractHealthEntity(service
         position = {
             val position = DirectionPositionMapper.getInvertedPosition(direction)
             val focus = body.getBounds().getPositionPoint(position)
-            val offset = cameraFocusHeight * ConstVals.PPM / 2f
+            val offset = standingBodyHeight * ConstVals.PPM / 2f
             when (direction) {
                 Direction.UP -> focus.y += offset
                 Direction.DOWN -> focus.y -= offset

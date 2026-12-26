@@ -17,7 +17,7 @@ abstract class TestMegaPlayer(services: MegaServices) : MegaPlayer(services) {
 
     override val shooting = false
 
-    override val cameraFocusHeight = 1.5f
+    override val standingBodyHeight = 1.5f
 
     override var direction: Direction
         get() = body.direction

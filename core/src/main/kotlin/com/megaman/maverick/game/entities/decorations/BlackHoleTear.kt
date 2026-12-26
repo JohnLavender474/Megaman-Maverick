@@ -17,6 +17,7 @@ import com.maverick.game.engine.drawables.sprites.splitAndFlatten
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
@@ -33,8 +34,8 @@ class BlackHoleTear(services: MegaServices) : MegaGameEntity(services), ISprites
         internal const val OPEN_FRAMES = 5
         internal const val FRAMES = 8
         internal const val FLICKER_TIME = 0.08f
-        private const val WIDTH = 48f
-        private const val HEIGHT = 32f
+        private const val WIDTH = 3f
+        private const val HEIGHT = 2f
         private const val PRIORITY = 0
         private val regions = Array<TextureRegion>()
 
@@ -63,10 +64,7 @@ class BlackHoleTear(services: MegaServices) : MegaGameEntity(services), ISprites
             )
         super.init()
         addComponent(defineSpritesComponent())
-        addComponent(UpdatablesComponent({ delta ->
-            timer.update(delta)
-            if (timer.isFinished()) destroy()
-        }))
+        addComponent(defineUpdatablesComponent())
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -75,6 +73,11 @@ class BlackHoleTear(services: MegaServices) : MegaGameEntity(services), ISprites
         NesPixelGrid.snap(center.set(spawnProps.get(ConstKeys.POSITION, Vector2::class)!!))
         timer.reset()
     }
+
+    private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
+        timer.update(delta)
+        if (timer.isFinished()) destroy()
+    })
 
     private fun defineSpritesComponent() = SpritesComponentBuilder()
         .sprite(
@@ -85,7 +88,7 @@ class BlackHoleTear(services: MegaServices) : MegaGameEntity(services), ISprites
                     value = PRIORITY
                 )
             ).also {
-                it.setSize(WIDTH * NesPixelGrid.PIXEL, HEIGHT * NesPixelGrid.PIXEL)
+                it.setSize(WIDTH * ConstVals.PPM, HEIGHT * ConstVals.PPM)
                 it.setOriginCenter()
             }
         )
