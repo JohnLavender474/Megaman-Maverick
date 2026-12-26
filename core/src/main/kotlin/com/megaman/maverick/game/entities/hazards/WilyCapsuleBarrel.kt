@@ -25,6 +25,7 @@ import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
+import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
@@ -64,7 +65,8 @@ import com.megaman.maverick.game.world.body.setReceiver
  * hard-mode bottom barrel ([WilyCapsuleBarrelMount.BOTTOM]) on its mount; its own entity on the capsule, as the fists
  * are in phase 3. In phase 2 it bounces shots off with `SHIELD` boxes fitted to its art and hurts Mega Man on contact
  * with `DAMAGER` boxes on the same outline ([WilyCapsuleHitShapes.placeBarrelBox]); a shot of Mega Man that touches a
- * shield also costs it health ([hitBy]): an axe, a moon scythe and a full charged shot 6, any other shot 5. An axe
+ * shield also costs it health ([hitBy]): an axe, a moon scythe and a full charged shot 6, any other shot 5, and so does
+ * the touch of his needle spin ([takeSpinHits]), 5. An axe
  * and a moon scythe do not bounce off it: they cut through, and can go on to hit Wily ([cutsThrough]). A charged shot
  * that touches it bursts into its explosion there ([ChargedShot.hitShield]). When its health runs out it breaks: the
  * shields go, the damagers shrink to the stub, the debris strip plays once over the stub, and the boss reacts
@@ -282,16 +284,41 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
      * takes hits, unless the pause after the last hit still runs. It runs before the shot's own bounce, so the shot still bounces.
      */
     private fun hitBy(projectile: IProjectileEntity) {
-        val owner = owner ?: return
-        if (broken || !owner.capsuleBarrelsTakeHits() || projectile.owner.asPlayer == null) return
-        if (!hitPauseTimer.isFinished()) return
-        val damage = DAMAGE_BUMP + when {
-            projectile is Axe || projectile is MoonScythe -> 2
-            projectile is ChargedShot && projectile.fullyCharged -> 2
-            else -> 1
+        if (projectile.owner.asPlayer == null || !takesHits()) return
+        takeHit(
+            when {
+                projectile is Axe || projectile is MoonScythe -> 2
+                projectile is ChargedShot && projectile.fullyCharged -> 2
+                else -> 1
+            }
+        )
+    }
+
+    /**
+     * The needle spin of a player costs as much as one of its needles. It is a direct check, because the barrel has no
+     * `DAMAGEABLE` fixture: a shot costs health through the shields.
+     */
+    private fun takeSpinHits() {
+        if (takesHits() && services.players.anyLive { spinTouches(it) }) takeHit(1)
+    }
+
+    /** True when the damager of [player]'s needle spin is on and touches a shield box. */
+    private fun spinTouches(player: IPlayer): Boolean {
+        val spinDamagers = player.body.fixtures.get(FixtureType.DAMAGER)?.orderedItems() ?: return false
+        for (i in 0 until spinDamagers.size) {
+            val damager = spinDamagers[i]
+            if (damager.isActive() && shieldTouches(damager.getShape())) return true
         }
+        return false
+    }
+
+    private fun takesHits() = !broken && owner?.capsuleBarrelsTakeHits() == true && hitPauseTimer.isFinished()
+
+    /** Takes [weight] and the [DAMAGE_BUMP] of every hit off the health. */
+    private fun takeHit(weight: Int) {
+        val damage = DAMAGE_BUMP + weight
         health -= damage
-        if (owner.standUpShown()) standUpDamage += damage
+        if (owner!!.standUpShown()) standUpDamage += damage
         hitPauseTimer.reset()
         services.audio.playSound(SoundAsset.ENEMY_DAMAGE_SOUND, false)
         if (broken) breakOff()
@@ -330,6 +357,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         if (timeSinceBreak < Float.MAX_VALUE) timeSinceBreak += delta
         if (broken && !mending) updateRespawn(delta)
         placeFixtures()
+        takeSpinHits()
     }
 
     private fun updateRespawn(delta: Float) {
