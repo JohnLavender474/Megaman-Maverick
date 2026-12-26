@@ -346,8 +346,12 @@ stateDiagram-v2
   - The arms go at the last hit of phase 2 (`Phase2Handler.breakArmsApart`), and one decoration with no body draws their
     parts from then on, so nothing of them hurts, blocks or stops a shot. It runs beside the stand-up and delays nothing.
   - Both arms burst in step from the hull to the claw, one part per 0.1 s: the joints at 0 to 0.3 s, the claw at 0.4 s.
-    0.1 s into its burst a joint throws 4 pieces (0.64 s) and a claw its two blades, which fly up and to both sides and
-    blink (0.8 s). The last blade goes at 1.3 s. One explosion sound per step, for both arms.
+    0.1 s into its burst a joint throws 4 pieces and a claw its two blades, which fly up and to both sides and blink.
+    One explosion sound per step, for both arms.
+  - A piece or a blade never goes in sight (owner, 2026-12-25: they "leave the screen before they're culled"). It falls
+    past the floor and goes once it is wholly below the camera's view, or beside it and moving away; one that is over
+    the view falls back in. The longest fall, a blade from the top of the room, ends at about 2.1 s, while the plate
+    shuts (1.3 s), the second heave starts (1.5 s) and the capsule ends its drift (2 s).
   - A part that waits is drawn as the arm left it and follows the drifting hull until it bursts. When the claw is in a
     surface or holds its place in the room, it stays there, and the joints follow the hull less the nearer they are to it.
   - Only the end of phase 2 plays it. A start at phase 3 has no arms, and a level reset, a room change or the boss's end
@@ -529,6 +533,15 @@ stateDiagram-v2
     left the top before he can jump there from the floor.
   - The way out: a jump over a wave, or, beside a slam or a dive, the top of the stuck fist (40 art px over the floor). A
     player on the wall over a level ram leaves it before the crash.
+  - Two waves of different crashes that touch each other both dissipate where they meet, harmless from that frame on
+    (owner, 2026-12-25: "Make sure that if two red waves run into each other, then they both dissipate."). It holds
+    head on, one behind the other and in a corner alike. `WilyMechFistWave.meetOthers` checks each running wave's body
+    against the live waves (`live`) every frame, since the waves place themselves and no contact reaches them: the
+    bodies need several frames to pass (0.43 tiles a frame head on at 60 fps in hard mode, against 3 tiles of body), so
+    none slips through. The waves of one crash share a token (`WilyMechFistWave.CRASH`, from `newCrash`, set in
+    `WilyMechFist.throwWaves`) and never cancel each other. A growing wave takes part (it is drawn and on its way); a
+    dissipating one does not, so it cancels nobody. A change of a reach or a start place keeps that no wave of a card
+    meets another by its own design (the rows below): a meeting ends both.
   - A hit never ends, stops or slows a wave: it runs on through Mega Man to the end of its way (owner, 2026-12-24: "When
     Mega Man is hit by a red shock wave (spawned from the red fist), the shock wave should continue moving instead of
     dissipating."). Nothing in the code ended it at a hit; the wave down a wall used to end in the middle of the floor,
@@ -538,7 +551,7 @@ stateDiagram-v2
     | Card | Reach | Gone after its crash (hard) | Why no farther |
     |---|---|---|---|
     | Rams, punch and plate | 248, the other wall | 1.75 s (1.35 s) at most | |
-    | Double punch, the first fist | 160 | 1.05 s (0.8 s) | gone before the second wave leaves its fist, so the two never meet |
+    | Double punch, the first fist | 160 | 1.05 s (0.8 s) | gone before the second wave leaves its fist, so the two never meet (if they did, both would dissipate) |
     | Double punch, the second fist | 192 | 1.35 s (1.05 s) | the first fist is still stuck there, and he may duck under it |
     | Sortie | 192 | 1.25 s (0.95 s) | gone before the head leaves its dock (1.32 s), so none runs under the flying head |
     | Slam + punch | 124, the middle | 0.8 s (0.65 s) | the slam's wave runs the same way just ahead: no jump clears both |
