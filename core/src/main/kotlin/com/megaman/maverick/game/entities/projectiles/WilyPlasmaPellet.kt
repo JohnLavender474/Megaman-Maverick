@@ -15,6 +15,7 @@ import com.maverick.game.engine.common.extensions.set
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.common.shapes.IGameShape2D
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.damage.IDamageableEntity
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
@@ -30,10 +31,12 @@ import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
+import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
+import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.utils.AnimationUtils
@@ -43,12 +46,14 @@ import com.megaman.maverick.game.world.body.BodyFixtureDef
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
+import com.megaman.maverick.game.world.body.isAxeShield
+import com.megaman.maverick.game.world.body.touchesAxeShieldOf
 
 /**
  * Flies through blocks, whatever their labels; it bursts only on the rectangles of [ConstKeys.GROUND] and of
  * [ConstKeys.WALLS] in its spawn props (the Wily room passes its floor blocks, not the mid-air platforms; the phase 1
  * volleys and the phase 3 mouth also pass the arena's side walls, which `BossArenaWall` lets a boss's shots pass), on a
- * hit, or off camera.
+ * hit, on the wooden shield of Mega Man (no other shield stops it), or off camera.
  * A wall that the pellet overlaps at its spawn is left out, so that it leaves through it.
  */
 class WilyPlasmaPellet(services: MegaServices) : AbstractProjectile(services), IAnimatedEntity {
@@ -135,9 +140,16 @@ class WilyPlasmaPellet(services: MegaServices) : AbstractProjectile(services), I
         out.set(MathUtils.round(out.x / nesPx) * nesPx, MathUtils.round(out.y / nesPx) * nesPx)
     }
 
-    override fun canDamage(damageable: IDamageableEntity) = !bursting && super.canDamage(damageable)
+    override fun canDamage(damageable: IDamageableEntity) =
+        !bursting && super.canDamage(damageable) && !touchesAxeShieldOf(damageable)
 
     override fun onDamageInflictedTo(damageable: IDamageableEntity) = explodeAndDie()
+
+    override fun hitShield(shieldFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
+        if (bursting || !shieldFixture.isAxeShield()) return
+        requestToPlaySound(SoundAsset.DINK_SOUND, false)
+        explodeAndDie()
+    }
 
     override fun explodeAndDie(vararg params: Any?) {
         if (bursting) return
