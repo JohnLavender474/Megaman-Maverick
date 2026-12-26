@@ -94,6 +94,8 @@ class CameraRoomTransition(
     fun cancel() {
         state = null
         axisOnly = false
+        delayTimer.reset()
+        transTimer.reset()
     }
 
     override fun update(camera: Camera, delta: Float): Boolean {

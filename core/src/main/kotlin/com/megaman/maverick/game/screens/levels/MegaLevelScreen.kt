@@ -1079,10 +1079,15 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         gameCamera.update()
     }
 
+    /**
+     * Ends the level of the last start(). MegamanMaverickGame.startLevel() calls start() before it resets the current
+     * screen, so a level must not start while this screen is current: the reset would end the new level.
+     */
     override fun reset() {
         GameLogger.debug(TAG, "reset(): Resetting level screen")
 
         eventsMan.removeListener(this)
+        disposeLevel()
 
         // TODO: disable clearing entity factories as an optimization
         // MegaEntityFactory.reset()
@@ -1127,10 +1132,14 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         GameLogger.debug(TAG, "dispose(): Disposing level screen")
         super.dispose()
 
-        disposables.forEach { it.dispose() }
-        disposables.clear()
+        disposeLevel()
 
         pauseScreen.dispose()
+    }
+
+    private fun disposeLevel() {
+        disposables.forEach { it.dispose() }
+        disposables.clear()
     }
 
     override fun pause() {
