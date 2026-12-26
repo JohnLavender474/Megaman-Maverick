@@ -40,7 +40,7 @@ class WilyFinalBossStartPhaseTest : DescribeSpec({
         }
 
         for (hardMode in listOf(false, true)) for (seed in 1L..4L) {
-            it("is ready once the players land, then hovers and attacks (hard=$hardMode, seed=$seed; owner, 2026-12-21)") {
+            it("is ready once the players land, then hovers and attacks (hard=$hardMode, seed=$seed)") {
                 rig = WilyFinalBossRig(
                     hardMode = hardMode,
                     seed = seed

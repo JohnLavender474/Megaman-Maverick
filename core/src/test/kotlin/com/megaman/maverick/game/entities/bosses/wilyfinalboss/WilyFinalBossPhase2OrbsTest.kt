@@ -5,11 +5,8 @@ import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase2ConstVals
 import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb
 import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb.WilyCapsuleOrbState
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.setBodySense
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
-import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.ints.shouldBeInRange
@@ -17,12 +14,10 @@ import io.kotest.matchers.shouldBe
 
 private const val TICK_TOLERANCE = 2
 
-private fun ticksOf(seconds: Float) = Math.round(seconds / STEP)
-
 private enum class OrbStage { SPAWNED, FLYING, PAUSED, LAUNCHED, POPPED, GONE }
 
 /** One cannon orb of the run: the ticks of its arrival at its pause point and of its launch, and its pause states. */
-private class TrackedOrb(val orb: WilyCapsuleOrb, val spawnTick: Int) {
+private class TrackedOrb(val orb: WilyCapsuleOrb, val spawnIndex: Int, val spawnTick: Int) {
     var stage = OrbStage.SPAWNED
     var pausedTick = -1
     var launchedTick = -1
@@ -36,19 +31,10 @@ private fun orbRig(hardMode: Boolean = false) = WilyFinalBossRig(
     stepsCannonOrbs = true
 )
 
-private fun WilyFinalBossRig.standMegamanAt(x: Float) {
-    val body = players[0].body
-    body.setX(x * T - body.getWidth() / 2f)
-    body.setY(T)
-    body.setBodySense(
-        bodySense = BodySense.FEET_ON_GROUND,
-        value = true
-    )
-}
-
 /**
  * Ticks until [done] or [maxSeconds], and follows each cannon orb through its stages. A launched orb is destroyed
- * after its launch is read, so that a long run keeps few orbs.
+ * after its launch is read, so that a long run keeps few orbs. The pool gives a destroyed orb out again: an orb is
+ * known by its index in the spawn log, not by its object.
  */
 private fun WilyFinalBossRig.trackOrbs(
     tracked: MutableList<TrackedOrb>,
@@ -57,9 +43,10 @@ private fun WilyFinalBossRig.trackOrbs(
 ): Boolean = ticksUntil(maxSeconds) {
     for (i in 0 until spawnLog.size) {
         val entity = spawnLog[i]
-        if (entity is WilyCapsuleOrb && tracked.none { it.orb === entity })
+        if (entity is WilyCapsuleOrb && tracked.none { it.spawnIndex == i })
             tracked.add(TrackedOrb(
                 orb = entity,
+                spawnIndex = i,
                 spawnTick = tickIndex
             ))
     }
@@ -113,7 +100,7 @@ class WilyFinalBossPhase2OrbsTest : DescribeSpec({
                 rig = orbRig(hardMode = hardMode)
                 rig.toPhase2()
                 rig.landPlayers()
-                rig.standMegamanAt(8f)
+                rig.standMegaman(8f)
                 val tracked = ArrayList<TrackedOrb>()
                 val runSeconds = 90f
                 rig.trackOrbs(
@@ -125,11 +112,12 @@ class WilyFinalBossPhase2OrbsTest : DescribeSpec({
                 val launchSpeed = if (hardMode) Phase2ConstVals.CAPSULE_ORB_LAUNCH_SPEED_HARD
                 else Phase2ConstVals.CAPSULE_ORB_LAUNCH_SPEED
                 val volleys = volleys(tracked).filter { volley -> volley.all { it.stage != OrbStage.SPAWNED } }
-                volleys.shouldNotBeEmpty()
+                var checkedVolleys = 0
                 for (volley in volleys) {
                     if (volley.any { it.stage == OrbStage.FLYING }) continue
                     val lastArrival = volley.maxOf { it.pausedTick }
                     if (lastArrival + pauseTicks + TICK_TOLERANCE >= endTick) continue
+                    checkedVolleys++
                     for (orbTrack in volley) withClue("volley of ${orbTrack.spawnTick}: ${orbTrack.statesInPause}") {
                         orbTrack.stage shouldBe OrbStage.LAUNCHED
                         orbTrack.launchedTick shouldBeInRange
@@ -139,6 +127,9 @@ class WilyFinalBossPhase2OrbsTest : DescribeSpec({
                         minOf(angle, 360f - angle) shouldBe (0f plusOrMinus 2f)
                     }
                 }
+                withClue("volleys whose orbs all arrived, of ${volleys.size}") {
+                    checkedVolleys shouldBeGreaterThan 2
+                }
             }
         }
 
@@ -147,7 +138,7 @@ class WilyFinalBossPhase2OrbsTest : DescribeSpec({
                 rig = orbRig(hardMode = hardMode)
                 rig.toPhase2()
                 rig.landPlayers()
-                rig.standMegamanAt(8f)
+                rig.standMegaman(8f)
                 val chargeTicks = ArrayList<Int>()
                 val spawnTicks = ArrayList<Int>()
                 val stateAfterTick = HashMap<Int, String>()
@@ -183,7 +174,7 @@ class WilyFinalBossPhase2OrbsTest : DescribeSpec({
                 rig = orbRig(hardMode = hardMode)
                 rig.toPhase2()
                 rig.landPlayers()
-                rig.standMegamanAt(megamanX)
+                rig.standMegaman(megamanX)
                 var logged = rig.spawnLog.size
                 val volleyCenters = ArrayList<Vector2>()
                 rig.ticksUntil(90f) {
@@ -204,7 +195,7 @@ class WilyFinalBossPhase2OrbsTest : DescribeSpec({
             rig = orbRig()
             rig.toPhase2()
             rig.landPlayers()
-            rig.standMegamanAt(8f)
+            rig.standMegaman(8f)
             val tracked = ArrayList<TrackedOrb>()
             rig.trackOrbs(
                 tracked = tracked,
@@ -215,13 +206,14 @@ class WilyFinalBossPhase2OrbsTest : DescribeSpec({
             rig.boss.frozen = true
             rig.boss.frozen shouldBe true
             val volley = volleys(tracked).first { volley -> volley.all { it.stage == OrbStage.PAUSED } }
-            // The freeze lasts about the pause, so a pause on the capsule's clock would not end in this window
-            rig.trackOrbs(
-                tracked = tracked,
-                maxSeconds = Phase2ConstVals.ORB_PAUSE_DURATION + 0.1f
-            ) {
-                volley.all { it.stage == OrbStage.LAUNCHED }
-            } shouldBe true
+            withClue("a pause on the frozen capsule's clock would not end in this window") {
+                rig.trackOrbs(
+                    tracked = tracked,
+                    maxSeconds = Phase2ConstVals.ORB_PAUSE_DURATION + 0.1f
+                ) {
+                    volley.all { it.stage == OrbStage.LAUNCHED }
+                } shouldBe true
+            }
         }
 
         for (stage in listOf(OrbStage.FLYING, OrbStage.PAUSED)) {
@@ -229,7 +221,7 @@ class WilyFinalBossPhase2OrbsTest : DescribeSpec({
                 rig = orbRig()
                 rig.toPhase2()
                 rig.landPlayers()
-                rig.standMegamanAt(8f)
+                rig.standMegaman(8f)
                 val tracked = ArrayList<TrackedOrb>()
                 rig.trackOrbs(
                     tracked = tracked,

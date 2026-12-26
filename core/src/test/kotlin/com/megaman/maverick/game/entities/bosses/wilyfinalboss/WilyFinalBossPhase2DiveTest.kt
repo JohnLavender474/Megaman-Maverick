@@ -2,10 +2,6 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.math.Vector2
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase2ConstVals
-import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacle
-import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleJoint
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.setBodySense
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
@@ -19,23 +15,6 @@ import kotlin.math.sqrt
 
 /** The floor top of the rig's room (tiles). */
 private const val FLOOR_Y = 1f
-
-private fun WilyFinalBossRig.standMegaman(x: Float) {
-    val body = players[0].body
-    body.setX(x * T - body.getWidth() / 2f)
-    body.setY(FLOOR_Y * T)
-    body.setBodySense(
-        bodySense = BodySense.FEET_ON_GROUND,
-        value = true
-    )
-}
-
-private fun WilyFinalBossRig.hullCenter() = boss.body.getCenter(Vector2()).scl(1f / T)
-
-private fun tipOf(claw: WilyCapsuleTentacle) = claw.getTarget(Vector2())!!.scl(1f / T)
-
-private fun WilyFinalBossRig.jointsOf(claw: WilyCapsuleTentacle): List<WilyCapsuleTentacleJoint> =
-    clawHitParts().filter { it is WilyCapsuleTentacleJoint && it.owner === claw }.map { it as WilyCapsuleTentacleJoint }
 
 /** How far (tiles) [point] is from the line through [from] and [to]. */
 private fun lineDistance(point: Vector2, from: Vector2, to: Vector2): Float {
@@ -73,7 +52,7 @@ private fun recordDives(rig: WilyFinalBossRig, megamanX: Float, dives: Int): Lis
                 current = it
                 records.add(it)
             }
-            val hull = rig.hullCenter()
+            val hull = rig.hull()
             val hullStill = hull.dst(record.lastHull) < 0.001f
             record.lastHull.set(hull)
             if (hull.y < record.lowestHullY - 0.001f) {

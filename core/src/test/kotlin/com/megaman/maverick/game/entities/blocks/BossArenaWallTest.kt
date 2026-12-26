@@ -163,19 +163,16 @@ class BossArenaWallTest : DescribeSpec({
             val top = room.num("y")
             val bottom = top + room.num("height")
 
-            // a wall crosses one side edge of the room over at least half its height; the floor is wide and low
+            fun XmlReader.Element.isUpright() = num("height") > num("width")
+
+            fun XmlReader.Element.coversHalfTheRoomHeight() =
+                minOf(num("y") + num("height"), bottom) - maxOf(num("y"), top) >= (bottom - top) / 2f
+
+            fun XmlReader.Element.crossesASideOfTheRoom() =
+                (num("x")..num("x") + num("width")).let { left in it || right in it }
+
             val walls = groups.single { it.getAttribute("name") == "blocks" }.getChildrenByName("object")
-                .filter { it.num("height") > it.num("width") }
-                .filter { wall ->
-                    val y0 = maxOf(wall.num("y"), top)
-                    val y1 = minOf(wall.num("y") + wall.num("height"), bottom)
-                    y1 - y0 >= (bottom - top) / 2f
-                }
-                .filter { wall ->
-                    val x0 = wall.num("x")
-                    val x1 = x0 + wall.num("width")
-                    left in x0..x1 || right in x0..x1
-                }
+                .filter { it.isUpright() && it.coversHalfTheRoomHeight() && it.crossesASideOfTheRoom() }
 
             walls shouldHaveSize 2
             walls.forEach { wall ->

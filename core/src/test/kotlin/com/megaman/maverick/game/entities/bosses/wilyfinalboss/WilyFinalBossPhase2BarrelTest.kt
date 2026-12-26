@@ -27,10 +27,6 @@ import io.kotest.matchers.shouldNotBe
 import io.mockk.every
 import io.mockk.mockk
 
-/** A frame point on the middle of the left barrel, and its mirror on the right barrel. */
-private val LEFT_BARREL_POINT = 24 to 66
-private val RIGHT_BARREL_POINT = 104 to 66
-
 /** The row of Dr. Wily's head, from the left barrel's outer edge in to the enclosure's left post. */
 private const val LANE_Y = 66
 private const val LANE_FROM_X = 12
@@ -41,9 +37,11 @@ private object BreakReaction {
     const val SCARED = WilyFinalBoss.Phase2ConstVals.BREAK_REACTION_SCARED_DURATION
 }
 
-/** The health that a hit takes off a barrel: a full charged shot, an axe and a moon scythe are heavy. */
-private const val SHOT_COST = 5
+/** The health that a full charged shot, an axe or a moon scythe takes off a barrel. */
 private const val HEAVY_SHOT_COST = 6
+
+/** The barrels break this long (seconds) before the volley of whole barrels is due: before its charge-up starts. */
+private const val BREAK_LEAD = 5f
 
 class WilyFinalBossPhase2BarrelTest : DescribeSpec({
 
@@ -51,10 +49,10 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
 
     afterEach { rig.dispose() }
 
-    fun startPhase2(hardMode: Boolean = false, stepsCannonOrbs: Boolean = false) {
+    fun startPhase2(hardMode: Boolean = false) {
         rig = WilyFinalBossRig(
             hardMode = hardMode,
-            stepsCannonOrbs = stepsCannonOrbs
+            stepsCannonOrbs = true
         )
         rig.toPhase2()
         rig.landPlayers()
@@ -63,28 +61,6 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
 
     fun barrel(right: Boolean) = rig.barrels().single { !it.isBottomBarrel && it.isRightBarrel == right }
 
-    fun point(barrel: WilyCapsuleBarrel) = if (barrel.isRightBarrel) RIGHT_BARREL_POINT else LEFT_BARREL_POINT
-
-    /** One buster shot at the middle of [barrel], after its hit pause: it must touch one of the barrel's shields. */
-    fun shoot(barrel: WilyCapsuleBarrel) {
-        val bullet = rig.bulletAt(point(barrel))
-        val shield = fixturesOf(
-            entity = barrel,
-            type = FixtureType.SHIELD
-        ).firstOrNull {
-            it.getShape().overlaps(bulletFixture(
-                bullet = bullet,
-                type = FixtureType.PROJECTILE
-            ).getShape())
-        }
-        withClue("the shot touches a shield of the barrel") { (shield != null) shouldBe true }
-        barrel.endHitPause()
-        rig.hitWith(
-            bullet = bullet,
-            fixture = shield!!
-        )
-    }
-
     /** Tells the barrel that [shot] touches one of its shields, without the shot's own bounce. */
     fun hit(barrel: WilyCapsuleBarrel, shot: IProjectileEntity) =
         fixturesOf(
@@ -92,18 +68,7 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
             type = FixtureType.SHIELD
         ).first().receiver(Receivers.HIT_BY_PROJECTILE)!!.invoke(shot)
 
-    fun breakBarrel(barrel: WilyCapsuleBarrel) {
-        while (!barrel.broken) shoot(barrel)
-    }
-
-    fun breakReacting(): Boolean {
-        val field = WilyFinalBoss::class.java.getDeclaredField("phase2Handler")
-        field.isAccessible = true
-        val handler = field.get(rig.boss)
-        val method = handler.javaClass.getDeclaredMethod("breakReacting")
-        method.isAccessible = true
-        return method.invoke(handler) as Boolean
-    }
+    fun breakReacting() = rig.animKey == "phase_2/scared" || rig.animKey == "phase_2/angry"
 
     fun bossCenter() = rig.boss.body.getCenter(Vector2())
 
@@ -112,7 +77,7 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
             startPhase2()
             val barrel = barrel(right = false)
             val bossHealth = rig.boss.getCurrentHealth()
-            val bullet = rig.bulletAt(LEFT_BARREL_POINT)
+            val bullet = rig.bulletAt(barrelPoint(WilyCapsuleBarrelMount.LEFT))
             withClue("no damageable shape") {
                 rig.touched(
                     bullet = bullet,
@@ -132,7 +97,7 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
                 bullet.existenceState shouldBe EntityExistenceState.LIVE
                 bullet.body.physics.velocity.x shouldBeLessThan 0f
             }
-            barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH - SHOT_COST
+            barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH - BUSTER_SHOT_COST
             rig.boss.getCurrentHealth() shouldBe bossHealth
         }
 
@@ -144,21 +109,21 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
                 type = FixtureType.SHIELD
             )
             shields.size shouldBeGreaterThan 1
-            val bullet = rig.bulletAt(LEFT_BARREL_POINT)
+            val bullet = rig.bulletAt(barrelPoint(WilyCapsuleBarrelMount.LEFT))
             shields.forEach { it.receiver(Receivers.HIT_BY_PROJECTILE)!!.invoke(bullet) }
-            barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH - SHOT_COST
+            barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH - BUSTER_SHOT_COST
             rig.ticks(WilyCapsuleBarrel.HIT_PAUSE_DURATION - 0.1f)
             hit(
                 barrel = barrel,
                 shot = bullet
             )
-            barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH - SHOT_COST
+            barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH - BUSTER_SHOT_COST
             rig.ticks(0.2f)
             hit(
                 barrel = barrel,
                 shot = bullet
             )
-            barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH - 2 * SHOT_COST
+            barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH - 2 * BUSTER_SHOT_COST
         }
 
         it("loses 6 health to a full charged shot, an axe and a moon scythe, and 5 to a half charged shot") {
@@ -171,30 +136,33 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
             val scythe = mockk<MoonScythe> { every { owner } returns player }
             val costs = listOf(
                 full to HEAVY_SHOT_COST,
-                half to SHOT_COST,
+                half to BUSTER_SHOT_COST,
                 axe to HEAVY_SHOT_COST,
                 scythe to HEAVY_SHOT_COST
             )
             for ((shot, cost) in costs) {
                 val before = barrel.health
-                barrel.endHitPause()
                 hit(
                     barrel = barrel,
                     shot = shot
                 )
                 before - barrel.health shouldBe cost
+                rig.passHitPause()
             }
         }
 
         for (hardMode in listOf(false, true)) {
-            val shots = WilyCapsuleBarrel.MAX_HEALTH / SHOT_COST
+            val shots = WilyCapsuleBarrel.MAX_HEALTH / BUSTER_SHOT_COST
             it("breaks on the ${shots}th buster shot and costs the boss no health (hard=$hardMode)") {
                 startPhase2(hardMode = hardMode)
                 val barrel = barrel(right = true)
                 val bossHealth = rig.boss.getCurrentHealth()
-                repeat(shots - 1) { shoot(barrel) }
+                repeat(shots - 1) {
+                    rig.shootBarrel(barrel)
+                    rig.passHitPause()
+                }
                 withClue("whole after ${shots - 1} shots") { barrel.broken shouldBe false }
-                shoot(barrel)
+                rig.shootBarrel(barrel)
                 barrel.broken shouldBe true
                 rig.boss.getCurrentHealth() shouldBe bossHealth
                 withClue("the stub stays") { barrel.existenceState.liveNow shouldBe true }
@@ -210,11 +178,11 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
             val barrel = barrel(right = false)
             withClue("the whole barrel blocks the row") {
                 rig.touched(
-                    bullet = rig.bulletAt(LEFT_BARREL_POINT),
+                    bullet = rig.bulletAt(barrelPoint(WilyCapsuleBarrelMount.LEFT)),
                     type = FixtureType.SHIELD
                 ).shouldNotBeEmpty()
             }
-            breakBarrel(barrel)
+            rig.breakBarrels(barrel)
             for (x in LANE_FROM_X..LANE_TO_X step 2) withClue("broken barrel, x $x") {
                 rig.touched(
                     bullet = rig.bulletAt(x to LANE_Y),
@@ -248,11 +216,11 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
 
         it("makes Dr. Wily scared, then angry, for the break reaction, with the capsule, claws and clock held") {
             startPhase2()
-            rig.ticks(1f)
+            rig.wearBarrels(barrel(right = false))
             val center = bossCenter()
             val state = rig.phase2State
             val clock = rig.cannonTimeRatio
-            breakBarrel(barrel(right = false))
+            rig.breakBarrels(barrel(right = false))
             rig.tick()
             rig.animKey shouldBe "phase_2/scared"
             rig.ticks(BreakReaction.SCARED - 0.1f)
@@ -279,10 +247,13 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
 
         it("restarts the reaction on a second break") {
             startPhase2()
-            rig.ticks(1f)
-            breakBarrel(barrel(right = false))
+            rig.wearBarrels(
+                barrel(right = false),
+                barrel(right = true)
+            )
+            rig.breakBarrels(barrel(right = false))
             rig.ticks(BreakReaction.DURATION - 0.2f)
-            breakBarrel(barrel(right = true))
+            rig.breakBarrels(barrel(right = true))
             rig.tick()
             rig.animKey shouldBe "phase_2/scared"
             rig.ticks(BreakReaction.DURATION - 0.2f)
@@ -291,21 +262,28 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
 
         it("gives way to a freeze, and a frozen boss does not react") {
             startPhase2()
-            rig.ticks(1f)
-            breakBarrel(barrel(right = false))
+            rig.wearBarrels(
+                barrel(right = false),
+                barrel(right = true)
+            )
+            rig.breakBarrels(barrel(right = false))
             rig.tick()
             breakReacting() shouldBe true
             rig.boss.frozen = true
             rig.tick()
             breakReacting() shouldBe false
             rig.animKey shouldBe "phase_2/frozen"
-            breakBarrel(barrel(right = true))
+            rig.breakBarrels(barrel(right = true))
             rig.tick()
-            breakReacting() shouldBe false
+            rig.animKey shouldBe "phase_2/frozen"
+            rig.boss.frozen = false
+            rig.tick()
+            withClue("no reaction after the thaw") { breakReacting() shouldBe false }
         }
 
         it("lets an orb that is out fly on through the reaction") {
-            startPhase2(stepsCannonOrbs = true)
+            startPhase2()
+            rig.wearBarrels(barrel(right = false))
             rig.ticksUntil(60f) {
                 rig.spawned.any {
                     it is WilyCapsuleOrb && it.existenceState.liveNow &&
@@ -318,7 +296,7 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
             } as WilyCapsuleOrb
             val orbCenter = orb.body.getCenter(Vector2())
             val center = bossCenter()
-            breakBarrel(barrel(right = false))
+            rig.breakBarrels(barrel(right = false))
             rig.ticks(0.1f)
             breakReacting() shouldBe true
             bossCenter() shouldBe center
@@ -327,7 +305,7 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
 
         it("fires a volley from the right hole only when the left barrel is broken") {
             startPhase2()
-            breakBarrel(barrel(right = false))
+            rig.breakBarrels(barrel(right = false))
             val logged = rig.spawnLog.size
             rig.ticksUntil(60f) { (logged until rig.spawnLog.size).any { rig.spawnLog[it] is WilyCapsuleOrb } } shouldBe true
             rig.tick()
@@ -336,19 +314,40 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
             orbs.single().body.getCenter(Vector2()).x shouldBeGreaterThan rig.boss.body.getCenter(Vector2()).x
         }
 
-        it("fires no volley while both barrels are broken") {
-            startPhase2()
-            breakBarrel(barrel(right = false))
-            breakBarrel(barrel(right = true))
+        it("fires no volley while both barrels are broken: a volley that whole barrels fire in that time does not come") {
+            fun start(): Array<WilyCapsuleBarrel> {
+                rig = WilyFinalBossRig(
+                    hardMode = false,
+                    stepsCannonOrbs = true
+                )
+                rig.toPhase2()
+                rig.landPlayers()
+                rig.tick()
+                val barrels = rig.barrels().toTypedArray()
+                rig.wearBarrels(*barrels)
+                return barrels
+            }
+
+            start()
             val logged = rig.spawnLog.size
-            rig.ticks(WilyCapsuleBarrel.BROKEN_DURATION - 1f)
-            rig.barrels().all { it.broken } shouldBe true
-            (logged until rig.spawnLog.size).map { rig.spawnLog[it] }.filterIsInstance<WilyCapsuleOrb>().shouldBeEmpty()
+            fun volleySpawned() = (logged until rig.spawnLog.size).any { rig.spawnLog[it] is WilyCapsuleOrb }
+            val startTick = rig.tickIndex
+            withClue("whole barrels fire") { rig.ticksUntil(60f) { volleySpawned() } shouldBe true }
+            val volleyAt = (rig.tickIndex - startTick) * STEP
+            rig.dispose()
+
+            val barrels = start()
+            rig.ticks(volleyAt - BREAK_LEAD)
+            withClue("no volley before the break") { volleySpawned() shouldBe false }
+            rig.breakBarrels(*barrels)
+            rig.ticks(WilyCapsuleBarrel.BROKEN_DURATION - 2f * STEP)
+            barrels.all { it.broken } shouldBe true
+            volleySpawned() shouldBe false
         }
 
         it("comes back whole after a level reset and a new phase 2") {
             startPhase2()
-            breakBarrel(barrel(right = false))
+            rig.breakBarrels(barrel(right = false))
             rig.levelReset()
             withClue("the reset removes the barrels") { rig.barrels().shouldBeEmpty() }
             rig.respawnBoss()
@@ -371,7 +370,7 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
             it("comes back whole after it was broken for ${duration.toInt()} s, not while a player is in its place (hard=$hardMode)") {
                 startPhase2(hardMode = hardMode)
                 val barrel = barrel(right = false)
-                breakBarrel(barrel)
+                rig.breakBarrels(barrel)
                 rig.ticks(duration)
                 barrel.broken shouldBe true
                 rig.ticksUntil(30f) {
@@ -393,18 +392,18 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
 
         it("takes hits in the stand-up of phase 3, and keeps only those: the damage of phase 2 is mended") {
             startPhase2()
-            breakBarrel(barrel(right = false))
-            shoot(barrel(right = true))
+            rig.breakBarrels(barrel(right = false))
+            rig.shootBarrel(barrel(right = true))
             rig.killPhase()
             rig.tick()
             withClue("the capsule shows phase 3 art") { rig.animKey!!.startsWith("phase_3/") shouldBe true }
             rig.ticks(1f)
             barrel(right = false).broken shouldBe true
-            shoot(barrel(right = true))
-            barrel(right = true).health shouldBe WilyCapsuleBarrel.MAX_HEALTH - 2 * SHOT_COST
+            rig.shootBarrel(barrel(right = true))
+            barrel(right = true).health shouldBe WilyCapsuleBarrel.MAX_HEALTH - 2 * BUSTER_SHOT_COST
             check(rig.untilPhaseStarts(maxSeconds = 40f)) { "phase 3 did not start" }
             barrel(right = false).health shouldBe WilyCapsuleBarrel.MAX_HEALTH
-            barrel(right = true).health shouldBe WilyCapsuleBarrel.MAX_HEALTH - SHOT_COST
+            barrel(right = true).health shouldBe WilyCapsuleBarrel.MAX_HEALTH - BUSTER_SHOT_COST
         }
     }
 })

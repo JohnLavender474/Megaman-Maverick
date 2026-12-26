@@ -4,8 +4,6 @@ import com.badlogic.gdx.math.Vector2
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase2ConstVals
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacle
 import com.megaman.maverick.game.entities.special.WavyTentacleOfJoints.TentacleState
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.setBodySense
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
@@ -15,17 +13,6 @@ import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 import kotlin.math.abs
-
-/** Puts Mega Man's feet at [feetY] (tiles), his center at [x] (tiles), standing. */
-private fun WilyFinalBossRig.standMegaman(x: Float, feetY: Float) {
-    val body = players[0].body
-    body.setX(x * T - body.getWidth() / 2f)
-    body.setY(feetY * T)
-    body.setBodySense(
-        bodySense = BodySense.FEET_ON_GROUND,
-        value = true
-    )
-}
 
 /**
  * One lash of the claw that stuck in the floor: the farthest sweep at the stab height, the frames at that height, the
@@ -54,7 +41,7 @@ private const val LASH_BAND = 1f
 private const val SHIN_BAND = 1.5f
 
 /**
- * The rise counts once the tip has swept this far (tiles) from the stab at its height: the snake's windup backs up high
+ * The rise counts once the tip has tipSwept this far (tiles) from the stab at its height: the snake's windup backs up high
  * over the stab, near Mega Man, before the sweep, and is not the rise.
  */
 private const val SWEPT_DISTANCE = 1f
@@ -66,7 +53,7 @@ private const val SWEPT_DISTANCE = 1f
 private fun recordLash(rig: WilyFinalBossRig): LashRecord {
     rig.standMegaman(
         x = LASH_MEGAMAN_X,
-        feetY = 1f
+        feet = 1f
     )
     var claw: WilyCapsuleTentacle? = null
     rig.ticksUntil(120f) {
@@ -78,7 +65,7 @@ private fun recordLash(rig: WilyFinalBossRig): LashRecord {
     var lowestTip = Float.MAX_VALUE
     val tips = ArrayList<Vector2>()
     var nearestRise = Float.MAX_VALUE
-    var swept = false
+    var tipSwept = false
     var farthestSweep = 0f
     var lowFrames = 0
     var finalRise = 0f
@@ -87,9 +74,9 @@ private fun recordLash(rig: WilyFinalBossRig): LashRecord {
         val tip = claw!!.getTarget(Vector2())!!.scl(1f / T)
         lowestTip = minOf(lowestTip, tip.y)
         tips.add(tip)
-        if (swept && tip.y > stab.y + LASH_BAND) nearestRise = minOf(nearestRise, abs(tip.x - LASH_MEGAMAN_X))
+        if (tipSwept && tip.y > stab.y + LASH_BAND) nearestRise = minOf(nearestRise, abs(tip.x - LASH_MEGAMAN_X))
         if (abs(tip.y - stab.y) < LASH_BAND) {
-            if (abs(tip.x - stab.x) > SWEPT_DISTANCE) swept = true
+            if (abs(tip.x - stab.x) > SWEPT_DISTANCE) tipSwept = true
             lowFrames++
             farthestSweep = maxOf(farthestSweep, abs(tip.x - stab.x))
         }
@@ -185,7 +172,7 @@ class WilyFinalBossPhase2WhipTest : DescribeSpec({
             rig.landPlayers()
             rig.standMegaman(
                 x = 3f,
-                feetY = 1f
+                feet = 1f
             )
             var claw: WilyCapsuleTentacle? = null
             rig.ticksUntil(120f) {

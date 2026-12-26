@@ -15,6 +15,9 @@ import java.io.File
 
 private const val MAP = "../assets/tiled_maps/tmx/WilyStage3_v4.tmx"
 
+/** The property of a trigger that lists its own events. */
+private const val FIRES_ONLY_AT_ITS_OWN_EVENTS = "events"
+
 class WilyStage3BackgroundTriggersTest : DescribeSpec({
 
     describe("the background triggers of Wily stage 3") {
@@ -28,8 +31,7 @@ class WilyStage3BackgroundTriggersTest : DescribeSpec({
                     obj.getAttribute("id") to obj.getChildByName("properties").getChildrenByName("property")
                         .associate { it.getAttribute("name") to it.getAttribute("value") }
                 }
-                // a trigger with its own events list fires at that moment only
-                .filter { (_, properties) -> "events" !in properties }
+                .filter { (_, properties) -> FIRES_ONLY_AT_ITS_OWN_EVENTS !in properties }
 
             triggers.shouldNotBeEmpty()
 

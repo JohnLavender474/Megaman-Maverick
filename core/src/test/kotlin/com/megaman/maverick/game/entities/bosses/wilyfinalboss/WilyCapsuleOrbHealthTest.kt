@@ -1,10 +1,13 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.math.Vector2
-import com.megaman.maverick.game.ConstVals
+import com.maverick.game.engine.common.objects.pairTo
+import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.damage.IDamagerEntity
-import com.maverick.game.engine.entities.EntityExistenceState
+import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.ConstVals
+import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.projectiles.Axe
 import com.megaman.maverick.game.entities.projectiles.ChargedShot
@@ -26,16 +29,13 @@ class WilyCapsuleOrbHealthTest : DescribeSpec({
 
     afterEach { rig.dispose() }
 
-    fun liveOrbs(): List<WilyCapsuleOrb> =
-        rig.spawned.filterIsInstance<WilyCapsuleOrb>().filter { it.existenceState.liveNow }
-
     /** Phase 2 with the orbs stepped, run until a volley is out; returns its orbs. */
     fun volley(): List<WilyCapsuleOrb> {
         rig = WilyFinalBossRig(stepsCannonOrbs = true)
         rig.toPhase2()
         rig.landPlayers()
-        rig.ticksUntil(60f) { liveOrbs().size == 2 } shouldBe true
-        return liveOrbs()
+        rig.ticksUntil(60f) { rig.liveOrbs().size == 2 } shouldBe true
+        return rig.liveOrbs()
     }
 
     fun <T : AbstractProjectile> owned(projectile: T) = projectile.also {
@@ -48,11 +48,16 @@ class WilyCapsuleOrbHealthTest : DescribeSpec({
         trajectory = Vector2()
     )
 
-    /** A charged shot of the player; its charge is set at its spawn only, so here by reflection. */
-    fun chargedShot(full: Boolean) = owned(ChargedShot(rig.services)).also {
-        val field = ChargedShot::class.java.getDeclaredField("fullyCharged")
-        field.isAccessible = true
-        field.setBoolean(it, full)
+    fun chargedShot(full: Boolean) = MegaEntityFactory.fetch(ChargedShot::class)!!.also {
+        it.spawn(
+            props(
+                ConstKeys.OWNER pairTo rig.players[0],
+                ConstKeys.POSITION pairTo Vector2(),
+                ConstKeys.TRAJECTORY pairTo Vector2(),
+                ConstKeys.BOOLEAN pairTo full
+            )
+        )
+        rig.processSpawns()
     }
 
     fun gem() = PreciousGem(rig.services).also {
@@ -133,7 +138,6 @@ class WilyCapsuleOrbHealthTest : DescribeSpec({
         it("counts a piercing shot once while it touches, and a new one again") {
             val orb = volley().first()
             val shot = chargedShot(full = false)
-            shot.existenceState = EntityExistenceState.LIVE
             hit(
                 orb = orb,
                 damager = shot

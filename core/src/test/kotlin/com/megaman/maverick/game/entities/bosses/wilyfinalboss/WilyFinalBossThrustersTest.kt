@@ -87,13 +87,18 @@ private class ThrusterRead(
         get() = kotlin.math.sqrt(velocityX * velocityX + velocityY * velocityY)
 }
 
-private fun Float.isWholeNesPx() = abs(this / NES - Math.round(this / NES)) < 0.001f
-
 /** Expected flame offset from the ship sprite's corner, from an anchor and pivot in art px (y down). */
 private fun expectedX(anchorX: Int, pivotCol: Int) = (anchorX - pivotCol) * NES
 
 private fun expectedY(anchorY: Int, pivotRow: Int, frameHeight: Int) =
     WilyShipThrusters.ART_FRAME_PX * NES - (anchorY - pivotRow + frameHeight) * NES
+
+/** The fixtures of phase 2 and of the swoop, which have no head circle: NaN fails any head check. */
+private fun fixturesWithNoHead(boxes: List<String>) = FixturesRead(
+    boxes = boxes,
+    headRadius = Float.NaN,
+    headOffsetX = Float.NaN
+)
 
 class WilyFinalBossThrustersTest : DescribeSpec({
 
@@ -127,13 +132,8 @@ class WilyFinalBossThrustersTest : DescribeSpec({
                 else -> "${fixture.getType()} $shape"
             }
         }.sorted()
-        // Phase 2 and the swoop have no head circle: NaN, which fails any head check
         val head = active.singleOrNull { it.getType() == FixtureType.DAMAGEABLE }?.getShape() as? GameCircle
-            ?: return FixturesRead(
-                boxes = boxes,
-                headRadius = Float.NaN,
-                headOffsetX = Float.NaN
-            )
+            ?: return fixturesWithNoHead(boxes)
         return FixturesRead(
             boxes = boxes,
             headRadius = head.getRadius() / T,
@@ -278,8 +278,6 @@ class WilyFinalBossThrustersTest : DescribeSpec({
             }
         }
 
-        // A frame runs the body's pre-process (the fixtures) before the boss's update (the state, the pose), so the
-        // fixtures of a tick follow the pose drawn on the tick before; the first tick follows the hidden delay.
         for (i in 1 until ticks.size) {
             val read = ticks[i]
             val drawnBefore = ticks[i - 1]

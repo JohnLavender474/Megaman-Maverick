@@ -20,6 +20,7 @@ import kotlin.math.abs
 private const val ROOM_X = 3f
 private const val ROOM_Y = 5f
 private const val MIN_FLIGHT = 6f
+private const val PLATFORM_FEET = 7f
 private val ROOM = GameRectangle(
     x = ROOM_X * T,
     y = ROOM_Y * T,
@@ -79,7 +80,7 @@ private val PLACES = (3..16).map {
         feet = 2f
     )
 } +
-    (6..22).map { 0.75f to it / 2f } + (3..9).map { it / 2f to 7f }
+    (6..22).map { 0.75f to it / 2f } + (3..9).map { it / 2f to PLATFORM_FEET }
 
 /** Places of the hull, from the starts and from the ends of a chain of snaps, both sides. */
 private fun hulls(bottomBarrel: Boolean): List<Vector2> {
@@ -166,6 +167,7 @@ class WilyCapsuleSlingshotTest : DescribeSpec({
     }
 
     it("strains, flies and bounces on one straight line through the hull's place to the claw, inside the room") {
+        var checked = 0
         for (hull in hulls(false)) for ((x, feet) in PLACES) {
             val slingshot = aimed(
                 x = x,
@@ -173,6 +175,7 @@ class WilyCapsuleSlingshotTest : DescribeSpec({
                 hullX = hull.x,
                 hullY = hull.y
             ) ?: continue
+            checked++
             val plant = inRoom(slingshot.plant)
             val stop = inRoom(slingshot.stop)
             val strain = inRoom(slingshot.strain)
@@ -200,9 +203,11 @@ class WilyCapsuleSlingshotTest : DescribeSpec({
                 }
             }
         }
+        checked shouldBeGreaterThan 1000
     }
 
     it("mirrors every place over the room's middle") {
+        var checked = 0
         for ((x, feet) in PLACES) for (seed in listOf(1L, 1000L, 100000L)) withClue("$x, $feet") {
             val left = aimed(
                 x = x,
@@ -220,11 +225,13 @@ class WilyCapsuleSlingshotTest : DescribeSpec({
             )
             (left == null) shouldBe (right == null)
             if (left == null || right == null) return@withClue
+            checked++
             right.point shouldBe left.point
             right.leftClaw shouldBe !left.leftClaw
             for ((a, b) in listOf(left.plant to right.plant, left.strain to right.strain, left.stop to right.stop))
                 inRoom(b).epsilonEquals(16f - inRoom(a).x, inRoom(a).y, 0.001f) shouldBe true
         }
+        checked shouldBeGreaterThan 2 * PLACES.size
     }
 
     describe("choice") {
@@ -302,8 +309,9 @@ class WilyCapsuleSlingshotTest : DescribeSpec({
 
         it("takes another point after a fake") {
             val random = SeededRandom(4L)
-            // On a platform there can be one fair point only; there the snap goes where the fake pulled.
-            for ((x, feet) in PLACES.filter { it.second != 7f }) for (draw in 1..8) {
+            val placesWithTwoFairPoints = PLACES.filter { it.second != PLATFORM_FEET }
+            var checked = 0
+            for ((x, feet) in placesWithTwoFairPoints) for (draw in 1..8) {
                 val fake = aimed(
                     x = x,
                     feet = feet,
@@ -320,8 +328,10 @@ class WilyCapsuleSlingshotTest : DescribeSpec({
                     random = random,
                     avoid = fake.point
                 ) ?: continue
+                checked++
                 withClue("Mega Man at $x, $feet") { (snap.point == fake.point) shouldBe false }
             }
+            checked shouldBeGreaterThan 4 * placesWithTwoFairPoints.size
         }
 
         it("waits while Mega Man is in the way of every shot, and shoots when it no longer waits") {

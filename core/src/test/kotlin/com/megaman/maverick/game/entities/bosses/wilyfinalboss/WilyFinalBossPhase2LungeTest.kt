@@ -3,8 +3,8 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.contracts.IBodyEntity
-import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase2ConstVals
+import com.megaman.maverick.game.entities.contracts.IOwnable
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.shouldBeGreaterThan
@@ -30,8 +30,6 @@ private fun station(index: Int) = WilyCapsuleStations.position(
 /** Whether a lunge from [station] is never dealt at a Mega Man at ([x], [feet]). */
 private fun tooNear(station: Int, x: Float, feet: Float) = station(station).scl(1f / T)
     .dst(x, feet + STAND_HEIGHT / 2f) < Phase2ConstVals.CHARGE_MIN_START_DISTANCE
-
-private fun WilyFinalBossRig.hull() = boss.body.getCenter(Vector2()).scl(1f / T)
 
 private fun WilyFinalBossRig.tips() = claws().map { it.getTarget(Vector2())!!.scl(1f / T) }
 
@@ -147,6 +145,7 @@ class WilyFinalBossPhase2LungeTest : DescribeSpec({
             val aim = (rig.phase2Field("aim") as Vector2).cpy().scl(1f / T)
             val from = rig.hull()
             val way = aim.cpy().sub(from).nor()
+            rig.chargePhase() shouldBe "REACH"
             while (rig.chargePhase() == "REACH") {
                 rig.hull().dst(from) shouldBeLessThan 0.05f
                 rig.tick()

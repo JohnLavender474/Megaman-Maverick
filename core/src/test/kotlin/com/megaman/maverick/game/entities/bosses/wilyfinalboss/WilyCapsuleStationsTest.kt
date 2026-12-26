@@ -10,6 +10,7 @@ import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.floats.shouldBeGreaterThanOrEqual
+import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.floats.shouldBeLessThanOrEqual
 import io.kotest.matchers.ints.shouldBeInRange
 import io.kotest.matchers.shouldBe
@@ -223,7 +224,13 @@ class WilyCapsuleStationsTest : DescribeSpec({
                     highest = maxOf(highest, x)
                     last = x
                 }
-                withClue("station $station") { (highest - lowest) shouldBeGreaterThan amplitude * 0.9f }
+                withClue("station $station") {
+                    (highest - lowest) shouldBeGreaterThan amplitude * 0.9f
+                    if (inward == 0f) {
+                        lowest shouldBeLessThan 0f
+                        highest shouldBeGreaterThan 0f
+                    }
+                }
             }
         }
 

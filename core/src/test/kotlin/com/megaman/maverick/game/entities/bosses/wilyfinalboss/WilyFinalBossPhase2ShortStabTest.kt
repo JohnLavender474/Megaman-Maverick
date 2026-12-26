@@ -34,12 +34,12 @@ private fun lashesAfterStab(rig: WilyFinalBossRig, side: Float, below: Float): B
         )
         rig.phase2State == "LUNGE" && claw().getTentacleState() == TentacleState.LUNGING
     } shouldBe true
-    var lashed = false
+    var clawLashed = false
     rig.ticksUntil(8f) {
-        if (claw().lashing) lashed = true
+        if (claw().lashing) clawLashed = true
         claw().isIdle()
     } shouldBe true
-    return lashed
+    return clawLashed
 }
 
 class WilyFinalBossPhase2ShortStabTest : DescribeSpec({
@@ -82,13 +82,12 @@ class WilyFinalBossPhase2ShortStabTest : DescribeSpec({
             var wasLunging = false
             var last = claw.getTarget(Vector2())!!
             rig.ticksUntil(90f) {
-                // The slingshot's claw shots are not stabs, and faster (WilyFinalBossPhase2SlingshotTest).
-                val otherMove = rig.phase2State == "SLINGSHOT"
-                val lunging = !otherMove && claw.getTentacleState() == TentacleState.LUNGING
+                val slingshotShoots = rig.phase2State == "SLINGSHOT"
+                val lunging = !slingshotShoots && claw.getTentacleState() == TentacleState.LUNGING
                 if (wasLunging && !lunging) stabs++
                 wasLunging = lunging
                 val tip = claw.getTarget(Vector2())!!
-                if (!lunging && !otherMove) withClue("tip ${tip.x / T}, ${tip.y / T} at ${rig.tickIndex} in ${rig.phase2State}") {
+                if (!lunging && !slingshotShoots) withClue("tip ${tip.x / T}, ${tip.y / T} at ${rig.tickIndex} in ${rig.phase2State}") {
                     tip.dst(last) / T / STEP shouldBeLessThanOrEqual 24f
                 }
                 last = tip

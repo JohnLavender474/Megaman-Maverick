@@ -1,8 +1,8 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.math.Vector2
-import com.megaman.maverick.game.ConstVals
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
+import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleBarrel
 import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb
@@ -42,6 +42,9 @@ private val CONTACT_POINTS = mapOf(
     )
 )
 
+/** The barrels break this long (seconds) before the volley of whole barrels is due: before its charge-up starts. */
+private const val BREAK_LEAD = 5f
+
 class WilyCapsuleBarrelContactTest : DescribeSpec({
 
     lateinit var rig: WilyFinalBossRig
@@ -67,7 +70,7 @@ class WilyCapsuleBarrelContactTest : DescribeSpec({
                     ).shouldNotBeEmpty()
                 }
                 withClue("a player is a target") { barrel.canDamage(rig.players[0]) shouldBe true }
-                rig.breakBarrel(barrel)
+                rig.breakBarrels(barrel)
                 rig.tick()
                 for (point in points.pastStub) withClue("past the stub at $point, no capsule damager") {
                     rig.damagersAt(point).shouldBeEmpty()
@@ -97,7 +100,7 @@ class WilyCapsuleBarrelContactTest : DescribeSpec({
             val barrel = rig.barrel(WilyCapsuleBarrelMount.BOTTOM)
             val bossHealth = rig.boss.getCurrentHealth()
             barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH
-            rig.breakBarrel(barrel)
+            rig.breakBarrels(barrel)
             barrel.broken shouldBe true
             rig.boss.getCurrentHealth() shouldBe bossHealth
         }
@@ -132,8 +135,6 @@ class WilyCapsuleBarrelContactTest : DescribeSpec({
     }
 
     describe("the hard-mode volley") {
-        fun liveOrbs() = rig.spawnLog.filterIsInstance<WilyCapsuleOrb>().filter { it.existenceState.liveNow }.distinct()
-
         for (broken in listOf(
             emptyList(),
             listOf(WilyCapsuleBarrelMount.LEFT, WilyCapsuleBarrelMount.RIGHT),
@@ -148,9 +149,9 @@ class WilyCapsuleBarrelContactTest : DescribeSpec({
                 rig.toPhase2()
                 rig.landPlayers()
                 rig.tick()
-                for (mount in broken) rig.breakBarrel(rig.barrel(mount))
-                rig.ticksUntil(90f) { liveOrbs().isNotEmpty() } shouldBe true
-                val orbs = liveOrbs()
+                rig.breakBarrels(*broken.map { rig.barrel(it) }.toTypedArray())
+                rig.ticksUntil(90f) { rig.liveOrbs().isNotEmpty() } shouldBe true
+                val orbs = rig.liveOrbs()
                 orbs shouldHaveSize count
                 val center = rig.boss.body.getCenter(Vector2())
                 val below = orbs.count { it.body.getCenter(Vector2()).y < center.y - 2f * ConstVals.PPM }
@@ -158,19 +159,35 @@ class WilyCapsuleBarrelContactTest : DescribeSpec({
             }
         }
 
-        it("flies none while all three barrels are broken") {
-            rig = WilyFinalBossRig(
-                hardMode = true,
-                stepsCannonOrbs = true
-            )
-            rig.toPhase2()
-            rig.landPlayers()
-            rig.tick()
-            for (barrel in rig.barrels()) rig.breakBarrel(barrel)
-            rig.ticksUntil(60f) {
-                liveOrbs().isNotEmpty() || rig.barrels().none { it.broken }
-            } shouldBe true
-            liveOrbs() shouldHaveSize 0
+        it("flies none while all three barrels are broken: a volley that whole barrels fire in that time does not come") {
+            fun start(): Array<WilyCapsuleBarrel> {
+                rig = WilyFinalBossRig(
+                    hardMode = true,
+                    stepsCannonOrbs = true
+                )
+                rig.toPhase2()
+                rig.landPlayers()
+                rig.tick()
+                val barrels = rig.barrels().toTypedArray()
+                rig.wearBarrels(*barrels)
+                return barrels
+            }
+
+            start()
+            val logged = rig.spawnLog.size
+            fun volleySpawned() = (logged until rig.spawnLog.size).any { rig.spawnLog[it] is WilyCapsuleOrb }
+            val startTick = rig.tickIndex
+            withClue("whole barrels fire") { rig.ticksUntil(60f) { volleySpawned() } shouldBe true }
+            val volleyAt = (rig.tickIndex - startTick) * STEP
+            rig.dispose()
+
+            val barrels = start()
+            rig.ticks(volleyAt - BREAK_LEAD)
+            withClue("no volley before the break") { volleySpawned() shouldBe false }
+            rig.breakBarrels(*barrels)
+            rig.ticks(WilyCapsuleBarrel.BROKEN_DURATION_HARD - 2f * STEP)
+            barrels.all { it.broken } shouldBe true
+            volleySpawned() shouldBe false
         }
     }
 
@@ -180,7 +197,7 @@ class WilyCapsuleBarrelContactTest : DescribeSpec({
             rig.toPhase2()
             rig.landPlayers()
             rig.tick()
-            if (breakLeft) rig.breakBarrel(rig.barrel(WilyCapsuleBarrelMount.LEFT))
+            if (breakLeft) rig.breakBarrels(rig.barrel(WilyCapsuleBarrelMount.LEFT))
             rig.killPhase()
             check(rig.untilPhaseStarts(maxSeconds = 40f)) { "phase 3 did not start" }
             rig.landPlayers()
@@ -202,7 +219,7 @@ class WilyCapsuleBarrelContactTest : DescribeSpec({
                     entity = barrel
                 ).shouldNotBeEmpty()
             }
-            rig.breakBarrel(barrel)
+            rig.breakBarrels(barrel)
             rig.tick()
             fixturesOf(
                 entity = barrel,

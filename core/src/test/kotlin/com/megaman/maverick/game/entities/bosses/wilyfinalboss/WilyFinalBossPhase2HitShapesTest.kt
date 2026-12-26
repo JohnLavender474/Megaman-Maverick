@@ -1,9 +1,7 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.math.Vector2
-import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.entities.EntityExistenceState
-import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.world.body.FixtureType
@@ -35,6 +33,10 @@ private val SKIRT_POINTS = listOf(64 to 91, 46 to 95, 82 to 95, 64 to 99, 50 to 
 
 /** Frame points outside the enclosure, under the skull: the left and right barrels, the skirt. */
 private val OUTSIDE_POINTS = listOf(24 to 68, 104 to 68, 64 to 99, 46 to 99, 82 to 99)
+
+/** The middle of the drawn flame of each jet, under the skirt: the hull has no damager there. */
+private val LEFT_JET_FLAME = 50 to 113
+private val RIGHT_JET_FLAME = 78 to 113
 
 /** The band around the edge between the skull and the enclosure (frame rows), and its columns. */
 private const val SEAM_TOP = 52f
@@ -210,14 +212,17 @@ class WilyFinalBossPhase2HitShapesTest : DescribeSpec({
 
     it("hurts with its jet flames exactly while they are drawn, and cuts them in a walk and a slingshot") {
         startPhase2()
-        repeat(10) { rig.hitWithBullet() }
-        @Suppress("UNCHECKED_CAST")
-        val flames = rig.phase2Field("jetFlameDamagers") as Array<Fixture>
+        repeat(10) { rig.hitWithBullet() shouldBe true }
+        fun hurtsAtFlame(point: Pair<Int, Int>) = rig.damagersAt(
+            point = point,
+            entity = rig.boss
+        ).isNotEmpty()
         fun drawn() = rig.bossSprite(WilyFinalBoss.CAPSULE_JET_LEFT)?.hidden == false
         val seen = HashSet<Pair<String, Boolean>>()
         var drawnBefore = drawn()
         rig.ticksUntil(150f) {
-            val hurts = flames.any { it.isActive() }
+            val hurts = hurtsAtFlame(LEFT_JET_FLAME)
+            hurtsAtFlame(RIGHT_JET_FLAME) shouldBe hurts
             withClue("${rig.phase2State} at ${rig.tickIndex}") { (hurts == drawn() || hurts == drawnBefore) shouldBe true }
             seen.add(rig.phase2State to hurts)
             drawnBefore = drawn()

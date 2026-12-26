@@ -21,6 +21,9 @@ import io.kotest.matchers.shouldBe
 
 private const val PX = ConstVals.GAME_PX_PER_NES_PX
 
+/** The seconds from the start of the break-up to stages 1 to 4. */
+private val STAGE_TIMES = floatArrayOf(0.4f, 0.9f, 1.55f, 2.25f)
+
 /** A rectangle as whole game px, so that boxes compare exactly. */
 private data class PixelBox(val x: Int, val y: Int, val width: Int, val height: Int)
 
@@ -126,17 +129,20 @@ class WilyFinalBossBreakupTest : DescribeSpec({
     describe("the break-up of the phase 1 ship") {
         it("shows the 4 stages in order, by the timeline") {
             startBreakup()
-            val shownAt = mutableListOf<Int>()
+            val start = rig.tickIndex
+            val shown = mutableListOf<Pair<String?, Int>>()
             var lastKey = rig.animKey
             rig.ticksUntil(3.1f) {
                 if (rig.animKey != lastKey) {
-                    shownAt.add(rig.tickIndex)
                     lastKey = rig.animKey
+                    shown.add(lastKey to rig.tickIndex - start)
                 }
                 false
             }
-            lastKey shouldBe stageKey(4)
-            shownAt.size shouldBe 4
+            shown.map { it.first } shouldBe (1..WilyShipBreakup.LAST_STAGE).map { stageKey(it) }
+            for ((i, time) in STAGE_TIMES.withIndex()) withClue("stage ${i + 1}") {
+                shown[i].second * STEP shouldBe (time plusOrMinus 3 * STEP)
+            }
         }
 
         it("blinks from the last hit as from any hit, and shows without a break after the blink") {

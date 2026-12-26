@@ -34,8 +34,6 @@ private val ROOM = GameRectangle(
     height = 14f * T
 )
 
-private fun ticksOf(seconds: Float) = Math.round(seconds / STEP)
-
 /** One tick of a phase 2 run, read after the tick. */
 private class Phase2Sample(val tick: Int, val state: String, val animKey: String?)
 

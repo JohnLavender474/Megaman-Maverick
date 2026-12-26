@@ -1,9 +1,7 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
-import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase2ConstVals
-import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacle
 import com.megaman.maverick.game.entities.special.WavyTentacleOfJoints.TentacleState
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.setBodySense
@@ -16,14 +14,6 @@ import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.floats.shouldBeLessThanOrEqual
 import io.kotest.matchers.shouldBe
 import kotlin.math.abs
-
-/** The grounds of the real room over its floor (tiles: left, right, top): the two bumps and the wall steps. */
-private val BUMPS_AND_STEPS = arrayOf(
-    floatArrayOf(4f, 6f, 2f),
-    floatArrayOf(10f, 12f, 2f),
-    floatArrayOf(0f, 1f, 3f),
-    floatArrayOf(15f, 16f, 3f)
-)
 
 private val STAB_STATES = setOf("LUNGE", "PIN")
 /** The tip flows out of its bite at the speed of the stab, so it runs on past it by up to this much (tiles). */
@@ -38,14 +28,7 @@ private fun groundTopAt(x: Float) =
 
 private fun lashRig(hardMode: Boolean) = WilyFinalBossRig(
     hardMode = hardMode,
-    editSpawnProps = { props ->
-        BUMPS_AND_STEPS.forEachIndexed { i, ground ->
-            props.put(
-                key = "lazor_ground_${i + 2}",
-                value = RectangleMapObject(ground[0] * T, 0f, (ground[1] - ground[0]) * T, ground[2] * T)
-            )
-        }
-    }
+    editSpawnProps = ::putBumpsAndSteps
 )
 
 /** Puts Mega Man's center at ([x], [centerY]) (tiles) and sets whether he stands. */
@@ -60,8 +43,6 @@ private fun WilyFinalBossRig.putMegaman(x: Float, centerY: Float, grounded: Bool
         value = grounded
     )
 }
-
-private fun tipOf(claw: WilyCapsuleTentacle) = claw.getTarget(Vector2())!!.scl(1f / T)
 
 private class CurlRecord(val stab: Vector2, val leftClaw: Boolean, val lash: List<Vector2>, val after: List<Vector2>)
 

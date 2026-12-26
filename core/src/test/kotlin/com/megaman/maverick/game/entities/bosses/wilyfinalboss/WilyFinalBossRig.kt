@@ -9,9 +9,9 @@ import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.OrderedMap
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.animations.AnimationsComponent
-import com.maverick.game.engine.audio.AudioComponent
 import com.maverick.game.engine.animations.AnimationsSystem
 import com.maverick.game.engine.animations.Animator
+import com.maverick.game.engine.audio.AudioComponent
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
@@ -84,11 +84,17 @@ import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockk
 import java.util.Random
+import kotlin.math.abs
 
 const val T = ConstVals.PPM.toFloat()
 const val STEP = 1f / 60f
 
 private const val CLEAR_EVERY = 30
+
+internal fun Float.isWholeNesPx() =
+    abs(this / ConstVals.GAME_PX_PER_NES_PX - Math.round(this / ConstVals.GAME_PX_PER_NES_PX)) < 0.001f
+
+internal fun roundOf(stage: WilyMechHealthStage) = List(stage.round.size) { stage.round[it] }
 
 /** The orb spots of the maps (`orb_spot_N`), in tiles from the room's bottom left: the body centers. */
 internal val ORB_SPOTS = listOf(Vector2(6.5f, 11.5f), Vector2(9.5f, 11.5f), Vector2(8f, 6f))
@@ -117,7 +123,7 @@ internal class Phase1Change(
     val tick: Int,
     val from: String,
     val to: String,
-    val secondBar: Boolean,
+    val inSecondBar: Boolean,
     val comboAttack: String?,
     val megaSwoopsLeft: Int,
     val megaBombRunsLeft: Int,
@@ -361,6 +367,13 @@ internal class WilyFinalBossRig(
         check(untilPhaseStarts()) { "phase 2 did not start" }
     }
 
+    /** Phase 3 with the players on the ground, one tick into its fight. */
+    fun toPhase3Fight() {
+        toPhase3()
+        landPlayers()
+        tick()
+    }
+
     fun toPhase3() {
         spawnBoss()
         killPhase()
@@ -538,6 +551,16 @@ internal class WilyFinalBossRig(
     fun fists(): List<WilyMechFist> =
         spawned.filter { it.isMechFist() && it.existenceState.liveNow }.distinct().map { it as WilyMechFist }
 
+    /** The block of [fist] while it collides, or null. */
+    fun solidBlockOf(fist: WilyMechFist): Block? = spawned.firstOrNull {
+        it is Block && it.existenceState.liveNow && it.body.physics.collisionOn &&
+            it.getProperty(ConstKeys.OWNER) === fist
+    } as Block?
+
+    /** The live cannon orbs in spawn order. */
+    fun liveOrbs(): List<WilyCapsuleOrb> =
+        spawned.filterIsInstance<WilyCapsuleOrb>().filter { it.existenceState.liveNow }
+
     /** Runs the fist's sprite pre-process and tells whether its sprite of [key] shows. */
     fun fistSpriteShown(fist: WilyMechFist, key: String): Boolean {
         val sprites = fist.getComponent(SpritesComponent::class)!!
@@ -597,27 +620,6 @@ internal class WilyFinalBossRig(
             return method.invoke(handler) as Float
         }
 
-    /**
-     * Lets the phase 2 cannon clock run again: the boss forgets the orbs of its last volley. The rig moves no orbs
-     * unless [stepsCannonOrbs], so orbs that fly out never launch and the clock, which waits for their launch, stalls
-     * after the first volley; a test of the clock calls this first.
-     */
-    fun idlePhase2OrbClock() {
-        val field = WilyFinalBoss::class.java.getDeclaredField("phase2Handler")
-        field.isAccessible = true
-        val handler = field.get(boss)
-        for (name in listOf("leftOrb", "rightOrb")) {
-            val orb = handler.javaClass.getDeclaredField(name)
-            orb.isAccessible = true
-            orb.set(handler, null)
-        }
-        for (name in listOf("leftOrbLaunchIn", "rightOrbLaunchIn")) {
-            val launchIn = handler.javaClass.getDeclaredField(name)
-            launchIn.isAccessible = true
-            launchIn.setFloat(handler, 0f)
-        }
-    }
-
     /** The name of the phase 2 state machine's current state. */
     val phase2State: String
         get() = (stateMachine("PHASE_2").getCurrentElement() as Enum<*>).name
@@ -634,31 +636,6 @@ internal class WilyFinalBossRig(
         val field = phase1Handler().javaClass.getDeclaredField(name)
         field.isAccessible = true
         return field.get(phase1Handler())
-    }
-
-    /** Sets the phase 1 handler's field [name] (private to the boss, so by reflection). */
-    fun setPhase1Field(name: String, value: Any?) {
-        val field = phase1Handler().javaClass.getDeclaredField(name)
-        field.isAccessible = true
-        field.set(phase1Handler(), value)
-    }
-
-    /** The phase 1 handler's `tuned` entry of [values] for the current bar and mode. */
-    fun phase1Tuned(values: FloatArray): Float {
-        val method = phase1Handler().javaClass.getDeclaredMethod("tuned", FloatArray::class.java)
-        method.isAccessible = true
-        return method.invoke(phase1Handler(), values) as Float
-    }
-
-    /** The boss's freeze rule: false while a freeze must not start. */
-    fun bossCanBeFrozen(): Boolean {
-        val handlerField = WilyFinalBoss::class.java.getDeclaredField("freezeHandler")
-        handlerField.isAccessible = true
-        val handler = handlerField.get(boss)
-        val ruleField = handler.javaClass.getDeclaredField("canBeFrozen")
-        ruleField.isAccessible = true
-        @Suppress("UNCHECKED_CAST")
-        return (ruleField.get(handler) as () -> Boolean).invoke()
     }
 
     /** The sounds the boss has requested since its spawn; the rig runs no audio system, so none is drained. */
@@ -719,7 +696,7 @@ internal class WilyFinalBossRig(
                     tick = ticks,
                     from = (previous as Enum<*>).name,
                     to = (current as Enum<*>).name,
-                    secondBar = phase1Field("inSecondBar") as Boolean,
+                    inSecondBar = phase1Field("inSecondBar") as Boolean,
                     comboAttack = (phase1Field("comboAttack") as Enum<*>?)?.name,
                     megaSwoopsLeft = phase1Field("megaSwoopsLeft") as Int,
                     megaBombRunsLeft = phase1Field("megaBombRunsLeft") as Int,
@@ -779,7 +756,7 @@ internal class WilyFinalBossRig(
         for (i in 1..3) keys.add("bomb_pos_$i")
         keys.addAll(
             "lazor_left_bound", "lazor_right_bound", "bomb_start_left", "bomb_start_right", "skull_head_target",
-            "wily_upper_target", "wily_lower_target", "swoop_explosion_bounds"
+            "wily_upper_target", "wily_lower_target"
         )
         keys.forEachIndexed { i, key -> props.put(key, RectangleMapObject((1f + i % 14) * T, (2f + i % 10) * T, T, T)) }
         props.put(

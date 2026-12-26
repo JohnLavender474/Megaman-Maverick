@@ -24,7 +24,6 @@ import io.kotest.matchers.ints.shouldBeInRange
 import io.kotest.matchers.shouldBe
 import io.mockk.every
 import kotlin.math.abs
-import kotlin.math.roundToInt
 
 private const val MIN_FLIGHT = 6f
 private const val START_X = 11.65f
@@ -92,8 +91,6 @@ private fun WilyFinalBossRig.sign(name: String) = phase2Field(name) as WarningSi
 
 private fun WilyFinalBossRig.slingshot() = phase2Field("slingshot") as WilyCapsuleSlingshot
 
-private fun WilyFinalBossRig.hull() = boss.body.getCenter(Vector2()).scl(1f / T)
-
 private fun WilyFinalBossRig.toBeat(beat: String, maxSeconds: Float = 20f) {
     withClue("beat $beat") { ticksUntil(maxSeconds) { beat() == beat } shouldBe true }
 }
@@ -106,11 +103,11 @@ private fun WilyFinalBossRig.toSlingshot() {
 private fun WilyFinalBossRig.recordSnap(): List<AttackFrame> {
     val frames = ArrayList<AttackFrame>()
     var sinceLock = -1f
-    var settled = false
+    var hullSettled = false
     while (true) {
         val beat = if (beat() == "SHOOT" && !shot()) "WARN" else beat()
-        if (settled && beat != "SETTLE") return frames
-        if (beat == "SETTLE") settled = true
+        if (hullSettled && beat != "SETTLE") return frames
+        if (beat == "SETTLE") hullSettled = true
         if (beat == "WARN" && sinceLock < 0f && warned() && !faking()) sinceLock = 0f
         if (sinceLock >= 0f) sinceLock += STEP
         frames.add(AttackFrame(
@@ -165,7 +162,7 @@ private fun WilyFinalBossRig.toStart(right: Boolean, hardMode: Boolean) {
 /** What the boss asked of the audio service for the creak of the strain. */
 private class CreakLog {
     var plays = 0
-    var playing = false
+    var creakPlaying = false
 }
 
 private fun WilyFinalBossRig.logCreak(): CreakLog {
@@ -177,9 +174,9 @@ private fun WilyFinalBossRig.logCreak(): CreakLog {
         )
     } answers {
         log.plays++
-        log.playing = true
+        log.creakPlaying = true
     }
-    every { services.audio.stopSound(SoundAsset.CAPSULE_SLINGSHOT_STRAIN_SOUND) } answers { log.playing = false }
+    every { services.audio.stopSound(SoundAsset.CAPSULE_SLINGSHOT_STRAIN_SOUND) } answers { log.creakPlaying = false }
     return log
 }
 
@@ -193,7 +190,7 @@ class WilyFinalBossPhase2SlingshotTest : DescribeSpec({
 
     afterEach { rig.dispose() }
 
-    fun start(hardMode: Boolean = false) {
+    fun start(hardMode: Boolean = false, wearsLeftBarrel: Boolean = false) {
         random = SteeredRandom(SeededRandom(1L))
         rig = WilyFinalBossRig(
             hardMode = hardMode,
@@ -206,6 +203,7 @@ class WilyFinalBossPhase2SlingshotTest : DescribeSpec({
             x = 3.5f,
             feet = 1f
         )
+        if (wearsLeftBarrel) rig.wearBarrels(rig.barrel(WilyCapsuleBarrelMount.LEFT))
         rig.toSlingshot()
     }
 
@@ -293,7 +291,6 @@ class WilyFinalBossPhase2SlingshotTest : DescribeSpec({
                 ticks.merge(rig.beat(), 1, Int::plus)
                 rig.tick()
             }
-            fun ticksOf(seconds: Float) = (seconds / STEP).roundToInt()
             val shoot = ticksOf(warnDuration(hardMode) + 0.2f)
             ticks["SHOOT"]!! shouldBeInRange shoot..shoot + 3
             ticks["STRAIN"]!! + ticks["COIL"]!! shouldBeInRange ticksOf(0.55f)..ticksOf(0.6f) + 3
@@ -647,25 +644,24 @@ class WilyFinalBossPhase2SlingshotTest : DescribeSpec({
             var strains = 0
             var snaps = 0
             var last = ""
-            var strained = false
+            var hullStrained = false
             while (rig.phase2State == "SLINGSHOT") {
                 val beat = rig.beat()
                 val straining = beat == "STRAIN" || beat == "COIL"
                 if (beat == "STRAIN" && last != "STRAIN") strains++
                 if (beat == "SNAP" && last != "SNAP") snaps++
-                withClue("$beat at ${rig.tickIndex}, faking=${rig.faking()}") {
-                    // The creak follows the beat one tick later.
-                    creak.playing shouldBe strained
+                withClue("$beat at ${rig.tickIndex}, faking=${rig.faking()}, the creak one tick after the beat") {
+                    creak.creakPlaying shouldBe hullStrained
                     rig.snapSounds() shouldBe snaps
                 }
-                strained = straining
+                hullStrained = straining
                 last = beat
                 rig.tick()
             }
             snaps shouldBe if (hardMode) 4 else 3
             strains shouldBe if (hardMode) 5 else 3
             creak.plays shouldBe strains
-            creak.playing shouldBe false
+            creak.creakPlaying shouldBe false
         }
     }
 
@@ -730,9 +726,9 @@ class WilyFinalBossPhase2SlingshotTest : DescribeSpec({
 
         it("holds through a barrel's break reaction in each beat, then goes on, and ends at its station") {
             for (beat in beats) withClue(beat) {
-                start()
+                start(wearsLeftBarrel = true)
                 rig.toBeat(beat)
-                rig.breakBarrel(rig.barrel(WilyCapsuleBarrelMount.LEFT))
+                rig.breakBarrels(rig.barrel(WilyCapsuleBarrelMount.LEFT))
                 val hull = rig.hull()
                 rig.ticks(Phase2ConstVals.BREAK_REACTION_DURATION / 2f)
                 rig.hull().dst(hull) shouldBeLessThan 0.8f
@@ -746,26 +742,26 @@ class WilyFinalBossPhase2SlingshotTest : DescribeSpec({
             val pauses = listOf<Pair<String, (WilyFinalBossRig) -> Unit>>(
                 "gloat" to { it.players[0].startDamage() },
                 "freeze" to { it.boss.frozen = true },
-                "break reaction" to { it.breakBarrel(it.barrel(WilyCapsuleBarrelMount.LEFT)) }
+                "break reaction" to { it.breakBarrels(it.barrel(WilyCapsuleBarrelMount.LEFT)) }
             )
             for ((name, pause) in pauses) it("cuts the creak in a $name in $beat, and creaks again when the strain goes on") {
-                start()
+                start(wearsLeftBarrel = true)
                 val creak = rig.logCreak()
                 rig.toBeat(beat)
                 rig.ticks(2 * STEP)
-                creak.playing shouldBe true
+                creak.creakPlaying shouldBe true
                 pause(rig)
                 rig.ticks(2 * STEP)
-                creak.playing shouldBe false
+                creak.creakPlaying shouldBe false
                 rig.ticks(0.3f)
-                creak.playing shouldBe false
+                creak.creakPlaying shouldBe false
                 rig.beat() shouldBe beat
                 rig.boss.frozen = false
-                rig.ticksUntil(2f) { creak.playing } shouldBe true
+                rig.ticksUntil(2f) { creak.creakPlaying } shouldBe true
                 rig.beat() shouldBe beat
                 rig.toBeat("SNAP")
                 rig.tick()
-                creak.playing shouldBe false
+                creak.creakPlaying shouldBe false
                 creak.plays shouldBe 2
             }
 
@@ -775,10 +771,10 @@ class WilyFinalBossPhase2SlingshotTest : DescribeSpec({
                     val creak = rig.logCreak()
                     rig.toBeat(beat)
                     rig.ticks(2 * STEP)
-                    creak.playing shouldBe true
+                    creak.creakPlaying shouldBe true
                     if (reset) rig.levelReset() else rig.killPhase()
                     rig.tick()
-                    creak.playing shouldBe false
+                    creak.creakPlaying shouldBe false
                     rig.ticks(1f)
                     creak.plays shouldBe 1
                 }

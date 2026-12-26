@@ -6,12 +6,16 @@ import com.megaman.maverick.game.entities.blocks.WilyArenaPlatform
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import java.io.File
 
 private const val TMX = "../assets/tiled_maps/tmx/"
 private const val TILE = 32f
+
+/** The stage's boss names an object that its map does not have, and no code reads the property. */
+private val DEAD_REFERENCES = listOf("swoop_explosion_bounds")
 
 private class MapObject(val element: XmlReader.Element) {
     val id: String = element.getAttribute("id")
@@ -69,13 +73,18 @@ class WilyFinalBossTestRoomsTest : DescribeSpec({
         it("gives the boss each object of the stage's boss, at the same place in its arena") {
             val dx = room.x - stageRoom.x
             val dy = room.y - stageRoom.y
-            stageBoss.properties.filter { it.getAttribute("type", null) == "object" }.forEach { property ->
+            val (references, deadReferences) = stageBoss.properties
+                .filter { it.getAttribute("type", null) == "object" }
+                .partition { stage.objects.containsKey(it.getAttribute("value")) }
+            deadReferences.map { it.getAttribute("name") } shouldBe DEAD_REFERENCES
+            references.shouldNotBeEmpty()
+            references.forEach { property ->
                 val name = property.getAttribute("name")
-                val stageChild = stage.ref(
-                    owner = stageBoss,
-                    property = name
-                ) ?: return@forEach
                 withClue(name) {
+                    val stageChild = stage.ref(
+                        owner = stageBoss,
+                        property = name
+                    )!!
                     val child = test.ref(
                         owner = boss,
                         property = name

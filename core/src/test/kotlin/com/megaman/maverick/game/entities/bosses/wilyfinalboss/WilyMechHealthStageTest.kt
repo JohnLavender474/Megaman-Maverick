@@ -4,8 +4,6 @@ import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 
-private fun roundOf(stage: WilyMechHealthStage) = List(stage.round.size) { stage.round[it] }
-
 class WilyMechHealthStageTest : DescribeSpec({
 
     describe("of") {
@@ -43,7 +41,7 @@ class WilyMechHealthStageTest : DescribeSpec({
             }
         }
 
-        it("have the sortie in stage 3 only (Q5)") {
+        it("have the sortie in stage 3 only") {
             WilyMechHealthStage.entries.filter { WilyMechCard.PUNCH_SORTIE in roundOf(it) } shouldBe
                 listOf(WilyMechHealthStage.STAGE_3)
         }

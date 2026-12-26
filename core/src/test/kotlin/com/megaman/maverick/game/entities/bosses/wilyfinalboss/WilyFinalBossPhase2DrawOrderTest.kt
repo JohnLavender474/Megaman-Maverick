@@ -5,7 +5,6 @@ import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleJoint
-import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleScissor
 import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -27,7 +26,7 @@ class WilyFinalBossPhase2DrawOrderTest : DescribeSpec({
 
     afterEach { rig.dispose() }
 
-    it("draws, back to front, the capsule, the barrels and their debris (owner, 2026-12-21), the cannon glow, the claw joints, then the claw tips; no capsule part over a joint (owner, 2026-12-20); an orb out of its hole over the claw (owner, 2026-12-21)") {
+    it("draws, back to front, the capsule, the barrels and their debris, the cannon glow, the claw joints, then the claw tips; no capsule part over a joint; an orb out of its hole over the claw") {
         rig = WilyFinalBossRig()
         rig.toPhase2()
         rig.landPlayers()

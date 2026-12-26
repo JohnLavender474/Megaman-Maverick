@@ -24,8 +24,6 @@ private val AIMED_STAMPS = Phase2ConstVals.WALK_ATTACK_STAMPS.sum()
 /** The places under the platforms where a stamp comes down on Mega Man: his center x and his feet, in tiles. */
 private val STAMP_PLACES = SPOTS.filter { it.feet <= 4f }
 
-private fun ticksOf(seconds: Float) = Math.round(seconds / STEP)
-
 /** One step of the walk, read from the ticks: the claw that stepped, where it hung and where it planted. */
 private class WalkStep(
     val leftClaw: Boolean,
@@ -38,7 +36,7 @@ private class WalkStep(
     val hitsDucking: Boolean
 ) {
     /** An aimed stamp chops before it falls; a step of a back-off does not. */
-    val aimed: Boolean
+    val aimsAtMegaman: Boolean
         get() = chompTicks > 0
 }
 
@@ -53,7 +51,7 @@ private class WalkRun(
     val stamps: Int,
     val shakes: Int
 ) {
-    val aimedSteps = steps.filter { it.aimed }
+    val aimedSteps = steps.filter { it.aimsAtMegaman }
 }
 
 private fun walkHullY(hardMode: Boolean): Float {
@@ -65,6 +63,7 @@ private fun walkHullY(hardMode: Boolean): Float {
 private fun runWalk(hardMode: Boolean, megamanX: Float, feet: Float = 1f): WalkRun {
     val rig = WilyFinalBossRig(
         hardMode = hardMode,
+        stepsCannonOrbs = true,
         editSpawnProps = ::putBumpsAndSteps
     )
     try {
@@ -98,7 +97,6 @@ private fun runWalk(hardMode: Boolean, megamanX: Float, feet: Float = 1f): WalkR
         val liftFoot = Array(2) { Vector2() }
         var mostLiftedClaws = 0
         var maxRaiseDriftX = 0f
-        rig.idlePhase2OrbClock()
         val cannonClock = rig.cannonTimeRatio
         var maxCannonClockDrift = 0f
         var orbs = 0
@@ -207,12 +205,12 @@ class WilyFinalBossClawWalkTest : DescribeSpec({
             for (run in listOf(normal, hard)) {
                 run.aimedSteps.size shouldBe AIMED_STAMPS
                 val firstAttack = run.steps.take(Phase2ConstVals.WALK_ATTACK_STAMPS[0])
-                firstAttack.all { it.aimed } shouldBe true
+                firstAttack.all { it.aimsAtMegaman } shouldBe true
                 firstAttack.zipWithNext { before, after -> after.leftClaw shouldBe !before.leftClaw }
                 withClue("back-off steps between the attacks") {
-                    run.steps.drop(firstAttack.size).takeWhile { !it.aimed }.size shouldBeGreaterThanOrEqual 1
+                    run.steps.drop(firstAttack.size).takeWhile { !it.aimsAtMegaman }.size shouldBeGreaterThanOrEqual 1
                 }
-                run.steps.last().aimed shouldBe true
+                run.steps.last().aimsAtMegaman shouldBe true
             }
         }
 

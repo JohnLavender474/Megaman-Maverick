@@ -17,12 +17,6 @@ class WilyFinalBossPhase3FistDrawTest : DescribeSpec({
 
     afterEach { rig.dispose() }
 
-    fun WilyFinalBossRig.toPhase3Fight() {
-        toPhase3()
-        landPlayers()
-        tick()
-    }
-
     fun sprites(entity: MegaGameEntity): Map<String, GameSprite> {
         val component = entity.getComponent(SpritesComponent::class)!!
         component.preProcess(0f)
@@ -58,7 +52,7 @@ class WilyFinalBossPhase3FistDrawTest : DescribeSpec({
         return faults
     }
 
-    describe("a fist over the head (owner, 2026-12-20)") {
+    describe("a fist over the head") {
         it("draws over the head and the jaw plate at rest and in flight, with its glow and flame under it") {
             rig = WilyFinalBossRig()
             rig.toPhase3Fight()

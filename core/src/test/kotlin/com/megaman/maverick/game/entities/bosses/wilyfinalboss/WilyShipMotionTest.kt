@@ -23,8 +23,6 @@ private fun WilyShipMotion.runFor(seconds: Float, bobOn: Boolean, each: (Float) 
     }
 }
 
-private fun Float.isWholeNesPx() = abs(this / NES_PX - Math.round(this / NES_PX)) < 0.0001f
-
 class WilyShipMotionTest : DescribeSpec({
 
     describe("bob") {

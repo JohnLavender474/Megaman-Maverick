@@ -26,8 +26,6 @@ private const val ROOM_CENTER_X = 8f * T
 private val ATTACK_STATES = listOf("LUNGE", "PIN", "DIVE", "CHARGE", "SLINGSHOT", "WALK")
 private val CLAW_ATTACKS = listOf("LUNGE", "PIN")
 
-private fun ticksOf(seconds: Float) = Math.round(seconds / STEP)
-
 private fun cardNames(stage: WilyCapsuleHealthStage) =
     CLAW_ATTACKS + List(stage.bodyCards.size) { stage.bodyCards[it].name } + stage.closingCard.name
 
@@ -180,7 +178,10 @@ class WilyFinalBossPhase2StagesTest : DescribeSpec({
         }
 
         fun untilCollapse(hardMode: Boolean) {
-            rig = WilyFinalBossRig(hardMode = hardMode)
+            rig = WilyFinalBossRig(
+                hardMode = hardMode,
+                stepsCannonOrbs = true
+            )
             rig.toPhase2()
             rig.landPlayers()
             repeat(20) { rig.hitWithBullet() shouldBe true }
@@ -191,7 +192,6 @@ class WilyFinalBossPhase2StagesTest : DescribeSpec({
             it("sags the hull low over the room center, limp and weeping with steam, for the same time in both modes (hard=$hardMode)") {
                 untilCollapse(hardMode)
                 val orbsBefore = rig.spawnLog.count { it is WilyCapsuleOrb }
-                rig.idlePhase2OrbClock()
                 val cannonClock = rig.cannonTimeRatio
                 rig.ticks(Phase2ConstVals.COLLAPSE_SAG_DURATION)
                 val holdTicks = ticksOf(Phase2ConstVals.COLLAPSE_HOLD_DURATION)

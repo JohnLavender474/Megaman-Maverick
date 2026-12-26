@@ -3,6 +3,7 @@ package com.megaman.maverick.game.entities.hazards
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.megaman.maverick.game.ConstVals
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.segmentDistance
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleChain.BodyMode
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -29,16 +30,6 @@ private fun WilyCapsuleTentacleChain.step(anchor: Vector2, head: Vector2, mode: 
         head = head,
         mode = mode
     )
-
-/** How far (tiles) [point] is from the segment [a] to [b]. */
-private fun segmentDistance(point: Vector2, a: Vector2, b: Vector2): Float {
-    val abx = b.x - a.x
-    val aby = b.y - a.y
-    val lengthSquared = abx * abx + aby * aby
-    val t = if (lengthSquared < 1e-9f) 0f
-    else (((point.x - a.x) * abx + (point.y - a.y) * aby) / lengthSquared).coerceIn(0f, 1f)
-    return point.dst(a.x + abx * t, a.y + aby * t)
-}
 
 /** How far (tiles) [point] is from the polyline [line] (tiles). */
 private fun polylineDistance(point: Vector2, line: List<Vector2>): Float {
@@ -141,7 +132,7 @@ private fun elbowPath(): List<Vector2> {
 
 class WilyCapsuleTentacleChainTest : DescribeSpec({
 
-    it("has the anchor joint, 3 joints and the claw (owner, 2026-12-20), the anchor and the claw at the body's ends") {
+    it("has the anchor joint, 3 joints and the claw, the anchor and the claw at the body's ends") {
         POINTS shouldBe 5
         val chain = WilyCapsuleTentacleChain(POINTS)
         val anchor = Vector2(0f, 0f)

@@ -11,8 +11,6 @@ private val NEEDS_NO_FIST = setOf(
     WilyMechCard.TAUNT
 )
 
-private fun roundOf(stage: WilyMechHealthStage) = List(stage.round.size) { stage.round[it] }
-
 private fun WilyMechAttackPattern.next(fists: Int = 2) = deal(
     bothFistsPresent = fists == 2,
     anyFistPresent = fists > 0

@@ -2,16 +2,17 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
+import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.world.body.IFixture
-import com.maverick.game.engine.common.shapes.GameRectangle
-import com.maverick.game.engine.common.time.Timer
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleBarrel
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.contacts.rules.ProjectileRule
+import io.kotest.assertions.withClue
+import io.kotest.matchers.shouldBe
 
 /** The phase 2 capsule frame is 128 NES px square; a frame point is in NES px from its top left, y down. */
 internal const val CAPSULE_FRAME_NES_PX = 128
@@ -32,6 +33,9 @@ internal fun WilyFinalBossRig.framePoint(point: Pair<Int, Int>) = framePoint(
     y = point.second.toFloat()
 )
 
+/** The health that a buster shot takes off a barrel. */
+internal const val BUSTER_SHOT_COST = 5
+
 /** The live capsule barrels: left, right, then the hard-mode bottom barrel. */
 internal fun WilyFinalBossRig.barrels(): List<WilyCapsuleBarrel> = spawned
     .filterIsInstance<WilyCapsuleBarrel>()
@@ -47,31 +51,40 @@ internal fun barrelPoint(mount: WilyCapsuleBarrelMount) = when (mount) {
     WilyCapsuleBarrelMount.BOTTOM -> 64 to 113
 }
 
-/** Ends the pause after the last hit on the barrel, so that the next shot costs it health at once. */
-internal fun WilyCapsuleBarrel.endHitPause() {
-    val field = WilyCapsuleBarrel::class.java.getDeclaredField("hitPauseTimer")
-    field.isAccessible = true
-    (field.get(this) as Timer).setToEnd()
+/** One buster shot at the middle of [barrel]: it must touch one of its shields. */
+internal fun WilyFinalBossRig.shootBarrel(barrel: WilyCapsuleBarrel) {
+    val bullet = bulletAt(barrelPoint(barrel.mount))
+    val shot = bulletFixture(
+        bullet = bullet,
+        type = FixtureType.PROJECTILE
+    ).getShape()
+    val shield = fixturesOf(
+        entity = barrel,
+        type = FixtureType.SHIELD
+    ).firstOrNull { it.getShape().overlaps(shot) }
+    withClue("the shot touches a shield of the barrel") { (shield != null) shouldBe true }
+    hitWith(
+        bullet = bullet,
+        fixture = shield!!
+    )
 }
 
-/** Buster shots at the middle of [barrel], each on one of its shields, until it breaks; no time passes. */
-internal fun WilyFinalBossRig.breakBarrel(barrel: WilyCapsuleBarrel) {
-    while (!barrel.broken) {
-        val bullet = bulletAt(barrelPoint(barrel.mount))
-        val shot = bulletFixture(
-            bullet = bullet,
-            type = FixtureType.PROJECTILE
-        ).getShape()
-        val shield = fixturesOf(
-            entity = barrel,
-            type = FixtureType.SHIELD
-        ).first { it.getShape().overlaps(shot) }
-        barrel.endHitPause()
-        hitWith(
-            bullet = bullet,
-            fixture = shield
-        )
+/** Runs the pause after a hit on a barrel, so that the next shot costs it health. */
+internal fun WilyFinalBossRig.passHitPause() = ticks(WilyCapsuleBarrel.HIT_PAUSE_DURATION + STEP)
+
+/** Shoots each of [barrels] in turn until one more shot breaks it; the hit pauses take time. */
+internal fun WilyFinalBossRig.wearBarrels(vararg barrels: WilyCapsuleBarrel) {
+    while (barrels.any { it.health > BUSTER_SHOT_COST }) {
+        for (barrel in barrels) if (barrel.health > BUSTER_SHOT_COST) shootBarrel(barrel)
+        passHitPause()
     }
+}
+
+/** Breaks [barrels] in the same tick; no time passes when all of them are worn ([wearBarrels]). */
+internal fun WilyFinalBossRig.breakBarrels(vararg barrels: WilyCapsuleBarrel) {
+    wearBarrels(*barrels)
+    for (barrel in barrels) if (!barrel.broken) shootBarrel(barrel)
+    withClue("broken barrels") { barrels.all { it.broken } shouldBe true }
 }
 
 /**

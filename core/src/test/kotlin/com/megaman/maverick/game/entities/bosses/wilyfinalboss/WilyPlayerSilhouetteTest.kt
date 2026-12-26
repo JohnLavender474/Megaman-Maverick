@@ -27,7 +27,7 @@ class WilyPlayerSilhouetteTest : DescribeSpec({
         }
     }
 
-    // The mask must have the size of the hull's texture page. Only the 2 x 2 pixels of the sprite's region are set.
+    /** A mask has the size of the hull's texture page; only the 2 x 2 pixels of the sprite's region are set. */
     val mask = ByteArray(TEST_TEXTURE_SIZE * TEST_TEXTURE_SIZE).let {
         it[0] = 255.toByte()
         it[TEST_TEXTURE_SIZE + 1] = 128.toByte()

@@ -1,16 +1,17 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.math.Vector2
-import com.maverick.game.engine.entities.EntityExistenceState
-import com.maverick.game.engine.entities.IGameEntity
-import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.entities.EntityExistenceState
+import com.maverick.game.engine.entities.IGameEntity
+import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.locks.isLocked
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.blocks.WilyArenaPlatform
+import com.megaman.maverick.game.entities.decorations.WilyCapsuleArmBreakup
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleJoint
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleScissor
 import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb
@@ -39,7 +40,7 @@ class WilyFinalBossPhase3TransitionTest : DescribeSpec({
 
     class TransitionTick(
         val tick: Int,
-        val locked: Boolean,
+        val playerLocked: Boolean,
         val activeFixtures: List<String>,
         val flashShown: Boolean,
         val nearestOrb: Float,
@@ -102,7 +103,7 @@ class WilyFinalBossPhase3TransitionTest : DescribeSpec({
             log.add(
                 TransitionTick(
                     tick = tickIndex - 1,
-                    locked = players.any { player -> MegaLockGroup.entries.any { player.isLocked(it) } },
+                    playerLocked = players.any { player -> MegaLockGroup.entries.any { player.isLocked(it) } },
                     activeFixtures = if (boss.healthPhaseGroup < 2) bossParts().flatMap { it.activeFixtureNames() }
                     else emptyList(),
                     flashShown = screenFlashShown(),
@@ -133,7 +134,7 @@ class WilyFinalBossPhase3TransitionTest : DescribeSpec({
             rig = WilyFinalBossRig(stepsCannonOrbs = true)
             val log = rig.runTransition()
             rig.boss.healthPhaseGroup shouldBe 2
-            log.filter { it.locked }.map { it.tick }.shouldBeEmpty()
+            log.filter { it.playerLocked }.map { it.tick }.shouldBeEmpty()
             rig.eventsOf(EventType.TURN_CONTROLLER_OFF) shouldBe 0
         }
 
@@ -146,9 +147,24 @@ class WilyFinalBossPhase3TransitionTest : DescribeSpec({
             }
         }
 
+        it("hands both arms of the capsule to one break-up as phase 2 ends, and a level reset takes that away") {
+            rig = WilyFinalBossRig()
+            rig.toPhase2()
+            rig.claws().size shouldBe 2
+            rig.killPhase()
+            rig.tick()
+            rig.claws().shouldBeEmpty()
+            rig.clawHitParts().shouldBeEmpty()
+            fun breakups() = rig.spawned.filter { it is WilyCapsuleArmBreakup && it.existenceState.liveNow }
+            breakups().size shouldBe 1
+            rig.levelReset()
+            breakups().shouldBeEmpty()
+        }
+
         it("keeps the capsule hurting on touch and bouncing shots on every tick of the stand-up") {
             rig = WilyFinalBossRig(stepsCannonOrbs = true)
             val standUp = rig.runTransition().dropLast(1)
+            rig.boss.healthPhaseGroup shouldBe 2
             for (type in listOf("WilyFinalBoss:DAMAGER", "WilyFinalBoss:SHIELD")) withClue(type) {
                 standUp.drop(1).filter { type !in it.activeFixtures }.map { it.tick }.shouldBeEmpty()
             }
@@ -169,6 +185,7 @@ class WilyFinalBossPhase3TransitionTest : DescribeSpec({
         it("has no orb near a player around the flash") {
             rig = WilyFinalBossRig(stepsCannonOrbs = true)
             val log = rig.runTransition()
+            rig.boss.healthPhaseGroup shouldBe 2
             val runs = flashRuns(log)
             withClue("flash runs $runs") { runs.size shouldBe 1 }
             val from = maxOf(0, runs[0].first - (FLASH_CLEAR_BEFORE / STEP).toInt())

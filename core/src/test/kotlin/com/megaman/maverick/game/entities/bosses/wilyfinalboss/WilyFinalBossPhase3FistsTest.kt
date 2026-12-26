@@ -3,8 +3,6 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.IGameEntity
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.hazards.WilyMechFist
 import com.megaman.maverick.game.entities.hazards.WilyMechFistState
 import com.megaman.maverick.game.entities.projectiles.WilyMechBurstOrb
@@ -47,15 +45,8 @@ class WilyFinalBossPhase3FistsTest : DescribeSpec({
             hardMode = hardMode,
             stepsCannonOrbs = true
         )
-        rig.toPhase3()
-        rig.landPlayers()
-        rig.tick()
+        rig.toPhase3Fight()
     }
-
-    fun solidBlockOf(fist: WilyMechFist) = rig.spawned.firstOrNull {
-        it is Block && it.existenceState.liveNow && it.body.physics.collisionOn &&
-            it.getProperty(ConstKeys.OWNER) === fist
-    } as Block?
 
     fun isLiveShot(entity: IGameEntity) =
         (entity is WilyMechCube || entity is WilyMechBurstOrb) && entity.existenceState.liveNow
@@ -124,7 +115,7 @@ class WilyFinalBossPhase3FistsTest : DescribeSpec({
                             entity = fist,
                             type = FixtureType.DAMAGER
                         )
-                        val block = solidBlockOf(fist)
+                        val block = rig.solidBlockOf(fist)
                         if (block == null) {
                             faults.add("${fist.state}: no block")
                             continue
@@ -153,7 +144,7 @@ class WilyFinalBossPhase3FistsTest : DescribeSpec({
                             faults.add("${fist.state}: a rider is hurt $hurtsRider, the fist is red ${fist.hurts}")
                     }
                     if (fists.size == 2) {
-                        val blocks = fists.mapNotNull { solidBlockOf(it) }
+                        val blocks = fists.mapNotNull { rig.solidBlockOf(it) }
                         if (blocks.size == 2 && blocks[0].body.getBounds().overlaps(blocks[1].body.getBounds()))
                             faults.add("the fists overlap: ${fists.map { it.state }}")
                     }
@@ -197,26 +188,26 @@ class WilyFinalBossPhase3FistsTest : DescribeSpec({
             val side = lost.side
             destroyFist(lost)
             val destroyedAt = rig.tickIndex
-            var attacked = false
+            var mechAttacked = false
             val faults = LinkedHashSet<String>()
             var enteredAt = -1
             val rests = rig.ticksUntil(60f) {
                 val fist = rig.fists().singleOrNull { it.side == side }
                 if (fist != null && enteredAt < 0) enteredAt = rig.tickIndex
-                if (enteredAt < 0 && (rig.fists().any { it.hurts } || rig.spawned.any { isLiveShot(it) })) attacked = true
+                if (enteredAt < 0 && (rig.fists().any { it.hurts } || rig.spawned.any { isLiveShot(it) })) mechAttacked = true
                 if (fist != null && fist.state == WilyMechFistState.ENTERING) {
                     if (fixturesOf(
                         entity = fist,
                         type = FixtureType.DAMAGER
                     ).isNotEmpty()) faults.add("hurts while it enters")
-                    if (solidBlockOf(fist) != null) faults.add("a block while it enters")
+                    if (rig.solidBlockOf(fist) != null) faults.add("a block while it enters")
                 }
                 fist != null && fist.state !in HARMLESS_STATES
             }
             withClue("the replacement is whole") { rests shouldBe true }
             faults.shouldBeEmpty()
             ((enteredAt - destroyedAt) * STEP) shouldBeGreaterThanOrEqual REPLACE_DELAY
-            withClue("the mech attacks while the fist is away") { attacked shouldBe true }
+            withClue("the mech attacks while the fist is away") { mechAttacked shouldBe true }
         }
     }
 })

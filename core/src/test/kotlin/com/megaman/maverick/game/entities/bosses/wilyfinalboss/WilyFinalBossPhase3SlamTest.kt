@@ -1,9 +1,7 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.maverick.game.engine.common.shapes.GameRectangle
-import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.hazards.WilyMechFist
 import com.megaman.maverick.game.entities.hazards.WilyMechFistState
@@ -16,7 +14,6 @@ import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 
 private const val STAGE_2_HEALTH = 20
-private const val PLATE_OPEN_FRAME = 5
 
 /** Under the height of a jump of Mega Man from the floor. */
 private const val MAX_STEP_TILES = 3f
@@ -27,18 +24,7 @@ class WilyFinalBossPhase3SlamTest : DescribeSpec({
 
     afterEach { rig.dispose() }
 
-    fun WilyFinalBossRig.toPhase3Fight() {
-        toPhase3()
-        landPlayers()
-        tick()
-    }
-
     fun WilyFinalBossRig.slamFist(): WilyMechFist? = fists().firstOrNull { it.pose == WilyMechFistPose.DOWN }
-
-    fun WilyFinalBossRig.solidBlockOf(fist: WilyMechFist) = spawned.firstOrNull {
-        it is Block && it.existenceState.liveNow && it.body.physics.collisionOn &&
-            it.getProperty(ConstKeys.OWNER) === fist
-    } as Block?
 
     fun WilyFinalBossRig.shown(key: String) = bossSprite(key)?.hidden == false
 
@@ -79,7 +65,7 @@ class WilyFinalBossPhase3SlamTest : DescribeSpec({
         it("changes the damage art at the hit that starts it, not before") {
             rig = WilyFinalBossRig()
             rig.toPhase3Fight()
-            withClue("the plate opens") { rig.ticksUntil(90f) { rig.jawPlateFrame() == PLATE_OPEN_FRAME } shouldBe true }
+            withClue("the plate opens") { rig.ticksUntil(90f) { rig.jawPlateFrame() == WilyMechJawPlate.FIRST_OPEN_TO_SHOTS_FRAME } shouldBe true }
             rig.boss.setHealth(STAGE_2_HEALTH + 1)
             rig.tick()
             rig.shown(WilyFinalBoss.MECH_BODY_DAMAGE) shouldBe false

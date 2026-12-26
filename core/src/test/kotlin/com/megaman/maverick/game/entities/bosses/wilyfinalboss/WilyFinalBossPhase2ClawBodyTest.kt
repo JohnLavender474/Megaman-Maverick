@@ -6,8 +6,6 @@ import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacle
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleJoint
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleReachPath
 import com.megaman.maverick.game.entities.special.WavyTentacleOfJoints.TentacleState
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.setBodySense
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.shouldBeGreaterThan
@@ -50,36 +48,10 @@ private fun moveOf(state: String, claw: WilyCapsuleTentacle) = when {
     else -> "idle"
 }
 
-private fun WilyFinalBossRig.standMegamanOnFloor(x: Float) {
-    val body = players[0].body
-    body.setX(x * T - body.getWidth() / 2f)
-    body.setY(T)
-    body.setBodySense(
-        bodySense = BodySense.FEET_ON_GROUND,
-        value = true
-    )
-}
-
-/** The joints of [claw], in chain order from the anchor. */
-private fun WilyFinalBossRig.jointsOf(claw: WilyCapsuleTentacle): List<WilyCapsuleTentacleJoint> =
-    clawHitParts().filter { it is WilyCapsuleTentacleJoint && it.owner === claw }.map { it as WilyCapsuleTentacleJoint }
-
 /** The drawn points of [claw] (tiles): its joints from the anchor, then its scissor. */
 private fun WilyFinalBossRig.pointsOf(claw: WilyCapsuleTentacle): List<Vector2> =
     jointsOf(claw).map { it.body.getCenter(Vector2()).scl(1f / T) } +
         scissors().first { it.owner === claw }.body.getCenter(Vector2()).scl(1f / T)
-
-private fun tipOf(claw: WilyCapsuleTentacle) = claw.getTarget(Vector2())!!.scl(1f / T)
-
-/** How far (tiles) [point] is from the segment [a] to [b]. */
-private fun segmentDistance(point: Vector2, a: Vector2, b: Vector2): Float {
-    val abx = b.x - a.x
-    val aby = b.y - a.y
-    val lengthSquared = abx * abx + aby * aby
-    val t = if (lengthSquared < 1e-9f) 0f
-    else (((point.x - a.x) * abx + (point.y - a.y) * aby) / lengthSquared).coerceIn(0f, 1f)
-    return point.dst(a.x + abx * t, a.y + aby * t)
-}
 
 private fun circumradius(a: Vector2, b: Vector2, c: Vector2): Float {
     val cross = abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x))
@@ -140,11 +112,11 @@ class WilyFinalBossPhase2ClawBodyTest : DescribeSpec({
 
     afterEach { rig.dispose() }
 
-    it("draws each arm as the anchor joint, 3 joints and the claw (owner, 2026-12-20), each joint at its body") {
+    it("draws each arm as the anchor joint, 3 joints and the claw, each joint at its body") {
         rig = WilyFinalBossRig()
         rig.toPhase2()
         rig.landPlayers()
-        rig.standMegamanOnFloor(x = 3f)
+        rig.standMegaman(x = 3f)
         var frames = 0
         rig.ticksUntil(30f) {
             frames++
@@ -171,8 +143,8 @@ class WilyFinalBossPhase2ClawBodyTest : DescribeSpec({
             rig = WilyFinalBossRig(hardMode = hardMode)
             rig.toPhase2()
             rig.landPlayers()
-            repeat(10) { rig.hitWithBullet() }
-            rig.standMegamanOnFloor(x = megamanX)
+            repeat(10) { rig.hitWithBullet() shouldBe true }
+            rig.standMegaman(x = megamanX)
             val linkRatio = HashMap<String, Float>()
             val lastMoves = HashMap<WilyCapsuleTentacle, String>()
             val returnsFrom = HashMap<WilyCapsuleTentacle, String>()
@@ -240,8 +212,8 @@ class WilyFinalBossPhase2ClawBodyTest : DescribeSpec({
             rig = WilyFinalBossRig(hardMode = hardMode)
             rig.toPhase2()
             rig.landPlayers()
-            repeat(10) { rig.hitWithBullet() }
-            rig.standMegamanOnFloor(x = megamanX)
+            repeat(10) { rig.hitWithBullet() shouldBe true }
+            rig.standMegaman(x = megamanX)
             val recorders = HashMap<WilyCapsuleTentacle, TurnRecorder>()
             rig.ticksUntil(120f) {
                 for (claw in rig.claws()) {
@@ -283,7 +255,7 @@ class WilyFinalBossPhase2ClawBodyTest : DescribeSpec({
         rig = WilyFinalBossRig()
         rig.toPhase2()
         rig.landPlayers()
-        rig.standMegamanOnFloor(x = 5f)
+        rig.standMegaman(x = 5f)
         var idleFrames = 0
         var fastest = 0f
         val last = HashMap<WilyCapsuleTentacle, Vector2>()

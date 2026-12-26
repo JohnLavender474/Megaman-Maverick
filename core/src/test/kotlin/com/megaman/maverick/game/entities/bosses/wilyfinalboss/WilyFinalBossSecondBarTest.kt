@@ -8,14 +8,14 @@ import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals
+import com.megaman.maverick.game.entities.hazards.SmallIceCube
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.core.spec.style.scopes.DescribeSpecContainerScope
-import io.kotest.matchers.floats.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.floats.plusOrMinus
+import io.kotest.matchers.floats.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.floats.shouldBeLessThanOrEqual
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.ints.shouldBeInRange
@@ -56,12 +56,10 @@ private class Phase1Run(
     val missileAnim: List<ShipAnimSample>,
     val swoopAnim: List<ShipAnimSample>,
     val barrageAnim: List<ShipAnimSample>,
-    val sounds: List<Any>,
-    val freezableInHover: Boolean,
-    val freezableInRoar: Boolean
+    val sounds: List<Any>
 ) {
     val tunedIndex: Int
-        get() = (if (changes.any { it.secondBar }) 2 else 0) + (if (hardMode) 1 else 0)
+        get() = (if (changes.any { it.inSecondBar }) 2 else 0) + (if (hardMode) 1 else 0)
 
     /** The changes into [state], each with the change that ends it (null when the run ends first). */
     fun windows(state: String): List<Pair<Phase1Change, Phase1Change?>> = changes.indices
@@ -69,10 +67,12 @@ private class Phase1Run(
         .map { changes[it] to changes.getOrNull(it + 1) }
 }
 
-/** With [readsGlow], also runs the sprite pre-process to read the mouth glow frame. */
+/**
+ * With [readsGlow], also runs the sprite pre-process to read the mouth glow frame. The key is null before the first
+ * animated tick: a swoop waits out its delays.
+ */
 private fun animTime(rig: WilyFinalBossRig, readsGlow: Boolean = false): ShipAnimSample {
     val animator = rig.boss.getComponent(AnimationsComponent::class)!!.getAnimator(WilyFinalBoss.TAG) as Animator
-    // Before its first animated tick (a swoop waits out its delays) the animator has no key.
     return ShipAnimSample(
         tick = rig.tickIndex - 1,
         key = animator.currentKey,
@@ -82,21 +82,19 @@ private fun animTime(rig: WilyFinalBossRig, readsGlow: Boolean = false): ShipAni
 }
 
 /**
- * Spawns Wily in [hardMode] and runs phase 1 for [seconds]. With [secondBar], 15 bullets first roll the boss over
+ * Spawns Wily in [hardMode] and runs phase 1 for [seconds]. With [inSecondBar], 15 bullets first roll the boss over
  * into the second health bar, before the first swoop.
  */
-private fun runPhase1(hardMode: Boolean, secondBar: Boolean, seconds: Float): Phase1Run {
+private fun runPhase1(hardMode: Boolean, inSecondBar: Boolean, seconds: Float): Phase1Run {
     val rig = WilyFinalBossRig(hardMode = hardMode)
     try {
         rig.landPlayers()
         rig.spawnBoss()
-        if (secondBar) repeat(15) { check(rig.hitWithBullet()) { "the bullet did not hit" } }
+        if (inSecondBar) repeat(15) { check(rig.hitWithBullet()) { "the bullet did not hit" } }
 
         val missileAnim = mutableListOf<ShipAnimSample>()
         val swoopAnim = mutableListOf<ShipAnimSample>()
         val barrageAnim = mutableListOf<ShipAnimSample>()
-        var freezableInHover = true
-        var freezableInRoar = true
         var elapsed = 0f
         while (elapsed < seconds) {
             rig.tick()
@@ -109,8 +107,6 @@ private fun runPhase1(hardMode: Boolean, secondBar: Boolean, seconds: Float): Ph
                     rig = rig,
                     readsGlow = true
                 ))
-                HOVER -> freezableInHover = freezableInHover && rig.bossCanBeFrozen()
-                ROAR -> freezableInRoar = freezableInRoar && rig.bossCanBeFrozen()
             }
         }
 
@@ -122,9 +118,7 @@ private fun runPhase1(hardMode: Boolean, secondBar: Boolean, seconds: Float): Ph
             missileAnim = missileAnim,
             swoopAnim = swoopAnim,
             barrageAnim = barrageAnim,
-            sounds = rig.soundRequests(),
-            freezableInHover = freezableInHover,
-            freezableInRoar = freezableInRoar
+            sounds = rig.soundRequests()
         )
     } finally {
         rig.dispose()
@@ -149,30 +143,12 @@ private fun mode(hardMode: Boolean) = if (hardMode) "hard" else "normal"
 
 class WilyFinalBossSecondBarTest : DescribeSpec({
 
-    describe("the tuned values") {
+    describe("the start of the second bar and the missiles") {
         lateinit var rig: WilyFinalBossRig
 
         beforeEach { rig = WilyFinalBossRig() }
 
         afterEach { rig.dispose() }
-
-        it("picks the entry for the bar and the mode: first normal, first hard, second normal, second hard") {
-            rig.spawnBoss()
-            val values = floatArrayOf(10f, 11f, 12f, 13f)
-            listOf(
-                Triple(false, DifficultyMode.NORMAL, 10f),
-                Triple(false, DifficultyMode.HARD, 11f),
-                Triple(true, DifficultyMode.NORMAL, 12f),
-                Triple(true, DifficultyMode.HARD, 13f)
-            ).forEach { (secondBar, difficulty, expected) ->
-                rig.setPhase1Field(
-                    name = "inSecondBar",
-                    value = secondBar
-                )
-                rig.services.gameState.setDifficultyMode(difficulty)
-                withClue("second bar $secondBar, $difficulty") { rig.phase1Tuned(values) shouldBe expected }
-            }
-        }
 
         it("gives each missile a block grace: a block touched in the grace is passed, one touched after it is hit") {
             rig.landPlayers()
@@ -217,9 +193,9 @@ class WilyFinalBossSecondBarTest : DescribeSpec({
         it("starts the second bar, with the roar pending, when health phase 2 starts") {
             rig.spawnBoss()
             rig.phase1Field("inSecondBar") shouldBe false
-            repeat(14) { rig.hitWithBullet() }
+            repeat(14) { rig.hitWithBullet() shouldBe true }
             rig.phase1Field("inSecondBar") shouldBe false
-            rig.hitWithBullet()
+            rig.hitWithBullet() shouldBe true
             rig.boss.healthPhase shouldBe 2
             rig.phase1Field("inSecondBar") shouldBe true
             rig.phase1Field("roarPending") shouldBe true
@@ -231,7 +207,7 @@ class WilyFinalBossSecondBarTest : DescribeSpec({
             val run by lazy {
                 runPhase1(
                     hardMode = hardMode,
-                    secondBar = false,
+                    inSecondBar = false,
                     seconds = FIRST_BAR_SECONDS
                 )
             }
@@ -253,7 +229,7 @@ class WilyFinalBossSecondBarTest : DescribeSpec({
             val run by lazy {
                 runPhase1(
                     hardMode = hardMode,
-                    secondBar = true,
+                    inSecondBar = true,
                     seconds = SECOND_BAR_SECONDS
                 )
             }
@@ -269,9 +245,23 @@ class WilyFinalBossSecondBarTest : DescribeSpec({
                 run.sounds.count { it == SoundAsset.WILY_ROAR_SOUND } shouldBe 1
             }
 
-            it("can be frozen in a hover but not in the roar") {
-                run.freezableInHover shouldBe true
-                run.freezableInRoar shouldBe false
+            for ((state, freezes) in listOf(HOVER to true, ROAR to false)) {
+                it(if (freezes) "is frozen by an ice shot in a hover" else "is not frozen by an ice shot in the roar, which hurts it") {
+                    val rig = WilyFinalBossRig(hardMode = hardMode)
+                    try {
+                        rig.landPlayers()
+                        rig.spawnBoss()
+                        repeat(15) { rig.hitWithBullet() shouldBe true }
+                        withClue(state) { rig.ticksUntil(60f) { rig.phase1State == state } shouldBe true }
+                        rig.ticks(0.2f)
+                        rig.phase1State shouldBe state
+                        val ice = SmallIceCube(rig.services).also { it.init() }
+                        rig.boss.takeDamageFrom(ice) shouldBe true
+                        rig.boss.frozen shouldBe freezes
+                    } finally {
+                        rig.dispose()
+                    }
+                }
             }
 
             it("queues missiles after a swoop and lasers after a bomb run as combos, at the next hover") {
@@ -309,17 +299,16 @@ class WilyFinalBossSecondBarTest : DescribeSpec({
                 val delay = barrageDelay(hardMode)
                 val gapTicks = (delay / STEP).toInt()
                 val barrages = run.windows(PELLET_BARRAGE).filter { it.second != null }
-                // A hover may roll the barrage in the second bar, with no combo pending, on an odd low-row hover.
                 var comboAtHover: String? = null
-                var eligibleHovers = 0
+                var hoversThatMayRollABarrage = 0
                 run.changes.forEach { change ->
                     val index = change.hoverPatternIndex - 1
-                    if (change.from == HOVER && change.secondBar && comboAtHover == null && index % 2 == 1 &&
+                    if (change.from == HOVER && change.inSecondBar && comboAtHover == null && index % 2 == 1 &&
                         change.currentFlyInRow == 1
-                    ) eligibleHovers++
+                    ) hoversThatMayRollABarrage++
                     if (change.to == HOVER) comboAtHover = change.comboAttack
                 }
-                withClue("the run has barrages; hovers that may roll one: $eligibleHovers") {
+                withClue("the run has barrages; hovers that may roll one: $hoversThatMayRollABarrage") {
                     barrages.size shouldBeGreaterThan 0
                 }
                 barrages.forEach { (start, end) ->
@@ -331,9 +320,9 @@ class WilyFinalBossSecondBarTest : DescribeSpec({
                             .filter { it.tick > start.tick && it.tick <= end.tick }
                             .groupBy { it.tick }
                         volleyTicks.size shouldBe volleys
-                        // the extra delay of the hard second bar, the glide to the top middle, then one gap
-                        val firstVolley = start.tick + ((extraDelay(run.tunedIndex) +
-                            Phase1ConstVals.BARRAGE_MOVE_TIME + delay) / STEP).toInt()
+                        val glideStart = extraDelay(run.tunedIndex)
+                        val glideEnd = glideStart + Phase1ConstVals.BARRAGE_MOVE_TIME
+                        val firstVolley = start.tick + ((glideEnd + delay) / STEP).toInt()
                         volleyTicks.keys.min() shouldBeInRange
                             (firstVolley - TICK_TOLERANCE)..(firstVolley + TICK_TOLERANCE)
                         volleyTicks.values.forEach {
@@ -417,11 +406,10 @@ class WilyFinalBossSecondBarTest : DescribeSpec({
                 val swoops = run.changes.filter { it.to == SWOOP }
                 withClue("the run has swoops") { swoops.size shouldBeGreaterThan 0 }
                 swoops.forEach { swoop ->
-                    // The rig puts the ground signs 1 tile apart in index order, so index order is x order.
-                    val dark = (Phase1ConstVals.GROUND_WARNING_SIGN_START_INDEX..
+                    val darkFromLeftToRight = (Phase1ConstVals.GROUND_WARNING_SIGN_START_INDEX..
                         Phase1ConstVals.GROUND_WARNING_SIGN_END_INDEX).filter { it !in swoop.swoopExplosionIndices }
                     withClue("swoop at tick ${swoop.tick}: picks ${swoop.swoopExplosionIndices}") {
-                        dark.zipWithNext().any { (a, b) -> b == a + 1 } shouldBe true
+                        darkFromLeftToRight.zipWithNext().any { (a, b) -> b == a + 1 } shouldBe true
                     }
                 }
             }

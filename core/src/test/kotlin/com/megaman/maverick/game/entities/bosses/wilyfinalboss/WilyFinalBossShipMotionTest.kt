@@ -22,8 +22,6 @@ private const val TILT_KEY = "phase_1/tilt"
 private const val VOLLEY_MOUTH_KEY = "phase_1/volley_mouth"
 private val SWING_KEYS = setOf(HOVER_KEY, VOLLEY_MOUTH_KEY)
 
-private fun Float.isWholeNesPx() = abs(this / NES_PX - Math.round(this / NES_PX)) < 0.001f
-
 /** What the test reads after one tick: the drawn offset of the ship sprite and the body center. */
 private class TickRead(
     val tick: Int,
@@ -114,7 +112,6 @@ class WilyFinalBossShipMotionTest : DescribeSpec({
     }
 
     describe("lazor attack") {
-        // The ship has no recoil since play-test round 4 (owner): a volley does not move the drawn ship.
         it("spawns each pellet at the drawn mouth, and the drawn ship keeps its bob at each volley") {
             spawnAndLand()
             withClue("the first lazor attack starts") { rig.untilLazorsOn() shouldBe true }
@@ -140,7 +137,6 @@ class WilyFinalBossShipMotionTest : DescribeSpec({
             }
         }
 
-        // The ship does not bob during the lazor attack (bobsIn), so the drawn offset is 0 here.
         it("keeps the beam tops on the drawn ship") {
             spawnAndLand()
             withClue("the first lazor attack starts") { rig.untilLazorsOn() shouldBe true }

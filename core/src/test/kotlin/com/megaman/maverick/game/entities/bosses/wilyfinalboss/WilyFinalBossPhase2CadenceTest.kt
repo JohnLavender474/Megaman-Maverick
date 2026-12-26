@@ -2,8 +2,6 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.math.Vector2
 import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.setBodySense
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.shouldBeGreaterThan
@@ -11,20 +9,15 @@ import io.kotest.matchers.floats.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.floats.shouldBeLessThanOrEqual
 import io.kotest.matchers.ints.shouldBeGreaterThan
+import io.kotest.matchers.shouldBe
 
-/**
- * Each run's length (seconds): 90 s held only 4 or 5 volleys, so one volley's draw moved the rate by 0.67 a minute and
- * the claw shape's random draws decided the volley check (`077j` snake claw).
- */
+/** The length of each run (seconds): long enough that one volley more or less does not decide the volley rate. */
 private const val RUN_SECONDS = 180f
 private val MEGAMAN_XS = listOf(3f, 8f, 13f)
 private val ATTACKS = setOf("LUNGE", "PIN", "DIVE", "CHARGE", "SLINGSHOT", "WALK")
 
-/**
- * The mean gap (seconds) from an attack's end to the next attack's start, tell included, of `9a3e03a45` (before the
- * orb-spot hop and the equal hard tells), from 3 Mega Man places, 90 s each.
- */
-private val OLD_MEAN_GAP = mapOf(
+/** The longest mean gap (seconds) from an attack's end to the next attack's start, tell included. */
+private val MAX_MEAN_GAP = mapOf(
     (WilyCapsuleHealthStage.PROBE to false) to 7.01f,
     (WilyCapsuleHealthStage.PROBE to true) to 5.15f,
     (WilyCapsuleHealthStage.BRAWL to false) to 5.63f,
@@ -39,11 +32,7 @@ private const val HARD_GAP_SAVING = 0.6f
 /** A volley hover's capsule holds still at its orb spot at most this long (seconds) before the volley flies. */
 private const val SPOT_STILL_MAX = 0.65f
 
-/**
- * The volleys a minute stay at least this many: the clock runs in the tells too, so the shorter hovers keep about the
- * rate of `b686f4dfc` (3.5 normal, 3.9 hard). The slower slingshot (owner, 2026-12-21) took the hard frenzy from 3 to
- * 2.8, as the clock holds in an attack, and the longer attacks of the final tuning to 2.2.
- */
+/** The least volleys a minute, the hard frenzy included: the cannon clock holds in each attack. */
 private const val MIN_VOLLEYS_PER_MINUTE = 2.2f
 
 private class CadenceRun(val gaps: List<Float>, val spotStills: List<Float>, val seconds: Float)
@@ -70,14 +59,8 @@ private fun runCadence(stage: WilyCapsuleHealthStage, hardMode: Boolean): Cadenc
         try {
             rig.toPhase2()
             rig.landPlayers()
-            repeat(hitsTo(stage)) { rig.hitWithBullet() }
-            val body = rig.players[0].body
-            body.setX(megamanX * T - body.getWidth() / 2f)
-            body.setY(T)
-            body.setBodySense(
-                bodySense = BodySense.FEET_ON_GROUND,
-                value = true
-            )
+            repeat(hitsTo(stage)) { rig.hitWithBullet() shouldBe true }
+            rig.standMegaman(megamanX)
             val lastCenter = rig.boss.body.getCenter(Vector2())
             val center = Vector2()
             var stillTicks = 0
@@ -86,10 +69,10 @@ private fun runCadence(stage: WilyCapsuleHealthStage, hardMode: Boolean): Cadenc
             while (elapsed < RUN_SECONDS) {
                 rig.tick()
                 elapsed += STEP
-                var volley = false
-                for (i in logged until rig.spawnLog.size) if (rig.spawnLog[i] is WilyCapsuleOrb) volley = true
+                var volleySpawned = false
+                for (i in logged until rig.spawnLog.size) if (rig.spawnLog[i] is WilyCapsuleOrb) volleySpawned = true
                 logged = rig.spawnLog.size
-                if (volley) spotStills.add(stillTicks * STEP)
+                if (volleySpawned) spotStills.add(stillTicks * STEP)
                 rig.boss.body.getCenter(center)
                 stillTicks = if (center.epsilonEquals(lastCenter, 0.01f)) stillTicks + 1 else 0
                 lastCenter.set(center)
@@ -123,14 +106,14 @@ class WilyFinalBossPhase2CadenceTest : DescribeSpec({
 
     for (stage in WilyCapsuleHealthStage.entries) describe("the ${stage.name.lowercase()}") {
         for (hardMode in listOf(false, true)) {
-            it("keeps the mean gap between attacks at or under the old cadence (hard=$hardMode)") {
+            it("keeps the mean gap between attacks at or under its limit (hard=$hardMode)") {
                 val gaps = run(
                     stage = stage,
                     hardMode = hardMode
                 ).gaps
                 gaps.size shouldBeGreaterThan 8
                 withClue("mean gap of ${gaps.size} gaps") {
-                    gaps.average().toFloat() shouldBeLessThanOrEqual OLD_MEAN_GAP[stage to hardMode]!!
+                    gaps.average().toFloat() shouldBeLessThanOrEqual MAX_MEAN_GAP[stage to hardMode]!!
                 }
             }
 

@@ -8,7 +8,7 @@ import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 
-private const val PLATE_OPEN_FRAME = 5
+private const val PLATE_OPEN_FRAME = WilyMechJawPlate.FIRST_OPEN_TO_SHOTS_FRAME
 private const val PLATE_LAST_FRAME = 6
 private const val STAGE_3_HEALTH = 10
 private const val SORTIE_MIN_DISTANCE = 2f
@@ -23,9 +23,7 @@ class WilyFinalBossPhase3DamageTest : DescribeSpec({
 
     fun startFight() {
         rig = WilyFinalBossRig()
-        rig.toPhase3()
-        rig.landPlayers()
-        rig.tick()
+        rig.toPhase3Fight()
     }
 
     fun untilPlateFrame(frame: Int) = rig.ticksUntil(90f) { rig.jawPlateFrame() == frame }

@@ -7,8 +7,12 @@ import com.maverick.game.engine.common.shapes.GameCircle
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
+import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacle
+import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleJoint
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
+import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.FixtureType
+import com.megaman.maverick.game.world.body.setBodySense
 import kotlin.math.abs
 
 /** Mega Man's reaction to a claw that has planted or an aim that has locked, and the space he must get. */
@@ -24,7 +28,7 @@ private const val FALL_SPEED_MAX = 20f
 private const val HOP_HEIGHT = 1.1f
 
 /** The bumps and the wall steps of the room: left, right and top, tiles. */
-private val BUMPS_AND_STEPS = arrayOf(
+internal val BUMPS_AND_STEPS = arrayOf(
     floatArrayOf(4f, 6f, 2f),
     floatArrayOf(10f, 12f, 2f),
     floatArrayOf(0f, 1f, 3f),
@@ -80,6 +84,39 @@ internal fun WilyFinalBossRig.putMegaman(x: Float, feet: Float) {
     body.setX(x * T - body.getWidth() / 2f)
     body.setY(feet * T)
     body.physics.velocity.setZero()
+}
+
+/** Stands Mega Man with his center at [x] and his feet at [feet] (tiles), or puts him in the air there. */
+internal fun WilyFinalBossRig.standMegaman(x: Float, feet: Float = 1f, grounded: Boolean = true) {
+    val body = players[0].body
+    body.setX(x * T - body.getWidth() / 2f)
+    body.setY(feet * T)
+    body.setBodySense(
+        bodySense = BodySense.FEET_ON_GROUND,
+        value = grounded
+    )
+}
+
+internal fun ticksOf(seconds: Float) = Math.round(seconds / STEP)
+
+/** The hull center of the capsule, in tiles. */
+internal fun WilyFinalBossRig.hull(): Vector2 = boss.body.getCenter(Vector2()).scl(1f / T)
+
+/** The tip of [claw], in tiles. */
+internal fun tipOf(claw: WilyCapsuleTentacle): Vector2 = claw.getTarget(Vector2())!!.scl(1f / T)
+
+/** The joints of [claw], in chain order from the anchor. */
+internal fun WilyFinalBossRig.jointsOf(claw: WilyCapsuleTentacle): List<WilyCapsuleTentacleJoint> =
+    clawHitParts().filterIsInstance<WilyCapsuleTentacleJoint>().filter { it.owner === claw }
+
+/** How far (tiles) [point] is from the segment [a] to [b]. */
+internal fun segmentDistance(point: Vector2, a: Vector2, b: Vector2): Float {
+    val abx = b.x - a.x
+    val aby = b.y - a.y
+    val lengthSquared = abx * abx + aby * aby
+    val t = if (lengthSquared < 1e-9f) 0f
+    else (((point.x - a.x) * abx + (point.y - a.y) * aby) / lengthSquared).coerceIn(0f, 1f)
+    return point.dst(a.x + abx * t, a.y + aby * t)
 }
 
 /** A place where an attack aims at Mega Man: his center x and his feet, in the left half of the room. */
@@ -144,7 +181,8 @@ internal class AttackFrame(val beat: String, val sinceLock: Float, rig: WilyFina
 
     init {
         for (entity in listOf(rig.boss) + rig.clawHitParts() + rig.barrels()) {
-            for (damager in (entity as IBodyEntity).body.fixtures[FixtureType.DAMAGER] ?: continue) {
+            val damagers = (entity as IBodyEntity).body.fixtures[FixtureType.DAMAGER] ?: continue
+            for (damager in damagers) {
                 if (!damager.isActive()) continue
                 val shape = damager.getShape()
                 val radius = if (shape is GameCircle) shape.getRadius() else 0f
