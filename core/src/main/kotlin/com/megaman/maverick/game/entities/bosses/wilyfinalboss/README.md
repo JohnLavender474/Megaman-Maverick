@@ -851,13 +851,13 @@ stateDiagram-v2
 - Every live fist is solid on all sides, in each state (owner, 2026-12-24, over the one-way top of a stuck side fist and
   the palm hand that was no block: "When a fist is stuck in the wall, Mega Man should be able to jump on it and wall-scale
   it. A moving fist should be the same way. Pretty much, Mega Man should ALWAYS stand/collide with a fist EXCEPT when
-  he's crushed, in which case he's pushed out as should already be the case."; `WilyMechFist.solid`). Only the dormant
+  he's crushed, in which case he's pushed out as should already be the case."; `WilyMechFist.isSolid`). Only the dormant
   fists of the stand-up, the pieces of a replacement and an exploding fist are no block.
 - The rule of the two colors (owner, 2026-12-23, over the glow rule of 2026-12-18): a live fist is solid in both colors,
   and red hurts. "The collision and contact logic shouldn't change when the fist goes to RED": only the damager comes
   on. The rocket flame hurts in both colors (owner, 2026-12-23, as `RocketPlatform`'s flame does).
 
-  | Fist | Solid (`solid`) | Body hurts (`hurts`) | Flame hurts | Bounces shots |
+  | Fist | Solid (`isSolid`) | Body hurts (`hurts`) | Flame hurts | Bounces shots |
   |---|---|---|---|---|
   | Blue at rest: rest, moved away, tells and holds until the ignition | all sides | no, only by a squeeze | yes | yes |
   | Blue on a move: moving away, line-up, a slam's rise and track, return | all sides | no, only by a squeeze | yes | yes |
