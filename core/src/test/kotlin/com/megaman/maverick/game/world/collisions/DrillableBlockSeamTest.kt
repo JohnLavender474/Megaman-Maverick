@@ -589,6 +589,29 @@ class DrillableBlockSeamTest : DescribeSpec({
                         ((0.5f - RUN_SPEED * RUN_SECONDS + FLOOR_CELLS) plusOrMinus RUN_SPEED * 2f / 30f)
                 }
             }
+
+            for (toRight in listOf(true, false)) {
+                it("slides down a drillable wall across the edge (toRight=$toRight, ${sequence.name})") {
+                    val lastCell = FLOOR_CELLS - 1f
+                    val runnerX = if (toRight) lastCell else 0f
+                    val runner = newWorld(
+                        blocks = wallSpecs(if (toRight) 0f else lastCell, *drillableWall),
+                        wrapsAtCells = FLOOR_CELLS
+                    ).move(
+                        sequence = sequence,
+                        start = Vector2(runnerX, 2.2f),
+                        speedX = if (toRight) PRESS_SPEED else -PRESS_SPEED,
+                        speedY = -SLIDE_SPEED,
+                        seconds = SLIDE_SECONDS
+                    )
+                    withClue("body=${runner.body.getBounds(GameRectangle())} wrapCount=${runner.body.wrapCount}") {
+                        runner.body.getX() / PPM shouldBe (runnerX plusOrMinus 0.01f)
+                        runner.body.getY() / PPM shouldBe
+                            ((2.2f - SLIDE_SPEED * SLIDE_SECONDS) plusOrMinus frameSlack)
+                        runner.body.wrapCount shouldBe 0
+                    }
+                }
+            }
         }
     }
 })

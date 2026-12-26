@@ -75,6 +75,11 @@ class Body(
 
     override fun getStepStart(out: Vector2): Vector2 = out.set(stepStartX, stepStartY)
 
+    override fun setStepStart(x: Float, y: Float) {
+        stepStartX = x
+        stepStartY = y
+    }
+
     override var wrapCount = 0
         private set
 

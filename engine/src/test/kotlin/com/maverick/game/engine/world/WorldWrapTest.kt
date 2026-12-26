@@ -63,6 +63,7 @@ class WorldWrapTest : DescribeSpec({
 
     val container = SimpleGridWorldContainer(ppm)
     var collide = false
+    var onCollision: (IBody) -> Unit = {}
 
     fun makeWorld(wrap: WorldWrap?) = WorldSystem(
         ppm = ppm,
@@ -70,8 +71,10 @@ class WorldWrapTest : DescribeSpec({
         worldContainerSupplier = { container },
         contactListener = listener,
         collisionHandler = object : ICollisionHandler {
-            override fun handleCollision(body1: IBody, body2: IBody) =
-                collide && StandardCollisionHandler.handleCollision(body1, body2)
+            override fun handleCollision(body1: IBody, body2: IBody): Boolean {
+                onCollision(body1)
+                return collide && StandardCollisionHandler.handleCollision(body1, body2)
+            }
         },
         contactFilter = object : IContactFilter {
             override fun shouldProceedFiltering(fixture: IFixture) = keyTypes.contains(fixture.getType())
@@ -116,6 +119,7 @@ class WorldWrapTest : DescribeSpec({
         caps = WorldWrap.UNLIMITED_WRAPS
         regionOn = true
         collide = false
+        onCollision = {}
         keyTypes = ObjectSet<IFixtureType>().apply { add(TestFixtureType.KEEP) }
         rejectedPairs = ObjectSet()
         world = makeWorld(defaultWrap())
@@ -385,6 +389,21 @@ class WorldWrapTest : DescribeSpec({
             val body = standOnFarFloor(wraps = true)
             body.getY() shouldBe (10f plusOrMinus 0.01f)
             body.getX() shouldBe (-4f plusOrMinus 0.001f)
+        }
+
+        it("the step start moves with the body for the pass across the edge, and is then the same float again") {
+            val startX = -3.3f
+            collide = true
+            addBody(BodyType.STATIC, 90f, 10f, 10f, 10f)
+            val body = addBody(BodyType.DYNAMIC, startX, 10f, 10f, 10f, wraps = true)
+            body.physics.velocity.x = -50f
+            val seenStarts = Array<Float>()
+            onCollision = { seenStarts.add(it.getStepStart(Vector2()).x) }
+            world.update(step)
+            seenStarts.size shouldBe 1
+            seenStarts[0] shouldBe startX + regionWidth
+            body.getStepStart(Vector2()).x shouldBe startX
+            body.wrapCount shouldBe 0
         }
 
         it("a body that does not wrap falls through the same place") {
