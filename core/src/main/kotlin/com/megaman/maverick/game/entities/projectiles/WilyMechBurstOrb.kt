@@ -48,10 +48,13 @@ import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.Receivers
+import com.megaman.maverick.game.world.body.getBody
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 import com.megaman.maverick.game.world.body.getEntity
+import com.megaman.maverick.game.world.body.isAxeShield
 import com.megaman.maverick.game.world.body.setReceiver
+import com.megaman.maverick.game.world.body.touchesAxeShieldOf
 import kotlin.math.abs
 import kotlin.math.round
 
@@ -178,6 +181,8 @@ enum class WilyMechBurstOrbState { FLYING, LANDED, BURSTING, POPPING }
  * floor bounces it off (owner, 2026-12-24) and takes no damage. Such shots pass through it while it flies and bounces,
  * where it can cross a line of fire to the open head, also that of a needle, an axe or a moon scythe that rises from the
  * floor.
+ *
+ * The wooden shield of Mega Man throws it back, in the air or at rest ([bounceOffAxeShield]); its burst passes the shield.
  */
 class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
 
@@ -216,6 +221,12 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
 
         /** How far an orb goes over the place of its wall hit before it falls, in art px. */
         private const val WALL_REBOUND_RISE = 8f
+
+        /** The least that an orb rises over the place where the wooden shield throws it back, in art px. */
+        private const val SHIELD_BOUNCE_MIN_RISE = 16f
+
+        /** Harmless for this long after a bounce off the wooden shield: about half of the arc away from it. */
+        private const val SHIELD_BOUNCE_HARMLESS_DUR = 0.35f
 
         private const val SHAKE_DUR = 0.1f
         private const val SHAKE_INTERVAL = 0.05f
@@ -282,6 +293,12 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
     /** 1 to the right, -1 to the left: the way of the next arc. */
     private var bounceSign = 1f
     private var bounceSoundTime = 0f
+
+    /** Since the last bounce off the wooden shield. */
+    private var shieldBounceTime = 0f
+
+    /** True once the wooden shield has thrown it back with no bounce left: that one extra arc is its last. */
+    private var usedExtraArc = false
     private var stateTime = 0f
 
     override fun init(vararg params: Any) {
@@ -343,6 +360,8 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         bouncesLeft = kind.bounces
         touchedDown = false
         bounceSoundTime = BOUNCE_SOUND_INTERVAL
+        shieldBounceTime = SHIELD_BOUNCE_HARMLESS_DUR
+        usedExtraArc = false
         arcTime = 0f
         arcDuration = if (services.gameState.hardMode) kind.flightDurationHard else kind.flightDuration
         var rise = kind.rise * ConstVals.GAME_PX_PER_NES_PX
@@ -408,7 +427,63 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         WilyMechBurstOrbState.BURSTING, WilyMechBurstOrbState.POPPING -> 0f
     }
 
-    override fun canDamage(damageable: IDamageableEntity) = hurts && super.canDamage(damageable)
+    override fun canDamage(damageable: IDamageableEntity) =
+        hurts && super.canDamage(damageable) && !heldOffFrom(damageable)
+
+    private fun heldOffFrom(damageable: IDamageableEntity) = state < WilyMechBurstOrbState.BURSTING &&
+        (shieldBounceTime < SHIELD_BOUNCE_HARMLESS_DUR || touchesAxeShieldOf(damageable))
+
+    override fun hitShield(shieldFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
+        if (state >= WilyMechBurstOrbState.BURSTING || !shieldFixture.isAxeShield()) return
+        bounceOffAxeShield(shieldFixture.getBody().getCenter().x)
+    }
+
+    /**
+     * A new arc from where it is, away from [holderX] and down to the floor, with the fall of its floor bounce. It counts
+     * as one of its bounces, so the orb lives no longer for it. In its last arc or at rest it gets one arc more, once;
+     * after that the shield puts it out, so that nobody can keep an orb, and with it the mouth card, going.
+     */
+    private fun bounceOffAxeShield(holderX: Float) {
+        GameLogger.debug(TAG, "bounceOffAxeShield(): kind=$kind, state=$state, bouncesLeft=$bouncesLeft")
+        requestToPlaySound(SoundAsset.DINK_SOUND, false)
+        shieldBounceTime = 0f
+        if (bouncesLeft == 0 && usedExtraArc) {
+            pop()
+            return
+        }
+        if (bouncesLeft > 0) bouncesLeft-- else usedExtraArc = true
+
+        val px = ConstVals.GAME_PX_PER_NES_PX
+        val from = placeInRoom(GameObjectPools.fetch(Vector2::class))
+        val height = from.y - (floorY + kind.radius * px)
+        val rise = riseFrom(
+            center = from,
+            rise = (kind.bounceHeight - height / px).coerceAtLeast(SHIELD_BOUNCE_MIN_RISE),
+            radius = kind.radius
+        )
+        val floorBounceGravity = WilyMechLobs.arc(
+            dx = 0f,
+            dy = 0f,
+            rise = kind.bounceHeight * px,
+            duration = bounceDuration(),
+            velocity = GameObjectPools.fetch(Vector2::class)
+        )
+        bounceSign = if (from.x >= holderX) 1f else -1f
+        touchedDown = true
+        state = WilyMechBurstOrbState.FLYING
+        stateTime = EMERGE_DUR
+        body.setCenter(from)
+        landing.set(from)
+        startArcFromLanding(
+            rise = rise,
+            duration = WilyMechLobs.arcDuration(
+                dy = -height,
+                rise = rise,
+                gravity = floorBounceGravity
+            )
+        )
+        body.physics.velocity.set(launch)
+    }
 
     override fun hitProjectile(projectileFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
         if (state >= WilyMechBurstOrbState.BURSTING) return
@@ -427,7 +502,7 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
             room = room,
             gameX = shot.owner.asPlayer!!.body.getCenter().x
         )
-        val from = breakPlace(GameObjectPools.fetch(Vector2::class))
+        val from = placeInRoom(GameObjectPools.fetch(Vector2::class))
         pop()
         requestToPlaySound(if (big) SoundAsset.WILY_BIG_LOB_BURST_SOUND else SoundAsset.WILY_LOB_BURST_SOUND, false)
         for (i in 0 until 2) {
@@ -446,7 +521,7 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
     }
 
     /** The center, kept in the room: the last frame of an arc can go a little past the floor or a wall. */
-    private fun breakPlace(out: Vector2): Vector2 {
+    private fun placeInRoom(out: Vector2): Vector2 {
         val px = ConstVals.GAME_PX_PER_NES_PX
         val center = body.getCenter()
         val left = room.getX() + px * WilyMechLobs.wallX(
@@ -478,6 +553,7 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
         if ((owner as? WilyFinalBoss)?.defeated == true) pop()
         stateTime += delta
         bounceSoundTime += delta
+        shieldBounceTime += delta
         when (state) {
             WilyMechBurstOrbState.FLYING -> {
                 arcTime += delta
@@ -518,16 +594,24 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services) {
      * hit the orb falls to the floor in the time of a bounce.
      */
     private fun startBounce() {
-        val px = ConstVals.GAME_PX_PER_NES_PX
         val leavesWall = kind == WilyMechBurstOrbKind.WALL && bouncesLeft == kind.bounces
-        val floorCenterY = floorY + kind.radius * px
         bouncesLeft--
+        startArcFromLanding(
+            rise = (if (leavesWall) WALL_REBOUND_RISE else kind.bounceHeight) * ConstVals.GAME_PX_PER_NES_PX,
+            duration = bounceDuration()
+        )
+    }
+
+    /** Starts the arc of [bounceSign] and moves [landing] to its end. */
+    private fun startArcFromLanding(rise: Float, duration: Float) {
+        val px = ConstVals.GAME_PX_PER_NES_PX
+        val floorCenterY = floorY + kind.radius * px
         arcTime = 0f
-        arcDuration = bounceDuration()
+        arcDuration = duration
         gravity = WilyMechLobs.arc(
             dx = bounceSign * kind.bounceLength * px,
             dy = floorCenterY - landing.y,
-            rise = (if (leavesWall) WALL_REBOUND_RISE else kind.bounceHeight) * px,
+            rise = rise,
             duration = arcDuration,
             velocity = launch
         )

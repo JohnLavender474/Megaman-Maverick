@@ -663,6 +663,9 @@ stateDiagram-v2
     (`BossArenaWall`) let a boss's shots pass and the pellet flies through blocks, so `WilyFinalBoss.arenaWalls` hands it
     the two wall faces (art x 4 and 252) as `ConstKeys.WALLS`; the phase 1 volleys pass the same walls (owner,
     2026-12-24; the faces of the phase 1 room are the same, 8 px inside the room's edges).
+  - Every pellet, of phase 1 too, bursts on the wooden shield that Mega Man holds with the Axe Swinger, with the shield
+    ding (owner, 2026-12-25). It is up in front of him the whole time that he has the weapon, as tall as he is; a pellet
+    from behind or onto his head still hurts. The other shields of the players let pellets pass.
 - The lobbed burst orbs (owner, 2026-12-23: "lobbed orb balls that explode and break into smaller pieces that fly out";
   `WilyMechBurstOrb`, `WilyMechBurstPiece`, `WilyMechLobs`; art `phase_3/burst_orb/`): mouth patterns of the same card
   and clock, in turn with the pellets, a lob first (`WilyMechHealthStage.mouthPatterns`). They bounce across the room, and
@@ -723,6 +726,19 @@ stateDiagram-v2
     with the shield ding, takes no damage and keeps its fuse (owner, 2026-12-24). In the air, and through all its bounces,
     they pass through it, so that it never protects Wily: there it can cross the line of a wall shot, or of a needle, an
     axe or a moon scythe that rises from the floor to the head. They also pass through the pieces.
+  - The wooden shield of Mega Man (the Axe Swinger's; no other shield) throws an orb of any size back, in the air or at
+    rest, with the shield ding (owner, 2026-12-25, after a play test: "should protect against pellets (they dissipate on
+    contact with the shield) and should bounce the bouncy skull orbs back").
+    - The new arc starts at the contact, goes away from Mega Man for the length of a bounce (62 art px, the big one 80),
+      and comes down on the floor. It rises to the height of a floor bounce, and at least 16 art px, under the ceiling;
+      a wall reflects it. From the floor on, the orb bounces on that way.
+    - The bounce counts as one of the orb's bounces, so it lives no longer than one that is left alone. In its last arc
+      or at rest it gets one arc more, once, which adds up to 1.1 s (hard 0.9 s) to its life: when the card has ended by
+      then, the orb bursts into the start of the next one. After that the shield puts it out with the harmless spark
+      (a big one too, with no split), so nobody can hold the card open.
+    - The orb hurts nobody for 0.35 s after the bounce, and then hurts again as before. It never hurts Wily.
+    - Its burst, and so its blast, passes the shield. A piece fizzles on it.
+    - A pellet, an orb or a piece that meets shield and body in the same step does not hurt (`touchesAxeShieldOf`).
   - The orbs and the pieces pass through blocks and through every fist, solid or not: a bounce never starts on a fist, and
     a fist's top is no shelter. From its first touchdown an orb draws over the fists, so that none hides it. A piece ends on
     the floor, at a wall or on a hit. The orbs run on their own clock, also in a freeze of the boss.

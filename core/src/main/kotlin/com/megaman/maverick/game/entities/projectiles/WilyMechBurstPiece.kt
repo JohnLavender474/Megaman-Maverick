@@ -38,11 +38,13 @@ import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
+import com.megaman.maverick.game.world.body.isAxeShield
+import com.megaman.maverick.game.world.body.touchesAxeShieldOf
 
 /**
  * A piece of a [WilyMechBurstOrb]. It flies its [ConstKeys.DURATION], straight along the floor or, with a
  * [ConstKeys.GRAVITY], in an arc that ends on the floor, and fizzles out there, on a wall of the [ConstKeys.ROOM] or on
- * a hit. It passes through blocks, so a fist's top does not stop it. A full charged shot of a player ends it too and flies
+ * a hit, and on the wooden shield of Mega Man. It passes through blocks, so a fist's top does not stop it. A full charged shot of a player ends it too and flies
  * on, but not the shot that broke it out of its orb ([ConstKeys.SOURCE]); all other shots pass through it.
  */
 class WilyMechBurstPiece(services: MegaServices) : AbstractProjectile(services, size = Size.SMALL) {
@@ -107,10 +109,17 @@ class WilyMechBurstPiece(services: MegaServices) : AbstractProjectile(services, 
         stateTime = 0f
     }
 
-    override fun canDamage(damageable: IDamageableEntity) = !fizzling && super.canDamage(damageable)
+    override fun canDamage(damageable: IDamageableEntity) =
+        !fizzling && super.canDamage(damageable) && !touchesAxeShieldOf(damageable)
 
     override fun onDamageInflictedTo(damageable: IDamageableEntity) {
         super.onDamageInflictedTo(damageable)
+        fizzle()
+    }
+
+    override fun hitShield(shieldFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
+        if (fizzling || !shieldFixture.isAxeShield()) return
+        requestToPlaySound(SoundAsset.DINK_SOUND, false)
         fizzle()
     }
 
