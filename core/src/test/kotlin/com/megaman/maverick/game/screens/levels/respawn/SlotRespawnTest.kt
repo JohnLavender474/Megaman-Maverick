@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.screens.levels.respawn
 
 import com.badlogic.gdx.graphics.OrthographicCamera
+import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.math.Vector3
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.camera.CameraRotation
@@ -17,10 +18,12 @@ import com.maverick.game.engine.locks.isLocked
 import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyType
+import com.maverick.game.engine.world.body.Fixture
 import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.audio.MegaAudioManager
+import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.playPhase
 import com.megaman.maverick.game.entities.state.setPlayPhase
@@ -28,13 +31,16 @@ import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.TestFreezer
 import com.megaman.maverick.game.players.TestHealthPlayer
+import com.megaman.maverick.game.players.TestOwnedDamager
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.screens.levels.camera.PartnerSpot
 import com.megaman.maverick.game.screens.levels.camera.WarpSpotTest
+import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.state.SlotRespawnRule
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.world.body.BodySense
+import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.setBodySense
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
@@ -50,7 +56,14 @@ private class RespawnRig(lives: Int = 3, rule: SlotRespawnRule = SlotRespawnRule
     val players = MegaPlayers(2)
     val gravity = WorldGravity(players)
     val gameState = GameState().also { it.setLives(lives) }
-    val services = testServices(engine = engine, audio = audio, players = players, gravity = gravity, gameState = gameState)
+    val services = testServices(
+        engine = engine,
+        audio = audio,
+        players = players,
+        gravity = gravity,
+        gameState = gameState,
+        rules = GameMode.COOP.rules
+    )
     val camera = OrthographicCamera().also {
         it.viewportWidth = 100f
         it.viewportHeight = 80f
@@ -91,6 +104,14 @@ private class RespawnRig(lives: Int = 3, rule: SlotRespawnRule = SlotRespawnRule
     fun kill(player: TestHealthPlayer, routineRunning: Boolean = false, defeatRunning: Boolean = false): Boolean {
         player.existenceState = EntityExistenceState.UNSPAWNED
         return respawn.onDeath(player, routineRunning, defeatRunning)
+    }
+
+    fun damager(owner: MegaGameEntity, x: Float, y: Float) {
+        val body = Body(BodyType.ABSTRACT, x - 5f, y - 5f, 10f, 10f)
+        val fixture = Fixture(body, FixtureType.DAMAGER, GameRectangle().setSize(10f, 10f))
+        fixture.properties.put(ConstKeys.ENTITY, owner)
+        body.addFixture(fixture)
+        world.addFixture(fixture)
     }
 
     fun spawned(player: TestHealthPlayer): Boolean {
@@ -208,8 +229,8 @@ class SlotRespawnTest : DescribeSpec({
 
             rig.repeatUpdate(2)
             val props = rig.spawnProps(rig.second)!!
-            props.get(ConstKeys.BOUNDS, GameRectangle::class)!!.getCenter(com.badlogic.gdx.math.Vector2()) shouldBe
-                com.badlogic.gdx.math.Vector2(232f, 40f)
+            props.get(ConstKeys.BOUNDS, GameRectangle::class)!!.getCenter(Vector2()) shouldBe
+                Vector2(232f, 40f)
             props.get(ConstKeys.FACING, String::class) shouldBe "right"
             props.get(ConstKeys.DIRECTION, String::class) shouldBe "up"
         }
@@ -223,6 +244,24 @@ class SlotRespawnTest : DescribeSpec({
             val props = rig.spawnProps(rig.second)!!
             props.get(ConstKeys.FACING, String::class) shouldBe "left"
             props.get(ConstKeys.DIRECTION, String::class) shouldBe "down"
+        }
+
+        it("skips a spot with a damager, also though the player is dead while the spot is tested") {
+            val rig = RespawnRig()
+            rig.damager(TestFreezer(rig.services), 232f, 40f)
+            rig.kill(rig.second)
+            rig.repeatUpdate(11)
+            rig.spawnProps(rig.second)!!.get(ConstKeys.BOUNDS, GameRectangle::class)!!.getCenter(Vector2()) shouldBe
+                Vector2(168f, 40f)
+        }
+
+        it("takes a spot with the partner's shot in co-op, because that shot cannot hurt the player") {
+            val rig = RespawnRig()
+            rig.damager(TestOwnedDamager(rig.services, rig.first), 232f, 40f)
+            rig.kill(rig.second)
+            rig.repeatUpdate(11)
+            rig.spawnProps(rig.second)!!.get(ConstKeys.BOUNDS, GameRectangle::class)!!.getCenter(Vector2()) shouldBe
+                Vector2(232f, 40f)
         }
 
         it("waits while the partner is in the air, and spawns when it stands") {
@@ -245,8 +284,8 @@ class SlotRespawnTest : DescribeSpec({
             verify(exactly = 0) { rig.engine.spawn(any(), any()) }
 
             rig.repeatUpdate(2)
-            rig.spawnProps(rig.second)!!.get(ConstKeys.BOUNDS, GameRectangle::class)!!.getCenter(com.badlogic.gdx.math.Vector2()) shouldBe
-                com.badlogic.gdx.math.Vector2(200f, 40f)
+            rig.spawnProps(rig.second)!!.get(ConstKeys.BOUNDS, GameRectangle::class)!!.getCenter(Vector2()) shouldBe
+                Vector2(200f, 40f)
         }
 
         it("beams in when the spawn is done, then puts the player in play") {
