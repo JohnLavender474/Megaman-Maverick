@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.screens.levels.tiled.layers
 
 import com.badlogic.gdx.maps.MapLayer
+import com.badlogic.gdx.maps.MapLayers
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.extensions.gdxArrayOf
@@ -14,6 +15,7 @@ import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeSameInstanceAs
+import io.mockk.mockk
 
 private const val OUTLET_ID = 77
 
@@ -114,5 +116,55 @@ class BlackHoleOutletsLayerBuilderTest : DescribeSpec({
         message shouldContain "id=$OUTLET_ID"
         message shouldContain "in room 'second'"
         message shouldContain "in room 'first'"
+    }
+
+    it("reads the rooms and the spawns also when the outlet layer comes before them in the map") {
+        fun layerOf(name: String, mapObject: RectangleMapObject) = MapLayer().also {
+            it.name = name
+            it.objects.add(mapObject)
+        }
+
+        val outlet = mapObject(
+            name = "BlackHoleOutlet",
+            x = 640f,
+            width = 96f
+        )
+        outlet.properties.put(ConstKeys.CHECKPOINT, spawn)
+        val layers = MapLayers()
+        layers.add(
+            layerOf(
+                name = ConstKeys.BLACK_HOLE_OUTLETS,
+                mapObject = outlet
+            )
+        )
+        layers.add(
+            layerOf(
+                name = ConstKeys.PLAYER,
+                mapObject = spawn
+            )
+        )
+        layers.add(
+            layerOf(
+                name = ConstKeys.GAME_ROOMS,
+                mapObject = firstRoom
+            )
+        )
+        val result = props()
+        val builders = MegaMapLayerBuilders(
+            MegaMapLayerBuildersParams(
+                game = mockk(),
+                spawnCameraBounds = GameRectangle()
+            )
+        )
+
+        builders.build(
+            layers = layers,
+            returnProps = result
+        )
+
+        @Suppress("UNCHECKED_CAST")
+        val outlets = result.get(ConstKeys.BLACK_HOLE_OUTLETS) as Array<BlackHoleOutlet>
+        outlets.size shouldBe 1
+        outlets[0].checkpoint shouldBeSameInstanceAs spawn
     }
 })

@@ -31,6 +31,7 @@ class BlackHoleOutletsLayerBuilder : ITiledMapLayerBuilder {
             objectId = id,
             problem = "it has no checkpoint"
         )
+        // Assumes that the player spawns are already built: `MegaMapLayerBuilders` builds the player layer first.
         val spawns = returnProps.objects("${ConstKeys.PLAYER}_${ConstKeys.SPAWNS}")
         val checkpoint = spawns.firstOrNull { it === link } ?: throw InvalidBlackHoleOutletException(
             objectId = id,
