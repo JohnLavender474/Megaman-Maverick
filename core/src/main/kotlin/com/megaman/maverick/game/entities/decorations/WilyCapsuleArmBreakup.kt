@@ -8,6 +8,7 @@ import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.Properties
+import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
@@ -33,8 +34,9 @@ import com.megaman.maverick.game.utils.OwnedArray
  * Draws the end of the two claw arms of the Wily capsule as phase 2 ends: they burst from the hull to the claw, one part
  * per [STEP_TIME] in both arms at once. The joints throw 4 pieces each, the claw its 2 blades. The arms hand their parts
  * over ([addPart]) before the spawn and go; a part that waits for its turn is still drawn as the arm left it, and moves
- * with the drifting hull ([hullOffset]). It has no body and hurts nobody. It goes when the last blade has gone, and at
- * once on a level reset (a player death), a room change and a gate that opens.
+ * with the drifting hull ([hullOffset]). It has no body and hurts nobody. The pieces and the blades fall past the floor,
+ * each until it has left the camera's view for good; this entity goes with the last one, and at once on a level reset (a
+ * player death), a room change and a gate that opens.
  */
 class WilyCapsuleArmBreakup(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, IEventListener {
 
@@ -58,13 +60,11 @@ class WilyCapsuleArmBreakup(services: MegaServices) : MegaGameEntity(services), 
         private const val GRAVITY = 330f
         private const val PIECES = 4
         private const val PIECE_CELL = 8
-        private const val PIECE_DUR = 0.64f
         private const val PIECE_TURN_TIME = 0.06f
         private val PIECE_VELOCITIES = floatArrayOf(-60f, 95f, 66f, 68f, -76f, 25f, 44f, 105f)
 
         private const val BLADES = 2
         private const val BLADE_CELL = 24
-        private const val BLADE_DUR = 0.8f
         private const val BLADE_TURN_TIME = 0.1f
         private const val BLADE_BLINK_TIME = 0.06f
         private const val BLADE_SPEED_X = 65f
@@ -74,7 +74,12 @@ class WilyCapsuleArmBreakup(services: MegaServices) : MegaGameEntity(services), 
         private const val BLADE_X = 4f
         private const val BLADE_Y = -5f
 
-        private val END_TIME = (ARM_PARTS - 1) * STEP_TIME + FREE_TIME + BLADE_DUR
+        /** Half the diagonal of a cell and 1 art px for the rounding: how far a piece reaches at any turn. */
+        private const val PIECE_REACH = PIECE_CELL * 0.7072f + 1f
+        private const val BLADE_REACH = BLADE_CELL * 0.7072f + 1f
+
+        /** The burst of the claws has played. */
+        private val BURSTS_END_TIME = (ARM_PARTS - 1) * STEP_TIME + BURST_FRAME_ENDS[BURST_FRAME_ENDS.size - 1]
 
         /** As the live joints and claw, then over them; all over the hull and its effects. */
         private const val JOINT_DRAW_VALUE = 7
@@ -117,6 +122,9 @@ class WilyCapsuleArmBreakup(services: MegaServices) : MegaGameEntity(services), 
     val hullOffset = Vector2()
 
     private val parts = OwnedArray { ArmPart() }
+
+    /** The pieces, as [PIECE_KEYS], that have left the view for good; they stay gone when the view moves. */
+    private val gone = BooleanArray(MAX_PARTS * PIECES)
     private var time = 0f
 
     override fun getType() = EntityType.DECORATION
@@ -188,6 +196,7 @@ class WilyCapsuleArmBreakup(services: MegaServices) : MegaGameEntity(services), 
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
         super.onSpawn(spawnProps)
         time = 0f
+        gone.fill(false)
         hullOffset.setZero()
         services.events.addListener(this)
     }
@@ -218,7 +227,8 @@ class WilyCapsuleArmBreakup(services: MegaServices) : MegaGameEntity(services), 
             if (part.burstTime < time) partBursts = true
         }
         if (partBursts) services.audio.playSound(SoundAsset.EXPLOSION_2_SOUND, false)
-        if (time >= END_TIME) destroy()
+        val piecesLeft = updateGonePieces()
+        if (!piecesLeft && time >= BURSTS_END_TIME) destroy()
     })
 
     private fun defineSpritesComponent(): SpritesComponent {
@@ -272,55 +282,90 @@ class WilyCapsuleArmBreakup(services: MegaServices) : MegaGameEntity(services), 
 
     private fun placePiece(sprite: GameSprite, partIndex: Int, index: Int) {
         sprite.hidden = true
-        if (partIndex >= parts.size) return
+        if (partIndex >= parts.size || gone[partIndex * PIECES + index]) return
         val part = parts[partIndex]
-        val age = time - part.burstTime - FREE_TIME
-        if (age < 0f) return
-        if (part.claw) placeBlade(
-            sprite = sprite,
+        val age = flightAge(part)
+        if (age < 0f || index >= pieceCount(part)) return
+        if (part.claw && (age / BLADE_BLINK_TIME).toInt() % 2 != 0) return
+        val turnTime = if (part.claw) BLADE_TURN_TIME else PIECE_TURN_TIME
+        val turn = 90f * (age / turnTime).toInt()
+        val offset = flightOffset(
             part = part,
             index = index,
-            age = age
-        ) else placeJointPiece(
-            sprite = sprite,
-            part = part,
-            index = index,
-            age = age
+            age = age,
+            out = GameObjectPools.fetch(Vector2::class)
         )
-    }
-
-    private fun placeJointPiece(sprite: GameSprite, part: ArmPart, index: Int, age: Float) {
-        if (age >= PIECE_DUR) return
-        val velocityX = PIECE_VELOCITIES[2 * index]
-        val turns = (age / PIECE_TURN_TIME).toInt()
         placeFlying(
             sprite = sprite,
-            region = pieceRegions[index],
+            region = if (part.claw) bladeRegions[index] else pieceRegions[index],
             part = part,
-            x = velocityX * age,
-            y = PIECE_VELOCITIES[2 * index + 1] * age - GRAVITY * age * age / 2f,
-            rotation = if (velocityX < 0f) -90f * turns else 90f * turns
+            x = offset.x,
+            y = offset.y,
+            rotation = (if (part.claw) part.rotation else 0f) +
+                if (velocityX(part = part, index = index) < 0f) -turn else turn
         )
     }
 
-    /** The blades start where the turned claw has them; the one more to the left flies left, so they never cross. */
-    private fun placeBlade(sprite: GameSprite, part: ArmPart, index: Int, age: Float) {
-        if (index >= BLADES || age >= BLADE_DUR || (age / BLADE_BLINK_TIME).toInt() % 2 != 0) return
-        val leftBlade = index == 0
-        val start = GameObjectPools.fetch(Vector2::class)
-            .set(if (leftBlade) -BLADE_X else BLADE_X, BLADE_Y)
-            .rotateDeg(part.rotation)
+    private fun pieceCount(part: ArmPart) = if (part.claw) BLADES else PIECES
+
+    /** Seconds since the pieces of [part] came free; below 0 before. */
+    private fun flightAge(part: ArmPart) = time - part.burstTime - FREE_TIME
+
+    /** The start speed to the side. The blade more to the left on the turned claw flies left, so they never cross. */
+    private fun velocityX(part: ArmPart, index: Int): Float {
+        if (!part.claw) return PIECE_VELOCITIES[2 * index]
         val clawUpsideDown = MathUtils.cosDeg(part.rotation) < 0f
-        val side = if (leftBlade != clawUpsideDown) -1f else 1f
-        val turns = (age / BLADE_TURN_TIME).toInt()
-        placeFlying(
-            sprite = sprite,
-            region = bladeRegions[index],
-            part = part,
-            x = start.x + side * BLADE_SPEED_X * age,
-            y = start.y + BLADE_SPEED_Y * age - GRAVITY * age * age / 2f,
-            rotation = part.rotation + side * 90f * turns
+        return if ((index == 0) != clawUpsideDown) -BLADE_SPEED_X else BLADE_SPEED_X
+    }
+
+    private fun velocityY(part: ArmPart, index: Int) =
+        if (part.claw) BLADE_SPEED_Y else PIECE_VELOCITIES[2 * index + 1]
+
+    /** Puts in [out] how far (art px) a piece is off the center of [part]; a blade starts where the turned claw has it. */
+    private fun flightOffset(part: ArmPart, index: Int, age: Float, out: Vector2): Vector2 {
+        out.setZero()
+        if (part.claw) out.set(if (index == 0) -BLADE_X else BLADE_X, BLADE_Y).rotateDeg(part.rotation)
+        return out.add(
+            velocityX(part = part, index = index) * age,
+            velocityY(part = part, index = index) * age - GRAVITY * age * age / 2f
         )
+    }
+
+    /** Marks the pieces that have left the view for good, and returns true while one is still to come or to leave. */
+    private fun updateGonePieces(): Boolean {
+        var piecesLeft = false
+        for (i in 0 until parts.size) {
+            val part = parts[i]
+            for (index in 0 until pieceCount(part)) {
+                val key = i * PIECES + index
+                if (gone[key]) continue
+                gone[key] = leftViewForGood(part = part, index = index)
+                if (!gone[key]) piecesLeft = true
+            }
+        }
+        return piecesLeft
+    }
+
+    /**
+     * True when no turn of the piece touches the camera's view and its flight cannot bring it back: it falls below the
+     * view, or moves away at a side. A piece over the view falls back into it.
+     */
+    private fun leftViewForGood(part: ArmPart, index: Int): Boolean {
+        val age = flightAge(part)
+        if (age < 0f) return false
+        val offset = flightOffset(
+            part = part,
+            index = index,
+            age = age,
+            out = GameObjectPools.fetch(Vector2::class)
+        )
+        val x = part.center.x + offset.x * PX
+        val y = part.center.y + offset.y * PX
+        val reach = (if (part.claw) BLADE_REACH else PIECE_REACH) * PX
+        val view = services.gameCamera.getRotatedBounds(GameObjectPools.fetch(GameRectangle::class))
+        val falls = velocityY(part = part, index = index) < GRAVITY * age
+        if (falls && y + reach < view.getY()) return true
+        return if (velocityX(part = part, index = index) < 0f) x + reach < view.getX() else x - reach > view.getMaxX()
     }
 
     /** Shows [region] with its center ([x], [y]) art px off the center of [part], on whole art px from it. */

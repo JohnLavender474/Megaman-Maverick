@@ -346,8 +346,12 @@ stateDiagram-v2
   - The arms go at the last hit of phase 2 (`Phase2Handler.breakArmsApart`), and one decoration with no body draws their
     parts from then on, so nothing of them hurts, blocks or stops a shot. It runs beside the stand-up and delays nothing.
   - Both arms burst in step from the hull to the claw, one part per 0.1 s: the joints at 0 to 0.3 s, the claw at 0.4 s.
-    0.1 s into its burst a joint throws 4 pieces (0.64 s) and a claw its two blades, which fly up and to both sides and
-    blink (0.8 s). The last blade goes at 1.3 s. One explosion sound per step, for both arms.
+    0.1 s into its burst a joint throws 4 pieces and a claw its two blades, which fly up and to both sides and blink.
+    One explosion sound per step, for both arms.
+  - A piece or a blade never goes in sight (owner, 2026-12-25: they "leave the screen before they're culled"). It falls
+    past the floor and goes once it is wholly below the camera's view, or beside it and moving away; one that is over
+    the view falls back in. The longest fall, a blade from the top of the room, ends at about 2.1 s, while the plate
+    shuts (1.3 s), the second heave starts (1.5 s) and the capsule ends its drift (2 s).
   - A part that waits is drawn as the arm left it and follows the drifting hull until it bursts. When the claw is in a
     surface or holds its place in the room, it stays there, and the joints follow the hull less the nearer they are to it.
   - Only the end of phase 2 plays it. A start at phase 3 has no arms, and a level reset, a room change or the boss's end
