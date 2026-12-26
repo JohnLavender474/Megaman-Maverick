@@ -8,6 +8,7 @@ import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.LongArray
 import com.badlogic.gdx.utils.ObjectMap
+import com.badlogic.gdx.utils.OrderedSet
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.objects.Properties
@@ -44,6 +45,7 @@ import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechElectricAim
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistBlock
@@ -83,6 +85,8 @@ import com.megaman.maverick.game.entities.explosions.IceBombExplosion
 import com.megaman.maverick.game.entities.explosions.ReactorExplosion
 import com.megaman.maverick.game.entities.players.PlayerSabreSlash
 import com.megaman.maverick.game.entities.projectiles.Bullet
+import com.megaman.maverick.game.entities.projectiles.PreciousGem
+import com.megaman.maverick.game.entities.projectiles.PreciousShard
 import com.megaman.maverick.game.entities.projectiles.WilyMechFistWave
 import com.megaman.maverick.game.entities.projectiles.WilyMechPalmOrb
 import com.megaman.maverick.game.entities.utils.hardMode
@@ -546,6 +550,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private val shieldFixtures = Array<Fixture>()
     private lateinit var palmEyeFixture: Fixture
     private val palmEyeReach = GameCircle()
+    private val gems = OrderedSet<PreciousGem>()
     private val meetsShield: (IFixture) -> Boolean = { other ->
         (other.getEntity() as? IOwnable<*>)?.owner.asPlayer != null && !meetsPalmEye(other.getShape())
     }
@@ -1009,6 +1014,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         if (owner!!.frozen) {
             palm.silence()
             applyFixtures()
+            hurtGems()
             return
         }
         clock += delta
@@ -1151,6 +1157,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         }
         placeBody()
         applyFixtures()
+        hurtGems()
     }
 
     /** The fist slows down at once as the room over a rider runs out, and speeds up again softly. */
@@ -1826,10 +1833,11 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     /**
      * True for a shot that already cost this fist health, and for the blast that it burst into: the blast stays on the
      * eye for up to 0.6 s, longer than [WilyMechPalm.HIT_DUR]. A blast has no link to its shot, but it stands still
-     * where the shot hit. A sabre slash is one entity for a whole chain of swings, so each of its hits counts.
+     * where the shot hit. A sabre slash is one entity for a whole chain of swings, so each of its hits counts. A
+     * precious gem survives its hit and comes round again, so only the eye's pause limits it.
      */
     private fun countedBefore(damager: IDamagerEntity): Boolean {
-        if (damager is PlayerSabreSlash) return false
+        if (damager is PlayerSabreSlash || damager is PreciousGem) return false
         if (countedShots.contains((damager as MegaGameEntity).spawnOrder)) return true
         val isBlast = damager is ChargedShotExplosion || damager is ReactorExplosion || damager is IceBombExplosion
         if (!isBlast) return false
@@ -1840,7 +1848,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     override fun takeDamageFrom(damager: IDamagerEntity): Boolean {
         countedShots.add((damager as MegaGameEntity).spawnOrder)
         countedShotCenters.add().set((damager as IBodyEntity).body.getCenter())
-        health -= if (damager is Bullet) 1 else 2
+        health -= if (damager is Bullet || damager is PreciousGem || damager is PreciousShard) 1 else 2
         damageBlinkTimer.reset()
         services.audio.playSound(SoundAsset.WILY_EYE_HIT_SOUND, false)
         if (health <= 0) explode()
@@ -2021,6 +2029,30 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         GameLogger.debug(TAG, "crush(): side=$side, state=$state")
         if (damageable.takeDamageFrom(this)) onDamageInflictedTo(damageable)
     }
+
+    /**
+     * The metal and the open eye hurt a player's precious gems in every color of the fist. It is no damager fixture,
+     * because that would hurt players too. A gem that is no player's takes no damage ([PreciousGem.canBeDamagedBy]).
+     */
+    private fun hurtGems() {
+        if (!solid || !existenceState.liveAfterUpdate) return
+        MegaGameEntities.getOfTag(PreciousGem.TAG, gems)
+        val items = gems.orderedItems()
+        for (i in 0 until items.size) {
+            val gem = items[i]
+            if (touches(gem.body.getBounds()) && gem.canBeDamagedBy(this)) gem.takeDamageFrom(this)
+        }
+        gems.clear()
+    }
+
+    /** True when [bounds] overlaps the block, the metal that sticks out of it, or the open eye. */
+    private fun touches(bounds: GameRectangle) =
+        blockBounds(GameObjectPools.fetch(GameRectangle::class)).overlaps(bounds) ||
+            overlapsActive(palmEyeFixture, bounds) ||
+            shieldFixtures.any { overlapsActive(it, bounds) }
+
+    private fun overlapsActive(fixture: Fixture, bounds: GameRectangle) =
+        fixture.isActive() && fixture.getShape().overlaps(bounds)
 
     /**
      * The body's damagers are on while the fist [hurts]. The flame's damagers are on while a flame is drawn

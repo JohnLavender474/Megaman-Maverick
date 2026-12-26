@@ -866,6 +866,10 @@ stateDiagram-v2
   | Replacement before it rests (its rocket coughs and sputters too) | no | no | no | no |
   | Upright, in the palm attack, its turns and its way out too (blue) | all sides | no, only by a squeeze with no way out | yes | yes, but at the open eye, and not in the turns |
 
+  A player's precious gem, in orbit or released, is hurt by each solid fist, blue, red or stuck, and by the open eye
+  (owner, 2026-12-26; `WilyMechFist.hurtGems`): 6 of its 30 health per hit and at most one hit each 0.1 s, so the 5th
+  one shatters it. This is a direct check on the gems and no damager fixture, so a blue fist still hurts no player.
+
   A stuck fist rattles for its last 0.4 s, so that the return does not start with no warning. A stuck punch that holds
   for no head window stays 0.8 s (`STUCK_DUR`), but the first one of a double punch until the second one has left; a held one, also a ram held for a taunt, stays until the plate closes. A slam fist (stuck 1 s) turns
   from down to side in place before its return, blinking: it has the block of the new pose from the start of the turn,
@@ -1242,10 +1246,12 @@ stateDiagram-v2
     The shut shutter, in the pop and on the way in, is a shield. The metal boxes leave the ball free, and a shot of
     Mega Man within 3 art px of the open eye meets no shield (`WilyMechFist.meetsPalmEye`), so the eye wins a tie, also
     for the wide shots.
-  - The hits: 1 for a bullet, 2 for another weapon, and none for 0.2 s after one (`WilyMechPalm.HIT_DUR`), short enough
-    that both passes of a jump count. A shot counts once, together with the blast that it bursts into
+  - The hits: 1 for a bullet, a precious gem or a shard of one, 2 for another weapon, and none for 0.2 s after one
+    (`WilyMechPalm.HIT_DUR`), short enough that both passes of a jump count. A shot counts once, together with the blast that it bursts into
     (`WilyMechFist.countedBefore`): a charged shot's blast stays on the eye for 0.6 s and took 2 more every 0.2 s. So a
-    full fist takes 3 charged shots, hard 4. Each hit of a sabre chain counts. The hit shows a white flash, then the
+    full fist takes 3 charged shots, hard 4. Each hit of a sabre chain counts. A precious gem hits again after each
+    pause, also while it stays on the eye. It counts 1, because with 2 the four gems of an orbit empty a full fist in
+    about half a second. The hit shows a white flash, then the
     dark housing with a flickering sensor line; at half health or less (3, hard 4) a crack runs over the housing and
     sparks. At 0 the fist explodes as it hovers, and its replacement comes as after any other end.
   - The shots: 3 in stage 1, then 4, one more in hard mode, spread evenly over the time that the eye is out. The aim
