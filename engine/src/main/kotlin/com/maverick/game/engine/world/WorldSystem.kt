@@ -257,6 +257,7 @@ class WorldSystem(
     private lateinit var seamRegion: GameRectangle
     private lateinit var seamBody: IBody
     private var seamMaxWraps = 0
+    private val seamStepStart = Vector2()
 
     override fun process(on: Boolean, entities: ImmutableCollection<IGameEntity>, delta: Float) {
         if (!on) return
@@ -564,9 +565,18 @@ class WorldSystem(
             val dx = seamShift(body.getBounds(out1), region, body, wrapCaps[i])
             if (dx == 0f) continue
 
+            body.getStepStart(seamStepStart)
             body.translate(dx, 0f)
+            body.setStepStart(
+                x = seamStepStart.x + dx,
+                y = seamStepStart.y
+            )
             resolveCollisions(body, worldContainer)
             body.translate(-dx, 0f)
+            body.setStepStart(
+                x = seamStepStart.x,
+                y = seamStepStart.y
+            )
         }
     }
 

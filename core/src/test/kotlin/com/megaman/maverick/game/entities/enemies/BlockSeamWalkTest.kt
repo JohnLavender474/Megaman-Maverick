@@ -39,6 +39,7 @@ class BlockSeamWalkTest : DescribeSpec({
             cameraTiles = 120f,
             fixedStep = step.fixedStep
         )
+        rig.services.stubDrillTankRegions()
     }
 
     fun floorWithSeam() {

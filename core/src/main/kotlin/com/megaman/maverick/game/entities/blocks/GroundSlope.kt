@@ -44,6 +44,7 @@ class GroundSlope(services: MegaServices) : Block(services) {
     private var ratio = SHALLOW_RATIO
     private var stepWidth = SHALLOW_STEP_WIDTH * ConstVals.PPM
 
+    // TODO: use the engine `Triangle` for this 3-point polygon; no follow-up ticket (decided in ticket #484)
     private val triangle = GamePolygon()
     private val vertices = FloatArray(6)
 

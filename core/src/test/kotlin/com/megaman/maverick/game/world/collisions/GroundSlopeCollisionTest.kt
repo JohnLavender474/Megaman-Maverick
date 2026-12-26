@@ -8,7 +8,9 @@ import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyType
+import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.blocks.GroundSlope
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
@@ -28,7 +30,8 @@ class GroundSlopeCollisionTest : DescribeSpec({
 
     lateinit var slope: GroundSlope
     lateinit var dynamicBody: Body
-    val handler = MegaCollisionHandler()
+    val container = SimpleGridWorldContainer(ConstVals.PPM)
+    val handler = MegaCollisionHandler { container }
 
     fun staticBlock(x: Float, y: Float, width: Float, height: Float): Body {
         val body = Body(BodyType.STATIC, x, y, width, height)

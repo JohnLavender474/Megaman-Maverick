@@ -1,24 +1,53 @@
 package com.megaman.maverick.game.world.collisions
 
+import com.badlogic.gdx.math.MathUtils
+import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.interfaces.IDirectional
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.IBody
+import com.maverick.game.engine.world.body.receiveFrictionXFrom
+import com.maverick.game.engine.world.body.receiveFrictionYFrom
 import com.maverick.game.engine.world.collisions.ICollisionHandler
 import com.maverick.game.engine.world.collisions.StandardCollisionHandler
+import com.maverick.game.engine.world.container.IWorldContainer
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.blocks.CeilingPolygonBlock
+import com.megaman.maverick.game.entities.blocks.DrillableBlock
 import com.megaman.maverick.game.entities.blocks.GroundSlope
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.world.body.*
 import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
 
-class MegaCollisionHandler : ICollisionHandler {
+/**
+ * @param worldContainerSupplier the container of the world step that calls this handler; the seam fix of a
+ *   [DrillableBlock] reads the neighbours of the block in it, so it must be the container that the step fills
+ */
+class MegaCollisionHandler(private val worldContainerSupplier: () -> IWorldContainer?) : ICollisionHandler {
 
     companion object {
         private const val SLOPE_EDGE_TOLERANCE = 0.01f * ConstVals.PPM
+        private const val STEP_START_TOLERANCE = 0.01f * ConstVals.PPM
+        private const val COVER_TOLERANCE = 0.01f * ConstVals.PPM
+    }
+
+    private enum class BlockSide { TOP, BOTTOM, LEFT, RIGHT }
+
+    private val stepStart = Vector2()
+
+    private lateinit var coverDynamicBody: IBody
+    private lateinit var coverStaticBody: IBody
+    private lateinit var coverSide: BlockSide
+    private var coverSpanMin = 0f
+    private var coverSpanMax = 0f
+    private var coverFound = false
+    private val findCover: (IBody, IWorldContainer) -> Boolean = { candidate, _ ->
+        if (coversSide(candidate)) coverFound = true
+        !coverFound
     }
 
     private fun trySpecialCollission(body1: IBody, body2: IBody): Boolean {
@@ -190,7 +219,136 @@ class MegaCollisionHandler : ICollisionHandler {
 
         if (standsOnSlopeBeside(dynamicBody, dynamicEntity, staticBody)) return true
 
+        if (staticEntity is DrillableBlock) return pushOutByStepStart(
+            dynamicBody = dynamicBody,
+            staticBody = staticBody
+        )
+
         return false
+    }
+
+    private fun pushOutByStepStart(dynamicBody: IBody, staticBody: IBody): Boolean {
+        if (dynamicBody.getX() >= staticBody.getMaxX() || dynamicBody.getMaxX() <= staticBody.getX() ||
+            dynamicBody.getY() >= staticBody.getMaxY() || dynamicBody.getMaxY() <= staticBody.getY()
+        ) return false
+
+        dynamicBody.getStepStart(stepStart)
+        when {
+            stepStart.y >= staticBody.getMaxY() - STEP_START_TOLERANCE &&
+                !isSideCovered(
+                    dynamicBody = dynamicBody,
+                    staticBody = staticBody,
+                    side = BlockSide.TOP
+                ) -> {
+                dynamicBody.setY(staticBody.getMaxY())
+                dynamicBody.receiveFrictionXFrom(staticBody)
+            }
+            stepStart.y + dynamicBody.getHeight() <= staticBody.getY() + STEP_START_TOLERANCE &&
+                !isSideCovered(
+                    dynamicBody = dynamicBody,
+                    staticBody = staticBody,
+                    side = BlockSide.BOTTOM
+                ) -> {
+                dynamicBody.setMaxY(staticBody.getY())
+                dynamicBody.receiveFrictionXFrom(staticBody)
+            }
+            stepStart.x + dynamicBody.getWidth() <= staticBody.getX() + STEP_START_TOLERANCE &&
+                !isSideCovered(
+                    dynamicBody = dynamicBody,
+                    staticBody = staticBody,
+                    side = BlockSide.LEFT
+                ) -> {
+                dynamicBody.setMaxX(staticBody.getX())
+                dynamicBody.receiveFrictionYFrom(staticBody)
+            }
+            stepStart.x >= staticBody.getMaxX() - STEP_START_TOLERANCE &&
+                !isSideCovered(
+                    dynamicBody = dynamicBody,
+                    staticBody = staticBody,
+                    side = BlockSide.RIGHT
+                ) -> {
+                dynamicBody.setX(staticBody.getMaxX())
+                dynamicBody.receiveFrictionYFrom(staticBody)
+            }
+            else -> return false
+        }
+        return true
+    }
+
+    /**
+     * Runs inside the range query of the world step, so it uses the single-cell query: a range query here would reset
+     * the visit stamps. The cell is that of the overlap's middle: an end on a cell line would read the next cell.
+     */
+    private fun isSideCovered(dynamicBody: IBody, staticBody: IBody, side: BlockSide): Boolean {
+        val container = worldContainerSupplier()
+            ?: throw IllegalStateException("the seam fix needs the world container of the step")
+        val sideIsHorizontal = side == BlockSide.TOP || side == BlockSide.BOTTOM
+        coverSpanMin = if (sideIsHorizontal) max(staticBody.getX(), dynamicBody.getX())
+        else max(staticBody.getY(), dynamicBody.getY())
+        coverSpanMax = if (sideIsHorizontal) min(staticBody.getMaxX(), dynamicBody.getMaxX())
+        else min(staticBody.getMaxY(), dynamicBody.getMaxY())
+        val alongCell = MathUtils.floor((coverSpanMin + coverSpanMax) / 2f / ConstVals.PPM)
+        val acrossCell = MathUtils.floor(
+            when (side) {
+                BlockSide.TOP -> staticBody.getMaxY() + COVER_TOLERANCE
+                BlockSide.BOTTOM -> staticBody.getY() - COVER_TOLERANCE
+                BlockSide.LEFT -> staticBody.getX() - COVER_TOLERANCE
+                BlockSide.RIGHT -> staticBody.getMaxX() + COVER_TOLERANCE
+            } / ConstVals.PPM
+        )
+        coverDynamicBody = dynamicBody
+        coverStaticBody = staticBody
+        coverSide = side
+        coverFound = false
+        if (sideIsHorizontal) container.forEachBody(
+            x = alongCell,
+            y = acrossCell,
+            action = findCover
+        )
+        else container.forEachBody(
+            x = acrossCell,
+            y = alongCell,
+            action = findCover
+        )
+        return coverFound
+    }
+
+    private fun coversSide(candidate: IBody): Boolean {
+        if (candidate === coverStaticBody || candidate === coverDynamicBody) return false
+        if (candidate.type != BodyType.STATIC || !candidate.physics.collisionOn) return false
+        val touchesSide = when (coverSide) {
+            BlockSide.TOP -> abs(candidate.getY() - coverStaticBody.getMaxY()) <= COVER_TOLERANCE
+            BlockSide.BOTTOM -> abs(candidate.getMaxY() - coverStaticBody.getY()) <= COVER_TOLERANCE
+            BlockSide.LEFT -> abs(candidate.getMaxX() - coverStaticBody.getX()) <= COVER_TOLERANCE
+            BlockSide.RIGHT -> abs(candidate.getX() - coverStaticBody.getMaxX()) <= COVER_TOLERANCE
+        }
+        if (!touchesSide) return false
+        val sideIsHorizontal = coverSide == BlockSide.TOP || coverSide == BlockSide.BOTTOM
+        val candidateMin = if (sideIsHorizontal) candidate.getX() else candidate.getY()
+        val candidateMax = if (sideIsHorizontal) candidate.getMaxX() else candidate.getMaxY()
+        if (candidateMin > coverSpanMin + COVER_TOLERANCE || candidateMax < coverSpanMax - COVER_TOLERANCE)
+            return false
+        return isSolidBlockFor(
+            blockBody = candidate,
+            dynamicBody = coverDynamicBody
+        )
+    }
+
+    private fun isSolidBlockFor(blockBody: IBody, dynamicBody: IBody): Boolean {
+        val blockEntity = blockBody.getEntity()
+        if (blockEntity !is Block) return false
+        if (blockBody.hasBodyLabel(BodyLabel.CEILING) || blockBody.hasBodyLabel(BodyLabel.SLOPE) ||
+            blockBody.hasBodyLabel(BodyLabel.COLLIDE_DOWN_ONLY) || blockBody.hasBodyLabel(BodyLabel.COLLIDE_UP_ONLY) ||
+            blockBody.hasBodyLabel(BodyLabel.PRESS_UP_FALL_THRU)
+        ) return false
+        val dynamicEntity = dynamicBody.getEntity()
+        val blockFilters = blockBody.getBlockFilters()
+        if (blockFilters != null) for (index in 0 until blockFilters.size)
+            if (blockFilters[index].invoke(dynamicEntity, blockEntity)) return false
+        val dynamicFilters = dynamicBody.getBlockFilters()
+        if (dynamicFilters != null) for (index in 0 until dynamicFilters.size)
+            if (dynamicFilters[index].invoke(blockEntity, dynamicEntity)) return false
+        return true
     }
 
     private fun directionOf(entity: MegaGameEntity) =
@@ -206,8 +364,7 @@ class MegaCollisionHandler : ICollisionHandler {
         val surface = slope.surfaceAt(x)
         if (dynamicBody.getY() < surface) {
             dynamicBody.setY(surface)
-            if (dynamicBody.physics.receiveFrictionX)
-                dynamicBody.physics.frictionOnSelf.x += staticBody.physics.frictionToApply.x
+            dynamicBody.receiveFrictionXFrom(staticBody)
         }
     }
 

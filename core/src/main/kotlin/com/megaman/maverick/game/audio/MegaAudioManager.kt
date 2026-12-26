@@ -224,6 +224,14 @@ class MegaAudioManager(
         }
     }
 
+    fun restartSound(sound: SoundAsset) {
+        if (isSoundPlaying(sound)) stopSound(sound)
+        playSound(
+            key = sound,
+            loop = false
+        )
+    }
+
     override fun pauseSound(key: Any?) = sounds.get(key as SoundAsset).pause()
 
     fun stopAllLoopingSounds() {

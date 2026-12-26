@@ -8,7 +8,7 @@ import io.kotest.matchers.collections.shouldBeEmpty
 private const val AREA = 10f
 private const val SEEDED_CASES = 2000
 
-private val SHAPE_KINDS = listOf("GameRectangle", "GameCircle", "GameLine", "GamePolygon")
+private val SHAPE_KINDS = listOf("GameRectangle", "GameCircle", "GameLine", "GamePolygon", "Triangle")
 
 
 private class OverlapCase(val name: String, val first: IGameShape2D, val second: IGameShape2D)
@@ -31,6 +31,16 @@ private fun mismatch(case: OverlapCase): String? {
 
 private fun square(x: Float, y: Float, size: Float) =
     GamePolygon(floatArrayOf(x, y, x + size, y, x + size, y + size, x, y + size))
+
+private fun cone(x: Float, y: Float, size: Float = 2f) =
+    Triangle().setVertices(
+        ax = x,
+        ay = y + size / 2f,
+        bx = x + size,
+        by = y + size,
+        cx = x + size,
+        cy = y
+    )
 
 private fun randomShape(kind: String, random: SeededRandom): IGameShape2D = when (kind) {
     "GameRectangle" -> GameRectangle(
@@ -70,6 +80,46 @@ private fun randomShape(kind: String, random: SeededRandom): IGameShape2D = when
         polygon
     }
 
+    "Triangle" -> {
+        val start = random.nextFloat(
+            min = 0f,
+            max = 360f
+        )
+        val points = FloatArray(6)
+        for (i in 0 until 3) {
+            val angleOffset = random.nextFloat(
+                min = -30f,
+                max = 30f
+            )
+            val angle = (start + i * 120f + angleOffset) * MathUtils.degreesToRadians
+            val radius = random.nextFloat(
+                min = 0.5f,
+                max = 3f
+            )
+            points[i * 2] = MathUtils.cos(angle) * radius
+            points[i * 2 + 1] = MathUtils.sin(angle) * radius
+        }
+        val triangle = Triangle().setVertices(
+            ax = points[0],
+            ay = points[1],
+            bx = points[2],
+            by = points[3],
+            cx = points[4],
+            cy = points[5]
+        )
+        triangle.setPosition(
+            x = random.nextFloat(
+                min = 0f,
+                max = AREA
+            ),
+            y = random.nextFloat(
+                min = 0f,
+                max = AREA
+            )
+        )
+        triangle
+    }
+
     else -> throw IllegalArgumentException("Unknown shape kind: $kind")
 }
 
@@ -104,7 +154,122 @@ private fun edgeCases() = listOf(
         it.originX = 2.7f
         it.originY = 2.7f
         it.rotation = 45f
-    })
+    }),
+    OverlapCase(
+        name = "triangle tip on rectangle edge",
+        first = GameRectangle(
+            x = 0,
+            y = 0,
+            width = 2,
+            height = 2
+        ),
+        second = cone(
+            x = 2f,
+            y = 0f
+        )
+    ),
+    OverlapCase(
+        name = "rectangle inside triangle",
+        first = cone(
+            x = 0f,
+            y = 0f,
+            size = 8f
+        ),
+        second = GameRectangle(
+            x = 4,
+            y = 3,
+            width = 1,
+            height = 1
+        )
+    ),
+    OverlapCase(
+        name = "triangle tip on circle",
+        first = GameCircle(
+            x = -1f,
+            y = 1f,
+            radius = 1f
+        ),
+        second = cone(
+            x = 0f,
+            y = 0f
+        )
+    ),
+    OverlapCase(
+        name = "circle inside triangle",
+        first = cone(
+            x = 0f,
+            y = 0f,
+            size = 8f
+        ),
+        second = GameCircle(
+            x = 5f,
+            y = 4f,
+            radius = 0.5f
+        )
+    ),
+    OverlapCase(
+        name = "line ends on triangle tip",
+        first = GameLine(
+            x1 = -2f,
+            y1 = 1f,
+            x2 = 0f,
+            y2 = 1f
+        ),
+        second = cone(
+            x = 0f,
+            y = 0f
+        )
+    ),
+    OverlapCase(
+        name = "line inside triangle",
+        first = cone(
+            x = 0f,
+            y = 0f,
+            size = 8f
+        ),
+        second = GameLine(
+            x1 = 4f,
+            y1 = 3.5f,
+            x2 = 6f,
+            y2 = 4.5f
+        )
+    ),
+    OverlapCase(
+        name = "triangle and polygon share an edge",
+        first = square(
+            x = 2f,
+            y = 0f,
+            size = 2f
+        ),
+        second = cone(
+            x = 0f,
+            y = 0f
+        )
+    ),
+    OverlapCase(
+        name = "triangle tip on triangle base",
+        first = cone(
+            x = 0f,
+            y = 0f
+        ),
+        second = cone(
+            x = -2f,
+            y = 0f
+        )
+    ),
+    OverlapCase(
+        name = "triangle inside triangle",
+        first = cone(
+            x = 0f,
+            y = 0f,
+            size = 8f
+        ),
+        second = cone(
+            x = 4f,
+            y = 3f,
+            size = 1f
+        )
+    )
 )
 
 class ShapeOverlapSymmetryTest : DescribeSpec({

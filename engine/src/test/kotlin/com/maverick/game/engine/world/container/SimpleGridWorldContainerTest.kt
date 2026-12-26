@@ -29,6 +29,44 @@ class SimpleGridWorldContainerTest : DescribeSpec({
             outFixtures.clear()
         }
 
+        it("a single-cell query inside a range query keeps the range query whole") {
+            val body1 = Body(
+                type = BodyType.DYNAMIC,
+                x = 50f,
+                y = 50f,
+                width = 10f,
+                height = 10f
+            )
+            val body2 = Body(
+                type = BodyType.STATIC,
+                x = 52f,
+                y = 52f,
+                width = 10f,
+                height = 10f
+            )
+            grid.addBody(body1)
+            grid.addBody(body2)
+
+            val outer = mutableListOf<IBody>()
+            val inner = mutableListOf<IBody>()
+            grid.forEachBody(
+                minX = 4,
+                minY = 4,
+                maxX = 6,
+                maxY = 6
+            ) { b, _ ->
+                outer.add(b)
+                grid.forEachBody(
+                    x = 5,
+                    y = 5
+                ) { c, _ -> inner.add(c); true }
+                true
+            }
+
+            outer shouldBe listOf<IBody>(body1, body2)
+            inner shouldBe listOf<IBody>(body1, body2, body1, body2)
+        }
+
         it("should add bodies to the correct cells") {
             // if
             grid.adjustForExactGridMatch = false

@@ -270,6 +270,46 @@ class LooseQuadtreeWorldContainerTest : DescribeSpec({
             visited.size shouldBe 1
         }
 
+        it("a single-cell query inside a range query keeps the range query whole") {
+            val body1 = Body(
+                type = BodyType.DYNAMIC,
+                x = 50f,
+                y = 50f,
+                width = 10f,
+                height = 10f
+            )
+            val body2 = Body(
+                type = BodyType.STATIC,
+                x = 52f,
+                y = 52f,
+                width = 10f,
+                height = 10f
+            )
+            tree.addBody(body1)
+            tree.addBody(body2)
+
+            val outer = mutableListOf<IBody>()
+            val inner = mutableListOf<IBody>()
+            tree.forEachBody(
+                minX = 4,
+                minY = 4,
+                maxX = 6,
+                maxY = 6
+            ) { b, _ ->
+                outer.add(b)
+                tree.forEachBody(
+                    x = 5,
+                    y = 5
+                ) { c, _ -> inner.add(c); true }
+                true
+            }
+
+            outer.toSet() shouldBe setOf<IBody>(body1, body2)
+            outer.size shouldBe 2
+            inner.count { it == body1 } shouldBe 2
+            inner.count { it == body2 } shouldBe 2
+        }
+
         it("forEachFixture single-cell should invoke action for a nearby fixture") {
             val mockBody = mockk<Body>()
             val fixture = Fixture(mockBody, TestFixtureType.F, GameRectangle(30f, 30f, 10f, 10f), attachedToBody = false)

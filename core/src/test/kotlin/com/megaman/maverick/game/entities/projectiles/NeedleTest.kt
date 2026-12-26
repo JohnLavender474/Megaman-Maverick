@@ -74,7 +74,7 @@ class NeedleTest : DescribeSpec({
             fixedStep = STEP,
             worldContainerSupplier = { worldContainer },
             contactListener = ContactRuleDispatcher(megaContactRules(players, gravity, GameMode.SINGLE.rules) { _, _ -> false }),
-            collisionHandler = MegaCollisionHandler(),
+            collisionHandler = MegaCollisionHandler { worldContainer },
             contactFilter = MegaContactFilter()
         )
         engine = GameEngine(Array<GameSystem>().apply {

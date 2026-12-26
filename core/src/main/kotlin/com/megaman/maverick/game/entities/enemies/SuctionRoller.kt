@@ -24,6 +24,8 @@ import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.time.Timer
+import com.maverick.game.engine.damage.IDamageableEntity
+import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
 import com.maverick.game.engine.drawables.shapes.IDrawableShape
 import com.maverick.game.engine.drawables.sprites.GameSprite
@@ -42,9 +44,11 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
+import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
+import com.megaman.maverick.game.entities.contracts.IFlattenable
 import com.megaman.maverick.game.entities.contracts.IFreezableEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
@@ -56,6 +60,8 @@ import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.utils.misc.FacingUtils
 import com.megaman.maverick.game.world.body.*
 import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
 
 /** A hit area in texels of the unflipped 32x32 frame: x from the left edge, y from the bottom edge. */
 private class HitTexels(val x: Int, val y: Int, val width: Int, val height: Int)
@@ -63,7 +69,7 @@ private class HitTexels(val x: Int, val y: Int, val width: Int, val height: Int)
 class SuctionRoller(services: MegaServices) : AbstractEnemy(
     services = services,
     size = Size.SMALL
-), IFreezableEntity, IFaceable, IDirectional {
+), IFreezableEntity, IFaceable, IDirectional, IFlattenable {
 
     companion object {
         const val TAG = "SuctionRoller"
@@ -134,6 +140,20 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
         private const val VISITED_NODES = 64
         private const val NO_NODE = -1
 
+        private const val FLATTEN_FLOOR_TOLERANCE = 0.25f
+        private const val FLATTEN_FINISH_SPEED = 3f
+        private const val FLATTEN_UNPRESSED_FRAMES = 2
+        private const val FLATTENED_SPRITE_PRIORITY_VALUE = -1
+        private const val PANCAKE_DUR = 1.5f
+        private const val PANCAKE_BLINK_DUR = 0.6f
+        private const val PANCAKE_BLINK_INTERVAL = 0.1f
+
+        private const val FLATTEN_SINK_START = 2f / 3f
+        private const val DRUM_REST_HEIGHT_MAX = 0.5f
+        private const val DRUM_REST_HEIGHT_PANCAKE = 0.3125f
+
+        private val FLATTEN_KEYS = gdxArrayOf("flatten1", "flatten2", "flatten3", "pancake")
+
         private val EYE_SQUAT = HitTexels(x = 10, y = 0, width = 12, height = 16)
         private val EYE_HALF_UP = HitTexels(x = 10, y = 0, width = 12, height = 20)
         private val EYE_UP = HitTexels(x = 10, y = 0, width = 12, height = 22)
@@ -183,7 +203,11 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
         private val regions = ObjectMap<String, TextureRegion>()
         private val animDefs = objectMapOf(
             "walk" pairTo AnimationDef(1, 5, 0.1f, true),
-            "frozen" pairTo AnimationDef()
+            "frozen" pairTo AnimationDef(),
+            "flatten1" pairTo AnimationDef(),
+            "flatten2" pairTo AnimationDef(),
+            "flatten3" pairTo AnimationDef(),
+            "pancake" pairTo AnimationDef()
         )
     }
 
@@ -261,12 +285,20 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
     private var stareSettled = false
     private var stareLeash = 0f
 
-    /** Cleared by the key-change listener when the animator leaves the plant (end, freeze, latch, roll). */
+    /** Cleared by the key-change listener when the animator leaves the plant (end, freeze, flatten, latch, roll). */
     private var plantKey: String? = null
     private var animKey: String? = null
     private lateinit var animations: ObjectMap<String, IAnimation>
     private var stareEyeClock = 0f
     private var stareLook = 2
+
+    private var isBeingFlattened = false
+    private var flattenProgress = 0f
+    private var drumFromLeft = false
+    private var framesSincePressed = 0
+    private val pancakeTimer = Timer(PANCAKE_DUR + PANCAKE_BLINK_DUR)
+    private val pancakeBlinkTimer = Timer(PANCAKE_BLINK_INTERVAL)
+    private var pancakeHidden = false
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -336,6 +368,13 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
         animKey = null
 
         frozen = false
+        isBeingFlattened = false
+        flattenProgress = 0f
+        drumFromLeft = false
+        framesSincePressed = 0
+        pancakeTimer.reset()
+        pancakeBlinkTimer.reset()
+        pancakeHidden = false
     }
 
     override fun onDestroy() {
@@ -344,10 +383,96 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
         frozen = false
     }
 
+    override fun canDamage(damageable: IDamageableEntity) = !isBeingFlattened && super.canDamage(damageable)
+
+    override fun canBeDamagedBy(damager: IDamagerEntity) = !isBeingFlattened && super.canBeDamagedBy(damager)
+
+    override fun flattenUnder(drum: GameRectangle): Float {
+        if (!isBeingFlattened) {
+            if (!canStartFlatten(drum)) return 0f
+            startFlatten(drum)
+        }
+
+        framesSincePressed = 0
+        flattenProgress = max(flattenProgress, axleProgress(drum))
+        return drumRestHeight()
+    }
+
+    private fun canStartFlatten(drum: GameRectangle): Boolean {
+        // TODO: a frozen SuctionRoller is not flattened; this may need tuning (ticket #118)
+        if (frozen) return false
+        return standsUprightOnFloor() && !isHealthDepleted() &&
+            abs(drum.getY() - body.getY()) <= FLATTEN_FLOOR_TOLERANCE * ConstVals.PPM
+    }
+
+    private fun standsUprightOnFloor() = state != SurfaceState.CLIMB && state != SurfaceState.LATCH &&
+        keepsMasterRules() && !latchPending() && body.stepSerial != staleSerial &&
+        body.isSensing(BodySense.FEET_ON_GROUND)
+
+    private fun startFlatten(drum: GameRectangle) {
+        GameLogger.debug(TAG, "startFlatten()")
+        isBeingFlattened = true
+        flattenProgress = 0f
+        drumFromLeft = axleX(drum) < body.getCenter().x
+        setVelocityAlongFloor(0f)
+        requestToPlaySound(
+            source = SoundAsset.PANCAKE_SOUND,
+            loop = false
+        )
+    }
+
+    private fun axleX(drum: GameRectangle) = drum.getX() + drum.getWidth() / 2f
+
+    private fun axleProgress(drum: GameRectangle): Float {
+        val reach = (drum.getWidth() + body.getWidth()) / 2f
+        val offset = body.getCenter().x - axleX(drum)
+        val axleToCenter = if (drumFromLeft) offset else -offset
+        return (1f - axleToCenter / reach).coerceIn(0f, 1f)
+    }
+
+    private fun drumRestHeight(): Float {
+        if (flattenProgress <= FLATTEN_SINK_START) return DRUM_REST_HEIGHT_MAX * ConstVals.PPM
+        val sunk = (flattenProgress - FLATTEN_SINK_START) / (1f - FLATTEN_SINK_START)
+        return (DRUM_REST_HEIGHT_MAX + (DRUM_REST_HEIGHT_PANCAKE - DRUM_REST_HEIGHT_MAX) * sunk) * ConstVals.PPM
+    }
+
+    private fun flattenStage() = when {
+        flattenProgress >= 1f -> 3
+        flattenProgress > FLATTEN_SINK_START -> 2
+        flattenProgress > 1f / 3f -> 1
+        else -> 0
+    }
+
+    private fun updateFlatten(delta: Float) {
+        setVelocityAlongFloor(0f)
+
+        if (flattenProgress < 1f) {
+            framesSincePressed++
+            if (framesSincePressed > FLATTEN_UNPRESSED_FRAMES)
+                flattenProgress = min(1f, flattenProgress + FLATTEN_FINISH_SPEED * delta)
+            return
+        }
+
+        pancakeTimer.update(delta)
+        if (pancakeTimer.time > PANCAKE_DUR) {
+            pancakeBlinkTimer.update(delta)
+            if (pancakeBlinkTimer.isFinished()) {
+                pancakeHidden = !pancakeHidden
+                pancakeBlinkTimer.reset()
+            }
+        }
+        if (pancakeTimer.isFinished()) destroy()
+    }
+
     override fun defineUpdatablesComponent(updatablesComponent: UpdatablesComponent) {
         super.defineUpdatablesComponent(updatablesComponent)
         updatablesComponent.add { delta ->
             freezeHandler.update(delta)
+
+            if (isBeingFlattened) {
+                updateFlatten(delta)
+                return@add
+            }
 
             if (frozen) {
                 setVelocityAlongFloor(0f)
@@ -680,7 +805,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
     }
 
     private fun onGravityRequest(value: Direction, sensesOfThisStepStale: Boolean) {
-        if (value == gravityDirection) return
+        if (isBeingFlattened || value == gravityDirection) return
         gravityDirection = value
         resetReachability()
         when (state) {
@@ -1100,10 +1225,13 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
             debugShapes.add { if (damagerFixture.isActive()) damagerFixture else null }
         }
 
-        body.preProcess.put(ConstKeys.DIRECTION) { if (!frozen) syncWorldGravity(sensesOfThisStepStale = false) }
+        body.preProcess.put(ConstKeys.DIRECTION) {
+            if (!frozen && !isBeingFlattened) syncWorldGravity(sensesOfThisStepStale = false)
+        }
         body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
-            if (!frozen) when (state) {
+            if (isBeingFlattened) setVelocityAlongFloor(0f)
+            else if (!frozen) when (state) {
                 SurfaceState.LATCH -> {
                     body.physics.velocity.setZero()
                     body.physics.gravity.setZero()
@@ -1182,7 +1310,8 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
         val component = SpritesComponent(TAG pairTo sprite)
         component.putPreProcess(TAG) { _, _ ->
             sprite.setFlip(spriteFlipped(), false)
-            sprite.hidden = damageBlink
+            sprite.hidden = damageBlink || pancakeHidden
+            sprite.priority.value = if (isBeingFlattened) FLATTENED_SPRITE_PRIORITY_VALUE else 0
 
             val position = when {
                 inWallPose() -> if (facing == Facing.LEFT) worldSideOfLocalLeft() else worldSideOfLocalLeft().opposite()
@@ -1221,6 +1350,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
                 .setKeySupplier {
                     when {
                         frozen -> "frozen"
+                        isBeingFlattened -> FLATTEN_KEYS[flattenStage()]
                         state == SurfaceState.LATCH || latchPending() -> "latch"
                         state == SurfaceState.STARE && stareSettled -> settledStareKey()
                         else -> "walk"

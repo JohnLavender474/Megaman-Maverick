@@ -50,7 +50,7 @@ private class CartRig(slots: Int) {
                 contactListener = ContactRuleDispatcher(
                     megaContactRules(players, gravity, GameMode.COOP.rules) { _, _ -> false }
                 ),
-                collisionHandler = MegaCollisionHandler(),
+                collisionHandler = MegaCollisionHandler { world },
                 contactFilter = MegaContactFilter()
             )
         )

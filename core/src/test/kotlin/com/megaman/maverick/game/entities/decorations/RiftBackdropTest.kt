@@ -104,7 +104,7 @@ class RiftBackdropTest : DescribeSpec({
             contactListener = ContactRuleDispatcher(
                 megaContactRules(players, gravity, GameMode.SINGLE.rules) { _, _ -> false }
             ),
-            collisionHandler = MegaCollisionHandler(),
+            collisionHandler = MegaCollisionHandler { container },
             contactFilter = MegaContactFilter()
         )
         engine = GameEngine(Array<GameSystem>().apply {

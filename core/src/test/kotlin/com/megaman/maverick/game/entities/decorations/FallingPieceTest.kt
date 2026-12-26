@@ -74,7 +74,7 @@ class FallingPieceTest : DescribeSpec({
             fixedStep = 1f / 150f,
             worldContainerSupplier = { container },
             contactListener = ContactRuleDispatcher(megaContactRules(players, gravity, GameMode.SINGLE.rules) { _, _ -> false }),
-            collisionHandler = MegaCollisionHandler(),
+            collisionHandler = MegaCollisionHandler { container },
             contactFilter = MegaContactFilter()
         )
         engine = GameEngine(Array<GameSystem>().apply {
@@ -135,7 +135,7 @@ class FallingPieceTest : DescribeSpec({
         )
 
     fun keyOf(def: FallingPieceDef) = when (def) {
-        FallingPieceDef.DEBRIS, FallingPieceDef.INTRO_BOSS_SHARD -> DEBRIS_KEY
+        FallingPieceDef.DEBRIS, FallingPieceDef.DRILLED_BLOCK_CHUNK, FallingPieceDef.INTRO_BOSS_SHARD -> DEBRIS_KEY
         FallingPieceDef.BLOCK -> BlockPieceColor.GOLD.regionKey
         FallingPieceDef.BLOCK_CHIP, FallingPieceDef.ASTEROID_CHIP -> BlockPieceColor.GOLD.chipKeys[0]
         FallingPieceDef.WOOD_CRATE -> FallingPiece.WOOD_CRATE_REGIONS[3]
@@ -143,7 +143,8 @@ class FallingPieceTest : DescribeSpec({
     }
 
     fun expectedSize(def: FallingPieceDef) = when (def) {
-        FallingPieceDef.DEBRIS, FallingPieceDef.INTRO_BOSS_SHARD -> REGION_WIDTH * 2f to REGION_HEIGHT * 2f
+        FallingPieceDef.DEBRIS, FallingPieceDef.DRILLED_BLOCK_CHUNK, FallingPieceDef.INTRO_BOSS_SHARD ->
+            REGION_WIDTH * 2f to REGION_HEIGHT * 2f
         FallingPieceDef.BLOCK, FallingPieceDef.BLOCK_CHIP, FallingPieceDef.ASTEROID_CHIP -> PPM to PPM
         FallingPieceDef.WOOD_CRATE -> 6f to 6f
         FallingPieceDef.MOON_HEAD_LARGE, FallingPieceDef.MOON_HEAD_SMALL -> REGION_WIDTH * 2f to REGION_HEIGHT * 2f
@@ -250,12 +251,17 @@ class FallingPieceTest : DescribeSpec({
             (hidden > 0 && shown > 0) shouldBe true
         }
 
-        it("never hides block and wood crate pieces") {
-            listOf(FallingPieceDef.BLOCK, FallingPieceDef.WOOD_CRATE).forEach { def ->
+        it("never hides block, wood crate and chunk pieces, and never turns a chunk") {
+            listOf(
+                FallingPieceDef.BLOCK,
+                FallingPieceDef.WOOD_CRATE,
+                FallingPieceDef.DRILLED_BLOCK_CHUNK
+            ).forEach { def ->
                 val piece = spawn(def, keyOf(def))
                 repeat(100) {
                     step(piece)
                     piece.sprite().hidden shouldBe false
+                    if (def == FallingPieceDef.DRILLED_BLOCK_CHUNK) piece.sprite().rotation shouldBe 0f
                 }
             }
         }
@@ -459,6 +465,27 @@ class FallingPieceTest : DescribeSpec({
                 (piece.body().physics.velocity.x in xs) shouldBe true
                 (piece.body().physics.velocity.y in ys) shouldBe true
                 piece.body().physics.gravity.y shouldBe FallingPieceDef.DEBRIS.gravity * PPM
+            }
+        }
+
+        it("throws with the def it is given") {
+            val before = mutableSetOf<MegaGameEntity>()
+            MegaGameEntities.getOfType(EntityType.DECORATION).forEach { before.add(it) }
+            FallingPiece.throwDebris(
+                keys = arrayOf(DEBRIS_KEY, DEBRIS_KEY),
+                position = Vector2(5f * PPM, 5f * PPM),
+                random = SeededRandom(Random(1L)),
+                def = FallingPieceDef.DRILLED_BLOCK_CHUNK
+            )
+            engine.update(0f)
+            val thrown = mutableListOf<FallingPiece>()
+            MegaGameEntities.getOfType(EntityType.DECORATION).forEach { if (it !in before) thrown.add(it as FallingPiece) }
+            thrown.size shouldBe 2
+            thrown.forEach { piece ->
+                repeat(10) {
+                    step(piece)
+                    piece.sprite().hidden shouldBe false
+                }
             }
         }
     }

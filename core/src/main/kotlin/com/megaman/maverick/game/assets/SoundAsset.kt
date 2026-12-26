@@ -71,6 +71,10 @@ enum class SoundAsset(
     REACTOR_GIGA_START_SOUND("reactor_giga_start.ogg", 0.45f),
     TUBE_BEAM_FIRE_SOUND("tube_beam_fire.ogg", 1f),
     FLOATING_CAN_KNOCK_OFF_SOUND("floating_can_knock_off.ogg", 1f),
+    PANCAKE_SOUND(
+        src = "pancake.ogg",
+        seconds = 0.42f
+    ),
     BLAST_1_SOUND("blast1.ogg", 1f),
     BLAST_2_SOUND("blast2.ogg", 1f),
     BASSY_BLAST_SOUND("bassy_blast.ogg", 1f),

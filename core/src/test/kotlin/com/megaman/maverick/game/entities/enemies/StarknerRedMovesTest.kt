@@ -95,7 +95,7 @@ class StarknerRedMovesTest : DescribeSpec({
             contactListener = ContactRuleDispatcher(
                 megaContactRules(players, WorldGravity(players), GameMode.SINGLE.rules) { _, _ -> false }
             ),
-            collisionHandler = MegaCollisionHandler(),
+            collisionHandler = MegaCollisionHandler { container },
             contactFilter = MegaContactFilter()
         )
         cullables = CullablesSystem(object : GameEntityCuller {

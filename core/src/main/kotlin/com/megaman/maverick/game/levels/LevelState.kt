@@ -3,6 +3,7 @@ package com.megaman.maverick.game.levels
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
+import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.OrderedSet
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.players.IPlayer
@@ -31,6 +32,7 @@ class LevelState {
     var timeSinceLastFloatingPoints = 0f
     var lastFloatingPointsType: FloatingPointsType? = null
     var weaponsAttained: OrderedSet<WeaponDef<*>>? = null
+    val objectData = ObjectMap<String, Any>()
 
     val isInExtraLevel: Boolean
         get() = currentLevel?.type == LevelType.EXTRA_LEVEL

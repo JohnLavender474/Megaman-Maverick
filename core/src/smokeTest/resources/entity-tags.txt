@@ -8,7 +8,9 @@ blocks.CameraEdgeBlock: CameraEdgeBlock,Block,AbstractBlock
 blocks.CeilingPolygonBlock: CeilingPolygonBlock,Block
 blocks.CollideDownOnlyBlock: CollideDownOnlyBlock,Block
 blocks.ConveyorBelt: ConveyorBelt,Block
+blocks.CrackableBlock: CrackableBlock,Block
 blocks.CrumblingBlock: CrumblingBlock,Block
+blocks.DrillableBlock: DrillableBlock,Block
 blocks.DropperLift: DropperLift,Block
 blocks.DynamicBlock: DynamicBlock
 blocks.FeetRiseSinkBlock: FeetRiseSinkBlock,Block
@@ -97,6 +99,7 @@ decorations.Furnace: Furnace
 decorations.GatorMudEffect: GatorMudEffect
 decorations.GravitySwitchAura: GravitySwitchAura
 decorations.IntroCeilingDebris: IntroCeilingDebris
+decorations.KibboBike: KibboBike
 decorations.KoopaShellTrailSprite: KoopaShellTrailSprite
 decorations.Lantern: Lantern
 decorations.LavaFall: LavaFall
@@ -289,6 +292,7 @@ explosions.ExplosionOrb: ExplosionOrb
 explosions.GroundExplosion: GroundExplosion
 explosions.IceBombExplosion: IceBombExplosion
 explosions.IceShard: IceShard
+explosions.KibboRiderExplosion: KibboRiderExplosion
 explosions.MagmaExplosion: MagmaExplosion
 explosions.MagmaGoopExplosion: MagmaGoopExplosion
 explosions.ReactorExplosion: ReactorExplosion
@@ -340,7 +344,7 @@ hazards.SeaMine: SeaMine
 hazards.SmallIceCube: SmallIceCube
 hazards.SpikeBall: SpikeBall
 hazards.Spike: Spike
-hazards.SpikeTeeth: SpikeTeeth
+hazards.SpikeTooth: SpikeTooth
 hazards.StarknerGlitter: StarknerGlitter
 hazards.SwingingAxe: SwingingAxe
 hazards.TubeBeamer: TubeBeamer
@@ -369,6 +373,7 @@ projectiles.ArigockBall: ArigockBall
 projectiles.Asteroid: Asteroid
 projectiles.Axe: Axe
 projectiles.BigAssMaverickRobotOrb: BigAssMaverickRobotOrb
+projectiles.BikerGravel: BikerGravel
 projectiles.BoulderProjectile: BoulderProjectile
 projectiles.BouncingPebble: BouncingPebble
 projectiles.Bullet: Bullet

@@ -44,8 +44,11 @@ sequenceDiagram
 ## Rules a change must keep
 
 - **One home per session value.** Each value lives in one typed object (`GameState`, `LevelState`, `GameSettings`,
-  `GameClock`, `SessionRules`, `MegaPlayers`). Read it there at the use. The game has no property bag and no
-  forwarding functions: add a typed field to the home, not a string key.
+  `GameClock`, `SessionRules`, `MegaPlayers`). Read it there at the use. The game has no general property bag and
+  no forwarding functions. Prefer a typed field in the home to a string key. A string-keyed map is acceptable where it
+  fits, for example `LevelState.objectData`: per-map-object data that lasts for one level (keys
+  `"$TAG/$mapObjectId"`; the level screen clears it at level start and at reset; not saved). Each feature owns its
+  key prefix and one typed accessor that holds the cast.
 - **Players through `players`.** Code reaches a player through `services.players` (`targetPlayer`, `forEach`,
   `asPlayer`), never through a global. A player is slot-owned (`players/README.md`).
 - **Entities from `MegaEntityFactory`.** It keeps one pool per class and calls the constructor `(services:

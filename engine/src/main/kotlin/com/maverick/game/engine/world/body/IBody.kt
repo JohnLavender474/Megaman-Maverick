@@ -34,6 +34,8 @@ interface IBody : IRectangle, IProcessable, IDirectional, IPropertizable, Resett
 
     fun getStepStart(out: Vector2): Vector2
 
+    fun setStepStart(x: Float, y: Float)
+
     val wrapCount: Int
 
     val lastWrapDx: Float

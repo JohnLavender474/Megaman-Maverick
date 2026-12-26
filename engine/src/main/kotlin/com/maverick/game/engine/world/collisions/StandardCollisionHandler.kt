@@ -5,6 +5,8 @@ import com.badlogic.gdx.math.Rectangle
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.IBody
+import com.maverick.game.engine.world.body.receiveFrictionXFrom
+import com.maverick.game.engine.world.body.receiveFrictionYFrom
 
 object StandardCollisionHandler : ICollisionHandler {
 
@@ -29,14 +31,12 @@ object StandardCollisionHandler : ICollisionHandler {
         val bounds2 = staticBody.getBounds(gameRectOut).get(rectOut2)
         if (Intersector.intersectRectangles(bounds1, bounds2, overlap)) {
             if (overlap.width > overlap.height) {
-                if (dynamicBody.physics.receiveFrictionX)
-                    dynamicBody.physics.frictionOnSelf.x += staticBody.physics.frictionToApply.x
+                dynamicBody.receiveFrictionXFrom(staticBody)
 
                 if (dynamicBody.getY() > staticBody.getY()) dynamicBody.translate(0f, overlap.height)
                 else dynamicBody.translate(0f, -overlap.height)
             } else {
-                if (dynamicBody.physics.receiveFrictionY)
-                    dynamicBody.physics.frictionOnSelf.y += staticBody.physics.frictionToApply.y
+                dynamicBody.receiveFrictionYFrom(staticBody)
 
                 if (dynamicBody.getX() > staticBody.getX()) dynamicBody.translate(overlap.width, 0f)
                 else dynamicBody.translate(-overlap.width, 0f)
