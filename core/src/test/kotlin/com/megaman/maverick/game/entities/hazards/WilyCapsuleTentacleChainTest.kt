@@ -17,10 +17,18 @@ private const val STEP = 1f / 60f
 private const val POINTS = WilyCapsuleTentacle.SEGMENT_COUNT + 1
 
 /** The point at [index] in tiles. */
-private fun WilyCapsuleTentacleChain.tiles(index: Int) = point(index, Vector2()).scl(1f / T)
+private fun WilyCapsuleTentacleChain.tiles(index: Int) = point(
+    index = index,
+    out = Vector2()
+).scl(1f / T)
 
 private fun WilyCapsuleTentacleChain.step(anchor: Vector2, head: Vector2, mode: BodyMode) =
-    update(delta = STEP, anchor = anchor, head = head, mode = mode)
+    update(
+        delta = STEP,
+        anchor = anchor,
+        head = head,
+        mode = mode
+    )
 
 /** How far (tiles) [point] is from the segment [a] to [b]. */
 private fun segmentDistance(point: Vector2, a: Vector2, b: Vector2): Float {
@@ -36,7 +44,11 @@ private fun segmentDistance(point: Vector2, a: Vector2, b: Vector2): Float {
 private fun polylineDistance(point: Vector2, line: List<Vector2>): Float {
     if (line.size == 1) return point.dst(line[0])
     var best = Float.MAX_VALUE
-    for (i in 1 until line.size) best = minOf(best, segmentDistance(point, line[i - 1], line[i]))
+    for (i in 1 until line.size) best = minOf(best, segmentDistance(
+        point = point,
+        a = line[i - 1],
+        b = line[i]
+    ))
     return best
 }
 
@@ -45,10 +57,16 @@ private fun WilyCapsuleTentacleChain.storedBody(): List<Vector2> {
     val samples = ArrayList<Vector2>()
     var distance = 0f
     while (distance < bodyLength) {
-        samples.add(pointAlongBody(distance, Vector2()).scl(1f / T))
+        samples.add(pointAlongBody(
+            distance = distance,
+            out = Vector2()
+        ).scl(1f / T))
         distance += 0.05f * T
     }
-    samples.add(pointAlongBody(bodyLength, Vector2()).scl(1f / T))
+    samples.add(pointAlongBody(
+        distance = bodyLength,
+        out = Vector2()
+    ).scl(1f / T))
     return samples
 }
 
@@ -56,14 +74,21 @@ private fun WilyCapsuleTentacleChain.storedBody(): List<Vector2> {
 private fun WilyCapsuleTentacleChain.farthestOffBody(): Float {
     val body = storedBody()
     var farthest = 0f
-    for (i in 1 until POINTS - 1) farthest = maxOf(farthest, polylineDistance(tiles(i), body))
+    for (i in 1 until POINTS - 1) farthest = maxOf(farthest, polylineDistance(
+        point = tiles(i),
+        line = body
+    ))
     return farthest
 }
 
 /** The farthest (tiles) a free joint is from the anchor-to-head line. */
 private fun WilyCapsuleTentacleChain.farthestOffLine(): Float {
     var farthest = 0f
-    for (i in 1 until POINTS - 1) farthest = maxOf(farthest, segmentDistance(tiles(i), tiles(0), tiles(POINTS - 1)))
+    for (i in 1 until POINTS - 1) farthest = maxOf(farthest, segmentDistance(
+        point = tiles(i),
+        a = tiles(0),
+        b = tiles(POINTS - 1)
+    ))
     return farthest
 }
 
@@ -82,7 +107,11 @@ private fun WilyCapsuleTentacleChain.drive(
     while (!head.epsilonEquals(goal, 0.01f)) {
         val step = speed * T * STEP
         if (head.dst(goal) <= step) head.set(goal) else head.add(Vector2(goal).sub(head).nor().scl(step))
-        step(anchor = anchor, head = head, mode = mode)
+        step(
+            anchor = anchor,
+            head = head,
+            mode = mode
+        )
         each()
     }
 }
@@ -117,10 +146,25 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
         val chain = WilyCapsuleTentacleChain(POINTS)
         val anchor = Vector2(0f, 0f)
         val head = Vector2(2f * T, -3f * T)
-        chain.reset(anchor, head)
-        chain.drive(anchor = anchor, head = head, to = Vector2(4f, -5f), speed = 8f, mode = BodyMode.TRAVEL) {
-            chain.point(0, Vector2()) shouldBe anchor
-            chain.point(POINTS - 1, Vector2()) shouldBe head
+        chain.reset(
+            anchor = anchor,
+            head = head
+        )
+        chain.drive(
+            anchor = anchor,
+            head = head,
+            to = Vector2(4f, -5f),
+            speed = 8f,
+            mode = BodyMode.TRAVEL
+        ) {
+            chain.point(
+                index = 0,
+                out = Vector2()
+            ) shouldBe anchor
+            chain.point(
+                index = POINTS - 1,
+                out = Vector2()
+            ) shouldBe head
         }
     }
 
@@ -139,14 +183,26 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
         val anchor = Vector2(0f, 0f)
         val path = elbowPath()
         val head = Vector2(path[0]).scl(T)
-        chain.reset(anchor, head)
+        chain.reset(
+            anchor = anchor,
+            head = head
+        )
         val trail = arrayListOf(Vector2(0f, 0f), Vector2(path[0]))
         var farthest = 0f
         var farthestOffLine = 0f
         for (point in path.drop(1)) {
-            chain.drive(anchor = anchor, head = head, to = point, speed = 8f, mode = BodyMode.TRAVEL) {
+            chain.drive(
+                anchor = anchor,
+                head = head,
+                to = point,
+                speed = 8f,
+                mode = BodyMode.TRAVEL
+            ) {
                 trail.add(Vector2(head).scl(1f / T))
-                for (i in 1 until POINTS - 1) farthest = maxOf(farthest, polylineDistance(chain.tiles(i), trail))
+                for (i in 1 until POINTS - 1) farthest = maxOf(farthest, polylineDistance(
+                    point = chain.tiles(i),
+                    line = trail
+                ))
                 farthestOffLine = maxOf(farthestOffLine, chain.farthestOffLine())
             }
         }
@@ -162,8 +218,17 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
             val anchor = Vector2(0f, 0f)
             val path = elbowPath()
             val head = Vector2(path[0]).scl(T)
-            chain.reset(anchor, head)
-            for (point in path.drop(1)) chain.drive(anchor, head, point, speed = 8f, mode = BodyMode.TRAVEL)
+            chain.reset(
+                anchor = anchor,
+                head = head
+            )
+            for (point in path.drop(1)) chain.drive(
+                anchor = anchor,
+                head = head,
+                to = point,
+                speed = 8f,
+                mode = BodyMode.TRAVEL
+            )
             val amplitude = if (mode == BodyMode.CARRIED) WilyCapsuleTentacleChain.WAVE_AMPLITUDE_IDLE
             else WilyCapsuleTentacleChain.WAVE_AMPLITUDE
             var farthest = 0f
@@ -176,7 +241,11 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
                 }
                 if (mode == BodyMode.RETURN || mode == BodyMode.TRAVEL)
                     head.add(Vector2(anchor).sub(head).nor().scl(2f * T * STEP))
-                chain.step(anchor = anchor, head = head, mode = mode)
+                chain.step(
+                    anchor = anchor,
+                    head = head,
+                    mode = mode
+                )
                 if (time > WilyCapsuleTentacleChain.WAVE_EASE_TIME) farthest = maxOf(farthest, chain.farthestOffBody())
                 time += STEP
             }
@@ -190,13 +259,34 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
         val anchor = Vector2(0f, 0f)
         val path = elbowPath()
         val head = Vector2(path[0]).scl(T)
-        chain.reset(anchor, head)
-        for (point in path.drop(1)) chain.drive(anchor, head, point, speed = 8f, mode = BodyMode.TRAVEL)
+        chain.reset(
+            anchor = anchor,
+            head = head
+        )
+        for (point in path.drop(1)) chain.drive(
+            anchor = anchor,
+            head = head,
+            to = point,
+            speed = 8f,
+            mode = BodyMode.TRAVEL
+        )
         chain.farthestOffLine() shouldBeGreaterThan 1f
         chain.straightGoal = 1f
-        repeat(9) { chain.step(anchor = anchor, head = head, mode = BodyMode.STRIKE) }
+        repeat(9) {
+            chain.step(
+                anchor = anchor,
+                head = head,
+                mode = BodyMode.STRIKE
+            )
+        }
         chain.farthestOffLine() shouldBeLessThan 0.001f
-        chain.drive(anchor, head, Vector2(8f, -2f), speed = 12f, mode = BodyMode.STRIKE) {
+        chain.drive(
+            anchor = anchor,
+            head = head,
+            to = Vector2(8f, -2f),
+            speed = 12f,
+            mode = BodyMode.STRIKE
+        ) {
             chain.farthestOffLine() shouldBeLessThan 0.001f
             val links = chain.links()
             for (link in links) link shouldBe (links.average().toFloat() plusOrMinus 0.001f)
@@ -205,7 +295,11 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
         var time = 0f
         while (time < 1f) {
             head.add(0f, -2f * T * STEP)
-            chain.step(anchor = anchor, head = head, mode = BodyMode.TRAVEL)
+            chain.step(
+                anchor = anchor,
+                head = head,
+                mode = BodyMode.TRAVEL
+            )
             time += STEP
             if (time < 0.05f) chain.farthestOffLine() shouldBeLessThan 0.05f
             if (time > WilyCapsuleTentacleChain.MELT_TIME) meltFarthest = maxOf(meltFarthest, chain.farthestOffLine())
@@ -218,14 +312,33 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
         val anchor = Vector2(0f, 0f)
         val path = elbowPath()
         val head = Vector2(path[0]).scl(T)
-        chain.reset(anchor, head)
-        for (point in path.drop(1)) chain.drive(anchor, head, point, speed = 8f, mode = BodyMode.TRAVEL)
+        chain.reset(
+            anchor = anchor,
+            head = head
+        )
+        for (point in path.drop(1)) chain.drive(
+            anchor = anchor,
+            head = head,
+            to = point,
+            speed = 8f,
+            mode = BodyMode.TRAVEL
+        )
         val before = chain.storedBody()
         val lengthBefore = chain.bodyLength
         repeat(30) {
-            chain.pointAlongBody(0.2f * T, head)
-            chain.step(anchor = anchor, head = head, mode = BodyMode.TRAVEL)
-            polylineDistance(Vector2(head).scl(1f / T), before) shouldBeLessThan 0.02f
+            chain.pointAlongBody(
+                distance = 0.2f * T,
+                out = head
+            )
+            chain.step(
+                anchor = anchor,
+                head = head,
+                mode = BodyMode.TRAVEL
+            )
+            polylineDistance(
+                point = Vector2(head).scl(1f / T),
+                line = before
+            ) shouldBeLessThan 0.02f
         }
         (lengthBefore - chain.bodyLength) / T shouldBe (6f plusOrMinus 0.3f)
     }
@@ -234,13 +347,32 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
         val chain = WilyCapsuleTentacleChain(POINTS)
         val anchor = Vector2(9.5f * T, 4f * T)
         val head = Vector2(6.5f * T, 4.5f * T)
-        chain.reset(anchor, head)
-        chain.drive(anchor, head, Vector2(6.5f, 2f), speed = 16f, mode = BodyMode.TRAVEL)
+        chain.reset(
+            anchor = anchor,
+            head = head
+        )
+        chain.drive(
+            anchor = anchor,
+            head = head,
+            to = Vector2(6.5f, 2f),
+            speed = 16f,
+            mode = BodyMode.TRAVEL
+        )
         repeat(90) {
             anchor.x -= 1.5f * T / 90f
-            chain.step(anchor = anchor, head = head, mode = BodyMode.HELD)
+            chain.step(
+                anchor = anchor,
+                head = head,
+                mode = BodyMode.HELD
+            )
         }
-        chain.drive(anchor, head, Vector2(6.5f, 4.5f), speed = 16f, mode = BodyMode.TRAVEL) {
+        chain.drive(
+            anchor = anchor,
+            head = head,
+            to = Vector2(6.5f, 4.5f),
+            speed = 16f,
+            mode = BodyMode.TRAVEL
+        ) {
             val links = chain.links()
             withClue("links $links, head ${chain.tiles(POINTS - 1)}") {
                 links.max() / links.min() shouldBeLessThan 1.5f
@@ -253,13 +385,26 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
         val chain = WilyCapsuleTentacleChain(POINTS)
         val anchor = Vector2(0f, 0f)
         val head = Vector2(1f * T, -2f * T)
-        chain.reset(anchor, head)
-        repeat(120) { chain.step(anchor = anchor, head = head, mode = BodyMode.CARRIED) }
+        chain.reset(
+            anchor = anchor,
+            head = head
+        )
+        repeat(120) {
+            chain.step(
+                anchor = anchor,
+                head = head,
+                mode = BodyMode.CARRIED
+            )
+        }
         repeat(30) {
             val before = (0 until POINTS).map { chain.tiles(it) }
             anchor.add(0.1f * T, 0.05f * T)
             head.add(0.1f * T, 0.05f * T)
-            chain.step(anchor = anchor, head = head, mode = BodyMode.CARRIED)
+            chain.step(
+                anchor = anchor,
+                head = head,
+                mode = BodyMode.CARRIED
+            )
             for (i in 0 until POINTS) withClue("point $i") {
                 abs(chain.tiles(i).x - before[i].x - 0.1f) shouldBeLessThan 0.03f
                 abs(chain.tiles(i).y - before[i].y - 0.05f) shouldBeLessThan 0.03f
@@ -271,14 +416,35 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
         val chain = WilyCapsuleTentacleChain(POINTS)
         val anchor = Vector2(0f, 0f)
         val head = Vector2(0f, -1f * T)
-        chain.reset(anchor, head)
+        chain.reset(
+            anchor = anchor,
+            head = head
+        )
         for (point in listOf(Vector2(0f, -6f), Vector2(6f, -6f), Vector2(6f, 0f), Vector2(9f, 3f))) {
-            chain.drive(anchor, head, point, speed = 10f, mode = BodyMode.TRAVEL) {
+            chain.drive(
+                anchor = anchor,
+                head = head,
+                to = point,
+                speed = 10f,
+                mode = BodyMode.TRAVEL
+            ) {
                 chain.bodyLength / T shouldBeLessThan WilyCapsuleTentacleChain.MAX_LENGTH + 0.2f
             }
         }
-        chain.drive(anchor, head, Vector2(1.5f, 1f), speed = 10f, mode = BodyMode.TRAVEL)
-        repeat(60) { chain.step(anchor = anchor, head = head, mode = BodyMode.TRAVEL) }
+        chain.drive(
+            anchor = anchor,
+            head = head,
+            to = Vector2(1.5f, 1f),
+            speed = 10f,
+            mode = BodyMode.TRAVEL
+        )
+        repeat(60) {
+            chain.step(
+                anchor = anchor,
+                head = head,
+                mode = BodyMode.TRAVEL
+            )
+        }
         val chord = head.len() / T
         chain.bodyLength / T shouldBeLessThan
             WilyCapsuleTentacleChain.REEL_RATIO * chord + WilyCapsuleTentacleChain.REEL_SLACK + 0.01f

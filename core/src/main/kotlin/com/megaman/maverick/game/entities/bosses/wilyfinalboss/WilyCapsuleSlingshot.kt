@@ -192,10 +192,10 @@ class WilyCapsuleSlingshot {
         val tile = ConstVals.PPM.toFloat()
         hull.set(hullCenter).sub(room.getX(), room.getY()).scl(1f / tile)
         megaman.set(
-            (megamanBounds.getX() - room.getX()) / tile,
-            (megamanBounds.getY() - room.getY()) / tile,
-            megamanBounds.getWidth() / tile,
-            megamanBounds.getHeight() / tile
+            x = (megamanBounds.getX() - room.getX()) / tile,
+            y = (megamanBounds.getY() - room.getY()) / tile,
+            width = megamanBounds.getWidth() / tile,
+            height = megamanBounds.getHeight() / tile
         )
         val roomMirrored = hull.x < ROOM_WIDTH / 2f
         if (roomMirrored) {
@@ -205,10 +205,17 @@ class WilyCapsuleSlingshot {
         val shotClearance = if (megaman.getY() < ON_FLOOR_MAX_Y) SHOT_CLEARANCE_ON_FLOOR else SHOT_CLEARANCE
         val anchorX = if (isFakeSnap) Phase2ConstVals.TENTACLE_OFFSET_X else -Phase2ConstVals.TENTACLE_OFFSET_X
         for (i in 0 until POINTS.size) {
-            planLine(point = POINTS[i], bottomBarrel = bottomBarrel, strainRatio = 1f)
+            planLine(
+                point = POINTS[i],
+                bottomBarrel = bottomBarrel,
+                strainRatio = 1f
+            )
             val flightLongEnough = POINTS[i] != avoid && lineStrain.dst(lineStop) >= MIN_FLIGHT
             val gap = if (flightLongEnough) lineGap(POINTS[i]) else Float.NaN
-            val shotLeavesSpace = shotGap(anchorX = anchorX, point = POINTS[i]) >= shotClearance &&
+            val shotLeavesSpace = shotGap(
+                anchorX = anchorX,
+                point = POINTS[i]
+            ) >= shotClearance &&
                 (!bottomBarrel || fitsUnderBottomBarrel(stepOut = STAB_WAY_OUT)) &&
                 (gap >= PASSING_GAP || !stopsDrop(POINTS[i]))
             gaps[i] = if (shotLeavesSpace || !hullWaits) gap else Float.NaN
@@ -233,9 +240,27 @@ class WilyCapsuleSlingshot {
             strainRatio = if (isFakeSnap) FAKE_STRAIN_RATIO else 1f
         )
         plantDirection.set(if (roomMirrored) -point.directionX else point.directionX, point.directionY)
-        toRoom(x = point.x, y = point.y, roomMirrored = roomMirrored, room = room, out = plant)
-        toRoom(x = lineStrain.x, y = lineStrain.y, roomMirrored = roomMirrored, room = room, out = strain)
-        toRoom(x = lineStop.x, y = lineStop.y, roomMirrored = roomMirrored, room = room, out = stop)
+        toRoom(
+            x = point.x,
+            y = point.y,
+            roomMirrored = roomMirrored,
+            room = room,
+            out = plant
+        )
+        toRoom(
+            x = lineStrain.x,
+            y = lineStrain.y,
+            roomMirrored = roomMirrored,
+            room = room,
+            out = strain
+        )
+        toRoom(
+            x = lineStop.x,
+            y = lineStop.y,
+            roomMirrored = roomMirrored,
+            room = room,
+            out = stop
+        )
         rest.set(strain).sub(stop).nor().scl(BOUNCE_DISTANCE * tile).add(stop)
         return true
     }
@@ -262,7 +287,11 @@ class WilyCapsuleSlingshot {
         val lowest = if (feet < WALL_STEP_TOP) WALL_STEP_WIDTH else WALL_X
         val highest = ROOM_WIDTH - lowest - megaman.getWidth()
         for (toX in floatArrayOf(left - STAB_WAY_OUT, left + STAB_WAY_OUT)) {
-            if (toX in lowest..highest && wayOutClear(toX = toX, bottom = feet, bottomBarrel = bottomBarrel)) return true
+            if (toX in lowest..highest && wayOutClear(
+                toX = toX,
+                bottom = feet,
+                bottomBarrel = bottomBarrel
+            )) return true
         }
         return false
     }
@@ -273,13 +302,31 @@ class WilyCapsuleSlingshot {
         val feet = megaman.getY()
         val width = megaman.getWidth()
         val height = megaman.getHeight()
-        megaman.set(minOf(left, toX), bottom, abs(toX - left) + width, feet + STANDING_HEIGHT - bottom)
+        megaman.set(
+            x = minOf(left, toX),
+            y = bottom,
+            width = abs(toX - left) + width,
+            height = feet + STANDING_HEIGHT - bottom
+        )
         val lineClearOfMegaman = hullGap(hull) >= STAB_CLEARANCE && hullGap(lineStrain) >= STAB_CLEARANCE &&
-            shotGap(anchorX = -Phase2ConstVals.TENTACLE_OFFSET_X, point = point) > 0f &&
+            shotGap(
+                anchorX = -Phase2ConstVals.TENTACLE_OFFSET_X,
+                point = point
+            ) > 0f &&
             (!bottomBarrel || (bottomBarrelGap(hull) >= STAB_CLEARANCE && bottomBarrelGap(lineStrain) >= STAB_CLEARANCE))
-        megaman.set(toX, bottom, width, height)
+        megaman.set(
+            x = toX,
+            y = bottom,
+            width = width,
+            height = height
+        )
         val fits = lineClearOfMegaman && (!bottomBarrel || fitsUnderBottomBarrel(stepOut = 0f))
-        megaman.set(left, feet, width, height)
+        megaman.set(
+            x = left,
+            y = feet,
+            width = width,
+            height = height
+        )
         return fits
     }
 
@@ -302,11 +349,17 @@ class WilyCapsuleSlingshot {
     private fun pick(random: GameRandom): Int {
         var nearest = Float.MAX_VALUE
         for (gap in gaps) if (!gap.isNaN()) nearest = minOf(nearest, gap)
-        val widest = if (random.nextInt(1, ANY_POINT_ODDS) == 1) Float.MAX_VALUE else nearest
+        val widest = if (random.nextInt(
+            min = 1,
+            maxInclusive = ANY_POINT_ODDS
+        ) == 1) Float.MAX_VALUE else nearest
         var count = 0
         for (gap in gaps) if (gap <= widest) count++
         if (count == 0) return NO_POINT
-        var left = random.nextInt(0, count - 1)
+        var left = random.nextInt(
+            min = 0,
+            maxInclusive = count - 1
+        )
         for (i in gaps.indices) if (gaps[i] <= widest && left-- == 0) return i
         return NO_POINT
     }
@@ -359,7 +412,11 @@ class WilyCapsuleSlingshot {
 
     /** The least space (tiles) between Mega Man and the hull on its line, or its arm at the stop; 0 when they meet. */
     private fun lineGap(point: WilyCapsuleSlingshotPoint): Float {
-        var gap = armGap(from = lineStop, anchorX = -Phase2ConstVals.TENTACLE_OFFSET_X, point = point)
+        var gap = armGap(
+            from = lineStop,
+            anchorX = -Phase2ConstVals.TENTACLE_OFFSET_X,
+            point = point
+        )
         val sample = GameObjectPools.fetch(Vector2::class)
         for (i in 0..SAMPLES) gap = minOf(gap, hullGap(sample.set(hull).lerp(lineStop, i / SAMPLES.toFloat())))
         return maxOf(0f, gap)
@@ -428,7 +485,11 @@ class WilyCapsuleSlingshot {
         ).add(hull.x + anchorX, hull.y + Phase2ConstVals.TENTACLE_OFFSET_Y)
         val fromX = tip.x
         val fromY = tip.y
-        var gap = armGap(from = hull, anchorX = anchorX, point = point)
+        var gap = armGap(
+            from = hull,
+            anchorX = anchorX,
+            point = point
+        )
         for (i in 0..SAMPLES) {
             val x = fromX + (point.x - fromX) * i / SAMPLES
             val y = fromY + (point.y - fromY) * i / SAMPLES
@@ -458,7 +519,12 @@ class WilyCapsuleSlingshot {
         for (i in 0..SAMPLES) {
             val x = startX + (point.x - startX) * i / SAMPLES
             val y = startY + (point.y - startY) * i / SAMPLES
-            gap = minOf(gap, gapToMegaman(left = x, right = x, bottom = y, top = y) - JOINT_RADIUS)
+            gap = minOf(gap, gapToMegaman(
+                left = x,
+                right = x,
+                bottom = y,
+                top = y
+            ) - JOINT_RADIUS)
         }
         return gap
     }

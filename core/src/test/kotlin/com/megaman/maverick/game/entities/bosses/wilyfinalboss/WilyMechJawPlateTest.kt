@@ -17,7 +17,11 @@ class WilyMechJawPlateTest : DescribeSpec({
         val samples = ArrayList<Sample>()
         var elapsed = 0f
         while (elapsed < seconds) {
-            samples.add(Sample(plate.phase, plate.frame, plate.openToShots))
+            samples.add(Sample(
+                phase = plate.phase,
+                frame = plate.frame,
+                openToShots = plate.openToShots
+            ))
             plate.update(TICK)
             elapsed += TICK
         }
@@ -83,17 +87,33 @@ class WilyMechJawPlateTest : DescribeSpec({
         val times = (0..400).map { it * 0.01f }
 
         it("never shows on a clean plate") {
-            times.all { WilyMechJawPlate.sparkFrame(time = it, damageLevel = 0) < 0 } shouldBe true
+            times.all {
+                WilyMechJawPlate.sparkFrame(
+                    time = it,
+                    damageLevel = 0
+                ) < 0
+            } shouldBe true
         }
 
         it("plays its frames now and then at level 1, and more often at level 2") {
             fun starts(level: Int) = times.indices.count { i ->
-                WilyMechJawPlate.sparkFrame(time = times[i], damageLevel = level) == 0 &&
-                    (i == 0 || WilyMechJawPlate.sparkFrame(time = times[i - 1], damageLevel = level) != 0)
+                WilyMechJawPlate.sparkFrame(
+                    time = times[i],
+                    damageLevel = level
+                ) == 0 &&
+                    (i == 0 || WilyMechJawPlate.sparkFrame(
+                        time = times[i - 1],
+                        damageLevel = level
+                    ) != 0)
             }
             (starts(1) in 1..3) shouldBe true
             (starts(2) > starts(1)) shouldBe true
-            val frames = times.map { WilyMechJawPlate.sparkFrame(time = it, damageLevel = 1) }.filter { it >= 0 }
+            val frames = times.map {
+                WilyMechJawPlate.sparkFrame(
+                    time = it,
+                    damageLevel = 1
+                )
+            }.filter { it >= 0 }
             frames.distinct().sorted() shouldBe (0 until WilyMechJawPlate.SPARK_FRAMES).toList()
         }
 

@@ -63,13 +63,19 @@ class WilyFinalBossPhase3FistDrawTest : DescribeSpec({
             rig = WilyFinalBossRig()
             rig.toPhase3Fight()
             val faults = ArrayList<String>()
-            for (fist in rig.fists()) faults.addAll(layeringFaults(rig, fist))
+            for (fist in rig.fists()) faults.addAll(layeringFaults(
+                rig = rig,
+                fist = fist
+            ))
             var flying: WilyMechFist? = null
             rig.ticksUntil(30f) {
                 flying = rig.fists().firstOrNull { it.state == WilyMechFistState.FLY }
                 flying != null
             } shouldBe true
-            faults.addAll(layeringFaults(rig, flying!!))
+            faults.addAll(layeringFaults(
+                rig = rig,
+                fist = flying!!
+            ))
             faults.shouldBeEmpty()
         }
     }

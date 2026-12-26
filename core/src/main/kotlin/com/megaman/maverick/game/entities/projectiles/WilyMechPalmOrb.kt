@@ -154,7 +154,10 @@ class WilyMechPalmOrb(services: MegaServices) : AbstractProjectile(services) {
             room = room,
             gameY = center.y
         )
-        return WilyMechFistMotion.isInSideWall(x = x, radius = RADIUS) || y < RADIUS
+        return WilyMechFistMotion.isInSideWall(
+            x = x,
+            radius = RADIUS
+        ) || y < RADIUS
     }
 
     private fun onGround(): Boolean {
@@ -169,9 +172,17 @@ class WilyMechPalmOrb(services: MegaServices) : AbstractProjectile(services) {
         body.setSize(2f * RADIUS * px)
         body.physics.applyFrictionX = false
         body.physics.applyFrictionY = false
-        val projectile = Fixture(body, FixtureType.PROJECTILE, GameCircle().setRadius(HIT_RADIUS * px))
+        val projectile = Fixture(
+            body = body,
+            type = FixtureType.PROJECTILE,
+            rawShape = GameCircle().setRadius(HIT_RADIUS * px)
+        )
         body.addFixture(projectile)
-        val damager = Fixture(body, FixtureType.DAMAGER, GameCircle().setRadius(HIT_RADIUS * px))
+        val damager = Fixture(
+            body = body,
+            type = FixtureType.DAMAGER,
+            rawShape = GameCircle().setRadius(HIT_RADIUS * px)
+        )
         damager.drawingColor = Color.MAGENTA
         body.addFixture(damager)
         body.preProcess.put(ConstKeys.DEFAULT) { body.forEachFixture { it.setActive(!bursting) } }
@@ -185,7 +196,13 @@ class WilyMechPalmOrb(services: MegaServices) : AbstractProjectile(services) {
     }
 
     override fun defineSpritesComponent() = SpritesComponentBuilder()
-        .sprite(TAG, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, DRAW_VALUE)))
+        .sprite(
+            key = TAG,
+            sprite = GameSprite(DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = DRAW_VALUE
+            ))
+        )
         .preProcess { _, sprite -> placeOrb(sprite) }
         .build()
 

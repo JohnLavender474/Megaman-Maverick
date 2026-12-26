@@ -14,7 +14,10 @@ private const val BOB_MAX = WilyShipMotion.BOB_AMPLITUDE_NES_PX * NES_PX
 private fun WilyShipMotion.runFor(seconds: Float, bobOn: Boolean, each: (Float) -> Unit = {}) {
     var elapsed = 0f
     while (elapsed < seconds - STEP / 2f) {
-        update(STEP, bobOn)
+        update(
+            delta = STEP,
+            bobOn = bobOn
+        )
         each(offsetY)
         elapsed += STEP
     }
@@ -28,7 +31,10 @@ class WilyShipMotionTest : DescribeSpec({
         it("gives whole NES px within the amplitude, and reaches both ends") {
             val motion = WilyShipMotion()
             val seen = mutableSetOf<Float>()
-            motion.runFor(3f, bobOn = true) { offset ->
+            motion.runFor(
+                seconds = 3f,
+                bobOn = true
+            ) { offset ->
                 withClue("offset $offset") { offset.isWholeNesPx() shouldBe true }
                 abs(offset) shouldBeLessThanOrEqual BOB_MAX
                 seen.add(offset)
@@ -39,10 +45,16 @@ class WilyShipMotionTest : DescribeSpec({
 
         it("eases out to 0 within the ease time when turned off, one NES px per step at most") {
             val motion = WilyShipMotion()
-            motion.runFor(1.7f, bobOn = true)
+            motion.runFor(
+                seconds = 1.7f,
+                bobOn = true
+            )
             var last = motion.offsetY
             var elapsed = 0f
-            motion.runFor(1.5f, bobOn = false) { offset ->
+            motion.runFor(
+                seconds = 1.5f,
+                bobOn = false
+            ) { offset ->
                 elapsed += STEP
                 withClue("no pop at $elapsed s") { abs(offset - last) shouldBeLessThanOrEqual NES_PX }
                 if (elapsed >= WilyShipMotion.BOB_EASE_DUR + STEP / 2f) withClue("off at $elapsed s") {
@@ -54,9 +66,15 @@ class WilyShipMotionTest : DescribeSpec({
 
         it("eases in with no pop when turned on") {
             val motion = WilyShipMotion()
-            motion.runFor(0.6f, bobOn = false) { it shouldBe 0f }
+            motion.runFor(
+                seconds = 0.6f,
+                bobOn = false
+            ) { it shouldBe 0f }
             var last = motion.offsetY
-            motion.runFor(1f, bobOn = true) { offset ->
+            motion.runFor(
+                seconds = 1f,
+                bobOn = true
+            ) { offset ->
                 abs(offset - last) shouldBeLessThanOrEqual NES_PX
                 last = offset
             }
@@ -66,30 +84,60 @@ class WilyShipMotionTest : DescribeSpec({
             val always = WilyShipMotion()
             val toggled = WilyShipMotion()
             for (i in 0 until 60) {
-                always.update(STEP, bobOn = true)
-                toggled.update(STEP, bobOn = true)
+                always.update(
+                    delta = STEP,
+                    bobOn = true
+                )
+                toggled.update(
+                    delta = STEP,
+                    bobOn = true
+                )
             }
             for (i in 0 until 40) {
-                always.update(STEP, bobOn = true)
-                toggled.update(STEP, bobOn = false)
+                always.update(
+                    delta = STEP,
+                    bobOn = true
+                )
+                toggled.update(
+                    delta = STEP,
+                    bobOn = false
+                )
             }
             for (i in 0 until 20) {
-                always.update(STEP, bobOn = true)
-                toggled.update(STEP, bobOn = true)
+                always.update(
+                    delta = STEP,
+                    bobOn = true
+                )
+                toggled.update(
+                    delta = STEP,
+                    bobOn = true
+                )
             }
             for (i in 0 until 90) {
-                always.update(STEP, bobOn = true)
-                toggled.update(STEP, bobOn = true)
+                always.update(
+                    delta = STEP,
+                    bobOn = true
+                )
+                toggled.update(
+                    delta = STEP,
+                    bobOn = true
+                )
                 withClue("step $i after the ease") { toggled.offsetY shouldBe always.offsetY }
             }
         }
 
         it("starts from 0 after a reset") {
             val motion = WilyShipMotion()
-            motion.runFor(0.5f, bobOn = true)
+            motion.runFor(
+                seconds = 0.5f,
+                bobOn = true
+            )
             motion.reset()
             motion.offsetY shouldBe 0f
-            motion.update(STEP, bobOn = false)
+            motion.update(
+                delta = STEP,
+                bobOn = false
+            )
             motion.offsetY shouldBe 0f
         }
     }

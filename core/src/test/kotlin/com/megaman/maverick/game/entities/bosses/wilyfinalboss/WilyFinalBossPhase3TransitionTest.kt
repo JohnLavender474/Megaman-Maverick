@@ -70,10 +70,20 @@ class WilyFinalBossPhase3TransitionTest : DescribeSpec({
     /** Counts with answers, not a `verify` per tick: each `verify` of a `Unit` call leaks a MockK temporary mock. */
     fun WilyFinalBossRig.countMusicCalls(): () -> Int {
         var calls = 0
-        every { services.audio.playMusic(any(), any()) } answers { calls++ }
+        every {
+            services.audio.playMusic(
+                key = any(),
+                loop = any()
+            )
+        } answers { calls++ }
         every { services.audio.stopMusic(any()) } answers { calls++ }
         every { services.audio.pauseMusic(any()) } answers { calls++ }
-        every { services.audio.fadeOutMusic(any(), any()) } answers { calls++ }
+        every {
+            services.audio.fadeOutMusic(
+                time = any(),
+                onFinished = any()
+            )
+        } answers { calls++ }
         return { calls }
     }
 
@@ -172,7 +182,12 @@ class WilyFinalBossPhase3TransitionTest : DescribeSpec({
             rig = WilyFinalBossRig(stepsCannonOrbs = true)
             val platforms = listOf(2f, 12f).map { x ->
                 val platform = MegaEntityFactory.fetch(WilyArenaPlatform::class)!!
-                platform.spawn(props(ConstKeys.BOUNDS pairTo GameRectangle(x * T, 6f * T, 2f * T, T)))
+                platform.spawn(props(ConstKeys.BOUNDS pairTo GameRectangle(
+                    x = x * T,
+                    y = 6f * T,
+                    width = 2f * T,
+                    height = T
+                )))
                 platform
             }
             rig.runTransition()

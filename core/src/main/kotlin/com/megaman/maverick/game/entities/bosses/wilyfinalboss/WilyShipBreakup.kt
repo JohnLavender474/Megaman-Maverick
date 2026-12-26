@@ -469,14 +469,32 @@ object WilyShipBreakup {
     )
 
     private fun burst(time: Float, direction: WilyShipBurstDirection, x: Int, y: Int) =
-        WilyShipBreakupEvent.burst(time, direction, x, y)
+        WilyShipBreakupEvent.burst(
+            time = time,
+            direction = direction,
+            x = x,
+            y = y
+        )
 
     private fun at(time: Float, type: WilyShipBreakupEventType, x: Int, y: Int) =
-        WilyShipBreakupEvent.at(time, type, x, y)
+        WilyShipBreakupEvent.at(
+            time = time,
+            type = type,
+            x = x,
+            y = y
+        )
 
-    private fun junk(time: Float, count: Int, x: Int, y: Int) = WilyShipBreakupEvent.junk(time, count, x, y)
+    private fun junk(time: Float, count: Int, x: Int, y: Int) = WilyShipBreakupEvent.junk(
+        time = time,
+        count = count,
+        x = x,
+        y = y
+    )
 
-    private fun stage(time: Float, stage: Int) = WilyShipBreakupEvent.stage(time, stage)
+    private fun stage(time: Float, stage: Int) = WilyShipBreakupEvent.stage(
+        time = time,
+        stage = stage
+    )
 
     /** The sprite shake of the break-up in art px (y), at [time] into it. */
     fun breakupShakeY(time: Float) = BREAKUP_SHAKE[(time / SHAKE_STEP).toInt() % BREAKUP_SHAKE.size]

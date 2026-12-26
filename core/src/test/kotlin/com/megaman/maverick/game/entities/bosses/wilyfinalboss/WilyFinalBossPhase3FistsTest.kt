@@ -120,7 +120,10 @@ class WilyFinalBossPhase3FistsTest : DescribeSpec({
                     val fists = rig.fists().filter { it.state !in HARMLESS_STATES }
                     for (fist in fists) {
                         seen.add(fist.state)
-                        val damagers = fixturesOf(fist, FixtureType.DAMAGER)
+                        val damagers = fixturesOf(
+                            entity = fist,
+                            type = FixtureType.DAMAGER
+                        )
                         val block = solidBlockOf(fist)
                         if (block == null) {
                             faults.add("${fist.state}: no block")
@@ -130,14 +133,20 @@ class WilyFinalBossPhase3FistsTest : DescribeSpec({
                             faults.add("a stuck fist hurts")
                         if (fist.hurts) redTicks++
                         if (fist.hurts && fist.state !in RED_STATES) faults.add("${fist.state}: red")
-                        if (fixturesOf(fist, FixtureType.DAMAGEABLE).isNotEmpty() && fist.state != WilyMechFistState.PALM)
+                        if (fixturesOf(
+                            entity = fist,
+                            type = FixtureType.DAMAGEABLE
+                        ).isNotEmpty() && fist.state != WilyMechFistState.PALM)
                             faults.add("${fist.state}: takes hits")
                         if (fist.pose != WilyMechFistPose.SIDE || fist.state == WilyMechFistState.PALM) continue
                         val bounds = block.body.getBounds()
-                        rider.setSize(PLAYER_WIDTH * T, PLAYER_HEIGHT * T)
+                        rider.setSize(
+                            width = PLAYER_WIDTH * T,
+                            height = PLAYER_HEIGHT * T
+                        )
                         rider.setPosition(
-                            bounds.getX() + (bounds.getWidth() - rider.getWidth()) / 2f,
-                            bounds.getMaxY() - 1f
+                            x = bounds.getX() + (bounds.getWidth() - rider.getWidth()) / 2f,
+                            y = bounds.getMaxY() - 1f
                         )
                         val hurtsRider = damagers.any { it.getShape().overlaps(rider) }
                         if (hurtsRider != fist.hurts)
@@ -196,7 +205,10 @@ class WilyFinalBossPhase3FistsTest : DescribeSpec({
                 if (fist != null && enteredAt < 0) enteredAt = rig.tickIndex
                 if (enteredAt < 0 && (rig.fists().any { it.hurts } || rig.spawned.any { isLiveShot(it) })) attacked = true
                 if (fist != null && fist.state == WilyMechFistState.ENTERING) {
-                    if (fixturesOf(fist, FixtureType.DAMAGER).isNotEmpty()) faults.add("hurts while it enters")
+                    if (fixturesOf(
+                        entity = fist,
+                        type = FixtureType.DAMAGER
+                    ).isNotEmpty()) faults.add("hurts while it enters")
                     if (solidBlockOf(fist) != null) faults.add("a block while it enters")
                 }
                 fist != null && fist.state !in HARMLESS_STATES

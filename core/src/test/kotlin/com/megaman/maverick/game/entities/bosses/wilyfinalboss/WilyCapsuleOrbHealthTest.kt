@@ -43,7 +43,10 @@ class WilyCapsuleOrbHealthTest : DescribeSpec({
         it.owner = rig.players[0]
     }
 
-    fun bullet() = rig.spawnBullet(Vector2(), Vector2())
+    fun bullet() = rig.spawnBullet(
+        position = Vector2(),
+        trajectory = Vector2()
+    )
 
     /** A charged shot of the player; its charge is set at its spawn only, so here by reflection. */
     fun chargedShot(full: Boolean) = owned(ChargedShot(rig.services)).also {
@@ -67,7 +70,10 @@ class WilyCapsuleOrbHealthTest : DescribeSpec({
     fun hitsToDestroy(orb: WilyCapsuleOrb, damager: () -> IDamagerEntity): Int {
         var hits = 0
         while (orb.orbState != WilyCapsuleOrbState.EXPLODING && hits < 100) {
-            hit(orb, damager())
+            hit(
+                orb = orb,
+                damager = damager()
+            )
             hits++
         }
         return hits
@@ -84,7 +90,10 @@ class WilyCapsuleOrbHealthTest : DescribeSpec({
         ).zip(listOf(1, 2, 3, 1, 1, 1)).forEach { (shot, expected) ->
             it("is destroyed by $expected ${shot.first} hits") {
                 val orb = volley().first()
-                hitsToDestroy(orb, shot.second(rig)) shouldBe expected
+                hitsToDestroy(
+                    orb = orb,
+                    damager = shot.second(rig)
+                ) shouldBe expected
                 orb.health shouldBe 0
             }
         }
@@ -92,31 +101,63 @@ class WilyCapsuleOrbHealthTest : DescribeSpec({
         it("takes a hit in each state before its explosion, and none in its explosion") {
             val orb = volley().first()
             orb.orbState shouldBe WilyCapsuleOrbState.FLYING_OUT
-            withClue("flying out") { hit(orb, bullet()) shouldBe true }
+            withClue("flying out") {
+                hit(
+                    orb = orb,
+                    damager = bullet()
+                ) shouldBe true
+            }
             rig.ticksUntil(10f) { orb.orbState == WilyCapsuleOrbState.PAUSING } shouldBe true
-            withClue("pausing") { hit(orb, bullet()) shouldBe true }
+            withClue("pausing") {
+                hit(
+                    orb = orb,
+                    damager = bullet()
+                ) shouldBe true
+            }
             rig.ticksUntil(10f) { orb.orbState == WilyCapsuleOrbState.FLYING } shouldBe true
-            withClue("flying") { hit(orb, bullet()) shouldBe true }
+            withClue("flying") {
+                hit(
+                    orb = orb,
+                    damager = bullet()
+                ) shouldBe true
+            }
             orb.orbState shouldBe WilyCapsuleOrbState.EXPLODING
-            withClue("exploding") { hit(orb, chargedShot(full = true)) shouldBe false }
+            withClue("exploding") {
+                hit(
+                    orb = orb,
+                    damager = chargedShot(full = true)
+                ) shouldBe false
+            }
         }
 
         it("counts a piercing shot once while it touches, and a new one again") {
             val orb = volley().first()
             val shot = chargedShot(full = false)
             shot.existenceState = EntityExistenceState.LIVE
-            hit(orb, shot) shouldBe true
+            hit(
+                orb = orb,
+                damager = shot
+            ) shouldBe true
             val health = orb.health
             rig.tick()
-            hit(orb, shot) shouldBe false
+            hit(
+                orb = orb,
+                damager = shot
+            ) shouldBe false
             orb.health shouldBe health
-            hit(orb, chargedShot(full = false)) shouldBe true
+            hit(
+                orb = orb,
+                damager = chargedShot(full = false)
+            ) shouldBe true
             orb.health shouldBeLessThan health
         }
 
         it("is not hurt by a shot that is not a player's") {
             val (orb, other) = volley()
-            hit(orb, other) shouldBe false
+            hit(
+                orb = orb,
+                damager = other
+            ) shouldBe false
             orb.health shouldBe WilyCapsuleOrb.MAX_HEALTH
         }
 
@@ -124,11 +165,20 @@ class WilyCapsuleOrbHealthTest : DescribeSpec({
             val orb = volley().first()
             val player = rig.players[0]
             val center = orb.body.getCenter(Vector2())
-            player.body.setCenter(center.x + 1.25f * PX, center.y)
-            hit(orb, gem())
+            player.body.setCenter(
+                x = center.x + 1.25f * PX,
+                y = center.y
+            )
+            hit(
+                orb = orb,
+                damager = gem()
+            )
             orb.orbState shouldBe WilyCapsuleOrbState.EXPLODING
             orb.body.preProcess()
-            val damager = fixturesOf(orb, FixtureType.DAMAGER).single()
+            val damager = fixturesOf(
+                entity = orb,
+                type = FixtureType.DAMAGER
+            ).single()
             withClue("the blast is on") { damager.isActive() shouldBe true }
             withClue("the blast reaches him") { damager.getShape().overlaps(player.body.getBounds(GameRectangle())) shouldBe true }
             orb.canDamage(player) shouldBe true
@@ -139,7 +189,10 @@ class WilyCapsuleOrbHealthTest : DescribeSpec({
         it("does not run sooner when the orbs are shot down before their launch") {
             val orbs = volley()
             val launchIn = orbs.maxOf { it.timeToLaunch() }
-            for (orb in orbs) hit(orb, gem())
+            for (orb in orbs) hit(
+                orb = orb,
+                damager = gem()
+            )
             val clock = rig.cannonTimeRatio
             rig.ticks(launchIn - 0.1f)
             withClue("held until the launch was due") { rig.cannonTimeRatio shouldBe clock }

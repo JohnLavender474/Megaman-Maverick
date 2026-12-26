@@ -41,7 +41,10 @@ class WilyMechAttackPatternTest : DescribeSpec({
             for (fists in 0..2) it("never deals one card twice in a row in $stage with $fists fists") {
                 val pattern = WilyMechAttackPattern()
                 pattern.startStage(stage)
-                pattern.deals(count = 60, fists = fists).zipWithNext { before, after ->
+                pattern.deals(
+                    count = 60,
+                    fists = fists
+                ).zipWithNext { before, after ->
                     withClue("$before, then $after") { (before == after) shouldBe false }
                 }
             }
@@ -49,7 +52,10 @@ class WilyMechAttackPatternTest : DescribeSpec({
             it("deals only cards that need no fist in $stage while both fists are gone") {
                 val pattern = WilyMechAttackPattern()
                 pattern.startStage(stage)
-                val dealt = pattern.deals(count = 30, fists = 0)
+                val dealt = pattern.deals(
+                    count = 30,
+                    fists = 0
+                )
                 (dealt.toSet() - NEEDS_NO_FIST) shouldBe emptySet()
             }
         }
@@ -63,7 +69,10 @@ class WilyMechAttackPatternTest : DescribeSpec({
                     stage = stage,
                     card = card
                 )
-                pattern.deals(count = 4, fists = 1) shouldBe listOf(
+                pattern.deals(
+                    count = 4,
+                    fists = 1
+                ) shouldBe listOf(
                     WilyMechCard.CUBES,
                     WilyMechCard.PUNCH,
                     WilyMechCard.CUBES,

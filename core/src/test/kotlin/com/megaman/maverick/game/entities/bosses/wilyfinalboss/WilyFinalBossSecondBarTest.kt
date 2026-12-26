@@ -105,7 +105,10 @@ private fun runPhase1(hardMode: Boolean, secondBar: Boolean, seconds: Float): Ph
             when (rig.phase1State) {
                 SHOOT_MISSILES -> missileAnim.add(animTime(rig))
                 SWOOP -> swoopAnim.add(animTime(rig))
-                PELLET_BARRAGE -> barrageAnim.add(animTime(rig, readsGlow = true))
+                PELLET_BARRAGE -> barrageAnim.add(animTime(
+                    rig = rig,
+                    readsGlow = true
+                ))
                 HOVER -> freezableInHover = freezableInHover && rig.bossCanBeFrozen()
                 ROAR -> freezableInRoar = freezableInRoar && rig.bossCanBeFrozen()
             }
@@ -162,7 +165,10 @@ class WilyFinalBossSecondBarTest : DescribeSpec({
                 Triple(true, DifficultyMode.NORMAL, 12f),
                 Triple(true, DifficultyMode.HARD, 13f)
             ).forEach { (secondBar, difficulty, expected) ->
-                rig.setPhase1Field("inSecondBar", secondBar)
+                rig.setPhase1Field(
+                    name = "inSecondBar",
+                    value = secondBar
+                )
                 rig.services.gameState.setDifficultyMode(difficulty)
                 withClue("second bar $secondBar, $difficulty") { rig.phase1Tuned(values) shouldBe expected }
             }
@@ -182,15 +188,27 @@ class WilyFinalBossSecondBarTest : DescribeSpec({
             val shape = mockk<IGameShape2D>(relaxed = true)
             val updatables = missile.getComponent(UpdatablesComponent::class)!!.updatables.values().toList()
 
-            missile.hitBlock(block, shape, shape)
+            missile.hitBlock(
+                blockFixture = block,
+                thisShape = shape,
+                otherShape = shape
+            )
             withClue("a block at the spawn") { missile.existenceState shouldBe EntityExistenceState.LIVE }
             repeatEachTick(Phase1ConstVals.MISSILE_BLOCK_GRACE - 2f * STEP) { updatables.forEach { it.update(STEP) } }
-            missile.hitBlock(block, shape, shape)
+            missile.hitBlock(
+                blockFixture = block,
+                thisShape = shape,
+                otherShape = shape
+            )
             withClue("a block just before the grace ends") {
                 missile.existenceState shouldBe EntityExistenceState.LIVE
             }
             repeatEachTick(3f * STEP) { updatables.forEach { it.update(STEP) } }
-            missile.hitBlock(block, shape, shape)
+            missile.hitBlock(
+                blockFixture = block,
+                thisShape = shape,
+                otherShape = shape
+            )
             withClue("a block after the grace") {
                 missile.existenceState shouldBe EntityExistenceState.DESTROY_QUEUED
             }
@@ -210,7 +228,13 @@ class WilyFinalBossSecondBarTest : DescribeSpec({
 
     for (hardMode in listOf(false, true)) {
         describe("the first bar in ${mode(hardMode)} mode") {
-            val run by lazy { runPhase1(hardMode = hardMode, secondBar = false, seconds = FIRST_BAR_SECONDS) }
+            val run by lazy {
+                runPhase1(
+                    hardMode = hardMode,
+                    secondBar = false,
+                    seconds = FIRST_BAR_SECONDS
+                )
+            }
 
             it("has no roar, no combo, no barrage and no mega attack") {
                 run.changes.size shouldBeGreaterThan 10
@@ -226,7 +250,13 @@ class WilyFinalBossSecondBarTest : DescribeSpec({
         }
 
         describe("the second bar in ${mode(hardMode)} mode") {
-            val run by lazy { runPhase1(hardMode = hardMode, secondBar = true, seconds = SECOND_BAR_SECONDS) }
+            val run by lazy {
+                runPhase1(
+                    hardMode = hardMode,
+                    secondBar = true,
+                    seconds = SECOND_BAR_SECONDS
+                )
+            }
 
             it("ends its first hover in the roar, once, which lasts the roar time and goes back to hover") {
                 val firstHoverEnd = run.changes.first { it.from == HOVER }

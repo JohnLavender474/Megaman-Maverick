@@ -104,9 +104,18 @@ class WilyPlasmaPellet(services: MegaServices) : AbstractProjectile(services), I
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
             val atlas = services.assets.getTextureAtlas(TextureAsset.PROJECTILES_1.source)
-            AnimationUtils.loadRegions(TAG, atlas, animDefs.keys(), regions)
+            AnimationUtils.loadRegions(
+                tag = TAG,
+                atlas = atlas,
+                keys = animDefs.keys(),
+                regions = regions
+            )
             val trail = atlas.findRegion("$TAG/$TRAIL") ?: throw IllegalStateException("Region is null: $TRAIL")
-            trail.splitAndFlatten(1, 2, emberRegions)
+            trail.splitAndFlatten(
+                rows = 1,
+                columns = 2,
+                out = emberRegions
+            )
         }
         super.init()
         addComponent(defineUpdatablesComponent())
@@ -132,8 +141,14 @@ class WilyPlasmaPellet(services: MegaServices) : AbstractProjectile(services), I
                 if (!wall.overlaps(spawnBounds)) walls.add().set(wall)
             }
         }
-        setEmberOffset(nearEmberOffset, NEAR_EMBER_DISTANCE)
-        setEmberOffset(farEmberOffset, FAR_EMBER_DISTANCE)
+        setEmberOffset(
+            out = nearEmberOffset,
+            distance = NEAR_EMBER_DISTANCE
+        )
+        setEmberOffset(
+            out = farEmberOffset,
+            distance = FAR_EMBER_DISTANCE
+        )
         bursting = false
         burstTimer.reset()
     }
@@ -152,7 +167,10 @@ class WilyPlasmaPellet(services: MegaServices) : AbstractProjectile(services), I
 
     override fun hitShield(shieldFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
         if (bursting || !shieldFixture.isAxeShield()) return
-        requestToPlaySound(SoundAsset.DINK_SOUND, false)
+        requestToPlaySound(
+            source = SoundAsset.DINK_SOUND,
+            loop = false
+        )
         explodeAndDie()
     }
 
@@ -178,7 +196,10 @@ class WilyPlasmaPellet(services: MegaServices) : AbstractProjectile(services), I
 
     override fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.ABSTRACT)
-        body.setSize(0.5f * ConstVals.PPM, 0.35f * ConstVals.PPM)
+        body.setSize(
+            width = 0.5f * ConstVals.PPM,
+            height = 0.35f * ConstVals.PPM
+        )
         body.physics.applyFrictionX = false
         body.physics.applyFrictionY = false
         body.physics.velocityClamp.set(CLAMP * ConstVals.PPM)
@@ -190,23 +211,51 @@ class WilyPlasmaPellet(services: MegaServices) : AbstractProjectile(services), I
             }
         }
 
-        addComponent(DrawableShapesComponent(debugShapeSuppliers = gdxArrayOf({ body.getBounds() }), debug = true))
+        addComponent(DrawableShapesComponent(
+            debugShapeSuppliers = gdxArrayOf({ body.getBounds() }),
+            debug = true
+        ))
 
         return BodyComponentCreator.create(this, body, BodyFixtureDef.of(FixtureType.PROJECTILE, FixtureType.DAMAGER))
     }
 
     override fun defineSpritesComponent(): SpritesComponent {
-        val ball = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 10))
+        val ball = GameSprite(DrawingPriority(
+            section = DrawingSection.PLAYGROUND,
+            value = 10
+        ))
         ball.setSize(ConstVals.PPM.toFloat())
-        val nearEmber = GameSprite(emberRegions[0], DrawingPriority(DrawingSection.PLAYGROUND, 9))
+        val nearEmber = GameSprite(
+            textureRegion = emberRegions[0],
+            priority = DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = 9
+            )
+        )
         nearEmber.setSize(ConstVals.PPM.toFloat())
-        val farEmber = GameSprite(emberRegions[1], DrawingPriority(DrawingSection.PLAYGROUND, 8))
+        val farEmber = GameSprite(
+            textureRegion = emberRegions[1],
+            priority = DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = 8
+            )
+        )
         farEmber.setSize(ConstVals.PPM.toFloat())
 
         val component = SpritesComponent(TAG pairTo ball, NEAR_EMBER pairTo nearEmber, FAR_EMBER pairTo farEmber)
         component.putPreProcess(TAG) { _, _ -> ball.setCenter(body.getCenter()) }
-        component.putPreProcess(NEAR_EMBER) { _, _ -> drawEmber(nearEmber, nearEmberOffset) }
-        component.putPreProcess(FAR_EMBER) { _, _ -> drawEmber(farEmber, farEmberOffset) }
+        component.putPreProcess(NEAR_EMBER) { _, _ ->
+            drawEmber(
+                sprite = nearEmber,
+                offset = nearEmberOffset
+            )
+        }
+        component.putPreProcess(FAR_EMBER) { _, _ ->
+            drawEmber(
+                sprite = farEmber,
+                offset = farEmberOffset
+            )
+        }
         return component
     }
 
@@ -221,7 +270,13 @@ class WilyPlasmaPellet(services: MegaServices) : AbstractProjectile(services), I
         .animator(
             AnimatorBuilder()
                 .setKeySupplier { if (bursting) BURST else FLY }
-                .applyToAnimations { AnimationUtils.loadAnimationDefs(animDefs, it, regions) }
+                .applyToAnimations {
+                    AnimationUtils.loadAnimationDefs(
+                        animDefs = animDefs,
+                        animations = it,
+                        regions = regions
+                    )
+                }
                 .build()
         )
         .build()

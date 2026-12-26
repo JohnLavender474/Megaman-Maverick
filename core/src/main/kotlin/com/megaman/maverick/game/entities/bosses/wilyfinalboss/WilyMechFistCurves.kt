@@ -76,12 +76,21 @@ object WilyMechFistCurves {
 
     /** The seconds of a return over [length] art px that cruises at [speed]. */
     fun returnDuration(length: Float, speed: Float) =
-        length / returnCruise(length, speed) + (RETURN_SPEED_UP_DUR + RETURN_SLOW_DOWN_DUR) / 2f
+        length / returnCruise(
+            length = length,
+            speed = speed
+        ) + (RETURN_SPEED_UP_DUR + RETURN_SLOW_DOWN_DUR) / 2f
 
     /** The way that a return over [length] art px has gone after [time]. */
     fun returnDistance(time: Float, length: Float, speed: Float): Float {
-        val cruise = returnCruise(length, speed)
-        val left = returnDuration(length, speed) - time
+        val cruise = returnCruise(
+            length = length,
+            speed = speed
+        )
+        val left = returnDuration(
+            length = length,
+            speed = speed
+        ) - time
         return when {
             left <= 0f -> length
             left < RETURN_SLOW_DOWN_DUR -> length - cruise * left * left / (2f * RETURN_SLOW_DOWN_DUR)

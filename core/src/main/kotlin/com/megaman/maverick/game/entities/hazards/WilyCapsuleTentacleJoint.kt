@@ -102,13 +102,20 @@ class WilyCapsuleTentacleJoint(services: MegaServices) : MegaGameEntity(services
 
     private fun defineSpritesComponent() = SpritesComponentBuilder()
         .sprite(
-            TAG, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 7))
+            key = TAG,
+            sprite = GameSprite(DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = 7
+            ))
                 .also { it.setSize(SPRITE_SIZE * ConstVals.PPM) }
         )
         .preProcess { _, sprite ->
             sprite.setCenter(body.getCenter())
 
-            val direction = owner!!.bodyDirection(chainIndex, GameObjectPools.fetch(Vector2::class))
+            val direction = owner!!.bodyDirection(
+                index = chainIndex,
+                out = GameObjectPools.fetch(Vector2::class)
+            )
             val dx = direction.x
             val dy = direction.y
 

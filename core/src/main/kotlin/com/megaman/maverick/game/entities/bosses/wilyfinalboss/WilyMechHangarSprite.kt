@@ -43,7 +43,11 @@ class WilyMechHangarSprite(
         for (level in 1..HangarLights.LEVELS) {
             val brightness = LEVEL_BRIGHTNESS[level - 1]
             drawer.setColor(brightness, brightness, brightness, 1f)
-            for (i in 0 until lights.size) if (level <= lights.cap(i)) drawBand(drawer, level, i)
+            for (i in 0 until lights.size) if (level <= lights.cap(i)) drawBand(
+                drawer = drawer,
+                level = level,
+                light = i
+            )
         }
         drawer.packedColor = color
     }
@@ -58,7 +62,10 @@ class WilyMechHangarSprite(
         val left = x + drawOffsetX
         val top = y + drawOffsetY + height
         val radius = lights.radius(light) / px
-        val reach = lights.bandRadius(radius, level).toInt()
+        val reach = lights.bandRadius(
+            radius = radius,
+            level = level
+        ).toInt()
 
         for (row in max(0, centerY - reach)..min(art.regionHeight - 1, centerY + reach)) {
             val half = lights.halfWidth(

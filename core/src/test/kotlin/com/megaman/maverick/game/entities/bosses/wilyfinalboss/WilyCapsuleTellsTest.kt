@@ -34,7 +34,16 @@ private const val TELL_PATH_CLEARANCE = 0.6f
 
 /** The anchor of a claw (tiles from the room's bottom left) when the hull is at [station]. */
 private fun anchorAt(station: Int, leftClaw: Boolean): Vector2 {
-    val hull = WilyCapsuleStations.position(station, GameRectangle(0f, 0f, 16f * T, 14f * T), Vector2()).scl(1f / T)
+    val hull = WilyCapsuleStations.position(
+        station = station,
+        room = GameRectangle(
+            x = 0f,
+            y = 0f,
+            width = 16f * T,
+            height = 14f * T
+        ),
+        out = Vector2()
+    ).scl(1f / T)
     return Vector2(
         hull.x + (if (leftClaw) -1f else 1f) * Phase2ConstVals.TENTACLE_OFFSET_X,
         hull.y + Phase2ConstVals.TENTACLE_OFFSET_Y
@@ -43,7 +52,16 @@ private fun anchorAt(station: Int, leftClaw: Boolean): Vector2 {
 
 /** Whether a charge from [station] is never dealt at a Mega Man on the platform on the side of the claw. */
 private fun chargeSparesPlatform(station: Int, leftClaw: Boolean): Boolean {
-    val hull = WilyCapsuleStations.position(station, GameRectangle(0f, 0f, 16f * T, 14f * T), Vector2()).scl(1f / T)
+    val hull = WilyCapsuleStations.position(
+        station = station,
+        room = GameRectangle(
+            x = 0f,
+            y = 0f,
+            width = 16f * T,
+            height = 14f * T
+        ),
+        out = Vector2()
+    ).scl(1f / T)
     val rider = WilyCapsuleStations.platformSpace(
         index = if (leftClaw) 0 else 1,
         margin = 0f,
@@ -55,7 +73,11 @@ private fun chargeSparesPlatform(station: Int, leftClaw: Boolean): Boolean {
 
 class WilyCapsuleTellsTest : DescribeSpec({
 
-    val restPose = pose(WilyCapsuleCard.REST, leftClaw = true, attackerLeft = true)
+    val restPose = pose(
+        card = WilyCapsuleCard.REST,
+        leftClaw = true,
+        attackerLeft = true
+    )
 
     describe("face and sound") {
         it("gives each attack an existing phase 2 face and a sound, and the rest card neither") {
@@ -77,65 +99,122 @@ class WilyCapsuleTellsTest : DescribeSpec({
     describe("pose") {
         it("hangs both claws below their anchors for the rest card") {
             restPose.y shouldBeLessThan 0f
-            pose(WilyCapsuleCard.REST, leftClaw = false, attackerLeft = true) shouldBe Vector2(-restPose.x, restPose.y)
+            pose(
+                card = WilyCapsuleCard.REST,
+                leftClaw = false,
+                attackerLeft = true
+            ) shouldBe Vector2(-restPose.x, restPose.y)
         }
 
         it("gives each attack a pose of its own") {
-            val poses = ATTACKS.map { pose(it, leftClaw = true, attackerLeft = true) }
+            val poses = ATTACKS.map {
+                pose(
+                    card = it,
+                    leftClaw = true,
+                    attackerLeft = true
+                )
+            }
             poses.toSet().size shouldBe ATTACKS.size
             for (p in poses) p shouldNotBe restPose
         }
 
         it("mirrors the pose of the right claw") {
             for (card in WilyCapsuleCard.entries) for (attackerLeft in listOf(true, false)) withClue("$card $attackerLeft") {
-                val left = pose(card, leftClaw = true, attackerLeft = attackerLeft)
-                val right = pose(card, leftClaw = false, attackerLeft = !attackerLeft)
+                val left = pose(
+                    card = card,
+                    leftClaw = true,
+                    attackerLeft = attackerLeft
+                )
+                val right = pose(
+                    card = card,
+                    leftClaw = false,
+                    attackerLeft = !attackerLeft
+                )
                 right shouldBe Vector2(-left.x, left.y)
             }
         }
 
         it("pulls back and up only the attacking claw of a lunge or a pin; the other one hangs") {
             for (card in listOf(WilyCapsuleCard.LUNGE, WilyCapsuleCard.PIN)) withClue(card) {
-                val attacker = pose(card, leftClaw = true, attackerLeft = true)
+                val attacker = pose(
+                    card = card,
+                    leftClaw = true,
+                    attackerLeft = true
+                )
                 attacker.x shouldBeLessThan restPose.x
                 attacker.y shouldBeGreaterThan 0f
-                pose(card, leftClaw = false, attackerLeft = true) shouldBe Vector2(-restPose.x, restPose.y)
+                pose(
+                    card = card,
+                    leftClaw = false,
+                    attackerLeft = true
+                ) shouldBe Vector2(-restPose.x, restPose.y)
             }
         }
 
         it("reaches both claws down for a walk, lower than the hang") {
             for (leftClaw in listOf(true, false)) withClue(leftClaw) {
-                pose(WilyCapsuleCard.WALK, leftClaw = leftClaw, attackerLeft = true).y shouldBeLessThan restPose.y - 1f
+                pose(
+                    card = WilyCapsuleCard.WALK,
+                    leftClaw = leftClaw,
+                    attackerLeft = true
+                ).y shouldBeLessThan restPose.y - 1f
             }
         }
 
         it("lets both claws hang limp below their anchors in a collapse") {
             for (leftClaw in listOf(true, false)) withClue(leftClaw) {
-                val limp = pose(WilyCapsuleCard.COLLAPSE, leftClaw = leftClaw, attackerLeft = true)
+                val limp = pose(
+                    card = WilyCapsuleCard.COLLAPSE,
+                    leftClaw = leftClaw,
+                    attackerLeft = true
+                )
                 limp.y shouldBeLessThan 0f
-                limp shouldNotBe pose(WilyCapsuleCard.REST, leftClaw = leftClaw, attackerLeft = true)
+                limp shouldNotBe pose(
+                    card = WilyCapsuleCard.REST,
+                    leftClaw = leftClaw,
+                    attackerLeft = true
+                )
             }
         }
 
         it("raises both claws above their anchors for a dive") {
-            pose(WilyCapsuleCard.DIVE, leftClaw = true, attackerLeft = true).y shouldBeGreaterThan 1f
-            pose(WilyCapsuleCard.DIVE, leftClaw = false, attackerLeft = true).y shouldBeGreaterThan 1f
+            pose(
+                card = WilyCapsuleCard.DIVE,
+                leftClaw = true,
+                attackerLeft = true
+            ).y shouldBeGreaterThan 1f
+            pose(
+                card = WilyCapsuleCard.DIVE,
+                leftClaw = false,
+                attackerLeft = true
+            ).y shouldBeGreaterThan 1f
         }
     }
 
     describe("rest pose") {
         it("hangs the claws away from the hull, and down and inward where a hanging tip would be over a platform") {
             for (station in 0 until WilyCapsuleStations.COUNT) for (leftClaw in listOf(true, false)) {
-                val anchor = anchorAt(station, leftClaw)
+                val anchor = anchorAt(
+                    station = station,
+                    leftClaw = leftClaw
+                )
                 val rest = WilyCapsuleTells.restPose(
                     leftClaw = leftClaw,
                     anchorX = anchor.x,
                     anchorY = anchor.y,
                     out = Vector2()
                 )
-                val hang = pose(WilyCapsuleCard.REST, leftClaw = leftClaw, attackerLeft = true)
+                val hang = pose(
+                    card = WilyCapsuleCard.REST,
+                    leftClaw = leftClaw,
+                    attackerLeft = true
+                )
                 val hangOverPlatform = WilyCapsuleStations.crossesPlatformSpace(
-                    anchor.x + hang.x, anchor.y + hang.y, anchor.x + hang.x, anchor.y + hang.y, TIP_HALF
+                    fromX = anchor.x + hang.x,
+                    fromY = anchor.y + hang.y,
+                    toX = anchor.x + hang.x,
+                    toY = anchor.y + hang.y,
+                    margin = TIP_HALF
                 )
                 withClue("station $station, left claw $leftClaw, rest $rest") {
                     rest.len() shouldBeGreaterThan 1.75f
@@ -158,29 +237,59 @@ class WilyCapsuleTellsTest : DescribeSpec({
                     }
                 }
             }
-            val center = anchorAt(WilyCapsuleStations.CENTER, leftClaw = true)
-            WilyCapsuleTells.restPose(leftClaw = true, anchorX = center.x, anchorY = center.y, out = Vector2()) shouldBe
+            val center = anchorAt(
+                station = WilyCapsuleStations.CENTER,
+                leftClaw = true
+            )
+            WilyCapsuleTells.restPose(
+                leftClaw = true,
+                anchorX = center.x,
+                anchorY = center.y,
+                out = Vector2()
+            ) shouldBe
                 restPose
         }
 
         it("tucks both claws under the hull, mirrored") {
-            val left = WilyCapsuleTells.tuckPose(leftClaw = true, out = Vector2())
+            val left = WilyCapsuleTells.tuckPose(
+                leftClaw = true,
+                out = Vector2()
+            )
             left shouldBe Vector2(1f, -1f)
-            WilyCapsuleTells.tuckPose(leftClaw = false, out = Vector2()) shouldBe Vector2(-left.x, left.y)
+            WilyCapsuleTells.tuckPose(
+                leftClaw = false,
+                out = Vector2()
+            ) shouldBe Vector2(-left.x, left.y)
         }
 
         it("folds both claws up beside the hull, mirrored, over a Mega Man who ducks under it") {
-            val left = WilyCapsuleTells.foldPose(leftClaw = true, out = Vector2())
+            val left = WilyCapsuleTells.foldPose(
+                leftClaw = true,
+                out = Vector2()
+            )
             left.x shouldBeLessThan 0f
             left.y shouldBeGreaterThan 1f
-            WilyCapsuleTells.foldPose(leftClaw = false, out = Vector2()) shouldBe Vector2(-left.x, left.y)
+            WilyCapsuleTells.foldPose(
+                leftClaw = false,
+                out = Vector2()
+            ) shouldBe Vector2(-left.x, left.y)
         }
 
         it("opens the jaws of a charge ahead of the hull, one claw on each side of the aim, and closes them to the aim") {
             for (angle in listOf(180f, 200f, 225f, 260f, 270f, 280f, 315f, 340f, 0f)) withClue("aim at $angle degrees") {
                 val aim = Vector2(1f, 0f).setAngleDeg(angle)
-                fun open(leftClaw: Boolean) = WilyCapsuleTells.openJaw(leftClaw, aim.x, aim.y, Vector2())
-                fun closed(leftClaw: Boolean) = WilyCapsuleTells.closedJaw(leftClaw, aim.x, aim.y, Vector2())
+                fun open(leftClaw: Boolean) = WilyCapsuleTells.openJaw(
+                    leftClaw = leftClaw,
+                    directionX = aim.x,
+                    directionY = aim.y,
+                    out = Vector2()
+                )
+                fun closed(leftClaw: Boolean) = WilyCapsuleTells.closedJaw(
+                    leftClaw = leftClaw,
+                    directionX = aim.x,
+                    directionY = aim.y,
+                    out = Vector2()
+                )
                 val left = open(leftClaw = true)
                 val right = open(leftClaw = false)
                 for (tip in listOf(left, right)) aim.dot(tip) shouldBeGreaterThan 2f
@@ -196,9 +305,17 @@ class WilyCapsuleTellsTest : DescribeSpec({
         it("moves the attacking claw of a lunge or a pin to its pose on a path that passes no platform") {
             for (station in 0 until WilyCapsuleStations.COUNT) for (card in listOf(WilyCapsuleCard.LUNGE, WilyCapsuleCard.PIN))
                 for (attackerLeft in listOf(true, false)) {
-                    val anchor = anchorAt(station, attackerLeft)
+                    val anchor = anchorAt(
+                        station = station,
+                        leftClaw = attackerLeft
+                    )
                     val starts = listOf(
-                        WilyCapsuleTells.restPose(leftClaw = attackerLeft, anchorX = anchor.x, anchorY = anchor.y, out = Vector2())
+                        WilyCapsuleTells.restPose(
+                            leftClaw = attackerLeft,
+                            anchorX = anchor.x,
+                            anchorY = anchor.y,
+                            out = Vector2()
+                        )
                     )
                     for (from in starts) {
                         val to = WilyCapsuleTells.tellPose(
@@ -213,10 +330,22 @@ class WilyCapsuleTellsTest : DescribeSpec({
                         )
                         withClue("$card station $station attacker left $attackerLeft from $from to $to") {
                             WilyCapsuleStations.crossesPlatformSpace(
-                                anchor.x + from.x, anchor.y + from.y, anchor.x + to.x, anchor.y + to.y, TELL_PATH_CLEARANCE
+                                fromX = anchor.x + from.x,
+                                fromY = anchor.y + from.y,
+                                toX = anchor.x + to.x,
+                                toY = anchor.y + to.y,
+                                margin = TELL_PATH_CLEARANCE
                             ) shouldBe false
-                            abs(to.x) shouldBe abs(pose(card, leftClaw = attackerLeft, attackerLeft = attackerLeft).x)
-                            to.y shouldBe pose(card, leftClaw = attackerLeft, attackerLeft = attackerLeft).y
+                            abs(to.x) shouldBe abs(pose(
+                                card = card,
+                                leftClaw = attackerLeft,
+                                attackerLeft = attackerLeft
+                            ).x)
+                            to.y shouldBe pose(
+                                card = card,
+                                leftClaw = attackerLeft,
+                                attackerLeft = attackerLeft
+                            ).y
                         }
                     }
                 }
@@ -226,8 +355,16 @@ class WilyCapsuleTellsTest : DescribeSpec({
             for (station in 0 until WilyCapsuleStations.COUNT) for (card in listOf(WilyCapsuleCard.LUNGE, WilyCapsuleCard.PIN))
                 for (attackerLeft in listOf(true, false)) {
                     val leftClaw = !attackerLeft
-                    val anchor = anchorAt(station, leftClaw)
-                    val rest = WilyCapsuleTells.restPose(leftClaw = leftClaw, anchorX = anchor.x, anchorY = anchor.y, out = Vector2())
+                    val anchor = anchorAt(
+                        station = station,
+                        leftClaw = leftClaw
+                    )
+                    val rest = WilyCapsuleTells.restPose(
+                        leftClaw = leftClaw,
+                        anchorX = anchor.x,
+                        anchorY = anchor.y,
+                        out = Vector2()
+                    )
                     withClue("$card station $station attacker left $attackerLeft") {
                         WilyCapsuleTells.tellPose(
                             card = card,
@@ -245,20 +382,47 @@ class WilyCapsuleTellsTest : DescribeSpec({
 
         it("holds the slingshot's spread over the platforms at the center station, with room for the drift") {
             for (leftClaw in listOf(true, false)) {
-                val anchor = anchorAt(WilyCapsuleStations.CENTER, leftClaw)
-                val from = WilyCapsuleTells.restPose(leftClaw = leftClaw, anchorX = anchor.x, anchorY = anchor.y, out = Vector2())
-                val spread = pose(WilyCapsuleCard.SLINGSHOT, leftClaw = leftClaw, attackerLeft = true)
-                val hang = pose(WilyCapsuleCard.REST, leftClaw = leftClaw, attackerLeft = true)
+                val anchor = anchorAt(
+                    station = WilyCapsuleStations.CENTER,
+                    leftClaw = leftClaw
+                )
+                val from = WilyCapsuleTells.restPose(
+                    leftClaw = leftClaw,
+                    anchorX = anchor.x,
+                    anchorY = anchor.y,
+                    out = Vector2()
+                )
+                val spread = pose(
+                    card = WilyCapsuleCard.SLINGSHOT,
+                    leftClaw = leftClaw,
+                    attackerLeft = true
+                )
+                val hang = pose(
+                    card = WilyCapsuleCard.REST,
+                    leftClaw = leftClaw,
+                    attackerLeft = true
+                )
                 withClue("left claw $leftClaw") {
                     WilyCapsuleStations.crossesPlatformSpace(
-                        anchor.x + spread.x, anchor.y + spread.y, anchor.x + spread.x, anchor.y + spread.y,
-                        TIP_HALF + TIP_NOISE
+                        fromX = anchor.x + spread.x,
+                        fromY = anchor.y + spread.y,
+                        toX = anchor.x + spread.x,
+                        toY = anchor.y + spread.y,
+                        margin = TIP_HALF + TIP_NOISE
                     ) shouldBe false
                     WilyCapsuleStations.crossesPlatformSpace(
-                        anchor.x + from.x, anchor.y + from.y, anchor.x + spread.x, anchor.y + spread.y, TIP_HALF
+                        fromX = anchor.x + from.x,
+                        fromY = anchor.y + from.y,
+                        toX = anchor.x + spread.x,
+                        toY = anchor.y + spread.y,
+                        margin = TIP_HALF
                     ) shouldBe false
                     WilyCapsuleStations.crossesPlatformSpace(
-                        anchor.x + spread.x, anchor.y + spread.y, anchor.x + hang.x, anchor.y + hang.y, TIP_HALF
+                        fromX = anchor.x + spread.x,
+                        fromY = anchor.y + spread.y,
+                        toX = anchor.x + hang.x,
+                        toY = anchor.y + hang.y,
+                        margin = TIP_HALF
                     ) shouldBe false
                 }
             }
@@ -266,15 +430,30 @@ class WilyCapsuleTellsTest : DescribeSpec({
 
         it("swings the claws of a charge wide if that path is clear, else up over the hull, and passes only a platform too near for a charge") {
             for (station in 0 until WilyCapsuleStations.COUNT) for (leftClaw in listOf(true, false)) {
-                val anchor = anchorAt(station, leftClaw)
+                val anchor = anchorAt(
+                    station = station,
+                    leftClaw = leftClaw
+                )
                 val inward = if (leftClaw) 1f else -1f
                 for (from in listOf(
-                    WilyCapsuleTells.restPose(leftClaw = leftClaw, anchorX = anchor.x, anchorY = anchor.y, out = Vector2()),
-                    WilyCapsuleTells.tuckPose(leftClaw = leftClaw, out = Vector2()),
+                    WilyCapsuleTells.restPose(
+                        leftClaw = leftClaw,
+                        anchorX = anchor.x,
+                        anchorY = anchor.y,
+                        out = Vector2()
+                    ),
+                    WilyCapsuleTells.tuckPose(
+                        leftClaw = leftClaw,
+                        out = Vector2()
+                    ),
                     Vector2(-inward, -1f)
                 )) {
                     fun crosses(to: Vector2) = WilyCapsuleStations.crossesPlatformSpace(
-                        anchor.x + from.x, anchor.y + from.y, anchor.x + to.x, anchor.y + to.y, TELL_PATH_CLEARANCE
+                        fromX = anchor.x + from.x,
+                        fromY = anchor.y + from.y,
+                        toX = anchor.x + to.x,
+                        toY = anchor.y + to.y,
+                        margin = TELL_PATH_CLEARANCE
                     )
                     val to = WilyCapsuleTells.tellPose(
                         card = WilyCapsuleCard.CHARGE,
@@ -286,10 +465,17 @@ class WilyCapsuleTellsTest : DescribeSpec({
                         fromY = from.y,
                         out = Vector2()
                     )
-                    val wide = pose(WilyCapsuleCard.CHARGE, leftClaw = leftClaw, attackerLeft = true)
+                    val wide = pose(
+                        card = WilyCapsuleCard.CHARGE,
+                        leftClaw = leftClaw,
+                        attackerLeft = true
+                    )
                     withClue("station $station left claw $leftClaw from $from to $to") {
                         (to == wide) shouldBe !crosses(wide)
-                        if (!crosses(from) && crosses(to)) chargeSparesPlatform(station, leftClaw) shouldBe true
+                        if (!crosses(from) && crosses(to)) chargeSparesPlatform(
+                            station = station,
+                            leftClaw = leftClaw
+                        ) shouldBe true
                     }
                 }
             }
@@ -297,8 +483,16 @@ class WilyCapsuleTellsTest : DescribeSpec({
 
         it("keeps the pose of the tell where its path is already clear, and the pose of the other claw") {
             for (attackerLeft in listOf(true, false)) for (card in WilyCapsuleCard.entries) for (leftClaw in listOf(true, false)) {
-                val anchor = anchorAt(WilyCapsuleStations.CENTER, leftClaw)
-                val from = WilyCapsuleTells.restPose(leftClaw = leftClaw, anchorX = anchor.x, anchorY = anchor.y, out = Vector2())
+                val anchor = anchorAt(
+                    station = WilyCapsuleStations.CENTER,
+                    leftClaw = leftClaw
+                )
+                val from = WilyCapsuleTells.restPose(
+                    leftClaw = leftClaw,
+                    anchorX = anchor.x,
+                    anchorY = anchor.y,
+                    out = Vector2()
+                )
                 withClue("$card left claw $leftClaw attacker left $attackerLeft") {
                     WilyCapsuleTells.tellPose(
                         card = card,
@@ -309,7 +503,11 @@ class WilyCapsuleTellsTest : DescribeSpec({
                         fromX = from.x,
                         fromY = from.y,
                         out = Vector2()
-                    ) shouldBe pose(card, leftClaw = leftClaw, attackerLeft = attackerLeft)
+                    ) shouldBe pose(
+                        card = card,
+                        leftClaw = leftClaw,
+                        attackerLeft = attackerLeft
+                    )
                 }
             }
         }

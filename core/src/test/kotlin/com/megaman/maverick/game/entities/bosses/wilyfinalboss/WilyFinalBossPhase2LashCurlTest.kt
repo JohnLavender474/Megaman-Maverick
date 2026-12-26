@@ -41,8 +41,8 @@ private fun lashRig(hardMode: Boolean) = WilyFinalBossRig(
     editSpawnProps = { props ->
         BUMPS_AND_STEPS.forEachIndexed { i, ground ->
             props.put(
-                "lazor_ground_${i + 2}",
-                RectangleMapObject(ground[0] * T, 0f, (ground[1] - ground[0]) * T, ground[2] * T)
+                key = "lazor_ground_${i + 2}",
+                value = RectangleMapObject(ground[0] * T, 0f, (ground[1] - ground[0]) * T, ground[2] * T)
             )
         }
     }
@@ -51,8 +51,14 @@ private fun lashRig(hardMode: Boolean) = WilyFinalBossRig(
 /** Puts Mega Man's center at ([x], [centerY]) (tiles) and sets whether he stands. */
 private fun WilyFinalBossRig.putMegaman(x: Float, centerY: Float, grounded: Boolean) {
     val body = players[0].body
-    body.setCenter(x * T, centerY * T)
-    body.setBodySense(BodySense.FEET_ON_GROUND, grounded)
+    body.setCenter(
+        x = x * T,
+        y = centerY * T
+    )
+    body.setBodySense(
+        bodySense = BodySense.FEET_ON_GROUND,
+        value = grounded
+    )
 }
 
 private fun tipOf(claw: WilyCapsuleTentacle) = claw.getTarget(Vector2())!!.scl(1f / T)
@@ -72,9 +78,17 @@ private fun recordCurl(
 ): CurlRecord {
     rig.toPhase2()
     rig.landPlayers()
-    rig.putMegaman(x = x, centerY = aimCenterY, grounded = aimGrounded)
+    rig.putMegaman(
+        x = x,
+        centerY = aimCenterY,
+        grounded = aimGrounded
+    )
     rig.ticksUntil(120f) { rig.phase2State in STAB_STATES } shouldBe true
-    rig.putMegaman(x = x, centerY = lashCenterY, grounded = lashCenterY == FLOOR_CENTER_Y)
+    rig.putMegaman(
+        x = x,
+        centerY = lashCenterY,
+        grounded = lashCenterY == FLOOR_CENTER_Y
+    )
     rig.ticksUntil(10f) { rig.claws().any { it.lashing } } shouldBe true
     val claw = rig.claws().first { it.lashing }
     val stab = tipOf(claw)

@@ -236,18 +236,30 @@ class WilyMechPalm(
 
     /** The frame of the turn strip, or -1 outside the turns. */
     fun turnFrame() = when (beat) {
-        WilyMechPalmBeat.TURN -> step(WilyMechPalmPose.TURN_FRAME_DUR, WilyMechPalmPose.TURN_FRAMES)
+        WilyMechPalmBeat.TURN -> step(
+            frameDuration = WilyMechPalmPose.TURN_FRAME_DUR,
+            frames = WilyMechPalmPose.TURN_FRAMES
+        )
         WilyMechPalmBeat.TURN_BACK ->
-            WilyMechPalmPose.TURN_FRAMES - 1 - step(WilyMechPalmPose.TURN_FRAME_DUR, WilyMechPalmPose.TURN_FRAMES)
+            WilyMechPalmPose.TURN_FRAMES - 1 - step(
+                frameDuration = WilyMechPalmPose.TURN_FRAME_DUR,
+                frames = WilyMechPalmPose.TURN_FRAMES
+            )
 
         else -> -1
     }
 
     /** The step of the opening: 0 the closed fist, the last one the open hand. */
     fun openFrame() = when (beat) {
-        WilyMechPalmBeat.OPEN -> step(WilyMechPalmPose.OPEN_FRAME_DUR, WilyMechPalmPose.OPEN_FRAMES)
+        WilyMechPalmBeat.OPEN -> step(
+            frameDuration = WilyMechPalmPose.OPEN_FRAME_DUR,
+            frames = WilyMechPalmPose.OPEN_FRAMES
+        )
         WilyMechPalmBeat.CLOSE ->
-            WilyMechPalmPose.OPEN_FRAMES - 1 - step(WilyMechPalmPose.OPEN_FRAME_DUR, WilyMechPalmPose.OPEN_FRAMES)
+            WilyMechPalmPose.OPEN_FRAMES - 1 - step(
+                frameDuration = WilyMechPalmPose.OPEN_FRAME_DUR,
+                frames = WilyMechPalmPose.OPEN_FRAMES
+            )
 
         WilyMechPalmBeat.POP, WilyMechPalmBeat.WATCH, WilyMechPalmBeat.RETRACT -> WilyMechPalmPose.OPEN_FRAMES - 1
         else -> 0

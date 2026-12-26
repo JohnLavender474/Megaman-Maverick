@@ -24,7 +24,10 @@ private fun WilyFinalBossRig.standMegaman(x: Float) {
     val body = players[0].body
     body.setX(x * T - body.getWidth() / 2f)
     body.setY(FLOOR_Y * T)
-    body.setBodySense(BodySense.FEET_ON_GROUND, true)
+    body.setBodySense(
+        bodySense = BodySense.FEET_ON_GROUND,
+        value = true
+    )
 }
 
 private fun WilyFinalBossRig.hullCenter() = boss.body.getCenter(Vector2()).scl(1f / T)
@@ -92,7 +95,11 @@ private fun recordDives(rig: WilyFinalBossRig, megamanX: Float, dives: Int): Lis
                 val anchor = claw.getAnchor(Vector2())!!.scl(1f / T)
                 for (joint in rig.jointsOf(claw).drop(1)) record.farthestSlither = maxOf(
                     record.farthestSlither,
-                    lineDistance(joint.body.getCenter(Vector2()).scl(1f / T), anchor, tipOf(claw))
+                    lineDistance(
+                        point = joint.body.getCenter(Vector2()).scl(1f / T),
+                        from = anchor,
+                        to = tipOf(claw)
+                    )
                 )
             }
         } else current = null
@@ -113,7 +120,11 @@ class WilyFinalBossPhase2DiveTest : DescribeSpec({
             rig.toPhase2()
             rig.landPlayers()
             val megamanX = 7f
-            val records = recordDives(rig = rig, megamanX = megamanX, dives = 2)
+            val records = recordDives(
+                rig = rig,
+                megamanX = megamanX,
+                dives = 2
+            )
             for ((n, record) in records.withIndex()) withClue("dive $n") {
                 for (i in 0..1) {
                     val tip = record.plantedTip[i]!!
@@ -136,7 +147,11 @@ class WilyFinalBossPhase2DiveTest : DescribeSpec({
         rig.toPhase2()
         rig.landPlayers()
         val megamanX = 3f
-        val records = recordDives(rig = rig, megamanX = megamanX, dives = 1)
+        val records = recordDives(
+            rig = rig,
+            megamanX = megamanX,
+            dives = 1
+        )
         val record = records[0]
         record.plantedTip[0] shouldBe null
         withClue("lowest tip of the claw with no grab") { record.lowestFreeTip[0] shouldBeGreaterThan 1.5f }
@@ -147,7 +162,11 @@ class WilyFinalBossPhase2DiveTest : DescribeSpec({
         rig = WilyFinalBossRig()
         rig.toPhase2()
         rig.landPlayers()
-        val records = recordDives(rig = rig, megamanX = 7f, dives = 2)
+        val records = recordDives(
+            rig = rig,
+            megamanX = 7f,
+            dives = 2
+        )
         for (record in records) {
             record.farthestSlither shouldBeGreaterThan 0.06f
         }

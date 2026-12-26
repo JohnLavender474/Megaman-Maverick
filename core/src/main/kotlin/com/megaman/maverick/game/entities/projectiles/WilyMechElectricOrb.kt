@@ -177,10 +177,16 @@ class WilyMechElectricOrb(services: MegaServices) : AbstractProjectile(services)
         val px = ConstVals.GAME_PX_PER_NES_PX
         val length = pillarLength() * px
         val thickness = 2f * PILLAR_HIT_HALF_THICKNESS * px
-        if (surface.growsX == 0f) pillarBounds.setSize(thickness, length) else pillarBounds.setSize(length, thickness)
+        if (surface.growsX == 0f) pillarBounds.setSize(
+            width = thickness,
+            height = length
+        ) else pillarBounds.setSize(
+            width = length,
+            height = thickness
+        )
         pillarBounds.setCenter(
-            surfacePoint.x + surface.growsX * length / 2f,
-            surfacePoint.y + surface.growsY * length / 2f
+            x = surfacePoint.x + surface.growsX * length / 2f,
+            y = surfacePoint.y + surface.growsY * length / 2f
         )
     }
 
@@ -233,15 +239,24 @@ class WilyMechElectricOrb(services: MegaServices) : AbstractProjectile(services)
     private fun hitSurface() {
         GameLogger.debug(TAG, "hitSurface(): surface=$surface, surfacePoint=$surfacePoint")
         body.physics.velocity.setZero()
-        body.setSize(pillarBounds.getWidth(), pillarBounds.getHeight())
+        body.setSize(
+            width = pillarBounds.getWidth(),
+            height = pillarBounds.getHeight()
+        )
         body.setCenter(pillarBounds.getCenter(GameObjectPools.fetch(Vector2::class)))
         enterState(WilyMechElectricOrbState.CRACKLING)
-        requestToPlaySound(SoundAsset.WILY_ELECTRIC_STRIKE_SOUND, false)
+        requestToPlaySound(
+            source = SoundAsset.WILY_ELECTRIC_STRIKE_SOUND,
+            loop = false
+        )
     }
 
     private fun burn() {
         enterState(WilyMechElectricOrbState.BURNING)
-        requestToPlaySound(SoundAsset.WILY_ELECTRIC_BURN_SOUND, false)
+        requestToPlaySound(
+            source = SoundAsset.WILY_ELECTRIC_BURN_SOUND,
+            loop = false
+        )
     }
 
     override fun defineBodyComponent(): BodyComponent {
@@ -249,16 +264,31 @@ class WilyMechElectricOrb(services: MegaServices) : AbstractProjectile(services)
         val body = Body(BodyType.ABSTRACT)
         body.physics.applyFrictionX = false
         body.physics.applyFrictionY = false
-        val projectile = Fixture(body, FixtureType.PROJECTILE, GameCircle().setRadius(hitRadius))
+        val projectile = Fixture(
+            body = body,
+            type = FixtureType.PROJECTILE,
+            rawShape = GameCircle().setRadius(hitRadius)
+        )
         body.addFixture(projectile)
-        val orbDamager = Fixture(body, FixtureType.DAMAGER, GameCircle().setRadius(hitRadius))
+        val orbDamager = Fixture(
+            body = body,
+            type = FixtureType.DAMAGER,
+            rawShape = GameCircle().setRadius(hitRadius)
+        )
         orbDamager.drawingColor = Color.MAGENTA
         body.addFixture(orbDamager)
-        val pillarDamager = Fixture(body, FixtureType.DAMAGER, GameRectangle())
+        val pillarDamager = Fixture(
+            body = body,
+            type = FixtureType.DAMAGER,
+            rawShape = GameRectangle()
+        )
         pillarDamager.drawingColor = Color.MAGENTA
         body.addFixture(pillarDamager)
         body.preProcess.put(ConstKeys.DEFAULT) {
-            (pillarDamager.rawShape as GameRectangle).setSize(pillarBounds.getWidth(), pillarBounds.getHeight())
+            (pillarDamager.rawShape as GameRectangle).setSize(
+                width = pillarBounds.getWidth(),
+                height = pillarBounds.getHeight()
+            )
             projectile.setActive(state == WilyMechElectricOrbState.FLYING)
             orbDamager.setActive(state == WilyMechElectricOrbState.FLYING)
             pillarDamager.setActive(state == WilyMechElectricOrbState.BURNING)
@@ -276,18 +306,30 @@ class WilyMechElectricOrb(services: MegaServices) : AbstractProjectile(services)
     }
 
     override fun defineSpritesComponent() = SpritesComponentBuilder()
-        .sprite(ORB, sprite(ORB_DRAW_VALUE))
+        .sprite(
+            key = ORB,
+            sprite = sprite(ORB_DRAW_VALUE)
+        )
         .preProcess { _, sprite -> placeOrb(sprite) }
-        .sprite(SHAFT, sprite(SHAFT_DRAW_VALUE))
+        .sprite(
+            key = SHAFT,
+            sprite = sprite(SHAFT_DRAW_VALUE)
+        )
         .preProcess { _, sprite -> placeShaft(sprite) }
-        .sprite(NEAR_CONTACT, sprite(CONTACT_DRAW_VALUE))
+        .sprite(
+            key = NEAR_CONTACT,
+            sprite = sprite(CONTACT_DRAW_VALUE)
+        )
         .preProcess { _, sprite ->
             placeContact(
                 sprite = sprite,
                 onFarSurface = false
             )
         }
-        .sprite(FAR_CONTACT, sprite(CONTACT_DRAW_VALUE))
+        .sprite(
+            key = FAR_CONTACT,
+            sprite = sprite(CONTACT_DRAW_VALUE)
+        )
         .preProcess { _, sprite ->
             placeContact(
                 sprite = sprite,
@@ -297,7 +339,10 @@ class WilyMechElectricOrb(services: MegaServices) : AbstractProjectile(services)
         .build()
 
     /** Without the body's draw offset, which would take the sprite off the pixel grid. */
-    private fun sprite(drawValue: Int) = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, drawValue)).also {
+    private fun sprite(drawValue: Int) = GameSprite(DrawingPriority(
+        section = DrawingSection.PLAYGROUND,
+        value = drawValue
+    )).also {
         it.usesBodyDrawOffset = false
     }
 

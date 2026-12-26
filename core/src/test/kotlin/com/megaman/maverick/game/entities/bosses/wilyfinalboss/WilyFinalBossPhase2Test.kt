@@ -27,7 +27,12 @@ private const val TICK_TOLERANCE = 3
 private const val RUN_SECONDS = 150f
 private const val RELEASE_EVERY = 60
 
-private val ROOM = GameRectangle(0f, 0f, 16f * T, 14f * T)
+private val ROOM = GameRectangle(
+    x = 0f,
+    y = 0f,
+    width = 16f * T,
+    height = 14f * T
+)
 
 private fun ticksOf(seconds: Float) = Math.round(seconds / STEP)
 
@@ -60,7 +65,11 @@ private fun runPhase2(hardMode: Boolean): Phase2Run {
         var count = 0
         while (elapsed < RUN_SECONDS) {
             rig.tick()
-            samples.add(Phase2Sample(rig.tickIndex - 1, rig.phase2State, rig.animKey))
+            samples.add(Phase2Sample(
+                tick = rig.tickIndex - 1,
+                state = rig.phase2State,
+                animKey = rig.animKey
+            ))
             for (i in logged until rig.spawnLog.size) if (rig.spawnLog[i] is WilyCapsuleOrb) {
                 if (volleyTicks.lastOrNull() != rig.tickIndex - 1) volleyTicks.add(rig.tickIndex - 1)
             }
@@ -82,7 +91,11 @@ private fun runPhase2(hardMode: Boolean): Phase2Run {
 
 private fun isAtStation(center: Vector2): Boolean {
     for (station in 0 until WilyCapsuleStations.COUNT) {
-        val position = WilyCapsuleStations.position(station, ROOM, Vector2())
+        val position = WilyCapsuleStations.position(
+            station = station,
+            room = ROOM,
+            out = Vector2()
+        )
         if (abs(center.x - position.x) < 0.01f &&
             abs(center.y - position.y) <= WilyCapsuleHullMotion.BOB_AMPLITUDE + 0.01f
         ) return true
@@ -295,7 +308,12 @@ class WilyFinalBossPhase2Test : DescribeSpec({
         }
 
         it("does not stick a claw when Mega Man is in the air") {
-            rig.players.forEach { it.body.setBodySense(BodySense.FEET_ON_GROUND, false) }
+            rig.players.forEach {
+                it.body.setBodySense(
+                    bodySense = BodySense.FEET_ON_GROUND,
+                    value = false
+                )
+            }
             rig.ticksUntil(60f) { rig.claws().any { it.stuckInFloor } } shouldBe false
         }
     }

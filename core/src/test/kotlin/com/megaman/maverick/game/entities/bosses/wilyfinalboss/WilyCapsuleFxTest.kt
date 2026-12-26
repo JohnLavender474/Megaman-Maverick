@@ -35,7 +35,10 @@ class WilyCapsuleFxTest : DescribeSpec({
     describe("the capsule effects") {
         it("make no smoke or backfire below their damage starts") {
             val fx = WilyCapsuleFx()
-            fx.run(seconds = 5f, damage = WilyCapsuleFx.SMOKE_DAMAGE_START - 0.01f)
+            fx.run(
+                seconds = 5f,
+                damage = WilyCapsuleFx.SMOKE_DAMAGE_START - 0.01f
+            )
             fx.smokeAges.all { it < 0f } shouldBe true
             fx.backfireAges.all { it < 0f } shouldBe true
         }
@@ -83,19 +86,41 @@ class WilyCapsuleFxTest : DescribeSpec({
 
         it("backfire only with the jets on, past its damage start") {
             val fx = WilyCapsuleFx()
-            fx.run(seconds = 3f, damage = 1f, backfires = false)
+            fx.run(
+                seconds = 3f,
+                damage = 1f,
+                backfires = false
+            )
             fx.backfireAges.all { it < 0f } shouldBe true
-            fx.run(seconds = WilyCapsuleFx.BACKFIRE_GAP_END + FX_STEP, damage = 1f)
+            fx.run(
+                seconds = WilyCapsuleFx.BACKFIRE_GAP_END + FX_STEP,
+                damage = 1f
+            )
             fx.backfireAges.any { it >= 0f } shouldBe true
         }
 
         it("spark once at a hit, for its 4 frames") {
             val fx = WilyCapsuleFx()
-            fx.hit(10f, 20f)
-            fx.frame(WilyCapsuleFxStrip.HIT_SPARK, fx.sparkAge) shouldBe 0
-            fx.run(seconds = 0.12f, damage = 0f)
-            fx.frame(WilyCapsuleFxStrip.HIT_SPARK, fx.sparkAge) shouldBe 2
-            fx.run(seconds = 0.1f, damage = 0f)
+            fx.hit(
+                x = 10f,
+                y = 20f
+            )
+            fx.frame(
+                strip = WilyCapsuleFxStrip.HIT_SPARK,
+                age = fx.sparkAge
+            ) shouldBe 0
+            fx.run(
+                seconds = 0.12f,
+                damage = 0f
+            )
+            fx.frame(
+                strip = WilyCapsuleFxStrip.HIT_SPARK,
+                age = fx.sparkAge
+            ) shouldBe 2
+            fx.run(
+                seconds = 0.1f,
+                damage = 0f
+            )
             fx.sparkAge shouldBe -1f
         }
     }

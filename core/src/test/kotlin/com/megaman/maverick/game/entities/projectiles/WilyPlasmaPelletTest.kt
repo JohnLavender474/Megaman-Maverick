@@ -76,7 +76,11 @@ class WilyPlasmaPelletTest : DescribeSpec({
             fixedStep = STEP,
             worldContainerSupplier = { worldContainer },
             contactListener = ContactRuleDispatcher(
-                megaContactRules(players, gravity, GameMode.SINGLE.rules) { _, _ -> false }
+                megaContactRules(
+                    players = players,
+                    gravity = gravity,
+                    rules = GameMode.SINGLE.rules
+                ) { _, _ -> false }
             ),
             collisionHandler = MegaCollisionHandler(),
             contactFilter = MegaContactFilter()
@@ -97,17 +101,33 @@ class WilyPlasmaPelletTest : DescribeSpec({
                 }
             )
         )
-        val atlas = oneRegionAtlas(64, 16)
+        val atlas = oneRegionAtlas(
+            width = 64,
+            height = 16
+        )
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         MegaEntityFactory.init(services)
 
         player = TestBodyPlayer(services)
-        player.body.setCenter(PLAYER_X * PPM, 0f)
-        val damageable = Fixture(player.body, FixtureType.DAMAGEABLE, GameRectangle(player.body))
+        player.body.setCenter(
+            x = PLAYER_X * PPM,
+            y = 0f
+        )
+        val damageable = Fixture(
+            body = player.body,
+            type = FixtureType.DAMAGEABLE,
+            rawShape = GameRectangle(player.body)
+        )
         damageable.setEntity(player)
         player.body.addFixture(damageable)
-        players.register(PlayerSlot(0), player)
-        engine.spawn(player, props()) shouldBe true
+        players.register(
+            slot = PlayerSlot(0),
+            entity = player
+        )
+        engine.spawn(
+            entity = player,
+            spawnProps = props()
+        ) shouldBe true
         step()
     }
 
@@ -138,10 +158,19 @@ class WilyPlasmaPelletTest : DescribeSpec({
     describe("a block") {
         it("does not stop the pellet") {
             Block(services).spawn(
-                props(ConstKeys.BOUNDS pairTo GameRectangle(-2f * PPM, -6f * PPM, 4f * PPM, 4f * PPM))
+                props(ConstKeys.BOUNDS pairTo GameRectangle(
+                    x = -2f * PPM,
+                    y = -6f * PPM,
+                    width = 4f * PPM,
+                    height = 4f * PPM
+                ))
             ) shouldBe true
             step()
-            val pellet = pellet(0f, 0f, Vector2(0f, -10f))
+            val pellet = pellet(
+                x = 0f,
+                y = 0f,
+                trajectory = Vector2(0f, -10f)
+            )
 
             steps(1f)
 
@@ -162,7 +191,11 @@ class WilyPlasmaPelletTest : DescribeSpec({
                 )
             ) shouldBe true
             val before = player.getCurrentHealth()
-            val pellet = pellet(PLAYER_X, 0f, Vector2(0f, -10f))
+            val pellet = pellet(
+                x = PLAYER_X,
+                y = 0f,
+                trajectory = Vector2(0f, -10f)
+            )
 
             step()
 
@@ -172,7 +205,11 @@ class WilyPlasmaPelletTest : DescribeSpec({
         }
 
         it("starts the burst: the pellet stops, hides its embers, and is removed when the burst ends") {
-            val pellet = pellet(PLAYER_X, 0f, Vector2(0f, -10f))
+            val pellet = pellet(
+                x = PLAYER_X,
+                y = 0f,
+                trajectory = Vector2(0f, -10f)
+            )
 
             step()
 
@@ -180,8 +217,14 @@ class WilyPlasmaPelletTest : DescribeSpec({
             live(pellet).shouldBeTrue()
             pellet.body.physics.velocity.isZero shouldBe true
             pellet.canDamage(player).shouldBeFalse()
-            sprite(pellet, WilyPlasmaPellet.NEAR_EMBER).hidden.shouldBeTrue()
-            sprite(pellet, WilyPlasmaPellet.FAR_EMBER).hidden.shouldBeTrue()
+            sprite(
+                pellet = pellet,
+                key = WilyPlasmaPellet.NEAR_EMBER
+            ).hidden.shouldBeTrue()
+            sprite(
+                pellet = pellet,
+                key = WilyPlasmaPellet.FAR_EMBER
+            ).hidden.shouldBeTrue()
 
             steps(WilyPlasmaPellet.BURST_DUR)
 
@@ -191,7 +234,11 @@ class WilyPlasmaPelletTest : DescribeSpec({
 
     describe("the camera cull") {
         it("starts the burst out of view, and removes the pellet when the burst ends") {
-            val pellet = pellet(VIEW_SIZE, 0f, Vector2(10f, 0f))
+            val pellet = pellet(
+                x = VIEW_SIZE,
+                y = 0f,
+                trajectory = Vector2(10f, 0f)
+            )
 
             steps(0.05f)
 
@@ -204,7 +251,11 @@ class WilyPlasmaPelletTest : DescribeSpec({
         }
 
         it("does not start in view") {
-            val pellet = pellet(0f, 4f, Vector2(1f, 0f))
+            val pellet = pellet(
+                x = 0f,
+                y = 4f,
+                trajectory = Vector2(1f, 0f)
+            )
 
             steps(0.5f)
 
@@ -215,13 +266,26 @@ class WilyPlasmaPelletTest : DescribeSpec({
 
     describe("the embers") {
         it("sit 10 and 18 game px behind the ball along its velocity, on the 2 px grid, and show in flight") {
-            val pellet = pellet(0f, 4f, Vector2(3f, -4f))
+            val pellet = pellet(
+                x = 0f,
+                y = 4f,
+                trajectory = Vector2(3f, -4f)
+            )
             step()
             val center = pellet.body.getCenter(Vector2())
 
-            val ball = sprite(pellet, WilyPlasmaPellet.TAG)
-            val near = sprite(pellet, WilyPlasmaPellet.NEAR_EMBER)
-            val far = sprite(pellet, WilyPlasmaPellet.FAR_EMBER)
+            val ball = sprite(
+                pellet = pellet,
+                key = WilyPlasmaPellet.TAG
+            )
+            val near = sprite(
+                pellet = pellet,
+                key = WilyPlasmaPellet.NEAR_EMBER
+            )
+            val far = sprite(
+                pellet = pellet,
+                key = WilyPlasmaPellet.FAR_EMBER
+            )
 
             (ball.x + ball.width / 2f) shouldBe (center.x plusOrMinus 0.001f)
             (ball.y + ball.height / 2f) shouldBe (center.y plusOrMinus 0.001f)

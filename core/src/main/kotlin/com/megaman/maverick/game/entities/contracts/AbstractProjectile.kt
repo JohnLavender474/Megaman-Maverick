@@ -103,7 +103,10 @@ abstract class AbstractProjectile(services: MegaServices, override var size: Siz
     override fun startsShieldHit(shieldFixture: IFixture, thisShape: IGameShape2D): Boolean {
         val reach = thisShape.getBoundingRectangle(GameObjectPools.fetch(GameRectangle::class))
         val center = reach.getCenter(GameObjectPools.fetch(Vector2::class))
-        reach.setSize(reach.getWidth() + 2f * SHIELD_HIT_MARGIN, reach.getHeight() + 2f * SHIELD_HIT_MARGIN)
+        reach.setSize(
+            width = reach.getWidth() + 2f * SHIELD_HIT_MARGIN,
+            height = reach.getHeight() + 2f * SHIELD_HIT_MARGIN
+        )
         reach.setCenter(center)
         for (i in struckShields.size - 1 downTo 0) {
             val struck = struckShields[i]

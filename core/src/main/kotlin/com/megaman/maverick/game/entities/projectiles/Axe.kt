@@ -110,7 +110,10 @@ class Axe(services: MegaServices) : AbstractProjectile(services), IAnimatedEntit
                 PreciousGem::class,
                 PreciousShard::class,
                 PreciousGemBomb::class,
-            ) || WilyCapsuleBarrel.cutsThrough(shieldFixture, thisShape)
+            ) || WilyCapsuleBarrel.cutsThrough(
+                shieldFixture = shieldFixture,
+                shot = thisShape
+            )
         ) return
 
         bounces++

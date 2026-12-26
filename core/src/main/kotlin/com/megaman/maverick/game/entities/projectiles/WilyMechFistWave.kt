@@ -62,10 +62,16 @@ class WilyMechFistWave(services: MegaServices) : ReactorShockwave(services) {
     private var crash = 0
 
     override fun waveRegion() = region
-        ?: services.assets.getTextureRegion(TextureAsset.WILY_FINAL_BOSS.source, WAVE_REGION).also { region = it }
+        ?: services.assets.getTextureRegion(
+            atlas = TextureAsset.WILY_FINAL_BOSS.source,
+            region = WAVE_REGION
+        ).also { region = it }
 
     override fun dissipateRegion() = dissipateRegion
-        ?: services.assets.getTextureRegion(TextureAsset.WILY_FINAL_BOSS.source, DISSIPATE_REGION)
+        ?: services.assets.getTextureRegion(
+            atlas = TextureAsset.WILY_FINAL_BOSS.source,
+            region = DISSIPATE_REGION
+        )
             .also { dissipateRegion = it }
 
     /**

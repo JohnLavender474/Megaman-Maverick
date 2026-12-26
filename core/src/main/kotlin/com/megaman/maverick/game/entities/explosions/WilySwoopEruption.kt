@@ -94,10 +94,22 @@ class WilySwoopEruption(services: MegaServices) : MegaGameEntity(services), IBod
         private var region: TextureRegion? = null
 
         private fun rect(left: Float, top: Float, right: Float, bottom: Float) =
-            FireShape(isCircle = false, a = left, b = top, c = right, d = bottom)
+            FireShape(
+                isCircle = false,
+                a = left,
+                b = top,
+                c = right,
+                d = bottom
+            )
 
         private fun circle(centerX: Float, centerY: Float, radius: Float) =
-            FireShape(isCircle = true, a = centerX, b = centerY, c = radius, d = 0f)
+            FireShape(
+                isCircle = true,
+                a = centerX,
+                b = centerY,
+                c = radius,
+                d = 0f
+            )
 
         private fun frameAt(time: Float) =
             if (time < ERUPT_TIME) (time / CRACK_FRAME_DUR).toInt()
@@ -114,7 +126,10 @@ class WilySwoopEruption(services: MegaServices) : MegaGameEntity(services), IBod
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
-        if (region == null) region = services.assets.getTextureRegion(TextureAsset.EXPLOSIONS_1.source, TAG)
+        if (region == null) region = services.assets.getTextureRegion(
+            atlas = TextureAsset.EXPLOSIONS_1.source,
+            region = TAG
+        )
         super.init()
         addComponent(AudioComponent())
         addComponent(defineBodyComponent())
@@ -147,10 +162,14 @@ class WilySwoopEruption(services: MegaServices) : MegaGameEntity(services), IBod
 
     private fun erupt() {
         shaken = true
-        requestToPlaySound(SoundAsset.EXPLOSION_2_SOUND, false)
+        requestToPlaySound(
+            source = SoundAsset.EXPLOSION_2_SOUND,
+            loop = false
+        )
         services.events.submitEvent(
             Event(
-                EventType.SHAKE_CAM, props(
+                key = EventType.SHAKE_CAM,
+                properties = props(
                     ConstKeys.DURATION pairTo SHAKE_DUR,
                     ConstKeys.INTERVAL pairTo SHAKE_INTERVAL,
                     ConstKeys.X pairTo SHAKE_X * ConstVals.PPM,
@@ -162,7 +181,10 @@ class WilySwoopEruption(services: MegaServices) : MegaGameEntity(services), IBod
 
     private fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.ABSTRACT)
-        body.setSize(SPRITE_WIDTH * ConstVals.PPM, SPRITE_HEIGHT * ConstVals.PPM)
+        body.setSize(
+            width = SPRITE_WIDTH * ConstVals.PPM,
+            height = SPRITE_HEIGHT * ConstVals.PPM
+        )
         val debugShapes = Array<() -> IDrawableShape?>()
         var maxRects = 0
         var maxCircles = 0
@@ -179,7 +201,10 @@ class WilySwoopEruption(services: MegaServices) : MegaGameEntity(services), IBod
             for (i in 0 until maxRects + maxCircles) {
                 val isCircle = i >= maxRects
                 val fixture = Fixture(
-                    body, type, if (isCircle) GameCircle() else GameRectangle(), attachedToBody = false
+                    body = body,
+                    type = type,
+                    rawShape = if (isCircle) GameCircle() else GameRectangle(),
+                    attachedToBody = false
                 )
                 body.addFixture(fixture)
                 if (isCircle) circles.add(fixture) else rects.add(fixture)
@@ -207,7 +232,10 @@ class WilySwoopEruption(services: MegaServices) : MegaGameEntity(services), IBod
                         fixture.setActive(true)
                         (fixture.rawShape as GameCircle)
                             .setRadius(shape.c * ART_PX)
-                            .setCenter(frameLeft + shape.a * ART_PX, frameTop - shape.b * ART_PX)
+                            .setCenter(
+                                x = frameLeft + shape.a * ART_PX,
+                                y = frameTop - shape.b * ART_PX
+                            )
                     }
                     circleIndex++
                 } else {
@@ -215,22 +243,28 @@ class WilySwoopEruption(services: MegaServices) : MegaGameEntity(services), IBod
                         val fixture = rects[type * maxRects + rectIndex]
                         fixture.setActive(true)
                         (fixture.rawShape as GameRectangle).set(
-                            frameLeft + shape.a * ART_PX,
-                            frameTop - (shape.d + 1f) * ART_PX,
-                            (shape.c - shape.a + 1f) * ART_PX,
-                            (shape.d - shape.b + 1f) * ART_PX
+                            x = frameLeft + shape.a * ART_PX,
+                            y = frameTop - (shape.d + 1f) * ART_PX,
+                            width = (shape.c - shape.a + 1f) * ART_PX,
+                            height = (shape.d - shape.b + 1f) * ART_PX
                         )
                     }
                     rectIndex++
                 }
             }
         }
-        addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
+        addComponent(DrawableShapesComponent(
+            debugShapeSuppliers = debugShapes,
+            debug = true
+        ))
         return BodyComponentCreator.create(this, body)
     }
 
     private fun defineSpritesComponent(): SpritesComponent {
-        val sprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 10))
+        val sprite = GameSprite(DrawingPriority(
+            section = DrawingSection.PLAYGROUND,
+            value = 10
+        ))
         sprite.setSize(SPRITE_WIDTH * ConstVals.PPM, SPRITE_HEIGHT * ConstVals.PPM)
         val component = SpritesComponent(sprite)
         component.putPreProcess { _, _ ->
@@ -243,8 +277,17 @@ class WilySwoopEruption(services: MegaServices) : MegaGameEntity(services), IBod
     private fun defineAnimationsComponent(): AnimationsComponent {
         val durations = Array<Float>()
         for (i in 0 until FRAMES) durations.add(if (i < CRACK_FRAMES) CRACK_FRAME_DUR else FRAME_DUR)
-        val animation = Animation(region!!, 1, FRAMES, durations, false)
-        return AnimationsComponent(this, Animator(animation))
+        val animation = Animation(
+            region = region!!,
+            rows = 1,
+            columns = FRAMES,
+            durations = durations,
+            loop = false
+        )
+        return AnimationsComponent(
+            entity = this,
+            animator = Animator(animation)
+        )
     }
 
     override fun getType() = EntityType.EXPLOSION

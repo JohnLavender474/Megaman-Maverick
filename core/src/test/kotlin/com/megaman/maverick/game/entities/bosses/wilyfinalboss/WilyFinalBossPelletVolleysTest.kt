@@ -29,7 +29,13 @@ private class VolleyCase(val mode: DifficultyMode, val volleys: Array<WilyLazorV
 
 private fun WilyFinalBossRig.firedVolleys(): List<FiredVolley> = pelletSpawns
     .groupBy { it.tick }
-    .map { (tick, spawns) -> FiredVolley(tick, spawns.first().position, spawns.map { it.trajectory }) }
+    .map { (tick, spawns) ->
+        FiredVolley(
+            tick = tick,
+            mouth = spawns.first().position,
+            trajectories = spawns.map { it.trajectory }
+        )
+    }
 
 private fun Vector2.near(other: Vector2) = abs(x - other.x) < 0.01f && abs(y - other.y) < 0.01f
 

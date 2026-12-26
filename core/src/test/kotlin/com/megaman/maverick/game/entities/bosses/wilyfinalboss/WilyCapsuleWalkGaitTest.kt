@@ -10,7 +10,12 @@ import io.kotest.matchers.floats.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.shouldBe
 import kotlin.math.abs
 
-private val ROOM = GameRectangle(0f, 0f, 16f * T, 14f * T)
+private val ROOM = GameRectangle(
+    x = 0f,
+    y = 0f,
+    width = 16f * T,
+    height = 14f * T
+)
 
 /** The grounds of `wily_room`: the floor, two 1-tile bumps and two 2-tile steps at the walls. */
 private fun wilyRoomGrounds(): Array<GameRectangle> = gdxArrayOf(
@@ -31,21 +36,39 @@ class WilyCapsuleWalkGaitTest : DescribeSpec({
         }
 
         it("plants a foot on the highest ground under its sole: a bump, else the floor") {
-            WilyCapsuleWalkGait.floorTopAt(8f * T, grounds) shouldBe T
-            WilyCapsuleWalkGait.floorTopAt(5f * T, grounds) shouldBe 2f * T
-            WilyCapsuleWalkGait.floorTopAt(3.5f * T, grounds) shouldBe 2f * T
-            WilyCapsuleWalkGait.floorTopAt(12.5f * T, grounds) shouldBe 2f * T
-            WilyCapsuleWalkGait.floorTopAt(2.9f * T, grounds) shouldBe T
-            WilyCapsuleWalkGait.floorTopAt(13.1f * T, grounds) shouldBe T
+            WilyCapsuleWalkGait.floorTopAt(
+                x = 8f * T,
+                grounds = grounds
+            ) shouldBe T
+            WilyCapsuleWalkGait.floorTopAt(
+                x = 5f * T,
+                grounds = grounds
+            ) shouldBe 2f * T
+            WilyCapsuleWalkGait.floorTopAt(
+                x = 3.5f * T,
+                grounds = grounds
+            ) shouldBe 2f * T
+            WilyCapsuleWalkGait.floorTopAt(
+                x = 12.5f * T,
+                grounds = grounds
+            ) shouldBe 2f * T
+            WilyCapsuleWalkGait.floorTopAt(
+                x = 2.9f * T,
+                grounds = grounds
+            ) shouldBe T
+            WilyCapsuleWalkGait.floorTopAt(
+                x = 13.1f * T,
+                grounds = grounds
+            ) shouldBe T
         }
     }
 
     describe("the stamp of an attack") {
         fun megaman(x: Float, feet: Float) = GameRectangle(
-            (x - 0.5f) * T,
-            feet * T,
-            T,
-            1.5f * T
+            x = (x - 0.5f) * T,
+            y = feet * T,
+            width = T,
+            height = 1.5f * T
         )
 
         fun floorFoot(x: Float) = WilyCapsuleWalkSpot().also { foot -> foot.plant.set(x * T, 2f * T) }
@@ -67,7 +90,10 @@ class WilyCapsuleWalkGaitTest : DescribeSpec({
             val spot = stamp(
                 leftFoot = false,
                 otherX = 4f,
-                megaman = megaman(x = 8f, feet = 1f)
+                megaman = megaman(
+                    x = 8f,
+                    feet = 1f
+                )
             )
             spot.onWall shouldBe false
             spot.plant.x shouldBe 8f * T
@@ -80,12 +106,18 @@ class WilyCapsuleWalkGaitTest : DescribeSpec({
             stamp(
                 leftFoot = true,
                 otherX = 8f,
-                megaman = megaman(x = 8f, feet = 1f)
+                megaman = megaman(
+                    x = 8f,
+                    feet = 1f
+                )
             ).plant.x shouldBe (8f - WilyCapsuleWalkGait.MIN_FOOT_GAP) * T
             stamp(
                 leftFoot = false,
                 otherX = 4f,
-                megaman = megaman(x = 14f, feet = 1f)
+                megaman = megaman(
+                    x = 14f,
+                    feet = 1f
+                )
             ).plant.x shouldBe (4f + WilyCapsuleWalkGait.MAX_FOOT_GAP) * T
         }
 
@@ -93,7 +125,10 @@ class WilyCapsuleWalkGaitTest : DescribeSpec({
             val spot = stamp(
                 leftFoot = false,
                 otherX = 2f,
-                megaman = megaman(x = 6.6f, feet = 1f)
+                megaman = megaman(
+                    x = 6.6f,
+                    feet = 1f
+                )
             )
             spot.plant.x shouldBe 7f * T
             spot.plant.y shouldBe (1f + WilyCapsuleWalkGait.PLANT_HEIGHT) * T
@@ -108,7 +143,10 @@ class WilyCapsuleWalkGaitTest : DescribeSpec({
                     val spot = stamp(
                         leftFoot = leftWall,
                         otherX = 8f,
-                        megaman = megaman(x = x, feet = feet)
+                        megaman = megaman(
+                            x = x,
+                            feet = feet
+                        )
                     )
                     spot.direction shouldBe Vector2(if (leftWall) -1f else 1f, 0f)
                     val height = (feet + 0.75f - 1f)
@@ -122,7 +160,10 @@ class WilyCapsuleWalkGaitTest : DescribeSpec({
                 val spot = stamp(
                     leftFoot = !leftWall,
                     otherX = 8f,
-                    megaman = megaman(x = if (leftWall) 0.75f else 15.25f, feet = 3f)
+                    megaman = megaman(
+                        x = if (leftWall) 0.75f else 15.25f,
+                        feet = 3f
+                    )
                 )
                 spot.onWall shouldBe false
             }
@@ -134,10 +175,10 @@ class WilyCapsuleWalkGaitTest : DescribeSpec({
             for (toLeftWall in listOf(true, false)) for (step in 4..60) withClue("to the left $toLeftWall, step $step") {
                 val megamanX = step * 0.25f
                 val megaman = GameRectangle(
-                    (megamanX - 0.5f) * T,
-                    T,
-                    T,
-                    1.5f * T
+                    x = (megamanX - 0.5f) * T,
+                    y = T,
+                    width = T,
+                    height = 1.5f * T
                 )
                 val left = WilyCapsuleWalkSpot()
                 val right = WilyCapsuleWalkSpot()

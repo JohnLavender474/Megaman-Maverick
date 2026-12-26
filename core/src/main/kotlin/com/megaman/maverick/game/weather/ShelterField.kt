@@ -127,8 +127,8 @@ class ShelterField {
         if (!holds(pocket, x, y)) return false
         val distanceFromFace = if (wind == Facing.LEFT) pocket.getMaxX() - x else x - pocket.getX()
         val droop = ConstVals.GAME_PX_PER_NES_PX * StormRoomMap.boundary(
-            distanceFromFace / ConstVals.GAME_PX_PER_NES_PX,
-            pocket.getHeight() / ConstVals.GAME_PX_PER_NES_PX
+            dx = distanceFromFace / ConstVals.GAME_PX_PER_NES_PX,
+            height = pocket.getHeight() / ConstVals.GAME_PX_PER_NES_PX
         )
         return y < pocket.getMaxY() - droop
     }

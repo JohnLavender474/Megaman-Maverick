@@ -138,13 +138,21 @@ class WilyCapsuleAttackPatternTest : DescribeSpec({
                     val next = pattern.nextSlot()
                     val card = pattern.deal(random) { true }
                     if (slotOf(card) != WilyCapsuleSlot.CLAW) {
-                        pattern.chainsAfter(card, random, hardMode) shouldBe false
+                        pattern.chainsAfter(
+                            finished = card,
+                            random = random,
+                            hardMode = hardMode
+                        ) shouldBe false
                         return@repeat
                     }
                     next shouldBe WilyCapsuleSlot.CLAW
                     if (pattern.nextSlot() != WilyCapsuleSlot.BODY) return@repeat
                     tries++
-                    if (pattern.chainsAfter(card, random, hardMode)) chained++
+                    if (pattern.chainsAfter(
+                        finished = card,
+                        random = random,
+                        hardMode = hardMode
+                    )) chained++
                 }
                 val share = chained.toFloat() / tries
                 withClue("$stage hard $hardMode: $chained of $tries") {

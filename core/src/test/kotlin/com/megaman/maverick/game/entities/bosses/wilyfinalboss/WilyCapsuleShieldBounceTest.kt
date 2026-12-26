@@ -81,11 +81,18 @@ class WilyCapsuleShieldBounceTest : DescribeSpec({
             shot.getComponent(UpdatablesComponent::class)?.updatables?.values()?.forEach { it.update(WORLD_STEP) }
             shot.body.preProcess()
             val velocity = shot.body.physics.velocity
-            shot.body.translate(velocity.x * WORLD_STEP, velocity.y * WORLD_STEP)
+            shot.body.translate(
+                x = velocity.x * WORLD_STEP,
+                y = velocity.y * WORLD_STEP
+            )
             val now = shields.filter { it.getShape().overlaps(shotFixture.getShape()) }
             mostAtOnce = maxOf(mostAtOnce, now.count { it !in touching })
             for (shield in now) if (shield !in touching && shot.existenceState == EntityExistenceState.LIVE)
-                rule.onBegin(shotFixture, shield, WORLD_STEP)
+                rule.onBegin(
+                    a = shotFixture,
+                    b = shield,
+                    delta = WORLD_STEP
+                )
             touching = now
             GameObjectPools.performNextReclaim()
             if (shot.existenceState != EntityExistenceState.LIVE) break
@@ -100,7 +107,11 @@ class WilyCapsuleShieldBounceTest : DescribeSpec({
         val ends = LinkedHashMap<String, String>()
         var mostAtOnce = 0
         for (fromLeft in listOf(true, false)) for (lane in lanes) {
-            val shot = spawn(weapon, lane, fromLeft)
+            val shot = spawn(
+                weapon = weapon,
+                lane = lane,
+                fromLeft = fromLeft
+            )
             mostAtOnce = maxOf(mostAtOnce, fly(shot))
             val center = shot.body.getCenter(Vector2())
             val edge = rig.framePoint((if (fromLeft) 0 else CAPSULE_FRAME_NES_PX) to lane).x
@@ -111,7 +122,10 @@ class WilyCapsuleShieldBounceTest : DescribeSpec({
             }
             shot.destroy()
         }
-        return Flights(ends = ends, mostAtOnce = mostAtOnce)
+        return Flights(
+            ends = ends,
+            mostAtOnce = mostAtOnce
+        )
     }
 
     fun startHardPhase2() {
@@ -124,7 +138,10 @@ class WilyCapsuleShieldBounceTest : DescribeSpec({
     describe("a shot at the shields of the phase 2 capsule") {
         for (weapon in Weapon.entries) it("sends a $weapon back off the skull") {
             startHardPhase2()
-            flyLanes(weapon, SKULL_LANES).ends.filterValues { it != "back" } shouldBe emptyMap()
+            flyLanes(
+                weapon = weapon,
+                lanes = SKULL_LANES
+            ).ends.filterValues { it != "back" } shouldBe emptyMap()
         }
 
         for ((weapon, end) in listOf(
@@ -134,7 +151,10 @@ class WilyCapsuleShieldBounceTest : DescribeSpec({
             Weapon.MOON_SCYTHE to "in"
         )) it("a $weapon at a side barrel ends $end: a bullet bounces, a charged shot bursts, a scythe cuts through") {
             startHardPhase2()
-            val flights = flyLanes(weapon, BARREL_LANES)
+            val flights = flyLanes(
+                weapon = weapon,
+                lanes = BARREL_LANES
+            )
             flights.ends.filterValues { it != end } shouldBe emptyMap()
             withClue("a shot touches several shield boxes at once") { flights.mostAtOnce shouldBeGreaterThan 1 }
             for (barrel in rig.barrels().filter { !it.isBottomBarrel }) withClue(
@@ -149,7 +169,11 @@ class WilyCapsuleShieldBounceTest : DescribeSpec({
             rig.toPhase2()
             rig.landPlayers()
             rig.tick()
-            val bullet = spawn(Weapon.BULLET, SECOND_HIT_LANE, fromLeft = true)
+            val bullet = spawn(
+                weapon = Weapon.BULLET,
+                lane = SECOND_HIT_LANE,
+                fromLeft = true
+            )
             fly(bullet)
             bullet.existenceState shouldBe EntityExistenceState.LIVE
             bullet.straightCourse!!.scl(-1f)

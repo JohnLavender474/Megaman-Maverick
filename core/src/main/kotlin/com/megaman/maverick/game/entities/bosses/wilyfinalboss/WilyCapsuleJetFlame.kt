@@ -44,7 +44,10 @@ object WilyCapsuleJetFlame {
         val px = ConstVals.GAME_PX_PER_NES_PX
         val centerX = WilyCapsuleFx.JET_CELLS[side * 2] + (flameBox.left + flameBox.right) / 2f
         val centerY = WilyCapsuleFx.JET_CELLS[side * 2 + 1] + (flameBox.top + flameBox.bottom) / 2f
-        box.setSize((flameBox.right - flameBox.left) * px, (flameBox.bottom - flameBox.top) * px)
+        box.setSize(
+            width = (flameBox.right - flameBox.left) * px,
+            height = (flameBox.bottom - flameBox.top) * px
+        )
         WilyCapsuleHitShapes.frameOffset(
             x = centerX,
             y = centerY,

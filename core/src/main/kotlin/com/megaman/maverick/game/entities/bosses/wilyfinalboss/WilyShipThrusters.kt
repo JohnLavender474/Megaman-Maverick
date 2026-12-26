@@ -56,7 +56,10 @@ class WilyShipThrusterFlame {
         private set
 
     val animKey: String
-        get() = WilyShipThrusters.animKey(strip, tier)
+        get() = WilyShipThrusters.animKey(
+            strip = strip,
+            tier = tier
+        )
 
     internal fun hide() {
         visible = false
@@ -161,48 +164,128 @@ class WilyShipThrusters {
         val speed = sqrt(velocityX * velocityX + velocityY * velocityY)
         when (case) {
             WilyShipThrusterCase.HOVER, WilyShipThrusterCase.TRANSITION_INIT ->
-                frontDown(WilyShipFlameTier.S, shipFlipX)
+                frontDown(
+                    tier = WilyShipFlameTier.S,
+                    shipFlipX = shipFlipX
+                )
 
-            WilyShipThrusterCase.LAZOR_BEAMS_ON -> frontDown(WilyShipFlameTier.M, shipFlipX)
-            WilyShipThrusterCase.TRANSITION_FLY_UP -> frontDown(WilyShipFlameTier.L, shipFlipX)
+            WilyShipThrusterCase.LAZOR_BEAMS_ON -> frontDown(
+                tier = WilyShipFlameTier.M,
+                shipFlipX = shipFlipX
+            )
+            WilyShipThrusterCase.TRANSITION_FLY_UP -> frontDown(
+                tier = WilyShipFlameTier.L,
+                shipFlipX = shipFlipX
+            )
             WilyShipThrusterCase.FLY_BY_PRE_LAUNCH -> {
-                leftPod.down(WilyShipFlameTier.M, TILT_LEFT_X, TILT_LEFT_Y, shipFlipX)
-                rightPod.down(WilyShipFlameTier.M, TILT_RIGHT_X, TILT_RIGHT_Y, shipFlipX)
+                leftPod.down(
+                    tier = WilyShipFlameTier.M,
+                    x = TILT_LEFT_X,
+                    y = TILT_LEFT_Y,
+                    shipFlipX = shipFlipX
+                )
+                rightPod.down(
+                    tier = WilyShipFlameTier.M,
+                    x = TILT_RIGHT_X,
+                    y = TILT_RIGHT_Y,
+                    shipFlipX = shipFlipX
+                )
             }
 
             WilyShipThrusterCase.FLY_IN_RETRO -> {
                 val tier = tierFor(speed)
                 val artVelocityX = if (shipFlipX) -velocityX else velocityX
                 if (artVelocityX > 0f) {
-                    rightPod.side(tier, RETRO_RIGHT_X, RETRO_RIGHT_Y, pointsLeftInArt = false, shipFlipX = shipFlipX)
-                    leftPod.down(WilyShipFlameTier.S, TILT_LEFT_X, TILT_LEFT_Y, shipFlipX)
+                    rightPod.side(
+                        tier = tier,
+                        x = RETRO_RIGHT_X,
+                        y = RETRO_RIGHT_Y,
+                        pointsLeftInArt = false,
+                        shipFlipX = shipFlipX
+                    )
+                    leftPod.down(
+                        tier = WilyShipFlameTier.S,
+                        x = TILT_LEFT_X,
+                        y = TILT_LEFT_Y,
+                        shipFlipX = shipFlipX
+                    )
                 } else {
-                    leftPod.side(tier, RETRO_LEFT_X, RETRO_LEFT_Y, pointsLeftInArt = true, shipFlipX = shipFlipX)
-                    rightPod.down(WilyShipFlameTier.S, TILT_RIGHT_X, TILT_RIGHT_Y, shipFlipX)
+                    leftPod.side(
+                        tier = tier,
+                        x = RETRO_LEFT_X,
+                        y = RETRO_LEFT_Y,
+                        pointsLeftInArt = true,
+                        shipFlipX = shipFlipX
+                    )
+                    rightPod.down(
+                        tier = WilyShipFlameTier.S,
+                        x = TILT_RIGHT_X,
+                        y = TILT_RIGHT_Y,
+                        shipFlipX = shipFlipX
+                    )
                 }
             }
 
             WilyShipThrusterCase.SIDE_FLIGHT -> if (speed > 0f)
-                rightPod.side(tierFor(speed), REAR_X, REAR_Y, pointsLeftInArt = false, shipFlipX = shipFlipX)
+                rightPod.side(
+                    tier = tierFor(speed),
+                    x = REAR_X,
+                    y = REAR_Y,
+                    pointsLeftInArt = false,
+                    shipFlipX = shipFlipX
+                )
 
-            WilyShipThrusterCase.HEAD_HOVER -> headDown(WilyShipFlameTier.S, shipFlipX)
-            WilyShipThrusterCase.HEAD_BOOST -> headDown(WilyShipFlameTier.M, shipFlipX)
+            WilyShipThrusterCase.HEAD_HOVER -> headDown(
+                tier = WilyShipFlameTier.S,
+                shipFlipX = shipFlipX
+            )
+            WilyShipThrusterCase.HEAD_BOOST -> headDown(
+                tier = WilyShipFlameTier.M,
+                shipFlipX = shipFlipX
+            )
             WilyShipThrusterCase.NO_FLAMES -> {}
         }
     }
 
     private fun frontDown(tier: WilyShipFlameTier, shipFlipX: Boolean) {
-        leftPod.down(tier, FRONT_LEFT_X, FRONT_LEFT_Y, shipFlipX)
-        rightPod.down(tier, FRONT_RIGHT_X, FRONT_RIGHT_Y, shipFlipX)
+        leftPod.down(
+            tier = tier,
+            x = FRONT_LEFT_X,
+            y = FRONT_LEFT_Y,
+            shipFlipX = shipFlipX
+        )
+        rightPod.down(
+            tier = tier,
+            x = FRONT_RIGHT_X,
+            y = FRONT_RIGHT_Y,
+            shipFlipX = shipFlipX
+        )
     }
 
     private fun headDown(tier: WilyShipFlameTier, shipFlipX: Boolean) {
-        leftPod.down(tier, HEAD_LEFT_X, HEAD_Y, shipFlipX)
-        rightPod.down(tier, HEAD_RIGHT_X, HEAD_Y, shipFlipX)
+        leftPod.down(
+            tier = tier,
+            x = HEAD_LEFT_X,
+            y = HEAD_Y,
+            shipFlipX = shipFlipX
+        )
+        rightPod.down(
+            tier = tier,
+            x = HEAD_RIGHT_X,
+            y = HEAD_Y,
+            shipFlipX = shipFlipX
+        )
     }
 
     private fun WilyShipThrusterFlame.down(tier: WilyShipFlameTier, x: Int, y: Int, shipFlipX: Boolean) =
-        show(WilyShipFlameStrip.DOWN, tier, x, y, artFlipX = false, shipFlipX = shipFlipX)
+        show(
+            strip = WilyShipFlameStrip.DOWN,
+            tier = tier,
+            artAnchorX = x,
+            artAnchorY = y,
+            artFlipX = false,
+            shipFlipX = shipFlipX
+        )
 
     private fun WilyShipThrusterFlame.side(
         tier: WilyShipFlameTier,
@@ -210,5 +293,12 @@ class WilyShipThrusters {
         y: Int,
         pointsLeftInArt: Boolean,
         shipFlipX: Boolean
-    ) = show(WilyShipFlameStrip.SIDE, tier, x, y, artFlipX = pointsLeftInArt, shipFlipX = shipFlipX)
+    ) = show(
+        strip = WilyShipFlameStrip.SIDE,
+        tier = tier,
+        artAnchorX = x,
+        artAnchorY = y,
+        artFlipX = pointsLeftInArt,
+        shipFlipX = shipFlipX
+    )
 }

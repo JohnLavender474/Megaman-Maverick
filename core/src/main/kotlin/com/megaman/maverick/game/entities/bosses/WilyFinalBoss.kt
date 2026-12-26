@@ -211,7 +211,10 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 class WilyFinalBoss(services: MegaServices) :
-    AbstractBoss(services, defeatDur = WilyMechBreakup.WILY_EXIT_TIME), IAnimatedEntity, IFreezableEntity {
+    AbstractBoss(
+        services = services,
+        defeatDur = WilyMechBreakup.WILY_EXIT_TIME
+    ), IAnimatedEntity, IFreezableEntity {
 
     companion object {
         const val TAG = "WilyFinalBoss"
@@ -423,7 +426,10 @@ class WilyFinalBoss(services: MegaServices) :
         /** Kept out of [animDefs]: init() adds a `_frozen` def for each key there whose frozen region exists. */
         private val thrusterAnimDefs = ObjectMap<String, AnimationDef>().also { defs ->
             for (strip in WilyShipFlameStrip.entries) for (tier in WilyShipFlameTier.entries) defs.put(
-                WilyShipThrusters.animKey(strip, tier),
+                WilyShipThrusters.animKey(
+                    strip = strip,
+                    tier = tier
+                ),
                 AnimationDef(
                     rows = 1,
                     cols = WilyShipThrusters.FRAME_COUNT,
@@ -526,7 +532,10 @@ class WilyFinalBoss(services: MegaServices) :
 
     /** A block that shows as its bounds in its silhouette: under every boss sprite of the playground. */
     private val blockShape =
-        GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, WilyArenaPlatform.DRAW_PRIORITY_VALUE))
+        GameSprite(DrawingPriority(
+            section = DrawingSection.PLAYGROUND,
+            value = WilyArenaPlatform.DRAW_PRIORITY_VALUE
+        ))
     private val shipThrusters = WilyShipThrusters()
     private var thrusterFlickerClock = 0f
     private var capsuleLightClock = 0f
@@ -752,7 +761,10 @@ class WilyFinalBoss(services: MegaServices) :
         capsuleFx.reset()
         lightKeys.clear()
         mechLights.clear()
-        LightSourceUtils.loadLightSourceKeysFromProps(lightKeys, spawnProps)
+        LightSourceUtils.loadLightSourceKeysFromProps(
+            keys = lightKeys,
+            props = spawnProps
+        )
 
         val startPhase = readStartPhase(spawnProps)
 
@@ -800,8 +812,8 @@ class WilyFinalBoss(services: MegaServices) :
             WilyFinalBossPhase.PHASE_1 -> {}
             WilyFinalBossPhase.PHASE_2 -> {
                 body.setCenter(
-                    spawnCenter.x,
-                    spawnCenter.y + PhaseTransitionConstVals.CAPSULE_LANDING_OFFSET_Y * ConstVals.PPM
+                    x = spawnCenter.x,
+                    y = spawnCenter.y + PhaseTransitionConstVals.CAPSULE_LANDING_OFFSET_Y * ConstVals.PPM
                 )
                 phase2Handler.init()
                 phase2Handler.buildBody(body)
@@ -810,8 +822,8 @@ class WilyFinalBoss(services: MegaServices) :
 
             WilyFinalBossPhase.PHASE_3 -> {
                 body.setCenter(
-                    spawnCenter.x,
-                    spawnCenter.y + PhaseTransitionConstVals.CAPSULE_LANDING_OFFSET_Y * ConstVals.PPM
+                    x = spawnCenter.x,
+                    y = spawnCenter.y + PhaseTransitionConstVals.CAPSULE_LANDING_OFFSET_Y * ConstVals.PPM
                 )
                 currentPhase = WilyFinalBossPhase.PHASE_2
             }
@@ -871,8 +883,18 @@ class WilyFinalBoss(services: MegaServices) :
         val depth = 2f * ConstVals.PPM
         val leftFace = room.getX() + WilyMechFistMotion.NEAR_WALL_X * px
         val rightFace = room.getX() + WilyMechFistMotion.FAR_WALL_X * px
-        arenaWallRects[0].set(room.getX() - depth, room.getY(), leftFace - (room.getX() - depth), room.getHeight())
-        arenaWallRects[1].set(rightFace, room.getY(), room.getMaxX() + depth - rightFace, room.getHeight())
+        arenaWallRects[0].set(
+            x = room.getX() - depth,
+            y = room.getY(),
+            width = leftFace - (room.getX() - depth),
+            height = room.getHeight()
+        )
+        arenaWallRects[1].set(
+            x = rightFace,
+            y = room.getY(),
+            width = room.getMaxX() + depth - rightFace,
+            height = room.getHeight()
+        )
         return arenaWallRects
     }
 
@@ -943,7 +965,10 @@ class WilyFinalBoss(services: MegaServices) :
                 val shot = damager.body.getCenter()
                 if (shot.x in topLeft.x..topLeft.x + size && shot.y in topLeft.y - size..topLeft.y) point.set(shot)
             }
-            capsuleFx.hit(point.x, point.y)
+            capsuleFx.hit(
+                x = point.x,
+                y = point.y
+            )
         }
         if (damaged && currentPhase == WilyFinalBossPhase.PHASE_3 && !phaseTransitionHandler.active && !defeated)
             phase3Handler.showDamageLevel()
@@ -957,7 +982,10 @@ class WilyFinalBoss(services: MegaServices) :
     }
 
     override fun editDamageFrom(damager: IDamagerEntity, baseDamage: Int): Int {
-        val damage = super.editDamageFrom(damager, baseDamage)
+        val damage = super.editDamageFrom(
+            damager = damager,
+            baseDamage = baseDamage
+        )
         return when {
             currentPhase == WilyFinalBossPhase.PHASE_1 -> damage * PHASE_1_DAMAGE_SCALAR
             currentPhase == WilyFinalBossPhase.PHASE_3 && !phase3Handler.jawPlate.openToShots -> 0
@@ -1045,7 +1073,10 @@ class WilyFinalBoss(services: MegaServices) :
             currentPhase == WilyFinalBossPhase.PHASE_1
         if (shipBobs) {
             val state = stateMachines.get(currentPhase).getCurrentElement() as WilyPhase1State
-            phase1Handler.shipMotion.update(delta, phase1Handler.bobsIn(state))
+            phase1Handler.shipMotion.update(
+                delta = delta,
+                bobOn = phase1Handler.bobsIn(state)
+            )
         }
     })
 
@@ -1116,7 +1147,10 @@ class WilyFinalBoss(services: MegaServices) :
             if (currentPhase == WilyFinalBossPhase.PHASE_1) {
                 val state = (stateMachines.get(currentPhase) as StateMachine<WilyPhase1State>).getCurrentElement()
                 phase1Handler.updateWarningSigns(state)
-                phase1Handler.shipMotion.update(delta, phase1Handler.bobsIn(state))
+                phase1Handler.shipMotion.update(
+                    delta = delta,
+                    bobOn = phase1Handler.bobsIn(state)
+                )
             }
 
             if (currentPhase == WilyFinalBossPhase.PHASE_2) {
@@ -1164,7 +1198,10 @@ class WilyFinalBoss(services: MegaServices) :
 
                         WilyPhase1State.FLY_BY -> {
                             if (delayBetweenStates.isJustFinished()) {
-                                requestToPlaySound(SoundAsset.JET_SOUND, false)
+                                requestToPlaySound(
+                                    source = SoundAsset.JET_SOUND,
+                                    loop = false
+                                )
                                 launchBoom()
                             }
                             if (phase1Handler.updateFlyBy(delta)) phase1StateMachine.next()
@@ -1242,7 +1279,11 @@ class WilyFinalBoss(services: MegaServices) :
 
     override fun defineSpritesComponent() = SpritesComponentBuilder()
         .sprite(
-            TAG, object : GameSprite(DrawingPriority(DrawingSection.BACKGROUND, 0)) {
+            key = TAG,
+            sprite = object : GameSprite(DrawingPriority(
+                section = DrawingSection.BACKGROUND,
+                value = 0
+            )) {
                 override fun draw(drawer: Batch) {
                     super.draw(drawer)
                     if (hidden || texture == null || color.a <= 0f) return
@@ -1251,10 +1292,17 @@ class WilyFinalBoss(services: MegaServices) :
                         glassSprite.setBounds(x, y, width, height)
                         glassSprite.draw(drawer)
                     }
-                    drawBlockSilhouettes(drawer = drawer, cover = this)
+                    drawBlockSilhouettes(
+                        drawer = drawer,
+                        cover = this
+                    )
                     services.players.forEach { player ->
                         if (!player.existenceState.liveNow || player !is ISpritesEntity) return@forEach
-                        for (sprite in player.sprites.values()) playerSilhouette.draw(drawer, this, sprite)
+                        for (sprite in player.sprites.values()) playerSilhouette.draw(
+                            batch = drawer,
+                            hull = this,
+                            player = sprite
+                        )
                     }
                 }
             }.also { sprite ->
@@ -1336,37 +1384,117 @@ class WilyFinalBoss(services: MegaServices) :
                 }
             }
         }
-        .sprite(MECH_BODY, mechHangarSprite(value = WilyMechPose.BODY_DRAW_VALUE, frames = mechBodyLightFrames))
+        .sprite(
+            key = MECH_BODY,
+            sprite = mechHangarSprite(
+                value = WilyMechPose.BODY_DRAW_VALUE,
+                frames = mechBodyLightFrames
+            )
+        )
         .preProcess { _, sprite -> placeMechBody(sprite) }
-        .sprite(MECH_REACTOR_GLOW, mechPartSprite(WilyMechPose.REACTOR_GLOW_DRAW_VALUE))
+        .sprite(
+            key = MECH_REACTOR_GLOW,
+            sprite = mechPartSprite(WilyMechPose.REACTOR_GLOW_DRAW_VALUE)
+        )
         .preProcess { _, sprite -> placeReactorGlow(sprite) }
-        .sprite(MECH_BODY_DAMAGE, mechPartSprite(WilyMechPose.BODY_DAMAGE_DRAW_VALUE))
+        .sprite(
+            key = MECH_BODY_DAMAGE,
+            sprite = mechPartSprite(WilyMechPose.BODY_DAMAGE_DRAW_VALUE)
+        )
         .preProcess { _, sprite -> placeMechBodyDamage(sprite) }
-        .sprite(HEAD_DAMAGE, mechPartSprite(WilyMechPose.HEAD_DAMAGE_DRAW_VALUE, followsHead = true))
+        .sprite(
+            key = HEAD_DAMAGE,
+            sprite = mechPartSprite(
+                value = WilyMechPose.HEAD_DAMAGE_DRAW_VALUE,
+                followsHead = true
+            )
+        )
         .preProcess { _, sprite -> placeHeadDamage(sprite) }
-        .sprite(MECH_SPIKE_LEFT, mechHangarSprite(value = WilyMechPose.SPIKE_DRAW_VALUE, frames = mechSpikeLightFrames))
-        .preProcess { _, sprite -> placeMechSpike(sprite, isRightSpike = false) }
-        .sprite(MECH_SPIKE_RIGHT, mechHangarSprite(value = WilyMechPose.SPIKE_DRAW_VALUE, frames = mechSpikeLightFrames))
-        .preProcess { _, sprite -> placeMechSpike(sprite, isRightSpike = true) }
-        .sprite(PRINTER_GLOW, printerGlowSprite())
+        .sprite(
+            key = MECH_SPIKE_LEFT,
+            sprite = mechHangarSprite(
+                value = WilyMechPose.SPIKE_DRAW_VALUE,
+                frames = mechSpikeLightFrames
+            )
+        )
+        .preProcess { _, sprite ->
+            placeMechSpike(
+                sprite = sprite,
+                isRightSpike = false
+            )
+        }
+        .sprite(
+            key = MECH_SPIKE_RIGHT,
+            sprite = mechHangarSprite(
+                value = WilyMechPose.SPIKE_DRAW_VALUE,
+                frames = mechSpikeLightFrames
+            )
+        )
+        .preProcess { _, sprite ->
+            placeMechSpike(
+                sprite = sprite,
+                isRightSpike = true
+            )
+        }
+        .sprite(
+            key = PRINTER_GLOW,
+            sprite = printerGlowSprite()
+        )
         .preProcess { _, sprite -> placePrinterGlow(sprite as WilyMechPrinterGlowSprite) }
-        .sprite(MOUTH_BARREL, mechPartSprite(WilyMechPose.MOUTH_BARREL_DRAW_VALUE))
+        .sprite(
+            key = MOUTH_BARREL,
+            sprite = mechPartSprite(WilyMechPose.MOUTH_BARREL_DRAW_VALUE)
+        )
         .preProcess { _, sprite -> placeMouthBarrel(sprite) }
-        .sprite(JAW_PLATE, mechPartSprite(WilyMechPose.JAW_PLATE_DRAW_VALUE))
+        .sprite(
+            key = JAW_PLATE,
+            sprite = mechPartSprite(WilyMechPose.JAW_PLATE_DRAW_VALUE)
+        )
         .preProcess { _, sprite -> placeJawPlate(sprite) }
-        .sprite(JAW_SPARK, mechPartSprite(WilyMechPose.JAW_SPARK_DRAW_VALUE))
+        .sprite(
+            key = JAW_SPARK,
+            sprite = mechPartSprite(WilyMechPose.JAW_SPARK_DRAW_VALUE)
+        )
         .preProcess { _, sprite -> placeJawSpark(sprite) }
         .also { builder -> addFallenHeadFlameSprites(builder) }
-        .sprite(SCREEN_FLASH, GameSprite(DrawingPriority(DrawingSection.FOREGROUND, SCREEN_FLASH_PRIORITY)))
+        .sprite(
+            key = SCREEN_FLASH,
+            sprite = GameSprite(DrawingPriority(
+                section = DrawingSection.FOREGROUND,
+                value = SCREEN_FLASH_PRIORITY
+            ))
+        )
         .preProcess { _, sprite -> placeScreenFlash(sprite) }
         .also { builder -> addFlightFxSprites(builder) }
-        .sprite(LAZOR_MUZZLE_LEFT, lazorMuzzleSprite())
-        .preProcess { _, sprite -> placeLazorMuzzle(sprite, -1f) }
-        .sprite(MOUTH_GLOW, mouthGlowSprite())
+        .sprite(
+            key = LAZOR_MUZZLE_LEFT,
+            sprite = lazorMuzzleSprite()
+        )
+        .preProcess { _, sprite ->
+            placeLazorMuzzle(
+                sprite = sprite,
+                side = -1f
+            )
+        }
+        .sprite(
+            key = MOUTH_GLOW,
+            sprite = mouthGlowSprite()
+        )
         .preProcess { _, sprite -> placeMouthGlow(sprite) }
-        .sprite(LAZOR_MUZZLE_RIGHT, lazorMuzzleSprite())
-        .preProcess { _, sprite -> placeLazorMuzzle(sprite, 1f) }
-        .sprite(STEAM_RIGHT_VENT, steamSprite())
+        .sprite(
+            key = LAZOR_MUZZLE_RIGHT,
+            sprite = lazorMuzzleSprite()
+        )
+        .preProcess { _, sprite ->
+            placeLazorMuzzle(
+                sprite = sprite,
+                side = 1f
+            )
+        }
+        .sprite(
+            key = STEAM_RIGHT_VENT,
+            sprite = steamSprite()
+        )
         .preProcess { _, sprite ->
             placeSteam(
                 sprite = sprite,
@@ -1375,7 +1503,10 @@ class WilyFinalBoss(services: MegaServices) :
                 framesLate = 0
             )
         }
-        .sprite(STEAM_LEFT_VENT, steamSprite())
+        .sprite(
+            key = STEAM_LEFT_VENT,
+            sprite = steamSprite()
+        )
         .preProcess { _, sprite ->
             placeSteam(
                 sprite = sprite,
@@ -1384,17 +1515,72 @@ class WilyFinalBoss(services: MegaServices) :
                 framesLate = STEAM_LEFT_FRAMES_LATE
             )
         }
-        .sprite(THRUSTER_LEFT_POD, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, SHIP_FLAME_DRAW_VALUE)))
-        .preProcess { _, sprite -> placeThrusterFlame(sprite, selectShipThrusters().leftPod) }
-        .sprite(THRUSTER_RIGHT_POD, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, SHIP_FLAME_DRAW_VALUE)))
-        .preProcess { _, sprite -> placeThrusterFlame(sprite, selectShipThrusters().rightPod) }
+        .sprite(
+            key = THRUSTER_LEFT_POD,
+            sprite = GameSprite(DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = SHIP_FLAME_DRAW_VALUE
+            ))
+        )
+        .preProcess { _, sprite ->
+            placeThrusterFlame(
+                sprite = sprite,
+                flame = selectShipThrusters().leftPod
+            )
+        }
+        .sprite(
+            key = THRUSTER_RIGHT_POD,
+            sprite = GameSprite(DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = SHIP_FLAME_DRAW_VALUE
+            ))
+        )
+        .preProcess { _, sprite ->
+            placeThrusterFlame(
+                sprite = sprite,
+                flame = selectShipThrusters().rightPod
+            )
+        }
         .also { builder -> addBreakupFlameSprites(builder) }
-        .sprite(CANNON_LEFT, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 6)))
-        .preProcess { _, sprite -> placeCannon(sprite, -1) }
-        .sprite(CANNON_RIGHT, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 6)))
-        .preProcess { _, sprite -> placeCannon(sprite, 1) }
-        .sprite(CANNON_BOTTOM, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 6)))
-        .preProcess { _, sprite -> placeCannon(sprite, 0) }
+        .sprite(
+            key = CANNON_LEFT,
+            sprite = GameSprite(DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = 6
+            ))
+        )
+        .preProcess { _, sprite ->
+            placeCannon(
+                sprite = sprite,
+                side = -1
+            )
+        }
+        .sprite(
+            key = CANNON_RIGHT,
+            sprite = GameSprite(DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = 6
+            ))
+        )
+        .preProcess { _, sprite ->
+            placeCannon(
+                sprite = sprite,
+                side = 1
+            )
+        }
+        .sprite(
+            key = CANNON_BOTTOM,
+            sprite = GameSprite(DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = 6
+            ))
+        )
+        .preProcess { _, sprite ->
+            placeCannon(
+                sprite = sprite,
+                side = 0
+            )
+        }
         .also { builder -> addCapsuleFxSprites(builder) }
         .also { builder -> addCapsuleGhostSprites(builder) }
         .build()
@@ -1409,7 +1595,11 @@ class WilyFinalBoss(services: MegaServices) :
             val block = blocks[i]
             if (!block.existenceState.liveNow) continue
             if (block is WilyArenaPlatform) {
-                for (sprite in block.sprites.values()) playerSilhouette.draw(drawer, cover, sprite)
+                for (sprite in block.sprites.values()) playerSilhouette.draw(
+                    batch = drawer,
+                    hull = cover,
+                    player = sprite
+                )
                 continue
             }
             if (block !is IBodyEntity || block.getProperty(ConstKeys.OWNER) is WilyMechFist) continue
@@ -1417,7 +1607,11 @@ class WilyFinalBoss(services: MegaServices) :
             if (body.getY() > room.getMaxY() - CEILING_MAX_DEPTH) continue
             blockShape.setRegion(regions[SCREEN_FLASH_REGION])
             blockShape.setBounds(body.getX(), body.getY(), body.getWidth(), body.getHeight())
-            playerSilhouette.draw(drawer, cover, blockShape)
+            playerSilhouette.draw(
+                batch = drawer,
+                hull = cover,
+                player = blockShape
+            )
         }
     }
 
@@ -1426,11 +1620,17 @@ class WilyFinalBoss(services: MegaServices) :
      * [followsHead] in the sortie: the head is this boss's body.
      */
     private fun mechPartSprite(value: Int, followsHead: Boolean = false) =
-        GameSprite(DrawingPriority(DrawingSection.BACKGROUND, value)).apply { usesBodyDrawOffset = followsHead }
+        GameSprite(DrawingPriority(
+            section = DrawingSection.BACKGROUND,
+            value = value
+        )).apply { usesBodyDrawOffset = followsHead }
 
     /** A part that the ship's and the capsule's light reaches while the mech lies in the hangar. */
     private fun mechHangarSprite(value: Int, frames: Array<TextureRegion>) = WilyMechHangarSprite(
-        priority = DrawingPriority(DrawingSection.BACKGROUND, value),
+        priority = DrawingPriority(
+            section = DrawingSection.BACKGROUND,
+            value = value
+        ),
         lights = mechLights,
         room = room,
         frames = frames,
@@ -1440,7 +1640,8 @@ class WilyFinalBoss(services: MegaServices) :
     /** The mech's vertical shake: each heave and each ground smash of the stand-up, a new damage level, a redock. */
     private fun shakeVertically() = services.events.submitEvent(
         Event(
-            EventType.SHAKE_CAM, props(
+            key = EventType.SHAKE_CAM,
+            properties = props(
                 ConstKeys.DURATION pairTo MECH_SHAKE_DUR,
                 ConstKeys.INTERVAL pairTo MECH_SHAKE_INTERVAL,
                 ConstKeys.X pairTo 0f,
@@ -1565,7 +1766,10 @@ class WilyFinalBoss(services: MegaServices) :
     }
 
     private fun printerGlowSprite() = WilyMechPrinterGlowSprite(
-        priority = DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.PRINTER_GLOW_DRAW_VALUE),
+        priority = DrawingPriority(
+            section = DrawingSection.BACKGROUND,
+            value = WilyMechPose.PRINTER_GLOW_DRAW_VALUE
+        ),
         white = regions[SCREEN_FLASH_REGION]
     ).apply { usesBodyDrawOffset = false }
 
@@ -1738,14 +1942,23 @@ class WilyFinalBoss(services: MegaServices) :
     /** The flames that stay on the breaking ship, over the hull, from their stage on; they shake with the hull. */
     private fun addBreakupFlameSprites(builder: SpritesComponentBuilder) {
         for (i in 0 until WilyShipBreakup.SHIP_FLAMES.size) {
-            builder.sprite(BREAKUP_FLAME_KEYS[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 4)))
+            builder.sprite(
+                key = BREAKUP_FLAME_KEYS[i],
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.PLAYGROUND,
+                    value = 4
+                ))
+            )
             builder.preProcess { _, sprite ->
                 val anchor = WilyShipBreakup.SHIP_FLAMES[i]
                 sprite.hidden = breakupStageShown() < anchor.stage || shipHidden()
                 if (sprite.hidden) return@preProcess
                 val px = ConstVals.GAME_PX_PER_NES_PX
                 val size = WilyShipBreakupEffect.FLAME.frameSize * px
-                sprite.setRegion(breakupFlameFrames[WilyShipBreakup.flameFrame(phaseTransitionHandler.breakupClock, i)])
+                sprite.setRegion(breakupFlameFrames[WilyShipBreakup.flameFrame(
+                    time = phaseTransitionHandler.breakupClock,
+                    index = i
+                )])
                 sprite.setSize(size, size)
                 val center = shipDrawCenter(GameObjectPools.fetch(Vector2::class))
                 val centerY = center.y + (anchor.y + breakupShakeY() + WilyShipBreakup.FLAME_CENTER_ABOVE_ANCHOR) * px
@@ -1758,8 +1971,8 @@ class WilyFinalBoss(services: MegaServices) :
     private fun addFallenHeadFlameSprites(builder: SpritesComponentBuilder) {
         for (i in FALLEN_HEAD_FLAME_KEYS.indices) {
             builder.sprite(
-                FALLEN_HEAD_FLAME_KEYS[i],
-                mechPartSprite(
+                key = FALLEN_HEAD_FLAME_KEYS[i],
+                sprite = mechPartSprite(
                     value = WilyMechPose.FALLEN_HEAD_FLAME_DRAW_VALUE,
                     followsHead = true
                 )
@@ -1769,7 +1982,10 @@ class WilyFinalBoss(services: MegaServices) :
                 if (sprite.hidden) return@preProcess
                 val px = ConstVals.GAME_PX_PER_NES_PX
                 val size = WilyShipBreakupEffect.FLAME.frameSize * px
-                sprite.setRegion(breakupFlameFrames[WilyShipBreakup.flameFrame(phase3Handler.clock, i)])
+                sprite.setRegion(breakupFlameFrames[WilyShipBreakup.flameFrame(
+                    time = phase3Handler.clock,
+                    index = i
+                )])
                 sprite.setSize(size, size)
                 val center = shipDrawCenter(GameObjectPools.fetch(Vector2::class))
                 sprite.setCenter(
@@ -1798,7 +2014,10 @@ class WilyFinalBoss(services: MegaServices) :
     /** The right pod's thruster flew off: its flame and its light are hidden. */
     private fun rightThrusterLost() = breakupStageShown() >= WilyShipBreakup.RIGHT_THRUSTER_LOST_STAGE
 
-    private fun steamSprite() = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 4)).also {
+    private fun steamSprite() = GameSprite(DrawingPriority(
+        section = DrawingSection.PLAYGROUND,
+        value = 4
+    )).also {
         it.setSize(STEAM_FRAME_WIDTH * ConstVals.GAME_PX_PER_NES_PX, STEAM_FRAME_HEIGHT * ConstVals.GAME_PX_PER_NES_PX)
     }
 
@@ -1807,7 +2026,10 @@ class WilyFinalBoss(services: MegaServices) :
         sprite.hidden = defeated || frozen || phaseTransitionHandler.active ||
             currentPhase != WilyFinalBossPhase.PHASE_2 || !phase2Handler.collapsed()
         if (sprite.hidden) return
-        sprite.setRegion(steamFrames[steamFrame(phase2Handler.collapseTime, framesLate)])
+        sprite.setRegion(steamFrames[steamFrame(
+            time = phase2Handler.collapseTime,
+            framesLate = framesLate
+        )])
         val center = shipDrawCenter(GameObjectPools.fetch(Vector2::class))
         sprite.setPosition(center.x + ventX - sprite.width / 2f, center.y + ventY)
     }
@@ -1928,7 +2150,10 @@ class WilyFinalBoss(services: MegaServices) :
         var anyFlying = false
         for (i in 0 until capsuleOrbs.size) if (capsuleOrbs[i].orbState == WilyCapsuleOrb.WilyCapsuleOrbState.FLYING) anyFlying = true
         val orbLoopPlays = anyFlying && !defeated && !phaseTransitionHandler.active
-        if (orbLoopPlays && !orbFlightLooping) services.audio.playSound(SoundAsset.CAPSULE_ORB_FLIGHT_LOOP_SOUND, true)
+        if (orbLoopPlays && !orbFlightLooping) services.audio.playSound(
+            key = SoundAsset.CAPSULE_ORB_FLIGHT_LOOP_SOUND,
+            loop = true
+        )
         if (!orbLoopPlays && orbFlightLooping) services.audio.stopSound(SoundAsset.CAPSULE_ORB_FLIGHT_LOOP_SOUND)
         orbFlightLooping = orbLoopPlays
     }
@@ -1948,7 +2173,10 @@ class WilyFinalBoss(services: MegaServices) :
         val slingshotStrains = !frozen && phase2Handler.slingshotStrains()
         if (!slingshotStrains) stopSlingshotStrainSound()
         else if (!slingshotStrainSounding) {
-            services.audio.playSound(SoundAsset.CAPSULE_SLINGSHOT_STRAIN_SOUND, false)
+            services.audio.playSound(
+                key = SoundAsset.CAPSULE_SLINGSHOT_STRAIN_SOUND,
+                loop = false
+            )
             slingshotStrainSounding = true
         }
     }
@@ -1958,7 +2186,10 @@ class WilyFinalBoss(services: MegaServices) :
         slingshotStrainSounding = false
     }
 
-    private fun lazorMuzzleSprite() = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 5))
+    private fun lazorMuzzleSprite() = GameSprite(DrawingPriority(
+        section = DrawingSection.PLAYGROUND,
+        value = 5
+    ))
         .also { it.setSize(3f * ConstVals.PPM, 3f * ConstVals.PPM) }
 
     /** The flare of one beam hole, [side] -1 for the left one and 1 for the right one. */
@@ -1983,7 +2214,10 @@ class WilyFinalBoss(services: MegaServices) :
         )
     }
 
-    private fun mouthGlowSprite() = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 5)).also {
+    private fun mouthGlowSprite() = GameSprite(DrawingPriority(
+        section = DrawingSection.PLAYGROUND,
+        value = 5
+    )).also {
         it.setSize(
             WilyVolleyWarmUp.GLOW_FRAME_WIDTH * ConstVals.GAME_PX_PER_NES_PX,
             WilyVolleyWarmUp.GLOW_FRAME_HEIGHT * ConstVals.GAME_PX_PER_NES_PX
@@ -2033,7 +2267,13 @@ class WilyFinalBoss(services: MegaServices) :
         .applyToAnimations { animations ->
             gdxArrayOf(LAZOR_MUZZLE_CHARGE, LAZOR_MUZZLE_IGNITE, LAZOR_MUZZLE_SUSTAIN).forEach {
                 val loop = it != LAZOR_MUZZLE_IGNITE
-                val animation = Animation(regions[it], 1, LAZOR_MUZZLE_FRAMES, LAZOR_MUZZLE_FRAME_DUR, loop)
+                val animation = Animation(
+                    region = regions[it],
+                    rows = 1,
+                    columns = LAZOR_MUZZLE_FRAMES,
+                    frameDuration = LAZOR_MUZZLE_FRAME_DUR,
+                    loop = loop
+                )
                 animations.put(it, animation)
             }
         }
@@ -2110,7 +2350,13 @@ class WilyFinalBoss(services: MegaServices) :
     /** The ghosts of a slingshot snap: the hull's frame, under the player, so that a ghost never hides him. */
     private fun addCapsuleGhostSprites(builder: SpritesComponentBuilder) {
         for (i in 0 until CAPSULE_GHOST_KEYS.size) {
-            builder.sprite(CAPSULE_GHOST_KEYS[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 0)))
+            builder.sprite(
+                key = CAPSULE_GHOST_KEYS[i],
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.PLAYGROUND,
+                    value = 0
+                ))
+            )
             builder.preProcess { _, sprite ->
                 val ghost = if (currentPhase == WilyFinalBossPhase.PHASE_2 && !phaseTransitionHandler.active)
                     phase2Handler.slingshotGhost(i) else null
@@ -2128,15 +2374,43 @@ class WilyFinalBoss(services: MegaServices) :
     private fun addCapsuleFxSprites(builder: SpritesComponentBuilder) {
         for (side in 0..1) {
             val key = if (side == 0) CAPSULE_JET_LEFT else CAPSULE_JET_RIGHT
-            builder.sprite(key, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, CAPSULE_JET_DRAW_VALUE)))
-            builder.preProcess { _, sprite -> placeCapsuleJet(sprite, side) }
+            builder.sprite(
+                key = key,
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.PLAYGROUND,
+                    value = CAPSULE_JET_DRAW_VALUE
+                ))
+            )
+            builder.preProcess { _, sprite ->
+                placeCapsuleJet(
+                    sprite = sprite,
+                    side = side
+                )
+            }
         }
         for (i in 0 until CAPSULE_BACKFIRE_KEYS.size) {
-            builder.sprite(CAPSULE_BACKFIRE_KEYS[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 0)))
-            builder.preProcess { _, sprite -> placeCapsuleBackfire(sprite, i) }
+            builder.sprite(
+                key = CAPSULE_BACKFIRE_KEYS[i],
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.PLAYGROUND,
+                    value = 0
+                ))
+            )
+            builder.preProcess { _, sprite ->
+                placeCapsuleBackfire(
+                    sprite = sprite,
+                    nozzle = i
+                )
+            }
         }
         for (i in 0 until CAPSULE_SMOKE_KEYS.size) {
-            builder.sprite(CAPSULE_SMOKE_KEYS[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 0)))
+            builder.sprite(
+                key = CAPSULE_SMOKE_KEYS[i],
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.PLAYGROUND,
+                    value = 0
+                ))
+            )
             builder.preProcess { _, sprite ->
                 placeCapsuleFxCell(
                     sprite = sprite,
@@ -2147,7 +2421,13 @@ class WilyFinalBoss(services: MegaServices) :
                 )
             }
         }
-        builder.sprite(CAPSULE_HIT_SPARK, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 0)))
+        builder.sprite(
+            key = CAPSULE_HIT_SPARK,
+            sprite = GameSprite(DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = 0
+            ))
+        )
         builder.preProcess { _, sprite ->
             val half = WilyCapsuleFxStrip.HIT_SPARK.frameWidth * ConstVals.GAME_PX_PER_NES_PX / 2f
             placeCapsuleFxCell(
@@ -2199,7 +2479,10 @@ class WilyFinalBoss(services: MegaServices) :
             sprite.priority.section = DrawingSection.PLAYGROUND
             sprite.priority.value = CAPSULE_FX_DRAW_VALUE
         }
-        val frame = capsuleFx.frame(strip, age)
+        val frame = capsuleFx.frame(
+            strip = strip,
+            age = age
+        )
         sprite.hidden = frame < 0 || !capsuleShown()
         if (sprite.hidden) return
         val px = ConstVals.GAME_PX_PER_NES_PX.toFloat()
@@ -2325,7 +2608,10 @@ class WilyFinalBoss(services: MegaServices) :
         if (currentPhase != WilyFinalBossPhase.PHASE_1 || phaseTransitionHandler.active) return 0f
         if (delayBetweenStates.isFinished()) return 0f
         if (stateMachines.get(currentPhase).getCurrentElement() != WilyPhase1State.FLY_BY) return 0f
-        val px = WilyShipFlightFx.pullBack(delayBetweenStates.getRatio(), phase1Handler.flyByMovingRight)
+        val px = WilyShipFlightFx.pullBack(
+            delayRatio = delayBetweenStates.getRatio(),
+            movingRight = phase1Handler.flyByMovingRight
+        )
         return px * ConstVals.GAME_PX_PER_NES_PX
     }
 
@@ -2350,7 +2636,11 @@ class WilyFinalBoss(services: MegaServices) :
                 for (side in -1..1 step 2) {
                     val nozzle = GameObjectPools.fetch(Vector2::class)
                         .set(center.x + side * WilyShipLight.NOZZLE_X * scale, center.y - WilyShipLight.NOZZLE_Y * scale)
-                    addLight(nozzle, WilyShipLight.swoopRadius(frame), WilyShipLight.swoopCap(frame))
+                    addLight(
+                        center = nozzle,
+                        radius = WilyShipLight.swoopRadius(frame),
+                        cap = WilyShipLight.swoopCap(frame)
+                    )
                 }
                 return
             }
@@ -2389,7 +2679,11 @@ class WilyFinalBoss(services: MegaServices) :
         val half = WilyShipThrusters.ART_FRAME_PX * px / 2f
         val nozzle = GameObjectPools.fetch(Vector2::class)
             .set(center.x - half + flame.anchorX * px, center.y + half - flame.anchorY * px)
-        addLight(nozzle, WilyShipLight.radius(flame.tier), WilyShipLight.FULL_CAP)
+        addLight(
+            center = nozzle,
+            radius = WilyShipLight.radius(flame.tier),
+            cap = WilyShipLight.FULL_CAP
+        )
     }
 
     /**
@@ -2431,7 +2725,14 @@ class WilyFinalBoss(services: MegaServices) :
         val speed = abs(body.physics.velocity.x) / ConstVals.PPM
         val flying = sideFlight && speed >= WilyShipThrusters.TIER_L_MIN_SPEED && !shipHidden()
         val center = shipDrawCenter(GameObjectPools.fetch(Vector2::class))
-        flightFx.update(delta, flying, center.x, center.y, shipFlipX(), shipTilted(state))
+        flightFx.update(
+            delta = delta,
+            flying = flying,
+            x = center.x,
+            y = center.y,
+            flipX = shipFlipX(),
+            inTiltPose = shipTilted(state)
+        )
     }
 
     /** A boom stays behind a fly-by that starts on screen; the later passes start outside the room. */
@@ -2440,46 +2741,101 @@ class WilyFinalBoss(services: MegaServices) :
         if (!room.contains(center)) return
         val behind = WilyShipFlightFx.BOOM_BEHIND_PX * ConstVals.GAME_PX_PER_NES_PX
         val x = center.x + if (phase1Handler.flyByMovingRight) -behind else behind
-        flightFx.launch(x, center.y, shipFlipX())
+        flightFx.launch(
+            x = x,
+            y = center.y,
+            flipX = shipFlipX()
+        )
     }
 
     private fun addFlightFxSprites(builder: SpritesComponentBuilder) {
         for (i in 0 until WilyShipFlightFx.AFTERIMAGE_COUNT) {
-            builder.sprite(FX_AFTERIMAGES[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 0)))
+            builder.sprite(
+                key = FX_AFTERIMAGES[i],
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.PLAYGROUND,
+                    value = 0
+                ))
+            )
             builder.preProcess { _, sprite ->
                 val ghost = flightFx.afterimages[i]
                 val strip =
                     if (ghost.inTiltPose) WilyShipFxStrip.AFTERIMAGE_TILT else WilyShipFxStrip.AFTERIMAGE_FLY
                 sprite.hidden = !flightFx.visible(ghost)
-                if (!sprite.hidden) placeFx(sprite, strip, flightFx.frame(ghost), ghost.x, ghost.y, ghost.flipX)
+                if (!sprite.hidden) placeFx(
+                    sprite = sprite,
+                    strip = strip,
+                    frame = flightFx.frame(ghost),
+                    x = ghost.x,
+                    y = ghost.y,
+                    flipX = ghost.flipX
+                )
             }
         }
 
-        builder.sprite(FX_BOOM, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 2)))
+        builder.sprite(
+            key = FX_BOOM,
+            sprite = GameSprite(DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = 2
+            ))
+        )
         builder.preProcess { _, sprite ->
             val boom = flightFx.boom
             sprite.hidden = !flightFx.boomVisible
             if (!sprite.hidden) {
                 val strip = WilyShipFxStrip.LAUNCH_BOOM
-                placeFx(sprite, strip, flightFx.boomFrame, boom.x, boom.y, boom.flipX)
+                placeFx(
+                    sprite = sprite,
+                    strip = strip,
+                    frame = flightFx.boomFrame,
+                    x = boom.x,
+                    y = boom.y,
+                    flipX = boom.flipX
+                )
             }
         }
 
-        builder.sprite(FX_SHOCK_ARC, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 4)))
+        builder.sprite(
+            key = FX_SHOCK_ARC,
+            sprite = GameSprite(DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = 4
+            ))
+        )
         builder.preProcess { _, sprite ->
             val offset =
                 if (flyInRetroShown()) WilyShipFlightFx.SHOCK_ARC_TILT else WilyShipFlightFx.SHOCK_ARC_FLY
             sprite.hidden = !flightFx.flying || shipHidden()
-            if (!sprite.hidden) placeFxAtShip(sprite, WilyShipFxStrip.SHOCK_ARC, flightFx.loopFrame(), offset)
+            if (!sprite.hidden) placeFxAtShip(
+                sprite = sprite,
+                strip = WilyShipFxStrip.SHOCK_ARC,
+                frame = flightFx.loopFrame(),
+                offset = offset
+            )
         }
 
         for (i in 0 until WilyShipFlightFx.STREAK_COUNT) {
-            builder.sprite(FX_STREAKS[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 2)))
+            builder.sprite(
+                key = FX_STREAKS[i],
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.PLAYGROUND,
+                    value = 2
+                ))
+            )
             builder.preProcess { _, sprite ->
-                val offset = WilyShipFlightFx.streakOffset(i, flyInRetroShown())
+                val offset = WilyShipFlightFx.streakOffset(
+                    index = i,
+                    inTiltPose = flyInRetroShown()
+                )
                 sprite.hidden = !flightFx.flying || shipHidden() || offset == null
                 if (!sprite.hidden)
-                    placeFxAtShip(sprite, WilyShipFxStrip.SPEED_STREAK, flightFx.loopFrame(i), offset!!)
+                    placeFxAtShip(
+                        sprite = sprite,
+                        strip = WilyShipFxStrip.SPEED_STREAK,
+                        frame = flightFx.loopFrame(i),
+                        offset = offset!!
+                    )
             }
         }
     }
@@ -2493,7 +2849,14 @@ class WilyFinalBoss(services: MegaServices) :
         val flipX = shipFlipX()
         val px = ConstVals.GAME_PX_PER_NES_PX
         val x = center.x + (if (flipX) -offset[0] else offset[0]) * px
-        placeFx(sprite, strip, frame, x, center.y + offset[1] * px, flipX)
+        placeFx(
+            sprite = sprite,
+            strip = strip,
+            frame = frame,
+            x = x,
+            y = center.y + offset[1] * px,
+            flipX = flipX
+        )
     }
 
     private fun placeFx(sprite: GameSprite, strip: WilyShipFxStrip, frame: Int, x: Float, y: Float, flipX: Boolean) {
@@ -2622,7 +2985,13 @@ class WilyFinalBoss(services: MegaServices) :
             animation.setIndex(frame % WilyShipThrusters.FRAME_COUNT)
             false
         }
-        .applyToAnimations { animations -> AnimationUtils.loadAnimationDefs(thrusterAnimDefs, animations, regions) }
+        .applyToAnimations { animations ->
+            AnimationUtils.loadAnimationDefs(
+                animDefs = thrusterAnimDefs,
+                animations = animations,
+                regions = regions
+            )
+        }
         .build()
 
     /** The animator resets the key it leaves, so the change listener carries the time into and out of a frozen copy. */
@@ -2728,8 +3097,16 @@ class WilyFinalBoss(services: MegaServices) :
                     animator.animations[next]?.setCurrentTime(time)
                 }
                 .applyToAnimations { animations ->
-                    AnimationUtils.loadAnimationDefs(animDefs, animations, regions)
-                    AnimationUtils.loadAnimationDefs(breakupAnimDefs, animations, regions)
+                    AnimationUtils.loadAnimationDefs(
+                        animDefs = animDefs,
+                        animations = animations,
+                        regions = regions
+                    )
+                    AnimationUtils.loadAnimationDefs(
+                        animDefs = breakupAnimDefs,
+                        animations = animations,
+                        regions = regions
+                    )
                 }
                 .build()
                 .also { shipAnimator = it }
@@ -3012,8 +3389,14 @@ class WilyFinalBoss(services: MegaServices) :
         var lastSwoopFollowedByFlyBy = false
         val swoopEntryDelayTimer = Timer(Phase1ConstVals.SWOOP_ENTRY_DELAY)
             .setRunOnJustFinished {
-                MegaUtilMethods.delayRun(services, 0.1f) {
-                    requestToPlaySound(SoundAsset.JET_SOUND, false)
+                MegaUtilMethods.delayRun(
+                    services = services,
+                    delay = 0.1f
+                ) {
+                    requestToPlaySound(
+                        source = SoundAsset.JET_SOUND,
+                        loop = false
+                    )
                 }
             }
 
@@ -3168,10 +3551,16 @@ class WilyFinalBoss(services: MegaServices) :
         override fun buildBody(body: Body) {
             GameLogger.debug(TAG, "Phase1Handler: buildBody()")
 
-            body.setSize(8f * ConstVals.PPM, 4f * ConstVals.PPM)
+            body.setSize(
+                width = 8f * ConstVals.PPM,
+                height = 4f * ConstVals.PPM
+            )
 
             val debugShapes = Array<() -> IDrawableShape?>()
-            addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
+            addComponent(DrawableShapesComponent(
+                debugShapeSuppliers = debugShapes,
+                debug = true
+            ))
 
             body.addFixture(headDamageable)
             headDamageable.drawingColor = Color.PURPLE
@@ -3301,7 +3690,10 @@ class WilyFinalBoss(services: MegaServices) :
                 }
             }
 
-            BodyComponentCreator.amend(this@WilyFinalBoss, bodyComponent)
+            BodyComponentCreator.amend(
+                entity = this@WilyFinalBoss,
+                component = bodyComponent
+            )
         }
 
         /** The head circle on the drawn skull: in the middle of a front view, at the nose end in side flight. */
@@ -3328,10 +3720,10 @@ class WilyFinalBoss(services: MegaServices) :
             val minX = if (shipFlipX()) -box.maxX else box.minX
             val shape = fixture.rawShape as GameRectangle
             shape.set(
-                center.x + minX * px,
-                center.y + box.minY * px,
-                (box.maxX - box.minX) * px,
-                (box.maxY - box.minY) * px
+                x = center.x + minX * px,
+                y = center.y + box.minY * px,
+                width = (box.maxX - box.minX) * px,
+                height = (box.maxY - box.minY) * px
             )
             fixture.setActive(true)
             fixture.attachedToBody = followsBody
@@ -3347,7 +3739,10 @@ class WilyFinalBoss(services: MegaServices) :
         fun updateLazorRumble(delta: Float) {
             val beamsRumble = !defeated && !frozen && !phaseTransitionHandler.active &&
                 currentPhase == WilyFinalBossPhase.PHASE_1 && leftLazor?.on == true
-            if (beamsRumble && !lazorRumbling) services.audio.playSound(SoundAsset.LAZOR_SCRAPE_LOOP_SOUND, true)
+            if (beamsRumble && !lazorRumbling) services.audio.playSound(
+                key = SoundAsset.LAZOR_SCRAPE_LOOP_SOUND,
+                loop = true
+            )
             if (!beamsRumble && lazorRumbling) services.audio.stopSound(SoundAsset.LAZOR_SCRAPE_LOOP_SOUND)
             lazorRumbling = beamsRumble
             if (!beamsRumble) {
@@ -3360,7 +3755,8 @@ class WilyFinalBoss(services: MegaServices) :
             lazorShakeTimer.reset()
             services.events.submitEvent(
                 Event(
-                    EventType.SHAKE_CAM, props(
+                    key = EventType.SHAKE_CAM,
+                    properties = props(
                         ConstKeys.DURATION pairTo Phase1ConstVals.LAZOR_SHAKE_DUR,
                         ConstKeys.INTERVAL pairTo Phase1ConstVals.LAZOR_SHAKE_INTERVAL,
                         ConstKeys.X pairTo Phase1ConstVals.LAZOR_SHAKE_X * ConstVals.PPM,
@@ -3470,7 +3866,10 @@ class WilyFinalBoss(services: MegaServices) :
 
         fun onChangeState(current: WilyPhase1State, previous: WilyPhase1State) {
             GameLogger.debug(TAG, "Phase1Handler: onChangeState(): current=$current, previous=$previous")
-            delayBetweenStates.resetDuration(getStateDelay(current, previous) + extraAttackDelay(current))
+            delayBetweenStates.resetDuration(getStateDelay(
+                current = current,
+                previous = previous
+            ) + extraAttackDelay(current))
 
             if (stateTimers.containsKey(previous)) stateTimers[previous].reset()
 
@@ -3482,7 +3881,10 @@ class WilyFinalBoss(services: MegaServices) :
 
             when (current) {
                 WilyPhase1State.SWOOP -> {
-                    resetChance(WilyPhase1State.SWOOP, Phase1ConstVals.INIT_SWOOP_CHANCE)
+                    resetChance(
+                        state = WilyPhase1State.SWOOP,
+                        value = Phase1ConstVals.INIT_SWOOP_CHANCE
+                    )
 
                     swoopExplosionIndices.clear()
                     pickSwoopExplosions(tuned(Phase1ConstVals.GROUND_WARNING_SIGNS_TO_BLOW))
@@ -3499,9 +3901,18 @@ class WilyFinalBoss(services: MegaServices) :
                     flyByCount = 0
                     flyByDone = false
 
-                    incrementChance(WilyPhase1State.SHOOT_MISSILES, Phase1ConstVals.MISSILES_CHANCE_INCR)
-                    incrementChance(WilyPhase1State.FIRE_LAZORS, Phase1ConstVals.LAZOR_CHANCE_INCR)
-                    incrementChance(WilyPhase1State.DROP_BOMB, Phase1ConstVals.DROP_BOMB_CHANCE_INCR)
+                    incrementChance(
+                        state = WilyPhase1State.SHOOT_MISSILES,
+                        amount = Phase1ConstVals.MISSILES_CHANCE_INCR
+                    )
+                    incrementChance(
+                        state = WilyPhase1State.FIRE_LAZORS,
+                        amount = Phase1ConstVals.LAZOR_CHANCE_INCR
+                    )
+                    incrementChance(
+                        state = WilyPhase1State.DROP_BOMB,
+                        amount = Phase1ConstVals.DROP_BOMB_CHANCE_INCR
+                    )
 
                     stateTimers[WilyPhase1State.FLY_BY].reset()
 
@@ -3509,7 +3920,10 @@ class WilyFinalBoss(services: MegaServices) :
                         beginFlyByFromHover()
                     else {
                         currentFlyByStartCol = 1 - currentFlyByStartCol
-                        currentFlyByStartRow = services.random.nextInt(0, 1)
+                        currentFlyByStartRow = services.random.nextInt(
+                            min = 0,
+                            maxInclusive = 1
+                        )
                         beginNextFlyBy()
                     }
                 }
@@ -3519,9 +3933,15 @@ class WilyFinalBoss(services: MegaServices) :
                         currentFlyInCol = 0
                         currentFlyInRow = 1
                     } else {
-                        currentFlyInCol = services.random.nextInt(0, 1)
+                        currentFlyInCol = services.random.nextInt(
+                            min = 0,
+                            maxInclusive = 1
+                        )
                         currentFlyInRow = when {
-                            services.random.nextFloat(0f, 1f) <=
+                            services.random.nextFloat(
+                                min = 0f,
+                                max = 1f
+                            ) <=
                                 Phase1ConstVals.FLY_IN_ALT_ROW_CHANCE -> 1 - currentFlyInRow
 
                             else -> currentFlyInRow
@@ -3544,18 +3964,39 @@ class WilyFinalBoss(services: MegaServices) :
 
                 WilyPhase1State.FIRE_LAZORS -> {
                     comboAttack = null
-                    resetChance(WilyPhase1State.FIRE_LAZORS, Phase1ConstVals.INIT_LAZOR_CHANCE)
-                    incrementChance(WilyPhase1State.SHOOT_MISSILES, Phase1ConstVals.MISSILES_CHANCE_INCR)
-                    incrementChance(WilyPhase1State.DROP_BOMB, Phase1ConstVals.DROP_BOMB_CHANCE_INCR)
+                    resetChance(
+                        state = WilyPhase1State.FIRE_LAZORS,
+                        value = Phase1ConstVals.INIT_LAZOR_CHANCE
+                    )
+                    incrementChance(
+                        state = WilyPhase1State.SHOOT_MISSILES,
+                        amount = Phase1ConstVals.MISSILES_CHANCE_INCR
+                    )
+                    incrementChance(
+                        state = WilyPhase1State.DROP_BOMB,
+                        amount = Phase1ConstVals.DROP_BOMB_CHANCE_INCR
+                    )
                     startLazors()
                 }
 
                 WilyPhase1State.FLY_OUT -> {
                     body.physics.velocity.setZero()
-                    requestToPlaySound(SoundAsset.JET_SOUND, false)
-                    incrementChance(WilyPhase1State.FIRE_LAZORS, Phase1ConstVals.LAZOR_CHANCE_INCR)
-                    incrementChance(WilyPhase1State.SHOOT_MISSILES, Phase1ConstVals.MISSILES_CHANCE_INCR)
-                    incrementChance(WilyPhase1State.DROP_BOMB, Phase1ConstVals.DROP_BOMB_CHANCE_INCR)
+                    requestToPlaySound(
+                        source = SoundAsset.JET_SOUND,
+                        loop = false
+                    )
+                    incrementChance(
+                        state = WilyPhase1State.FIRE_LAZORS,
+                        amount = Phase1ConstVals.LAZOR_CHANCE_INCR
+                    )
+                    incrementChance(
+                        state = WilyPhase1State.SHOOT_MISSILES,
+                        amount = Phase1ConstVals.MISSILES_CHANCE_INCR
+                    )
+                    incrementChance(
+                        state = WilyPhase1State.DROP_BOMB,
+                        amount = Phase1ConstVals.DROP_BOMB_CHANCE_INCR
+                    )
                 }
 
                 WilyPhase1State.SHOOT_MISSILES -> {
@@ -3563,18 +4004,31 @@ class WilyFinalBoss(services: MegaServices) :
                         tuned(Phase1ConstVals.SHOOT_MISSILES_STATE_DURS)
                     )
                     comboAttack = null
-                    resetChance(WilyPhase1State.SHOOT_MISSILES, Phase1ConstVals.INIT_MISSILES_CHANCE)
-                    incrementChance(WilyPhase1State.FIRE_LAZORS, Phase1ConstVals.LAZOR_CHANCE_INCR)
-                    incrementChance(WilyPhase1State.DROP_BOMB, Phase1ConstVals.DROP_BOMB_CHANCE_INCR)
+                    resetChance(
+                        state = WilyPhase1State.SHOOT_MISSILES,
+                        value = Phase1ConstVals.INIT_MISSILES_CHANCE
+                    )
+                    incrementChance(
+                        state = WilyPhase1State.FIRE_LAZORS,
+                        amount = Phase1ConstVals.LAZOR_CHANCE_INCR
+                    )
+                    incrementChance(
+                        state = WilyPhase1State.DROP_BOMB,
+                        amount = Phase1ConstVals.DROP_BOMB_CHANCE_INCR
+                    )
                 }
 
                 WilyPhase1State.ROAR -> {
                     roarPending = false
                     stateTimers[WilyPhase1State.ROAR].reset()
-                    requestToPlaySound(SoundAsset.WILY_ROAR_SOUND, false)
+                    requestToPlaySound(
+                        source = SoundAsset.WILY_ROAR_SOUND,
+                        loop = false
+                    )
                     services.events.submitEvent(
                         Event(
-                            EventType.SHAKE_CAM, props(
+                            key = EventType.SHAKE_CAM,
+                            properties = props(
                                 ConstKeys.DURATION pairTo Phase1ConstVals.ROAR_SHAKE_DUR,
                                 ConstKeys.INTERVAL pairTo Phase1ConstVals.ROAR_SHAKE_INTERVAL,
                                 ConstKeys.X pairTo 0f,
@@ -3585,9 +4039,18 @@ class WilyFinalBoss(services: MegaServices) :
                 }
 
                 WilyPhase1State.DROP_BOMB -> {
-                    resetChance(WilyPhase1State.DROP_BOMB, Phase1ConstVals.INIT_DROP_BOMB_CHANCE)
-                    incrementChance(WilyPhase1State.SHOOT_MISSILES, Phase1ConstVals.MISSILES_CHANCE_INCR)
-                    incrementChance(WilyPhase1State.FIRE_LAZORS, Phase1ConstVals.LAZOR_CHANCE_INCR)
+                    resetChance(
+                        state = WilyPhase1State.DROP_BOMB,
+                        value = Phase1ConstVals.INIT_DROP_BOMB_CHANCE
+                    )
+                    incrementChance(
+                        state = WilyPhase1State.SHOOT_MISSILES,
+                        amount = Phase1ConstVals.MISSILES_CHANCE_INCR
+                    )
+                    incrementChance(
+                        state = WilyPhase1State.FIRE_LAZORS,
+                        amount = Phase1ConstVals.LAZOR_CHANCE_INCR
+                    )
                     beginDropBomb(fromOtherSide = previous == WilyPhase1State.DROP_BOMB)
                     if (inMegaAttack()) megaBombRunsLeft = maxOf(0, megaBombRunsLeft - 1)
                     else rollCombo(WilyPhase1State.FIRE_LAZORS)
@@ -3606,20 +4069,29 @@ class WilyFinalBoss(services: MegaServices) :
                 else -> {}
             }
 
-            updateSwoopChance(current, previous)
+            updateSwoopChance(
+                current = current,
+                previous = previous
+            )
         }
 
         private fun updateSwoopChance(current: WilyPhase1State, previous: WilyPhase1State) {
             // Increment when FLY_OUT skipped swoop in favour of FLY_BY
             if (current == WilyPhase1State.FLY_BY && previous == WilyPhase1State.FLY_OUT) {
-                incrementChance(WilyPhase1State.SWOOP, Phase1ConstVals.SWOOP_CHANCE_INCR)
+                incrementChance(
+                    state = WilyPhase1State.SWOOP,
+                    amount = Phase1ConstVals.SWOOP_CHANCE_INCR
+                )
                 return
             }
 
             // Increment when FLY_BY or FLY_OUT skipped swoop in favour of FLY_IN
             if (current == WilyPhase1State.FLY_IN &&
                 previous.equalsAny(WilyPhase1State.FLY_BY, WilyPhase1State.FLY_OUT)
-            ) incrementChance(WilyPhase1State.SWOOP, Phase1ConstVals.SWOOP_CHANCE_INCR)
+            ) incrementChance(
+                state = WilyPhase1State.SWOOP,
+                amount = Phase1ConstVals.SWOOP_CHANCE_INCR
+            )
 
             // Track whether the last swoop was followed by a fly-by
             if (previous == WilyPhase1State.SWOOP) lastSwoopFollowedByFlyBy = current == WilyPhase1State.FLY_BY
@@ -3632,7 +4104,10 @@ class WilyFinalBoss(services: MegaServices) :
 
         /** In the second bar, may queue [attack] for the next hover; the fly-in keeps its own arrow. */
         private fun rollCombo(attack: WilyPhase1State) {
-            if (inSecondBar && !initSequence && services.random.nextFloat(0f, 1f) <= Phase1ConstVals.COMBO_CHANCE)
+            if (inSecondBar && !initSequence && services.random.nextFloat(
+                min = 0f,
+                max = 1f
+            ) <= Phase1ConstVals.COMBO_CHANCE)
                 comboAttack = attack
         }
 
@@ -3644,19 +4119,28 @@ class WilyFinalBoss(services: MegaServices) :
                 else -> Phase1ConstVals.FLY_BY_CHANCE
             }
 
-            return services.random.nextFloat(0f, 1f) <= chance
+            return services.random.nextFloat(
+                min = 0f,
+                max = 1f
+            ) <= chance
         }
 
         fun shouldPelletBarrage() =
             inSecondBar && comboAttack == null && hoverPatternIndex % 2 == 1 && currentFlyInRow == 1 &&
                 !stateQueue.contains(WilyPhase1State.PELLET_BARRAGE) &&
-                services.random.nextFloat(0f, 1f) <= Phase1ConstVals.BARRAGE_CHANCE
+                services.random.nextFloat(
+                    min = 0f,
+                    max = 1f
+                ) <= Phase1ConstVals.BARRAGE_CHANCE
 
         /** Starts the counts when it rolls true: the SWOOP and DROP_BOMB transitions above then chain the attack. */
         fun shouldStartMegaAttack(): Boolean {
             if (!inSecondBar || initSequence || stateQueue.size < STATE_QUEUE_MAX_SIZE ||
                 stateQueue.contains(WilyPhase1State.SWOOP) || stateQueue.contains(WilyPhase1State.DROP_BOMB) ||
-                services.random.nextFloat(0f, 1f) > Phase1ConstVals.MEGA_CHANCE
+                services.random.nextFloat(
+                    min = 0f,
+                    max = 1f
+                ) > Phase1ConstVals.MEGA_CHANCE
             ) return false
             megaSwoopsLeft = Phase1ConstVals.MEGA_SWOOPS
             megaBombRunsLeft = Phase1ConstVals.MEGA_BOMB_RUNS
@@ -3692,7 +4176,10 @@ class WilyFinalBoss(services: MegaServices) :
             attackChances.put(state, min(tuned(Phase1ConstVals.MAX_ATTACK_CHANCES), attackChances[state]!! + scaled))
         }
 
-        fun rollChance(state: WilyPhase1State) = services.random.nextFloat(0f, 1f) <= attackChances[state]!!
+        fun rollChance(state: WilyPhase1State) = services.random.nextFloat(
+            min = 0f,
+            max = 1f
+        ) <= attackChances[state]!!
 
         /**
          * The x where a flight arrow meets a side of the room (column 0 is the left), 1 tile in from the wall. A fly-in
@@ -3710,21 +4197,31 @@ class WilyFinalBoss(services: MegaServices) :
             when (state) {
                 WilyPhase1State.FLY_IN -> {
                     val target = flyInTargetPositions[currentFlyInCol, currentFlyInRow]!!
-                    flightArrow?.showLine(arrowEdgeX(currentFlyInCol), target.x, target.y, endsAtStop = true)
+                    flightArrow?.showLine(
+                        tailX = arrowEdgeX(currentFlyInCol),
+                        endX = target.x,
+                        y = target.y,
+                        endsAtStop = true
+                    )
                 }
 
                 WilyPhase1State.FLY_BY -> {
                     val row = flyInTargetPositions[0, currentFlyByStartRow]!!
                     val endX = arrowEdgeX(if (flyByMovingRight) 1 else 0)
                     val tailX = if (flyByRenderOnlyOneWarning) row.x else arrowEdgeX(if (flyByMovingRight) 0 else 1)
-                    flightArrow?.showLine(tailX, endX, row.y, endsAtStop = false)
+                    flightArrow?.showLine(
+                        tailX = tailX,
+                        endX = endX,
+                        y = row.y,
+                        endsAtStop = false
+                    )
                 }
 
                 WilyPhase1State.DROP_BOMB -> if (delayBetweenStates.isFinished()) {
                     flightArrow?.showLine(
-                        arrowEdgeX(if (flyByMovingRight) 0 else 1),
-                        arrowEdgeX(if (flyByMovingRight) 1 else 0),
-                        bombStartLeft.y,
+                        tailX = arrowEdgeX(if (flyByMovingRight) 0 else 1),
+                        endX = arrowEdgeX(if (flyByMovingRight) 1 else 0),
+                        y = bombStartLeft.y,
                         endsAtStop = false
                     )
                     warningSigns["ground_warning_sign_1"]!!.on = true
@@ -3765,8 +4262,8 @@ class WilyFinalBoss(services: MegaServices) :
                 barrageMoveTimer.update(delta)
                 val t = Interpolation.smooth.apply(barrageMoveTimer.getRatio())
                 body.setCenter(
-                    MathUtils.lerp(barrageFrom.x, barrageAnchor.x, t),
-                    MathUtils.lerp(barrageFrom.y, barrageAnchor.y, t)
+                    x = MathUtils.lerp(barrageFrom.x, barrageAnchor.x, t),
+                    y = MathUtils.lerp(barrageFrom.y, barrageAnchor.y, t)
                 )
                 return false
             }
@@ -3916,7 +4413,10 @@ class WilyFinalBoss(services: MegaServices) :
                 TAG, "Phase1Handler: beginNextFlyBy(): flyByCount=$flyByCount, " +
                     "col=$currentFlyByStartCol, row=$currentFlyByStartRow, movingRight=$flyByMovingRight"
             )
-            if (flyByCount != 0) requestToPlaySound(SoundAsset.JET_SOUND, false)
+            if (flyByCount != 0) requestToPlaySound(
+                source = SoundAsset.JET_SOUND,
+                loop = false
+            )
         }
 
         /**
@@ -3932,7 +4432,10 @@ class WilyFinalBoss(services: MegaServices) :
 
         /** @param fromOtherSide a second run of the mega attack comes from the other side. */
         fun beginDropBomb(fromOtherSide: Boolean = false) {
-            currentFlyByStartCol = if (fromOtherSide) 1 - currentFlyByStartCol else services.random.nextInt(0, 1)
+            currentFlyByStartCol = if (fromOtherSide) 1 - currentFlyByStartCol else services.random.nextInt(
+                min = 0,
+                maxInclusive = 1
+            )
             currentFlyByStartRow = 1
 
             dropBombHatchOpen = false
@@ -4034,7 +4537,10 @@ class WilyFinalBoss(services: MegaServices) :
                 )
             )
 
-            requestToPlaySound(SoundAsset.POUND_SOUND, false)
+            requestToPlaySound(
+                source = SoundAsset.POUND_SOUND,
+                loop = false
+            )
         }
 
         private fun startLazors() {
@@ -4077,7 +4583,10 @@ class WilyFinalBoss(services: MegaServices) :
                 return false
             }
 
-            if (lazorStartPauseTimer.isJustFinished()) requestToPlaySound(SoundAsset.LAZOR_FIRE_SOUND, false)
+            if (lazorStartPauseTimer.isJustFinished()) requestToPlaySound(
+                source = SoundAsset.LAZOR_FIRE_SOUND,
+                loop = false
+            )
             lazorIgniteTimer.update(delta)
 
             // Ramp up horizontal amplitude from Phase1ConstVals.LAZOR_WARM_UP_START to 1
@@ -4093,7 +4602,10 @@ class WilyFinalBoss(services: MegaServices) :
             val y = lazorAnchor.y + Phase1ConstVals.LAZOR_VERTICAL_BOB * ConstVals.PPM *
                 MathUtils.sin(lazorTheta * Phase1ConstVals.LAZOR_BOB_ANGULAR_SPEED_MULT)
 
-            body.setCenter(x, y)
+            body.setCenter(
+                x = x,
+                y = y
+            )
             body.physics.velocity.setZero()
 
             lazorPasses = (lazorTheta / MathUtils.PI).toInt()
@@ -4108,8 +4620,14 @@ class WilyFinalBoss(services: MegaServices) :
             leftLazor?.on = true
             rightLazor?.on = true
             val beamTopY = y - 2f * ConstVals.PPM + shipMotion.offsetY
-            leftLazor?.aim(x - 4f * ConstVals.PPM, beamTopY)
-            rightLazor?.aim(x + 4f * ConstVals.PPM, beamTopY)
+            leftLazor?.aim(
+                x = x - 4f * ConstVals.PPM,
+                topY = beamTopY
+            )
+            rightLazor?.aim(
+                x = x + 4f * ConstVals.PPM,
+                topY = beamTopY
+            )
             sinceLazorVolleyTimer.update(delta)
             if (lazorVolleysFired < lazorVolleys().size && timeToLazorVolley() <= 0f) {
                 firePelletVolley(lazorVolleys()[lazorVolleysFired].pattern)
@@ -4154,7 +4672,10 @@ class WilyFinalBoss(services: MegaServices) :
                 )
             }
 
-            requestToPlaySound(SoundAsset.SOLAR_BLAZE_SOUND, false)
+            requestToPlaySound(
+                source = SoundAsset.SOLAR_BLAZE_SOUND,
+                loop = false
+            )
         }
 
         fun shootMissiles(firesUp: Boolean) {
@@ -4184,7 +4705,10 @@ class WilyFinalBoss(services: MegaServices) :
                 )
             }
 
-            requestToPlaySound(SoundAsset.BLAST_2_SOUND, false)
+            requestToPlaySound(
+                source = SoundAsset.BLAST_2_SOUND,
+                loop = false
+            )
         }
 
         /**
@@ -4201,10 +4725,17 @@ class WilyFinalBoss(services: MegaServices) :
                         .compareTo(warningSigns.get("ground_warning_sign_$b").center.x)
                 }
                 val gapStart =
-                    services.random.nextInt(0, swoopSignIndices.size - Phase1ConstVals.SWOOP_SAFE_GAP_SIGNS)
+                    services.random.nextInt(
+                        min = 0,
+                        maxInclusive = swoopSignIndices.size - Phase1ConstVals.SWOOP_SAFE_GAP_SIGNS
+                    )
                 repeat(Phase1ConstVals.SWOOP_SAFE_GAP_SIGNS) { swoopSignIndices.removeIndex(gapStart) }
             }
-            swoopExplosionIndices.addAll(swoopSignIndices.getRandomElements(services.random, count, swoopSignPicks))
+            swoopExplosionIndices.addAll(swoopSignIndices.getRandomElements(
+                random = services.random,
+                amount = count,
+                temp = swoopSignPicks
+            ))
         }
 
         fun loadSwoopExplosions() {
@@ -4222,7 +4753,10 @@ class WilyFinalBoss(services: MegaServices) :
                     .set(warningSign.center.x, warningSign.center.y - 0.5f * ConstVals.PPM)
                 val delay = Phase1ConstVals.SWOOP_ERUPTION_FIRST_DELAY + order * tuned(Phase1ConstVals.SWOOP_ERUPTION_STAGGERS)
 
-                MegaUtilMethods.delayRun(services, delay) {
+                MegaUtilMethods.delayRun(
+                    services = services,
+                    delay = delay
+                ) {
                     val eruption = MegaEntityFactory.fetch(WilySwoopEruption::class)!!
                     eruption.spawn(
                         props(
@@ -4811,7 +5345,10 @@ class WilyFinalBoss(services: MegaServices) :
                     chargePhase = ChargePhase.REACH
                     chargeReachTimer.reset()
                     returnAnchor.set(chargeOrigin)
-                    requestToPlaySound(SoundAsset.CAPSULE_CHARGE_SOUND, false)
+                    requestToPlaySound(
+                        source = SoundAsset.CAPSULE_CHARGE_SOUND,
+                        loop = false
+                    )
                     chargeDirection.set(aim).sub(hullMotion.anchor).nor()
                     setClawDrift(false)
                     setClawsKeepOut(false)
@@ -4892,7 +5429,10 @@ class WilyFinalBoss(services: MegaServices) :
             )
             setClawDrift(false)
             poseClawsTucked()
-            requestToPlaySound(SoundAsset.CAPSULE_HOP_SOUND, false)
+            requestToPlaySound(
+                source = SoundAsset.CAPSULE_HOP_SOUND,
+                loop = false
+            )
         }
 
         /**
@@ -4912,14 +5452,26 @@ class WilyFinalBoss(services: MegaServices) :
                 fits(
                     card = it,
                     start = WilyCapsuleStations.position(
-                        station = stationFor(it, from, roamStation),
+                        station = stationFor(
+                            card = it,
+                            from = from,
+                            roamStation = roamStation
+                        ),
                         room = room,
                         out = GameObjectPools.fetch(Vector2::class)
                     )
                 )
             }
-            station = stationFor(card, from, roamStation)
-            val to = WilyCapsuleStations.position(station, room, GameObjectPools.fetch(Vector2::class))
+            station = stationFor(
+                card = card,
+                from = from,
+                roamStation = roamStation
+            )
+            val to = WilyCapsuleStations.position(
+                station = station,
+                room = room,
+                out = GameObjectPools.fetch(Vector2::class)
+            )
             hullMotion.startHop(
                 to = to,
                 duration = hopDuration(),
@@ -4929,7 +5481,10 @@ class WilyFinalBoss(services: MegaServices) :
             hoverTimer.resetDuration(hoverDuration())
             poseClawsAtRest(to)
             setClawDrift(true)
-            requestToPlaySound(SoundAsset.CAPSULE_HOP_SOUND, false)
+            requestToPlaySound(
+                source = SoundAsset.CAPSULE_HOP_SOUND,
+                loop = false
+            )
         }
 
         /** A dive and a slingshot have their own station; any other card goes to [roamStation]. */
@@ -4985,7 +5540,12 @@ class WilyFinalBoss(services: MegaServices) :
             prepareTimer.resetDuration(tellDuration())
             attackerLeft = targetPlayer.body.getCenter().x < body.getCenter().x
             poseClawsForTell()
-            WilyCapsuleTells.sound(card)?.let { requestToPlaySound(it, false) }
+            WilyCapsuleTells.sound(card)?.let {
+                requestToPlaySound(
+                    source = it,
+                    loop = false
+                )
+            }
             aimLocked = false
             if (card == WilyCapsuleCard.CHARGE) chargeOrigin.set(hullMotion.anchor)
             followAim()
@@ -5015,7 +5575,10 @@ class WilyFinalBoss(services: MegaServices) :
         /** Locks the aim with a ping; the claws that will go to it chomp until they launch. */
         private fun lockAim() {
             aimLocked = true
-            requestToPlaySound(SoundAsset.CAPSULE_AIM_LOCK_SOUND, false)
+            requestToPlaySound(
+                source = SoundAsset.CAPSULE_AIM_LOCK_SOUND,
+                loop = false
+            )
             when (card) {
                 WilyCapsuleCard.LUNGE -> attackingClaw()?.chomping = true
                 WilyCapsuleCard.PIN -> {
@@ -5038,7 +5601,11 @@ class WilyFinalBoss(services: MegaServices) :
         private fun updateChargeLean(delta: Float) {
             val lean = GameObjectPools.fetch(Vector2::class).set(chargeTarget).sub(chargeOrigin)
             lean.limit(Phase2ConstVals.CHARGE_LEAN_DISTANCE * ConstVals.PPM).add(chargeOrigin)
-            stepAnchorToward(lean, Phase2ConstVals.CHARGE_LEAN_SPEED, delta)
+            stepAnchorToward(
+                target = lean,
+                speed = Phase2ConstVals.CHARGE_LEAN_SPEED,
+                delta = delta
+            )
         }
 
         private fun clawLungeSpeed() =
@@ -5054,19 +5621,33 @@ class WilyFinalBoss(services: MegaServices) :
 
         private fun poseClawsTucked() {
             leftTentacle?.setIdlePose(
-                WilyCapsuleTells.tuckPose(leftClaw = true, out = GameObjectPools.fetch(Vector2::class))
+                WilyCapsuleTells.tuckPose(
+                    leftClaw = true,
+                    out = GameObjectPools.fetch(Vector2::class)
+                )
                     .scl(ConstVals.PPM.toFloat())
             )
             rightTentacle?.setIdlePose(
-                WilyCapsuleTells.tuckPose(leftClaw = false, out = GameObjectPools.fetch(Vector2::class))
+                WilyCapsuleTells.tuckPose(
+                    leftClaw = false,
+                    out = GameObjectPools.fetch(Vector2::class)
+                )
                     .scl(ConstVals.PPM.toFloat())
             )
         }
 
         /** Hangs the claws for a hull at [hullCenter] (game px): the hull's place now, or where a hop goes. */
         private fun poseClawsAtRest(hullCenter: Vector2) {
-            poseClawAtRest(claw = leftTentacle!!, leftClaw = true, hullCenter = hullCenter)
-            poseClawAtRest(claw = rightTentacle!!, leftClaw = false, hullCenter = hullCenter)
+            poseClawAtRest(
+                claw = leftTentacle!!,
+                leftClaw = true,
+                hullCenter = hullCenter
+            )
+            poseClawAtRest(
+                claw = rightTentacle!!,
+                leftClaw = false,
+                hullCenter = hullCenter
+            )
         }
 
         private fun poseClawAtRest(claw: WilyCapsuleTentacle, leftClaw: Boolean, hullCenter: Vector2) {
@@ -5084,13 +5665,22 @@ class WilyFinalBoss(services: MegaServices) :
         }
 
         private fun poseClawsForTell() {
-            poseClawForTell(claw = leftTentacle!!, leftClaw = true)
-            poseClawForTell(claw = rightTentacle!!, leftClaw = false)
+            poseClawForTell(
+                claw = leftTentacle!!,
+                leftClaw = true
+            )
+            poseClawForTell(
+                claw = rightTentacle!!,
+                leftClaw = false
+            )
         }
 
         /** The tell pose starts from where the tip is now, so the path check sees the real move. */
         private fun poseClawForTell(claw: WilyCapsuleTentacle, leftClaw: Boolean) {
-            val anchor = clawAnchorInRoom(claw, GameObjectPools.fetch(Vector2::class))
+            val anchor = clawAnchorInRoom(
+                claw = claw,
+                out = GameObjectPools.fetch(Vector2::class)
+            )
             val tip = claw.getTarget(GameObjectPools.fetch(Vector2::class))!!
                 .sub(room.getX(), room.getY()).scl(1f / ConstVals.PPM)
             claw.setIdlePose(
@@ -5143,7 +5733,12 @@ class WilyFinalBoss(services: MegaServices) :
                     hardMode = services.gameState.hardMode
                 )
             ) {
-                card = attackPattern.deal(services.random) { fits(card = it, start = hullMotion.anchor) }
+                card = attackPattern.deal(services.random) {
+                    fits(
+                        card = it,
+                        start = hullMotion.anchor
+                    )
+                }
                 chainNext = true
             }
             phase2StateMachine.next()
@@ -5154,10 +5749,14 @@ class WilyFinalBoss(services: MegaServices) :
             roarTimer.resetDuration(Phase2ConstVals.FRENZY_ROAR_DURATION)
             roarBaseX = hullMotion.anchor.x
             poseClawsAtRest(body.getCenter())
-            requestToPlaySound(SoundAsset.CAPSULE_FRENZY_ROAR_SOUND, false)
+            requestToPlaySound(
+                source = SoundAsset.CAPSULE_FRENZY_ROAR_SOUND,
+                loop = false
+            )
             services.events.submitEvent(
                 Event(
-                    EventType.SHAKE_CAM, props(
+                    key = EventType.SHAKE_CAM,
+                    properties = props(
                         ConstKeys.DURATION pairTo Phase2ConstVals.FRENZY_ROOM_SHAKE_DURATION,
                         ConstKeys.INTERVAL pairTo Phase2ConstVals.FRENZY_ROOM_SHAKE_INTERVAL,
                         ConstKeys.X pairTo 0f,
@@ -5193,7 +5792,10 @@ class WilyFinalBoss(services: MegaServices) :
             poseClaws(WilyCapsuleCard.COLLAPSE)
             leftTentacle?.driftOn = false
             rightTentacle?.driftOn = false
-            requestToPlaySound(SoundAsset.CAPSULE_COLLAPSE_SOUND, false)
+            requestToPlaySound(
+                source = SoundAsset.CAPSULE_COLLAPSE_SOUND,
+                loop = false
+            )
         }
 
         /** Sags to the collapse point, holds there for free hits, then rises a little with the claws back up. */
@@ -5209,7 +5811,10 @@ class WilyFinalBoss(services: MegaServices) :
                     collapseTimer.update(delta)
                     if (!collapseTimer.isFinished()) return
                     collapsePhase = CollapsePhase.RECOVER
-                    requestToPlaySound(SoundAsset.CAPSULE_RECOVER_SOUND, false)
+                    requestToPlaySound(
+                        source = SoundAsset.CAPSULE_RECOVER_SOUND,
+                        loop = false
+                    )
                     hullMotion.startHop(
                         to = GameObjectPools.fetch(Vector2::class).set(hullMotion.anchor)
                             .add(0f, Phase2ConstVals.COLLAPSE_RECOVER_RISE * ConstVals.PPM),
@@ -5236,9 +5841,19 @@ class WilyFinalBoss(services: MegaServices) :
             walkAttacksStarted = 0
             walkBackingOff = true
             walkBacksOffToLeft = megamanInRightHalf()
-            walkBackOffSpot(leftFoot = true, out = walkLeftFoot)
-            walkBackOffSpot(leftFoot = false, out = walkRightFoot)
-            walkHullGoalX = WilyCapsuleWalkGait.hullX(left = walkLeftFoot, right = walkRightFoot, room = room)
+            walkBackOffSpot(
+                leftFoot = true,
+                out = walkLeftFoot
+            )
+            walkBackOffSpot(
+                leftFoot = false,
+                out = walkRightFoot
+            )
+            walkHullGoalX = WilyCapsuleWalkGait.hullX(
+                left = walkLeftFoot,
+                right = walkRightFoot,
+                room = room
+            )
             val hullHeight = if (hasBottomBarrel()) WilyCapsuleWalkGait.HULL_HEIGHT_OVER_BARREL
             else WilyCapsuleWalkGait.HULL_HEIGHT
             hullMotion.startHop(
@@ -5297,8 +5912,14 @@ class WilyFinalBoss(services: MegaServices) :
 
         /** Plants each start foot whose claw is free; a claw that still returns from an attack plants once idle. */
         private fun plantStartFeet() {
-            plantStartFoot(claw = leftTentacle!!, spot = walkLeftFoot)
-            plantStartFoot(claw = rightTentacle!!, spot = walkRightFoot)
+            plantStartFoot(
+                claw = leftTentacle!!,
+                spot = walkLeftFoot
+            )
+            plantStartFoot(
+                claw = rightTentacle!!,
+                spot = walkRightFoot
+            )
         }
 
         private fun plantStartFoot(claw: WilyCapsuleTentacle, spot: WilyCapsuleWalkSpot) {
@@ -5307,7 +5928,11 @@ class WilyFinalBoss(services: MegaServices) :
                 target = spot.plant,
                 direction = spot.direction,
                 speed = Phase2ConstVals.WALK_PLANT_SPEED
-            ) else plantFoot(claw = claw, x = spot.plant.x, speed = Phase2ConstVals.WALK_PLANT_SPEED)
+            ) else plantFoot(
+                claw = claw,
+                x = spot.plant.x,
+                speed = Phase2ConstVals.WALK_PLANT_SPEED
+            )
         }
 
         private fun plantFoot(claw: WilyCapsuleTentacle, x: Float, speed: Float) {
@@ -5316,14 +5941,20 @@ class WilyFinalBoss(services: MegaServices) :
                     x = x,
                     out = GameObjectPools.fetch(Vector2::class)
                 ),
-                floorY = WilyCapsuleWalkGait.floorTopAt(x, groundBlocks),
+                floorY = WilyCapsuleWalkGait.floorTopAt(
+                    x = x,
+                    grounds = groundBlocks
+                ),
                 speed = speed
             )
         }
 
         /** Where a foot planted at [x] holds its tip: the plant height over the floor there. */
         private fun footTarget(x: Float, out: Vector2): Vector2 =
-            out.set(x, WilyCapsuleWalkGait.floorTopAt(x, groundBlocks) + WilyCapsuleWalkGait.PLANT_HEIGHT * ConstVals.PPM)
+            out.set(x, WilyCapsuleWalkGait.floorTopAt(
+                x = x,
+                grounds = groundBlocks
+            ) + WilyCapsuleWalkGait.PLANT_HEIGHT * ConstVals.PPM)
 
         private fun walkLiftSpeed(): Float {
             val hardMode = services.gameState.hardMode
@@ -5346,8 +5977,14 @@ class WilyFinalBoss(services: MegaServices) :
          * sets off to its place for this step ([shiftWalkHull]).
          */
         private fun startRaise() {
-            walkStepper().reachAndHold(target = walkStepperFoot().hang, speed = walkLiftSpeed())
-            requestToPlaySound(SoundAsset.CAPSULE_WALK_RAISE_SOUND, false)
+            walkStepper().reachAndHold(
+                target = walkStepperFoot().hang,
+                speed = walkLiftSpeed()
+            )
+            requestToPlaySound(
+                source = SoundAsset.CAPSULE_WALK_RAISE_SOUND,
+                loop = false
+            )
             walkPhase = WalkPhase.RAISE
             aimWalkStep()
             shiftWalkHull()
@@ -5355,7 +5992,10 @@ class WilyFinalBoss(services: MegaServices) :
 
         /** Sets [walkStep] to where the stepping claw goes for Mega Man's place now. */
         private fun aimWalkStep() =
-            if (walkBackingOff) walkBackOffSpot(leftFoot = walkStepsLeftFoot, out = walkStep)
+            if (walkBackingOff) walkBackOffSpot(
+                leftFoot = walkStepsLeftFoot,
+                out = walkStep
+            )
             else walkStampSpot(out = walkStep)
 
         /**
@@ -5381,7 +6021,10 @@ class WilyFinalBoss(services: MegaServices) :
                     )
                 }
 
-                WalkPhase.LIFT -> moveLiftedClaw(stepper = stepper, delta = delta)
+                WalkPhase.LIFT -> moveLiftedClaw(
+                    stepper = stepper,
+                    delta = delta
+                )
 
                 WalkPhase.HANG -> {
                     walkTimer.update(delta)
@@ -5393,7 +6036,10 @@ class WilyFinalBoss(services: MegaServices) :
                     walkPhase = WalkPhase.CHOP
                     walkTimer.resetDuration(Phase2ConstVals.WALK_CHOP_DURATION)
                     stepper.chomping = true
-                    requestToPlaySound(SoundAsset.CAPSULE_CLAW_CHOP_SOUND, false)
+                    requestToPlaySound(
+                        source = SoundAsset.CAPSULE_CLAW_CHOP_SOUND,
+                        loop = false
+                    )
                 }
 
                 WalkPhase.CHOP -> {
@@ -5512,10 +6158,14 @@ class WilyFinalBoss(services: MegaServices) :
             val leftPlanted = leftTentacle?.planted == true
             val rightPlanted = rightTentacle?.planted == true
             if ((leftPlanted && !leftWasPlanted) || (rightPlanted && !rightWasPlanted)) {
-                requestToPlaySound(SoundAsset.CAPSULE_WALK_STAMP_SOUND, false)
+                requestToPlaySound(
+                    source = SoundAsset.CAPSULE_WALK_STAMP_SOUND,
+                    loop = false
+                )
                 services.events.submitEvent(
                     Event(
-                        EventType.SHAKE_CAM, props(
+                        key = EventType.SHAKE_CAM,
+                        properties = props(
                             ConstKeys.DURATION pairTo Phase2ConstVals.WALK_PLANT_SHAKE_DURATION,
                             ConstKeys.INTERVAL pairTo Phase2ConstVals.WALK_PLANT_SHAKE_INTERVAL,
                             ConstKeys.X pairTo 0f,
@@ -5552,8 +6202,8 @@ class WilyFinalBoss(services: MegaServices) :
             ).scl(ConstVals.PPM.toFloat())
 
             leftClawSpawnBounds.setCenter(
-                center.x - Phase2ConstVals.TENTACLE_OFFSET_X * ConstVals.PPM,
-                center.y + Phase2ConstVals.TENTACLE_OFFSET_Y * ConstVals.PPM
+                x = center.x - Phase2ConstVals.TENTACLE_OFFSET_X * ConstVals.PPM,
+                y = center.y + Phase2ConstVals.TENTACLE_OFFSET_Y * ConstVals.PPM
             )
             spawnBarrels()
             leftTentacle = MegaEntityFactory.fetch(WilyCapsuleTentacle::class)!!
@@ -5565,8 +6215,8 @@ class WilyFinalBoss(services: MegaServices) :
             )
 
             rightClawSpawnBounds.setCenter(
-                center.x + Phase2ConstVals.TENTACLE_OFFSET_X * ConstVals.PPM,
-                center.y + Phase2ConstVals.TENTACLE_OFFSET_Y * ConstVals.PPM
+                x = center.x + Phase2ConstVals.TENTACLE_OFFSET_X * ConstVals.PPM,
+                y = center.y + Phase2ConstVals.TENTACLE_OFFSET_Y * ConstVals.PPM
             )
             rightTentacle = MegaEntityFactory.fetch(WilyCapsuleTentacle::class)!!
             rightTentacle!!.spawn(
@@ -5588,20 +6238,20 @@ class WilyFinalBoss(services: MegaServices) :
                     out = platformKeepOut[i]
                 )
                 space.set(
-                    room.getX() + space.getX() * ConstVals.PPM,
-                    room.getY() + space.getY() * ConstVals.PPM,
-                    space.getWidth() * ConstVals.PPM,
-                    space.getHeight() * ConstVals.PPM
+                    x = room.getX() + space.getX() * ConstVals.PPM,
+                    y = room.getY() + space.getY() * ConstVals.PPM,
+                    width = space.getWidth() * ConstVals.PPM,
+                    height = space.getHeight() * ConstVals.PPM
                 )
                 leftTentacle!!.idleKeepOut.add(space)
                 rightTentacle!!.idleKeepOut.add(space)
             }
             for (claw in arrayOf(leftTentacle!!, rightTentacle!!)) {
                 claw.lashBounds.set(
-                    room.getX() + Phase2ConstVals.CLAW_LASH_WALL_GAP * ConstVals.PPM,
-                    room.getY(),
-                    room.getWidth() - 2f * Phase2ConstVals.CLAW_LASH_WALL_GAP * ConstVals.PPM,
-                    room.getHeight()
+                    x = room.getX() + Phase2ConstVals.CLAW_LASH_WALL_GAP * ConstVals.PPM,
+                    y = room.getY(),
+                    width = room.getWidth() - 2f * Phase2ConstVals.CLAW_LASH_WALL_GAP * ConstVals.PPM,
+                    height = room.getHeight()
                 )
                 claw.lashGrounds.addAll(groundBlocks)
             }
@@ -5705,11 +6355,17 @@ class WilyFinalBoss(services: MegaServices) :
         override fun buildBody(body: Body) {
             GameLogger.debug(TAG, "Phase2Handler: buildBody(): fixtures.size=${body.fixtures.size}")
             val center = body.getCenter()
-            body.setSize(3f * ConstVals.PPM, 4f * ConstVals.PPM)
+            body.setSize(
+                width = 3f * ConstVals.PPM,
+                height = 4f * ConstVals.PPM
+            )
             body.setCenter(center)
 
             val debugShapes = Array<() -> IDrawableShape?>()
-            addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
+            addComponent(DrawableShapesComponent(
+                debugShapeSuppliers = debugShapes,
+                debug = true
+            ))
             debugShapes.add { body.getBounds() }
 
             val frameAboveBody = SHIP_DRAW_ABOVE_BODY * ConstVals.PPM
@@ -5787,21 +6443,28 @@ class WilyFinalBoss(services: MegaServices) :
             }
 
             val bodyFixture = Fixture(
-                body, FixtureType.BODY,
-                GameRectangle().setSize(3f * ConstVals.PPM, 2.5f * ConstVals.PPM)
+                body = body,
+                type = FixtureType.BODY,
+                rawShape = GameRectangle().setSize(
+                    width = 3f * ConstVals.PPM,
+                    height = 2.5f * ConstVals.PPM
+                )
             )
             bodyFixture.offsetFromBodyAttachment.y = -0.25f * ConstVals.PPM
             body.addFixture(bodyFixture)
             debugShapes.add { bodyFixture }
 
-            addHullDamagers(body, debugShapes)
+            addHullDamagers(
+                body = body,
+                debugShapes = debugShapes
+            )
 
             val topDamagerFixture1 = Fixture(
-                body,
-                FixtureType.DAMAGER,
-                GameRectangle().setSize(
-                    Phase2ConstVals.SKULL_DAMAGER_WIDTH * ConstVals.PPM,
-                    Phase2ConstVals.SKULL_DAMAGER_HEIGHT * ConstVals.PPM
+                body = body,
+                type = FixtureType.DAMAGER,
+                rawShape = GameRectangle().setSize(
+                    width = Phase2ConstVals.SKULL_DAMAGER_WIDTH * ConstVals.PPM,
+                    height = Phase2ConstVals.SKULL_DAMAGER_HEIGHT * ConstVals.PPM
                 )
             )
             topDamagerFixture1.offsetFromBodyAttachment.y = Phase2ConstVals.SKULL_DAMAGER_OFFSET_Y * ConstVals.PPM
@@ -5809,18 +6472,24 @@ class WilyFinalBoss(services: MegaServices) :
             debugShapes.add { topDamagerFixture1 }
 
             val topDamagerFixture2 = Fixture(
-                body,
-                FixtureType.DAMAGER,
-                GameRectangle().setSize(4f * ConstVals.PPM, 0.5f * ConstVals.PPM)
+                body = body,
+                type = FixtureType.DAMAGER,
+                rawShape = GameRectangle().setSize(
+                    width = 4f * ConstVals.PPM,
+                    height = 0.5f * ConstVals.PPM
+                )
             )
             topDamagerFixture2.offsetFromBodyAttachment.y = 3f * ConstVals.PPM
             body.addFixture(topDamagerFixture2)
             debugShapes.add { topDamagerFixture2 }
 
             val topBodyFixture = Fixture(
-                body,
-                FixtureType.BODY,
-                GameRectangle().setSize(6f * ConstVals.PPM, 2f * ConstVals.PPM)
+                body = body,
+                type = FixtureType.BODY,
+                rawShape = GameRectangle().setSize(
+                    width = 6f * ConstVals.PPM,
+                    height = 2f * ConstVals.PPM
+                )
             )
             topBodyFixture.offsetFromBodyAttachment.y = 1.5f * ConstVals.PPM
             body.addFixture(topBodyFixture)
@@ -5841,7 +6510,10 @@ class WilyFinalBoss(services: MegaServices) :
             }
             body.preProcess.put(ConstKeys.DEFAULT) { placeJetFlameDamagers() }
 
-            BodyComponentCreator.amend(this@WilyFinalBoss, bodyComponent)
+            BodyComponentCreator.amend(
+                entity = this@WilyFinalBoss,
+                component = bodyComponent
+            )
         }
 
         /** Puts the flame damagers on the drawn jets ([capsuleJetsShown]); jets that are not drawn have none. */
@@ -5914,7 +6586,10 @@ class WilyFinalBoss(services: MegaServices) :
 
             if (!gloating) {
                 hullMotion.updateHop(delta)
-                updateState(phase2StateMachine, delta)
+                updateState(
+                    phase2StateMachine = phase2StateMachine,
+                    delta = delta
+                )
             }
 
             updateSlingshotSign()
@@ -5973,7 +6648,10 @@ class WilyFinalBoss(services: MegaServices) :
             val leftStuck = leftTentacle?.stuckInFloor == true
             val rightStuck = rightTentacle?.stuckInFloor == true
             if ((leftStuck && !leftWasStuck) || (rightStuck && !rightWasStuck))
-                requestToPlaySound(SoundAsset.CAPSULE_CLAW_STICK_SOUND, false)
+                requestToPlaySound(
+                    source = SoundAsset.CAPSULE_CLAW_STICK_SOUND,
+                    loop = false
+                )
             leftWasStuck = leftStuck
             rightWasStuck = rightStuck
             pullGoal.setZero()
@@ -6019,7 +6697,10 @@ class WilyFinalBoss(services: MegaServices) :
                 WilyPhase2State.REST -> {
                     restTimer.update(delta)
                     hullMotion.anchor.x = restStartX +
-                        WilyCapsuleStations.restDriftX(station, restTimer.time) * ConstVals.PPM
+                        WilyCapsuleStations.restDriftX(
+                            station = station,
+                            time = restTimer.time
+                        ) * ConstVals.PPM
                     if (restTimer.isFinished()) phase2StateMachine.next()
                 }
 
@@ -6040,20 +6721,44 @@ class WilyFinalBoss(services: MegaServices) :
                             speed = clawLungeSpeed(),
                             lashSpeed = clawLashSpeed()
                         )
-                        requestToPlaySound(SoundAsset.CAPSULE_CLAW_LUNGE_SOUND, false)
+                        requestToPlaySound(
+                            source = SoundAsset.CAPSULE_CLAW_LUNGE_SOUND,
+                            loop = false
+                        )
                         lungeLaunched = true
                     } else if (attacker?.isIdle() == true) finishAttack(phase2StateMachine)
                 }
 
-                WilyPhase2State.DIVE -> updateDive(phase2StateMachine, delta)
+                WilyPhase2State.DIVE -> updateDive(
+                    phase2StateMachine = phase2StateMachine,
+                    delta = delta
+                )
 
-                WilyPhase2State.PIN -> updatePin(phase2StateMachine, delta)
+                WilyPhase2State.PIN -> updatePin(
+                    phase2StateMachine = phase2StateMachine,
+                    delta = delta
+                )
 
-                WilyPhase2State.CHARGE -> updateCharge(phase2StateMachine, delta)
-                WilyPhase2State.SLINGSHOT -> updateSlingshot(phase2StateMachine, delta)
-                WilyPhase2State.WALK -> updateWalk(phase2StateMachine, delta)
-                WilyPhase2State.FRENZY_ROAR -> updateFrenzyRoar(phase2StateMachine, delta)
-                WilyPhase2State.COLLAPSE -> updateCollapse(phase2StateMachine, delta)
+                WilyPhase2State.CHARGE -> updateCharge(
+                    phase2StateMachine = phase2StateMachine,
+                    delta = delta
+                )
+                WilyPhase2State.SLINGSHOT -> updateSlingshot(
+                    phase2StateMachine = phase2StateMachine,
+                    delta = delta
+                )
+                WilyPhase2State.WALK -> updateWalk(
+                    phase2StateMachine = phase2StateMachine,
+                    delta = delta
+                )
+                WilyPhase2State.FRENZY_ROAR -> updateFrenzyRoar(
+                    phase2StateMachine = phase2StateMachine,
+                    delta = delta
+                )
+                WilyPhase2State.COLLAPSE -> updateCollapse(
+                    phase2StateMachine = phase2StateMachine,
+                    delta = delta
+                )
             }
         }
 
@@ -6072,7 +6777,10 @@ class WilyFinalBoss(services: MegaServices) :
                     speed = clawLungeSpeed(),
                     lashSpeed = clawLashSpeed()
                 )
-                requestToPlaySound(SoundAsset.CAPSULE_CLAW_PIN_SOUND, false)
+                requestToPlaySound(
+                    source = SoundAsset.CAPSULE_CLAW_PIN_SOUND,
+                    loop = false
+                )
                 pinLaunched = true
                 pinFollowPending = healthStage.bothClawsAct
                 pinFollowTimer.resetDuration(Phase2ConstVals.PIN_FOLLOW_DELAY)
@@ -6087,7 +6795,10 @@ class WilyFinalBoss(services: MegaServices) :
                         target = aim,
                         speed = clawLungeSpeed()
                     )
-                    requestToPlaySound(SoundAsset.CAPSULE_CLAW_LUNGE_SOUND, false)
+                    requestToPlaySound(
+                        source = SoundAsset.CAPSULE_CLAW_LUNGE_SOUND,
+                        loop = false
+                    )
                 }
             }
             if (!pinFollowPending && pinner?.isIdle() == true) finishAttack(phase2StateMachine)
@@ -6124,11 +6835,20 @@ class WilyFinalBoss(services: MegaServices) :
                 room = room
             )
             poseClawsAtRest(body.getCenter())
-            if (leftGrabX.isNaN()) foldClawForDive(claw = leftTentacle, leftClaw = true)
-            if (rightGrabX.isNaN()) foldClawForDive(claw = rightTentacle, leftClaw = false)
+            if (leftGrabX.isNaN()) foldClawForDive(
+                claw = leftTentacle,
+                leftClaw = true
+            )
+            if (rightGrabX.isNaN()) foldClawForDive(
+                claw = rightTentacle,
+                leftClaw = false
+            )
             leftTentacle?.chomping = false
             rightTentacle?.chomping = false
-            requestToPlaySound(SoundAsset.CAPSULE_DIVE_SOUND, false)
+            requestToPlaySound(
+                source = SoundAsset.CAPSULE_DIVE_SOUND,
+                loop = false
+            )
         }
 
         /**
@@ -6140,8 +6860,14 @@ class WilyFinalBoss(services: MegaServices) :
             val anchor = hullMotion.anchor
             when (divePhase) {
                 DivePhase.REACH -> {
-                    val leftGrips = reachToGrab(claw = leftTentacle!!, grabX = leftGrabX)
-                    val rightGrips = reachToGrab(claw = rightTentacle!!, grabX = rightGrabX)
+                    val leftGrips = reachToGrab(
+                        claw = leftTentacle!!,
+                        grabX = leftGrabX
+                    )
+                    val rightGrips = reachToGrab(
+                        claw = rightTentacle!!,
+                        grabX = rightGrabX
+                    )
                     if (leftGrips && rightGrips) {
                         divePhase = DivePhase.GRIP
                         diveGripTimer.reset()
@@ -6186,7 +6912,10 @@ class WilyFinalBoss(services: MegaServices) :
         }
 
         private fun foldClawForDive(claw: WilyCapsuleTentacle?, leftClaw: Boolean) {
-            val pose = WilyCapsuleTells.tuckPose(leftClaw = leftClaw, out = GameObjectPools.fetch(Vector2::class))
+            val pose = WilyCapsuleTells.tuckPose(
+                leftClaw = leftClaw,
+                out = GameObjectPools.fetch(Vector2::class)
+            )
             pose.y = Phase2ConstVals.DIVE_FOLD_TIP_Y
             claw?.setIdlePose(pose.scl(ConstVals.PPM.toFloat()))
         }
@@ -6206,10 +6935,14 @@ class WilyFinalBoss(services: MegaServices) :
         }
 
         private fun slamGround() {
-            requestToPlaySound(SoundAsset.CAPSULE_CLAW_STICK_SOUND, false)
+            requestToPlaySound(
+                source = SoundAsset.CAPSULE_CLAW_STICK_SOUND,
+                loop = false
+            )
             services.events.submitEvent(
                 Event(
-                    EventType.SHAKE_CAM, props(
+                    key = EventType.SHAKE_CAM,
+                    properties = props(
                         ConstKeys.DURATION pairTo Phase2ConstVals.DIVE_SLAM_SHAKE_DURATION,
                         ConstKeys.INTERVAL pairTo Phase2ConstVals.DIVE_SLAM_SHAKE_INTERVAL,
                         ConstKeys.X pairTo 0f,
@@ -6224,8 +6957,16 @@ class WilyFinalBoss(services: MegaServices) :
          * its way; [clawsClosed], they meet at the aimed place, which can be under the hull's lowest target.
          */
         private fun poseJaws(clawsClosed: Boolean) {
-            poseJaw(claw = leftTentacle, leftClaw = true, clawsClosed = clawsClosed)
-            poseJaw(claw = rightTentacle, leftClaw = false, clawsClosed = clawsClosed)
+            poseJaw(
+                claw = leftTentacle,
+                leftClaw = true,
+                clawsClosed = clawsClosed
+            )
+            poseJaw(
+                claw = rightTentacle,
+                leftClaw = false,
+                clawsClosed = clawsClosed
+            )
         }
 
         private fun poseJaw(claw: WilyCapsuleTentacle?, leftClaw: Boolean, clawsClosed: Boolean) {
@@ -6268,7 +7009,11 @@ class WilyFinalBoss(services: MegaServices) :
                         services.gameState.hardMode -> Phase2ConstVals.CHARGE_SPEED_HARD
                         else -> Phase2ConstVals.CHARGE_SPEED
                     }
-                    if (stepAnchorToward(chargeTarget, speed, delta)) {
+                    if (stepAnchorToward(
+                        target = chargeTarget,
+                        speed = speed,
+                        delta = delta
+                    )) {
                         chargePhase = ChargePhase.HOLD
                         poseJaws(clawsClosed = true)
                         chargeHoldTimer.reset()
@@ -6285,7 +7030,11 @@ class WilyFinalBoss(services: MegaServices) :
                 }
 
                 ChargePhase.RETURN -> {
-                    if (stepAnchorToward(returnAnchor, Phase2ConstVals.CHARGE_RETURN_SPEED, delta)) {
+                    if (stepAnchorToward(
+                        target = returnAnchor,
+                        speed = Phase2ConstVals.CHARGE_RETURN_SPEED,
+                        delta = delta
+                    )) {
                         setClawDrift(true)
                         setClawsKeepOut(true)
                         finishAttack(phase2StateMachine)
@@ -6304,7 +7053,10 @@ class WilyFinalBoss(services: MegaServices) :
             slingshotSnapCount =
                 if (hardMode) Phase2ConstVals.SLINGSHOT_SNAPS_HARD else Phase2ConstVals.SLINGSHOT_SNAPS
             slingshotFakeSnap =
-                if (hardMode) services.random.nextInt(1, slingshotSnapCount - 1) else Phase2ConstVals.SLINGSHOT_NO_FAKE
+                if (hardMode) services.random.nextInt(
+                    min = 1,
+                    maxInclusive = slingshotSnapCount - 1
+                ) else Phase2ConstVals.SLINGSHOT_NO_FAKE
             slingshotFaking = false
             slingshotShot = false
             slingshotWarned = false
@@ -6312,13 +7064,22 @@ class WilyFinalBoss(services: MegaServices) :
             slingshotStabOut = false
             setClawDrift(false)
             setClawsKeepOut(false)
-            poseClawForSlingshot(claw = leftTentacle, leftClaw = true)
-            poseClawForSlingshot(claw = rightTentacle, leftClaw = false)
+            poseClawForSlingshot(
+                claw = leftTentacle,
+                leftClaw = true
+            )
+            poseClawForSlingshot(
+                claw = rightTentacle,
+                leftClaw = false
+            )
         }
 
         private fun poseClawForSlingshot(claw: WilyCapsuleTentacle?, leftClaw: Boolean) {
             claw?.setIdlePose(
-                WilyCapsuleTells.foldPose(leftClaw = leftClaw, out = GameObjectPools.fetch(Vector2::class))
+                WilyCapsuleTells.foldPose(
+                    leftClaw = leftClaw,
+                    out = GameObjectPools.fetch(Vector2::class)
+                )
                     .scl(ConstVals.PPM.toFloat())
             )
         }
@@ -6363,7 +7124,11 @@ class WilyFinalBoss(services: MegaServices) :
                 }
 
                 SlingshotPhase.DESCEND ->
-                    if (stepAnchorToward(slingshotFrom, Phase2ConstVals.SLINGSHOT_DESCEND_SPEED, delta))
+                    if (stepAnchorToward(
+                        target = slingshotFrom,
+                        speed = Phase2ConstVals.SLINGSHOT_DESCEND_SPEED,
+                        delta = delta
+                    ))
                         slingshotPhase = SlingshotPhase.SHOOT
 
                 SlingshotPhase.SHOOT -> if (!slingshotWarned) warnOfSlingshot(delta)
@@ -6407,7 +7172,10 @@ class WilyFinalBoss(services: MegaServices) :
                     )
                     slingshotGhostCount = 0
                     slingshotGhostTime = 0f
-                    requestToPlaySound(SoundAsset.CAPSULE_SLINGSHOT_SNAP_SOUND, false)
+                    requestToPlaySound(
+                        source = SoundAsset.CAPSULE_SLINGSHOT_SNAP_SOUND,
+                        loop = false
+                    )
                 }
 
                 SlingshotPhase.SNAP -> {
@@ -6441,7 +7209,11 @@ class WilyFinalBoss(services: MegaServices) :
                     val goal = GameObjectPools.fetch(Vector2::class)
                     val rises = hasBottomBarrel() && anchor.y < duckY
                     if (rises) goal.set(anchor.x, duckY) else goal.set(centerX, anchor.y)
-                    val reachedGoal = stepAnchorToward(goal, Phase2ConstVals.SLINGSHOT_RECENTER_SPEED, delta)
+                    val reachedGoal = stepAnchorToward(
+                        target = goal,
+                        speed = Phase2ConstVals.SLINGSHOT_RECENTER_SPEED,
+                        delta = delta
+                    )
                     if (rises || !reachedGoal) return
                     slingshotPhase = SlingshotPhase.ASCEND
                     poseClawsAtRest(GameObjectPools.fetch(Vector2::class).set(centerX, slingshotReturnY))
@@ -6449,7 +7221,11 @@ class WilyFinalBoss(services: MegaServices) :
 
                 SlingshotPhase.ASCEND -> {
                     val station = GameObjectPools.fetch(Vector2::class).set(centerX, slingshotReturnY)
-                    if (!stepAnchorToward(station, Phase2ConstVals.SLINGSHOT_ASCEND_SPEED, delta)) return
+                    if (!stepAnchorToward(
+                        target = station,
+                        speed = Phase2ConstVals.SLINGSHOT_ASCEND_SPEED,
+                        delta = delta
+                    )) return
                     setClawDrift(true)
                     setClawsKeepOut(true)
                     finishAttack(phase2StateMachine)
@@ -6515,7 +7291,10 @@ class WilyFinalBoss(services: MegaServices) :
                 else Phase2ConstVals.SLINGSHOT_WARN_DURATION
             )
             slingshotSign?.center?.set(slingshot.plant)
-            requestToPlaySound(SoundAsset.CAPSULE_AIM_LOCK_SOUND, false)
+            requestToPlaySound(
+                source = SoundAsset.CAPSULE_AIM_LOCK_SOUND,
+                loop = false
+            )
         }
 
         /**
@@ -6534,7 +7313,10 @@ class WilyFinalBoss(services: MegaServices) :
                 grounds = groundBlocks,
                 room = room
             )
-            if (!slingshot.stabLeavesWayOut(onWall = slingshotStabOnWall, bottomBarrel = hasBottomBarrel())) return
+            if (!slingshot.stabLeavesWayOut(
+                onWall = slingshotStabOnWall,
+                bottomBarrel = hasBottomBarrel()
+            )) return
             if (slingshotStabOnWall) {
                 val gap = WilyCapsuleWalkGait.WALL_PLANT_SIDE_GAP * ConstVals.PPM
                 slingshotStabTarget.set(if (leftWall) room.getX() + gap else room.getMaxX() - gap, center.y)
@@ -6547,7 +7329,11 @@ class WilyFinalBoss(services: MegaServices) :
                 val groundY = when {
                     floorY != null -> floorY
                     overPlatform -> room.getY() + WilyCapsuleStations.PLATFORM_TOP * ConstVals.PPM
-                    else -> WilyCapsuleWalkGait.floorTopAt(center.x, groundBlocks, WilyCapsuleWalkGait.MEGAMAN_HALF_WIDTH)
+                    else -> WilyCapsuleWalkGait.floorTopAt(
+                        x = center.x,
+                        grounds = groundBlocks,
+                        halfWidth = WilyCapsuleWalkGait.MEGAMAN_HALF_WIDTH
+                    )
                 }
                 slingshotStabTarget.set(center.x, groundY + WilyCapsuleWalkGait.PLANT_HEIGHT * ConstVals.PPM)
                 slingshotStabDirection.set(0f, -1f)
@@ -6588,7 +7374,10 @@ class WilyFinalBoss(services: MegaServices) :
                 slingshotStabLifts = true
                 val lift = GameObjectPools.fetch(Vector2::class).set(slingshotStabDirection)
                     .scl(-Phase2ConstVals.SLINGSHOT_STAB_LIFT * ConstVals.PPM).add(slingshotStabTarget)
-                claw.reachAndHold(target = lift, speed = Phase2ConstVals.SLINGSHOT_STAB_LIFT_SPEED)
+                claw.reachAndHold(
+                    target = lift,
+                    speed = Phase2ConstVals.SLINGSHOT_STAB_LIFT_SPEED
+                )
             }
             if (!slingshotStabLifts || !claw.holdReached) return
             claw.releaseHold()
@@ -6612,7 +7401,10 @@ class WilyFinalBoss(services: MegaServices) :
                 direction = slingshot.plantDirection,
                 speed = distance / Phase2ConstVals.SLINGSHOT_SHOOT_DURATION
             )
-            requestToPlaySound(SoundAsset.CAPSULE_CLAW_LUNGE_SOUND, false)
+            requestToPlaySound(
+                source = SoundAsset.CAPSULE_CLAW_LUNGE_SOUND,
+                loop = false
+            )
         }
 
         private fun clampChargeTarget(out: Vector2): Vector2 {
@@ -6655,9 +7447,21 @@ class WilyFinalBoss(services: MegaServices) :
 
         private fun updateOrbsOut(delta: Float) {
             timeSinceVolley += delta
-            leftOrbLaunchIn = orbLaunchIn(leftOrb, leftOrbLaunchIn, delta)
-            rightOrbLaunchIn = orbLaunchIn(rightOrb, rightOrbLaunchIn, delta)
-            bottomOrbLaunchIn = orbLaunchIn(bottomOrb, bottomOrbLaunchIn, delta)
+            leftOrbLaunchIn = orbLaunchIn(
+                orb = leftOrb,
+                last = leftOrbLaunchIn,
+                delta = delta
+            )
+            rightOrbLaunchIn = orbLaunchIn(
+                orb = rightOrb,
+                last = rightOrbLaunchIn,
+                delta = delta
+            )
+            bottomOrbLaunchIn = orbLaunchIn(
+                orb = bottomOrb,
+                last = bottomOrbLaunchIn,
+                delta = delta
+            )
             if (!leftOrb.waitsToLaunch()) leftOrb = null
             if (!rightOrb.waitsToLaunch()) rightOrb = null
             if (!bottomOrb.waitsToLaunch()) bottomOrb = null
@@ -6711,7 +7515,10 @@ class WilyFinalBoss(services: MegaServices) :
             if (chargingUp || cannonTimer.time < chargeStart - 2f * Phase2ConstVals.CANNON_CLOCK_EPSILON) return
             chargingUp = true
             // TODO: a gloat or a freeze in the charge-up stops the clock, so the sound ends before the launch (077j)
-            requestToPlaySound(SoundAsset.CAPSULE_ORB_CHARGE_UP_SOUND, false)
+            requestToPlaySound(
+                source = SoundAsset.CAPSULE_ORB_CHARGE_UP_SOUND,
+                loop = false
+            )
         }
 
         /**
@@ -6723,7 +7530,11 @@ class WilyFinalBoss(services: MegaServices) :
         private fun spawnCannonOrbs() {
             if (barrelBroken(-1) && barrelBroken(1) && barrelBroken(0)) return
             val center = body.getCenter()
-            orbSpots.plan(center, room, volley)
+            orbSpots.plan(
+                center = center,
+                room = room,
+                out = volley
+            )
             val firesBottom = !barrelBroken(0)
             if (firesBottom) {
                 WilyCapsuleHitShapes.bottomMouth(
@@ -6735,12 +7546,21 @@ class WilyFinalBoss(services: MegaServices) :
                     distance = Phase2ConstVals.BOTTOM_ORB_FLYOUT * ConstVals.PPM,
                     out = bottomPause
                 )
-                val bottomFlight = orbFlyOutTime(bottomHole, bottomPause)
+                val bottomFlight = orbFlyOutTime(
+                    from = bottomHole,
+                    to = bottomPause
+                )
                 var lastArrival = bottomFlight
                 for (side in 0..1) if (!barrelBroken(if (side == 0) -1 else 1))
-                    lastArrival = maxOf(lastArrival, orbFlyOutTime(volley.holes[side], volley.pauses[side]))
+                    lastArrival = maxOf(lastArrival, orbFlyOutTime(
+                        from = volley.holes[side],
+                        to = volley.pauses[side]
+                    ))
                 for (side in 0..1) volley.delays[side] = Phase2ConstVals.ORB_PAUSE_DURATION + lastArrival -
-                    orbFlyOutTime(volley.holes[side], volley.pauses[side])
+                    orbFlyOutTime(
+                        from = volley.holes[side],
+                        to = volley.pauses[side]
+                    )
                 bottomOrb = spawnCapsuleOrb(
                     position = bottomHole,
                     target = bottomPause,
@@ -6765,16 +7585,28 @@ class WilyFinalBoss(services: MegaServices) :
                 steersAroundPlatforms = true
             )
             leftOrbLaunchIn =
-                if (leftOrb != null) orbFlyOutTime(volley.holes[0], volley.pauses[0]) + volley.delays[0] else 0f
+                if (leftOrb != null) orbFlyOutTime(
+                    from = volley.holes[0],
+                    to = volley.pauses[0]
+                ) + volley.delays[0] else 0f
             rightOrbLaunchIn =
-                if (rightOrb != null) orbFlyOutTime(volley.holes[1], volley.pauses[1]) + volley.delays[1] else 0f
+                if (rightOrb != null) orbFlyOutTime(
+                    from = volley.holes[1],
+                    to = volley.pauses[1]
+                ) + volley.delays[1] else 0f
 
             timeSinceVolley = 0f
-            requestToPlaySound(SoundAsset.CAPSULE_ORB_LAUNCH_SOUND, false)
+            requestToPlaySound(
+                source = SoundAsset.CAPSULE_ORB_LAUNCH_SOUND,
+                loop = false
+            )
         }
 
         /** Reads the orb spots and the ground boxes the orbs can hit ([WilyCapsuleOrbSpots.load]). */
-        fun loadOrbSpots(spawnProps: Properties) = orbSpots.load(spawnProps, groundBlocks)
+        fun loadOrbSpots(spawnProps: Properties) = orbSpots.load(
+            spawnProps = spawnProps,
+            groundBoxes = groundBlocks
+        )
 
         /** Spawns the side barrels, and in hard mode the bottom barrel, whole; barrels left from a spawn go first. */
         fun spawnBarrels() {
@@ -7356,7 +8188,10 @@ class WilyFinalBoss(services: MegaServices) :
                     ConstKeys.DAMAGER pairTo false
                 )
             )
-            requestToPlaySound(SoundAsset.WILY_MECH_DAMAGE_SOUND, false)
+            requestToPlaySound(
+                source = SoundAsset.WILY_MECH_DAMAGE_SOUND,
+                loop = false
+            )
         }
 
         /** The plate moves on; it clonks as it drops to its stop and bites as it shuts. */
@@ -7366,8 +8201,14 @@ class WilyFinalBoss(services: MegaServices) :
             jawPlate.update(delta)
             val plateDrops = !plateHung && jawPlate.frame >= WilyMechJawPlate.FIRST_OPEN_TO_SHOTS_FRAME
             val plateShuts = !plateShut && jawPlate.phase == WilyMechJawPlatePhase.CLOSED
-            if (plateDrops) requestToPlaySound(SoundAsset.WILY_JAW_OPEN_SOUND, false)
-            if (plateShuts) requestToPlaySound(SoundAsset.WILY_JAW_SHUT_SOUND, false)
+            if (plateDrops) requestToPlaySound(
+                source = SoundAsset.WILY_JAW_OPEN_SOUND,
+                loop = false
+            )
+            if (plateShuts) requestToPlaySound(
+                source = SoundAsset.WILY_JAW_SHUT_SOUND,
+                loop = false
+            )
         }
 
         /**
@@ -7392,14 +8233,20 @@ class WilyFinalBoss(services: MegaServices) :
             }
             plateVolley = PlateVolleyPhase.CHARGE
             volleyChargeClock = 0f
-            requestToPlaySound(SoundAsset.CAPSULE_ORB_CHARGE_UP_SOUND, false)
+            requestToPlaySound(
+                source = SoundAsset.CAPSULE_ORB_CHARGE_UP_SOUND,
+                loop = false
+            )
         }
 
         /** With every barrel broken, the plate card opens the plate at once, and the fan of the mouth comes. */
         private fun openPlateForFan() {
             plateVolley = PlateVolleyPhase.NONE
             openPlateForMouthOrbs(WilyMechMouthPattern.AIMED_FAN)
-            requestToPlaySound(SoundAsset.WILY_MOUTH_WARM_UP_SOUND, false)
+            requestToPlaySound(
+                source = SoundAsset.WILY_MOUTH_WARM_UP_SOUND,
+                loop = false
+            )
         }
 
         override fun init(vararg params: Any) {
@@ -7424,8 +8271,14 @@ class WilyFinalBoss(services: MegaServices) :
 
         /** The fists of the whole fight, from the start of the stand-up: [placeStandUpFists] raises them. */
         fun spawnStandUpFists() {
-            leftFist = spawnFist(side = WilyMechSide.LEFT, enters = false)
-            rightFist = spawnFist(side = WilyMechSide.RIGHT, enters = false)
+            leftFist = spawnFist(
+                side = WilyMechSide.LEFT,
+                enters = false
+            )
+            rightFist = spawnFist(
+                side = WilyMechSide.RIGHT,
+                enters = false
+            )
         }
 
         /** Puts both fists where the stand-up has them at its clock. */
@@ -7484,7 +8337,10 @@ class WilyFinalBoss(services: MegaServices) :
 
         /** The body center of the docked head: the capsule frame on [WilyMechPose.dockedHeadCenter]. */
         fun dockedBodyCenter(out: Vector2): Vector2 {
-            WilyMechPose.dockedHeadCenter(room = room, out = out)
+            WilyMechPose.dockedHeadCenter(
+                room = room,
+                out = out
+            )
             return out.set(out.x, out.y - 0.5f * ConstVals.PPM)
         }
 
@@ -7628,14 +8484,17 @@ class WilyFinalBoss(services: MegaServices) :
             body.addFixture(bodyFixture)
             debugShapes.add { bodyFixture }
 
-            addHullDamagers(body, debugShapes)
+            addHullDamagers(
+                body = body,
+                debugShapes = debugShapes
+            )
 
             val topDamagerFixture1 = Fixture(
-                body,
-                FixtureType.DAMAGER,
-                GameRectangle().setSize(
-                    Phase2ConstVals.SKULL_DAMAGER_WIDTH * ConstVals.PPM,
-                    Phase2ConstVals.SKULL_DAMAGER_HEIGHT * ConstVals.PPM
+                body = body,
+                type = FixtureType.DAMAGER,
+                rawShape = GameRectangle().setSize(
+                    width = Phase2ConstVals.SKULL_DAMAGER_WIDTH * ConstVals.PPM,
+                    height = Phase2ConstVals.SKULL_DAMAGER_HEIGHT * ConstVals.PPM
                 )
             )
             topDamagerFixture1.offsetFromBodyAttachment.y = Phase2ConstVals.SKULL_DAMAGER_OFFSET_Y * ConstVals.PPM
@@ -7664,7 +8523,10 @@ class WilyFinalBoss(services: MegaServices) :
             }
 
             body.preProcess.put(ConstKeys.DEFAULT) { setHeadFixtures() }
-            BodyComponentCreator.amend(this@WilyFinalBoss, bodyComponent)
+            BodyComponentCreator.amend(
+                entity = this@WilyFinalBoss,
+                component = bodyComponent
+            )
         }
 
         private fun addUncoveredCapsuleShield(
@@ -7684,7 +8546,10 @@ class WilyFinalBoss(services: MegaServices) :
             clock += delta
             mouthBarrel.update(
                 delta = delta,
-                wanted = cubePrinter.barrelWanted || WilyMechMouthBarrel.wanted(jawPlate, mouthOrbs)
+                wanted = cubePrinter.barrelWanted || WilyMechMouthBarrel.wanted(
+                    plate = jawPlate,
+                    orbs = mouthOrbs
+                )
             )
             timeSinceVolley += delta
             updateBreakFace(delta)
@@ -7781,8 +8646,14 @@ class WilyFinalBoss(services: MegaServices) :
          */
         private fun chooseFistHomes() {
             val next = previewCard()
-            leftFist?.chooseHome(away = homeIsAway(side = WilyMechSide.LEFT, next = next))
-            rightFist?.chooseHome(away = homeIsAway(side = WilyMechSide.RIGHT, next = next))
+            leftFist?.chooseHome(away = homeIsAway(
+                side = WilyMechSide.LEFT,
+                next = next
+            ))
+            rightFist?.chooseHome(away = homeIsAway(
+                side = WilyMechSide.RIGHT,
+                next = next
+            ))
         }
 
         /** In a ram card the fist that does not ram stays off the wall that the other one hits. */
@@ -7841,8 +8712,14 @@ class WilyFinalBoss(services: MegaServices) :
             WilyMechCard.MOUTH_ORBS -> startMouthCard()
             WilyMechCard.ELECTRIC_ORBS -> startElectricCard()
             WilyMechCard.DOUBLE_PUNCH -> startDoublePunchCard()
-            WilyMechCard.SLAM -> startSlamCard(toldFist, withPunch = false)
-            WilyMechCard.SLAM_PUNCH -> startSlamCard(toldFist, withPunch = true)
+            WilyMechCard.SLAM -> startSlamCard(
+                side = toldFist,
+                withPunch = false
+            )
+            WilyMechCard.SLAM_PUNCH -> startSlamCard(
+                side = toldFist,
+                withPunch = true
+            )
             WilyMechCard.PALM_EYE -> startPalmCard(toldFist)
             WilyMechCard.TAUNT -> startTauntCard()
         }
@@ -7986,9 +8863,15 @@ class WilyFinalBoss(services: MegaServices) :
         /** A replacement comes out only in an idle, so that it never settles in the way of a punch at its wall. */
         private fun spawnDueFists() {
             if (leftFist == null && leftFistReplaceTimer.isFinished())
-                leftFist = spawnFist(side = WilyMechSide.LEFT, enters = true)
+                leftFist = spawnFist(
+                    side = WilyMechSide.LEFT,
+                    enters = true
+                )
             if (rightFist == null && rightFistReplaceTimer.isFinished())
-                rightFist = spawnFist(side = WilyMechSide.RIGHT, enters = true)
+                rightFist = spawnFist(
+                    side = WilyMechSide.RIGHT,
+                    enters = true
+                )
         }
 
         private fun fistOf(side: WilyMechSide) = if (side == WilyMechSide.LEFT) leftFist else rightFist
@@ -8207,7 +9090,10 @@ class WilyFinalBoss(services: MegaServices) :
 
         /** The printer warms up through the whole tell; a call while it does so changes nothing. */
         private fun startCubeTell() {
-            if (cubePrinter.startTell()) requestToPlaySound(SoundAsset.WILY_CUBE_PRINTER_OPEN_SOUND, false)
+            if (cubePrinter.startTell()) requestToPlaySound(
+                source = SoundAsset.WILY_CUBE_PRINTER_OPEN_SOUND,
+                loop = false
+            )
         }
 
         private fun updateCubePrinter(delta: Float) {
@@ -8215,7 +9101,10 @@ class WilyFinalBoss(services: MegaServices) :
                 delta = delta,
                 cubesPrinting = cubesPrinting()
             )
-            if (ticks) requestToPlaySound(SoundAsset.WILY_CUBE_PRINT_SOUND, false)
+            if (ticks) requestToPlaySound(
+                source = SoundAsset.WILY_CUBE_PRINT_SOUND,
+                loop = false
+            )
             jawPlate.partedFrame = cubePrinter.plateFrame
         }
 
@@ -8263,7 +9152,10 @@ class WilyFinalBoss(services: MegaServices) :
 
         /** The mouth prints the cubes as the fist rises; they hang until it has landed, then fly one by one. */
         private fun startCubesSlamCard(): Boolean {
-            if (!startSlamCard(side = toldFist, withPunch = false)) return false
+            if (!startSlamCard(
+                side = toldFist,
+                withPunch = false
+            )) return false
             slamCubesOrdered = false
             slamCubesClock = 0f
             return true
@@ -8362,7 +9254,10 @@ class WilyFinalBoss(services: MegaServices) :
         private fun startMouthCard(): Boolean {
             val patterns = attackPattern.stage.mouthPatterns
             openPlateForMouthOrbs(patterns[mouthCards++ % patterns.size])
-            requestToPlaySound(SoundAsset.WILY_MOUTH_WARM_UP_SOUND, false)
+            requestToPlaySound(
+                source = SoundAsset.WILY_MOUTH_WARM_UP_SOUND,
+                loop = false
+            )
             return true
         }
 
@@ -8378,7 +9273,10 @@ class WilyFinalBoss(services: MegaServices) :
                 hardMode = hardMode
             )
             openPlateForStartedMouthOrbs()
-            requestToPlaySound(SoundAsset.WILY_MOUTH_WARM_UP_SOUND, false)
+            requestToPlaySound(
+                source = SoundAsset.WILY_MOUTH_WARM_UP_SOUND,
+                loop = false
+            )
             return true
         }
 
@@ -8478,13 +9376,13 @@ class WilyFinalBoss(services: MegaServices) :
             if (jawPlate.phase != WilyMechJawPlatePhase.OPEN || !mouthOrbs.update(delta)) return
             mouthBarrel.fire()
             requestToPlaySound(
-                when {
+                source = when {
                     mouthOrbs.lastShotWasElectric -> SoundAsset.WILY_ELECTRIC_SHOT_SOUND
                     mouthOrbs.pattern.lobs -> SoundAsset.WILY_MOUTH_LOB_SOUND
                     mouthOrbs.pattern == WilyMechMouthPattern.SWEEP -> SoundAsset.WILY_MOUTH_SHOT_SOUND
                     else -> SoundAsset.WILY_MOUTH_VOLLEY_SOUND
                 },
-                false
+                loop = false
             )
         }
 
@@ -8830,7 +9728,10 @@ class WilyFinalBoss(services: MegaServices) :
                 val shook = sortieClock < WilyMechSortie.SHAKE_DUR
                 sortieClock += delta
                 if (shook && sortieClock >= WilyMechSortie.SHAKE_DUR)
-                    requestToPlaySound(SoundAsset.WILY_HEAD_LAUNCH_SOUND, false)
+                    requestToPlaySound(
+                        source = SoundAsset.WILY_HEAD_LAUNCH_SOUND,
+                        loop = false
+                    )
                 val dock = dockedBodyCenter(GameObjectPools.fetch(Vector2::class))
                 body.setCenter(
                     WilyMechSortie.center(
@@ -8843,7 +9744,10 @@ class WilyFinalBoss(services: MegaServices) :
                 )
                 if (sortieClock >= WilyMechSortie.DURATION) {
                     body.setCenter(dock)
-                    requestToPlaySound(SoundAsset.WILY_HEAD_DOCK_SOUND, false)
+                    requestToPlaySound(
+                        source = SoundAsset.WILY_HEAD_DOCK_SOUND,
+                        loop = false
+                    )
                     shakeVertically()
                     jawPlate.close()
                 }
@@ -8874,7 +9778,10 @@ class WilyFinalBoss(services: MegaServices) :
             else attackPattern.stage.tauntOrbInterval
             if (interval > 0 && tauntsOpened % interval == 0) {
                 openPlateForMouthOrbs(WilyMechMouthPattern.LOB_TAUNT)
-                requestToPlaySound(SoundAsset.WILY_MOUTH_WARM_UP_SOUND, false)
+                requestToPlaySound(
+                    source = SoundAsset.WILY_MOUTH_WARM_UP_SOUND,
+                    loop = false
+                )
             } else jawPlate.openToTaunt(headWindow())
             plateTaunts = true
         }
@@ -9093,7 +10000,10 @@ class WilyFinalBoss(services: MegaServices) :
             for (index in 0 until boxes.size) {
                 val box = boxes[index]
                 val damager = headFlameDamagers[first + index] as Fixture
-                (damager.rawShape as GameRectangle).setSize((box.right - box.left) * px, (box.bottom - box.top) * px)
+                (damager.rawShape as GameRectangle).setSize(
+                    width = (box.right - box.left) * px,
+                    height = (box.bottom - box.top) * px
+                )
                 damager.offsetFromBodyAttachment.set(
                     (flame.anchorX + (box.left + box.right) / 2f - half) * px,
                     (half - flame.anchorY - (box.top + box.bottom) / 2f) * px + SHIP_DRAW_ABOVE_BODY * ConstVals.PPM
@@ -9194,9 +10104,18 @@ class WilyFinalBoss(services: MegaServices) :
             val firesRight = !phase2Handler.barrelBroken(1)
             val firesBottom = !phase2Handler.barrelBroken(0)
             if (!firesLeft && !firesRight && !firesBottom) return
-            val leftFlight = orbFlyOutTime(leftHole, leftTarget)
-            val rightFlight = orbFlyOutTime(rightHole, rightTarget)
-            val bottomFlight = orbFlyOutTime(bottomHole, bottomTarget)
+            val leftFlight = orbFlyOutTime(
+                from = leftHole,
+                to = leftTarget
+            )
+            val rightFlight = orbFlyOutTime(
+                from = rightHole,
+                to = rightTarget
+            )
+            val bottomFlight = orbFlyOutTime(
+                from = bottomHole,
+                to = bottomTarget
+            )
             var lastArrival = 0f
             if (firesLeft) lastArrival = maxOf(lastArrival, leftFlight)
             if (firesRight) lastArrival = maxOf(lastArrival, rightFlight)
@@ -9225,7 +10144,10 @@ class WilyFinalBoss(services: MegaServices) :
             )
 
             timeSinceVolley = 0f
-            requestToPlaySound(SoundAsset.CAPSULE_ORB_LAUNCH_SOUND, false)
+            requestToPlaySound(
+                source = SoundAsset.CAPSULE_ORB_LAUNCH_SOUND,
+                loop = false
+            )
         }
 
         /** Phase 3 ends: the orbs that have not launched pop where they are; launched orbs fly on. */
@@ -9265,7 +10187,10 @@ class WilyFinalBoss(services: MegaServices) :
             clock += delta
             defeatClock += delta
             updateJawPlate(delta)
-            mouthBarrel.update(delta, false)
+            mouthBarrel.update(
+                delta = delta,
+                wanted = false
+            )
             explodeDueFists()
             updateHeadFall(delta)
             mechDestruction?.time = defeatClock
@@ -9277,7 +10202,10 @@ class WilyFinalBoss(services: MegaServices) :
             val falls = headFallClock >= 0f
             val skullCenter = GameObjectPools.fetch(Vector2::class)
             if (falls) skullCenter.set(headLanding).add(0f, SHIP_DRAW_ABOVE_BODY * ConstVals.PPM)
-            else WilyMechPose.dockedHeadCenter(room = room, out = skullCenter)
+            else WilyMechPose.dockedHeadCenter(
+                room = room,
+                out = skullCenter
+            )
             skullDelay = if (falls) WilyMechBreakup.skullDelay(headFallDuration()) else 0f
             rupturesPlayed = 0
             beatsPlayedUntil = 0f
@@ -9323,9 +10251,15 @@ class WilyFinalBoss(services: MegaServices) :
                 playRupture(rupturesPlayed++)
             }
             if (beatDue(WilyMechBreakupPart.PLATE.releaseTime))
-                requestToPlaySound(SoundAsset.WILY_BARREL_BREAK_SOUND, false)
+                requestToPlaySound(
+                    source = SoundAsset.WILY_BARREL_BREAK_SOUND,
+                    loop = false
+                )
             if (beatDue(WilyMechBreakupPart.BODY.releaseTime)) {
-                requestToPlaySound(SoundAsset.WILY_GROUND_SMASH_SOUND, false)
+                requestToPlaySound(
+                    source = SoundAsset.WILY_GROUND_SMASH_SOUND,
+                    loop = false
+                )
                 shakeVertically()
             }
             if (beatDue(WilyMechBreakup.BARRELS_GONE_TIME + skullDelay)) phase2Handler.blowBarrelsOff()
@@ -9365,7 +10299,10 @@ class WilyFinalBoss(services: MegaServices) :
                 x = place.x,
                 y = place.y
             )
-            requestToPlaySound(SoundAsset.EXPLOSION_2_SOUND, false)
+            requestToPlaySound(
+                source = SoundAsset.EXPLOSION_2_SOUND,
+                loop = false
+            )
         }
 
         /** The heaviest moment of the fight: the nova, with the ship's bomb and a fist's explosion as one sound. */
@@ -9377,15 +10314,22 @@ class WilyFinalBoss(services: MegaServices) :
                 x = center.x + side * Phase3ConstVals.NOVA_JUNK_X * ConstVals.GAME_PX_PER_NES_PX,
                 y = center.y
             )
-            services.audio.playSound(SoundAsset.WILY_BOMB_BLAST_SOUND, false)
-            services.audio.playSound(SoundAsset.WILY_FIST_EXPLOSION_SOUND, false)
+            services.audio.playSound(
+                key = SoundAsset.WILY_BOMB_BLAST_SOUND,
+                loop = false
+            )
+            services.audio.playSound(
+                key = SoundAsset.WILY_FIST_EXPLOSION_SOUND,
+                loop = false
+            )
         }
 
         private fun shakeForNova(artPx: Float) {
             val amount = artPx * ConstVals.GAME_PX_PER_NES_PX / ConstVals.PPM
             services.events.submitEvent(
                 Event(
-                    EventType.SHAKE_CAM, props(
+                    key = EventType.SHAKE_CAM,
+                    properties = props(
                         ConstKeys.DURATION pairTo Phase3ConstVals.NOVA_SHAKE_STEP_DUR,
                         ConstKeys.INTERVAL pairTo 0f,
                         ConstKeys.X pairTo amount,
@@ -9457,7 +10401,10 @@ class WilyFinalBoss(services: MegaServices) :
         private fun landHead() {
             GameLogger.debug(TAG, "Phase3Handler: landHead()")
             shakeVertically()
-            requestToPlaySound(SoundAsset.WILY_GROUND_SMASH_SOUND, false)
+            requestToPlaySound(
+                source = SoundAsset.WILY_GROUND_SMASH_SOUND,
+                loop = false
+            )
             val floor = WilyMechFistMotion.toGame(
                 room = room,
                 artX = 0f,
@@ -9465,8 +10412,16 @@ class WilyFinalBoss(services: MegaServices) :
                 out = GameObjectPools.fetch(Vector2::class)
             )
             val field = defeatDebris!!.field
-            field.spawnBurst(WilyShipBurstDirection.NW, headLanding.x, floor.y)
-            field.spawnBurst(WilyShipBurstDirection.NE, headLanding.x, floor.y)
+            field.spawnBurst(
+                direction = WilyShipBurstDirection.NW,
+                x = headLanding.x,
+                y = floor.y
+            )
+            field.spawnBurst(
+                direction = WilyShipBurstDirection.NE,
+                x = headLanding.x,
+                y = floor.y
+            )
             field.spawnJunkBurst(
                 count = Phase3ConstVals.HEAD_LANDING_JUNK,
                 x = headLanding.x,
@@ -9642,31 +10597,72 @@ class WilyFinalBoss(services: MegaServices) :
 
             if (!WilyMechStandUp.plateShut(to)) {
                 if (damageTimer.isFinished()) damageTimer.reset()
-            } else if (WilyMechStandUp.beatIn(WilyMechStandUp.PLATE_SHUT_TIME, from, to)) {
+            } else if (WilyMechStandUp.beatIn(
+                time = WilyMechStandUp.PLATE_SHUT_TIME,
+                from = from,
+                to = to
+            )) {
                 damageTimer.setToEnd()
-                requestToPlaySound(SoundAsset.WILY_JAW_SHUT_SOUND, false)
+                requestToPlaySound(
+                    source = SoundAsset.WILY_JAW_SHUT_SOUND,
+                    loop = false
+                )
             }
 
             body.setCenter(
-                driftFrom.x + (dockCenter.x - driftFrom.x) * WilyMechStandUp.driftXRatio(to),
-                driftFrom.y + (dockCenter.y - driftFrom.y) * WilyMechStandUp.driftYRatio(to)
+                x = driftFrom.x + (dockCenter.x - driftFrom.x) * WilyMechStandUp.driftXRatio(to),
+                y = driftFrom.y + (dockCenter.y - driftFrom.y) * WilyMechStandUp.driftYRatio(to)
             )
             phase2Handler.moveArmBreakup(driftFrom)
 
             for (heave in 0 until WilyMechStandUp.HEAVES)
-                if (WilyMechStandUp.beatIn(WilyMechStandUp.heaveStart(heave), from, to)) {
+                if (WilyMechStandUp.beatIn(
+                    time = WilyMechStandUp.heaveStart(heave),
+                    from = from,
+                    to = to
+                )) {
                     shakeVertically()
-                    requestToPlaySound(SoundAsset.WILY_MECH_HEAVE_SOUND, false)
+                    requestToPlaySound(
+                        source = SoundAsset.WILY_MECH_HEAVE_SOUND,
+                        loop = false
+                    )
                 }
-            if (WilyMechStandUp.beatIn(WilyMechStandUp.DOCK_TIME, from, to))
-                requestToPlaySound(SoundAsset.WILY_HEAD_DOCK_SOUND, false)
-            updateBarrels(from, to)
-            if (WilyMechStandUp.beatIn(WilyMechStandUp.LIT_TIME, from, to))
-                requestToPlaySound(SoundAsset.WILY_MECH_LIT_SOUND, false)
+            if (WilyMechStandUp.beatIn(
+                time = WilyMechStandUp.DOCK_TIME,
+                from = from,
+                to = to
+            ))
+                requestToPlaySound(
+                    source = SoundAsset.WILY_HEAD_DOCK_SOUND,
+                    loop = false
+                )
+            updateBarrels(
+                from = from,
+                to = to
+            )
+            if (WilyMechStandUp.beatIn(
+                time = WilyMechStandUp.LIT_TIME,
+                from = from,
+                to = to
+            ))
+                requestToPlaySound(
+                    source = SoundAsset.WILY_MECH_LIT_SOUND,
+                    loop = false
+                )
             if (to >= WilyMechStandUp.RISE_START) phase3Handler.placeStandUpFists()
-            updateSmash(from, to)
-            if (WilyMechStandUp.beatIn(WilyMechStandUp.FIST_POWER_ON_TIME, from, to))
-                requestToPlaySound(SoundAsset.WILY_FIST_POWER_ON_SOUND, false)
+            updateSmash(
+                from = from,
+                to = to
+            )
+            if (WilyMechStandUp.beatIn(
+                time = WilyMechStandUp.FIST_POWER_ON_TIME,
+                from = from,
+                to = to
+            ))
+                requestToPlaySound(
+                    source = SoundAsset.WILY_FIST_POWER_ON_SOUND,
+                    loop = false
+                )
 
             if (to >= WilyMechStandUp.END) state = WilyPhaseTransState.END
         }
@@ -9678,8 +10674,15 @@ class WilyFinalBoss(services: MegaServices) :
          * the tick that covers it, so the mend is done before the stand-up ends, however long a tick is.
          */
         private fun updateBarrels(from: Float, to: Float) {
-            if (WilyMechStandUp.beatIn(WilyMechStandUp.BARRELS_MENDED_TIME, from, to)) {
-                if (phase2Handler.mendBarrels()) requestToPlaySound(SoundAsset.WILY_BARREL_MEND_SOUND, false)
+            if (WilyMechStandUp.beatIn(
+                time = WilyMechStandUp.BARRELS_MENDED_TIME,
+                from = from,
+                to = to
+            )) {
+                if (phase2Handler.mendBarrels()) requestToPlaySound(
+                    source = SoundAsset.WILY_BARREL_MEND_SOUND,
+                    loop = false
+                )
             } else if (to > WilyMechStandUp.BARRELS_BLINK_TIME && to < WilyMechStandUp.BARRELS_MENDED_TIME)
                 phase2Handler.blinkBarrelsIn(to - WilyMechStandUp.BARRELS_BLINK_TIME)
         }
@@ -9690,27 +10693,53 @@ class WilyFinalBoss(services: MegaServices) :
          * drops whoever stands on it; no blow hurts.
          */
         private fun updateSmash(from: Float, to: Float) {
-            if (WilyMechStandUp.beatIn(WilyMechStandUp.PLATFORM_HIT_TIME, from, to) && breakPlatforms())
-                requestToPlaySound(SoundAsset.WILY_PLATFORM_SMASH_SOUND, false)
+            if (WilyMechStandUp.beatIn(
+                time = WilyMechStandUp.PLATFORM_HIT_TIME,
+                from = from,
+                to = to
+            ) && breakPlatforms())
+                requestToPlaySound(
+                    source = SoundAsset.WILY_PLATFORM_SMASH_SOUND,
+                    loop = false
+                )
 
-            if (WilyMechStandUp.beatIn(WilyMechStandUp.FLOOR_HIT_TIME, from, to)) {
+            if (WilyMechStandUp.beatIn(
+                time = WilyMechStandUp.FLOOR_HIT_TIME,
+                from = from,
+                to = to
+            )) {
                 breakGrounds(withWallSteps = false)
                 keepFloorGround()
                 hitGround(groundFlattened = true)
             }
-            if (WilyMechStandUp.beatIn(WilyMechStandUp.FLOOR_LIFT_TIME, from, to)) phase3Handler.liftFistsFromGround()
+            if (WilyMechStandUp.beatIn(
+                time = WilyMechStandUp.FLOOR_LIFT_TIME,
+                from = from,
+                to = to
+            )) phase3Handler.liftFistsFromGround()
 
-            if (WilyMechStandUp.beatIn(WilyMechStandUp.WALL_STEP_HIT_TIME, from, to)) {
+            if (WilyMechStandUp.beatIn(
+                time = WilyMechStandUp.WALL_STEP_HIT_TIME,
+                from = from,
+                to = to
+            )) {
                 breakGrounds(withWallSteps = true)
                 hitGround(groundFlattened = false)
             }
-            if (WilyMechStandUp.beatIn(WilyMechStandUp.WALL_STEP_LIFT_TIME, from, to))
+            if (WilyMechStandUp.beatIn(
+                time = WilyMechStandUp.WALL_STEP_LIFT_TIME,
+                from = from,
+                to = to
+            ))
                 phase3Handler.liftFistsFromGround()
         }
 
         private fun hitGround(groundFlattened: Boolean) {
             phase3Handler.smashGround(groundFlattened)
-            requestToPlaySound(SoundAsset.WILY_GROUND_SMASH_SOUND, false)
+            requestToPlaySound(
+                source = SoundAsset.WILY_GROUND_SMASH_SOUND,
+                loop = false
+            )
             shakeVertically()
         }
 
@@ -9767,7 +10796,10 @@ class WilyFinalBoss(services: MegaServices) :
                 WilyPhaseTransState.INIT -> {
                     body.physics.velocity.setZero()
                     burstSoundGate.update(delta)
-                    breakupTimeline.update(delta, fireBreakupEvent)
+                    breakupTimeline.update(
+                        delta = delta,
+                        fire = fireBreakupEvent
+                    )
 
                     explodeTimer.update(delta)
                     if (explodeTimer.isFinished()) {
@@ -9813,7 +10845,10 @@ class WilyFinalBoss(services: MegaServices) :
                     if (body.getCenter().y <= landingY) {
                         GameLogger.debug(TAG, "PhaseTransitionHandler: DROP_DOWN complete, starting next phase")
 
-                        body.setCenter(spawnCenter.x, landingY)
+                        body.setCenter(
+                            x = spawnCenter.x,
+                            y = landingY
+                        )
                         body.physics.velocity.setZero()
 
                         state = WilyPhaseTransState.END
@@ -9846,9 +10881,16 @@ class WilyFinalBoss(services: MegaServices) :
 
         private fun onBreakupEvent(event: WilyShipBreakupEvent) {
             val origin = shipDrawCenter(GameObjectPools.fetch(Vector2::class))
-            debris!!.field.spawnEvent(event, origin.x, origin.y)
+            debris!!.field.spawnEvent(
+                event = event,
+                originX = origin.x,
+                originY = origin.y
+            )
             val sound = burstSoundGate.soundFor(event)
-            if (sound != null) requestToPlaySound(sound, false)
+            if (sound != null) requestToPlaySound(
+                source = sound,
+                loop = false
+            )
             when (event.type) {
                 WilyShipBreakupEventType.STAGE -> breakupStage = event.stage
                 WilyShipBreakupEventType.BURST, WilyShipBreakupEventType.SPARK, WilyShipBreakupEventType.BLOWOUT,

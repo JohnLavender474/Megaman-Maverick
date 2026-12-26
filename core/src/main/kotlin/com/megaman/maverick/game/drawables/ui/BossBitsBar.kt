@@ -82,7 +82,10 @@ class BossBitsBar(
                     if (bitSprites.containsKey(region)) continue
                     val sprites = Array<GameSprite>()
                     for (i in 0 until ConstVals.STANDARD_MAX_STAT_BITS) {
-                        val bit = GameSprite(assMan.getTextureRegion(TextureAsset.BITS.source, region))
+                        val bit = GameSprite(assMan.getTextureRegion(
+                            atlas = TextureAsset.BITS.source,
+                            region = region
+                        ))
                         bit.setSize(ConstVals.STAT_BIT_WIDTH * ConstVals.PPM, ConstVals.STAT_BIT_HEIGHT * ConstVals.PPM)
                         bit.setPosition(x, y + i * ConstVals.STAT_BIT_HEIGHT * ConstVals.PPM)
                         sprites.add(bit)
@@ -116,7 +119,13 @@ class BossBitsBar(
         blackBackground.setAlpha(alpha)
         blackBackground.draw(drawer)
 
-        runs(phaseSupplier(), regionsSupplier().size, countSupplier(), max, runs)
+        runs(
+            phase = phaseSupplier(),
+            phases = regionsSupplier().size,
+            count = countSupplier(),
+            max = max,
+            out = runs
+        )
         val low = bitSprites[regionsSupplier()[runs.lowRegion]]!!
         for (i in 0 until runs.lowCount) {
             low[i].setColor(1f, 1f, 1f, alpha)

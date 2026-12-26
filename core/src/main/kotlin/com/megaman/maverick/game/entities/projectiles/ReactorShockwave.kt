@@ -70,8 +70,20 @@ open class ReactorShockwave(services: MegaServices) : AbstractProjectile(service
         private set
 
     override fun init(vararg params: Any) {
-        wave = Animation(waveRegion(), 1, 8, FRAME_DUR, loop = true)
-        dissipate = Animation(dissipateRegion(), 1, DISSIPATE_FRAMES, DISSIPATE_FRAME_DUR, loop = false)
+        wave = Animation(
+            region = waveRegion(),
+            rows = 1,
+            columns = 8,
+            frameDuration = FRAME_DUR,
+            loop = true
+        )
+        dissipate = Animation(
+            region = dissipateRegion(),
+            rows = 1,
+            columns = DISSIPATE_FRAMES,
+            frameDuration = DISSIPATE_FRAME_DUR,
+            loop = false
+        )
         super.init()
         addComponent(UpdatablesComponent(update@{ delta ->
             if (dissipating) {
@@ -84,10 +96,16 @@ open class ReactorShockwave(services: MegaServices) : AbstractProjectile(service
     }
 
     protected open fun waveRegion() = region
-        ?: services.assets.getTextureRegion(TextureAsset.PROJECTILES_1.source, "$TAG/wave").also { region = it }
+        ?: services.assets.getTextureRegion(
+            atlas = TextureAsset.PROJECTILES_1.source,
+            region = "$TAG/wave"
+        ).also { region = it }
 
     protected open fun dissipateRegion() = dissipateRegion
-        ?: services.assets.getTextureRegion(TextureAsset.PROJECTILES_1.source, "$TAG/dissipate")
+        ?: services.assets.getTextureRegion(
+            atlas = TextureAsset.PROJECTILES_1.source,
+            region = "$TAG/dissipate"
+        )
             .also { dissipateRegion = it }
 
     /** Runs each frame until the wave dissipates. */

@@ -118,21 +118,45 @@ class WilyCapsuleTentacleRecoilPath {
         controlCount = LEAD_IN_CONTROLS
         val backX = from.x - body.x * DRAW_BACK * tile
         val backY = from.y - body.y * DRAW_BACK * tile
-        addControl(x = backX, y = backY)
+        addControl(
+            x = backX,
+            y = backY
+        )
         if (lingers) addControl(
             x = backX - body.x * DRAW_BACK * tile - direction * LINGER_SIDE * tile,
             y = backY - body.y * DRAW_BACK * tile
         )
-        addControl(x = from.x + direction * reach * 0.2f, y = from.y + DRAW_BACK * tile)
+        addControl(
+            x = from.x + direction * reach * 0.2f,
+            y = from.y + DRAW_BACK * tile
+        )
         if (drop > 0f) {
-            addControl(x = farX - direction * minOf(CURL_WIDTH * tile, reach * 0.5f), y = from.y + 0.2f * tile)
-            addControl(x = farX - direction * minOf(CURL_WIDTH * tile, reach * 0.5f) * 0.6f, y = from.y - drop)
-            addControl(x = farX, y = from.y - drop * 0.6f)
+            addControl(
+                x = farX - direction * minOf(CURL_WIDTH * tile, reach * 0.5f),
+                y = from.y + 0.2f * tile
+            )
+            addControl(
+                x = farX - direction * minOf(CURL_WIDTH * tile, reach * 0.5f) * 0.6f,
+                y = from.y - drop
+            )
+            addControl(
+                x = farX,
+                y = from.y - drop * 0.6f
+            )
         } else {
             val rise = maxOf(home.y - from.y, MIN_CURL_HEIGHT * tile)
-            addControl(x = from.x + direction * reach * 0.65f, y = from.y + 0.2f * tile)
-            addControl(x = farX, y = from.y + 0.3f * tile)
-            addControl(x = farX, y = from.y + rise * 0.6f)
+            addControl(
+                x = from.x + direction * reach * 0.65f,
+                y = from.y + 0.2f * tile
+            )
+            addControl(
+                x = farX,
+                y = from.y + 0.3f * tile
+            )
+            addControl(
+                x = farX,
+                y = from.y + rise * 0.6f
+            )
         }
         sweepEnd = controlCount - 2f
         val last = controls[controlCount - 1]
@@ -160,9 +184,18 @@ class WilyCapsuleTentacleRecoilPath {
         val sideY = dx / length * upward * scale * ConstVals.PPM
         val back = DRAW_BACK * scale * ConstVals.PPM
         controlCount = LEAD_IN_CONTROLS
-        addControl(x = from.x - body.x * back, y = from.y - body.y * back)
-        addControl(x = from.x + dx * 0.4f + sideX * 1.4f, y = from.y + dy * 0.4f + sideY * 1.4f)
-        addControl(x = from.x + dx * 0.8f - sideX * 1.2f, y = from.y + dy * 0.8f - sideY * 1.2f)
+        addControl(
+            x = from.x - body.x * back,
+            y = from.y - body.y * back
+        )
+        addControl(
+            x = from.x + dx * 0.4f + sideX * 1.4f,
+            y = from.y + dy * 0.4f + sideY * 1.4f
+        )
+        addControl(
+            x = from.x + dx * 0.8f - sideX * 1.2f,
+            y = from.y + dy * 0.8f - sideY * 1.2f
+        )
         sweepEnd = 0f
         start(
             from = from,
@@ -194,7 +227,12 @@ class WilyCapsuleTentacleRecoilPath {
 
     /** Sets the time per segment, and the two lead-in controls that start the curve at [from] with [velocity]. */
     private fun start(from: Vector2, velocity: Vector2, home: Vector2, minSegmentTime: Float, peakSpeed: Float) {
-        repeat(HOME_CONTROLS) { addControl(x = home.x, y = home.y) }
+        repeat(HOME_CONTROLS) {
+            addControl(
+                x = home.x,
+                y = home.y
+            )
+        }
         var widestGap = 0f
         for (i in LEAD_IN_CONTROLS until controlCount - 1)
             widestGap = maxOf(widestGap, controls[i].dst(controls[i + 1]))

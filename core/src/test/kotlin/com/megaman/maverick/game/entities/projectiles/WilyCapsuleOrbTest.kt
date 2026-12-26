@@ -86,7 +86,11 @@ class WilyCapsuleOrbTest : DescribeSpec({
             fixedStep = STEP,
             worldContainerSupplier = { worldContainer },
             contactListener = ContactRuleDispatcher(
-                megaContactRules(players, gravity, GameMode.SINGLE.rules) { _, _ -> false }
+                megaContactRules(
+                    players = players,
+                    gravity = gravity,
+                    rules = GameMode.SINGLE.rules
+                ) { _, _ -> false }
             ),
             collisionHandler = MegaCollisionHandler(),
             contactFilter = MegaContactFilter()
@@ -114,12 +118,25 @@ class WilyCapsuleOrbTest : DescribeSpec({
         MegaEntityFactory.init(services)
 
         player = TestBodyPlayer(services)
-        player.body.setCenter(PLAYER_X * PPM, 0f)
-        val damageable = Fixture(player.body, FixtureType.DAMAGEABLE, GameRectangle(player.body))
+        player.body.setCenter(
+            x = PLAYER_X * PPM,
+            y = 0f
+        )
+        val damageable = Fixture(
+            body = player.body,
+            type = FixtureType.DAMAGEABLE,
+            rawShape = GameRectangle(player.body)
+        )
         damageable.setEntity(player)
         player.body.addFixture(damageable)
-        players.register(PlayerSlot(0), player)
-        engine.spawn(player, props()) shouldBe true
+        players.register(
+            slot = PlayerSlot(0),
+            entity = player
+        )
+        engine.spawn(
+            entity = player,
+            spawnProps = props()
+        ) shouldBe true
         step()
     }
 
@@ -135,7 +152,12 @@ class WilyCapsuleOrbTest : DescribeSpec({
         targetX: Float = x,
         targetY: Float = y,
         delay: Float = PAUSE,
-        bounds: GameRectangle = GameRectangle(-VIEW_SIZE * PPM, -VIEW_SIZE * PPM, 2f * VIEW_SIZE * PPM, 2f * VIEW_SIZE * PPM),
+        bounds: GameRectangle = GameRectangle(
+            x = -VIEW_SIZE * PPM,
+            y = -VIEW_SIZE * PPM,
+            width = 2f * VIEW_SIZE * PPM,
+            height = 2f * VIEW_SIZE * PPM
+        ),
         steers: Boolean = false
     ): WilyCapsuleOrb {
         val orb = MegaEntityFactory.fetch(WilyCapsuleOrb::class)!!
@@ -157,7 +179,12 @@ class WilyCapsuleOrbTest : DescribeSpec({
 
     fun platform(x: Float, y: Float, width: Float, height: Float) {
         MegaEntityFactory.fetch(WilyArenaPlatform::class)!!.spawn(
-            props(ConstKeys.BOUNDS pairTo GameRectangle(x * PPM, y * PPM, width * PPM, height * PPM))
+            props(ConstKeys.BOUNDS pairTo GameRectangle(
+                x = x * PPM,
+                y = y * PPM,
+                width = width * PPM,
+                height = height * PPM
+            ))
         ) shouldBe true
     }
 
@@ -180,7 +207,10 @@ class WilyCapsuleOrbTest : DescribeSpec({
 
     fun aimOffDeg(orb: WilyCapsuleOrb): Float {
         val aim = player.body.getCenter(Vector2()).sub(orb.body.getCenter(Vector2()))
-        return turnDeg(headingDeg(orb), aim.angleDeg())
+        return turnDeg(
+            from = headingDeg(orb),
+            to = aim.angleDeg()
+        )
     }
 
     /** Steps until the orb explodes or [maxSeconds]; the largest heading change of one step, at constant speed. */
@@ -193,7 +223,10 @@ class WilyCapsuleOrbTest : DescribeSpec({
             time += STEP
             if (orb.orbState != WilyCapsuleOrbState.FLYING) break
             orb.body.physics.velocity.len() shouldBe (LAUNCH_SPEED * PPM plusOrMinus 0.01f)
-            maxTurn = maxOf(maxTurn, turnDeg(before, headingDeg(orb)))
+            maxTurn = maxOf(maxTurn, turnDeg(
+                from = before,
+                to = headingDeg(orb)
+            ))
             onStep()
         }
         return maxTurn
@@ -212,7 +245,12 @@ class WilyCapsuleOrbTest : DescribeSpec({
 
     describe("the flight") {
         it("flies out to its pause point, pauses its delay, then launches at the player at the launch speed") {
-            val orb = orb(x = 0f, y = 6f, targetX = 4f, targetY = 6f)
+            val orb = orb(
+                x = 0f,
+                y = 6f,
+                targetX = 4f,
+                targetY = 6f
+            )
             var flyOutTime = 0f
             while (orb.orbState == WilyCapsuleOrbState.FLYING_OUT && flyOutTime < 2f) {
                 step()
@@ -246,7 +284,10 @@ class WilyCapsuleOrbTest : DescribeSpec({
             Vector2(0f, -1f) to 4,
             Vector2(-1f, 0.15f) to 0
         )) it("draws a velocity of $velocity with the strip of ${WilyCapsuleOrb.FLIGHT_ANGLES[index]} degrees") {
-            WilyCapsuleOrb.flightAngleIndex(velocity.x, velocity.y) shouldBe index
+            WilyCapsuleOrb.flightAngleIndex(
+                vx = velocity.x,
+                vy = velocity.y
+            ) shouldBe index
         }
     }
 
@@ -254,12 +295,23 @@ class WilyCapsuleOrbTest : DescribeSpec({
         val maxTurnPerStep = WilyCapsuleOrb.STEER_TURN_RATE * STEP + 0.01f
 
         it("heads at the player on a clear line, turning at most the turn rate") {
-            val orb = launched(orb(x = 0f, y = 0f, delay = 0f, steers = true))
-            player.body.setCenter(6f * PPM, 6f * PPM)
+            val orb = launched(orb(
+                x = 0f,
+                y = 0f,
+                delay = 0f,
+                steers = true
+            ))
+            player.body.setCenter(
+                x = 6f * PPM,
+                y = 6f * PPM
+            )
             val before = player.getCurrentHealth()
             var aimedAt = false
 
-            val maxTurn = flyUntilExploded(orb, maxSeconds = 2f) { if (aimOffDeg(orb) < 2f) aimedAt = true }
+            val maxTurn = flyUntilExploded(
+                orb = orb,
+                maxSeconds = 2f
+            ) { if (aimOffDeg(orb) < 2f) aimedAt = true }
 
             maxTurn shouldBeLessThan maxTurnPerStep
             maxTurn shouldBeGreaterThan 0.5f * maxTurnPerStep
@@ -268,14 +320,30 @@ class WilyCapsuleOrbTest : DescribeSpec({
         }
 
         it("turns away from a platform in the way, within the turn rate, and still reaches the player") {
-            platform(x = 4f, y = -0.5f, width = 2f, height = 1f)
+            platform(
+                x = 4f,
+                y = -0.5f,
+                width = 2f,
+                height = 1f
+            )
             step()
-            player.body.setCenter(16f * PPM, 0f)
+            player.body.setCenter(
+                x = 16f * PPM,
+                y = 0f
+            )
             val before = player.getCurrentHealth()
-            val orb = launched(orb(x = 0f, y = 0f, delay = 0f, steers = true))
+            val orb = launched(orb(
+                x = 0f,
+                y = 0f,
+                delay = 0f,
+                steers = true
+            ))
             var maxAimOff = 0f
 
-            val maxTurn = flyUntilExploded(orb, maxSeconds = 3f) { maxAimOff = maxOf(maxAimOff, aimOffDeg(orb)) }
+            val maxTurn = flyUntilExploded(
+                orb = orb,
+                maxSeconds = 3f
+            ) { maxAimOff = maxOf(maxAimOff, aimOffDeg(orb)) }
 
             maxTurn shouldBeLessThan maxTurnPerStep
             maxAimOff shouldBeGreaterThan 10f
@@ -283,14 +351,32 @@ class WilyCapsuleOrbTest : DescribeSpec({
         }
 
         it("still hits a platform that it cannot turn away from in time") {
-            platform(x = 2f, y = -3f, width = 2f, height = 6f)
+            platform(
+                x = 2f,
+                y = -3f,
+                width = 2f,
+                height = 6f
+            )
             step()
             val before = player.getCurrentHealth()
-            val orb = launched(orb(x = 0f, y = 0f, delay = 0f, steers = true))
+            val orb = launched(orb(
+                x = 0f,
+                y = 0f,
+                delay = 0f,
+                steers = true
+            ))
             val launchHeading = headingDeg(orb)
             var turned = 0f
 
-            flyUntilExploded(orb, maxSeconds = 1f) { turned = turnDeg(launchHeading, headingDeg(orb)) }
+            flyUntilExploded(
+                orb = orb,
+                maxSeconds = 1f
+            ) {
+                turned = turnDeg(
+                    from = launchHeading,
+                    to = headingDeg(orb)
+                )
+            }
 
             orb.orbState shouldBe WilyCapsuleOrbState.EXPLODING
             orb.body.getCenter(Vector2()).x shouldBe (1.5f * PPM plusOrMinus 0.3f * PPM)
@@ -299,8 +385,16 @@ class WilyCapsuleOrbTest : DescribeSpec({
         }
 
         it("explodes in mid-air at the end of its lifetime") {
-            player.body.setCenter(40f * PPM, 0f)
-            val orb = launched(orb(x = 0f, y = 0f, delay = 0f, steers = true))
+            player.body.setCenter(
+                x = 40f * PPM,
+                y = 0f
+            )
+            val orb = launched(orb(
+                x = 0f,
+                y = 0f,
+                delay = 0f,
+                steers = true
+            ))
 
             steps(WilyCapsuleOrb.STEER_LIFETIME - 3f * STEP)
             orb.orbState shouldBe WilyCapsuleOrbState.FLYING
@@ -314,19 +408,41 @@ class WilyCapsuleOrbTest : DescribeSpec({
         }
 
         it("does not steer or expire without the phase 2 flag (phase 3 orbs)") {
-            platform(x = 4f, y = -0.5f, width = 2f, height = 1f)
+            platform(
+                x = 4f,
+                y = -0.5f,
+                width = 2f,
+                height = 1f
+            )
             step()
-            player.body.setCenter(40f * PPM, 0f)
-            val orb = launched(orb(x = 0f, y = 0f, delay = 0f))
+            player.body.setCenter(
+                x = 40f * PPM,
+                y = 0f
+            )
+            val orb = launched(orb(
+                x = 0f,
+                y = 0f,
+                delay = 0f
+            ))
 
-            val maxTurn = flyUntilExploded(orb, maxSeconds = 1f)
+            val maxTurn = flyUntilExploded(
+                orb = orb,
+                maxSeconds = 1f
+            )
 
             maxTurn shouldBe 0f
             orb.orbState shouldBe WilyCapsuleOrbState.EXPLODING
             orb.body.getCenter(Vector2()).x shouldBe (3.5f * PPM plusOrMinus 0.3f * PPM)
 
-            player.body.setCenter(-40f * PPM, 0f)
-            val farOrb = launched(orb(x = 0f, y = 2f, delay = 0f))
+            player.body.setCenter(
+                x = -40f * PPM,
+                y = 0f
+            )
+            val farOrb = launched(orb(
+                x = 0f,
+                y = 2f,
+                delay = 0f
+            ))
             steps(WilyCapsuleOrb.STEER_LIFETIME + 0.2f)
             farOrb.orbState shouldBe WilyCapsuleOrbState.FLYING
         }
@@ -343,16 +459,28 @@ class WilyCapsuleOrbTest : DescribeSpec({
                 maxX = 6f,
                 maxY = 0.5f
             )
-            hits(y = 0.9f, radius = 0.5f).shouldBeTrue()
-            hits(y = 1.1f, radius = 0.5f).shouldBeFalse()
-            hits(y = 0.9f, radius = 0f).shouldBeFalse()
+            hits(
+                y = 0.9f,
+                radius = 0.5f
+            ).shouldBeTrue()
+            hits(
+                y = 1.1f,
+                radius = 0.5f
+            ).shouldBeFalse()
+            hits(
+                y = 0.9f,
+                radius = 0f
+            ).shouldBeFalse()
         }
     }
 
     describe("the explosion") {
         it("follows a hit on the player: it hurts only for its first 0.2 s and plays 0.45 s") {
             val before = player.getCurrentHealth()
-            val orb = orb(x = PLAYER_X, y = 0f)
+            val orb = orb(
+                x = PLAYER_X,
+                y = 0f
+            )
 
             step()
 
@@ -381,11 +509,20 @@ class WilyCapsuleOrbTest : DescribeSpec({
 
         it("follows a hit on a block") {
             Block(services).spawn(
-                props(ConstKeys.BOUNDS pairTo GameRectangle(4f * PPM, -4f * PPM, 2f * PPM, 8f * PPM))
+                props(ConstKeys.BOUNDS pairTo GameRectangle(
+                    x = 4f * PPM,
+                    y = -4f * PPM,
+                    width = 2f * PPM,
+                    height = 8f * PPM
+                ))
             ) shouldBe true
             step()
             val before = player.getCurrentHealth()
-            val orb = orb(x = 0f, y = 0f, delay = 0f)
+            val orb = orb(
+                x = 0f,
+                y = 0f,
+                delay = 0f
+            )
 
             steps(1f)
 
@@ -395,8 +532,19 @@ class WilyCapsuleOrbTest : DescribeSpec({
         }
 
         it("follows the exit of a launched orb from its bounds, after it flew in from a pause point outside them") {
-            val bounds = GameRectangle(-3f * PPM, -3f * PPM, 6f * PPM, 6f * PPM)
-            val orb = orb(x = -2f, y = 0f, targetX = -6f, targetY = 0f, bounds = bounds)
+            val bounds = GameRectangle(
+                x = -3f * PPM,
+                y = -3f * PPM,
+                width = 6f * PPM,
+                height = 6f * PPM
+            )
+            val orb = orb(
+                x = -2f,
+                y = 0f,
+                targetX = -6f,
+                targetY = 0f,
+                bounds = bounds
+            )
 
             steps(4f / FLY_OUT_SPEED + 0.1f)
             orb.orbState shouldBe WilyCapsuleOrbState.PAUSING
@@ -412,7 +560,12 @@ class WilyCapsuleOrbTest : DescribeSpec({
         }
 
         it("follows a pop, where the orb is") {
-            val orb = orb(x = 0f, y = 6f, targetX = 4f, targetY = 6f)
+            val orb = orb(
+                x = 0f,
+                y = 6f,
+                targetX = 4f,
+                targetY = 6f
+            )
             step()
             val center = orb.body.getCenter(Vector2())
 

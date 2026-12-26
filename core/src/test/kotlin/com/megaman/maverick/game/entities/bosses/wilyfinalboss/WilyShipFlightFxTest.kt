@@ -10,7 +10,14 @@ class WilyShipFlightFxTest : DescribeSpec({
     var x = 0f
 
     fun WilyShipFlightFx.fly(ticks: Int, flying: Boolean = true) = repeat(ticks) {
-        update(STEP, flying, x = ++x, y = 50f, flipX = true, inTiltPose = false)
+        update(
+            delta = STEP,
+            flying = flying,
+            x = ++x,
+            y = 50f,
+            flipX = true,
+            inTiltPose = false
+        )
     }
 
     describe("afterimages") {
@@ -27,7 +34,10 @@ class WilyShipFlightFxTest : DescribeSpec({
         it("are gone 0.1 s after the flight ends") {
             val fx = WilyShipFlightFx()
             fx.fly(12)
-            fx.fly(7, flying = false)
+            fx.fly(
+                ticks = 7,
+                flying = false
+            )
             fx.shown().size shouldBe 0
         }
     }
@@ -36,18 +46,34 @@ class WilyShipFlightFxTest : DescribeSpec({
         it("plays once for 0.3 s") {
             val fx = WilyShipFlightFx()
             fx.boomVisible shouldBe false
-            fx.launch(1f, 2f, flipX = false)
+            fx.launch(
+                x = 1f,
+                y = 2f,
+                flipX = false
+            )
             fx.boomVisible shouldBe true
-            fx.fly(20, flying = false)
+            fx.fly(
+                ticks = 20,
+                flying = false
+            )
             fx.boomVisible shouldBe false
         }
     }
 
     describe("pull-back") {
         it("grows against the travel in whole NES px") {
-            WilyShipFlightFx.pullBack(0.5f, movingRight = true) shouldBe -4f
-            WilyShipFlightFx.pullBack(0.99f, movingRight = false) shouldBe 7f
-            WilyShipFlightFx.pullBack(0f, movingRight = true) shouldBe 0f
+            WilyShipFlightFx.pullBack(
+                delayRatio = 0.5f,
+                movingRight = true
+            ) shouldBe -4f
+            WilyShipFlightFx.pullBack(
+                delayRatio = 0.99f,
+                movingRight = false
+            ) shouldBe 7f
+            WilyShipFlightFx.pullBack(
+                delayRatio = 0f,
+                movingRight = true
+            ) shouldBe 0f
         }
     }
 })

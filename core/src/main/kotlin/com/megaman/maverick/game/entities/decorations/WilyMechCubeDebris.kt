@@ -64,7 +64,11 @@ class WilyMechCubeDebris(services: MegaServices) : MegaGameEntity(services), ISp
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
-        FallingPiece.load(services, PIECE_KEYS, TextureAsset.WILY_FINAL_BOSS)
+        FallingPiece.load(
+            services = services,
+            keys = PIECE_KEYS,
+            asset = TextureAsset.WILY_FINAL_BOSS
+        )
         if (effectFrames.isEmpty) {
             val atlas = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source)
             WilyMechCubeJunkEffect.entries.forEach { effect ->
@@ -180,8 +184,19 @@ class WilyMechCubeDebris(services: MegaServices) : MegaGameEntity(services), ISp
     private fun defineSpritesComponent(): SpritesComponent {
         val builder = SpritesComponentBuilder()
         for (i in 0 until WilyMechCubeJunkField.CAPACITY) {
-            builder.sprite(SPRITE_KEYS[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, EFFECT_DRAW_VALUE)))
-            builder.preProcess { _, sprite -> placeParticle(sprite, i) }
+            builder.sprite(
+                key = SPRITE_KEYS[i],
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.PLAYGROUND,
+                    value = EFFECT_DRAW_VALUE
+                ))
+            )
+            builder.preProcess { _, sprite ->
+                placeParticle(
+                    sprite = sprite,
+                    index = i
+                )
+            }
         }
         return builder.build()
     }

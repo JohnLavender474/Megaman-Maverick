@@ -58,7 +58,10 @@ private fun runStage(hardMode: Boolean, hits: Int): StageRun {
             if (++count % RELEASE_EVERY == 0) rig.releaseShots()
             elapsed += STEP
         }
-        return StageRun(changes = rig.phase2Changes.toList(), sounds = rig.soundRequests())
+        return StageRun(
+            changes = rig.phase2Changes.toList(),
+            sounds = rig.soundRequests()
+        )
     } finally {
         rig.dispose()
     }
@@ -66,10 +69,30 @@ private fun runStage(hardMode: Boolean, hits: Int): StageRun {
 
 class WilyFinalBossPhase2StagesTest : DescribeSpec({
 
-    val brawl by lazy { runStage(hardMode = false, hits = 10) }
-    val brawlHard by lazy { runStage(hardMode = true, hits = 10) }
-    val frenzy by lazy { runStage(hardMode = false, hits = 20) }
-    val frenzyHard by lazy { runStage(hardMode = true, hits = 20) }
+    val brawl by lazy {
+        runStage(
+            hardMode = false,
+            hits = 10
+        )
+    }
+    val brawlHard by lazy {
+        runStage(
+            hardMode = true,
+            hits = 10
+        )
+    }
+    val frenzy by lazy {
+        runStage(
+            hardMode = false,
+            hits = 20
+        )
+    }
+    val frenzyHard by lazy {
+        runStage(
+            hardMode = true,
+            hits = 20
+        )
+    }
 
     describe("the brawl, from 20 HP") {
         it("deals only the brawl's cards, the walk and the rest among them") {
@@ -224,10 +247,22 @@ class WilyFinalBossPhase2StagesTest : DescribeSpec({
             right.y - hullY shouldBe (54f plusOrMinus 0.01f)
             left.x + left.width / 2f - hullX shouldBe (-88f plusOrMinus 0.01f)
             left.y - hullY shouldBe (64f plusOrMinus 0.01f)
-            WilyFinalBoss.steamFrame(time = 0.35f, framesLate = 2) shouldBe
-                WilyFinalBoss.steamFrame(time = 0.15f, framesLate = 0)
-            WilyFinalBoss.steamFrame(time = 0.25f, framesLate = 0) shouldBe 2
-            WilyFinalBoss.steamFrame(time = 0.25f, framesLate = 2) shouldBe 0
+            WilyFinalBoss.steamFrame(
+                time = 0.35f,
+                framesLate = 2
+            ) shouldBe
+                WilyFinalBoss.steamFrame(
+                    time = 0.15f,
+                    framesLate = 0
+                )
+            WilyFinalBoss.steamFrame(
+                time = 0.25f,
+                framesLate = 0
+            ) shouldBe 2
+            WilyFinalBoss.steamFrame(
+                time = 0.25f,
+                framesLate = 2
+            ) shouldBe 0
         }
     }
 

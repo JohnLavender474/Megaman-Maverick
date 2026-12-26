@@ -74,7 +74,13 @@ class WarningSign(services: MegaServices) : MegaGameEntity(services), ISpritesEn
         .build()
 
     private fun defineAnimationsComponent() = AnimationsComponentBuilder(this)
-        .key(TAG).animator(Animator(Animation(region!!, 1, FRAMES, FRAME_DUR, true)))
+        .key(TAG).animator(Animator(Animation(
+            region = region!!,
+            rows = 1,
+            columns = FRAMES,
+            frameDuration = FRAME_DUR,
+            loop = true
+        )))
         .build()
 
     override fun getType() = EntityType.DECORATION

@@ -330,7 +330,10 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         )
         tentacle!!.setAnchor(anchor)
         tentacle!!.setTarget(currentTipTarget)
-        chain.reset(anchor, currentTipTarget)
+        chain.reset(
+            anchor = anchor,
+            head = currentTipTarget
+        )
 
         tentacleSpawned = false
     }
@@ -455,7 +458,12 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
      * @param turnsInPlace for a target that jumps while the tip moves: a tip that turns back in an arc would dip low.
      */
     fun reachAndHold(target: Vector2, speed: Float, turnsInPlace: Boolean = false) {
-        if (!startHold(target = target, speed = speed, plants = false, turnsInPlace = turnsInPlace)) return
+        if (!startHold(
+            target = target,
+            speed = speed,
+            plants = false,
+            turnsInPlace = turnsInPlace
+        )) return
         planted = false
     }
 
@@ -465,7 +473,11 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
      */
     fun plant(target: Vector2, floorY: Float, speed: Float) {
         plantDirection.set(0f, -1f)
-        if (!startHold(target = target, speed = speed, plants = true)) return
+        if (!startHold(
+            target = target,
+            speed = speed,
+            plants = true
+        )) return
         planted = false
         floorContactY = floorY
     }
@@ -473,7 +485,11 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     /** As [plant], on the wall that lies along the unit [direction] from [target]. */
     fun plantOnWall(target: Vector2, direction: Vector2, speed: Float) {
         plantDirection.set(direction)
-        if (!startHold(target = target, speed = speed, plants = true)) return
+        if (!startHold(
+            target = target,
+            speed = speed,
+            plants = true
+        )) return
         planted = false
     }
 
@@ -545,7 +561,10 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
      */
     private fun planHeldMove(fromRest: Boolean) {
         if (fromRest) {
-            val back = chain.backingDistanceTo(target = lungeTarget, anchorGap = ConstVals.PPM.toFloat())
+            val back = chain.backingDistanceTo(
+                target = lungeTarget,
+                anchorGap = ConstVals.PPM.toFloat()
+            )
             if (back > 0f) {
                 reachProgress = 0f
                 holdBackLeft = back
@@ -553,7 +572,10 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
             }
             chain.headHeading(heading)
         } else if (holdBackLeft > 0f) chain.headHeading(heading).scl(-1f)
-        else reachPath.tangentAt(distance = reachProgress, out = heading)
+        else reachPath.tangentAt(
+            distance = reachProgress,
+            out = heading
+        )
         reachProgress = 0f
         holdBackLeft = 0f
         val dx = lungeTarget.x - currentTipTarget.x
@@ -712,7 +734,10 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
             val lastJointIndex = chain.pointCount - 1
             repeat(chain.pointCount) { i ->
-                val pos = chain.point(i, jointPositions.add())
+                val pos = chain.point(
+                    index = i,
+                    out = jointPositions.add()
+                )
 
                 if (i == lastJointIndex) {
                     // Spawn scissor at the tip instead of a regular joint
@@ -789,7 +814,10 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
      */
     private fun updateIdleHead(delta: Float) {
         val raw = GameObjectPools.fetch(Vector2::class).set(anchor).add(idleOffsetGoal)
-        if (driftOn) raw.add(drift.offset(time = time, out = GameObjectPools.fetch(Vector2::class)))
+        if (driftOn) raw.add(drift.offset(
+            time = time,
+            out = GameObjectPools.fetch(Vector2::class)
+        ))
         if (keepsOut) keepOut(
             point = raw,
             from = lastIdleHead,
@@ -848,7 +876,10 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         val dx = lungeTarget.x - currentTipTarget.x
         val dy = lungeTarget.y - currentTipTarget.y
         val dist = sqrt((dx * dx + dy * dy).toDouble()).toFloat()
-        stabSpeed = easedStabSpeed(distance = dist / ConstVals.PPM, delta = delta)
+        stabSpeed = easedStabSpeed(
+            distance = dist / ConstVals.PPM,
+            delta = delta
+        )
         val step = stabSpeed * delta * ConstVals.PPM
         if (dist > step) {
             currentTipTarget.x += dx / dist * step
@@ -885,7 +916,10 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         var step = holdSpeed * delta * ConstVals.PPM
         if (holdBackLeft > 0f) {
             val back = minOf(step, holdBackLeft)
-            chain.pointAlongBody(distance = back, out = currentTipTarget)
+            chain.pointAlongBody(
+                distance = back,
+                out = currentTipTarget
+            )
             holdBackLeft -= back
             step -= back
             if (holdBackLeft <= 0f) reachPath.planStraight(
@@ -901,7 +935,10 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
             }
         }
         reachProgress += step
-        reachPath.pointAt(distance = reachProgress, out = currentTipTarget)
+        reachPath.pointAt(
+            distance = reachProgress,
+            out = currentTipTarget
+        )
         if (reachProgress >= reachPath.length) {
             currentTipTarget.set(lungeTarget)
             arrive()
@@ -951,7 +988,10 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
             val back = minOf(RETURN_SPEED * delta * ConstVals.PPM, room)
             val fromX = currentTipTarget.x
             val fromY = currentTipTarget.y
-            chain.pointAlongBody(distance = back, out = currentTipTarget)
+            chain.pointAlongBody(
+                distance = back,
+                out = currentTipTarget
+            )
             homeVelocity.set(currentTipTarget.x - fromX, currentTipTarget.y - fromY).scl(1f / delta)
             tentacle!!.setTarget(currentTipTarget)
             return
@@ -1000,11 +1040,19 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
             TentacleState.RETURNING -> if (recoiling) WilyCapsuleTentacleChain.BodyMode.RECOIL
             else WilyCapsuleTentacleChain.BodyMode.RETURN
         }
-        chain.update(delta = delta, anchor = anchor, head = currentTipTarget, mode = mode)
+        chain.update(
+            delta = delta,
+            anchor = anchor,
+            head = currentTipTarget,
+            mode = mode
+        )
 
         val lastIndex = chain.pointCount - 1
         for (i in 0 until chain.pointCount) {
-            val position = chain.point(i, jointPositions[i])
+            val position = chain.point(
+                index = i,
+                out = jointPositions[i]
+            )
             if (i == lastIndex) scissor?.body?.setCenter(position)
             else jointEntities[i].body.setCenter(position)
         }

@@ -58,10 +58,19 @@ internal fun WilyCapsuleBarrel.endHitPause() {
 internal fun WilyFinalBossRig.breakBarrel(barrel: WilyCapsuleBarrel) {
     while (!barrel.broken) {
         val bullet = bulletAt(barrelPoint(barrel.mount))
-        val shot = bulletFixture(bullet, FixtureType.PROJECTILE).getShape()
-        val shield = fixturesOf(barrel, FixtureType.SHIELD).first { it.getShape().overlaps(shot) }
+        val shot = bulletFixture(
+            bullet = bullet,
+            type = FixtureType.PROJECTILE
+        ).getShape()
+        val shield = fixturesOf(
+            entity = barrel,
+            type = FixtureType.SHIELD
+        ).first { it.getShape().overlaps(shot) }
         barrel.endHitPause()
-        hitWith(bullet, shield)
+        hitWith(
+            bullet = bullet,
+            fixture = shield
+        )
     }
 }
 
@@ -71,8 +80,14 @@ internal fun WilyFinalBossRig.breakBarrel(barrel: WilyCapsuleBarrel) {
  */
 internal fun WilyFinalBossRig.damagersAt(point: Pair<Int, Int>, entity: IBodyEntity? = null): List<IFixture> {
     val center = framePoint(point)
-    val probe = GameRectangle().setSize(2f, 2f).setCenter(center)
-    val fixtures = if (entity == null) capsuleFixtures(FixtureType.DAMAGER) else fixturesOf(entity, FixtureType.DAMAGER)
+    val probe = GameRectangle().setSize(
+        width = 2f,
+        height = 2f
+    ).setCenter(center)
+    val fixtures = if (entity == null) capsuleFixtures(FixtureType.DAMAGER) else fixturesOf(
+        entity = entity,
+        type = FixtureType.DAMAGER
+    )
     return fixtures.filter { it.getShape().overlaps(probe) }
 }
 
@@ -84,7 +99,15 @@ internal fun fixturesOf(entity: IBodyEntity, type: FixtureType): List<IFixture> 
 
 /** The active fixtures of [type] of the boss and of its live barrels. */
 internal fun WilyFinalBossRig.capsuleFixtures(type: FixtureType): List<IFixture> =
-    fixturesOf(boss, type) + barrels().flatMap { fixturesOf(it, type) }
+    fixturesOf(
+        entity = boss,
+        type = type
+    ) + barrels().flatMap {
+        fixturesOf(
+            entity = it,
+            type = type
+        )
+    }
 
 internal fun bulletFixture(bullet: Bullet, type: FixtureType): IFixture {
     val out = Array<IFixture>()
@@ -104,16 +127,22 @@ internal fun WilyFinalBossRig.bulletAt(point: Pair<Int, Int>): Bullet {
 }
 
 internal fun WilyFinalBossRig.touched(bullet: Bullet, type: FixtureType): List<IFixture> {
-    val shot = bulletFixture(bullet, FixtureType.PROJECTILE).getShape().copy()
+    val shot = bulletFixture(
+        bullet = bullet,
+        type = FixtureType.PROJECTILE
+    ).getShape().copy()
     return capsuleFixtures(type).filter { it.getShape().overlaps(shot) }
 }
 
 /** Runs the projectile contact of [bullet] with [fixture], then the bullet's step, as the world does. */
 internal fun WilyFinalBossRig.hitWith(bullet: Bullet, fixture: IFixture) {
     ProjectileRule(services.rules).onBegin(
-        bulletFixture(bullet, FixtureType.PROJECTILE),
-        fixture,
-        STEP
+        a = bulletFixture(
+            bullet = bullet,
+            type = FixtureType.PROJECTILE
+        ),
+        b = fixture,
+        delta = STEP
     )
     bullet.body.preProcess()
 }

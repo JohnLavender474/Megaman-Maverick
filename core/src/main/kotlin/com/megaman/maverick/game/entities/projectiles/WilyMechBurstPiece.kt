@@ -52,7 +52,10 @@ import com.megaman.maverick.game.world.body.touchesAxeShieldOf
  * a hit, and on the wooden shield of Mega Man. It passes through blocks, so a fist's top does not stop it. Any attack of a
  * player ends it too, but not one that hit the orb that it was broken out of ([ConstKeys.SOURCE]).
  */
-class WilyMechBurstPiece(services: MegaServices) : AbstractProjectile(services, size = Size.SMALL),
+class WilyMechBurstPiece(services: MegaServices) : AbstractProjectile(
+    services = services,
+    size = Size.SMALL
+),
     IHealthEntity, IDamageableEntity {
 
     companion object {
@@ -100,7 +103,12 @@ class WilyMechBurstPiece(services: MegaServices) : AbstractProjectile(services, 
         }
         super.init()
         addComponent(UpdatablesComponent({ delta -> update(delta) }))
-        addComponent(PointsComponent().also { it.putPoints(ConstKeys.HEALTH, 1) })
+        addComponent(PointsComponent().also {
+            it.putPoints(
+                key = ConstKeys.HEALTH,
+                value = 1
+            )
+        })
     }
 
     /**
@@ -134,7 +142,10 @@ class WilyMechBurstPiece(services: MegaServices) : AbstractProjectile(services, 
 
     override fun hitShield(shieldFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
         if (fizzling || !shieldFixture.isAxeShield()) return
-        requestToPlaySound(SoundAsset.DINK_SOUND, false)
+        requestToPlaySound(
+            source = SoundAsset.DINK_SOUND,
+            loop = false
+        )
         fizzle()
     }
 
@@ -143,7 +154,10 @@ class WilyMechBurstPiece(services: MegaServices) : AbstractProjectile(services, 
 
     override fun takeDamageFrom(damager: IDamagerEntity): Boolean {
         depleteHealth()
-        requestToPlaySound(SoundAsset.ENEMY_DAMAGE_SOUND, false)
+        requestToPlaySound(
+            source = SoundAsset.ENEMY_DAMAGE_SOUND,
+            loop = false
+        )
         fizzle()
         return true
     }
@@ -168,7 +182,10 @@ class WilyMechBurstPiece(services: MegaServices) : AbstractProjectile(services, 
             room = room,
             gameX = body.getCenter().x
         )
-        val atWall = WilyMechFistMotion.isInSideWall(x = x, radius = RADIUS)
+        val atWall = WilyMechFistMotion.isInSideWall(
+            x = x,
+            radius = RADIUS
+        )
         if (atWall || stateTime >= duration || (owner as? WilyFinalBoss)?.defeated == true) {
             fizzle()
             return
@@ -182,16 +199,37 @@ class WilyMechBurstPiece(services: MegaServices) : AbstractProjectile(services, 
         body.physics.applyFrictionX = false
         body.physics.applyFrictionY = false
         val radius = HIT_RADIUS * ConstVals.GAME_PX_PER_NES_PX
-        body.addFixture(Fixture(body, FixtureType.PROJECTILE, GameCircle().setRadius(radius)))
-        body.addFixture(Fixture(body, FixtureType.DAMAGER, GameCircle().setRadius(radius)))
+        body.addFixture(Fixture(
+            body = body,
+            type = FixtureType.PROJECTILE,
+            rawShape = GameCircle().setRadius(radius)
+        ))
+        body.addFixture(Fixture(
+            body = body,
+            type = FixtureType.DAMAGER,
+            rawShape = GameCircle().setRadius(radius)
+        ))
         val damageableRadius = (HIT_RADIUS + DAMAGEABLE_MARGIN) * ConstVals.GAME_PX_PER_NES_PX
-        body.addFixture(Fixture(body, FixtureType.DAMAGEABLE, GameCircle().setRadius(damageableRadius)))
-        addComponent(DrawableShapesComponent(debugShapeSuppliers = gdxArrayOf({ body.getBounds() }), debug = true))
+        body.addFixture(Fixture(
+            body = body,
+            type = FixtureType.DAMAGEABLE,
+            rawShape = GameCircle().setRadius(damageableRadius)
+        ))
+        addComponent(DrawableShapesComponent(
+            debugShapeSuppliers = gdxArrayOf({ body.getBounds() }),
+            debug = true
+        ))
         return BodyComponentCreator.create(this, body)
     }
 
     override fun defineSpritesComponent() = SpritesComponentBuilder()
-        .sprite(TAG, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, DRAW_VALUE)))
+        .sprite(
+            key = TAG,
+            sprite = GameSprite(DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = DRAW_VALUE
+            ))
+        )
         .preProcess { _, sprite -> placePiece(sprite) }
         .build()
 

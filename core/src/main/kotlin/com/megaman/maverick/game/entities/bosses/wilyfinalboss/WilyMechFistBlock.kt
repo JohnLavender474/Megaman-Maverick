@@ -223,7 +223,10 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
         if (!blockIsOn) return
         services.players.forEachLive { player ->
             if (passing.contains(player)) {
-                if (overlapDepth(player.body.getBounds(), target) < -SLACK) stopPassing(player)
+                if (overlapDepth(
+                    a = player.body.getBounds(),
+                    b = target
+                ) < -SLACK) stopPassing(player)
                 else if (player.body.physics.collisionOn) moveOut(player)
             }
             if (!passing.contains(player) && player.body.physics.collisionOn) meet(
@@ -258,7 +261,10 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
             takeAlong(player)
         }
         if (!blockReshapes || fist.state == WilyMechFistState.STUCK) push(player)
-        else if (overlapDepth(player.body.getBounds(), target) > SLACK) letOut(player)
+        else if (overlapDepth(
+            a = player.body.getBounds(),
+            b = target
+        ) > SLACK) letOut(player)
     }
 
     /**
@@ -269,7 +275,10 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
         blockIsOn = fist.isSolid
         val body = block.body
         body.set(target)
-        body.putProperty(ConstKeys.PRIOR, body.getPosition())
+        body.putProperty(
+            key = ConstKeys.PRIOR,
+            p = body.getPosition()
+        )
         body.physics.collisionOn = blockIsOn
         block.blockFixture.setActive(blockIsOn)
     }
@@ -324,11 +333,19 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
         else target.getMaxX() - from.getMaxX()
         val topMove = target.getMaxY() - from.getMaxY()
         val rise = if (abs(topMove) < abs(fistMove.y)) topMove else fistMove.y
-        if (hasRoomToMove(player = player, x = 0f, y = rise)) body.translate(
+        if (hasRoomToMove(
+            player = player,
+            x = 0f,
+            y = rise
+        )) body.translate(
             x = 0f,
             y = rise
         )
-        if (hasRoomToMove(player = player, x = sideMove, y = 0f)) body.translate(
+        if (hasRoomToMove(
+            player = player,
+            x = sideMove,
+            y = 0f
+        )) body.translate(
             x = sideMove,
             y = 0f
         )
@@ -359,10 +376,10 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
             body.getX() < from.getMaxX() && body.getMaxX() > from.getX()
         if (!isOverTop) return
         riderArea.set(
-            body.getX(),
-            from.getMaxY(),
-            body.getWidth(),
-            body.getHeight()
+            x = body.getX(),
+            y = from.getMaxY(),
+            width = body.getWidth(),
+            height = body.getHeight()
         )
         val room = roomOver(
             player = player,
@@ -374,7 +391,11 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
             player = player,
             lift = maxOf(0f, lift)
         )
-        if (!fits(player = player, x = 0f, y = maxOf(0f, lift))) squeeze(
+        if (!fits(
+            player = player,
+            x = 0f,
+            y = maxOf(0f, lift)
+        )) squeeze(
             player = player,
             upOrDown = true
         )
@@ -382,9 +403,17 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
 
     /** The room over [riderArea] once the fist has risen by [lift]: 0 to 1, in the steps of [ROOM_PROBES]. */
     private fun roomOver(player: IPlayer, lift: Float): Float {
-        if (fits(player = player, x = 0f, y = lift + ROOM_PROBES * ROOM_PROBE)) return 1f
+        if (fits(
+            player = player,
+            x = 0f,
+            y = lift + ROOM_PROBES * ROOM_PROBE
+        )) return 1f
         var probe = 0
-        while (probe < ROOM_PROBES && fits(player = player, x = 0f, y = lift + probe * ROOM_PROBE)) probe++
+        while (probe < ROOM_PROBES && fits(
+            player = player,
+            x = 0f,
+            y = lift + probe * ROOM_PROBE
+        )) probe++
         return maxOf(0, probe - 1) / ROOM_PROBES.toFloat()
     }
 
@@ -413,7 +442,10 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
             x = x,
             y = 0f
         )
-        riderArea.translate(x, 0f)
+        riderArea.translate(
+            x = x,
+            y = 0f
+        )
         if (player.body.physics.velocity.x * direction < 0f) player.body.physics.velocity.x = 0f
     }
 
@@ -434,18 +466,28 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
             y = lift + ROOM_PROBES * ROOM_PROBE
         )
         if (fitsClearOfHead) return clearOfHead
-        return if (fits(player = player, x = direction * offTop, y = 0f)) offTop else Float.MAX_VALUE
+        return if (fits(
+            player = player,
+            x = direction * offTop,
+            y = 0f
+        )) offTop else Float.MAX_VALUE
     }
 
     private fun clearOfHeadDistance(direction: Float, lift: Float): Float {
         var distance = 0f
-        queryArea.set(riderArea).translate(0f, lift + ROOM_PROBES * ROOM_PROBE)
+        queryArea.set(riderArea).translate(
+            x = 0f,
+            y = lift + ROOM_PROBES * ROOM_PROBE
+        )
         for (i in 0 until WilyMechFistMotion.DOCKED_HEAD.size) {
             fist.roomBox(
                 box = WilyMechFistMotion.DOCKED_HEAD[i],
                 out = headBounds
             )
-            if (overlapDepth(queryArea, headBounds) <= 0f) continue
+            if (overlapDepth(
+                a = queryArea,
+                b = headBounds
+            ) <= 0f) continue
             val clear = if (direction < 0f) queryArea.getMaxX() - headBounds.getX()
             else headBounds.getMaxX() - queryArea.getX()
             distance = maxOf(distance, clear + SLACK)
@@ -472,14 +514,20 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
      * center lies in that direction counts.
      */
     private fun meetsHead(area: GameRectangle, x: Float, y: Float, ahead: Float): Boolean {
-        queryArea.set(area).translate(x, y)
+        queryArea.set(area).translate(
+            x = x,
+            y = y
+        )
         for (i in 0 until WilyMechFistMotion.DOCKED_HEAD.size) {
             fist.roomBox(
                 box = WilyMechFistMotion.DOCKED_HEAD[i],
                 out = headBounds
             )
             val offset = headBounds.getX() + headBounds.getMaxX() - area.getX() - area.getMaxX()
-            if (overlapDepth(queryArea, headBounds) > 0f && offset * ahead >= 0f) return true
+            if (overlapDepth(
+                a = queryArea,
+                b = headBounds
+            ) > 0f && offset * ahead >= 0f) return true
         }
         return false
     }
@@ -532,11 +580,17 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
      */
     private fun push(player: IPlayer) {
         val bounds = player.body.getBounds()
-        if (overlapDepth(bounds, target) <= 0f) return
+        if (overlapDepth(
+            a = bounds,
+            b = target
+        ) <= 0f) return
         val wasBeside = bounds.getMaxX() <= from.getX() + SLACK || bounds.getX() >= from.getMaxX() - SLACK
         val wasOverOrUnder = bounds.getMaxY() <= from.getY() + SLACK || bounds.getY() >= from.getMaxY() - SLACK
         if (!wasBeside && !wasOverOrUnder) {
-            if (overlapDepth(bounds, target) > SLACK) letOut(player)
+            if (overlapDepth(
+                a = bounds,
+                b = target
+            ) > SLACK) letOut(player)
             return
         }
         val pushesRight = bounds.getX() + bounds.getMaxX() > target.getX() + target.getMaxX()
@@ -546,7 +600,12 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
         val pushesSideways = wasBeside && (!wasOverOrUnder || abs(pushX) <= abs(pushY))
         val x = if (pushesSideways) pushX else 0f
         val y = if (pushesSideways) 0f else pushY
-        if (isBlocked(player = player, x = x, y = y, slack = SLACK)) squeeze(
+        if (isBlocked(
+            player = player,
+            x = x,
+            y = y,
+            slack = SLACK
+        )) squeeze(
             player = player,
             upOrDown = !pushesSideways
         ) else player.body.translate(
@@ -558,14 +617,24 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
     /** True when the red fist carries its rider into the ceiling. */
     private fun carryUpIsBlocked(player: IPlayer): Boolean {
         val y = target.getY() - from.getY()
-        return y > 0f && isBlocked(player = player, x = 0f, y = y, slack = SLACK)
+        return y > 0f && isBlocked(
+            player = player,
+            x = 0f,
+            y = y,
+            slack = SLACK
+        )
     }
 
     /** True when the red fist carries its rider fast into a wall. */
     private fun carryAsideIsBlocked(player: IPlayer): Boolean {
         val x = target.getX() - from.getX()
         val slip = CARRY_SLIP_SPEED * ConstVals.PPM * services.settings.performance.fixedStep
-        return abs(x) > slip && isBlocked(player = player, x = x, y = 0f, slack = slip)
+        return abs(x) > slip && isBlocked(
+            player = player,
+            x = x,
+            y = 0f,
+            slack = slip
+        )
     }
 
     /**
@@ -584,7 +653,10 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
     /** [player] is inside the fist with no squeeze: he leaves it from now on, and is hurt only with no free side. */
     private fun letOut(player: IPlayer) {
         passing.add(player)
-        val exit = nearestFreeExit(player, ALL_SIDES)
+        val exit = nearestFreeExit(
+            player = player,
+            sides = ALL_SIDES
+        )
         if (exit == null) {
             exits.remove(player)
             fist.crush(player)
@@ -605,13 +677,28 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
      * all; with none he has no exit.
      */
     private fun chooseExit(player: IPlayer, upOrDown: Boolean) {
-        val nearerEnd = if (exitDistance(player, Direction.DOWN) <= exitDistance(player, Direction.UP)) Direction.DOWN
+        val nearerEnd = if (exitDistance(
+            player = player,
+            exit = Direction.DOWN
+        ) <= exitDistance(
+            player = player,
+            exit = Direction.UP
+        )) Direction.DOWN
         else Direction.UP
         val exit = when {
-            upOrDown -> nearestFreeExit(player, SIDEWAYS)
-            exitIsFree(player, nearerEnd) -> nearerEnd
+            upOrDown -> nearestFreeExit(
+                player = player,
+                sides = SIDEWAYS
+            )
+            exitIsFree(
+                player = player,
+                exit = nearerEnd
+            ) -> nearerEnd
             else -> null
-        } ?: nearestFreeExit(player, ALL_SIDES)
+        } ?: nearestFreeExit(
+            player = player,
+            sides = ALL_SIDES
+        )
         if (exit == null) exits.remove(player) else exits.put(player, exit)
     }
 
@@ -619,8 +706,14 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
         var nearest: Direction? = null
         var nearestDistance = Float.MAX_VALUE
         for (i in 0 until sides.size) {
-            val distance = exitDistance(player, sides[i])
-            if (distance >= nearestDistance || !exitIsFree(player, sides[i])) continue
+            val distance = exitDistance(
+                player = player,
+                exit = sides[i]
+            )
+            if (distance >= nearestDistance || !exitIsFree(
+                player = player,
+                exit = sides[i]
+            )) continue
             nearest = sides[i]
             nearestDistance = distance
         }
@@ -630,7 +723,10 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
     /** Moves a passing player one step to his exit, faster than the fist follows; there it is solid to him again. */
     private fun moveOut(player: IPlayer) {
         val planned = exits.get(player)
-        if (planned == null || !exitIsFree(player, planned)) chooseExit(
+        if (planned == null || !exitIsFree(
+            player = player,
+            exit = planned
+        )) chooseExit(
             player = player,
             upOrDown = planned?.isHorizontal() ?: true
         )
@@ -642,7 +738,10 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
             Direction.DOWN -> from.getY() - target.getY()
         }
         val step = MOVE_OUT_SPEED * ConstVals.PPM * services.settings.performance.fixedStep + maxOf(0f, follows)
-        val distance = exitDistance(player, exit)
+        val distance = exitDistance(
+            player = player,
+            exit = exit
+        )
         val move = minOf(step, distance)
         player.body.translate(
             x = when (exit) {
@@ -674,13 +773,16 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
 
     /** True when the whole way of [player] to the side [exit] is clear of the blocks and of the docked head. */
     private fun exitIsFree(player: IPlayer, exit: Direction): Boolean {
-        val distance = exitDistance(player, exit)
+        val distance = exitDistance(
+            player = player,
+            exit = exit
+        )
         val bounds = player.body.getBounds()
         exitArea.set(
-            bounds.getX() - if (exit == Direction.LEFT) distance else 0f,
-            bounds.getY() - if (exit == Direction.DOWN) distance else 0f,
-            bounds.getWidth() + if (exit.isHorizontal()) distance else 0f,
-            bounds.getHeight() + if (exit.isHorizontal()) 0f else distance
+            x = bounds.getX() - if (exit == Direction.LEFT) distance else 0f,
+            y = bounds.getY() - if (exit == Direction.DOWN) distance else 0f,
+            width = bounds.getWidth() + if (exit.isHorizontal()) distance else 0f,
+            height = bounds.getHeight() + if (exit.isHorizontal()) 0f else distance
         )
         return !meetsHead(
             area = exitArea,
@@ -709,7 +811,10 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
         val container = services.levelState.worldContainer
             ?: throw IllegalStateException("No world container: the level screen sets it at level start")
         queryPlayer = player
-        queryArea.set(area).translate(x, y)
+        queryArea.set(area).translate(
+            x = x,
+            y = y
+        )
         querySlack = slack
         queryDownward = y < 0f
         obstacleFound = false
@@ -740,7 +845,10 @@ class WilyMechFistBlock(private val fist: WilyMechFist, private val services: Me
         ) return false
         val filters = body.getBlockFilters()
         if (filters != null) for (i in 0 until filters.size) if (filters[i].invoke(queryPlayer, entity)) return false
-        return overlapDepth(queryArea, obstacleBounds) > querySlack
+        return overlapDepth(
+            a = queryArea,
+            b = obstacleBounds
+        ) > querySlack
     }
 
     private fun stops(entity: IGameEntity): Boolean {

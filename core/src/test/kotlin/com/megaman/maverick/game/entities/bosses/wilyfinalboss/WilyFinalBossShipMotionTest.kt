@@ -43,7 +43,12 @@ class WilyFinalBossShipMotionTest : DescribeSpec({
     fun tickAndRead(): TickRead {
         rig.tick()
         val offset = rig.drawnShipOffsetY()
-        return TickRead(rig.tickIndex - 1, offset, rig.boss.body.getCenter(Vector2()), rig.animKey)
+        return TickRead(
+            tick = rig.tickIndex - 1,
+            drawnOffsetY = offset,
+            bodyCenter = rig.boss.body.getCenter(Vector2()),
+            animKey = rig.animKey
+        )
     }
 
     fun spawnAndLand() {

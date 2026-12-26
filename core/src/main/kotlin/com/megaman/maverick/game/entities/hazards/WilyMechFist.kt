@@ -508,7 +508,12 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     /** [lane] stays that of the last punch in a ram, so the return reads this. */
     private var punchedOverhead = false
     private val palm = WilyMechPalm(
-        playSound = { sound -> services.audio.playSound(sound, false) },
+        playSound = { sound ->
+            services.audio.playSound(
+                key = sound,
+                loop = false
+            )
+        },
         stopSound = { sound -> services.audio.stopSound(sound) },
         shoot = { shootPalmOrb() }
     )
@@ -793,7 +798,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         if (enters) {
             state = WilyMechFistState.ENTERING
             placeRespawning()
-            services.audio.playSound(SoundAsset.WILY_FIST_SOCKET_SOUND, false)
+            services.audio.playSound(
+                key = SoundAsset.WILY_FIST_SOCKET_SOUND,
+                loop = false
+            )
         } else state = WilyMechFistState.STAND_UP
         placeBody()
         applyFixtures()
@@ -1025,7 +1033,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         stateTime += moveDelta
         val ignitedBefore = ignited()
         stateTimer.update(moveDelta)
-        if (ignited() && !ignitedBefore) services.audio.playSound(SoundAsset.WILY_FIST_LAUNCH_SOUND, false)
+        if (ignited() && !ignitedBefore) services.audio.playSound(
+            key = SoundAsset.WILY_FIST_LAUNCH_SOUND,
+            loop = false
+        )
         if (turnLeft > 0f) turnLeft = maxOf(0f, turnLeft - delta)
         if (diveLandingLeft > 0f) diveLandingLeft = maxOf(0f, diveLandingLeft - delta)
         redTime = if (hurts) redTime + delta else 0f
@@ -1081,7 +1092,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
             WilyMechFistState.FLY -> {
                 val speed = if (services.gameState.hardMode) FLY_SPEED_HARD else FLY_SPEED
-                if (fly(tilesPerSecond = speed, delta = delta)) stick(STUCK_DUR)
+                if (fly(
+                    tilesPerSecond = speed,
+                    delta = delta
+                )) stick(STUCK_DUR)
             }
 
             WilyMechFistState.RISE_TRACK -> {
@@ -1111,7 +1125,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             }
 
             WilyMechFistState.SLAM ->
-                if (fly(tilesPerSecond = SLAM_SPEED, delta = delta)) stick(FLOOR_STUCK_DUR)
+                if (fly(
+                    tilesPerSecond = SLAM_SPEED,
+                    delta = delta
+                )) stick(FLOOR_STUCK_DUR)
 
             WilyMechFistState.LINE_UP -> lineUpRam(moveDelta)
 
@@ -1130,7 +1147,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
             WilyMechFistState.RAM -> {
                 val speed = if (services.gameState.hardMode) WilyMechFistRam.SPEED_HARD else WilyMechFistRam.SPEED
-                if (fly(tilesPerSecond = speed, delta = delta)) {
+                if (fly(
+                    tilesPerSecond = speed,
+                    delta = delta
+                )) {
                     if (pose == WilyMechFistPose.DIVE) landDive()
                     stick(ramStuckDuration)
                 }
@@ -1149,7 +1169,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 )
                 if (arrived) {
                     state = if (returnsAway) WilyMechFistState.AWAY else WilyMechFistState.REST
-                    services.audio.playSound(SoundAsset.WILY_FIST_HOME_SOUND, false)
+                    services.audio.playSound(
+                        key = SoundAsset.WILY_FIST_HOME_SOUND,
+                        loop = false
+                    )
                 }
             }
 
@@ -1244,15 +1267,38 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         val from = respawnTime
         respawnTime += delta
         placeRespawning()
-        if (WilyMechFistRespawn.bumpIn(from, respawnTime))
-            services.audio.playSound(SoundAsset.WILY_FIST_PART_SOUND, false)
-        if (WilyMechStandUp.beatIn(WilyMechFistRespawn.CLAMP_TIME, from, respawnTime))
-            services.audio.playSound(SoundAsset.WILY_FIST_CLAMP_SOUND, false)
-        if (WilyMechStandUp.beatIn(WilyMechFistRespawn.IGNITE_TIME, from, respawnTime))
-            services.audio.playSound(SoundAsset.WILY_FIST_POWER_ON_SOUND, false)
+        if (WilyMechFistRespawn.bumpIn(
+            from = from,
+            to = respawnTime
+        ))
+            services.audio.playSound(
+                key = SoundAsset.WILY_FIST_PART_SOUND,
+                loop = false
+            )
+        if (WilyMechStandUp.beatIn(
+            time = WilyMechFistRespawn.CLAMP_TIME,
+            from = from,
+            to = respawnTime
+        ))
+            services.audio.playSound(
+                key = SoundAsset.WILY_FIST_CLAMP_SOUND,
+                loop = false
+            )
+        if (WilyMechStandUp.beatIn(
+            time = WilyMechFistRespawn.IGNITE_TIME,
+            from = from,
+            to = respawnTime
+        ))
+            services.audio.playSound(
+                key = SoundAsset.WILY_FIST_POWER_ON_SOUND,
+                loop = false
+            )
         if (respawnTime < WilyMechFistRespawn.END) return
         state = WilyMechFistState.REST
-        services.audio.playSound(SoundAsset.WILY_FIST_SETTLE_SOUND, false)
+        services.audio.playSound(
+            key = SoundAsset.WILY_FIST_SETTLE_SOUND,
+            loop = false
+        )
         shake(
             duration = SETTLE_SHAKE_DUR,
             vertical = true
@@ -1424,15 +1470,27 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         center.set(moveFrom).mulAdd(course, distance)
         smoke.trail(
             delta = delta,
-            x = behindX(behind = FLAME_END_BEHIND_CENTER, across = 0f),
-            y = behindY(behind = FLAME_END_BEHIND_CENTER, across = 0f)
+            x = behindX(
+                behind = FLAME_END_BEHIND_CENTER,
+                across = 0f
+            ),
+            y = behindY(
+                behind = FLAME_END_BEHIND_CENTER,
+                across = 0f
+            )
         )
         return false
     }
 
     private fun puffSmoke(behind: Float, across: Float) = smoke.puff(
-        x = behindX(behind = behind, across = across),
-        y = behindY(behind = behind, across = across)
+        x = behindX(
+            behind = behind,
+            across = across
+        ),
+        y = behindY(
+            behind = behind,
+            across = across
+        )
     )
 
     /** The art x of the point [behind] the drawn fist's center on the rocket's side, [across] art px off its axis. */
@@ -1576,9 +1634,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             across = 0f
         )
         services.audio.playSound(
-            if (pose == WilyMechFistPose.DOWN) SoundAsset.WILY_FIST_FLOOR_HIT_SOUND
+            key = if (pose == WilyMechFistPose.DOWN) SoundAsset.WILY_FIST_FLOOR_HIT_SOUND
             else SoundAsset.WILY_FIST_WALL_HIT_SOUND,
-            false
+            loop = false
         )
         shakeFromHit(firstStep = 0)
     }
@@ -1655,7 +1713,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 crash = crash
             )
         }
-        services.audio.playSound(SoundAsset.REACTOR_SHOCKWAVE_SOUND, false)
+        services.audio.playSound(
+            key = SoundAsset.REACTOR_SHOCKWAVE_SOUND,
+            loop = false
+        )
     }
 
     /** @param headingY 1 for up. @param crash the token that the waves of one crash share ([WilyMechFistWave.newCrash]). */
@@ -1706,7 +1767,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 amount = amount,
                 interval = 0f,
                 bothAxes = bothAxes
-            ) else MegaUtilMethods.delayRun(services, HIT_SHAKE_STEP_GAP * (step - firstStep)) {
+            ) else MegaUtilMethods.delayRun(
+                services = services,
+                delay = HIT_SHAKE_STEP_GAP * (step - firstStep)
+            ) {
                 shake(
                     duration = HIT_SHAKE_STEP_DUR,
                     vertical = vertical,
@@ -1731,7 +1795,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         bothAxes: Boolean = false
     ) = services.events.submitEvent(
         Event(
-            EventType.SHAKE_CAM, props(
+            key = EventType.SHAKE_CAM,
+            properties = props(
                 ConstKeys.DURATION pairTo duration,
                 ConstKeys.INTERVAL pairTo interval,
                 ConstKeys.X pairTo if (vertical && !bothAxes) 0f else amount * ConstVals.PPM,
@@ -1761,7 +1826,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             center.set(flightEnd)
             rubble!!.impact.pullOut()
             shakeFromHit(firstStep = HIT_SHAKE_STEPS.size - 1)
-            services.audio.playSound(SoundAsset.WILY_FIST_PULL_OUT_SOUND, false)
+            services.audio.playSound(
+                key = SoundAsset.WILY_FIST_PULL_OUT_SOUND,
+                loop = false
+            )
         }
         turnTo(WilyMechFistPose.SIDE)
         moveFrom.set(center)
@@ -1857,7 +1925,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         val isLight = damager is Bullet || damager is PreciousGem || damager is PreciousShard || isSpin(damager)
         health -= if (isLight) 1 else 2
         damageBlinkTimer.reset()
-        services.audio.playSound(SoundAsset.WILY_EYE_HIT_SOUND, false)
+        services.audio.playSound(
+            key = SoundAsset.WILY_EYE_HIT_SOUND,
+            loop = false
+        )
         if (health <= 0) explode()
         return true
     }
@@ -1890,7 +1961,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 WilyMechFistExplosion.STUCK pairTo (state == WilyMechFistState.STUCK)
             )
         )
-        services.audio.playSound(SoundAsset.WILY_FIST_EXPLOSION_SOUND, false)
+        services.audio.playSound(
+            key = SoundAsset.WILY_FIST_EXPLOSION_SOUND,
+            loop = false
+        )
         shakeInSteps(
             steps = EXPLODE_SHAKE_STEPS,
             firstStep = 0,
@@ -1919,12 +1993,21 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             artY = center.y,
             out = GameObjectPools.fetch(Vector2::class)
         )
-        return out.setSize(width, height).setCenter(gameCenter.x, gameCenter.y)
+        return out.setSize(
+            width = width,
+            height = height
+        ).setCenter(
+            x = gameCenter.x,
+            y = gameCenter.y
+        )
     }
 
     private fun placeBody() {
         val bounds = fistBounds(GameObjectPools.fetch(GameRectangle::class))
-        body.setSize(bounds.getWidth(), bounds.getHeight())
+        body.setSize(
+            width = bounds.getWidth(),
+            height = bounds.getHeight()
+        )
         body.setCenter(bounds.getCenter(GameObjectPools.fetch(Vector2::class)))
     }
 
@@ -1952,10 +2035,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         )
         val px = ConstVals.GAME_PX_PER_NES_PX
         return out.set(
-            bottomLeft.x,
-            bottomLeft.y,
-            (box.right - box.left + cuff) * px,
-            (box.bottom - box.top + turnTopDrop * turnLeft / TURN_DUR) * px
+            x = bottomLeft.x,
+            y = bottomLeft.y,
+            width = (box.right - box.left + cuff) * px,
+            height = (box.bottom - box.top + turnTopDrop * turnLeft / TURN_DUR) * px
         )
     }
 
@@ -2007,10 +2090,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             out = GameObjectPools.fetch(Vector2::class)
         )
         return out.set(
-            bottomLeft.x,
-            bottomLeft.y,
-            (box.right - box.left) * px,
-            (box.bottom - box.top) * px
+            x = bottomLeft.x,
+            y = bottomLeft.y,
+            width = (box.right - box.left) * px,
+            height = (box.bottom - box.top) * px
         )
     }
 
@@ -2043,7 +2126,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
      */
     private fun hurtGems() {
         if (!isSolid || !existenceState.liveAfterUpdate) return
-        MegaGameEntities.getOfTag(PreciousGem.TAG, gems)
+        MegaGameEntities.getOfTag(
+            tag = PreciousGem.TAG,
+            out = gems
+        )
         val items = gems.orderedItems()
         for (i in 0 until items.size) {
             val gem = items[i]
@@ -2055,8 +2141,16 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     /** True when [bounds] overlaps the block, the metal that sticks out of it, or the open eye. */
     private fun touches(bounds: GameRectangle) =
         blockBounds(GameObjectPools.fetch(GameRectangle::class)).overlaps(bounds) ||
-            overlapsActive(palmEyeFixture, bounds) ||
-            shieldFixtures.any { overlapsActive(it, bounds) }
+            overlapsActive(
+                fixture = palmEyeFixture,
+                bounds = bounds
+            ) ||
+            shieldFixtures.any {
+                overlapsActive(
+                    fixture = it,
+                    bounds = bounds
+                )
+            }
 
     private fun overlapsActive(fixture: Fixture, bounds: GameRectangle) =
         fixture.isActive() && fixture.getShape().overlaps(bounds)
@@ -2151,7 +2245,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             fixture.setActive(box != null)
             if (box == null) continue
             (fixture.rawShape as GameRectangle)
-                .setSize((box.right - box.left) * px, (box.bottom - box.top) * px)
+                .setSize(
+                    width = (box.right - box.left) * px,
+                    height = (box.bottom - box.top) * px
+                )
             fixture.offsetFromBodyAttachment.set(boxCenter(box)).sub(body.getCenter())
         }
     }
@@ -2165,7 +2262,11 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         fun addFixtures(out: Array<Fixture>, count: Int, type: FixtureType, color: Color) {
             out.clear()
             for (i in 0 until count) {
-                val fixture = Fixture(body, type, GameRectangle())
+                val fixture = Fixture(
+                    body = body,
+                    type = type,
+                    rawShape = GameRectangle()
+                )
                 fixture.drawingColor = color
                 body.addFixture(fixture)
                 debugShapes.add { if (fixture.isActive()) fixture else null }
@@ -2178,7 +2279,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             type = FixtureType.SHIELD,
             color = Color.CYAN
         )
-        for (i in 0 until shieldFixtures.size) shieldFixtures[i].setReceiver(Receivers.FILTER, meetsShield)
+        for (i in 0 until shieldFixtures.size) shieldFixtures[i].setReceiver(
+            key = Receivers.FILTER,
+            receiver = meetsShield
+        )
         addFixtures(
             out = damagerFixtures,
             count = WilyMechFistHull.MAX_RED_DAMAGERS,
@@ -2207,7 +2311,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             applyFixtures()
         }
 
-        addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
+        addComponent(DrawableShapesComponent(
+            debugShapeSuppliers = debugShapes,
+            debug = true
+        ))
         return BodyComponentCreator.create(this, body)
     }
 
@@ -2274,90 +2381,169 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     private fun defineSpritesComponent(): SpritesComponent {
         val builder = SpritesComponentBuilder()
-            .sprite(TAG, GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.FIST_DRAW_VALUE)))
+            .sprite(
+                key = TAG,
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.BACKGROUND,
+                    value = WilyMechPose.FIST_DRAW_VALUE
+                ))
+            )
             .preProcess { _, sprite -> placeFist(sprite) }
             .sprite(
-                ROCKET_GLOW,
-                GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.FIST_PARTS_DRAW_VALUE))
+                key = ROCKET_GLOW,
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.BACKGROUND,
+                    value = WilyMechPose.FIST_PARTS_DRAW_VALUE
+                ))
             )
             .preProcess { _, sprite -> placeGlow(sprite) }
             .sprite(
-                FLAME,
-                GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.FIST_PARTS_DRAW_VALUE))
+                key = FLAME,
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.BACKGROUND,
+                    value = WilyMechPose.FIST_PARTS_DRAW_VALUE
+                ))
             )
             .preProcess { _, sprite -> placeFlame(sprite) }
             .sprite(
-                AURA,
-                GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.FIST_PARTS_DRAW_VALUE))
+                key = AURA,
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.BACKGROUND,
+                    value = WilyMechPose.FIST_PARTS_DRAW_VALUE
+                ))
             )
             .preProcess { _, sprite -> placeAura(sprite) }
             .sprite(
-                PALM_EYE,
-                GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.PALM_EYE_DRAW_VALUE))
+                key = PALM_EYE,
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.BACKGROUND,
+                    value = WilyMechPose.PALM_EYE_DRAW_VALUE
+                ))
             )
             .preProcess { _, sprite -> placePalmEye(sprite) }
             .sprite(
-                PALM_EYE_DAMAGE,
-                GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.PALM_EYE_DAMAGE_DRAW_VALUE))
+                key = PALM_EYE_DAMAGE,
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.BACKGROUND,
+                    value = WilyMechPose.PALM_EYE_DAMAGE_DRAW_VALUE
+                ))
             )
             .preProcess { _, sprite -> placePalmEyeDamage(sprite) }
             .sprite(
-                PALM_EYE_TOP,
-                GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.PALM_EYE_TOP_DRAW_VALUE))
+                key = PALM_EYE_TOP,
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.BACKGROUND,
+                    value = WilyMechPose.PALM_EYE_TOP_DRAW_VALUE
+                ))
             )
             .preProcess { _, sprite -> placePalmEyeTop(sprite) }
             .sprite(
-                PALM_MUZZLE,
-                GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.PALM_MUZZLE_DRAW_VALUE))
+                key = PALM_MUZZLE,
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.BACKGROUND,
+                    value = WilyMechPose.PALM_MUZZLE_DRAW_VALUE
+                ))
             )
             .preProcess { _, sprite -> placePalmMuzzle(sprite) }
             .sprite(
-                SOCKET_HATCH,
-                GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.SOCKET_HATCH_DRAW_VALUE))
+                key = SOCKET_HATCH,
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.BACKGROUND,
+                    value = WilyMechPose.SOCKET_HATCH_DRAW_VALUE
+                ))
                     .apply { usesBodyDrawOffset = false }
             )
             .preProcess { _, sprite -> placeSocketHatch(sprite) }
             .sprite(
-                PIECE_IN_HOLE,
-                GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.SOCKET_PIECE_DRAW_VALUE))
+                key = PIECE_IN_HOLE,
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.BACKGROUND,
+                    value = WilyMechPose.SOCKET_PIECE_DRAW_VALUE
+                ))
                     .apply { usesBodyDrawOffset = false }
             )
             .preProcess { _, sprite -> placePieceInHole(sprite) }
-            .sprite(SOCKET_LAMP, socketFxSprite())
+            .sprite(
+                key = SOCKET_LAMP,
+                sprite = socketFxSprite()
+            )
             .preProcess { _, sprite -> placeSocketLamp(sprite) }
         for (i in 0 until WilyMechFistSmoke.SLOTS) builder
             .sprite(
-                SMOKE_KEYS[i],
-                GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.FIST_PARTS_DRAW_VALUE))
+                key = SMOKE_KEYS[i],
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.BACKGROUND,
+                    value = WilyMechPose.FIST_PARTS_DRAW_VALUE
+                ))
                     .apply { usesBodyDrawOffset = false }
             )
-            .preProcess { _, sprite -> placeSmoke(i, sprite) }
+            .preProcess { _, sprite ->
+                placeSmoke(
+                    slot = i,
+                    sprite = sprite
+                )
+            }
         for (i in 0 until WilyMechFistRespawn.PIECES.size) {
             val piece = WilyMechFistRespawn.PIECES[i]
             val drawValue = if (piece == WilyMechFistPiece.SKULL_CUBE) WilyMechPose.FIST_SKULL_CUBE_DRAW_VALUE
             else WilyMechPose.FIST_DRAW_VALUE
             builder
                 .sprite(
-                    PIECE_KEYS[i],
-                    GameSprite(DrawingPriority(DrawingSection.BACKGROUND, drawValue))
+                    key = PIECE_KEYS[i],
+                    sprite = GameSprite(DrawingPriority(
+                        section = DrawingSection.BACKGROUND,
+                        value = drawValue
+                    ))
                         .apply { usesBodyDrawOffset = false }
                 )
-                .preProcess { _, sprite -> placePieceUnderSocket(piece, sprite) }
+                .preProcess { _, sprite ->
+                    placePieceUnderSocket(
+                        piece = piece,
+                        sprite = sprite
+                    )
+                }
         }
         for (i in 0 until WilyMechFistRespawn.SEAMS) builder
-            .sprite(SEAM_KEYS[i], socketFxSprite())
-            .preProcess { _, sprite -> placeSeam(i, sprite) }
+            .sprite(
+                key = SEAM_KEYS[i],
+                sprite = socketFxSprite()
+            )
+            .preProcess { _, sprite ->
+                placeSeam(
+                    index = i,
+                    sprite = sprite
+                )
+            }
         for (i in 0 until WilyMechFistRespawn.STEAMS) builder
-            .sprite(SOCKET_STEAM_KEYS[i], socketFxSprite())
-            .preProcess { _, sprite -> placeSocketSteam(i, sprite) }
+            .sprite(
+                key = SOCKET_STEAM_KEYS[i],
+                sprite = socketFxSprite()
+            )
+            .preProcess { _, sprite ->
+                placeSocketSteam(
+                    index = i,
+                    sprite = sprite
+                )
+            }
         for (i in 0 until WilyMechFistRespawn.SPARKS) builder
-            .sprite(SOCKET_SPARK_KEYS[i], socketFxSprite())
-            .preProcess { _, sprite -> placeSocketSpark(i, sprite) }
+            .sprite(
+                key = SOCKET_SPARK_KEYS[i],
+                sprite = socketFxSprite()
+            )
+            .preProcess { _, sprite ->
+                placeSocketSpark(
+                    index = i,
+                    sprite = sprite
+                )
+            }
         return builder.build()
     }
 
     private fun socketFxSprite() =
-        GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.SOCKET_FX_DRAW_VALUE))
+        GameSprite(DrawingPriority(
+            section = DrawingSection.BACKGROUND,
+            value = WilyMechPose.SOCKET_FX_DRAW_VALUE
+        ))
             .apply { usesBodyDrawOffset = false }
 
     private fun placeSocketHatch(sprite: GameSprite) {
@@ -2454,7 +2640,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     /** The impact dust, whose surface is its right edge, a quarter turn counterclockwise: it blows down off the socket. */
     private fun placeSocketSteam(index: Int, sprite: GameSprite) {
         val frame =
-            if (state == WilyMechFistState.ENTERING) WilyMechFistRespawn.steamFrame(index, respawnTime) else -1
+            if (state == WilyMechFistState.ENTERING) WilyMechFistRespawn.steamFrame(
+                index = index,
+                time = respawnTime
+            ) else -1
         sprite.hidden = frame < 0
         if (sprite.hidden) return
         sprite.setRegion(dustFrames[frame])
@@ -2472,15 +2661,24 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     private fun placeSocketSpark(index: Int, sprite: GameSprite) {
         val frame =
-            if (state == WilyMechFistState.ENTERING) WilyMechFistRespawn.sparkFrame(index, respawnTime) else -1
+            if (state == WilyMechFistState.ENTERING) WilyMechFistRespawn.sparkFrame(
+                index = index,
+                time = respawnTime
+            ) else -1
         sprite.hidden = frame < 0
         if (sprite.hidden) return
         sprite.setRegion(socketSparkFrames[frame])
         val half = WilyMechFistRespawn.SPARK_CELL_SIZE / 2f
         placeArt(
             sprite = sprite,
-            artX = mirrorX(WilyMechFistRespawn.sparkX(index, respawnTime)) - half,
-            artY = WilyMechFistRespawn.sparkY(index, respawnTime) - half,
+            artX = mirrorX(WilyMechFistRespawn.sparkX(
+                index = index,
+                time = respawnTime
+            )) - half,
+            artY = WilyMechFistRespawn.sparkY(
+                index = index,
+                time = respawnTime
+            ) - half,
             width = WilyMechFistRespawn.SPARK_CELL_SIZE,
             height = WilyMechFistRespawn.SPARK_CELL_SIZE
         )

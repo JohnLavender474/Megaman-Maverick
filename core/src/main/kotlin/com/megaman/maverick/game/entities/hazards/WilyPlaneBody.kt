@@ -150,23 +150,36 @@ class WilyPlaneBody(services: MegaServices) : MegaGameEntity(services), IBodyEnt
             if (distance <= step || current.y <= target.y) {
                 current.set(target)
                 targetReached = true
-                landingTimeline.update(0f, fireLandingEvent)
+                landingTimeline.update(
+                    delta = 0f,
+                    fire = fireLandingEvent
+                )
             } else current.add(
                 (target.x - current.x) / distance * step,
                 (target.y - current.y) / distance * step
             )
         } else {
             soundGate.update(delta)
-            landingTimeline.update(delta, fireLandingEvent)
+            landingTimeline.update(
+                delta = delta,
+                fire = fireLandingEvent
+            )
         }
         body.setCenter(current)
     })
 
     private fun onLandingEvent(event: WilyShipBreakupEvent) {
         val debris = debris!!
-        if (debris.existenceState.liveNow) debris.field.spawnEvent(event, current.x, current.y)
+        if (debris.existenceState.liveNow) debris.field.spawnEvent(
+            event = event,
+            originX = current.x,
+            originY = current.y
+        )
         val sound = soundGate.soundFor(event)
-        if (sound != null) services.audio.playSound(sound, false)
+        if (sound != null) services.audio.playSound(
+            key = sound,
+            loop = false
+        )
         when (event.type) {
             WilyShipBreakupEventType.LANDING -> shakeRoom()
             WilyShipBreakupEventType.FINAL_BREAK -> {
@@ -181,7 +194,8 @@ class WilyPlaneBody(services: MegaServices) : MegaGameEntity(services), IBodyEnt
 
     private fun shakeRoom() = services.events.submitEvent(
         Event(
-            EventType.SHAKE_CAM, props(
+            key = EventType.SHAKE_CAM,
+            properties = props(
                 ConstKeys.DURATION pairTo SHAKE_DUR,
                 ConstKeys.INTERVAL pairTo SHAKE_INTERVAL,
                 ConstKeys.X pairTo 0f,
@@ -195,7 +209,13 @@ class WilyPlaneBody(services: MegaServices) : MegaGameEntity(services), IBodyEnt
 
     private fun defineSpritesComponent(): SpritesComponent {
         val builder = SpritesComponentBuilder()
-            .sprite(TAG, GameSprite(DrawingPriority(DrawingSection.FOREGROUND, 0)))
+            .sprite(
+                key = TAG,
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.FOREGROUND,
+                    value = 0
+                ))
+            )
             .preProcess { _, sprite ->
                 sprite.setRegion(hullFrames[WilyShipBreakup.hullFrame(clock)])
                 val width = WilyShipBreakup.STAGE_FRAME_WIDTH * PX
@@ -204,11 +224,20 @@ class WilyPlaneBody(services: MegaServices) : MegaGameEntity(services), IBodyEnt
                 sprite.setPosition(current.x - width / 2f, current.y + shakeY() * PX - height / 2f)
             }
         for (i in 0 until WilyShipBreakup.WRECK_FLAMES.size) {
-            builder.sprite(FLAME_KEYS[i], GameSprite(DrawingPriority(DrawingSection.FOREGROUND, 1)))
+            builder.sprite(
+                key = FLAME_KEYS[i],
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.FOREGROUND,
+                    value = 1
+                ))
+            )
             builder.preProcess { _, sprite ->
                 val anchor = WilyShipBreakup.WRECK_FLAMES[i]
                 val size = WilyShipBreakupEffect.FLAME.frameSize * PX
-                sprite.setRegion(flameFrames[WilyShipBreakup.flameFrame(clock, i)])
+                sprite.setRegion(flameFrames[WilyShipBreakup.flameFrame(
+                    time = clock,
+                    index = i
+                )])
                 sprite.setSize(size, size)
                 val centerY = current.y + (anchor.y + shakeY() + WilyShipBreakup.FLAME_CENTER_ABOVE_ANCHOR) * PX
                 sprite.setPosition(current.x + anchor.x * PX - size / 2f, centerY - size / 2f)
@@ -226,14 +255,22 @@ class WilyPlaneBody(services: MegaServices) : MegaGameEntity(services), IBodyEnt
 
         val boxes = WilyShipBreakup.WRECK_BOXES
         for (i in 0 until boxes.size) {
-            val damager = Fixture(body, FixtureType.DAMAGER, GameRectangle())
+            val damager = Fixture(
+                body = body,
+                type = FixtureType.DAMAGER,
+                rawShape = GameRectangle()
+            )
             damager.attachedToBody = false
             body.addFixture(damager)
             damagers.add(damager)
             debugShapes.add { damager.drawingColor = Color.RED; damager }
 
             if (!boxes[i].hasShield) continue
-            val shield = Fixture(body, FixtureType.SHIELD, GameRectangle())
+            val shield = Fixture(
+                body = body,
+                type = FixtureType.SHIELD,
+                rawShape = GameRectangle()
+            )
             shield.attachedToBody = false
             body.addFixture(shield)
             shields.add(shield)
@@ -244,8 +281,20 @@ class WilyPlaneBody(services: MegaServices) : MegaGameEntity(services), IBodyEnt
             var shieldIndex = 0
             for (i in 0 until boxes.size) {
                 val box = boxes[i]
-                placeBox(damagers[i], box.minX, box.maxX, box.minY, box.maxY)
-                if (box.hasShield) placeBox(shields[shieldIndex++], box.minX, box.maxX, box.minY, box.maxY)
+                placeBox(
+                    fixture = damagers[i],
+                    minX = box.minX,
+                    maxX = box.maxX,
+                    minY = box.minY,
+                    maxY = box.maxY
+                )
+                if (box.hasShield) placeBox(
+                    fixture = shields[shieldIndex++],
+                    minX = box.minX,
+                    maxX = box.maxX,
+                    minY = box.minY,
+                    maxY = box.maxY
+                )
             }
         }
 
@@ -254,10 +303,10 @@ class WilyPlaneBody(services: MegaServices) : MegaGameEntity(services), IBodyEnt
 
     private fun placeBox(fixture: Fixture, minX: Int, maxX: Int, minY: Int, maxY: Int) {
         (fixture.rawShape as GameRectangle).set(
-            current.x + minX * PX,
-            current.y + minY * PX,
-            (maxX - minX) * PX,
-            (maxY - minY) * PX
+            x = current.x + minX * PX,
+            y = current.y + minY * PX,
+            width = (maxX - minX) * PX,
+            height = (maxY - minY) * PX
         )
     }
 

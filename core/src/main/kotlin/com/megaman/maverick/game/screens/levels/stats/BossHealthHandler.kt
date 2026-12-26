@@ -82,14 +82,17 @@ class BossHealthHandler(private val game: MegamanMaverickGame) : IDrawable<Batch
         fillPhase = entity.healthBarRegionsByGroup[0].size
 
         bar = BossBitsBar(
-            game.assets,
-            entity.healthBarRegionsByGroup,
-            (ConstVals.VIEW_WIDTH - (ConstVals.HEALTH_BAR_X + ConstVals.STAT_BIT_WIDTH)) * ConstVals.PPM,
-            ConstVals.STATS_BAR_Y * ConstVals.PPM,
-            { if (timer?.isFinished() != false) entity.healthBarRegions else entity.healthBarRegionsByGroup[0] },
-            { if (timer?.isFinished() != false) entity.healthPhase else fillPhase },
-            { health },
-            { entity.getMaxHealth() }
+            assMan = game.assets,
+            regionsByGroup = entity.healthBarRegionsByGroup,
+            x = (ConstVals.VIEW_WIDTH - (ConstVals.HEALTH_BAR_X + ConstVals.STAT_BIT_WIDTH)) * ConstVals.PPM,
+            y = ConstVals.STATS_BAR_Y * ConstVals.PPM,
+            regionsSupplier = {
+                if (timer?.isFinished() != false) entity.healthBarRegions
+                else entity.healthBarRegionsByGroup[0]
+            },
+            phaseSupplier = { if (timer?.isFinished() != false) entity.healthPhase else fillPhase },
+            countSupplier = { health },
+            maxSupplier = { entity.getMaxHealth() }
         )
         bar!!.init()
 

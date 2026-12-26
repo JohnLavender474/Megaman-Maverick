@@ -40,7 +40,10 @@ private fun WilyFinalBossRig.standMegamanAt(x: Float) {
     val body = players[0].body
     body.setX(x * T - body.getWidth() / 2f)
     body.setY(T)
-    body.setBodySense(BodySense.FEET_ON_GROUND, true)
+    body.setBodySense(
+        bodySense = BodySense.FEET_ON_GROUND,
+        value = true
+    )
 }
 
 /**
@@ -55,7 +58,10 @@ private fun WilyFinalBossRig.trackOrbs(
     for (i in 0 until spawnLog.size) {
         val entity = spawnLog[i]
         if (entity is WilyCapsuleOrb && tracked.none { it.orb === entity })
-            tracked.add(TrackedOrb(entity, tickIndex))
+            tracked.add(TrackedOrb(
+                orb = entity,
+                spawnTick = tickIndex
+            ))
     }
     for (orbTrack in tracked) {
         val orb = orbTrack.orb
@@ -110,7 +116,10 @@ class WilyFinalBossPhase2OrbsTest : DescribeSpec({
                 rig.standMegamanAt(8f)
                 val tracked = ArrayList<TrackedOrb>()
                 val runSeconds = 90f
-                rig.trackOrbs(tracked, runSeconds)
+                rig.trackOrbs(
+                    tracked = tracked,
+                    maxSeconds = runSeconds
+                )
                 val endTick = rig.tickIndex
                 val pauseTicks = ticksOf(Phase2ConstVals.ORB_PAUSE_DURATION)
                 val launchSpeed = if (hardMode) Phase2ConstVals.CAPSULE_ORB_LAUNCH_SPEED_HARD
@@ -197,14 +206,20 @@ class WilyFinalBossPhase2OrbsTest : DescribeSpec({
             rig.landPlayers()
             rig.standMegamanAt(8f)
             val tracked = ArrayList<TrackedOrb>()
-            rig.trackOrbs(tracked, 60f) {
+            rig.trackOrbs(
+                tracked = tracked,
+                maxSeconds = 60f
+            ) {
                 volleys(tracked).any { volley -> volley.all { it.stage == OrbStage.PAUSED } }
             } shouldBe true
             rig.boss.frozen = true
             rig.boss.frozen shouldBe true
             val volley = volleys(tracked).first { volley -> volley.all { it.stage == OrbStage.PAUSED } }
             // The freeze lasts about the pause, so a pause on the capsule's clock would not end in this window
-            rig.trackOrbs(tracked, Phase2ConstVals.ORB_PAUSE_DURATION + 0.1f) {
+            rig.trackOrbs(
+                tracked = tracked,
+                maxSeconds = Phase2ConstVals.ORB_PAUSE_DURATION + 0.1f
+            ) {
                 volley.all { it.stage == OrbStage.LAUNCHED }
             } shouldBe true
         }
@@ -216,16 +231,25 @@ class WilyFinalBossPhase2OrbsTest : DescribeSpec({
                 rig.landPlayers()
                 rig.standMegamanAt(8f)
                 val tracked = ArrayList<TrackedOrb>()
-                rig.trackOrbs(tracked, 60f) {
+                rig.trackOrbs(
+                    tracked = tracked,
+                    maxSeconds = 60f
+                ) {
                     volleys(tracked).any { volley -> volley.all { it.stage == stage } }
                 } shouldBe true
                 val volley = volleys(tracked).first { volley -> volley.all { it.stage == stage } }
                 rig.killPhase()
-                rig.trackOrbs(tracked, 0.1f)
+                rig.trackOrbs(
+                    tracked = tracked,
+                    maxSeconds = 0.1f
+                )
                 for (orbTrack in volley) withClue("orb of tick ${orbTrack.spawnTick}") {
                     orbTrack.stage shouldBe OrbStage.POPPED
                 }
-                rig.trackOrbs(tracked, 1f)
+                rig.trackOrbs(
+                    tracked = tracked,
+                    maxSeconds = 1f
+                )
                 for (orbTrack in volley) orbTrack.orb.existenceState.liveNow shouldBe false
             }
         }

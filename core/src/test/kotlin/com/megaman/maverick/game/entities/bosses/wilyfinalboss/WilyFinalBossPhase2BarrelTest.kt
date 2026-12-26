@@ -68,17 +68,29 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
     /** One buster shot at the middle of [barrel], after its hit pause: it must touch one of the barrel's shields. */
     fun shoot(barrel: WilyCapsuleBarrel) {
         val bullet = rig.bulletAt(point(barrel))
-        val shield = fixturesOf(barrel, FixtureType.SHIELD).firstOrNull {
-            it.getShape().overlaps(bulletFixture(bullet, FixtureType.PROJECTILE).getShape())
+        val shield = fixturesOf(
+            entity = barrel,
+            type = FixtureType.SHIELD
+        ).firstOrNull {
+            it.getShape().overlaps(bulletFixture(
+                bullet = bullet,
+                type = FixtureType.PROJECTILE
+            ).getShape())
         }
         withClue("the shot touches a shield of the barrel") { (shield != null) shouldBe true }
         barrel.endHitPause()
-        rig.hitWith(bullet, shield!!)
+        rig.hitWith(
+            bullet = bullet,
+            fixture = shield!!
+        )
     }
 
     /** Tells the barrel that [shot] touches one of its shields, without the shot's own bounce. */
     fun hit(barrel: WilyCapsuleBarrel, shot: IProjectileEntity) =
-        fixturesOf(barrel, FixtureType.SHIELD).first().receiver(Receivers.HIT_BY_PROJECTILE)!!.invoke(shot)
+        fixturesOf(
+            entity = barrel,
+            type = FixtureType.SHIELD
+        ).first().receiver(Receivers.HIT_BY_PROJECTILE)!!.invoke(shot)
 
     fun breakBarrel(barrel: WilyCapsuleBarrel) {
         while (!barrel.broken) shoot(barrel)
@@ -101,10 +113,21 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
             val barrel = barrel(right = false)
             val bossHealth = rig.boss.getCurrentHealth()
             val bullet = rig.bulletAt(LEFT_BARREL_POINT)
-            withClue("no damageable shape") { rig.touched(bullet, FixtureType.DAMAGEABLE).shouldBeEmpty() }
-            val shields = rig.touched(bullet, FixtureType.SHIELD)
+            withClue("no damageable shape") {
+                rig.touched(
+                    bullet = bullet,
+                    type = FixtureType.DAMAGEABLE
+                ).shouldBeEmpty()
+            }
+            val shields = rig.touched(
+                bullet = bullet,
+                type = FixtureType.SHIELD
+            )
             withClue("a barrel shield") { shields.shouldNotBeEmpty() }
-            rig.hitWith(bullet, shields.first())
+            rig.hitWith(
+                bullet = bullet,
+                fixture = shields.first()
+            )
             withClue("the shot bounces back") {
                 bullet.existenceState shouldBe EntityExistenceState.LIVE
                 bullet.body.physics.velocity.x shouldBeLessThan 0f
@@ -116,16 +139,25 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
         it("loses health once to a shot that touches several of its shields, and to none in the hit pause") {
             startPhase2()
             val barrel = barrel(right = false)
-            val shields = fixturesOf(barrel, FixtureType.SHIELD)
+            val shields = fixturesOf(
+                entity = barrel,
+                type = FixtureType.SHIELD
+            )
             shields.size shouldBeGreaterThan 1
             val bullet = rig.bulletAt(LEFT_BARREL_POINT)
             shields.forEach { it.receiver(Receivers.HIT_BY_PROJECTILE)!!.invoke(bullet) }
             barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH - SHOT_COST
             rig.ticks(WilyCapsuleBarrel.HIT_PAUSE_DURATION - 0.1f)
-            hit(barrel, bullet)
+            hit(
+                barrel = barrel,
+                shot = bullet
+            )
             barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH - SHOT_COST
             rig.ticks(0.2f)
-            hit(barrel, bullet)
+            hit(
+                barrel = barrel,
+                shot = bullet
+            )
             barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH - 2 * SHOT_COST
         }
 
@@ -146,7 +178,10 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
             for ((shot, cost) in costs) {
                 val before = barrel.health
                 barrel.endHitPause()
-                hit(barrel, shot)
+                hit(
+                    barrel = barrel,
+                    shot = shot
+                )
                 before - barrel.health shouldBe cost
             }
         }
@@ -163,7 +198,10 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
                 barrel.broken shouldBe true
                 rig.boss.getCurrentHealth() shouldBe bossHealth
                 withClue("the stub stays") { barrel.existenceState.liveNow shouldBe true }
-                fixturesOf(barrel, FixtureType.SHIELD).shouldBeEmpty()
+                fixturesOf(
+                    entity = barrel,
+                    type = FixtureType.SHIELD
+                ).shouldBeEmpty()
             }
         }
 
@@ -171,14 +209,23 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
             startPhase2()
             val barrel = barrel(right = false)
             withClue("the whole barrel blocks the row") {
-                rig.touched(rig.bulletAt(LEFT_BARREL_POINT), FixtureType.SHIELD).shouldNotBeEmpty()
+                rig.touched(
+                    bullet = rig.bulletAt(LEFT_BARREL_POINT),
+                    type = FixtureType.SHIELD
+                ).shouldNotBeEmpty()
             }
             breakBarrel(barrel)
             for (x in LANE_FROM_X..LANE_TO_X step 2) withClue("broken barrel, x $x") {
-                rig.touched(rig.bulletAt(x to LANE_Y), FixtureType.SHIELD).shouldBeEmpty()
+                rig.touched(
+                    bullet = rig.bulletAt(x to LANE_Y),
+                    type = FixtureType.SHIELD
+                ).shouldBeEmpty()
             }
             val bullet = rig.bulletAt(LANE_TO_X to LANE_Y)
-            val damageables = rig.touched(bullet, FixtureType.DAMAGEABLE)
+            val damageables = rig.touched(
+                bullet = bullet,
+                type = FixtureType.DAMAGEABLE
+            )
             withClue("the shot reaches the enclosure") { damageables.shouldNotBeEmpty() }
             withClue("the boss can take damage") {
                 rig.ticksUntil(2f) { rig.boss.canBeDamagedBy(bullet) } shouldBe true
@@ -186,9 +233,15 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
             val before = rig.boss.getCurrentHealth()
             bullet.body.setCenter(rig.framePoint(LANE_TO_X to LANE_Y))
             DamageRule { _, _ -> false }.onBegin(
-                bulletFixture(bullet, FixtureType.DAMAGER),
-                rig.touched(bullet, FixtureType.DAMAGEABLE).first(),
-                STEP
+                a = bulletFixture(
+                    bullet = bullet,
+                    type = FixtureType.DAMAGER
+                ),
+                b = rig.touched(
+                    bullet = bullet,
+                    type = FixtureType.DAMAGEABLE
+                ).first(),
+                delta = STEP
             )
             rig.boss.getCurrentHealth() shouldBeLessThan before
         }
@@ -306,7 +359,10 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
             for (barrel in barrels) withClue("right=${barrel.isRightBarrel}") {
                 barrel.broken shouldBe false
                 barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH
-                fixturesOf(barrel, FixtureType.SHIELD).shouldNotBeEmpty()
+                fixturesOf(
+                    entity = barrel,
+                    type = FixtureType.SHIELD
+                ).shouldNotBeEmpty()
             }
         }
 
@@ -322,10 +378,16 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
                     rig.players[0].body.setCenter(barrel.body.getCenter(Vector2()))
                     !barrel.broken
                 } shouldBe false
-                rig.players[0].body.setCenter(1.5f * T, 1.75f * T)
+                rig.players[0].body.setCenter(
+                    x = 1.5f * T,
+                    y = 1.75f * T
+                )
                 rig.ticksUntil(30f) { !barrel.broken } shouldBe true
                 barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH
-                fixturesOf(barrel, FixtureType.SHIELD).shouldNotBeEmpty()
+                fixturesOf(
+                    entity = barrel,
+                    type = FixtureType.SHIELD
+                ).shouldNotBeEmpty()
             }
         }
 

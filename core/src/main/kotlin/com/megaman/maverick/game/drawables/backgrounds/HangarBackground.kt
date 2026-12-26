@@ -27,21 +27,33 @@ import kotlin.math.roundToInt
  * pixels change, because every sprite and tile is drawn after the backgrounds.
  */
 class HangarBackground(game: MegamanMaverickGame, o: RectangleMapObject) : Background(
-    game,
-    o.name,
+    game = game,
+    key = o.name,
     startX = o.rectangle.x - o.rectangle.width,
     startY = o.rectangle.y - o.rectangle.height,
-    model = quadrant(sheet(game), 0),
+    model = quadrant(
+        sheet = sheet(game),
+        level = 0
+    ),
     modelWidth = o.rectangle.width,
     modelHeight = o.rectangle.height,
     rows = 3,
     columns = 3,
-    priority = DrawingPriority(DrawingSection.BACKGROUND, 3),
+    priority = DrawingPriority(
+        section = DrawingSection.BACKGROUND,
+        value = 3
+    ),
     parallaxX = o.properties.get("${ConstKeys.PARALLAX}_${ConstKeys.X}", 1f, Float::class.javaObjectType),
     parallaxY = o.properties.get("${ConstKeys.PARALLAX}_${ConstKeys.Y}", 1f, Float::class.javaObjectType),
     initPos = Vector2(
-        o.rectangle.getCenter().x + offset(o, ConstKeys.OFFSET_X),
-        o.rectangle.getCenter().y + offset(o, ConstKeys.OFFSET_Y)
+        o.rectangle.getCenter().x + offset(
+            o = o,
+            key = ConstKeys.OFFSET_X
+        ),
+        o.rectangle.getCenter().y + offset(
+            o = o,
+            key = ConstKeys.OFFSET_Y
+        )
     )
 ) {
 
@@ -71,11 +83,19 @@ class HangarBackground(game: MegamanMaverickGame, o: RectangleMapObject) : Backg
     private val lights = HangarLights()
 
     init {
-        for (level in 1..HangarLights.LEVELS) lit.add(quadrant(sheet(game), level))
+        for (level in 1..HangarLights.LEVELS) lit.add(quadrant(
+            sheet = sheet(game),
+            level = level
+        ))
     }
 
     private val addLight = LightConsumer { keys, center, radius, radiance ->
-        if (keys.contains(lightKey)) lights.add(center.x, center.y, radius.toFloat(), radiance.toInt())
+        if (keys.contains(lightKey)) lights.add(
+            x = center.x,
+            y = center.y,
+            radius = radius.toFloat(),
+            cap = radiance.toInt()
+        )
     }
 
     override fun update(delta: Float) {
@@ -116,16 +136,31 @@ class HangarBackground(game: MegamanMaverickGame, o: RectangleMapObject) : Backg
             val px = ConstVals.GAME_PX_PER_NES_PX.toFloat()
             val centerX = ((lights.x(i) + offsetX - left) / px).roundToInt()
             val centerY = ((top - lights.y(i) - offsetY) / px).roundToInt()
-            drawBand(drawer, lit[level - 1], level, centerX, centerY, lights.radius(i) / px)
+            drawBand(
+                drawer = drawer,
+                art = lit[level - 1],
+                level = level,
+                centerX = centerX,
+                centerY = centerY,
+                radius = lights.radius(i) / px
+            )
         }
     }
 
     /** Draws the rows of [art] inside one band; [centerX] and [centerY] are art px from the top left of the copy. */
     private fun drawBand(drawer: Batch, art: TextureRegion, level: Int, centerX: Int, centerY: Int, radius: Float) {
         val px = ConstVals.GAME_PX_PER_NES_PX.toFloat()
-        val reach = lights.bandRadius(radius, level).toInt()
+        val reach = lights.bandRadius(
+            radius = radius,
+            level = level
+        ).toInt()
         for (row in max(0, centerY - reach)..min(ART_HEIGHT - 1, centerY + reach)) {
-            val half = lights.halfWidth(radius, level, row - centerY, row)
+            val half = lights.halfWidth(
+                radius = radius,
+                level = level,
+                dy = row - centerY,
+                row = row
+            )
             val x0 = max(0, centerX - half)
             val x1 = min(ART_WIDTH, centerX + half)
             if (x1 <= x0) continue

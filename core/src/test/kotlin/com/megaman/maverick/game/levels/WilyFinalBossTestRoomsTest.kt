@@ -47,11 +47,17 @@ class WilyFinalBossTestRoomsTest : DescribeSpec({
     val stage = TmxMap(MaverickLevels.WILY_STAGE_3.tmxMapSource)
     val test = TmxMap(MaverickLevels.REFACTOR_TEST_077.tmxMapSource)
     val stageRoom = stage.room("wily_room")
-    val stageBoss = stage.ref(stageRoom, "object")!!
+    val stageBoss = stage.ref(
+        owner = stageRoom,
+        property = "object"
+    )!!
 
     for (phase in 2..3) describe("the phase $phase test room of REFACTOR_TEST_077") {
         val room = test.room("wily_phase${phase}_boss")
-        val boss = test.ref(room, "object")!!
+        val boss = test.ref(
+            owner = room,
+            property = "object"
+        )!!
 
         it("is a boss room whose boss is the final boss with $phase as its start phase") {
             room.property("event")!!.getAttribute("value") shouldBe "boss"
@@ -65,9 +71,15 @@ class WilyFinalBossTestRoomsTest : DescribeSpec({
             val dy = room.y - stageRoom.y
             stageBoss.properties.filter { it.getAttribute("type", null) == "object" }.forEach { property ->
                 val name = property.getAttribute("name")
-                val stageChild = stage.ref(stageBoss, name) ?: return@forEach
+                val stageChild = stage.ref(
+                    owner = stageBoss,
+                    property = name
+                ) ?: return@forEach
                 withClue(name) {
-                    val child = test.ref(boss, name)
+                    val child = test.ref(
+                        owner = boss,
+                        property = name
+                    )
                     child shouldNotBe null
                     child!!.name shouldBe if (stageChild === stageRoom) room.name else stageChild.name
                     child.x shouldBe stageChild.x + dx

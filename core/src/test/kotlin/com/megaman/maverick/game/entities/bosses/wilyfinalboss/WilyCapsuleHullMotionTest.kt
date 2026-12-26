@@ -164,7 +164,10 @@ class WilyCapsuleHullMotionTest : DescribeSpec({
             val goal = Vector2(T, -2f * T)
             var last = motion.center()
             repeat(30) {
-                motion.step(bobOn = false, pullGoal = goal)
+                motion.step(
+                    bobOn = false,
+                    pullGoal = goal
+                )
                 val now = motion.center()
                 withClue("step $it") {
                     now.dst(last) shouldBeLessThanOrEqual WilyCapsuleHullMotion.PULL_SPEED * STEP + 0.01f

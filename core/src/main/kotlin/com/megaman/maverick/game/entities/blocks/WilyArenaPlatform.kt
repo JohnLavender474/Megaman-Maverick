@@ -77,7 +77,10 @@ class WilyArenaPlatform(services: MegaServices) : Block(services), ISpritesEntit
     private fun defineSpritesComponent(): SpritesComponent {
         val sprite = GameSprite(
             textureRegion = regions[REGION],
-            priority = DrawingPriority(DrawingSection.PLAYGROUND, DRAW_PRIORITY_VALUE)
+            priority = DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = DRAW_PRIORITY_VALUE
+            )
         )
         sprite.setSize(FRAME_WIDTH * ConstVals.GAME_PX_PER_NES_PX, FRAME_HEIGHT * ConstVals.GAME_PX_PER_NES_PX)
         val component = SpritesComponent(sprite)

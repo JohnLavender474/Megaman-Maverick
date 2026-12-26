@@ -156,14 +156,47 @@ class WilyMechFistRubble(services: MegaServices) : MegaGameEntity(services), ISp
     private fun defineSpritesComponent(): SpritesComponent {
         val builder = SpritesComponentBuilder()
         for (i in 0 until WilyMechFistImpact.COLLARS) builder
-            .sprite(COLLAR_KEYS[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 0)))
-            .preProcess { _, sprite -> placeCollar(i, sprite) }
+            .sprite(
+                key = COLLAR_KEYS[i],
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.PLAYGROUND,
+                    value = 0
+                ))
+            )
+            .preProcess { _, sprite ->
+                placeCollar(
+                    index = i,
+                    sprite = sprite
+                )
+            }
         for (i in 0 until WilyMechFistImpact.CHUNKS) builder
-            .sprite(CHUNK_KEYS[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 0)))
-            .preProcess { _, sprite -> placeChunk(i, sprite) }
+            .sprite(
+                key = CHUNK_KEYS[i],
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.PLAYGROUND,
+                    value = 0
+                ))
+            )
+            .preProcess { _, sprite ->
+                placeChunk(
+                    index = i,
+                    sprite = sprite
+                )
+            }
         for (i in 0 until WilyMechFistImpact.PUFFS) builder
-            .sprite(PUFF_KEYS[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 0)))
-            .preProcess { _, sprite -> placePuff(i, sprite) }
+            .sprite(
+                key = PUFF_KEYS[i],
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.PLAYGROUND,
+                    value = 0
+                ))
+            )
+            .preProcess { _, sprite ->
+                placePuff(
+                    index = i,
+                    sprite = sprite
+                )
+            }
         return builder.build()
     }
 

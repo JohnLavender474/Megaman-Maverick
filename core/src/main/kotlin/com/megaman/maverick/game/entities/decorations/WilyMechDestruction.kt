@@ -207,37 +207,89 @@ class WilyMechDestruction(services: MegaServices) : MegaGameEntity(services), IS
     private fun defineSpritesComponent(): SpritesComponent {
         val builder = SpritesComponentBuilder()
         WilyMechBreakupPart.entries.forEach { part ->
-            builder.sprite(part.name, partSprite(part))
-            builder.preProcess { _, sprite -> placeSplit(sprite, part) }
+            builder.sprite(
+                key = part.name,
+                sprite = partSprite(part)
+            )
+            builder.preProcess { _, sprite ->
+                placeSplit(
+                    sprite = sprite,
+                    part = part
+                )
+            }
         }
         for (i in 0 until WilyMechBreakup.PIECES.size) {
-            builder.sprite(PIECE_KEYS[i], partSprite(WilyMechBreakup.PIECES[i].part))
-            builder.preProcess { _, sprite -> placePiece(sprite, i) }
+            builder.sprite(
+                key = PIECE_KEYS[i],
+                sprite = partSprite(WilyMechBreakup.PIECES[i].part)
+            )
+            builder.preProcess { _, sprite ->
+                placePiece(
+                    sprite = sprite,
+                    index = i
+                )
+            }
         }
         for (i in 0 until FLAME_KEYS.size) {
             builder.sprite(
-                FLAME_KEYS[i],
-                GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.SPIKE_DRAW_VALUE))
+                key = FLAME_KEYS[i],
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.BACKGROUND,
+                    value = WilyMechPose.SPIKE_DRAW_VALUE
+                ))
             )
-            builder.preProcess { _, sprite -> placeReactorFlame(sprite, i) }
+            builder.preProcess { _, sprite ->
+                placeReactorFlame(
+                    sprite = sprite,
+                    index = i
+                )
+            }
         }
         for (i in 0 until PUFF_KEYS.size) {
-            builder.sprite(PUFF_KEYS[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, PUFF_DRAW_VALUE)))
-            builder.preProcess { _, sprite -> placePuff(sprite, i) }
+            builder.sprite(
+                key = PUFF_KEYS[i],
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.PLAYGROUND,
+                    value = PUFF_DRAW_VALUE
+                ))
+            )
+            builder.preProcess { _, sprite ->
+                placePuff(
+                    sprite = sprite,
+                    index = i
+                )
+            }
         }
         for (i in 0 until RUPTURE_KEYS.size) {
-            builder.sprite(RUPTURE_KEYS[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, RUPTURE_DRAW_VALUE)))
-            builder.preProcess { _, sprite -> placeRupture(sprite, i) }
+            builder.sprite(
+                key = RUPTURE_KEYS[i],
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.PLAYGROUND,
+                    value = RUPTURE_DRAW_VALUE
+                ))
+            )
+            builder.preProcess { _, sprite ->
+                placeRupture(
+                    sprite = sprite,
+                    index = i
+                )
+            }
         }
-        builder.sprite(NOVA_KEY, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, NOVA_DRAW_VALUE)))
+        builder.sprite(
+            key = NOVA_KEY,
+            sprite = GameSprite(DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = NOVA_DRAW_VALUE
+            ))
+        )
         builder.preProcess { _, sprite -> placeNova(sprite) }
         return builder.build()
     }
 
     private fun partSprite(part: WilyMechBreakupPart) = GameSprite(
         DrawingPriority(
-            DrawingSection.BACKGROUND,
-            when (part) {
+            section = DrawingSection.BACKGROUND,
+            value = when (part) {
                 WilyMechBreakupPart.BODY -> WilyMechPose.BODY_DRAW_VALUE
                 WilyMechBreakupPart.PLATE -> WilyMechPose.JAW_PLATE_DRAW_VALUE
                 WilyMechBreakupPart.HEAD -> WilyMechPose.HEAD_DRAW_VALUE
@@ -271,8 +323,14 @@ class WilyMechDestruction(services: MegaServices) : MegaGameEntity(services), IS
         val frame = part.splitFrame(timeOf(part))
         sprite.hidden = frame < 0
         if (sprite.hidden) return
-        setPlateLayer(sprite, part)
-        val cell = cellOf(part, GameObjectPools.fetch(Vector2::class))
+        setPlateLayer(
+            sprite = sprite,
+            part = part
+        )
+        val cell = cellOf(
+            part = part,
+            out = GameObjectPools.fetch(Vector2::class)
+        )
         place(
             sprite = sprite,
             region = splitFramesOf(part)[frame],
@@ -289,7 +347,10 @@ class WilyMechDestruction(services: MegaServices) : MegaGameEntity(services), IS
             isGrounded = grounded,
             out = GameObjectPools.fetch(Vector2::class)
         )
-        return cellOf(piece.part, out).add(piece.x + offset.x, piece.y + offset.y)
+        return cellOf(
+            part = piece.part,
+            out = out
+        ).add(piece.x + offset.x, piece.y + offset.y)
     }
 
     private fun placePiece(sprite: GameSprite, index: Int) {
@@ -300,7 +361,10 @@ class WilyMechDestruction(services: MegaServices) : MegaGameEntity(services), IS
             age = age
         )
         if (sprite.hidden) return
-        setPlateLayer(sprite, piece.part)
+        setPlateLayer(
+            sprite = sprite,
+            part = piece.part
+        )
         val topLeft = pieceTopLeft(
             piece = piece,
             age = age,
@@ -340,7 +404,10 @@ class WilyMechDestruction(services: MegaServices) : MegaGameEntity(services), IS
         if (sprite.hidden) return
         placeCentered(
             sprite = sprite,
-            region = flameFrames[WilyShipBreakup.flameFrame(time, index)],
+            region = flameFrames[WilyShipBreakup.flameFrame(
+                time = time,
+                index = index
+            )],
             x = WilyMechBreakup.REACTOR_FLAMES[first + 1],
             y = WilyMechBreakup.REACTOR_FLAMES[first + 2]
         )

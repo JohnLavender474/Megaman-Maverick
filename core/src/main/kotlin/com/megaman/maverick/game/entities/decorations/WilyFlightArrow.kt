@@ -80,11 +80,31 @@ class WilyFlightArrow(services: MegaServices) : MegaGameEntity(services), ISprit
                 )
                 frames.put(key, out)
             }
-            load("tail", PIECE_ART_WIDTH, PIECE_ART_HEIGHT)
-            load("shaft", PIECE_ART_WIDTH, PIECE_ART_HEIGHT)
-            load("head", PIECE_ART_WIDTH, PIECE_ART_HEIGHT)
-            load("stop", STOP_ART_SIZE, STOP_ART_SIZE)
-            load("swoop", SWOOP_ART_SIZE, SWOOP_ART_SIZE)
+            load(
+                key = "tail",
+                width = PIECE_ART_WIDTH,
+                height = PIECE_ART_HEIGHT
+            )
+            load(
+                key = "shaft",
+                width = PIECE_ART_WIDTH,
+                height = PIECE_ART_HEIGHT
+            )
+            load(
+                key = "head",
+                width = PIECE_ART_WIDTH,
+                height = PIECE_ART_HEIGHT
+            )
+            load(
+                key = "stop",
+                width = STOP_ART_SIZE,
+                height = STOP_ART_SIZE
+            )
+            load(
+                key = "swoop",
+                width = SWOOP_ART_SIZE,
+                height = SWOOP_ART_SIZE
+            )
         }
         super.init()
         addComponent(UpdatablesComponent({ delta -> time = (time + delta) % (FRAMES * FRAME_DUR) }))
@@ -127,13 +147,24 @@ class WilyFlightArrow(services: MegaServices) : MegaGameEntity(services), ISprit
         val preProcessFuncs = OrderedMap<Any, UpdateFunction<GameSprite>>()
 
         for (i in 0 until MAX_PIECES) {
-            val sprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, PIECE_PRIORITY))
+            val sprite = GameSprite(DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = PIECE_PRIORITY
+            ))
             sprite.setSize(PIECE_WIDTH.toFloat(), (PIECE_ART_HEIGHT * ART_PX).toFloat())
             sprites.put(i, sprite)
-            preProcessFuncs.put(i) { _, _ -> placePiece(sprite, i) }
+            preProcessFuncs.put(i) { _, _ ->
+                placePiece(
+                    sprite = sprite,
+                    index = i
+                )
+            }
         }
 
-        val stopSprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, MARKER_PRIORITY))
+        val stopSprite = GameSprite(DrawingPriority(
+            section = DrawingSection.PLAYGROUND,
+            value = MARKER_PRIORITY
+        ))
         stopSprite.setSize((STOP_ART_SIZE * ART_PX).toFloat())
         sprites.put("stop", stopSprite)
         preProcessFuncs.put("stop") { _, _ ->
@@ -144,7 +175,10 @@ class WilyFlightArrow(services: MegaServices) : MegaGameEntity(services), ISprit
             }
         }
 
-        val swoopSprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, MARKER_PRIORITY))
+        val swoopSprite = GameSprite(DrawingPriority(
+            section = DrawingSection.PLAYGROUND,
+            value = MARKER_PRIORITY
+        ))
         swoopSprite.setSize((SWOOP_ART_SIZE * ART_PX).toFloat())
         sprites.put("swoop", swoopSprite)
         preProcessFuncs.put("swoop") { _, _ ->
@@ -155,7 +189,10 @@ class WilyFlightArrow(services: MegaServices) : MegaGameEntity(services), ISprit
             }
         }
 
-        return SpritesComponent(sprites = sprites, preProcessFuncs = preProcessFuncs)
+        return SpritesComponent(
+            sprites = sprites,
+            preProcessFuncs = preProcessFuncs
+        )
     }
 
     private fun placePiece(sprite: GameSprite, index: Int) {

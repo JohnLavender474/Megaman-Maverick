@@ -5,7 +5,10 @@ import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstKeys
 
 /** True for the wooden shield that Mega Man holds with the Axe Swinger, and for no other shield. */
-fun IFixture.isAxeShield() = getType() == FixtureType.SHIELD && isProperty(ConstKeys.AXE, true)
+fun IFixture.isAxeShield() = getType() == FixtureType.SHIELD && isProperty(
+    key = ConstKeys.AXE,
+    value = true
+)
 
 /**
  * True while this projectile touches the raised wooden shield of [holder]. The contacts of one step come in no order that

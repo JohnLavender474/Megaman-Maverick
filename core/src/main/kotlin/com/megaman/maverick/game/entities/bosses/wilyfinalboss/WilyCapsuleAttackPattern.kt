@@ -62,7 +62,10 @@ class WilyCapsuleAttackPattern {
                 card
             }
 
-            WilyCapsuleSlot.BODY -> dealBody(random, fits)
+            WilyCapsuleSlot.BODY -> dealBody(
+                random = random,
+                fits = fits
+            )
             WilyCapsuleSlot.CLOSE -> stage.closingCard
         }
     }
@@ -75,7 +78,10 @@ class WilyCapsuleAttackPattern {
         if (finished != WilyCapsuleCard.LUNGE && finished != WilyCapsuleCard.PIN) return false
         if (nextSlot() != WilyCapsuleSlot.BODY) return false
         val chance = stage.chainChance(hardMode)
-        return chance > 0f && random.nextFloat(0f, 1f) < chance
+        return chance > 0f && random.nextFloat(
+            min = 0f,
+            max = 1f
+        ) < chance
     }
 
     private fun dealBody(random: GameRandom, fits: (WilyCapsuleCard) -> Boolean): WilyCapsuleCard {
@@ -89,7 +95,10 @@ class WilyCapsuleAttackPattern {
 
         var total = 0f
         for (i in 0 until candidates.size) total += bodyWeights[candidates[i].ordinal]
-        var roll = random.nextFloat(0f, total)
+        var roll = random.nextFloat(
+            min = 0f,
+            max = total
+        )
         var card = candidates.peek()
         for (i in 0 until candidates.size) {
             roll -= bodyWeights[candidates[i].ordinal]

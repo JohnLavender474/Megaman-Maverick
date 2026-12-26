@@ -21,7 +21,10 @@ private fun WilyFinalBossRig.standMegaman(x: Float, feetY: Float) {
     val body = players[0].body
     body.setX(x * T - body.getWidth() / 2f)
     body.setY(feetY * T)
-    body.setBodySense(BodySense.FEET_ON_GROUND, true)
+    body.setBodySense(
+        bodySense = BodySense.FEET_ON_GROUND,
+        value = true
+    )
 }
 
 /**
@@ -61,7 +64,10 @@ private const val SWEPT_DISTANCE = 1f
  * until it is idle again. The lash frames are the frames after the stick in which the claw still moves out.
  */
 private fun recordLash(rig: WilyFinalBossRig): LashRecord {
-    rig.standMegaman(x = LASH_MEGAMAN_X, feetY = 1f)
+    rig.standMegaman(
+        x = LASH_MEGAMAN_X,
+        feetY = 1f
+    )
     var claw: WilyCapsuleTentacle? = null
     rig.ticksUntil(120f) {
         claw = rig.claws().firstOrNull { it.stuckInFloor }
@@ -177,7 +183,10 @@ class WilyFinalBossPhase2WhipTest : DescribeSpec({
             rig = WilyFinalBossRig()
             rig.toPhase2()
             rig.landPlayers()
-            rig.standMegaman(x = 3f, feetY = 1f)
+            rig.standMegaman(
+                x = 3f,
+                feetY = 1f
+            )
             var claw: WilyCapsuleTentacle? = null
             rig.ticksUntil(120f) {
                 claw = rig.claws().firstOrNull { it.stuckInFloor }

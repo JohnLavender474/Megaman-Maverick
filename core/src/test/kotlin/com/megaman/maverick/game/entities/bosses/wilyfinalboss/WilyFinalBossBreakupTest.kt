@@ -25,17 +25,17 @@ private const val PX = ConstVals.GAME_PX_PER_NES_PX
 private data class PixelBox(val x: Int, val y: Int, val width: Int, val height: Int)
 
 private fun GameRectangle.toBox() = PixelBox(
-    Math.round(getX()),
-    Math.round(getY()),
-    Math.round(getWidth()),
-    Math.round(getHeight())
+    x = Math.round(getX()),
+    y = Math.round(getY()),
+    width = Math.round(getWidth()),
+    height = Math.round(getHeight())
 )
 
 private fun WilyShipBreakupBox.toBox(centerX: Float, centerY: Float) = PixelBox(
-    Math.round(centerX + minX * PX),
-    Math.round(centerY + minY * PX),
-    Math.round((maxX - minX) * PX),
-    Math.round((maxY - minY) * PX)
+    x = Math.round(centerX + minX * PX),
+    y = Math.round(centerY + minY * PX),
+    width = Math.round((maxX - minX) * PX),
+    height = Math.round((maxY - minY) * PX)
 )
 
 /** One tick of a recorded break-up: the hull key, the live debris parts and whether the wreck is live. */
@@ -90,17 +90,33 @@ class WilyFinalBossBreakupTest : DescribeSpec({
 
     /** The table boxes of [boxes] around the center that puts the first (hull) box on the active one. */
     fun shouldMatch(body: Body, boxes: List<WilyShipBreakupBox>, label: String) {
-        val damagers = activeBoxes(body, FixtureType.DAMAGER)
-        val shields = activeBoxes(body, FixtureType.SHIELD)
+        val damagers = activeBoxes(
+            body = body,
+            type = FixtureType.DAMAGER
+        )
+        val shields = activeBoxes(
+            body = body,
+            type = FixtureType.SHIELD
+        )
         val hull = boxes.first()
         val activeHull = damagers.single { it.width == Math.round((hull.maxX - hull.minX) * PX) }
         val centerX = activeHull.x - hull.minX * PX
         val centerY = activeHull.y - hull.minY * PX
         withClue("$label damagers") {
-            damagers shouldContainExactlyInAnyOrder boxes.map { it.toBox(centerX, centerY) }
+            damagers shouldContainExactlyInAnyOrder boxes.map {
+                it.toBox(
+                    centerX = centerX,
+                    centerY = centerY
+                )
+            }
         }
         withClue("$label shields") {
-            shields shouldContainExactlyInAnyOrder boxes.filter { it.hasShield }.map { it.toBox(centerX, centerY) }
+            shields shouldContainExactlyInAnyOrder boxes.filter { it.hasShield }.map {
+                it.toBox(
+                    centerX = centerX,
+                    centerY = centerY
+                )
+            }
         }
         withClue("$label hull box center x is the body center x") {
             centerX shouldBe (body.getCenter(Vector2()).x plusOrMinus PX)
@@ -141,20 +157,34 @@ class WilyFinalBossBreakupTest : DescribeSpec({
             startBreakup()
             for (stage in 0..WilyShipBreakup.LAST_STAGE) {
                 untilStage(stage)
-                shouldMatch(rig.boss.body, WilyShipBreakup.STAGE_BOXES[stage].toList(), "stage $stage")
+                shouldMatch(
+                    body = rig.boss.body,
+                    boxes = WilyShipBreakup.STAGE_BOXES[stage].toList(),
+                    label = "stage $stage"
+                )
             }
         }
 
         it("keeps the stage 4 boxes in the fly-up and has none in the pause") {
             startBreakup()
             rig.ticks(3.1f)
-            shouldMatch(rig.boss.body, WilyShipBreakup.STAGE_BOXES[4].toList(), "fly-up")
+            shouldMatch(
+                body = rig.boss.body,
+                boxes = WilyShipBreakup.STAGE_BOXES[4].toList(),
+                label = "fly-up"
+            )
             withClue("the wreck spawns as the ship leaves the room") {
                 rig.ticksUntil(3f) { liveWreck().isNotEmpty() } shouldBe true
             }
             rig.tick()
-            activeBoxes(rig.boss.body, FixtureType.DAMAGER).size shouldBe 0
-            activeBoxes(rig.boss.body, FixtureType.SHIELD).size shouldBe 0
+            activeBoxes(
+                body = rig.boss.body,
+                type = FixtureType.DAMAGER
+            ).size shouldBe 0
+            activeBoxes(
+                body = rig.boss.body,
+                type = FixtureType.SHIELD
+            ).size shouldBe 0
         }
 
         it("hides the right pod's thruster flame from stage 3 on") {
@@ -185,7 +215,11 @@ class WilyFinalBossBreakupTest : DescribeSpec({
             rig.ticksUntil(6f) { liveWreck().isNotEmpty() } shouldBe true
             rig.tick()
             val wreck = liveWreck().single()
-            shouldMatch(wreck.body, WilyShipBreakup.WRECK_BOXES.toList(), "wreck")
+            shouldMatch(
+                body = wreck.body,
+                boxes = WilyShipBreakup.WRECK_BOXES.toList(),
+                label = "wreck"
+            )
 
             rig.ticksUntil(4f) { !wreck.existenceState.liveNow } shouldBe true
             val brokeAt = rig.tickIndex

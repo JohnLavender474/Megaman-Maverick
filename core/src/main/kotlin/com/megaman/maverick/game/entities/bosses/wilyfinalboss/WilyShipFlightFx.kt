@@ -108,11 +108,23 @@ class WilyShipFlightFx {
         spawnClock += delta
         if (spawnClock < AFTERIMAGE_DELAY) return
         spawnClock -= AFTERIMAGE_DELAY
-        place(afterimages[nextAfterimage], x, y, flipX, inTiltPose)
+        place(
+            ghost = afterimages[nextAfterimage],
+            x = x,
+            y = y,
+            flipX = flipX,
+            inTiltPose = inTiltPose
+        )
         nextAfterimage = (nextAfterimage + 1) % AFTERIMAGE_COUNT
     }
 
-    fun launch(x: Float, y: Float, flipX: Boolean) = place(boom, x, y, flipX, inTiltPose = false)
+    fun launch(x: Float, y: Float, flipX: Boolean) = place(
+        ghost = boom,
+        x = x,
+        y = y,
+        flipX = flipX,
+        inTiltPose = false
+    )
 
     private fun place(ghost: WilyShipFxGhost, x: Float, y: Float, flipX: Boolean, inTiltPose: Boolean) {
         ghost.x = x

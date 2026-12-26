@@ -93,7 +93,12 @@ object WilyMechFistHull {
      * launch place ([WilyMechFistMotion.LAUNCH_X]) then leaves 17 art px to its wall, and Mega Man (16) falls through
      * there and is not wedged. A resting fist leaves 29.
      */
-    private val SIDE_BLOCK = WilyMechFistBox(HAND.left + 1f, HAND.top, HAND.right, THUMB.bottom)
+    private val SIDE_BLOCK = WilyMechFistBox(
+        left = HAND.left + 1f,
+        top = HAND.top,
+        right = HAND.right,
+        bottom = THUMB.bottom
+    )
 
     /** The block of the down fist: its top is the shoulder of the hand. The thumb is lower, so it is left out. */
     private val DOWN_BLOCK = HAND.transposed()
@@ -103,7 +108,12 @@ object WilyMechFistHull {
      * the picture once no flame burns on it. That is 40 art px over the floor, and a jump rises 56. Only the nozzle
      * sticks out of it, 6 art px.
      */
-    val STUCK_DOWN_BLOCK = WilyMechFistBox(DOWN_BLOCK.left, CUFF.left, DOWN_BLOCK.right, DOWN_BLOCK.bottom)
+    val STUCK_DOWN_BLOCK = WilyMechFistBox(
+        left = DOWN_BLOCK.left,
+        top = CUFF.left,
+        right = DOWN_BLOCK.right,
+        bottom = DOWN_BLOCK.bottom
+    )
 
     /** From the block of a side fist to the end of its cuff. Only the nozzle sticks out of the two then, 6 art px. */
     val CUFF_REACH = SIDE_BLOCK.left - CUFF.left

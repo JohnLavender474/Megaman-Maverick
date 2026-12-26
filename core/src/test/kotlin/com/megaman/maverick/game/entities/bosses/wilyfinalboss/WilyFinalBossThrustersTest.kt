@@ -47,8 +47,8 @@ private fun longFlyIns(props: Properties) {
     listOf(1 to -1f, 2 to 1f, 3 to 1f, 4 to -1f).forEach { (i, side) ->
         val target = props.get("fly_in_target_$i", RectangleMapObject::class)!!.rectangle
         props.put(
-            "fly_in_start_$i",
-            RectangleMapObject(target.x + side * LONG_FLY_IN_TILES * T, target.y, target.width, target.height)
+            key = "fly_in_start_$i",
+            value = RectangleMapObject(target.x + side * LONG_FLY_IN_TILES * T, target.y, target.width, target.height)
         )
     }
 }
@@ -108,7 +108,11 @@ class WilyFinalBossThrustersTest : DescribeSpec({
     fun readSprite(key: String): SpriteRead {
         val sprite = rig.boss.getComponent(SpritesComponent::class)!!.sprites[key]
         val animator = animator(key)
-        return SpriteRead(sprite, animator.currentKey, animator.currentAnimation?.getIndex())
+        return SpriteRead(
+            sprite = sprite,
+            key = animator.currentKey,
+            frame = animator.currentAnimation?.getIndex()
+        )
     }
 
     fun readFixtures(): FixturesRead {
@@ -125,8 +129,16 @@ class WilyFinalBossThrustersTest : DescribeSpec({
         }.sorted()
         // Phase 2 and the swoop have no head circle: NaN, which fails any head check
         val head = active.singleOrNull { it.getType() == FixtureType.DAMAGEABLE }?.getShape() as? GameCircle
-            ?: return FixturesRead(boxes, Float.NaN, Float.NaN)
-        return FixturesRead(boxes, head.getRadius() / T, (head.getX() - body.getCenter(Vector2()).x) / T)
+            ?: return FixturesRead(
+                boxes = boxes,
+                headRadius = Float.NaN,
+                headOffsetX = Float.NaN
+            )
+        return FixturesRead(
+            boxes = boxes,
+            headRadius = head.getRadius() / T,
+            headOffsetX = (head.getX() - body.getCenter(Vector2()).x) / T
+        )
     }
 
     fun tickAndRead(): ThrusterRead {
@@ -134,13 +146,13 @@ class WilyFinalBossThrustersTest : DescribeSpec({
         rig.boss.getComponent(SpritesComponent::class)!!.preProcess(0f)
         val velocity = rig.boss.body.physics.velocity
         return ThrusterRead(
-            rig.tickIndex - 1,
-            readSprite(WilyFinalBoss.TAG),
-            readSprite(WilyFinalBoss.THRUSTER_LEFT_POD),
-            readSprite(WilyFinalBoss.THRUSTER_RIGHT_POD),
-            velocity.x / ConstVals.PPM,
-            velocity.y / ConstVals.PPM,
-            readFixtures()
+            tick = rig.tickIndex - 1,
+            ship = readSprite(WilyFinalBoss.TAG),
+            left = readSprite(WilyFinalBoss.THRUSTER_LEFT_POD),
+            right = readSprite(WilyFinalBoss.THRUSTER_RIGHT_POD),
+            velocityX = velocity.x / ConstVals.PPM,
+            velocityY = velocity.y / ConstVals.PPM,
+            fixtures = readFixtures()
         )
     }
 
@@ -168,7 +180,10 @@ class WilyFinalBossThrustersTest : DescribeSpec({
         var start = arrival - 1
         while (start > 0 && reads[start - 1].inFlight()) start--
         val hover = reads.subList(arrival, minOf(arrival + 20, reads.size))
-        if (hover.size < 20) null else FlyIn(reads.subList(start, arrival), hover)
+        if (hover.size < 20) null else FlyIn(
+            ticks = reads.subList(start, arrival),
+            hover = hover
+        )
     }
 
     /** The damagers and shields of the drawn pose are exactly the boxes of its table in [WilyShipHitboxes]. */
@@ -185,14 +200,20 @@ class WilyFinalBossThrustersTest : DescribeSpec({
     fun checkFlyByFixtures(fixtures: FixturesRead, velocityX: Float) {
         fixtures.headRadius shouldBe (3f plusOrMinus TOL)
         fixtures.headOffsetX shouldBe ((2f * velocityX.sign) plusOrMinus TOL)
-        checkBoxes(fixtures, WilyShipHitboxes.SIDE_FLIGHT)
+        checkBoxes(
+            fixtures = fixtures,
+            pose = WilyShipHitboxes.SIDE_FLIGHT
+        )
     }
 
     /** Front view fixtures: head r 2.5 centered, and the boxes of [pose]. */
     fun checkFrontFixtures(fixtures: FixturesRead, pose: Array<WilyShipBreakupBox>) {
         fixtures.headRadius shouldBe (2.5f plusOrMinus TOL)
         fixtures.headOffsetX shouldBe (0f plusOrMinus TOL)
-        checkBoxes(fixtures, pose)
+        checkBoxes(
+            fixtures = fixtures,
+            pose = pose
+        )
     }
 
     fun ThrusterRead.retroPod(): SpriteRead =
@@ -222,7 +243,10 @@ class WilyFinalBossThrustersTest : DescribeSpec({
             read.ship.key shouldBe TILT
             val retro = read.retroPod()
             val trailing = listOf(read.left, read.right).single { it !== retro }
-            retro.key shouldBe WilyShipThrusters.animKey(WilyShipFlameStrip.SIDE, WilyShipThrusters.tierFor(read.speed))
+            retro.key shouldBe WilyShipThrusters.animKey(
+                strip = WilyShipFlameStrip.SIDE,
+                tier = WilyShipThrusters.tierFor(read.speed)
+            )
             trailing.key shouldBe DOWN_S
             withClue("the retro points forward") { retro.flipX shouldBe (read.velocityX < 0f) }
             val retroCenterX = retro.x + retro.width / 2f
@@ -235,14 +259,20 @@ class WilyFinalBossThrustersTest : DescribeSpec({
         val justBefore = ticks[slowDownStart - RETRO_LEAD_TICKS - 2]
         withClue("just before the retro lead, tick ${justBefore.tick}") {
             checkCruise(justBefore)
-            checkFlyByFixtures(justBefore.fixtures, justBefore.velocityX)
+            checkFlyByFixtures(
+                fixtures = justBefore.fixtures,
+                velocityX = justBefore.velocityX
+            )
         }
         val justInside = ticks[slowDownStart - RETRO_LEAD_TICKS + 2]
         val midSlowDown = ticks[(slowDownStart + ticks.size) / 2]
         withClue("just inside the retro lead, tick ${justInside.tick}") {
             checkRetro(justInside)
             justInside.retroPod().key shouldBe SIDE_L
-            checkFrontFixtures(justInside.fixtures, WilyShipHitboxes.TILT)
+            checkFrontFixtures(
+                fixtures = justInside.fixtures,
+                pose = WilyShipHitboxes.TILT
+            )
             withClue("the same fixtures as in the slow-down (tick ${midSlowDown.tick})") {
                 justInside.fixtures.boxes shouldBe midSlowDown.fixtures.boxes
             }
@@ -254,8 +284,14 @@ class WilyFinalBossThrustersTest : DescribeSpec({
             val read = ticks[i]
             val drawnBefore = ticks[i - 1]
             withClue("fly-in tick ${read.tick} ($i): fixtures follow the pose drawn on tick ${drawnBefore.tick}") {
-                if (drawnBefore.ship.key == TILT) checkFrontFixtures(read.fixtures, WilyShipHitboxes.TILT)
-                else checkFlyByFixtures(read.fixtures, read.velocityX)
+                if (drawnBefore.ship.key == TILT) checkFrontFixtures(
+                    fixtures = read.fixtures,
+                    pose = WilyShipHitboxes.TILT
+                )
+                else checkFlyByFixtures(
+                    fixtures = read.fixtures,
+                    velocityX = read.velocityX
+                )
             }
         }
 
@@ -275,8 +311,14 @@ class WilyFinalBossThrustersTest : DescribeSpec({
         }
         withClue("the slow-down still steps the retro down to M and S") {
             val tiers = ticks.drop(slowDownStart).map { it.retroPod().key }.toSet()
-            tiers.contains(WilyShipThrusters.animKey(WilyShipFlameStrip.SIDE, WilyShipFlameTier.M)) shouldBe true
-            tiers.contains(WilyShipThrusters.animKey(WilyShipFlameStrip.SIDE, WilyShipFlameTier.S)) shouldBe true
+            tiers.contains(WilyShipThrusters.animKey(
+                strip = WilyShipFlameStrip.SIDE,
+                tier = WilyShipFlameTier.M
+            )) shouldBe true
+            tiers.contains(WilyShipThrusters.animKey(
+                strip = WilyShipFlameStrip.SIDE,
+                tier = WilyShipFlameTier.S
+            )) shouldBe true
         }
         flyIn.hover.forEachIndexed { i, read ->
             withClue("hover after the fly-in, tick ${read.tick}") {
@@ -285,7 +327,10 @@ class WilyFinalBossThrustersTest : DescribeSpec({
                 read.left.key shouldBe DOWN_S
                 read.right.key shouldBe DOWN_S
                 val pose = if (i == 0) WilyShipHitboxes.TILT else WilyShipHitboxes.hover(jawStep = 0)
-                checkFrontFixtures(read.fixtures, pose)
+                checkFrontFixtures(
+                    fixtures = read.fixtures,
+                    pose = pose
+                )
             }
         }
     }
@@ -307,10 +352,24 @@ class WilyFinalBossThrustersTest : DescribeSpec({
                     val leftDy = read.left.y - read.ship.y
                     leftDx.isWholeNesPx() shouldBe true
                     leftDy.isWholeNesPx() shouldBe true
-                    leftDx shouldBe (expectedX(64, 7) plusOrMinus TOL)
-                    leftDy shouldBe (expectedY(163, 0, 32) plusOrMinus TOL)
-                    read.right.x - read.ship.x shouldBe (expectedX(191, 7) plusOrMinus TOL)
-                    read.right.y - read.ship.y shouldBe (expectedY(163, 0, 32) plusOrMinus TOL)
+                    leftDx shouldBe (expectedX(
+                        anchorX = 64,
+                        pivotCol = 7
+                    ) plusOrMinus TOL)
+                    leftDy shouldBe (expectedY(
+                        anchorY = 163,
+                        pivotRow = 0,
+                        frameHeight = 32
+                    ) plusOrMinus TOL)
+                    read.right.x - read.ship.x shouldBe (expectedX(
+                        anchorX = 191,
+                        pivotCol = 7
+                    ) plusOrMinus TOL)
+                    read.right.y - read.ship.y shouldBe (expectedY(
+                        anchorY = 163,
+                        pivotRow = 0,
+                        frameHeight = 32
+                    ) plusOrMinus TOL)
                     read.left.width shouldBe (16 * NES plusOrMinus TOL)
                 }
             }
@@ -354,7 +413,10 @@ class WilyFinalBossThrustersTest : DescribeSpec({
             fun moving(flipX: Boolean) = reads.any {
                 it.ship.key == "phase_1/fly_by" && !it.ship.hidden && it.speed > 0f && it.ship.flipX == flipX
             }
-            readUntil(240f, reads) { moving(flipX = true) && moving(flipX = false) }
+            readUntil(
+                maxSeconds = 240f,
+                reads = reads
+            ) { moving(flipX = true) && moving(flipX = false) }
             withClue("side flights both ways") { (moving(flipX = true) && moving(flipX = false)) shouldBe true }
 
             reads.filter { it.ship.key == "phase_1/fly_by" && !it.ship.hidden }.forEach { read ->
@@ -365,14 +427,22 @@ class WilyFinalBossThrustersTest : DescribeSpec({
                         read.left.key shouldBe null
                         read.right.hidden shouldBe false
                         read.right.key shouldBe WilyShipThrusters.animKey(
-                            WilyShipFlameStrip.SIDE, WilyShipThrusters.tierFor(read.speed)
+                            strip = WilyShipFlameStrip.SIDE,
+                            tier = WilyShipThrusters.tierFor(read.speed)
                         )
                         val shipFlipX = read.ship.flipX
                         read.right.flipX shouldBe shipFlipX
                         val anchorX = if (shipFlipX) LAST_ART_PX - 190 else 190
                         val pivotCol = if (shipFlipX) 31 else 0
-                        read.right.x - read.ship.x shouldBe (expectedX(anchorX, pivotCol) plusOrMinus TOL)
-                        read.right.y - read.ship.y shouldBe (expectedY(150, 7, 16) plusOrMinus TOL)
+                        read.right.x - read.ship.x shouldBe (expectedX(
+                            anchorX = anchorX,
+                            pivotCol = pivotCol
+                        ) plusOrMinus TOL)
+                        read.right.y - read.ship.y shouldBe (expectedY(
+                            anchorY = 150,
+                            pivotRow = 7,
+                            frameHeight = 16
+                        ) plusOrMinus TOL)
                         val flameCenterX = read.right.x + read.right.width / 2f
                         val shipCenterX = read.ship.x + WilyShipThrusters.ART_FRAME_PX * NES / 2f
                         withClue("the flame is at the rear of the drawn ship") {
@@ -389,7 +459,10 @@ class WilyFinalBossThrustersTest : DescribeSpec({
             val reads = mutableListOf<ThrusterRead>()
             fun tilt(read: ThrusterRead) = read.ship.key == "phase_1/tilt" && !read.ship.hidden
             fun slowing(read: ThrusterRead) = tilt(read) && read.speed > 0f && read.speed <= FLY_IN_SPEED + TOL
-            readUntil(240f, reads) {
+            readUntil(
+                maxSeconds = 240f,
+                reads = reads
+            ) {
                 reads.any { tilt(it) && !slowing(it) } && reads.any { slowing(it) && abs(it.velocityX) > 0.01f }
             }
 
@@ -411,7 +484,8 @@ class WilyFinalBossThrustersTest : DescribeSpec({
                     val trailing = pods.single { it !== retro }
                     trailing.key shouldBe DOWN_S
                     retro.key shouldBe WilyShipThrusters.animKey(
-                        WilyShipFlameStrip.SIDE, WilyShipThrusters.tierFor(read.speed)
+                        strip = WilyShipFlameStrip.SIDE,
+                        tier = WilyShipThrusters.tierFor(read.speed)
                     )
                     withClue("the retro points forward") { retro.flipX shouldBe (read.velocityX < 0f) }
                     val retroCenterX = retro.x + retro.width / 2f
@@ -431,23 +505,40 @@ class WilyFinalBossThrustersTest : DescribeSpec({
             spawnAndLand()
             val reads = mutableListOf<ThrusterRead>()
             fun bothWays() = flyIns(reads).map { it.movingRight }.toSet().size == 2
-            readUntil(240f, reads) { reads.size % 60 == 0 && bothWays() }
+            readUntil(
+                maxSeconds = 240f,
+                reads = reads
+            ) { reads.size % 60 == 0 && bothWays() }
             val flyIns = flyIns(reads)
             withClue("fly-ins both ways") { flyIns.map { it.movingRight }.toSet() shouldBe setOf(true, false) }
             flyIns.forEach { flyIn ->
-                withClue("fly-in moving right ${flyIn.movingRight}") { checkRetroLead(flyIn, FLY_IN_SPEED) }
+                withClue("fly-in moving right ${flyIn.movingRight}") {
+                    checkRetroLead(
+                        flyIn = flyIn,
+                        fullSpeed = FLY_IN_SPEED
+                    )
+                }
             }
         }
 
         it("hard mode: the lead is the same time at the higher fly-in speed") {
             rig.dispose()
-            rig = WilyFinalBossRig(hardMode = true, editSpawnProps = ::longFlyIns)
+            rig = WilyFinalBossRig(
+                hardMode = true,
+                editSpawnProps = ::longFlyIns
+            )
             spawnAndLand()
             val reads = mutableListOf<ThrusterRead>()
-            readUntil(30f, reads) { flyIns(reads).isNotEmpty() }
+            readUntil(
+                maxSeconds = 30f,
+                reads = reads
+            ) { flyIns(reads).isNotEmpty() }
             val flyIn = flyIns(reads).firstOrNull()
             withClue("the first fly-in") { (flyIn != null) shouldBe true }
-            checkRetroLead(flyIn!!, FLY_IN_SPEED_HARD)
+            checkRetroLead(
+                flyIn = flyIn!!,
+                fullSpeed = FLY_IN_SPEED_HARD
+            )
         }
     }
 
@@ -457,7 +548,10 @@ class WilyFinalBossThrustersTest : DescribeSpec({
             withClue("the first hover starts") { rig.ticksUntil(30f) { rig.animKey == "phase_1/hover" } shouldBe true }
             rig.killPhase()
             val reads = mutableListOf<ThrusterRead>()
-            readUntil(20f, reads) { rig.animKey?.startsWith("phase_2") == true }
+            readUntil(
+                maxSeconds = 20f,
+                reads = reads
+            ) { rig.animKey?.startsWith("phase_2") == true }
             withClue("phase 2 starts") { rig.animKey!! shouldStartWith "phase_2" }
 
             val phase1 = reads.filter {

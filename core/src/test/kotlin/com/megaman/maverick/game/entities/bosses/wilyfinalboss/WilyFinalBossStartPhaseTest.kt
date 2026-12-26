@@ -22,7 +22,12 @@ class WilyFinalBossStartPhaseTest : DescribeSpec({
 
     afterEach { rig.dispose() }
 
-    fun rigStartingAt(phase: Int) = WilyFinalBossRig { it.put(WilyFinalBoss.START_PHASE, phase) }
+    fun rigStartingAt(phase: Int) = WilyFinalBossRig {
+        it.put(
+            key = WilyFinalBoss.START_PHASE,
+            value = phase
+        )
+    }
 
     describe("a boss with no start phase") {
         it("starts in phase 1, with the 2 bars of phase 1 and the lazors") {
@@ -36,7 +41,10 @@ class WilyFinalBossStartPhaseTest : DescribeSpec({
 
         for (hardMode in listOf(false, true)) for (seed in 1L..4L) {
             it("is ready once the players land, then hovers and attacks (hard=$hardMode, seed=$seed; owner, 2026-12-21)") {
-                rig = WilyFinalBossRig(hardMode = hardMode, seed = seed)
+                rig = WilyFinalBossRig(
+                    hardMode = hardMode,
+                    seed = seed
+                )
                 rig.spawnBoss()
                 rig.ticks(1f)
                 rig.boss.bossComponent.phase shouldBe BossPhase.ENTRANCE
@@ -80,7 +88,10 @@ class WilyFinalBossStartPhaseTest : DescribeSpec({
             val body = rig.players[0].body
             rig.playersOverGround = true
             body.beginStep(1)
-            body.translate(0f, -0.1f * T)
+            body.translate(
+                x = 0f,
+                y = -0.1f * T
+            )
             body.endStep()
             rig.ticks(1f)
             rig.boss.bossComponent.phase shouldBe BossPhase.ENTRANCE

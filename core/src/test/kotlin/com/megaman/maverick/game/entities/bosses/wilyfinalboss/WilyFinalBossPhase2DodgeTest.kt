@@ -49,16 +49,30 @@ private fun WilyFinalBossRig.placeMegaman(x: Float, feetY: Float, grounded: Bool
     val body = players[0].body
     body.setX(x * T - body.getWidth() / 2f)
     body.setY(feetY * T)
-    body.setBodySense(BodySense.FEET_ON_GROUND, grounded)
+    body.setBodySense(
+        bodySense = BodySense.FEET_ON_GROUND,
+        value = grounded
+    )
 }
 
 private fun WilyFinalBossRig.hull() = boss.body.getCenter(Vector2()).scl(1f / T)
 
 /** The station (tiles) nearest [hull]: the hull center without its bob. */
 private fun nearestStation(hull: Vector2): Vector2 {
-    val room = GameRectangle(0f, 0f, 16f * T, 14f * T)
+    val room = GameRectangle(
+        x = 0f,
+        y = 0f,
+        width = 16f * T,
+        height = 14f * T
+    )
     return (0 until WilyCapsuleStations.COUNT)
-        .map { WilyCapsuleStations.position(it, room, Vector2()).scl(1f / T) }
+        .map {
+            WilyCapsuleStations.position(
+                station = it,
+                room = room,
+                out = Vector2()
+            ).scl(1f / T)
+        }
         .minBy { it.dst(hull) }
 }
 
@@ -115,7 +129,10 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
                 rig = dodgeRig()
                 rig.toPhase2()
                 rig.landPlayers()
-                rig.placeMegaman(x = x, feetY = PLATFORM_FEET_Y)
+                rig.placeMegaman(
+                    x = x,
+                    feetY = PLATFORM_FEET_Y
+                )
                 val megaman = rig.players[0].body.getBounds(GameRectangle())
                 var checked = 0
                 rig.ticksUntil(120f) {
@@ -140,9 +157,16 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
                 rig = dodgeRig()
                 rig.toPhase2()
                 rig.landPlayers()
-                rig.placeMegaman(x = 3f, feetY = feetY)
+                rig.placeMegaman(
+                    x = 3f,
+                    feetY = feetY
+                )
                 val boxes = (0 until WilyCapsuleStations.PLATFORM_COUNT).map {
-                    WilyCapsuleStations.platformSpace(index = it, margin = Phase2ConstVals.CLAW_KEEP_OUT_MARGIN, out = GameRectangle())
+                    WilyCapsuleStations.platformSpace(
+                        index = it,
+                        margin = Phase2ConstVals.CLAW_KEEP_OUT_MARGIN,
+                        out = GameRectangle()
+                    )
                 }
                 var idleTicks = 0
                 rig.ticksUntil(120f) {
@@ -169,7 +193,10 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
             rig = dodgeRig()
             rig.toPhase2()
             rig.landPlayers()
-            rig.placeMegaman(x = 3f, feetY = 7f)
+            rig.placeMegaman(
+                x = 3f,
+                feetY = 7f
+            )
             rig.ticks(120f)
             rig.attacks().size shouldBeGreaterThan 10
             rig.attacks() shouldNotContain "DIVE"
@@ -179,14 +206,21 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
             rig = dodgeRig()
             rig.toPhase2()
             rig.landPlayers()
-            rig.placeMegaman(x = ROOM_CENTER_X, feetY = 1f)
+            rig.placeMegaman(
+                x = ROOM_CENTER_X,
+                feetY = 1f
+            )
             var tells = rig.soundCount(SoundAsset.CAPSULE_DIVE_TELL_SOUND)
             var dives = 0
             var startY = 0f
             var inDive = false
             rig.ticksUntil(150f) {
                 val now = rig.soundCount(SoundAsset.CAPSULE_DIVE_TELL_SOUND)
-                if (now > tells) rig.placeMegaman(x = ROOM_CENTER_X, feetY = 11f, grounded = false)
+                if (now > tells) rig.placeMegaman(
+                    x = ROOM_CENTER_X,
+                    feetY = 11f,
+                    grounded = false
+                )
                 tells = now
                 if (rig.phase2State == "DIVE") {
                     val y = rig.hull().y
@@ -198,7 +232,10 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
                     withClue("dive $dives") { y shouldBeLessThanOrEqual startY + 0.001f }
                 } else if (inDive) {
                     inDive = false
-                    rig.placeMegaman(x = ROOM_CENTER_X, feetY = 1f)
+                    rig.placeMegaman(
+                        x = ROOM_CENTER_X,
+                        feetY = 1f
+                    )
                 }
                 dives >= 2 && !inDive
             } shouldBe true
@@ -210,7 +247,10 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
             rig = dodgeRig()
             rig.toPhase2()
             rig.landPlayers()
-            rig.placeMegaman(x = 3f, feetY = 1f)
+            rig.placeMegaman(
+                x = 3f,
+                feetY = 1f
+            )
             var tells = rig.soundCount(SoundAsset.CAPSULE_CHARGE_TELL_SOUND)
             rig.ticksUntil(120f) { rig.soundCount(SoundAsset.CAPSULE_CHARGE_TELL_SOUND) > tells } shouldBe true
             tells = rig.soundCount(SoundAsset.CAPSULE_CHARGE_TELL_SOUND)
@@ -218,7 +258,10 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
             val start = nearestStation(rig.hull())
 
             rig.ticks(0.15f)
-            rig.placeMegaman(x = 13f, feetY = 1f)
+            rig.placeMegaman(
+                x = 13f,
+                feetY = 1f
+            )
             rig.ticks(Phase2ConstVals.PREPARE_DURATION - Phase2ConstVals.AIM_LOCK_TIME - 0.15f - 4 * STEP)
             val leaned = rig.hull()
             val aim = Vector2(13f, Phase2ConstVals.CHARGE_MIN_TARGET_Y).sub(start)
@@ -227,7 +270,10 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
             lean.dot(aim.nor()) shouldBeGreaterThan Phase2ConstVals.CHARGE_LEAN_DISTANCE * 0.95f
 
             rig.ticks(8 * STEP)
-            rig.placeMegaman(x = 3f, feetY = 1f)
+            rig.placeMegaman(
+                x = 3f,
+                feetY = 1f
+            )
             rig.ticksUntil(3f) { rig.phase2State == "CHARGE" } shouldBe true
             val locked = Vector2(13f, rig.players[0].body.getCenter(Vector2()).y / T)
             val stop = Vector2(start).sub(locked).limit(Phase2ConstVals.CHARGE_STANDOFF).add(locked)
@@ -251,7 +297,10 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
             rig = dodgeRig()
             rig.toPhase2()
             rig.landPlayers()
-            rig.placeMegaman(x = ROOM_CENTER_X, feetY = 1f)
+            rig.placeMegaman(
+                x = ROOM_CENTER_X,
+                feetY = 1f
+            )
             var chargeTicks = 0
             rig.ticksUntil(150f) {
                 if (rig.phase2State == "CHARGE") {
@@ -270,7 +319,10 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
             rig = dodgeRig()
             rig.toPhase2()
             rig.landPlayers()
-            rig.placeMegaman(x = 3f, feetY = 7f)
+            rig.placeMegaman(
+                x = 3f,
+                feetY = 7f
+            )
             val megaman = rig.players[0].body.getCenter(Vector2()).scl(1f / T)
             rig.ticks(150f)
             val changes = rig.phase2Changes.toList()
@@ -293,7 +345,10 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
             rig = dodgeRig()
             rig.toPhase2()
             rig.landPlayers()
-            rig.placeMegaman(x = ROOM_CENTER_X, feetY = 1f)
+            rig.placeMegaman(
+                x = ROOM_CENTER_X,
+                feetY = 1f
+            )
             val stopped = listOf("LUNGE", "PIN", "SLINGSHOT", "DIVE", "CHARGE")
             val seen = HashSet<String>()
             var state = rig.phase2State
@@ -329,7 +384,10 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
             rig.toPhase2()
             rig.landPlayers()
             repeat(10) { rig.hitWithBullet() shouldBe true }
-            rig.placeMegaman(x = 13f, feetY = 7f)
+            rig.placeMegaman(
+                x = 13f,
+                feetY = 7f
+            )
             rig.ticks(150f)
             rig.attacks().size shouldBeGreaterThan 15
             rig.attacks() shouldNotContain "WALK"
@@ -369,7 +427,10 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
                 rig = dodgeRig(hardMode = hardMode)
                 rig.toPhase2()
                 rig.landPlayers()
-                rig.placeMegaman(x = 3f, feetY = 1f)
+                rig.placeMegaman(
+                    x = 3f,
+                    feetY = 1f
+                )
                 val whips = rig.soundCount(SoundAsset.CAPSULE_LUNGE_TELL_SOUND)
                 rig.ticksUntil(60f) { rig.soundCount(SoundAsset.CAPSULE_LUNGE_TELL_SOUND) > whips } shouldBe true
                 rig.phase2State shouldBe "PREPARE"
@@ -383,7 +444,10 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
                 ticks shouldBeInRange expected - TICK_TOLERANCE..expected + TICK_TOLERANCE
                 rig.phase2State shouldBe "PREPARE"
                 rig.claws().any { it.chomping } shouldBe true
-                rig.placeMegaman(x = 13f, feetY = 1f)
+                rig.placeMegaman(
+                    x = 13f,
+                    feetY = 1f
+                )
                 rig.ticksUntil(3f) { rig.phase2State == "LUNGE" } shouldBe true
                 var nearestToAim = Float.MAX_VALUE
                 var nearestToNow = Float.MAX_VALUE

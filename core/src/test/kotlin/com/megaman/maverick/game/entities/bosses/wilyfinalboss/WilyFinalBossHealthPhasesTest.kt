@@ -22,7 +22,12 @@ class WilyFinalBossHealthPhasesTest : DescribeSpec({
     describe("phase 1") {
         it("has 2 health phases and takes 2 damage from a bullet") {
             rig.spawnBoss()
-            shouldBeAt(group = 0, phase = 1, phases = 2, health = 30)
+            shouldBeAt(
+                group = 0,
+                phase = 1,
+                phases = 2,
+                health = 30
+            )
             rig.hitWithBullet() shouldBe true
             rig.boss.getCurrentHealth() shouldBe 28
         }
@@ -30,9 +35,19 @@ class WilyFinalBossHealthPhasesTest : DescribeSpec({
         it("rolls over into health phase 2 with full health, with no phase transition") {
             rig.spawnBoss()
             repeat(14) { rig.hitWithBullet() shouldBe true }
-            shouldBeAt(group = 0, phase = 1, phases = 2, health = 2)
+            shouldBeAt(
+                group = 0,
+                phase = 1,
+                phases = 2,
+                health = 2
+            )
             rig.hitWithBullet() shouldBe true
-            shouldBeAt(group = 0, phase = 2, phases = 2, health = 30)
+            shouldBeAt(
+                group = 0,
+                phase = 2,
+                phases = 2,
+                health = 30
+            )
             rig.tick()
             rig.boss.getCurrentHealth() shouldBe 30
             rig.boss.defeated shouldBe false
@@ -47,16 +62,31 @@ class WilyFinalBossHealthPhasesTest : DescribeSpec({
             rig.boss.healthPhase shouldBe 2
             rig.boss.getCurrentHealth() shouldBe 0
             rig.ticks(0.5f)
-            shouldBeAt(group = 0, phase = 2, phases = 2, health = 0)
+            shouldBeAt(
+                group = 0,
+                phase = 2,
+                phases = 2,
+                health = 0
+            )
             rig.untilPhaseStarts() shouldBe true
-            shouldBeAt(group = 1, phase = 1, phases = 1, health = 30)
+            shouldBeAt(
+                group = 1,
+                phase = 1,
+                phases = 1,
+                health = 30
+            )
         }
 
         it("starts at health phase 1 of 1 after a kill in phase 1 health phase 1 that skips the roll-over") {
             rig.spawnBoss()
             rig.killPhase()
             rig.untilPhaseStarts() shouldBe true
-            shouldBeAt(group = 1, phase = 1, phases = 1, health = 30)
+            shouldBeAt(
+                group = 1,
+                phase = 1,
+                phases = 1,
+                health = 30
+            )
         }
 
         it("takes 1 damage from a bullet") {
@@ -71,7 +101,12 @@ class WilyFinalBossHealthPhasesTest : DescribeSpec({
     describe("phase 3") {
         it("starts at health phase 1 of 1 with full health, and takes 1 damage with the jaw plate open") {
             rig.toPhase3()
-            shouldBeAt(group = 2, phase = 1, phases = 1, health = 30)
+            shouldBeAt(
+                group = 2,
+                phase = 1,
+                phases = 1,
+                health = 30
+            )
             rig.landPlayers()
             rig.ticksUntil(45f) { rig.jawPlateFrame() == WilyMechJawPlate.FIRST_OPEN_TO_SHOTS_FRAME } shouldBe true
             rig.hitWithBullet() shouldBe true

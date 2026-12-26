@@ -10,11 +10,19 @@ import kotlin.math.hypot
 
 class WilyCapsuleLightTest : DescribeSpec({
 
-    fun radii(step: Int) = (0 until WilyCapsuleLight.CIRCLES).map { WilyCapsuleLight.radius(circle = it, step = step) }
+    fun radii(step: Int) = (0 until WilyCapsuleLight.CIRCLES).map {
+        WilyCapsuleLight.radius(
+            circle = it,
+            step = step
+        )
+    }
 
     fun reach(circle: Int, step: Int) =
         hypot(WilyCapsuleLight.x(circle).toFloat(), WilyCapsuleLight.y(circle).toFloat()).toInt() +
-            WilyCapsuleLight.radius(circle = circle, step = step)
+            WilyCapsuleLight.radius(
+                circle = circle,
+                step = step
+            )
 
     describe("capsule light") {
         it("fits in the lights of the hangar") {
@@ -28,7 +36,12 @@ class WilyCapsuleLightTest : DescribeSpec({
 
         it("reaches unevenly far around the capsule, and never goes out or floods the room") {
             for (step in 0 until WilyCapsuleLight.STEPS) {
-                val reaches = (1 until WilyCapsuleLight.CIRCLES).map { reach(circle = it, step = step) }
+                val reaches = (1 until WilyCapsuleLight.CIRCLES).map {
+                    reach(
+                        circle = it,
+                        step = step
+                    )
+                }
                 (reaches.max() - reaches.min() >= 4) shouldBe true
                 reaches.max() shouldBeInRange 56..80
             }

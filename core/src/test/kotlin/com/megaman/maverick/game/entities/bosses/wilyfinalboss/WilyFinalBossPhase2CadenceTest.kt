@@ -63,7 +63,10 @@ private fun runCadence(stage: WilyCapsuleHealthStage, hardMode: Boolean): Cadenc
     val gaps = ArrayList<Float>()
     val spotStills = ArrayList<Float>()
     for (megamanX in MEGAMAN_XS) {
-        val rig = WilyFinalBossRig(hardMode = hardMode, stepsCannonOrbs = true)
+        val rig = WilyFinalBossRig(
+            hardMode = hardMode,
+            stepsCannonOrbs = true
+        )
         try {
             rig.toPhase2()
             rig.landPlayers()
@@ -71,7 +74,10 @@ private fun runCadence(stage: WilyCapsuleHealthStage, hardMode: Boolean): Cadenc
             val body = rig.players[0].body
             body.setX(megamanX * T - body.getWidth() / 2f)
             body.setY(T)
-            body.setBodySense(BodySense.FEET_ON_GROUND, true)
+            body.setBodySense(
+                bodySense = BodySense.FEET_ON_GROUND,
+                value = true
+            )
             val lastCenter = rig.boss.body.getCenter(Vector2())
             val center = Vector2()
             var stillTicks = 0
@@ -97,19 +103,31 @@ private fun runCadence(stage: WilyCapsuleHealthStage, hardMode: Boolean): Cadenc
             rig.dispose()
         }
     }
-    return CadenceRun(gaps = gaps, spotStills = spotStills, seconds = RUN_SECONDS * MEGAMAN_XS.size)
+    return CadenceRun(
+        gaps = gaps,
+        spotStills = spotStills,
+        seconds = RUN_SECONDS * MEGAMAN_XS.size
+    )
 }
 
 class WilyFinalBossPhase2CadenceTest : DescribeSpec({
 
     val runs = HashMap<Pair<WilyCapsuleHealthStage, Boolean>, CadenceRun>()
     fun run(stage: WilyCapsuleHealthStage, hardMode: Boolean) =
-        runs.getOrPut(stage to hardMode) { runCadence(stage, hardMode) }
+        runs.getOrPut(stage to hardMode) {
+            runCadence(
+                stage = stage,
+                hardMode = hardMode
+            )
+        }
 
     for (stage in WilyCapsuleHealthStage.entries) describe("the ${stage.name.lowercase()}") {
         for (hardMode in listOf(false, true)) {
             it("keeps the mean gap between attacks at or under the old cadence (hard=$hardMode)") {
-                val gaps = run(stage, hardMode).gaps
+                val gaps = run(
+                    stage = stage,
+                    hardMode = hardMode
+                ).gaps
                 gaps.size shouldBeGreaterThan 8
                 withClue("mean gap of ${gaps.size} gaps") {
                     gaps.average().toFloat() shouldBeLessThanOrEqual OLD_MEAN_GAP[stage to hardMode]!!
@@ -117,7 +135,10 @@ class WilyFinalBossPhase2CadenceTest : DescribeSpec({
             }
 
             it("holds still at the orb spot only for the end of the charge-up, and keeps the volley rate (hard=$hardMode)") {
-                val cadence = run(stage, hardMode)
+                val cadence = run(
+                    stage = stage,
+                    hardMode = hardMode
+                )
                 val stills = cadence.spotStills
                 for (still in stills) withClue("still before a volley, of $stills") {
                     still shouldBeLessThan SPOT_STILL_MAX
@@ -129,8 +150,14 @@ class WilyFinalBossPhase2CadenceTest : DescribeSpec({
         }
 
         it("keeps hard mode's gaps clearly shorter than normal's") {
-            val normal = run(stage, false).gaps.average().toFloat()
-            val hard = run(stage, true).gaps.average().toFloat()
+            val normal = run(
+                stage = stage,
+                hardMode = false
+            ).gaps.average().toFloat()
+            val hard = run(
+                stage = stage,
+                hardMode = true
+            ).gaps.average().toFloat()
             withClue("normal $normal s, hard $hard s") { normal - hard shouldBeGreaterThan HARD_GAP_SAVING }
         }
     }

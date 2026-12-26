@@ -8,7 +8,12 @@ import io.kotest.matchers.shouldBe
 
 class WilyMechSortieTest : DescribeSpec({
 
-    val room = GameRectangle(100f * T, 20f * T, 16f * T, 14f * T)
+    val room = GameRectangle(
+        x = 100f * T,
+        y = 20f * T,
+        width = 16f * T,
+        height = 14f * T
+    )
     val dock = Vector2(108f * T, 30f * T)
 
     fun at(time: Float, fliesLeft: Boolean) = WilyMechSortie.center(

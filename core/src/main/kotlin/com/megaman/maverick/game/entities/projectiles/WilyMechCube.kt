@@ -73,7 +73,10 @@ enum class WilyMechCubeState { PRINTING, HOLDING, AIMING, FLYING, BREAKING }
  * knocks 2 pieces off. The shards, the flash, the nudge, the strain before the launch and the afterimage in flight are
  * only drawn: the body, its speeds and its timings do not change with them.
  */
-class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size = Size.MEDIUM), IDamageableEntity {
+class WilyMechCube(services: MegaServices) : AbstractProjectile(
+    services = services,
+    size = Size.MEDIUM
+), IDamageableEntity {
 
     companion object {
         const val TAG = "WilyMechCube"
@@ -289,7 +292,10 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
             surface = null,
             surfaceDistance = 0f
         )
-        requestToPlaySound(SoundAsset.ENEMY_DAMAGE_SOUND, false)
+        requestToPlaySound(
+            source = SoundAsset.ENEMY_DAMAGE_SOUND,
+            loop = false
+        )
         return true
     }
 
@@ -361,7 +367,8 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
         )
         services.events.submitEvent(
             Event(
-                EventType.SHAKE_CAM, props(
+                key = EventType.SHAKE_CAM,
+                properties = props(
                     ConstKeys.DURATION pairTo CRASH_SHAKE_DUR,
                     ConstKeys.INTERVAL pairTo CRASH_SHAKE_INTERVAL,
                     ConstKeys.X pairTo if (surface.isHorizontal()) CRASH_SHAKE * ConstVals.PPM else 0f,
@@ -389,9 +396,15 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
      * surface of the arena: `BossArenaWall` and the `AbstractBlock` in the ceiling let a boss's shots pass.
      */
     private fun enteredSolid(): Boolean {
-        if (!overlapsSolidAt(body.getX(), body.getY())) return false
+        if (!overlapsSolidAt(
+            x = body.getX(),
+            y = body.getY()
+        )) return false
         val start = body.getStepStart(GameObjectPools.fetch(Vector2::class))
-        return !overlapsSolidAt(start.x, start.y)
+        return !overlapsSolidAt(
+            x = start.x,
+            y = start.y
+        )
     }
 
     private fun overlapsSolidAt(x: Float, y: Float): Boolean {
@@ -419,13 +432,22 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
         val middle = GameObjectPools.fetch(Vector2::class)
         repeat(CONTACT_SEARCH_STEPS) {
             middle.set(free).lerp(inside, 0.5f)
-            if (overlapsSolidAt(middle.x, middle.y)) inside.set(middle) else free.set(middle)
+            if (overlapsSolidAt(
+                x = middle.x,
+                y = middle.y
+            )) inside.set(middle) else free.set(middle)
         }
         body.setPosition(free)
         body.restartStep()
         return when {
-            overlapsSolidAt(free.x, inside.y) -> vertical
-            overlapsSolidAt(inside.x, free.y) -> horizontal
+            overlapsSolidAt(
+                x = free.x,
+                y = inside.y
+            ) -> vertical
+            overlapsSolidAt(
+                x = inside.x,
+                y = free.y
+            ) -> horizontal
             else -> steepest
         }
     }
@@ -488,7 +510,10 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
     private fun hover() {
         val weight = Interpolation.smooth.apply(minOf(1f, stateTime / HOVER_EASE_DUR))
         val offset = HOVER_ART_PX * weight * MathUtils.sin(MathUtils.PI2 * stateTime / HOVER_PERIOD)
-        body.setCenter(hangPoint.x, hangPoint.y + offset * ConstVals.GAME_PX_PER_NES_PX)
+        body.setCenter(
+            x = hangPoint.x,
+            y = hangPoint.y + offset * ConstVals.GAME_PX_PER_NES_PX
+        )
     }
 
     private fun drawBack() {
@@ -508,7 +533,10 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
     /** The cube kicks off: a glint stays behind it. */
     private fun launch() {
         enterState(WilyMechCubeState.FLYING)
-        requestToPlaySound(SoundAsset.WILY_CUBE_LAUNCH_SOUND, false)
+        requestToPlaySound(
+            source = SoundAsset.WILY_CUBE_LAUNCH_SOUND,
+            loop = false
+        )
         val heading = GameObjectPools.fetch(Vector2::class).set(course).nor()
         val behind = body.getCenter(GameObjectPools.fetch(Vector2::class))
             .mulAdd(heading, -LAUNCH_GLINT_ART_PX * ConstVals.GAME_PX_PER_NES_PX)
@@ -529,31 +557,61 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
         body.drawingColor = Color.GRAY
         val debugShapes = Array<() -> IDrawableShape?>()
         debugShapes.add { body.getBounds() }
-        val projectile = Fixture(body, FixtureType.PROJECTILE, GameRectangle().setSize(BODY_SIZE * ConstVals.PPM))
+        val projectile = Fixture(
+            body = body,
+            type = FixtureType.PROJECTILE,
+            rawShape = GameRectangle().setSize(BODY_SIZE * ConstVals.PPM)
+        )
         body.addFixture(projectile)
-        val damager = Fixture(body, FixtureType.DAMAGER, GameRectangle().setSize(BODY_SIZE * ConstVals.PPM))
+        val damager = Fixture(
+            body = body,
+            type = FixtureType.DAMAGER,
+            rawShape = GameRectangle().setSize(BODY_SIZE * ConstVals.PPM)
+        )
         damager.drawingColor = Color.RED
         body.addFixture(damager)
         debugShapes.add { if (damager.isActive()) damager else null }
-        val damageable = Fixture(body, FixtureType.DAMAGEABLE, GameRectangle().setSize(BODY_SIZE * ConstVals.PPM))
+        val damageable = Fixture(
+            body = body,
+            type = FixtureType.DAMAGEABLE,
+            rawShape = GameRectangle().setSize(BODY_SIZE * ConstVals.PPM)
+        )
         body.addFixture(damageable)
         body.preProcess.put(ConstKeys.DEFAULT) { body.forEachFixture { it.setActive(solid) } }
         body.postProcess.put(ConstKeys.DEFAULT) {
             if (state == WilyMechCubeState.FLYING && enteredSolid()) crash()
         }
-        addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
+        addComponent(DrawableShapesComponent(
+            debugShapeSuppliers = debugShapes,
+            debug = true
+        ))
         return BodyComponentCreator.create(this, body)
     }
 
     override fun defineSpritesComponent() = SpritesComponentBuilder()
-        .sprite(TRAIL_KEY, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, DRAW_VALUE - 1)))
+        .sprite(
+            key = TRAIL_KEY,
+            sprite = GameSprite(DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = DRAW_VALUE - 1
+            ))
+        )
         .preProcess { _, sprite -> placeTrail(sprite) }
-        .sprite(TAG, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, DRAW_VALUE)))
+        .sprite(
+            key = TAG,
+            sprite = GameSprite(DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = DRAW_VALUE
+            ))
+        )
         .preProcess { _, sprite -> placeCube(sprite) }
         .sprite(
-            PRINT_KEY,
-            WilyMechCubePrintSprite(
-                priority = DrawingPriority(DrawingSection.PLAYGROUND, PRINT_DRAW_VALUE),
+            key = PRINT_KEY,
+            sprite = WilyMechCubePrintSprite(
+                priority = DrawingPriority(
+                    section = DrawingSection.PLAYGROUND,
+                    value = PRINT_DRAW_VALUE
+                ),
                 white = white!!,
                 corners = appearFrames[0],
                 grid = appearFrames[1],

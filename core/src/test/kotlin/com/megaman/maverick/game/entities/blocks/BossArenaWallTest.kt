@@ -65,15 +65,40 @@ class BossArenaWallTest : DescribeSpec({
     fun spawned(): BossArenaWall {
         val wall = BossArenaWall(services)
         wall.init()
-        wall.onSpawn(props(ConstKeys.BOUNDS pairTo GameRectangle().setSize(72f, 384f)))
+        wall.onSpawn(props(ConstKeys.BOUNDS pairTo GameRectangle().setSize(
+            width = 72f,
+            height = 384f
+        )))
         return wall
     }
 
     fun hit(wall: BossArenaWall, shot: WallTestShot) {
-        val body = Body(BodyType.ABSTRACT, 0f, 0f, 32f, 32f)
-        val fixture = Fixture(body, FixtureType.PROJECTILE, GameRectangle(0f, 0f, 32f, 32f))
-        fixture.putProperty(ConstKeys.ENTITY, shot)
-        ProjectileRule(GameMode.SINGLE.rules).onBegin(fixture, wall.blockFixture, 0f)
+        val body = Body(
+            type = BodyType.ABSTRACT,
+            x = 0f,
+            y = 0f,
+            width = 32f,
+            height = 32f
+        )
+        val fixture = Fixture(
+            body = body,
+            type = FixtureType.PROJECTILE,
+            rawShape = GameRectangle(
+                x = 0f,
+                y = 0f,
+                width = 32f,
+                height = 32f
+            )
+        )
+        fixture.putProperty(
+            key = ConstKeys.ENTITY,
+            p = shot
+        )
+        ProjectileRule(GameMode.SINGLE.rules).onBegin(
+            a = fixture,
+            b = wall.blockFixture,
+            delta = 0f
+        )
     }
 
     beforeEach {
@@ -82,20 +107,38 @@ class BossArenaWallTest : DescribeSpec({
 
     describe("BossArenaWall") {
         it("lets a projectile of the boss pass") {
-            val shot = WallTestShot(services, mockk<WilyFinalBoss>(relaxed = true))
-            hit(spawned(), shot)
+            val shot = WallTestShot(
+                services = services,
+                owner = mockk<WilyFinalBoss>(relaxed = true)
+            )
+            hit(
+                wall = spawned(),
+                shot = shot
+            )
             shot.hitBlocks shouldBe 0
         }
 
         it("stops a projectile of a player") {
-            val shot = WallTestShot(services, mockk<Megaman>(relaxed = true))
-            hit(spawned(), shot)
+            val shot = WallTestShot(
+                services = services,
+                owner = mockk<Megaman>(relaxed = true)
+            )
+            hit(
+                wall = spawned(),
+                shot = shot
+            )
             shot.hitBlocks shouldBe 1
         }
 
         it("stops a projectile with no owner") {
-            val shot = WallTestShot(services, null)
-            hit(spawned(), shot)
+            val shot = WallTestShot(
+                services = services,
+                owner = null
+            )
+            hit(
+                wall = spawned(),
+                shot = shot
+            )
             shot.hitBlocks shouldBe 1
         }
 

@@ -72,13 +72,19 @@ class WilyMechFistReturn {
     /** Seconds that the whole way takes. */
     fun duration(): Float {
         val length = lengths.sum()
-        return if (length <= 0f) 0f else WilyMechFistCurves.returnDuration(length = length, speed = SPEED)
+        return if (length <= 0f) 0f else WilyMechFistCurves.returnDuration(
+            length = length,
+            speed = SPEED
+        )
     }
 
     /** Puts the fist's place after [time] seconds in [out]; true when it is at the rest place. */
     fun placeAt(time: Float, out: Vector2): Boolean {
         val length = lengths.sum()
-        if (length <= 0f || time >= WilyMechFistCurves.returnDuration(length = length, speed = SPEED)) {
+        if (length <= 0f || time >= WilyMechFistCurves.returnDuration(
+            length = length,
+            speed = SPEED
+        )) {
             out.set(points.last())
             return true
         }

@@ -66,8 +66,14 @@ object WilyCapsuleStations {
             }
             return nearest
         }
-        if (current < 0) return random.nextInt(0, COUNT - 1)
-        val pick = random.nextInt(0, COUNT - 2)
+        if (current < 0) return random.nextInt(
+            min = 0,
+            maxInclusive = COUNT - 1
+        )
+        val pick = random.nextInt(
+            min = 0,
+            maxInclusive = COUNT - 2
+        )
         return if (pick >= current) pick + 1 else pick
     }
 
@@ -115,10 +121,10 @@ object WilyCapsuleStations {
      * half his width past each edge, and from the top to his head; in tiles from the room's bottom left.
      */
     fun platformSpace(index: Int, margin: Float, out: GameRectangle): GameRectangle = out.set(
-        PLATFORM_LEFT_X[index] - STANDING_HALF_WIDTH - margin,
-        PLATFORM_TOP - margin,
-        PLATFORM_WIDTH + 2f * (STANDING_HALF_WIDTH + margin),
-        STANDING_HEIGHT + 2f * margin
+        x = PLATFORM_LEFT_X[index] - STANDING_HALF_WIDTH - margin,
+        y = PLATFORM_TOP - margin,
+        width = PLATFORM_WIDTH + 2f * (STANDING_HALF_WIDTH + margin),
+        height = STANDING_HEIGHT + 2f * margin
     )
 
     /** Whether feet at [feetY] (tiles) are below the platforms: on the floor, a step, or in a jump from there. */

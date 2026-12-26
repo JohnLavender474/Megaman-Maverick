@@ -61,7 +61,10 @@ class WilyCapsuleBarrelContactTest : DescribeSpec({
                 startPhase2(hardMode = mount == WilyCapsuleBarrelMount.BOTTOM)
                 val barrel = rig.barrel(mount)
                 withClue("the whole barrel's edge") {
-                    rig.damagersAt(points.edge, barrel).shouldNotBeEmpty()
+                    rig.damagersAt(
+                        point = points.edge,
+                        entity = barrel
+                    ).shouldNotBeEmpty()
                 }
                 withClue("a player is a target") { barrel.canDamage(rig.players[0]) shouldBe true }
                 rig.breakBarrel(barrel)
@@ -70,7 +73,10 @@ class WilyCapsuleBarrelContactTest : DescribeSpec({
                     rig.damagersAt(point).shouldBeEmpty()
                 }
                 withClue("the stub") {
-                    rig.damagersAt(points.stub, barrel).shouldNotBeEmpty()
+                    rig.damagersAt(
+                        point = points.stub,
+                        entity = barrel
+                    ).shouldNotBeEmpty()
                 }
             }
         }
@@ -100,14 +106,23 @@ class WilyCapsuleBarrelContactTest : DescribeSpec({
             startPhase2(hardMode = true)
             val barrel = rig.barrel(WilyCapsuleBarrelMount.BOTTOM)
             val edge = CONTACT_POINTS.getValue(WilyCapsuleBarrelMount.BOTTOM).edge
-            val whole = fixturesOf(barrel, FixtureType.SHIELD).size
+            val whole = fixturesOf(
+                entity = barrel,
+                type = FixtureType.SHIELD
+            ).size
             for (state in listOf("DIVE", "SLINGSHOT")) {
                 withClue(state) { rig.ticksUntil(180f) { rig.phase2State == state } shouldBe true }
                 var checked = 0
                 while (rig.phase2State == state && checked < 120) {
                     withClue("$state, tick $checked") {
-                        rig.damagersAt(edge, barrel).shouldNotBeEmpty()
-                        fixturesOf(barrel, FixtureType.SHIELD).size shouldBe whole
+                        rig.damagersAt(
+                            point = edge,
+                            entity = barrel
+                        ).shouldNotBeEmpty()
+                        fixturesOf(
+                            entity = barrel,
+                            type = FixtureType.SHIELD
+                        ).size shouldBe whole
                     }
                     rig.tick()
                     checked++
@@ -178,16 +193,28 @@ class WilyCapsuleBarrelContactTest : DescribeSpec({
             val barrel = rig.barrel(WilyCapsuleBarrelMount.LEFT)
             withClue("the stand-up mended the barrel that phase 2 broke") {
                 barrel.broken shouldBe false
-                fixturesOf(barrel, FixtureType.SHIELD).shouldNotBeEmpty()
-                rig.damagersAt(left.edge, barrel).shouldNotBeEmpty()
+                fixturesOf(
+                    entity = barrel,
+                    type = FixtureType.SHIELD
+                ).shouldNotBeEmpty()
+                rig.damagersAt(
+                    point = left.edge,
+                    entity = barrel
+                ).shouldNotBeEmpty()
             }
             rig.breakBarrel(barrel)
             rig.tick()
-            fixturesOf(barrel, FixtureType.SHIELD).shouldBeEmpty()
+            fixturesOf(
+                entity = barrel,
+                type = FixtureType.SHIELD
+            ).shouldBeEmpty()
             for (point in left.pastStub) withClue("past the left stub at $point") {
                 rig.damagersAt(point).shouldBeEmpty()
             }
-            rig.damagersAt(left.stub, barrel).shouldNotBeEmpty()
+            rig.damagersAt(
+                point = left.stub,
+                entity = barrel
+            ).shouldNotBeEmpty()
         }
 
         it("draws every barrel under the jaw plate in each plate state") {

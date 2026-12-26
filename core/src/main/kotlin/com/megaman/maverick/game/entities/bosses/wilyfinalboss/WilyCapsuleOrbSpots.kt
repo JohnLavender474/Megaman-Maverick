@@ -79,8 +79,20 @@ class WilyCapsuleOrbSpots(
             groundCount: Int
         ): Int {
             target.getCenter(aim)
-            if (pathClear(from = from, to = aim, target = target, boxes = platforms, count = platformCount))
-                return if (pathClear(from = from, to = aim, target = target, boxes = grounds, count = groundCount)) SURE
+            if (pathClear(
+                from = from,
+                to = aim,
+                target = target,
+                boxes = platforms,
+                count = platformCount
+            ))
+                return if (pathClear(
+                    from = from,
+                    to = aim,
+                    target = target,
+                    boxes = grounds,
+                    count = groundCount
+                )) SURE
                 else SAFE
             WilyCapsuleOrb.steerTarget(
                 from = from,
@@ -92,9 +104,26 @@ class WilyCapsuleOrbSpots(
                 out = corner
             )
             if (corner.epsilonEquals(aim, 0.01f)) return RISK
-            val detourClear = !anyHit(from = from, to = corner, boxes = platforms, count = platformCount) &&
-                pathClear(from = corner, to = aim, target = target, boxes = platforms, count = platformCount) &&
-                pathClear(from = corner, to = aim, target = target, boxes = grounds, count = groundCount)
+            val detourClear = !anyHit(
+                from = from,
+                to = corner,
+                boxes = platforms,
+                count = platformCount
+            ) &&
+                pathClear(
+                    from = corner,
+                    to = aim,
+                    target = target,
+                    boxes = platforms,
+                    count = platformCount
+                ) &&
+                pathClear(
+                    from = corner,
+                    to = aim,
+                    target = target,
+                    boxes = grounds,
+                    count = groundCount
+                )
             return if (detourClear) LIKELY else RISK
         }
 
@@ -226,7 +255,10 @@ class WilyCapsuleOrbSpots(
      * side orbs; nothing there covers the bottom barrel.
      */
     fun bottomPause(mouth: Vector2, distance: Float, out: Vector2): Vector2 {
-        platforms = WilyCapsuleOrb.collectPlatformBoxes(platforms, platformCount)
+        platforms = WilyCapsuleOrb.collectPlatformBoxes(
+            into = platforms,
+            count = platformCount
+        )
         val radius = WilyCapsuleOrb.BALL_SIZE * ConstVals.PPM / 2f + BOTTOM_PAUSE_MARGIN
         var reach = shortestReach(
             mouth = mouth,
@@ -286,7 +318,10 @@ class WilyCapsuleOrbSpots(
         leftFires: Boolean,
         rightFires: Boolean
     ): Int {
-        platforms = WilyCapsuleOrb.collectPlatformBoxes(platforms, platformCount)
+        platforms = WilyCapsuleOrb.collectPlatformBoxes(
+            into = platforms,
+            count = platformCount
+        )
         next.set(target)
         next.setX(
             (target.getX() + velocity.x * NEXT_CELL_LEAD).coerceIn(room.getX(), room.getMaxX() - target.getWidth())
@@ -299,7 +334,11 @@ class WilyCapsuleOrbSpots(
         var bestRank = -1
         var bestDistance = Float.MAX_VALUE
         for (i in 0 until spots.size) {
-            plan(spots[i], room, volley)
+            plan(
+                center = spots[i],
+                room = room,
+                out = volley
+            )
             var riskNow = 0
             var sureNow = 0
             var likelyNow = 0

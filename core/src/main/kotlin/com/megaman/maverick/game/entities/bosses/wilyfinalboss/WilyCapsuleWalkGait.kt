@@ -128,8 +128,14 @@ object WilyCapsuleWalkGait {
 
     /** Sets [out] to a floor foot at [x], kept off the wall steps. */
     fun floorSpot(x: Float, grounds: Array<GameRectangle>, room: GameRectangle, out: WilyCapsuleWalkSpot) {
-        val footX = clampFloorX(x = x, room = room)
-        val floorY = floorTopAt(footX, grounds)
+        val footX = clampFloorX(
+            x = x,
+            room = room
+        )
+        val floorY = floorTopAt(
+            x = footX,
+            grounds = grounds
+        )
         out.plant.set(footX, floorY + PLANT_HEIGHT * ConstVals.PPM)
         out.direction.set(0f, -1f)
         out.hang.set(footX, floorY + HANG_HEIGHT * ConstVals.PPM)
@@ -196,8 +202,18 @@ object WilyCapsuleWalkGait {
         grounds: Array<GameRectangle>,
         room: GameRectangle
     ): Boolean {
-        if (atWall(leftWall = true, megaman = megaman, grounds = grounds, room = room)) return true
-        if (atWall(leftWall = false, megaman = megaman, grounds = grounds, room = room)) return false
+        if (atWall(
+            leftWall = true,
+            megaman = megaman,
+            grounds = grounds,
+            room = room
+        )) return true
+        if (atWall(
+            leftWall = false,
+            megaman = megaman,
+            grounds = grounds,
+            room = room
+        )) return false
         val megamanX = centerX(megaman)
         val leftX = stampX(
             leftFoot = true,
@@ -228,7 +244,12 @@ object WilyCapsuleWalkGait {
         room: GameRectangle,
         out: WilyCapsuleWalkSpot
     ) {
-        if (atWall(leftWall = leftFoot, megaman = megaman, grounds = grounds, room = room)) wallSpot(
+        if (atWall(
+            leftWall = leftFoot,
+            megaman = megaman,
+            grounds = grounds,
+            room = room
+        )) wallSpot(
             leftWall = leftFoot,
             y = megaman.getY() + megaman.getHeight() / 2f,
             grounds = grounds,
@@ -259,13 +280,23 @@ object WilyCapsuleWalkGait {
         grounds: Array<GameRectangle>,
         room: GameRectangle
     ): Float {
-        val otherX = clampFloorX(x = other.plant.x, room = room)
+        val otherX = clampFloorX(
+            x = other.plant.x,
+            room = room
+        )
         val nearest = (if (other.onWall) MIN_WALL_FOOT_GAP else MIN_FOOT_GAP) * ConstVals.PPM
         val farthest = if (other.onWall) room.getWidth() else MAX_FOOT_GAP * ConstVals.PPM
-        val targetX = besideHigherGround(megaman = megaman, grounds = grounds, room = room)
+        val targetX = besideHigherGround(
+            megaman = megaman,
+            grounds = grounds,
+            room = room
+        )
         val x = if (leftFoot) maxOf(otherX - farthest, minOf(targetX, otherX - nearest))
         else minOf(otherX + farthest, maxOf(targetX, otherX + nearest))
-        return clampFloorX(x = x, room = room)
+        return clampFloorX(
+            x = x,
+            room = room
+        )
     }
 
     /**
@@ -284,7 +315,10 @@ object WilyCapsuleWalkGait {
             halfWidth = MEGAMAN_HALF_WIDTH
         )
         val sole = SOLE_HALF_WIDTH * ConstVals.PPM
-        var x = clampFloorX(x = megamanX, room = room)
+        var x = clampFloorX(
+            x = megamanX,
+            room = room
+        )
         for (i in 0 until grounds.size) {
             val ground = grounds[i]
             if (ground.getMaxY() <= groundTop || ground.getX() >= x + sole || ground.getMaxX() <= x - sole) continue

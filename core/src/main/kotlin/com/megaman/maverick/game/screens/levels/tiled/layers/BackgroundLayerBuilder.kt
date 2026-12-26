@@ -60,7 +60,12 @@ class BackgroundLayerBuilder(private val params: MegaMapLayerBuildersParams) : I
             "MoonRidge" pairTo { game, o -> MoonRidge(game, o) },
             "EarthBackdrop" pairTo { game, o -> EarthBackdrop(game, o) },
             "Moon" pairTo { game, o -> Moon(game, o) },
-            "HangarBackground" pairTo { game, o -> HangarBackground(game, o) },
+            "HangarBackground" pairTo { game, o ->
+                HangarBackground(
+                    game = game,
+                    o = o
+                )
+            },
             "WindyClouds" pairTo { game, o ->
                 WindyClouds(
                     game,

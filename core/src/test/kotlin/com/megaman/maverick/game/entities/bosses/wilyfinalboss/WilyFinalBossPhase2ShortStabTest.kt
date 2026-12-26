@@ -21,11 +21,17 @@ private const val ANCHOR_Y = -1.5f
 private fun lashesAfterStab(rig: WilyFinalBossRig, side: Float, below: Float): Boolean {
     rig.toPhase2()
     val player = rig.players[0].body
-    player.setBodySense(BodySense.FEET_ON_GROUND, false)
+    player.setBodySense(
+        bodySense = BodySense.FEET_ON_GROUND,
+        value = false
+    )
     val claw = { rig.claws()[if (side < 0f) 0 else 1] }
     rig.ticksUntil(120f) {
         val hull = rig.boss.body.getCenter(Vector2())
-        player.setCenter(hull.x + side * ANCHOR_X * T, hull.y + (ANCHOR_Y - below) * T)
+        player.setCenter(
+            x = hull.x + side * ANCHOR_X * T,
+            y = hull.y + (ANCHOR_Y - below) * T
+        )
         rig.phase2State == "LUNGE" && claw().getTentacleState() == TentacleState.LUNGING
     } shouldBe true
     var lashed = false
@@ -47,19 +53,30 @@ class WilyFinalBossPhase2ShortStabTest : DescribeSpec({
 
         it("brings the $name claw home with no lash after a stab that ends 1.2 tiles under its anchor (hard=$hardMode)") {
             rig = WilyFinalBossRig(hardMode = hardMode)
-            lashesAfterStab(rig = rig, side = side, below = 1.2f) shouldBe false
+            lashesAfterStab(
+                rig = rig,
+                side = side,
+                below = 1.2f
+            ) shouldBe false
         }
 
         it("lashes the $name claw after a stab that ends 4 tiles under its anchor (hard=$hardMode)") {
             rig = WilyFinalBossRig(hardMode = hardMode)
-            lashesAfterStab(rig = rig, side = side, below = 4f) shouldBe true
+            lashesAfterStab(
+                rig = rig,
+                side = side,
+                below = 4f
+            ) shouldBe true
         }
 
         it("brings the $name claw out of a platform rider's space with no jump after its stab there (hard=$hardMode)") {
             rig = WilyFinalBossRig(hardMode = hardMode)
             rig.toPhase2()
             rig.landPlayers()
-            rig.players[0].body.setCenter((if (side < 0f) 3f else 13f) * T, 7.75f * T)
+            rig.players[0].body.setCenter(
+                x = (if (side < 0f) 3f else 13f) * T,
+                y = 7.75f * T
+            )
             val claw = rig.claws()[if (side < 0f) 0 else 1]
             var stabs = 0
             var wasLunging = false

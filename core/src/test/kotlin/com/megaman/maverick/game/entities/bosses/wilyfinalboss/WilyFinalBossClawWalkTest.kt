@@ -287,7 +287,10 @@ class WilyFinalBossClawWalkTest : DescribeSpec({
                 rig.toPhase2()
                 rig.landPlayers()
                 repeat(10) { rig.hitWithBullet() shouldBe true }
-                rig.players[0].body.setCenter(4f * T, FLOOR_Y + 0.75f * T)
+                rig.players[0].body.setCenter(
+                    x = 4f * T,
+                    y = FLOOR_Y + 0.75f * T
+                )
                 rig.ticksUntil(240f) { rig.phase2State == "WALK" } shouldBe true
                 val claws = rig.claws()
                 rig.ticksUntil(5f) { claws.all { it.planted } } shouldBe true

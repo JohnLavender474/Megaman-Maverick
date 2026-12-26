@@ -54,7 +54,12 @@ class WilyFinalBossHoverHitboxesTest : DescribeSpec({
     fun activeBoxes(vararg types: FixtureType): List<Box> {
         val out = Array<IFixture>()
         rig.boss.body.getFixtures(out, *types)
-        return out.filter { it.isActive() }.map { Box(it, it.getShape().copy()) }
+        return out.filter { it.isActive() }.map {
+            Box(
+                fixture = it,
+                shape = it.getShape().copy()
+            )
+        }
     }
 
     fun projectileFixture(bullet: Bullet): IFixture {
@@ -95,7 +100,10 @@ class WilyFinalBossHoverHitboxesTest : DescribeSpec({
 
     describe("hover contacts") {
         fun bounces(position: Vector2, trajectory: Vector2) {
-            val bullet = rig.spawnBullet(position, trajectory)
+            val bullet = rig.spawnBullet(
+                position = position,
+                trajectory = trajectory
+            )
             val shot = projectileFixture(bullet)
             val hits = bossBoxesHitBy(shot.getShape().copy(), FixtureType.SHIELD, FixtureType.DAMAGEABLE)
             withClue("the shot touches no damageable box") {
@@ -104,7 +112,11 @@ class WilyFinalBossHoverHitboxesTest : DescribeSpec({
             val shields = hits.filter { it.fixture.getType() == FixtureType.SHIELD }
             withClue("the shot touches a shield") { shields.shouldNotBeEmpty() }
 
-            ProjectileRule(rig.services.rules).onBegin(shot, shields.first().fixture, STEP)
+            ProjectileRule(rig.services.rules).onBegin(
+                a = shot,
+                b = shields.first().fixture,
+                delta = STEP
+            )
             bullet.body.preProcess()
             withClue("the shot bounces back and up") {
                 bullet.existenceState shouldBe EntityExistenceState.LIVE
@@ -117,8 +129,8 @@ class WilyFinalBossHoverHitboxesTest : DescribeSpec({
             startStillHover()
             val body = rig.boss.body
             bounces(
-                Vector2(body.getX() - 0.5f * T, body.getY() + 0.5f * T),
-                Vector2(MegamanValues.BULLET_VEL * T, 0f)
+                position = Vector2(body.getX() - 0.5f * T, body.getY() + 0.5f * T),
+                trajectory = Vector2(MegamanValues.BULLET_VEL * T, 0f)
             )
         }
 
@@ -126,8 +138,8 @@ class WilyFinalBossHoverHitboxesTest : DescribeSpec({
             startStillHover()
             val center = rig.boss.body.getCenter(Vector2())
             bounces(
-                Vector2(center.x + (WING_OFFSET + 1f) * T, center.y),
-                Vector2(-MegamanValues.BULLET_VEL * T, 0f)
+                position = Vector2(center.x + (WING_OFFSET + 1f) * T, center.y),
+                trajectory = Vector2(-MegamanValues.BULLET_VEL * T, 0f)
             )
         }
 
@@ -135,17 +147,27 @@ class WilyFinalBossHoverHitboxesTest : DescribeSpec({
             startStillHover()
             val body = rig.boss.body
             val player = rig.players[0]
-            player.body.setCenter(body.getX() - 0.6f * T, body.getY() + 0.4f * T)
+            player.body.setCenter(
+                x = body.getX() - 0.6f * T,
+                y = body.getY() + 0.4f * T
+            )
             val touch = Fixture(
-                player.body,
-                FixtureType.DAMAGEABLE,
-                GameRectangle().setSize(player.body.getWidth(), player.body.getHeight())
+                body = player.body,
+                type = FixtureType.DAMAGEABLE,
+                rawShape = GameRectangle().setSize(
+                    width = player.body.getWidth(),
+                    height = player.body.getHeight()
+                )
             ).setEntity(player)
             val damagers = bossBoxesHitBy(touch.getShape().copy(), FixtureType.DAMAGER)
             withClue("the player touches a damager") { damagers.shouldNotBeEmpty() }
 
             val before = player.getCurrentHealth()
-            DamageRule { _, _ -> false }.onBegin(damagers.first().fixture, touch, STEP)
+            DamageRule { _, _ -> false }.onBegin(
+                a = damagers.first().fixture,
+                b = touch,
+                delta = STEP
+            )
             player.getCurrentHealth() shouldBeLessThan before
         }
     }

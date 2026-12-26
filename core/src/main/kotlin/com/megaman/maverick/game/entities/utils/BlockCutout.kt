@@ -60,11 +60,11 @@ class BlockCutout(private val levelState: LevelState, private val artPx: Int) {
         if (container != null) {
             val ppm = ConstVals.PPM.toFloat()
             container.forEachBody(
-                MathUtils.floor(area.getX() / ppm),
-                MathUtils.floor(area.getY() / ppm),
-                MathUtils.floor(area.getMaxX() / ppm),
-                MathUtils.floor(area.getMaxY() / ppm),
-                collectAction
+                minX = MathUtils.floor(area.getX() / ppm),
+                minY = MathUtils.floor(area.getY() / ppm),
+                maxX = MathUtils.floor(area.getMaxX() / ppm),
+                maxY = MathUtils.floor(area.getMaxY() / ppm),
+                action = collectAction
             )
         }
 
@@ -104,18 +104,30 @@ class BlockCutout(private val levelState: LevelState, private val artPx: Int) {
             i++
             if (start == end) continue
 
-            findOpenRows(start, end)
-            if (bandEnd == start && sameRows(openRows, lastOpenRows)) {
+            findOpenRows(
+                startColumn = start,
+                endColumn = end
+            )
+            if (bandEnd == start && sameRows(
+                a = openRows,
+                b = lastOpenRows
+            )) {
                 bandEnd = end
                 continue
             }
-            addBand(bandStart, bandEnd)
+            addBand(
+                startColumn = bandStart,
+                endColumn = bandEnd
+            )
             bandStart = start
             bandEnd = end
             lastOpenRows.clear()
             lastOpenRows.addAll(openRows)
         }
-        addBand(bandStart, bandEnd)
+        addBand(
+            startColumn = bandStart,
+            endColumn = bandEnd
+        )
     }
 
     /** Fills [openRows] with pairs of first row and end row (exclusive) that no block covers in these columns. */
@@ -124,7 +136,10 @@ class BlockCutout(private val levelState: LevelState, private val artPx: Int) {
         openRows.add(0, areaRows)
         for (b in 0 until blockCells.size step 4) {
             if (blockCells[b] > startColumn || blockCells[b + 1] < endColumn) continue
-            subtractRows(blockCells[b + 2], blockCells[b + 3])
+            subtractRows(
+                firstRow = blockCells[b + 2],
+                endRow = blockCells[b + 3]
+            )
         }
     }
 

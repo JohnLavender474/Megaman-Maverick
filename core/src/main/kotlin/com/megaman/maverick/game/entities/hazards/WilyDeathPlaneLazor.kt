@@ -143,7 +143,11 @@ class WilyDeathPlaneLazor(services: MegaServices) : MegaGameEntity(services), IB
         strips.clear()
         var lowestFootY = topY
         for (column in BEAM_FIRST_COLUMN..BEAM_LAST_COLUMN) {
-            val footY = footYUnder(columnCenterX(column), topY, noGroundFootY)
+            val footY = footYUnder(
+                x = columnCenterX(column),
+                topY = topY,
+                noGroundFootY = noGroundFootY
+            )
             lowestFootY = minOf(lowestFootY, footY)
 
             if (!strips.isEmpty) {
@@ -162,16 +166,22 @@ class WilyDeathPlaneLazor(services: MegaServices) : MegaGameEntity(services), IB
             strip.hitsGround = footY > noGroundFootY
         }
 
-        body.setSize(BEAM_FRAME_ART_WIDTH * ART_PX.toFloat(), topY - lowestFootY)
-        body.setTopCenterToPoint(x, topY)
+        body.setSize(
+            width = BEAM_FRAME_ART_WIDTH * ART_PX.toFloat(),
+            height = topY - lowestFootY
+        )
+        body.setTopCenterToPoint(
+            x = x,
+            y = topY
+        )
 
         for (i in 0 until strips.size) {
             val strip = strips[i]
             (damagers[i].rawShape as GameRectangle).set(
-                columnLeftX(strip.firstColumn),
-                strip.footY,
-                (strip.lastColumn - strip.firstColumn + 1) * ART_PX.toFloat(),
-                topY - strip.footY
+                x = columnLeftX(strip.firstColumn),
+                y = strip.footY,
+                width = (strip.lastColumn - strip.firstColumn + 1) * ART_PX.toFloat(),
+                height = topY - strip.footY
             )
         }
     }
@@ -200,11 +210,19 @@ class WilyDeathPlaneLazor(services: MegaServices) : MegaGameEntity(services), IB
 
     private fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.ABSTRACT)
-        body.setSize(BEAM_FRAME_ART_WIDTH * ART_PX.toFloat(), MAX_LENGTH * ConstVals.PPM)
+        body.setSize(
+            width = BEAM_FRAME_ART_WIDTH * ART_PX.toFloat(),
+            height = MAX_LENGTH * ConstVals.PPM
+        )
 
         val debugShapes = Array<() -> IDrawableShape?>()
         for (i in 0 until MAX_STRIPS) {
-            val damager = Fixture(body, FixtureType.DAMAGER, GameRectangle(), attachedToBody = false)
+            val damager = Fixture(
+                body = body,
+                type = FixtureType.DAMAGER,
+                rawShape = GameRectangle(),
+                attachedToBody = false
+            )
             body.addFixture(damager)
             damagers.add(damager)
             debugShapes.add { if (damager.isActive()) damager else null }
@@ -214,7 +232,10 @@ class WilyDeathPlaneLazor(services: MegaServices) : MegaGameEntity(services), IB
             for (i in 0 until MAX_STRIPS) damagers[i].setActive(on && i < strips.size)
         }
 
-        addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
+        addComponent(DrawableShapesComponent(
+            debugShapeSuppliers = debugShapes,
+            debug = true
+        ))
 
         return BodyComponentCreator.create(this, body)
     }
@@ -227,24 +248,55 @@ class WilyDeathPlaneLazor(services: MegaServices) : MegaGameEntity(services), IB
         val segments = MathUtils.ceil(MAX_LENGTH * ConstVals.PPM / segmentHeight)
         for (s in 0 until MAX_STRIPS) {
             for (i in 0 until segments) {
-                val sprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 4))
+                val sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.PLAYGROUND,
+                    value = 4
+                ))
                 val region = TextureRegion()
                 val key = "beam_${s}_$i"
                 sprites.put(key, sprite)
-                preProcessFuncs.put(key) { _, _ -> placeSegment(sprite, region, s, i, segmentHeight) }
+                preProcessFuncs.put(key) { _, _ ->
+                    placeSegment(
+                        sprite = sprite,
+                        region = region,
+                        stripIndex = s,
+                        index = i,
+                        height = segmentHeight
+                    )
+                }
             }
 
-            val impact = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 5))
+            val impact = GameSprite(DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = 5
+            ))
             val impactRegion = TextureRegion()
             val key = "impact_$s"
             sprites.put(key, impact)
-            preProcessFuncs.put(key) { _, _ -> placeImpact(impact, impactRegion, impactFrames, s) }
+            preProcessFuncs.put(key) { _, _ ->
+                placeImpact(
+                    sprite = impact,
+                    region = impactRegion,
+                    frames = impactFrames,
+                    stripIndex = s
+                )
+            }
 
-            val sparks = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 6))
+            val sparks = GameSprite(DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = 6
+            ))
             val sparksRegion = TextureRegion()
             val sparksKey = "sparks_$s"
             sprites.put(sparksKey, sparks)
-            preProcessFuncs.put(sparksKey) { _, _ -> placeImpact(sparks, sparksRegion, sparkFrames, s) }
+            preProcessFuncs.put(sparksKey) { _, _ ->
+                placeImpact(
+                    sprite = sparks,
+                    region = sparksRegion,
+                    frames = sparkFrames,
+                    stripIndex = s
+                )
+            }
         }
 
         return SpritesComponent(sprites = sprites, preProcessFuncs = preProcessFuncs)

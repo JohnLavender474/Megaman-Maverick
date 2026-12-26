@@ -76,7 +76,10 @@ class BossHealthPhasesTest : DescribeSpec({
     fun spawn(vararg phasesByGroup: Int): PhasedBoss {
         val groups = Array<Array<String>>()
         phasesByGroup.forEach { groups.add(regions(it)) }
-        val boss = PhasedBoss(rig.services, groups)
+        val boss = PhasedBoss(
+            services = rig.services,
+            healthBarRegionsByGroup = groups
+        )
         boss.spawn(props()) shouldBe true
         rig.processSpawns()
         return boss
@@ -252,7 +255,10 @@ class BossHealthPhasesTest : DescribeSpec({
             val boss = spawn(2, 1, 1)
             boss.nextGroup()
             boss.hit(10)
-            rig.services.events.submitEvent(Event(EventType.LEVEL_RESET, Properties()))
+            rig.services.events.submitEvent(Event(
+                key = EventType.LEVEL_RESET,
+                properties = Properties()
+            ))
             rig.runEvents()
             rig.destroyed.contains(boss, true) shouldBe true
             boss.onDestroy()
@@ -267,12 +273,20 @@ class BossHealthPhasesTest : DescribeSpec({
 
     describe("the health phase groups") {
         it("fail fast when there is none") {
-            shouldThrow<IllegalStateException> { BadPhasedBoss(rig.services, Array()).init() }
+            shouldThrow<IllegalStateException> {
+                BadPhasedBoss(
+                    services = rig.services,
+                    healthBarRegionsByGroup = Array()
+                ).init()
+            }
         }
 
         it("fail fast when a group has no bar region") {
             shouldThrow<IllegalStateException> {
-                BadPhasedBoss(rig.services, gdxArrayOf(regions(2), Array())).init()
+                BadPhasedBoss(
+                    services = rig.services,
+                    healthBarRegionsByGroup = gdxArrayOf(regions(2), Array())
+                ).init()
             }
         }
     }

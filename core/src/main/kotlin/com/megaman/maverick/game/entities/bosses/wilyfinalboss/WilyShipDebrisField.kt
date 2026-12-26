@@ -57,7 +57,11 @@ class WilyShipDebrisParticle {
     val drawRotation: Float
         get() = if (effect == null) WilyShipBreakup.tumbleRotation(tumbleStep()) else rotation
 
-    private fun tumbleStep() = WilyShipBreakup.tumbleStep(age, stepTime, clockwise)
+    private fun tumbleStep() = WilyShipBreakup.tumbleStep(
+        time = age,
+        stepTime = stepTime,
+        clockwise = clockwise
+    )
 
     internal fun clear() {
         part = null
@@ -116,18 +120,46 @@ class WilyShipDebrisField {
         val x = originX + event.x * PX
         val y = originY + event.y * PX
         when (event.type) {
-            WilyShipBreakupEventType.BURST -> spawnBurst(event.direction!!, x, y)
-            WilyShipBreakupEventType.SPARK -> spawnEffect(WilyShipBreakupEffect.SPARK, x, y)
-            WilyShipBreakupEventType.BLOWOUT -> spawnEffect(WilyShipBreakupEffect.BLOWOUT, x, y)
-            WilyShipBreakupEventType.FINAL_BLAST -> spawnEffect(WilyShipBreakupEffect.FINAL_BLAST, x, y)
-            WilyShipBreakupEventType.JUNK_BURST -> spawnJunkBurst(event.count, x, y)
+            WilyShipBreakupEventType.BURST -> spawnBurst(
+                direction = event.direction!!,
+                x = x,
+                y = y
+            )
+            WilyShipBreakupEventType.SPARK -> spawnEffect(
+                effect = WilyShipBreakupEffect.SPARK,
+                x = x,
+                y = y
+            )
+            WilyShipBreakupEventType.BLOWOUT -> spawnEffect(
+                effect = WilyShipBreakupEffect.BLOWOUT,
+                x = x,
+                y = y
+            )
+            WilyShipBreakupEventType.FINAL_BLAST -> spawnEffect(
+                effect = WilyShipBreakupEffect.FINAL_BLAST,
+                x = x,
+                y = y
+            )
+            WilyShipBreakupEventType.JUNK_BURST -> spawnJunkBurst(
+                count = event.count,
+                x = x,
+                y = y
+            )
             WilyShipBreakupEventType.STAGE -> for (i in 0 until WilyShipBreakup.PIECES.size) {
                 val piece = WilyShipBreakup.PIECES[i]
-                if (piece.stage == event.stage) spawnPart(piece, originX, originY)
+                if (piece.stage == event.stage) spawnPart(
+                    def = piece,
+                    originX = originX,
+                    originY = originY
+                )
             }
 
             WilyShipBreakupEventType.CHUNKS -> for (i in 0 until WilyShipBreakup.CHUNKS.size)
-                spawnPart(WilyShipBreakup.CHUNKS[i], originX, originY)
+                spawnPart(
+                    def = WilyShipBreakup.CHUNKS[i],
+                    originX = originX,
+                    originY = originY
+                )
 
             WilyShipBreakupEventType.LANDING, WilyShipBreakupEventType.FINAL_BREAK -> {}
         }
@@ -135,7 +167,11 @@ class WilyShipDebrisField {
 
     /** A burst whose fire comes out of the hull at the anchor ([x], [y]) world game px. */
     fun spawnBurst(direction: WilyShipBurstDirection, x: Float, y: Float) {
-        val particle = spawnEffect(direction.effect, x + direction.centerX * PX, y + direction.centerY * PX)
+        val particle = spawnEffect(
+            effect = direction.effect,
+            x = x + direction.centerX * PX,
+            y = y + direction.centerY * PX
+        )
         particle?.rotation = direction.rotation
     }
 
@@ -173,7 +209,10 @@ class WilyShipDebrisField {
     fun spawnJunkBurst(count: Int, x: Float, y: Float) {
         for (index in 0 until count) {
             val particle = add() ?: return
-            val angle = WilyShipBreakup.junkAngle(index, count) * MathUtils.degreesToRadians
+            val angle = WilyShipBreakup.junkAngle(
+                index = index,
+                count = count
+            ) * MathUtils.degreesToRadians
             val speed = WilyShipBreakup.junkSpeed(index) * ConstVals.PPM
             particle.junkIndex = nextJunk
             particle.frameSize = WilyShipBreakup.JUNK_SIZES[nextJunk]

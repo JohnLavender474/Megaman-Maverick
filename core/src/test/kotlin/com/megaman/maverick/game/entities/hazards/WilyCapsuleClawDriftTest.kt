@@ -16,7 +16,12 @@ private const val STEP = 1f / 60f
 private fun driftTrack(seed: Long, seconds: Float = 120f): List<Vector2> {
     val drift = WilyCapsuleClawDrift()
     drift.roll(SeededRandom(seed))
-    return (0 until (seconds / STEP).toInt()).map { drift.offset(time = it * STEP, out = Vector2()).scl(1f / T) }
+    return (0 until (seconds / STEP).toInt()).map {
+        drift.offset(
+            time = it * STEP,
+            out = Vector2()
+        ).scl(1f / T)
+    }
 }
 
 class WilyCapsuleClawDriftTest : DescribeSpec({

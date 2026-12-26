@@ -75,15 +75,41 @@ class WilyMechSilhouette(services: MegaServices) : MegaGameEntity(services), ISp
     }
 
     private fun defineSpritesComponent() = SpritesComponentBuilder()
-        .sprite(BODY, bodySprite())
-        .preProcess { _, sprite -> place(sprite, x = 0, y = 0, height = WilyMechPose.BODY_CELL_HEIGHT) }
-        .sprite(SPIKE_LEFT, spikeSprite(right = false))
+        .sprite(
+            key = BODY,
+            sprite = bodySprite()
+        )
         .preProcess { _, sprite ->
-            place(sprite, WilyMechPose.SPIKE_LEFT_X, WilyMechPose.SPIKE_Y, WilyMechPose.SPIKE_CELL_HEIGHT)
+            place(
+                sprite = sprite,
+                x = 0,
+                y = 0,
+                height = WilyMechPose.BODY_CELL_HEIGHT
+            )
         }
-        .sprite(SPIKE_RIGHT, spikeSprite(right = true))
+        .sprite(
+            key = SPIKE_LEFT,
+            sprite = spikeSprite(right = false)
+        )
         .preProcess { _, sprite ->
-            place(sprite, WilyMechPose.SPIKE_RIGHT_X, WilyMechPose.SPIKE_Y, WilyMechPose.SPIKE_CELL_HEIGHT)
+            place(
+                sprite = sprite,
+                x = WilyMechPose.SPIKE_LEFT_X,
+                y = WilyMechPose.SPIKE_Y,
+                height = WilyMechPose.SPIKE_CELL_HEIGHT
+            )
+        }
+        .sprite(
+            key = SPIKE_RIGHT,
+            sprite = spikeSprite(right = true)
+        )
+        .preProcess { _, sprite ->
+            place(
+                sprite = sprite,
+                x = WilyMechPose.SPIKE_RIGHT_X,
+                y = WilyMechPose.SPIKE_Y,
+                height = WilyMechPose.SPIKE_CELL_HEIGHT
+            )
         }
         .build()
 
@@ -102,13 +128,26 @@ class WilyMechSilhouette(services: MegaServices) : MegaGameEntity(services), ISp
     ).apply { setFlip(right, false) }
 
     private fun lyingSprite(region: String, value: Int, width: Int, height: Int): GameSprite {
-        val sprite = GameSprite(frames[region], DrawingPriority(DrawingSection.BACKGROUND, value))
+        val sprite = GameSprite(
+            textureRegion = frames[region],
+            priority = DrawingPriority(
+                section = DrawingSection.BACKGROUND,
+                value = value
+            )
+        )
         sprite.setSize(width * ConstVals.GAME_PX_PER_NES_PX, height * ConstVals.GAME_PX_PER_NES_PX)
         return sprite
     }
 
     private fun place(sprite: GameSprite, x: Int, y: Int, height: Int) {
-        WilyMechPose.cellBottomLeft(room, x, y, height, dropY = WilyMechPose.LYING_OFFSET_Y, out = position)
+        WilyMechPose.cellBottomLeft(
+            room = room,
+            x = x,
+            y = y,
+            height = height,
+            dropY = WilyMechPose.LYING_OFFSET_Y,
+            out = position
+        )
         sprite.setPosition(position.x, position.y)
     }
 

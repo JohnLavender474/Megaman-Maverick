@@ -192,7 +192,12 @@ object WilyMechPalmPose {
     const val MAX_SHIELDS = 11
 
     private val EYE_BOX = bothSides(
-        WilyMechFistBox(EYE_X - EYE_RADIUS, EYE_Y - EYE_RADIUS, EYE_X + EYE_RADIUS, EYE_Y + EYE_RADIUS)
+        WilyMechFistBox(
+            left = EYE_X - EYE_RADIUS,
+            top = EYE_Y - EYE_RADIUS,
+            right = EYE_X + EYE_RADIUS,
+            bottom = EYE_Y + EYE_RADIUS
+        )
     )
 
     /** The x of the flipped cell of the right fist. */
@@ -223,7 +228,12 @@ object WilyMechPalmPose {
 
     private fun shieldsWithBall(ballX: Float) = bothSides(
         STANDING_FINGERS, OUTER_FINGERS, *OPEN_THUMB, PALM, PALM_UNDER_EYE, WRIST, CUFF, NOZZLE,
-        WilyMechFistBox(ballX - EYE_RADIUS, EYE_Y - EYE_RADIUS, ballX + EYE_RADIUS, EYE_Y + EYE_RADIUS)
+        WilyMechFistBox(
+            left = ballX - EYE_RADIUS,
+            top = EYE_Y - EYE_RADIUS,
+            right = ballX + EYE_RADIUS,
+            bottom = EYE_Y + EYE_RADIUS
+        )
     )
 
     private fun bothSides(vararg boxes: WilyMechFistBox) = HandBoxes(gdxArrayOf(*boxes))

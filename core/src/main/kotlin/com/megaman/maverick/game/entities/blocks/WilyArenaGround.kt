@@ -130,7 +130,10 @@ class WilyArenaGround(services: MegaServices) : Block(services), ISpritesEntity 
      */
     private fun defineSpritesComponent(): SpritesComponent {
         val sprite = GameSprite(
-            DrawingPriority(DrawingSection.PLAYGROUND, WilyArenaPlatform.DRAW_PRIORITY_VALUE)
+            DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = WilyArenaPlatform.DRAW_PRIORITY_VALUE
+            )
         )
         val component = SpritesComponent(sprite)
         component.putPreProcess { _, _ ->

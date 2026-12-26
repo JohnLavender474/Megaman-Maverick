@@ -343,7 +343,10 @@ class WilyMechFistImpact {
             puffAges[i] += delta
             if (puffAges[i] >= PUFF_FRAME_COUNTS[puffSizes[i]] * PUFF_FRAME_DUR) puffAges[i] = FREE
         }
-        for (i in 0 until CHUNKS) if (chunkAges[i] != FREE) moveChunk(i, delta)
+        for (i in 0 until CHUNKS) if (chunkAges[i] != FREE) moveChunk(
+            index = i,
+            delta = delta
+        )
         for (i in 0 until COLLARS) if (collarAges[i] != FREE && collarAges[i] != COLLAR_HELD) {
             collarAges[i] += delta
             if (collarAges[i] >= COLLAR_FRAME_ENDS[COLLAR_FRAME_ENDS.size - 1]) collarAges[i] = FREE

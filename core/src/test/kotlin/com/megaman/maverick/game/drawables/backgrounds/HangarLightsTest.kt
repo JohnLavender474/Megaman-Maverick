@@ -10,7 +10,12 @@ class HangarLightsTest : DescribeSpec({
 
     fun HangarLights.frame(shine: Boolean) {
         begin()
-        if (shine) add(x = 10f, y = 20f, radius = 80f, cap = 3)
+        if (shine) add(
+            x = 10f,
+            y = 20f,
+            radius = 80f,
+            cap = 3
+        )
         end(step)
     }
 
@@ -33,10 +38,30 @@ class HangarLightsTest : DescribeSpec({
 
         it("makes each brighter band narrower, with every second row ending earlier") {
             val lights = HangarLights()
-            lights.halfWidth(radius = 80f, level = 1, dy = 0, row = 0) shouldBe 80
-            lights.halfWidth(radius = 80f, level = 1, dy = 0, row = 1) shouldBe 74
-            lights.halfWidth(radius = 80f, level = 3, dy = 0, row = 0) shouldBe 29
-            lights.halfWidth(radius = 80f, level = 3, dy = 40, row = 0) shouldBe 0
+            lights.halfWidth(
+                radius = 80f,
+                level = 1,
+                dy = 0,
+                row = 0
+            ) shouldBe 80
+            lights.halfWidth(
+                radius = 80f,
+                level = 1,
+                dy = 0,
+                row = 1
+            ) shouldBe 74
+            lights.halfWidth(
+                radius = 80f,
+                level = 3,
+                dy = 0,
+                row = 0
+            ) shouldBe 29
+            lights.halfWidth(
+                radius = 80f,
+                level = 3,
+                dy = 40,
+                row = 0
+            ) shouldBe 0
         }
     }
 })

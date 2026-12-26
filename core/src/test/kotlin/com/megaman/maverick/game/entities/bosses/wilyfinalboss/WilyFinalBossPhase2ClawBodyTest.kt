@@ -54,7 +54,10 @@ private fun WilyFinalBossRig.standMegamanOnFloor(x: Float) {
     val body = players[0].body
     body.setX(x * T - body.getWidth() / 2f)
     body.setY(T)
-    body.setBodySense(BodySense.FEET_ON_GROUND, true)
+    body.setBodySense(
+        bodySense = BodySense.FEET_ON_GROUND,
+        value = true
+    )
 }
 
 /** The joints of [claw], in chain order from the anchor. */
@@ -118,7 +121,11 @@ private class TurnRecorder {
             run.add(Vector2(point))
             return
         }
-        tightest[move] = minOf(tightest[move] ?: Float.MAX_VALUE, circumradius(a, b, c))
+        tightest[move] = minOf(tightest[move] ?: Float.MAX_VALUE, circumradius(
+            a = a,
+            b = b,
+            c = c
+        ))
     }
 
     fun breakRun() {
@@ -176,7 +183,10 @@ class WilyFinalBossPhase2ClawBodyTest : DescribeSpec({
             val lastPoints = HashMap<WilyCapsuleTentacle, List<Vector2>>()
             rig.ticksUntil(120f) {
                 for (claw in rig.claws()) {
-                    val move = moveOf(rig.phase2State, claw)
+                    val move = moveOf(
+                        state = rig.phase2State,
+                        claw = claw
+                    )
                     val points = rig.pointsOf(claw)
                     val links = (1 until points.size).map { points[it].dst(points[it - 1]) }
                     if (points.first().dst(points.last()) >= 1.5f && move != "walk")
@@ -185,7 +195,11 @@ class WilyFinalBossPhase2ClawBodyTest : DescribeSpec({
                         bites++
                         val body = lastPoints[claw]!!
                         for (i in 1 until body.size - 1)
-                            biteOffLine = maxOf(biteOffLine, segmentDistance(body[i], body.first(), body.last()))
+                            biteOffLine = maxOf(biteOffLine, segmentDistance(
+                                point = body[i],
+                                a = body.first(),
+                                b = body.last()
+                            ))
                     }
                     if (move != "return") returnsFrom[claw] = if (rig.phase2State == "SLINGSHOT") "slingshot" else move
                     lastMoves[claw] = move
@@ -195,7 +209,13 @@ class WilyFinalBossPhase2ClawBodyTest : DescribeSpec({
                         val tip = points.last()
                         returnOffBody = maxOf(
                             returnOffBody,
-                            (1 until previous.size).minOf { segmentDistance(tip, previous[it - 1], previous[it]) }
+                            (1 until previous.size).minOf {
+                                segmentDistance(
+                                    point = tip,
+                                    a = previous[it - 1],
+                                    b = previous[it]
+                                )
+                            }
                         )
                     }
                     lastPoints[claw] = points
@@ -226,15 +246,27 @@ class WilyFinalBossPhase2ClawBodyTest : DescribeSpec({
             rig.ticksUntil(120f) {
                 for (claw in rig.claws()) {
                     val recorder = recorders.getOrPut(claw) { TurnRecorder() }
-                    val move = moveOf(rig.phase2State, claw)
+                    val move = moveOf(
+                        state = rig.phase2State,
+                        claw = claw
+                    )
                     val tip = tipOf(claw)
                     when {
                         move == "idle" || move == "stab" || move == "stick" || move == "lash" ||
                             move == "return" || move == "walk" -> recorder.breakRun()
-                        move == "tell" -> if (nearKeepOut(tip, margin = 1f)) recorder.breakRun()
-                        else recorder.add(move, tip.sub(claw.getAnchor(Vector2())!!.scl(1f / T)))
+                        move == "tell" -> if (nearKeepOut(
+                            point = tip,
+                            margin = 1f
+                        )) recorder.breakRun()
+                        else recorder.add(
+                            move = move,
+                            point = tip.sub(claw.getAnchor(Vector2())!!.scl(1f / T))
+                        )
 
-                        else -> recorder.add(move, tip)
+                        else -> recorder.add(
+                            move = move,
+                            point = tip
+                        )
                     }
                 }
                 false
@@ -260,15 +292,24 @@ class WilyFinalBossPhase2ClawBodyTest : DescribeSpec({
                 val anchor = claw.getAnchor(Vector2())!!.scl(1f / T)
                 val tip = tipOf(claw)
                 val offset = Vector2(tip).sub(anchor)
-                val idle = moveOf(rig.phase2State, claw) == "idle" && rig.phase2State !in listOf("CHARGE", "SLINGSHOT")
+                val idle = moveOf(
+                    state = rig.phase2State,
+                    claw = claw
+                ) == "idle" && rig.phase2State !in listOf("CHARGE", "SLINGSHOT")
                 if (idle) {
                     idleFrames++
                     withClue("${rig.phase2State}: idle tip $tip in a keep-out space") {
-                        nearKeepOut(tip, margin = -0.01f) shouldBe false
+                        nearKeepOut(
+                            point = tip,
+                            margin = -0.01f
+                        ) shouldBe false
                     }
                     val previous = last[claw]
                     if (previous != null) fastest = maxOf(fastest, offset.dst(previous) / STEP)
-                    if (nearKeepOut(tip, margin = 0.05f)) last.remove(claw) else last[claw] = offset
+                    if (nearKeepOut(
+                        point = tip,
+                        margin = 0.05f
+                    )) last.remove(claw) else last[claw] = offset
                 } else last.remove(claw)
             }
             false
@@ -282,10 +323,16 @@ class WilyFinalBossPhase2ClawBodyTest : DescribeSpec({
     describe("an idle claw next to a Mega Man on a platform") {
         for ((seed, side) in listOf(18L to 0, 1L to 0, 8L to 1, 4L to 1))
             it("slides around his space and never jumps across it (seed $seed, ${if (side == 0) "left" else "right"} platform)") {
-                rig = WilyFinalBossRig(hardMode = true, seed = seed)
+                rig = WilyFinalBossRig(
+                    hardMode = true,
+                    seed = seed
+                )
                 rig.toPhase2()
                 rig.landPlayers()
-                rig.players[0].body.setCenter((if (side == 0) 3f else 13f) * T, 7.75f * T)
+                rig.players[0].body.setCenter(
+                    x = (if (side == 0) 3f else 13f) * T,
+                    y = 7.75f * T
+                )
                 var idleFrames = 0
                 val last = HashMap<WilyCapsuleTentacle, Vector2>()
                 rig.ticksUntil(70f) {
@@ -297,7 +344,10 @@ class WilyFinalBossPhase2ClawBodyTest : DescribeSpec({
                         idleFrames++
                         val tip = tipOf(claw)
                         withClue("${rig.phase2State} at ${rig.tickIndex}: idle tip $tip, before ${last[claw]}") {
-                            nearKeepOut(tip, margin = -0.01f) shouldBe false
+                            nearKeepOut(
+                                point = tip,
+                                margin = -0.01f
+                            ) shouldBe false
                             last[claw]?.let { tip.dst(it) / STEP shouldBeLessThan IDLE_MAX_SPEED_CARRIED }
                         }
                         last[claw] = tip
@@ -308,7 +358,10 @@ class WilyFinalBossPhase2ClawBodyTest : DescribeSpec({
             }
 
         it("does not stay under his platform when its pose is above him") {
-            rig = WilyFinalBossRig(hardMode = true, seed = 19L)
+            rig = WilyFinalBossRig(
+                hardMode = true,
+                seed = 19L
+            )
             rig.toPhase2()
             rig.landPlayers()
             val under = HashMap<WilyCapsuleTentacle, Int>()
@@ -316,7 +369,10 @@ class WilyFinalBossPhase2ClawBodyTest : DescribeSpec({
             var tick = 0
             rig.ticksUntil(60f) {
                 val hop = 2.5f * abs(sin(++tick * STEP * 3.5f))
-                rig.players[0].body.setCenter(3f * T, (7.75f + hop) * T)
+                rig.players[0].body.setCenter(
+                    x = 3f * T,
+                    y = (7.75f + hop) * T
+                )
                 for (claw in rig.claws()) {
                     val tip = tipOf(claw)
                     val atBottom = claw.isIdle() && claw.keepsOut && KEEP_OUT.any {

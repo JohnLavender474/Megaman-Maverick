@@ -73,14 +73,28 @@ class WilyShipDebris(services: MegaServices) : MegaGameEntity(services), ISprite
             }
 
             fun loadParts(parts: Array<WilyShipPartDef>) {
-                for (i in 0 until parts.size) load(parts[i].key, 2, parts[i].frameSize)
+                for (i in 0 until parts.size) load(
+                    key = parts[i].key,
+                    count = 2,
+                    size = parts[i].frameSize
+                )
             }
 
             loadParts(WilyShipBreakup.PIECES)
             loadParts(WilyShipBreakup.CHUNKS)
             for (i in 0 until WilyShipBreakup.JUNK_KEYS.size)
-                load(WilyShipBreakup.JUNK_KEYS[i], 2, WilyShipBreakup.JUNK_SIZES[i])
-            WilyShipBreakupEffect.entries.forEach { load(it.key, it.frames, it.frameSize) }
+                load(
+                    key = WilyShipBreakup.JUNK_KEYS[i],
+                    count = 2,
+                    size = WilyShipBreakup.JUNK_SIZES[i]
+                )
+            WilyShipBreakupEffect.entries.forEach {
+                load(
+                    key = it.key,
+                    count = it.frames,
+                    size = it.frameSize
+                )
+            }
         }
         super.init()
         addComponent(defineUpdatablesComponent())
@@ -120,8 +134,19 @@ class WilyShipDebris(services: MegaServices) : MegaGameEntity(services), ISprite
     private fun defineSpritesComponent(): SpritesComponent {
         val builder = SpritesComponentBuilder()
         for (i in 0 until WilyShipDebrisField.CAPACITY) {
-            builder.sprite(SPRITE_KEYS[i], GameSprite(DrawingPriority(DrawingSection.FOREGROUND, 2)))
-            builder.preProcess { _, sprite -> placeParticle(sprite, i) }
+            builder.sprite(
+                key = SPRITE_KEYS[i],
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.FOREGROUND,
+                    value = 2
+                ))
+            )
+            builder.preProcess { _, sprite ->
+                placeParticle(
+                    sprite = sprite,
+                    index = i
+                )
+            }
         }
         return builder.build()
     }

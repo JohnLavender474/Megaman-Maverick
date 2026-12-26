@@ -77,7 +77,11 @@ class WilyMechFistExplosion(services: MegaServices) : MegaGameEntity(services), 
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
-        FallingPiece.load(services, PIECE_KEYS, TextureAsset.WILY_FINAL_BOSS)
+        FallingPiece.load(
+            services = services,
+            keys = PIECE_KEYS,
+            asset = TextureAsset.WILY_FINAL_BOSS
+        )
         if (blastFrames.isEmpty) {
             val atlas = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source)
             atlas.loadStrip(
@@ -189,14 +193,35 @@ class WilyMechFistExplosion(services: MegaServices) : MegaGameEntity(services), 
     private fun defineSpritesComponent(): SpritesComponent {
         val builder = SpritesComponentBuilder()
         builder.sprite(
-            CRACK_KEY, GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.FIST_DRAW_VALUE))
+            key = CRACK_KEY,
+            sprite = GameSprite(DrawingPriority(
+                section = DrawingSection.BACKGROUND,
+                value = WilyMechPose.FIST_DRAW_VALUE
+            ))
         )
         builder.preProcess { _, sprite -> placeCrack(sprite) }
-        builder.sprite(BLAST_KEY, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 0)))
+        builder.sprite(
+            key = BLAST_KEY,
+            sprite = GameSprite(DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = 0
+            ))
+        )
         builder.preProcess { _, sprite -> placeBlast(sprite) }
         for (i in 0 until WilyMechFistBlast.EMBERS) {
-            builder.sprite(EMBER_KEYS[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 0)))
-            builder.preProcess { _, sprite -> placeEmber(sprite, i) }
+            builder.sprite(
+                key = EMBER_KEYS[i],
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.PLAYGROUND,
+                    value = 0
+                ))
+            )
+            builder.preProcess { _, sprite ->
+                placeEmber(
+                    sprite = sprite,
+                    index = i
+                )
+            }
         }
         return builder.build()
     }

@@ -222,15 +222,41 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
     }
 
     private fun loadRegions() {
-        for (key in STATE_KEYS) sideRegions.put(key, region(SIDE_PREFIX, key))
-        sideRegions.put(INTACT_RIGHT, region(SIDE_PREFIX, INTACT_RIGHT))
-        val sideStrip = region(SIDE_PREFIX, DEBRIS_REGION)
-        strip(sideStrip, sideStrip.regionHeight, sideDebris)
+        for (key in STATE_KEYS) sideRegions.put(key, region(
+            prefix = SIDE_PREFIX,
+            key = key
+        ))
+        sideRegions.put(INTACT_RIGHT, region(
+            prefix = SIDE_PREFIX,
+            key = INTACT_RIGHT
+        ))
+        val sideStrip = region(
+            prefix = SIDE_PREFIX,
+            key = DEBRIS_REGION
+        )
+        strip(
+            region = sideStrip,
+            cell = sideStrip.regionHeight,
+            out = sideDebris
+        )
 
-        for (key in STATE_KEYS) bottomRegions.put(key, region(BOTTOM_PREFIX, key))
-        val bottomStrip = region(BOTTOM_PREFIX, DEBRIS_REGION)
-        strip(bottomStrip, bottomStrip.regionHeight, bottomDebris)
-        mountRegion = region(BOTTOM_PREFIX, MOUNT_REGION)
+        for (key in STATE_KEYS) bottomRegions.put(key, region(
+            prefix = BOTTOM_PREFIX,
+            key = key
+        ))
+        val bottomStrip = region(
+            prefix = BOTTOM_PREFIX,
+            key = DEBRIS_REGION
+        )
+        strip(
+            region = bottomStrip,
+            cell = bottomStrip.regionHeight,
+            out = bottomDebris
+        )
+        mountRegion = region(
+            prefix = BOTTOM_PREFIX,
+            key = MOUNT_REGION
+        )
     }
 
     private fun region(prefix: String, key: String): TextureRegion =
@@ -276,7 +302,10 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
     /** Puts the barrel on its mount of the capsule body; the boss calls it each time it moves the body. */
     fun followOwner() {
         val owner = owner ?: return
-        body.setCenter(owner.capsuleBarrelCenter(mount = mount, out = GameObjectPools.fetch(Vector2::class)))
+        body.setCenter(owner.capsuleBarrelCenter(
+            mount = mount,
+            out = GameObjectPools.fetch(Vector2::class)
+        ))
     }
 
     /**
@@ -320,7 +349,10 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         health -= damage
         if (owner!!.standUpShown()) standUpDamage += damage
         hitPauseTimer.reset()
-        services.audio.playSound(SoundAsset.ENEMY_DAMAGE_SOUND, false)
+        services.audio.playSound(
+            key = SoundAsset.ENEMY_DAMAGE_SOUND,
+            loop = false
+        )
         if (broken) breakOff()
     }
 
@@ -341,7 +373,10 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         blinkInTime = 0f
         mendsInStandUp = false
         placeFixtures()
-        services.audio.playSound(SoundAsset.WILY_BARREL_BREAK_SOUND, false)
+        services.audio.playSound(
+            key = SoundAsset.WILY_BARREL_BREAK_SOUND,
+            loop = false
+        )
         owner!!.onCapsuleBarrelBroken()
     }
 
@@ -374,7 +409,10 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
     private fun completeRespawn() {
         GameLogger.debug(TAG, "completeRespawn(): mount=$mount")
         makeWhole()
-        services.audio.playSound(SoundAsset.WILY_BARREL_MEND_SOUND, false)
+        services.audio.playSound(
+            key = SoundAsset.WILY_BARREL_MEND_SOUND,
+            loop = false
+        )
     }
 
     private fun makeWhole() {
@@ -429,8 +467,14 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
                 box = box,
                 offset = offset
             )
-            box.translateSize(margin, margin)
-            box.setCenter(center.x + offset.x, center.y + offset.y)
+            box.translateSize(
+                width = margin,
+                height = margin
+            )
+            box.setCenter(
+                x = center.x + offset.x,
+                y = center.y + offset.y
+            )
             if (services.players.anyLive { it.body.getBounds().overlaps(box) }) return true
         }
         return false
@@ -506,19 +550,34 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
             damagers.add(damager)
             debugShapes.add { if (damager.isActive()) damager else null }
         }
-        addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
+        addComponent(DrawableShapesComponent(
+            debugShapeSuppliers = debugShapes,
+            debug = true
+        ))
         return BodyComponentCreator.create(this, body)
     }
 
     private fun defineSpritesComponent(): SpritesComponent = SpritesComponentBuilder()
-        .sprite(TAG, MountedBarrelSprite())
+        .sprite(
+            key = TAG,
+            sprite = MountedBarrelSprite()
+        )
         .preProcess { _, sprite -> placeBarrel(sprite as MountedBarrelSprite) }
-        .sprite(DEBRIS, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 0)))
+        .sprite(
+            key = DEBRIS,
+            sprite = GameSprite(DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = 0
+            ))
+        )
         .preProcess { _, sprite -> placeDebris(sprite) }
         .build()
 
     /** The barrel, and for the bottom barrel its mount over it, in one draw at one priority. */
-    private class MountedBarrelSprite : GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 0)) {
+    private class MountedBarrelSprite : GameSprite(DrawingPriority(
+        section = DrawingSection.PLAYGROUND,
+        value = 0
+    )) {
 
         val mount = Sprite()
         var barrelShown = true
@@ -529,7 +588,10 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
             if (hidden) return
             if (barrelShown) {
                 super.draw(drawer)
-                owner?.drawBlockSilhouettes(drawer = drawer, cover = this)
+                owner?.drawBlockSilhouettes(
+                    drawer = drawer,
+                    cover = this
+                )
             }
             if (mountShown && mount.texture != null) mount.draw(drawer)
         }
@@ -565,7 +627,10 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         sprite.barrelShown = broken || hitPauseTimer.isFinished() ||
             (hitPauseTimer.time / HIT_BLINK_DUR).toInt() % 2 == 1
         val key = stateKey(owner)
-        val center = owner.capsuleBarrelDrawCenter(mount = mount, out = GameObjectPools.fetch(Vector2::class))
+        val center = owner.capsuleBarrelDrawCenter(
+            mount = mount,
+            out = GameObjectPools.fetch(Vector2::class)
+        )
         val px = ConstVals.GAME_PX_PER_NES_PX.toFloat()
         val cell = WilyCapsuleHitShapes.BARREL_CELL_SIZE * px
         if (!isBottomBarrel) {
@@ -616,7 +681,10 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         sprite.setFlip(isRightBarrel, false)
         val size = frames[frame].regionHeight * ConstVals.GAME_PX_PER_NES_PX.toFloat()
         sprite.setSize(size, size)
-        val center = owner.capsuleBarrelDrawCenter(mount = mount, out = GameObjectPools.fetch(Vector2::class))
+        val center = owner.capsuleBarrelDrawCenter(
+            mount = mount,
+            out = GameObjectPools.fetch(Vector2::class)
+        )
         sprite.setPosition(center.x - size / 2f, center.y - size / 2f)
     }
 

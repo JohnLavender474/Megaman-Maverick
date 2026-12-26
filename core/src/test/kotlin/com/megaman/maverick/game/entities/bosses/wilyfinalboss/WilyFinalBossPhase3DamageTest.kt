@@ -30,8 +30,14 @@ class WilyFinalBossPhase3DamageTest : DescribeSpec({
 
     fun untilPlateFrame(frame: Int) = rig.ticksUntil(90f) { rig.jawPlateFrame() == frame }
 
-    fun headShielded() = fixturesOf(rig.boss, FixtureType.SHIELD).any { shield ->
-        fixturesOf(rig.boss, FixtureType.DAMAGEABLE).any { it.getShape().overlaps(shield.getShape()) }
+    fun headShielded() = fixturesOf(
+        entity = rig.boss,
+        type = FixtureType.SHIELD
+    ).any { shield ->
+        fixturesOf(
+            entity = rig.boss,
+            type = FixtureType.DAMAGEABLE
+        ).any { it.getShape().overlaps(shield.getShape()) }
     }
 
     fun headDistanceFrom(dock: Vector2) = rig.boss.body.getCenter(Vector2()).dst(dock) / T
@@ -86,7 +92,10 @@ class WilyFinalBossPhase3DamageTest : DescribeSpec({
             rig.ticksUntil(1f) {
                 if (last.existenceState.liveNow) {
                     last.body.preProcess()
-                    fixturesOf(last, FixtureType.DAMAGER).shouldBeEmpty()
+                    fixturesOf(
+                        entity = last,
+                        type = FixtureType.DAMAGER
+                    ).shouldBeEmpty()
                 }
                 rig.fists().isEmpty()
             } shouldBe true

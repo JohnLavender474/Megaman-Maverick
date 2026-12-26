@@ -34,8 +34,8 @@ private val BUMPS_AND_STEPS = arrayOf(
 /** Adds the bumps and the wall steps of the real room to the boss's spawn props. */
 internal fun putBumpsAndSteps(props: Properties) = BUMPS_AND_STEPS.forEachIndexed { i, ground ->
     props.put(
-        "lazor_ground_${i + 2}",
-        RectangleMapObject(ground[0] * T, 0f, (ground[1] - ground[0]) * T, ground[2] * T)
+        key = "lazor_ground_${i + 2}",
+        value = RectangleMapObject(ground[0] * T, 0f, (ground[1] - ground[0]) * T, ground[2] * T)
     )
 }
 
@@ -180,7 +180,13 @@ internal class AttackFrame(val beat: String, val sinceLock: Float, rig: WilyFina
 }
 
 /** The frames in which an attack touches a Mega Man who stays at ([x], [feet]). */
-internal fun List<AttackFrame>.touches(x: Float, feet: Float) = filter { it.gap(x, feet, STAND_HEIGHT).first <= 0f }
+internal fun List<AttackFrame>.touches(x: Float, feet: Float) = filter {
+    it.gap(
+        x = x,
+        feet = feet,
+        height = STAND_HEIGHT
+    ).first <= 0f
+}
 
 /** The least space that Mega Man has on [way] from ([x], [feet]) from the end of his [reaction] on. */
 internal fun List<AttackFrame>.gapOnWay(x: Float, feet: Float, way: Way, reaction: Float): Float {
@@ -193,14 +199,30 @@ internal fun List<AttackFrame>.gapOnWay(x: Float, feet: Float, way: Way, reactio
         val time = frame.sinceLock - reaction
         if (time < 0f) continue
         if (way.stays) {
-            least = minOf(least, frame.gap(x, feet, STAND_HEIGHT).first)
+            least = minOf(least, frame.gap(
+                x = x,
+                feet = feet,
+                height = STAND_HEIGHT
+            ).first)
             continue
         }
         val step = runSpeed(time) * STEP
         val next = nowX + (way.x - nowX).coerceIn(-step, step)
-        if (!blocked(next, nowFeet)) nowX = next
-        else if (nowFeet == floorUnder(nowX, nowFeet) && !blocked(next, nowFeet + HOP_HEIGHT)) hopTop = nowFeet + HOP_HEIGHT
-        val floor = floorUnder(nowX, nowFeet)
+        if (!blocked(
+            x = next,
+            feet = nowFeet
+        )) nowX = next
+        else if (nowFeet == floorUnder(
+            x = nowX,
+            feet = nowFeet
+        ) && !blocked(
+            x = next,
+            feet = nowFeet + HOP_HEIGHT
+        )) hopTop = nowFeet + HOP_HEIGHT
+        val floor = floorUnder(
+            x = nowX,
+            feet = nowFeet
+        )
         if (nowFeet < hopTop) nowFeet += MegamanValues.JUMP_VEL * STEP
         else {
             hopTop = 0f
@@ -209,15 +231,32 @@ internal fun List<AttackFrame>.gapOnWay(x: Float, feet: Float, way: Way, reactio
             if (nowFeet == floor) fall = 0f
         }
         val ducks = way.ducks && nowFeet == floor && abs(way.x - nowX) < 0.01f
-        least = minOf(least, frame.gap(nowX, nowFeet, if (ducks) DUCK_HEIGHT else STAND_HEIGHT).first)
+        least = minOf(least, frame.gap(
+            x = nowX,
+            feet = nowFeet,
+            height = if (ducks) DUCK_HEIGHT else STAND_HEIGHT
+        ).first)
     }
     return least
 }
 
 /** The best way out of an attack for Mega Man at ([x], [feet]), and the least space that it leaves him. */
 internal fun List<AttackFrame>.bestWay(x: Float, feet: Float, reaction: Float): Pair<Way, Float> {
-    val ways = arrayListOf(Way(x, stays = true))
+    val ways = arrayListOf(Way(
+        x = x,
+        stays = true
+    ))
     val stops = listOf(x) + (2..30).map { it / 2f }.map { it.coerceIn(0.75f, 15.25f) }
-    for (stop in stops) for (ducks in listOf(false, true)) ways.add(Way(stop, ducks))
-    return ways.map { it to gapOnWay(x, feet, it, reaction) }.maxBy { it.second }
+    for (stop in stops) for (ducks in listOf(false, true)) ways.add(Way(
+        x = stop,
+        ducks = ducks
+    ))
+    return ways.map {
+        it to gapOnWay(
+            x = x,
+            feet = feet,
+            way = it,
+            reaction = reaction
+        )
+    }.maxBy { it.second }
 }

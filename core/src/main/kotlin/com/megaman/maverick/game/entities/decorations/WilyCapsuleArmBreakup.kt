@@ -230,7 +230,10 @@ class WilyCapsuleArmBreakup(services: MegaServices) : MegaGameEntity(services), 
             )
             if (part.burstTime < time) partBursts = true
         }
-        if (partBursts) services.audio.playSound(SoundAsset.EXPLOSION_2_SOUND, false)
+        if (partBursts) services.audio.playSound(
+            key = SoundAsset.EXPLOSION_2_SOUND,
+            loop = false
+        )
         val piecesLeft = updateGonePieces()
         if (!piecesLeft && time >= BURSTS_END_TIME) destroy()
     })
@@ -238,7 +241,13 @@ class WilyCapsuleArmBreakup(services: MegaServices) : MegaGameEntity(services), 
     private fun defineSpritesComponent(): SpritesComponent {
         val builder = SpritesComponentBuilder()
         for (i in 0 until MAX_PARTS) {
-            builder.sprite(PART_KEYS[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, JOINT_DRAW_VALUE)))
+            builder.sprite(
+                key = PART_KEYS[i],
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.PLAYGROUND,
+                    value = JOINT_DRAW_VALUE
+                ))
+            )
             builder.preProcess { _, sprite ->
                 placePart(
                     sprite = sprite,
@@ -247,7 +256,13 @@ class WilyCapsuleArmBreakup(services: MegaServices) : MegaGameEntity(services), 
             }
         }
         for (i in 0 until PIECE_KEYS.size) {
-            builder.sprite(PIECE_KEYS[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, PIECE_DRAW_VALUE)))
+            builder.sprite(
+                key = PIECE_KEYS[i],
+                sprite = GameSprite(DrawingPriority(
+                    section = DrawingSection.PLAYGROUND,
+                    value = PIECE_DRAW_VALUE
+                ))
+            )
             builder.preProcess { _, sprite ->
                 placePiece(
                     sprite = sprite,
@@ -306,7 +321,10 @@ class WilyCapsuleArmBreakup(services: MegaServices) : MegaGameEntity(services), 
             x = offset.x,
             y = offset.y,
             rotation = (if (part.isClaw) part.rotation else 0f) +
-                if (velocityX(part = part, index = index) < 0f) -turn else turn
+                if (velocityX(
+                    part = part,
+                    index = index
+                ) < 0f) -turn else turn
         )
     }
 
@@ -330,8 +348,14 @@ class WilyCapsuleArmBreakup(services: MegaServices) : MegaGameEntity(services), 
         out.setZero()
         if (part.isClaw) out.set(if (index == 0) -BLADE_X else BLADE_X, BLADE_Y).rotateDeg(part.rotation)
         return out.add(
-            velocityX(part = part, index = index) * age,
-            velocityY(part = part, index = index) * age - GRAVITY * age * age / 2f
+            velocityX(
+                part = part,
+                index = index
+            ) * age,
+            velocityY(
+                part = part,
+                index = index
+            ) * age - GRAVITY * age * age / 2f
         )
     }
 
@@ -343,7 +367,10 @@ class WilyCapsuleArmBreakup(services: MegaServices) : MegaGameEntity(services), 
             for (index in 0 until pieceCount(part)) {
                 val key = i * PIECES + index
                 if (gone[key]) continue
-                gone[key] = leftViewForGood(part = part, index = index)
+                gone[key] = leftViewForGood(
+                    part = part,
+                    index = index
+                )
                 if (!gone[key]) piecesLeft = true
             }
         }
@@ -367,9 +394,15 @@ class WilyCapsuleArmBreakup(services: MegaServices) : MegaGameEntity(services), 
         val y = part.center.y + offset.y * PX
         val reach = (if (part.isClaw) BLADE_REACH else PIECE_REACH) * PX
         val view = services.gameCamera.getRotatedBounds(GameObjectPools.fetch(GameRectangle::class))
-        val falls = velocityY(part = part, index = index) < GRAVITY * age
+        val falls = velocityY(
+            part = part,
+            index = index
+        ) < GRAVITY * age
         if (falls && y + reach < view.getY()) return true
-        return if (velocityX(part = part, index = index) < 0f) x + reach < view.getX() else x - reach > view.getMaxX()
+        return if (velocityX(
+            part = part,
+            index = index
+        ) < 0f) x + reach < view.getX() else x - reach > view.getMaxX()
     }
 
     /** Shows [region] with its center ([x], [y]) art px off the center of [part], on whole art px from it. */

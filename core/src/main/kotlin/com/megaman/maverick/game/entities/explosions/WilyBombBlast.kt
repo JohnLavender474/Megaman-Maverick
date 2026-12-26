@@ -65,13 +65,19 @@ class WilyBombBlast(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     override var owner: IGameEntity? = null
 
     private val timer = Timer(DUR)
-    private val cutout = BlockCutout(services.levelState, ART_PX)
+    private val cutout = BlockCutout(
+        levelState = services.levelState,
+        artPx = ART_PX
+    )
     private val bounds = GameRectangle()
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (frames.isEmpty) {
-            val strip = services.assets.getTextureRegion(TextureAsset.EXPLOSIONS_1.source, TAG)
+            val strip = services.assets.getTextureRegion(
+                atlas = TextureAsset.EXPLOSIONS_1.source,
+                region = TAG
+            )
             for (i in 0 until FRAMES)
                 frames.add(TextureRegion(strip, i * FRAME_ART_SIZE, 0, FRAME_ART_SIZE, FRAME_ART_SIZE))
         }
@@ -89,7 +95,10 @@ class WilyBombBlast(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         val groundPoint = spawnProps.get(ConstKeys.POSITION, Vector2::class)!!
         body.setCenter(groundPoint)
         timer.reset()
-        requestToPlaySound(SoundAsset.WILY_BOMB_BLAST_SOUND, false)
+        requestToPlaySound(
+            source = SoundAsset.WILY_BOMB_BLAST_SOUND,
+            loop = false
+        )
     }
 
     override fun onDestroy() {
@@ -112,9 +121,17 @@ class WilyBombBlast(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         val body = Body(BodyType.ABSTRACT)
         body.setSize(2f * RADIUS * ConstVals.PPM)
         val debugShapes = Array<() -> IDrawableShape?>()
-        val explosionFixture = Fixture(body, FixtureType.EXPLOSION, GameCircle().setRadius(RADIUS * ConstVals.PPM))
+        val explosionFixture = Fixture(
+            body = body,
+            type = FixtureType.EXPLOSION,
+            rawShape = GameCircle().setRadius(RADIUS * ConstVals.PPM)
+        )
         body.addFixture(explosionFixture)
-        val damagerFixture = Fixture(body, FixtureType.DAMAGER, GameCircle().setRadius(RADIUS * ConstVals.PPM))
+        val damagerFixture = Fixture(
+            body = body,
+            type = FixtureType.DAMAGER,
+            rawShape = GameCircle().setRadius(RADIUS * ConstVals.PPM)
+        )
         damagerFixture.drawingColor = Color.RED
         body.addFixture(damagerFixture)
         debugShapes.add { if (damagerFixture.isActive()) damagerFixture else null }
@@ -123,7 +140,10 @@ class WilyBombBlast(services: MegaServices) : MegaGameEntity(services), IBodyEnt
             explosionFixture.setActive(active)
             damagerFixture.setActive(active)
         }
-        addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
+        addComponent(DrawableShapesComponent(
+            debugShapeSuppliers = debugShapes,
+            debug = true
+        ))
         return BodyComponentCreator.create(this, body)
     }
 
@@ -135,7 +155,10 @@ class WilyBombBlast(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         val sprites = OrderedMap<Any, GameSprite>()
         val preProcessFuncs = OrderedMap<Any, UpdateFunction<GameSprite>>()
         for (i in 0 until MAX_PIECES) {
-            val sprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 10))
+            val sprite = GameSprite(DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = 10
+            ))
             val region = TextureRegion()
             sprites.put(i, sprite)
             preProcessFuncs.put(i) { _, _ ->
@@ -144,10 +167,17 @@ class WilyBombBlast(services: MegaServices) : MegaGameEntity(services), IBodyEnt
                     if (cutout.pieces.size > MAX_PIECES)
                         GameLogger.error(TAG, "more than $MAX_PIECES pieces: ${cutout.pieces.size}")
                 }
-                placePiece(sprite, region, i)
+                placePiece(
+                    sprite = sprite,
+                    region = region,
+                    index = i
+                )
             }
         }
-        return SpritesComponent(sprites = sprites, preProcessFuncs = preProcessFuncs)
+        return SpritesComponent(
+            sprites = sprites,
+            preProcessFuncs = preProcessFuncs
+        )
     }
 
     private fun placePiece(sprite: GameSprite, region: TextureRegion, index: Int) {

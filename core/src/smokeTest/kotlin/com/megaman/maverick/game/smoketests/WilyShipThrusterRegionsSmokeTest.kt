@@ -17,7 +17,10 @@ class WilyShipThrusterRegionsSmokeTest : DescribeSpec({
         val regions = TextureAtlas.TextureAtlasData(file, file.parent(), false).regions.associateBy { it.name }
 
         for (strip in WilyShipFlameStrip.entries) for (tier in WilyShipFlameTier.entries) {
-            val key = WilyShipThrusters.animKey(strip, tier)
+            val key = WilyShipThrusters.animKey(
+                strip = strip,
+                tier = tier
+            )
             it("has the flame strip $key: ${WilyShipThrusters.FRAME_COUNT} frames side by side, not rotated") {
                 val region = regions[key]!!
                 region.width shouldBe WilyShipThrusters.FRAME_COUNT * strip.frameWidth

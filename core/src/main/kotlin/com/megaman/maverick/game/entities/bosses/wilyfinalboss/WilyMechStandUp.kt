@@ -178,9 +178,9 @@ object WilyMechStandUp {
         }
         when {
             time < SMASH_FALL_START -> out.set(restX, restY).lerp(
-                SMASH_X,
-                SMASH_HOVER_Y,
-                Interpolation.smooth.apply((time - SMASH_START) / SMASH_RISE_DUR)
+                toX = SMASH_X,
+                toY = SMASH_HOVER_Y,
+                ratio = Interpolation.smooth.apply((time - SMASH_START) / SMASH_RISE_DUR)
             )
 
             time < FLOOR_HIT_TIME -> out.set(
@@ -194,9 +194,9 @@ object WilyMechStandUp {
             time < FLOOR_LIFT_TIME -> out.set(SMASH_X, SMASH_FLOOR_Y)
 
             time < SMASH_WALL_FALL_START -> out.set(SMASH_X, SMASH_FLOOR_Y).lerp(
-                SMASH_WALL_X,
-                SMASH_WALL_HOVER_Y,
-                Interpolation.smooth.apply((time - FLOOR_LIFT_TIME) / SMASH_HOP_DUR)
+                toX = SMASH_WALL_X,
+                toY = SMASH_WALL_HOVER_Y,
+                ratio = Interpolation.smooth.apply((time - FLOOR_LIFT_TIME) / SMASH_HOP_DUR)
             )
 
             time < WALL_STEP_HIT_TIME -> out.set(
@@ -210,9 +210,9 @@ object WilyMechStandUp {
             time < WALL_STEP_LIFT_TIME -> out.set(SMASH_WALL_X, SMASH_FLOOR_Y)
 
             else -> out.set(SMASH_WALL_X, SMASH_FLOOR_Y).lerp(
-                restX,
-                restY,
-                Interpolation.smooth.apply((time - WALL_STEP_LIFT_TIME) / SMASH_RETURN_DUR)
+                toX = restX,
+                toY = restY,
+                ratio = Interpolation.smooth.apply((time - WALL_STEP_LIFT_TIME) / SMASH_RETURN_DUR)
             )
         }
         return if (time < WALL_STEP_LIFT_TIME) WilyMechFistPose.DOWN else WilyMechFistPose.SIDE

@@ -180,7 +180,10 @@ class WilyCapsuleTentacleChain(val pointCount: Int) {
         lastHead.set(head)
         for (i in 0 until DENSE) body[i].set(head).lerp(anchor, i.toFloat() / (DENSE - 1))
         bodyLength = head.dst(anchor)
-        render(anchor = anchor, head = head)
+        render(
+            anchor = anchor,
+            head = head
+        )
     }
 
     /** The point [distance] (game px) along the stored body from the head, toward the anchor. */
@@ -193,7 +196,10 @@ class WilyCapsuleTentacleChain(val pointCount: Int) {
 
     /** The unit direction the head moves in when it moves forward: from the body half a tile behind it to the head. */
     fun headHeading(out: Vector2): Vector2 {
-        pointAlongBody(distance = 0.5f * ConstVals.PPM, out = out)
+        pointAlongBody(
+            distance = 0.5f * ConstVals.PPM,
+            out = out
+        )
         out.set(body[0].x - out.x, body[0].y - out.y)
         val length = out.len()
         return if (length < 0.001f) out.set(0f, -1f) else out.scl(1f / length)
@@ -212,7 +218,11 @@ class WilyCapsuleTentacleChain(val pointCount: Int) {
             val b = body[i + 1]
             val segment = a.dst(b)
             if (along + segment > bodyLength - anchorGap) break
-            val t = projection(point = target, a = a, b = b)
+            val t = projection(
+                point = target,
+                a = a,
+                b = b
+            )
             scratch.set(a).lerp(b, t)
             val d = scratch.dst(target)
             if (d < best) {
@@ -237,8 +247,15 @@ class WilyCapsuleTentacleChain(val pointCount: Int) {
             head = head,
             bodyBends = mode != BodyMode.TRAVEL && mode != BodyMode.RETURN
         )
-        growTrail(anchor = anchor, head = head)
-        fitLength(delta = delta, anchor = anchor, head = head)
+        growTrail(
+            anchor = anchor,
+            head = head
+        )
+        fitLength(
+            delta = delta,
+            anchor = anchor,
+            head = head
+        )
         val relaxTime = when {
             mode == BodyMode.RECOIL -> RECOIL_RELAX_TIME
             backsOff -> BACK_OFF_RELAX_TIME
@@ -246,12 +263,24 @@ class WilyCapsuleTentacleChain(val pointCount: Int) {
             mode == BodyMode.CARRIED || mode == BodyMode.HELD -> RELAX_TIME
             else -> 0f
         }
-        if (relaxTime > 0f) relax(anchor = anchor, head = head, ratio = 1f - exp(-delta / relaxTime))
+        if (relaxTime > 0f) relax(
+            anchor = anchor,
+            head = head,
+            ratio = 1f - exp(-delta / relaxTime)
+        )
         val near = 1f - head.dst(anchor) / (NEAR_LENGTH * ConstVals.PPM)
-        if (near > 0f) relax(anchor = anchor, head = head, ratio = near)
+        if (near > 0f) relax(
+            anchor = anchor,
+            head = head,
+            ratio = near
+        )
         val wantStraight = if (mode == BodyMode.STRIKE) straightGoal else 0f
         straightness += (wantStraight - straightness).coerceIn(-delta / MELT_TIME, delta / STRAIGHTEN_TIME)
-        if (straightness >= 0.999f) relax(anchor = anchor, head = head, ratio = 1f)
+        if (straightness >= 0.999f) relax(
+            anchor = anchor,
+            head = head,
+            ratio = 1f
+        )
         val wantScale = when (mode) {
             BodyMode.CARRIED -> WAVE_AMPLITUDE_IDLE / WAVE_AMPLITUDE
             BodyMode.RECOIL -> WAVE_AMPLITUDE_RECOIL / WAVE_AMPLITUDE
@@ -259,8 +288,14 @@ class WilyCapsuleTentacleChain(val pointCount: Int) {
         }
         val step = delta / WAVE_EASE_TIME
         waveScale += (wantScale - waveScale).coerceIn(-step, step)
-        bodyLength = polylineLength(pts = body, size = DENSE)
-        render(anchor = anchor, head = head)
+        bodyLength = polylineLength(
+            pts = body,
+            size = DENSE
+        )
+        render(
+            anchor = anchor,
+            head = head
+        )
     }
 
     private fun updateSway(delta: Float, anchor: Vector2, head: Vector2, headDrivesSway: Boolean) {
@@ -293,10 +328,16 @@ class WilyCapsuleTentacleChain(val pointCount: Int) {
 
     /** The head grows the trail at its front, or trims the part it backs over. */
     private fun growTrail(anchor: Vector2, head: Vector2) {
-        pointAlongBody(distance = 0.5f * ConstVals.PPM, out = scratch)
+        pointAlongBody(
+            distance = 0.5f * ConstVals.PPM,
+            out = scratch
+        )
         val nearX = scratch.x
         val nearY = scratch.y
-        pointAlongBody(distance = ConstVals.PPM.toFloat(), out = scratch)
+        pointAlongBody(
+            distance = ConstVals.PPM.toFloat(),
+            out = scratch
+        )
         var cutIndex = -1
         var cutT = 0f
         var best = Float.MAX_VALUE
@@ -306,7 +347,11 @@ class WilyCapsuleTentacleChain(val pointCount: Int) {
             for (i in 0 until DENSE - 1) {
                 along += body[i].dst(body[i + 1])
                 if (along <= skip) continue
-                val t = projection(point = head, a = body[i], b = body[i + 1])
+                val t = projection(
+                    point = head,
+                    a = body[i],
+                    b = body[i + 1]
+                )
                 val d = scratch.set(body[i]).lerp(body[i + 1], t).dst(head)
                 if (d < best) {
                     best = d
@@ -330,21 +375,42 @@ class WilyCapsuleTentacleChain(val pointCount: Int) {
 
     /** Resamples the trail onto the body, up to [MAX_LENGTH] and reeled in, and pulls a cut end onto the anchor. */
     private fun fitLength(delta: Float, anchor: Vector2, head: Vector2) {
-        val total = polylineLength(pts = work, size = workSize)
+        val total = polylineLength(
+            pts = work,
+            size = workSize
+        )
         val chord = head.dst(anchor)
         val reelFrom = REEL_RATIO * chord + REEL_SLACK * ConstVals.PPM
         var target = minOf(total, MAX_LENGTH * ConstVals.PPM)
         if (target > reelFrom) target = maxOf(reelFrom, target - REEL_SPEED * ConstVals.PPM * delta)
         target = maxOf(target, chord)
-        resample(from = work, fromSize = workSize, upTo = target, to = body)
+        resample(
+            from = work,
+            fromSize = workSize,
+            upTo = target,
+            to = body
+        )
         pinTail(anchor)
-        if (polylineLength(pts = body, size = DENSE) > target + 0.01f * ConstVals.PPM) {
+        if (polylineLength(
+            pts = body,
+            size = DENSE
+        ) > target + 0.01f * ConstVals.PPM) {
             copyBodyToWork()
-            resample(from = work, fromSize = DENSE, upTo = target, to = body)
+            resample(
+                from = work,
+                fromSize = DENSE,
+                upTo = target,
+                to = body
+            )
             pinTail(anchor)
         }
         copyBodyToWork()
-        resample(from = work, fromSize = DENSE, upTo = Float.MAX_VALUE, to = body)
+        resample(
+            from = work,
+            fromSize = DENSE,
+            upTo = Float.MAX_VALUE,
+            to = body
+        )
     }
 
     /** Pulls the body's end onto [anchor], weighted from 0 at the head to 1 at the anchor; the pull adds some length. */
@@ -367,12 +433,20 @@ class WilyCapsuleTentacleChain(val pointCount: Int) {
             body[i].y += (lineY - body[i].y) * ratio
         }
         copyBodyToWork()
-        resample(from = work, fromSize = DENSE, upTo = Float.MAX_VALUE, to = body)
+        resample(
+            from = work,
+            fromSize = DENSE,
+            upTo = Float.MAX_VALUE,
+            to = body
+        )
     }
 
     /** The drawn body (the stored one, the slither, the strike's blend) and the evenly spaced points on it. */
     private fun render(anchor: Vector2, head: Vector2) {
-        val length = polylineLength(pts = body, size = DENSE)
+        val length = polylineLength(
+            pts = body,
+            size = DENSE
+        )
         val straight = Interpolation.smooth.apply(straightness)
         val amplitude = WAVE_AMPLITUDE * ConstVals.PPM * waveScale * (1f - straight)
         val wavePhase = MathUtils.PI2 * time / WAVE_PERIOD
@@ -405,10 +479,18 @@ class WilyCapsuleTentacleChain(val pointCount: Int) {
         }
         drawn[0].set(head)
         drawn[DENSE - 1].set(anchor)
-        val drawnLength = polylineLength(pts = drawn, size = DENSE)
+        val drawnLength = polylineLength(
+            pts = drawn,
+            size = DENSE
+        )
         val last = pointCount - 1
         for (k in 0 until pointCount) {
-            pointAt(pts = drawn, size = DENSE, distance = drawnLength * k / last, out = points[last - k])
+            pointAt(
+                pts = drawn,
+                size = DENSE,
+                distance = drawnLength * k / last,
+                out = points[last - k]
+            )
         }
         points[0].set(anchor)
         points[last].set(head)

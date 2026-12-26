@@ -14,9 +14,18 @@ import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 import kotlin.math.abs
 
-private val ROOM = GameRectangle(0f, 0f, 16f * T, 14f * T)
+private val ROOM = GameRectangle(
+    x = 0f,
+    y = 0f,
+    width = 16f * T,
+    height = 14f * T
+)
 
-private fun station(index: Int) = WilyCapsuleStations.position(index, ROOM, Vector2())
+private fun station(index: Int) = WilyCapsuleStations.position(
+    station = index,
+    room = ROOM,
+    out = Vector2()
+)
 
 /** Whether a lunge from [station] is never dealt at a Mega Man at ([x], [feet]). */
 private fun tooNear(station: Int, x: Float, feet: Float) = station(station).scl(1f / T)
@@ -36,12 +45,24 @@ private fun WilyFinalBossRig.toLunge(station: Int, x: Float, feet: Float) {
     ticksUntil(60f) { phase2State != "HOVER" }
     val motion = phase2Field("hullMotion") as WilyCapsuleHullMotion
     ticksUntil(120f) {
-        putMegaman(x, feet)
+        putMegaman(
+            x = x,
+            feet = feet
+        )
         phase2State == "HOVER" && motion.hopping && phase2Field("volleyPhase").toString() == "NONE"
     } shouldBe true
-    setPhase2Field("card", WilyCapsuleCard.CHARGE)
-    setPhase2Field("station", station)
-    motion.startHop(to = station(station), duration = Phase2ConstVals.HOP_DURATION)
+    setPhase2Field(
+        name = "card",
+        value = WilyCapsuleCard.CHARGE
+    )
+    setPhase2Field(
+        name = "station",
+        value = station
+    )
+    motion.startHop(
+        to = station(station),
+        duration = Phase2ConstVals.HOP_DURATION
+    )
     restClawsAt(station(station))
     ticksUntil(10f) { phase2State == "PREPARE" } shouldBe true
 }
@@ -52,7 +73,11 @@ private fun WilyFinalBossRig.recordLunge(each: () -> Unit = {}): List<AttackFram
     var sinceLock = -1f
     while (phase2State == "PREPARE" || phase2State == "CHARGE") {
         if (phase2Field("aimLocked") as Boolean) sinceLock = maxOf(0f, sinceLock) + STEP
-        frames.add(AttackFrame(chargePhase(), sinceLock, this))
+        frames.add(AttackFrame(
+            beat = chargePhase(),
+            sinceLock = sinceLock,
+            rig = this
+        ))
         each()
         tick()
     }
@@ -66,7 +91,10 @@ class WilyFinalBossPhase2LungeTest : DescribeSpec({
     afterEach { rig.dispose() }
 
     fun start(hardMode: Boolean = false) {
-        rig = WilyFinalBossRig(hardMode = hardMode, editSpawnProps = { putBumpsAndSteps(it) })
+        rig = WilyFinalBossRig(
+            hardMode = hardMode,
+            editSpawnProps = { putBumpsAndSteps(it) }
+        )
         rig.toPhase2()
         rig.landPlayers()
     }
@@ -78,12 +106,23 @@ class WilyFinalBossPhase2LungeTest : DescribeSpec({
             var checked = 0
             for (station in 0 until WilyCapsuleStations.COUNT) for (spot in SPOTS) for (right in listOf(false, true)) {
                 val x = spot.x(right)
-                if (tooNear(station, x, spot.feet)) continue
-                rig.toLunge(station = station, x = x, feet = spot.feet)
+                if (tooNear(
+                    station = station,
+                    x = x,
+                    feet = spot.feet
+                )) continue
+                rig.toLunge(
+                    station = station,
+                    x = x,
+                    feet = spot.feet
+                )
                 val frames = rig.recordLunge()
                 checked++
                 val where = "${spot.name}, right=$right, from station $station"
-                val touches = frames.touches(x, spot.feet)
+                val touches = frames.touches(
+                    x = x,
+                    feet = spot.feet
+                )
                 if (touches.none { it.beat != "TELL" }) faults.add("$where: does not hit")
                 touches.firstOrNull { it.beat == "TELL" }
                     ?.let { faults.add("$where: the tell hits with ${it.gap(x, spot.feet, STAND_HEIGHT).second}") }
@@ -96,7 +135,11 @@ class WilyFinalBossPhase2LungeTest : DescribeSpec({
     it("lifts both claws wide in the tell, shoots them out ahead of the still hull on both sides of the aim, and closes them on the aimed place") {
         for ((x, feet) in listOf(3.5f to 1f, 12.5f to 1f, 13f to 7f)) withClue("Mega Man at $x, $feet") {
             start()
-            rig.toLunge(station = 1, x = x, feet = feet)
+            rig.toLunge(
+                station = 1,
+                x = x,
+                feet = feet
+            )
             rig.ticksUntil(3f) { rig.phase2State == "CHARGE" } shouldBe true
             for (claw in rig.claws()) claw.getTarget(Vector2())!!.y shouldBeGreaterThan claw.getAnchor(Vector2())!!.y
             abs(rig.tips()[0].x - rig.tips()[1].x) shouldBeGreaterThan 4.5f
@@ -128,7 +171,11 @@ class WilyFinalBossPhase2LungeTest : DescribeSpec({
 
     it("reaches under the hull's lowest place, down to a Mega Man who stands on the floor") {
         start()
-        rig.toLunge(station = 1, x = 3.5f, feet = 1f)
+        rig.toLunge(
+            station = 1,
+            x = 3.5f,
+            feet = 1f
+        )
         var lowest = Float.MAX_VALUE
         var hullLowest = Float.MAX_VALUE
         rig.recordLunge {
@@ -143,9 +190,20 @@ class WilyFinalBossPhase2LungeTest : DescribeSpec({
         start()
         var tells = 0
         for (station in 0 until WilyCapsuleStations.COUNT) for (x in listOf(1.6f, 3f, 4.3f, 11.7f, 13f, 14.4f)) {
-            if (tooNear(station, x, 7f)) continue
-            rig.toLunge(station = station, x = x, feet = 7f)
-            val touches = rig.recordLunge().filter { it.beat == "TELL" }.touches(x, 7f)
+            if (tooNear(
+                station = station,
+                x = x,
+                feet = 7f
+            )) continue
+            rig.toLunge(
+                station = station,
+                x = x,
+                feet = 7f
+            )
+            val touches = rig.recordLunge().filter { it.beat == "TELL" }.touches(
+                x = x,
+                feet = 7f
+            )
             withClue("Mega Man at $x, from station $station") { touches.size shouldBe 0 }
             tells++
         }
@@ -156,7 +214,11 @@ class WilyFinalBossPhase2LungeTest : DescribeSpec({
         it("moves its claws with no jump and evenly spaced along the arm (hard=$hardMode)") {
             start(hardMode)
             for ((x, feet) in listOf(3.5f to 1f, 1.5f to 1f, 14.5f to 1f, 0.75f to 6f, 3f to 7f)) {
-                rig.toLunge(station = 1, x = x, feet = feet)
+                rig.toLunge(
+                    station = 1,
+                    x = x,
+                    feet = feet
+                )
                 var before: List<List<Vector2>>? = null
                 rig.recordLunge {
                     val arms = rig.claws().map { claw ->
@@ -176,7 +238,11 @@ class WilyFinalBossPhase2LungeTest : DescribeSpec({
 
     it("lets its claws drift and keep out of the platform riders' space again after it") {
         start()
-        rig.toLunge(station = 1, x = 3.5f, feet = 1f)
+        rig.toLunge(
+            station = 1,
+            x = 3.5f,
+            feet = 1f
+        )
         rig.recordLunge()
         for (claw in rig.claws()) (claw.keepsOut && !claw.chomping) shouldBe true
         rig.ticksUntil(5f) { rig.claws().all { it.driftOn } } shouldBe true

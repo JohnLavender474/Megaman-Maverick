@@ -11,7 +11,12 @@ class WilyFinalBossShipLightTest : DescribeSpec({
 
     lateinit var rig: WilyFinalBossRig
 
-    beforeEach { rig = WilyFinalBossRig(editSpawnProps = { it.put(ConstKeys.KEYS, "1") }) }
+    beforeEach { rig = WilyFinalBossRig(editSpawnProps = {
+        it.put(
+            key = ConstKeys.KEYS,
+            value = "1"
+        )
+    }) }
 
     afterEach { rig.dispose() }
 

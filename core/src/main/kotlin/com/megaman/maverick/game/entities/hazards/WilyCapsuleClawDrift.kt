@@ -28,9 +28,18 @@ class WilyCapsuleClawDrift {
 
     /** Rolls new phases and a new period scale. */
     fun roll(random: GameRandom) {
-        for (i in phasesX.indices) phasesX[i] = random.nextFloat(0f, MathUtils.PI2)
-        for (i in phasesY.indices) phasesY[i] = random.nextFloat(0f, MathUtils.PI2)
-        periodScale = random.nextFloat(PERIOD_SCALE_MIN, PERIOD_SCALE_MAX)
+        for (i in phasesX.indices) phasesX[i] = random.nextFloat(
+            min = 0f,
+            max = MathUtils.PI2
+        )
+        for (i in phasesY.indices) phasesY[i] = random.nextFloat(
+            min = 0f,
+            max = MathUtils.PI2
+        )
+        periodScale = random.nextFloat(
+            min = PERIOD_SCALE_MIN,
+            max = PERIOD_SCALE_MAX
+        )
     }
 
     /** The drift (game px) at [time] (seconds). */

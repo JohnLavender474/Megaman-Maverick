@@ -18,7 +18,10 @@ import io.mockk.mockk
 
 class WilyPlayerSilhouetteTest : DescribeSpec({
     fun sprite(priority: Int): GameSprite {
-        return GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, priority)).apply {
+        return GameSprite(DrawingPriority(
+            section = DrawingSection.PLAYGROUND,
+            value = priority
+        )).apply {
             setRegion(TextureRegion(testTexture(), 0, 0, 2, 2))
             setBounds(0f, 0f, 2f, 2f)
         }
@@ -42,7 +45,11 @@ class WilyPlayerSilhouetteTest : DescribeSpec({
         every { batch.draw(any<Texture>(), any<FloatArray>(), any(), any()) } answers {
             quads.add(secondArg<FloatArray>().copyOf())
         }
-        WilyPlayerSilhouette { mask }.draw(batch, hull, player)
+        WilyPlayerSilhouette { mask }.draw(
+            batch = batch,
+            hull = hull,
+            player = player
+        )
         return quads
     }
 
@@ -56,15 +63,27 @@ class WilyPlayerSilhouetteTest : DescribeSpec({
             opaqueBits = byteArrayOf(0x80.toByte(), 1),
             partialPixels = null
         )
-        mask.at(0.5f / 9f, 0.5f) shouldBe 0
-        mask.at(7.5f / 9f, 0.5f) shouldBe 255
-        mask.at(8.5f / 9f, 0.5f) shouldBe 255
+        mask.at(
+            u = 0.5f / 9f,
+            v = 0.5f
+        ) shouldBe 0
+        mask.at(
+            u = 7.5f / 9f,
+            v = 0.5f
+        ) shouldBe 255
+        mask.at(
+            u = 8.5f / 9f,
+            v = 0.5f
+        ) shouldBe 255
     }
 
     it("clips to the current alpha pixels and preserves both alphas") {
         val hull = sprite(3).apply { setAlpha(0.5f) }
         val player = sprite(1).apply { setAlpha(0.5f) }
-        val quads = draw(hull, player)
+        val quads = draw(
+            hull = hull,
+            player = player
+        )
         quads.shouldHaveSize(2)
         minX(quads[0]) shouldBe 1f
         minY(quads[0]) shouldBe 0f
@@ -76,7 +95,10 @@ class WilyPlayerSilhouetteTest : DescribeSpec({
     it("tracks hull flip and both draw offsets") {
         val hull = sprite(3).apply { flip(true, false); drawOffsetX = 3f; drawOffsetY = 4f }
         val player = sprite(1).apply { drawOffsetX = 3f; drawOffsetY = 4f }
-        val quads = draw(hull, player)
+        val quads = draw(
+            hull = hull,
+            player = player
+        )
         quads.shouldHaveSize(2)
         minX(quads[0]) shouldBe 3f
         minY(quads[0]) shouldBe 4f
@@ -88,16 +110,31 @@ class WilyPlayerSilhouetteTest : DescribeSpec({
         val hull = sprite(3)
         val player = sprite(1)
         hull.hidden = true
-        draw(hull, player).shouldBeEmpty()
+        draw(
+            hull = hull,
+            player = player
+        ).shouldBeEmpty()
         hull.hidden = false
         hull.setAlpha(0f)
-        draw(hull, player).shouldBeEmpty()
+        draw(
+            hull = hull,
+            player = player
+        ).shouldBeEmpty()
         hull.setAlpha(1f)
         hull.priority.value = -1
-        draw(hull, player).shouldBeEmpty()
+        draw(
+            hull = hull,
+            player = player
+        ).shouldBeEmpty()
         hull.priority.section = DrawingSection.FOREGROUND
-        draw(hull, player).shouldHaveSize(2)
+        draw(
+            hull = hull,
+            player = player
+        ).shouldHaveSize(2)
         player.drawOffsetX = 10f
-        draw(hull, player).shouldBeEmpty()
+        draw(
+            hull = hull,
+            player = player
+        ).shouldBeEmpty()
     }
 })

@@ -24,7 +24,16 @@ private const val PLATFORM_HEAD_Y = 8.5f
 private const val TIP_HALF = 0.375f
 
 private fun stationTiles(station: Int) =
-    WilyCapsuleStations.position(station, GameRectangle(0f, 0f, 16f * T, 14f * T), Vector2()).scl(1f / T)
+    WilyCapsuleStations.position(
+        station = station,
+        room = GameRectangle(
+            x = 0f,
+            y = 0f,
+            width = 16f * T,
+            height = 14f * T
+        ),
+        out = Vector2()
+    ).scl(1f / T)
 
 /** The high stations come first: left, center and right. */
 private val HIGH_STATIONS = 0..2
@@ -37,13 +46,22 @@ private fun tip(hullX: Float, hullY: Float, leftClaw: Boolean, pose: Vector2) = 
 
 class WilyCapsuleStationsTest : DescribeSpec({
 
-    val room = GameRectangle(100f * T, 50f * T, 16f * T, 14f * T)
+    val room = GameRectangle(
+        x = 100f * T,
+        y = 50f * T,
+        width = 16f * T,
+        height = 14f * T
+    )
 
     describe("stations") {
         it("has 4 to 5 stations inside the upper half of the room, the hull clear of the walls and the ceiling") {
             WilyCapsuleStations.COUNT shouldBeInRange 4..5
             for (station in 0 until WilyCapsuleStations.COUNT) {
-                val position = WilyCapsuleStations.position(station, room, Vector2())
+                val position = WilyCapsuleStations.position(
+                    station = station,
+                    room = room,
+                    out = Vector2()
+                )
                 withClue("station $station at $position") {
                     (position.x - room.getX() >= 3f * T && room.getMaxX() - position.x >= 3f * T) shouldBe true
                     (position.y - room.getY() >= 7f * T && room.getMaxY() - position.y >= 2f * T) shouldBe true
@@ -63,7 +81,12 @@ class WilyCapsuleStationsTest : DescribeSpec({
                         attackerLeft = true,
                         out = Vector2()
                     )
-                    val x = tip(hull.x, hull.y, leftClaw, hang).x
+                    val x = tip(
+                        hullX = hull.x,
+                        hullY = hull.y,
+                        leftClaw = leftClaw,
+                        pose = hang
+                    ).x
                     withClue("station $station, left claw $leftClaw, tip x $x") {
                         (x <= 2f || x >= 4f) shouldBe true
                         (x <= 12f || x >= 14f) shouldBe true
@@ -75,31 +98,75 @@ class WilyCapsuleStationsTest : DescribeSpec({
         it("gives the space where Mega Man stands on each platform, widened by a margin, as the path check sees it") {
             WilyCapsuleStations.PLATFORM_COUNT shouldBe 2
             val box = GameRectangle()
-            WilyCapsuleStations.platformSpace(index = 0, margin = 0f, out = box)
+            WilyCapsuleStations.platformSpace(
+                index = 0,
+                margin = 0f,
+                out = box
+            )
             box.getX() shouldBe (1.5f plusOrMinus 0.001f)
             box.getMaxX() shouldBe (4.5f plusOrMinus 0.001f)
             box.getY() shouldBe (7f plusOrMinus 0.001f)
             box.getMaxY() shouldBe (PLATFORM_HEAD_Y plusOrMinus 0.001f)
             for (index in 0 until WilyCapsuleStations.PLATFORM_COUNT) {
-                WilyCapsuleStations.platformSpace(index = index, margin = 0.5f, out = box)
+                WilyCapsuleStations.platformSpace(
+                    index = index,
+                    margin = 0.5f,
+                    out = box
+                )
                 for (tenthX in 0..160) for (tenthY in 40..120) {
                     val x = tenthX / 10f
                     val y = tenthY / 10f
                     val inBox = x > box.getX() + 0.01f && x < box.getMaxX() - 0.01f &&
                         y > box.getY() + 0.01f && y < box.getMaxY() - 0.01f
                     if (inBox) withClue("platform $index, point ($x, $y)") {
-                        WilyCapsuleStations.crossesPlatformSpace(x, y, x, y, 0.5f) shouldBe true
+                        WilyCapsuleStations.crossesPlatformSpace(
+                            fromX = x,
+                            fromY = y,
+                            toX = x,
+                            toY = y,
+                            margin = 0.5f
+                        ) shouldBe true
                     }
                 }
             }
         }
 
         it("finds a path through the space where Mega Man stands on a platform, and none beside it") {
-            WilyCapsuleStations.crossesPlatformSpace(5f, 6f, 2f, 9.5f, TIP_HALF) shouldBe true
-            WilyCapsuleStations.crossesPlatformSpace(11f, 6f, 14f, 9.5f, TIP_HALF) shouldBe true
-            WilyCapsuleStations.crossesPlatformSpace(3f, 12f, 3f, 10f, TIP_HALF) shouldBe false
-            WilyCapsuleStations.crossesPlatformSpace(5.5f, 6f, 8f, 9.5f, TIP_HALF) shouldBe false
-            WilyCapsuleStations.crossesPlatformSpace(8f, 1f, 8f, 13f, TIP_HALF) shouldBe false
+            WilyCapsuleStations.crossesPlatformSpace(
+                fromX = 5f,
+                fromY = 6f,
+                toX = 2f,
+                toY = 9.5f,
+                margin = TIP_HALF
+            ) shouldBe true
+            WilyCapsuleStations.crossesPlatformSpace(
+                fromX = 11f,
+                fromY = 6f,
+                toX = 14f,
+                toY = 9.5f,
+                margin = TIP_HALF
+            ) shouldBe true
+            WilyCapsuleStations.crossesPlatformSpace(
+                fromX = 3f,
+                fromY = 12f,
+                toX = 3f,
+                toY = 10f,
+                margin = TIP_HALF
+            ) shouldBe false
+            WilyCapsuleStations.crossesPlatformSpace(
+                fromX = 5.5f,
+                fromY = 6f,
+                toX = 8f,
+                toY = 9.5f,
+                margin = TIP_HALF
+            ) shouldBe false
+            WilyCapsuleStations.crossesPlatformSpace(
+                fromX = 8f,
+                fromY = 1f,
+                toX = 8f,
+                toY = 13f,
+                margin = TIP_HALF
+            ) shouldBe false
         }
 
         it("tells the feet of a Mega Man on a platform from the feet on the floor, a step or in a floor jump") {
@@ -134,13 +201,19 @@ class WilyCapsuleStationsTest : DescribeSpec({
             period shouldBeGreaterThanOrEqual 3f
             period shouldBeLessThanOrEqual 4f
             for (station in 0 until WilyCapsuleStations.COUNT) {
-                WilyCapsuleStations.restDriftX(station, 0f) shouldBe (0f plusOrMinus 0.001f)
+                WilyCapsuleStations.restDriftX(
+                    station = station,
+                    time = 0f
+                ) shouldBe (0f plusOrMinus 0.001f)
                 val inward = 8f - stationTiles(station).x
                 var lowest = 0f
                 var highest = 0f
                 var last = 0f
                 for (step in 1..Math.round(period / STEP)) {
-                    val x = WilyCapsuleStations.restDriftX(station, step * STEP)
+                    val x = WilyCapsuleStations.restDriftX(
+                        station = station,
+                        time = step * STEP
+                    )
                     withClue("station $station at ${step * STEP} s") {
                         abs(x - last) shouldBeLessThanOrEqual amplitude * 2f * Math.PI.toFloat() / period * STEP + 0.001f
                         if (inward > 0f) x shouldBeGreaterThanOrEqual -0.001f
@@ -158,7 +231,12 @@ class WilyCapsuleStationsTest : DescribeSpec({
             for (station in 0 until WilyCapsuleStations.COUNT) {
                 val parked = stationTiles(station)
                 val poses = listOf(true, false).map { leftClaw ->
-                    val anchor = tip(parked.x, parked.y, leftClaw, Vector2())
+                    val anchor = tip(
+                        hullX = parked.x,
+                        hullY = parked.y,
+                        leftClaw = leftClaw,
+                        pose = Vector2()
+                    )
                     leftClaw to WilyCapsuleTells.restPose(
                         leftClaw = leftClaw,
                         anchorX = anchor.x,
@@ -167,16 +245,54 @@ class WilyCapsuleStationsTest : DescribeSpec({
                     )
                 }
                 for (step in 0..Math.round(WilyCapsuleStations.REST_DRIFT_PERIOD / STEP)) {
-                    val hullX = parked.x + WilyCapsuleStations.restDriftX(station, step * STEP)
+                    val hullX = parked.x + WilyCapsuleStations.restDriftX(
+                        station = station,
+                        time = step * STEP
+                    )
                     val hullY = parked.y
                     withClue("station $station, hull x $hullX") {
-                        WilyCapsuleStations.crossesPlatformSpace(hullX - 1.5f, hullY - 2f, hullX + 1.5f, hullY - 2f, 0f) shouldBe false
-                        WilyCapsuleStations.crossesPlatformSpace(hullX - 3f, hullY + 0.5f, hullX + 3f, hullY + 0.5f, 0f) shouldBe false
-                        WilyCapsuleStations.crossesPlatformSpace(hullX - 2f, hullY + 0.5f, hullX - 2f, hullY + 0.5f, 1f) shouldBe false
-                        WilyCapsuleStations.crossesPlatformSpace(hullX + 2f, hullY + 0.5f, hullX + 2f, hullY + 0.5f, 1f) shouldBe false
+                        WilyCapsuleStations.crossesPlatformSpace(
+                            fromX = hullX - 1.5f,
+                            fromY = hullY - 2f,
+                            toX = hullX + 1.5f,
+                            toY = hullY - 2f,
+                            margin = 0f
+                        ) shouldBe false
+                        WilyCapsuleStations.crossesPlatformSpace(
+                            fromX = hullX - 3f,
+                            fromY = hullY + 0.5f,
+                            toX = hullX + 3f,
+                            toY = hullY + 0.5f,
+                            margin = 0f
+                        ) shouldBe false
+                        WilyCapsuleStations.crossesPlatformSpace(
+                            fromX = hullX - 2f,
+                            fromY = hullY + 0.5f,
+                            toX = hullX - 2f,
+                            toY = hullY + 0.5f,
+                            margin = 1f
+                        ) shouldBe false
+                        WilyCapsuleStations.crossesPlatformSpace(
+                            fromX = hullX + 2f,
+                            fromY = hullY + 0.5f,
+                            toX = hullX + 2f,
+                            toY = hullY + 0.5f,
+                            margin = 1f
+                        ) shouldBe false
                         for ((leftClaw, pose) in poses) {
-                            val tip = tip(hullX, hullY, leftClaw, pose)
-                            WilyCapsuleStations.crossesPlatformSpace(tip.x, tip.y, tip.x, tip.y, TIP_HALF) shouldBe false
+                            val tip = tip(
+                                hullX = hullX,
+                                hullY = hullY,
+                                leftClaw = leftClaw,
+                                pose = pose
+                            )
+                            WilyCapsuleStations.crossesPlatformSpace(
+                                fromX = tip.x,
+                                fromY = tip.y,
+                                toX = tip.x,
+                                toY = tip.y,
+                                margin = TIP_HALF
+                            ) shouldBe false
                         }
                     }
                 }
@@ -218,7 +334,11 @@ class WilyCapsuleStationsTest : DescribeSpec({
                     random = random
                 )
                 station shouldBe WilyCapsuleStations.CENTER
-                (WilyCapsuleStations.position(station, room, Vector2()).x - room.getX()) shouldBe (8f * T plusOrMinus 0.01f)
+                (WilyCapsuleStations.position(
+                    station = station,
+                    room = room,
+                    out = Vector2()
+                ).x - room.getX()) shouldBe (8f * T plusOrMinus 0.01f)
             }
         }
 
@@ -234,9 +354,17 @@ class WilyCapsuleStationsTest : DescribeSpec({
                     random = random
                 )
                 (station in HIGH_STATIONS) shouldBe true
-                val chosen = abs(WilyCapsuleStations.position(station, room, Vector2()).x - megamanX)
+                val chosen = abs(WilyCapsuleStations.position(
+                    station = station,
+                    room = room,
+                    out = Vector2()
+                ).x - megamanX)
                 for (other in HIGH_STATIONS) {
-                    val distance = abs(WilyCapsuleStations.position(other, room, Vector2()).x - megamanX)
+                    val distance = abs(WilyCapsuleStations.position(
+                        station = other,
+                        room = room,
+                        out = Vector2()
+                    ).x - megamanX)
                     withClue("Mega Man at tile $megamanTile, station $station vs $other") {
                         (chosen <= distance) shouldBe true
                     }

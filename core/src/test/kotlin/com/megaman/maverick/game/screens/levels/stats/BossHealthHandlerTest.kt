@@ -51,7 +51,11 @@ class BossHealthHandlerTest : DescribeSpec({
         val handler = handler()
         var started = 0
         var ended = 0
-        handler.set(boss(phasesByGroup), { started++ }, { ended++ })
+        handler.set(
+            entity = boss(phasesByGroup),
+            runOnFirstUpdate = { started++ },
+            runOnFinished = { ended++ }
+        )
         val fill = ConstVals.MAX_HEALTH * phases * ConstVals.DUR_PER_BIT
         handler.finished shouldBe false
         var time = 0f
@@ -77,7 +81,10 @@ class BossHealthHandlerTest : DescribeSpec({
         }
 
         it("of a boss with health phase groups of 2, 1 and 1 phases fills the first group only") {
-            runFill(phases = 2, phasesByGroup = listOf(2, 1, 1))
+            runFill(
+                phases = 2,
+                phasesByGroup = listOf(2, 1, 1)
+            )
         }
     }
 
@@ -88,7 +95,11 @@ class BossHealthHandlerTest : DescribeSpec({
         every { audio.playSound(any<Any>(), any()) } answers { bitFrames.add(frame) }
 
         val handler = handler(audio)
-        handler.set(boss(listOf(1)), {}, {})
+        handler.set(
+            entity = boss(listOf(1)),
+            runOnFirstUpdate = {},
+            runOnFinished = {}
+        )
 
         var offset = 0f
         while (!handler.finished) {

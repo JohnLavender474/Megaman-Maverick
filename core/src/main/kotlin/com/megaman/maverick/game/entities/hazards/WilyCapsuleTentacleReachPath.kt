@@ -57,7 +57,12 @@ class WilyCapsuleTentacleReachPath {
     /** A straight line from ([fromX], [fromY]) to ([toX], [toY]). */
     fun planStraight(fromX: Float, fromY: Float, toX: Float, toY: Float) {
         segmentCount = 0
-        addLine(fromX = fromX, fromY = fromY, toX = toX, toY = toY)
+        addLine(
+            fromX = fromX,
+            fromY = fromY,
+            toX = toX,
+            toY = toY
+        )
         commitCurrent()
     }
 
@@ -79,14 +84,34 @@ class WilyCapsuleTentacleReachPath {
             val beta = atan2(dy, dx)
             val leave = if (side > 0) beta - gamma else beta + gamma
             val start = atan2(fromY - centerY, fromX - centerX)
-            val sweep = sweepFrom(start = start, end = leave, side = side)
+            val sweep = sweepFrom(
+                start = start,
+                end = leave,
+                side = side
+            )
             if (abs(sweep) > MAX_TURN) continue
             segmentCount = 0
-            addArc(centerX = centerX, centerY = centerY, radius = radius, start = start, sweep = sweep)
-            addLine(fromX = endX[0], fromY = endY[0], toX = toX, toY = toY)
+            addArc(
+                centerX = centerX,
+                centerY = centerY,
+                radius = radius,
+                start = start,
+                sweep = sweep
+            )
+            addLine(
+                fromX = endX[0],
+                fromY = endY[0],
+                toX = toX,
+                toY = toY
+            )
             keepIfShortest()
         }
-        if (!commitBest()) planStraight(fromX = fromX, fromY = fromY, toX = toX, toY = toY)
+        if (!commitBest()) planStraight(
+            fromX = fromX,
+            fromY = fromY,
+            toX = toX,
+            toY = toY
+        )
     }
 
     /**
@@ -136,18 +161,53 @@ class WilyCapsuleTentacleReachPath {
             val joinX = leaveX + ux * straightLength
             val joinY = leaveY + uy * straightLength
             val start = atan2(fromY - startCenterY, fromX - startCenterX)
-            val firstSweep = sweepFrom(start = start, end = atan2(leaveY - startCenterY, leaveX - startCenterX), side = first)
+            val firstSweep = sweepFrom(
+                start = start,
+                end = atan2(leaveY - startCenterY, leaveX - startCenterX),
+                side = first
+            )
             val joinAngle = atan2(joinY - endCenterY, joinX - endCenterX)
-            val secondSweep = sweepFrom(start = joinAngle, end = atan2(goalY - endCenterY, goalX - endCenterX), side = second)
+            val secondSweep = sweepFrom(
+                start = joinAngle,
+                end = atan2(goalY - endCenterY, goalX - endCenterX),
+                side = second
+            )
             if (abs(firstSweep) + abs(secondSweep) > MAX_TURN) continue
             segmentCount = 0
-            addArc(centerX = startCenterX, centerY = startCenterY, radius = radius, start = start, sweep = firstSweep)
-            addLine(fromX = endX[0], fromY = endY[0], toX = joinX, toY = joinY)
-            addArc(centerX = endCenterX, centerY = endCenterY, radius = radius, start = joinAngle, sweep = secondSweep)
-            addLine(fromX = endX[2], fromY = endY[2], toX = toX, toY = toY)
+            addArc(
+                centerX = startCenterX,
+                centerY = startCenterY,
+                radius = radius,
+                start = start,
+                sweep = firstSweep
+            )
+            addLine(
+                fromX = endX[0],
+                fromY = endY[0],
+                toX = joinX,
+                toY = joinY
+            )
+            addArc(
+                centerX = endCenterX,
+                centerY = endCenterY,
+                radius = radius,
+                start = joinAngle,
+                sweep = secondSweep
+            )
+            addLine(
+                fromX = endX[2],
+                fromY = endY[2],
+                toX = toX,
+                toY = toY
+            )
             keepIfShortest()
         }
-        if (!commitBest()) planStraight(fromX = fromX, fromY = fromY, toX = toX, toY = toY)
+        if (!commitBest()) planStraight(
+            fromX = fromX,
+            fromY = fromY,
+            toX = toX,
+            toY = toY
+        )
     }
 
     /** The point [distance] (game px) along the path; past its end, the target. */
@@ -156,7 +216,11 @@ class WilyCapsuleTentacleReachPath {
         for (i in 0 until segmentCount) {
             if (remaining <= lengths[i] || i == segmentCount - 1) {
                 val t = if (lengths[i] <= 0.0001f) 1f else (remaining / lengths[i]).coerceIn(0f, 1f)
-                return segmentPoint(index = i, t = t, out = out)
+                return segmentPoint(
+                    index = i,
+                    t = t,
+                    out = out
+                )
             }
             remaining -= lengths[i]
         }

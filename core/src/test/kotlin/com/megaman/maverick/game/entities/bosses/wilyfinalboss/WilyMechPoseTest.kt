@@ -7,7 +7,12 @@ import io.kotest.matchers.shouldBe
 
 class WilyMechPoseTest : DescribeSpec({
 
-    val room = GameRectangle(3200f, 128f, 512f, 448f)
+    val room = GameRectangle(
+        x = 3200f,
+        y = 128f,
+        width = 512f,
+        height = 448f
+    )
 
     fun bodyCell(lying: Boolean) = WilyMechPose.cellBottomLeft(
         room = room,
@@ -46,7 +51,10 @@ class WilyMechPoseTest : DescribeSpec({
 
     describe("the docked head") {
         it("centers the capsule frame at art px (128, 62): the middle of the room, near its top") {
-            WilyMechPose.dockedHeadCenter(room = room, out = Vector2()) shouldBe Vector2(3200f + 256f, 128f + 448f - 124f)
+            WilyMechPose.dockedHeadCenter(
+                room = room,
+                out = Vector2()
+            ) shouldBe Vector2(3200f + 256f, 128f + 448f - 124f)
         }
     }
 })

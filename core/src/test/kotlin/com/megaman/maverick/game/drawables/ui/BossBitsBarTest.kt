@@ -177,7 +177,16 @@ class BossBitsBarTest : DescribeSpec({
             var group = 0
             var phase = 1
             var count = 18
-            val bar = BossBitsBar(assets, groups, 0f, 0f, { groups[group] }, { phase }, { count }, { 30 })
+            val bar = BossBitsBar(
+                assMan = assets,
+                regionsByGroup = groups,
+                x = 0f,
+                y = 0f,
+                regionsSupplier = { groups[group] },
+                phaseSupplier = { phase },
+                countSupplier = { count },
+                maxSupplier = { 30 }
+            )
             bar.init()
 
             val drawn = mutableMapOf<Texture, Int>()
@@ -190,17 +199,29 @@ class BossBitsBarTest : DescribeSpec({
             fun draw(): DrawnBits {
                 drawn.clear()
                 bar.draw(batch)
-                return DrawnBits(drawn[standard] ?: 0, drawn[phase2] ?: 0)
+                return DrawnBits(
+                    standard = drawn[standard] ?: 0,
+                    phase2 = drawn[phase2] ?: 0
+                )
             }
 
-            draw() shouldBe DrawnBits(standard = 18, phase2 = 12)
+            draw() shouldBe DrawnBits(
+                standard = 18,
+                phase2 = 12
+            )
             phase = 2
             count = 10
-            draw() shouldBe DrawnBits(standard = 0, phase2 = 10)
+            draw() shouldBe DrawnBits(
+                standard = 0,
+                phase2 = 10
+            )
             group = 1
             phase = 1
             count = 18
-            draw() shouldBe DrawnBits(standard = 18, phase2 = 0)
+            draw() shouldBe DrawnBits(
+                standard = 18,
+                phase2 = 0
+            )
         }
     }
 })

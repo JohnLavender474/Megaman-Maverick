@@ -53,7 +53,12 @@ private fun WilyFinalBossRig.hangingCube() = shots().filterIsInstance<WilyMechCu
 
 /** A red wave on the floor from [artX], to the right or the left. */
 private fun WilyFinalBossRig.throwFloorWave(artX: Float, right: Boolean, crash: Int): WilyMechFistWave {
-    val room = GameRectangle(0f, 0f, 16f * T, 14f * T)
+    val room = GameRectangle(
+        x = 0f,
+        y = 0f,
+        width = 16f * T,
+        height = 14f * T
+    )
     val position = WilyMechFistMotion.toGame(
         room = room,
         artX = artX,
@@ -105,14 +110,20 @@ class WilyFinalBossPhase3ShotsTest : DescribeSpec({
         start()
         rig.ticksUntil(240f) { rig.lobbedOrb() != null }.shouldBeTrue()
         val orb = rig.lobbedOrb()!!
-        val first = rig.spawnBullet(orb.body.getCenter(Vector2()), Vector2())
+        val first = rig.spawnBullet(
+            position = orb.body.getCenter(Vector2()),
+            trajectory = Vector2()
+        )
         orb.canBeDamagedBy(first).shouldBeTrue()
         orb.takeDamageFrom(first)
         orb.canBeDamagedBy(first).shouldBeFalse()
         orb.state shouldBe WilyMechBurstOrbState.FLYING
 
         val pieces = rig.spawnLog.count { it is WilyMechBurstPiece }
-        orb.takeDamageFrom(rig.spawnBullet(orb.body.getCenter(Vector2()), Vector2()))
+        orb.takeDamageFrom(rig.spawnBullet(
+            position = orb.body.getCenter(Vector2()),
+            trajectory = Vector2()
+        ))
         orb.state shouldBe WilyMechBurstOrbState.POPPING
         orb.canDamage(rig.players[0]).shouldBeFalse()
         rig.spawnLog.count { it is WilyMechBurstPiece } shouldBe pieces + 2
@@ -129,8 +140,14 @@ class WilyFinalBossPhase3ShotsTest : DescribeSpec({
         slash.existenceState = EntityExistenceState.LIVE
         slash.body.setCenter(cube.body.getCenter(Vector2()).sub(T, 0f))
         DamageRule { _, _ -> false }.onBegin(
-            a = fixturesOf(slash, FixtureType.DAMAGER).single(),
-            b = fixturesOf(cube, FixtureType.DAMAGEABLE).single(),
+            a = fixturesOf(
+                entity = slash,
+                type = FixtureType.DAMAGER
+            ).single(),
+            b = fixturesOf(
+                entity = cube,
+                type = FixtureType.DAMAGEABLE
+            ).single(),
             delta = 0f
         )
         cube.state shouldBe WilyMechCubeState.BREAKING

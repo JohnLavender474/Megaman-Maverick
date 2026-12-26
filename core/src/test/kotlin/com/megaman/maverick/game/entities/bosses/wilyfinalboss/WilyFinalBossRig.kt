@@ -209,9 +209,9 @@ internal class WilyFinalBossRig(
             spawnLog.add(entity)
             if (entity is WilyPlasmaPellet) pelletSpawns.add(
                 PelletSpawn(
-                    ticks,
-                    Vector2(properties.get(ConstKeys.POSITION, Vector2::class)!!),
-                    Vector2(properties.get(ConstKeys.TRAJECTORY, Vector2::class)!!)
+                    tick = ticks,
+                    position = Vector2(properties.get(ConstKeys.POSITION, Vector2::class)!!),
+                    trajectory = Vector2(properties.get(ConstKeys.TRAJECTORY, Vector2::class)!!)
                 )
             )
             if (entity is HomingMissile) missileSpawns.add(
@@ -265,7 +265,10 @@ internal class WilyFinalBossRig(
             player.addComponent(PostActionMomentumComponent(0.1f, 1f, { 1f }, { true }, { false }, { false }))
             player.existenceState = EntityExistenceState.LIVE
             player.body.setCenter((3f + 2f * slot) * T, 2f * T)
-            player.body.putProperty(ConstKeys.BODY_OVER_GROUND, { playersOverGround })
+            player.body.putProperty(
+                key = ConstKeys.BODY_OVER_GROUND,
+                p = { playersOverGround }
+            )
             services.players.register(PlayerSlot(slot), player)
             players.add(player)
         }
@@ -288,7 +291,10 @@ internal class WilyFinalBossRig(
 
     fun spawnBoss() {
         boss = WilyFinalBoss(services)
-        services.engine.spawn(boss, spawnProps())
+        services.engine.spawn(
+            entity = boss,
+            spawnProps = spawnProps()
+        )
         logPhase1Changes()
         logPhase2Changes()
         processSpawns()
@@ -302,7 +308,12 @@ internal class WilyFinalBossRig(
 
     /** Phase 1 starts its first swoop only when every player stands on the ground. */
     fun landPlayers() {
-        players.forEach { it.body.setBodySense(BodySense.FEET_ON_GROUND, true) }
+        players.forEach {
+            it.body.setBodySense(
+                bodySense = BodySense.FEET_ON_GROUND,
+                value = true
+            )
+        }
     }
 
     fun killPhase() {
@@ -311,7 +322,10 @@ internal class WilyFinalBossRig(
     }
 
     fun hitWithBullet(): Boolean {
-        val shot = spawnBullet(Vector2(), Vector2())
+        val shot = spawnBullet(
+            position = Vector2(),
+            trajectory = Vector2()
+        )
         val damaged = boss.takeDamageFrom(shot)
         checkPoints()
         return damaged
@@ -512,7 +526,10 @@ internal class WilyFinalBossRig(
             val block = spawned[i] as? Block ?: continue
             if (!block.existenceState.liveNow || block.getProperty(ConstKeys.OWNER) !is WilyMechFist) continue
             block.body.preProcess()
-            block.body.translate(block.body.physics.velocity.x * step, block.body.physics.velocity.y * step)
+            block.body.translate(
+                x = block.body.physics.velocity.x * step,
+                y = block.body.physics.velocity.y * step
+            )
             block.body.postProcess()
         }
     }
@@ -530,7 +547,10 @@ internal class WilyFinalBossRig(
 
     /** A bullet of the first player hits [fist] as the damage contact does; returns true when it hurt the fist. */
     fun hitFistWithBullet(fist: WilyMechFist): Boolean {
-        val shot = spawnBullet(Vector2(), Vector2())
+        val shot = spawnBullet(
+            position = Vector2(),
+            trajectory = Vector2()
+        )
         return fist.canBeDamagedBy(shot) && fist.takeDamageFrom(shot)
     }
 
@@ -762,10 +782,19 @@ internal class WilyFinalBossRig(
             "wily_upper_target", "wily_lower_target", "swoop_explosion_bounds"
         )
         keys.forEachIndexed { i, key -> props.put(key, RectangleMapObject((1f + i % 14) * T, (2f + i % 10) * T, T, T)) }
-        props.put("skull_head_target", RectangleMapObject(6f * T, 5f * T, T, T))
-        props.put("lazor_ground_1", RectangleMapObject(0f, 0f, 16f * T, T))
+        props.put(
+            key = "skull_head_target",
+            value = RectangleMapObject(6f * T, 5f * T, T, T)
+        )
+        props.put(
+            key = "lazor_ground_1",
+            value = RectangleMapObject(0f, 0f, 16f * T, T)
+        )
         ORB_SPOTS.forEachIndexed { i, spot ->
-            props.put("orb_spot_${i + 1}", RectangleMapObject((spot.x - 0.5f) * T, (spot.y - 0.5f) * T, T, T))
+            props.put(
+                key = "orb_spot_${i + 1}",
+                value = RectangleMapObject((spot.x - 0.5f) * T, (spot.y - 0.5f) * T, T, T)
+            )
         }
         editSpawnProps(props)
         return props

@@ -146,7 +146,13 @@ object WilyCapsuleTells {
         )
         val tipX = anchorX + out.x
         val tipY = anchorY + out.y
-        return if (WilyCapsuleStations.crossesPlatformSpace(tipX, tipY, tipX, tipY, TIP_CLEARANCE))
+        return if (WilyCapsuleStations.crossesPlatformSpace(
+            fromX = tipX,
+            fromY = tipY,
+            toX = tipX,
+            toY = tipY,
+            margin = TIP_CLEARANCE
+        ))
             out.set(if (leftClaw) SIDE_HANG_X else -SIDE_HANG_X, SIDE_HANG_Y) else out
     }
 

@@ -481,7 +481,10 @@ object WilyCapsuleHitShapes {
         offset: Vector2
     ) {
         val px = ConstVals.GAME_PX_PER_NES_PX
-        box.setSize((right - left) * px, (bottom - top) * px)
+        box.setSize(
+            width = (right - left) * px,
+            height = (bottom - top) * px
+        )
         frameOffset(
             x = (left + right) / 2f,
             y = (top + bottom) / 2f,

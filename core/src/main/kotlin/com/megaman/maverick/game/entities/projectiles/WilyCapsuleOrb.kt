@@ -62,7 +62,10 @@ import kotlin.math.sqrt
  * blasts, flames, a sabre and the needle spin's touch, for the damage of [damageFrom]. An attack counts once
  * ([CountedPlayerAttacks]), also when it pierces (a [SlashWave]) or stays in contact, and so does a shot with its own blast.
  */
-class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size = Size.MEDIUM), IDamageableEntity {
+class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(
+    services = services,
+    size = Size.MEDIUM
+), IDamageableEntity {
 
     companion object {
         const val TAG = "WilyCapsuleOrb"
@@ -300,7 +303,10 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
         /** The health that a hit of [damager] costs; 0 for a thing that hurts no normal enemy (a smoke puff). */
         private fun damageFrom(damager: IDamagerEntity): Int {
             if (isShieldedShot(damager)) return MAX_HEALTH
-            val tableDamage = StandardDamageNegotiator.get(Size.MEDIUM, damager)
+            val tableDamage = StandardDamageNegotiator.get(
+                size = Size.MEDIUM,
+                damager = damager
+            )
             return if (tableDamage <= 0) 0 else maxOf(tableDamage * DAMAGE_SCALAR, MIN_DAMAGE)
         }
     }
@@ -432,7 +438,10 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
             explode()
             return true
         }
-        requestToPlaySound(SoundAsset.ENEMY_DAMAGE_SOUND, false)
+        requestToPlaySound(
+            source = SoundAsset.ENEMY_DAMAGE_SOUND,
+            loop = false
+        )
         return true
     }
 
@@ -463,7 +472,10 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
         val center = body.getCenter()
         body.setSize(EXPLOSION_SIZE * ConstVals.PPM)
         body.setCenter(center)
-        requestToPlaySound(SoundAsset.CAPSULE_ORB_EXPLOSION_SOUND, false)
+        requestToPlaySound(
+            source = SoundAsset.CAPSULE_ORB_EXPLOSION_SOUND,
+            loop = false
+        )
     }
 
     private fun enterState(state: WilyCapsuleOrbState) {
@@ -492,7 +504,10 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
         }
         val velocity = body.physics.velocity
         if (!velocity.isZero) {
-            flightAngleIndex = flightAngleIndex(velocity.x, velocity.y)
+            flightAngleIndex = flightAngleIndex(
+                vx = velocity.x,
+                vy = velocity.y
+            )
             flipX = velocity.x < 0f
             flipY = velocity.y > 0f
         }
@@ -514,7 +529,10 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
 
     /** Turns the heading toward [steerTarget] by at most [STEER_TURN_RATE] for [delta], at the launch speed. */
     private fun steer(delta: Float) {
-        platformBoxes = collectPlatformBoxes(platformBoxes, platformCount)
+        platformBoxes = collectPlatformBoxes(
+            into = platformBoxes,
+            count = platformCount
+        )
         val boxCount = platformCount[0]
         val center = body.getCenter()
         val aim = steerTarget(
@@ -563,7 +581,10 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
         launchPoint.set(center)
         launchBurstTime = 0f
         enterState(WilyCapsuleOrbState.FLYING)
-        requestToPlaySound(SoundAsset.CAPSULE_ORB_STRIKE_SOUND, false)
+        requestToPlaySound(
+            source = SoundAsset.CAPSULE_ORB_STRIKE_SOUND,
+            loop = false
+        )
     }
 
     override fun defineBodyComponent(): BodyComponent {
@@ -573,13 +594,25 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
         body.drawingColor = Color.GRAY
         val debugShapes = Array<() -> IDrawableShape?>()
         debugShapes.add { body.getBounds() }
-        val projectileFixture = Fixture(body, FixtureType.PROJECTILE, GameCircle())
+        val projectileFixture = Fixture(
+            body = body,
+            type = FixtureType.PROJECTILE,
+            rawShape = GameCircle()
+        )
         body.addFixture(projectileFixture)
         projectileFixture.drawingColor = Color.RED
         debugShapes.add { projectileFixture }
-        val damagerFixture = Fixture(body, FixtureType.DAMAGER, GameCircle())
+        val damagerFixture = Fixture(
+            body = body,
+            type = FixtureType.DAMAGER,
+            rawShape = GameCircle()
+        )
         body.addFixture(damagerFixture)
-        val damageableFixture = Fixture(body, FixtureType.DAMAGEABLE, GameCircle())
+        val damageableFixture = Fixture(
+            body = body,
+            type = FixtureType.DAMAGEABLE,
+            rawShape = GameCircle()
+        )
         body.addFixture(damageableFixture)
         body.preProcess.put(ConstKeys.DEFAULT) {
             (projectileFixture.rawShape as GameCircle).setRadius(body.getWidth() / 2f)
@@ -589,14 +622,29 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
             body.forEachFixture { it.setActive(hurts) }
             damageableFixture.setActive(!invincible)
         }
-        addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
+        addComponent(DrawableShapesComponent(
+            debugShapeSuppliers = debugShapes,
+            debug = true
+        ))
         return BodyComponentCreator.create(this, body)
     }
 
     override fun defineSpritesComponent() = SpritesComponentBuilder()
-        .sprite(TAG, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, IN_HOLE_DRAW_VALUE)))
+        .sprite(
+            key = TAG,
+            sprite = GameSprite(DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = IN_HOLE_DRAW_VALUE
+            ))
+        )
         .preProcess { _, sprite -> placeOrb(sprite) }
-        .sprite(LAUNCH_BURST, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, OUT_DRAW_VALUE)))
+        .sprite(
+            key = LAUNCH_BURST,
+            sprite = GameSprite(DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = OUT_DRAW_VALUE
+            ))
+        )
         .preProcess { _, sprite -> placeLaunchBurst(sprite) }
         .build()
 
@@ -605,17 +653,32 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
             if (orbState == WilyCapsuleOrbState.FLYING_OUT) IN_HOLE_DRAW_VALUE else OUT_DRAW_VALUE
         val frameSize = when (orbState) {
             WilyCapsuleOrbState.FLYING_OUT, WilyCapsuleOrbState.FLYING -> {
-                sprite.setRegion(flightFrames[flightAngleIndex][frameAt(stateTime, FLIGHT_FRAME_DUR, FLIGHT_FRAMES, true)])
+                sprite.setRegion(flightFrames[flightAngleIndex][frameAt(
+                    time = stateTime,
+                    frameDur = FLIGHT_FRAME_DUR,
+                    frames = FLIGHT_FRAMES,
+                    loop = true
+                )])
                 FLIGHT_FRAME_SIZE
             }
 
             WilyCapsuleOrbState.PAUSING -> {
-                sprite.setRegion(pauseFrames[frameAt(stateTime, PAUSE_FRAME_DUR, PAUSE_FRAMES, true)])
+                sprite.setRegion(pauseFrames[frameAt(
+                    time = stateTime,
+                    frameDur = PAUSE_FRAME_DUR,
+                    frames = PAUSE_FRAMES,
+                    loop = true
+                )])
                 PAUSE_FRAME_SIZE
             }
 
             WilyCapsuleOrbState.EXPLODING -> {
-                sprite.setRegion(explosionFrames[frameAt(stateTime, EXPLOSION_FRAME_DUR, EXPLOSION_FRAMES, false)])
+                sprite.setRegion(explosionFrames[frameAt(
+                    time = stateTime,
+                    frameDur = EXPLOSION_FRAME_DUR,
+                    frames = EXPLOSION_FRAMES,
+                    loop = false
+                )])
                 EXPLOSION_FRAME_SIZE
             }
         }
@@ -630,7 +693,12 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
     private fun placeLaunchBurst(sprite: GameSprite) {
         sprite.hidden = launchBurstTime >= LAUNCH_BURST_FRAMES * LAUNCH_BURST_FRAME_DUR
         if (sprite.hidden) return
-        sprite.setRegion(launchBurstFrames[frameAt(launchBurstTime, LAUNCH_BURST_FRAME_DUR, LAUNCH_BURST_FRAMES, false)])
+        sprite.setRegion(launchBurstFrames[frameAt(
+            time = launchBurstTime,
+            frameDur = LAUNCH_BURST_FRAME_DUR,
+            frames = LAUNCH_BURST_FRAMES,
+            loop = false
+        )])
         val size = LAUNCH_BURST_FRAME_SIZE * ConstVals.GAME_PX_PER_NES_PX
         sprite.setSize(size, size)
         sprite.setCenter(launchPoint)

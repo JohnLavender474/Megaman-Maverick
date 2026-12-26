@@ -244,8 +244,16 @@ object WilyMechFistRespawn {
      * 2026-12-22: the bumps ran into the clamp and the jet).
      */
     fun bumpIn(from: Float, to: Float) =
-        WilyMechStandUp.beatIn(PIECES.first().arrivalTime, from, to) ||
-            WilyMechStandUp.beatIn(PIECES.last().arrivalTime, from, to)
+        WilyMechStandUp.beatIn(
+            time = PIECES.first().arrivalTime,
+            from = from,
+            to = to
+        ) ||
+            WilyMechStandUp.beatIn(
+                time = PIECES.last().arrivalTime,
+                from = from,
+                to = to
+            )
 
     /** The separate pieces show until the rocket catches; from then the whole fist does. */
     fun piecesShown(time: Float) = time < IGNITE_TIME
@@ -267,15 +275,24 @@ object WilyMechFistRespawn {
 
     /** The frame of spark [index] of [SPARKS], or -1; the second one joins halfway through the cue, which ends both. */
     fun sparkFrame(index: Int, time: Float): Int {
-        val t = sparkTime(index, time)
+        val t = sparkTime(
+            index = index,
+            time = time
+        )
         if (t < 0f || time >= CUE_DUR) return -1
         return (t % SPARK_DUR / SPARK_FRAME_DUR).toInt()
             .coerceAtMost(SPARK_FRAMES - 1)
     }
 
-    fun sparkX(index: Int, time: Float) = SPARK_POINTS[sparkPoint(index, time)]
+    fun sparkX(index: Int, time: Float) = SPARK_POINTS[sparkPoint(
+        index = index,
+        time = time
+    )]
 
-    fun sparkY(index: Int, time: Float) = SPARK_POINTS[sparkPoint(index, time) + 1]
+    fun sparkY(index: Int, time: Float) = SPARK_POINTS[sparkPoint(
+        index = index,
+        time = time
+    ) + 1]
 
     /**
      * The frame of the steam on side [index] of the socket, or -1: a puff per side in the cue, the second one late so
@@ -291,7 +308,10 @@ object WilyMechFistRespawn {
     private fun sparkTime(index: Int, time: Float) = time - index * CUE_DUR / 2f
 
     private fun sparkPoint(index: Int, time: Float): Int {
-        val jump = (sparkTime(index, time) / SPARK_DUR).toInt()
+        val jump = (sparkTime(
+            index = index,
+            time = time
+        ) / SPARK_DUR).toInt()
         return (jump * 2 + index) % (SPARK_POINTS.size / 2) * 2
     }
 }

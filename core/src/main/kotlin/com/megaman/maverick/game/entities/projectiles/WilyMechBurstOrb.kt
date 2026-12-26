@@ -371,7 +371,12 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services), I
         }
         super.init()
         addComponent(UpdatablesComponent({ delta -> update(delta) }))
-        addComponent(PointsComponent().also { it.putPoints(ConstKeys.HEALTH, WilyMechBurstOrbKind.BIG.health) })
+        addComponent(PointsComponent().also {
+            it.putPoints(
+                key = ConstKeys.HEALTH,
+                value = WilyMechBurstOrbKind.BIG.health
+            )
+        })
     }
 
     private fun loadStrip(name: String, cellSize: Int, frames: Int): Array<TextureRegion> {
@@ -492,7 +497,10 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services), I
      */
     private fun bounceOffAxeShield(holderX: Float) {
         GameLogger.debug(TAG, "bounceOffAxeShield(): kind=$kind, state=$state, bouncesLeft=$bouncesLeft")
-        requestToPlaySound(SoundAsset.DINK_SOUND, false)
+        requestToPlaySound(
+            source = SoundAsset.DINK_SOUND,
+            loop = false
+        )
         shieldBounceTime = 0f
         if (bouncesLeft == 0 && usedExtraArc) {
             pop()
@@ -544,7 +552,10 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services), I
             return true
         }
         hitTime = 0f
-        requestToPlaySound(SoundAsset.ENEMY_DAMAGE_SOUND, false)
+        requestToPlaySound(
+            source = SoundAsset.ENEMY_DAMAGE_SOUND,
+            loop = false
+        )
         return true
     }
 
@@ -562,8 +573,8 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services), I
         val from = placeInRoom(GameObjectPools.fetch(Vector2::class))
         pop()
         requestToPlaySound(
-            if (isBigOrb) SoundAsset.WILY_BIG_LOB_BURST_SOUND else SoundAsset.WILY_LOB_BURST_SOUND,
-            false
+            source = if (isBigOrb) SoundAsset.WILY_BIG_LOB_BURST_SOUND else SoundAsset.WILY_LOB_BURST_SOUND,
+            loop = false
         )
         for (i in 0 until 2) {
             if (isBigOrb) spawnSplitOrb(
@@ -640,7 +651,10 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services), I
         body.setCenter(landing)
         touchedDown = true
         if (kind == WilyMechBurstOrbKind.BIG) {
-            requestToPlaySound(SoundAsset.WILY_BIG_LOB_LAND_SOUND, false)
+            requestToPlaySound(
+                source = SoundAsset.WILY_BIG_LOB_LAND_SOUND,
+                loop = false
+            )
             shake()
         } else playBounceSound()
         if (bouncesLeft > 0) startBounce() else {
@@ -684,7 +698,10 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services), I
         val center = body.getCenter()
         val x = reflectedX(center.x)
         if (x == center.x) return
-        body.setCenter(x, center.y)
+        body.setCenter(
+            x = x,
+            y = center.y
+        )
         launch.x = if (x > center.x) abs(launch.x) else -abs(launch.x)
         playBounceSound()
     }
@@ -707,7 +724,10 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services), I
         for (i in 0 until orbs.size)
             if ((orbs[i] as WilyMechBurstOrb).bounceSoundTime < BOUNCE_SOUND_INTERVAL) return
         bounceSoundTime = 0f
-        requestToPlaySound(SoundAsset.WILY_LOB_LAND_SOUND, false)
+        requestToPlaySound(
+            source = SoundAsset.WILY_LOB_LAND_SOUND,
+            loop = false
+        )
     }
 
     private fun burst() {
@@ -716,7 +736,10 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services), I
         body.setSize(2f * kind.burstRadius * ConstVals.GAME_PX_PER_NES_PX)
         body.setCenter(landing)
         if (kind == WilyMechBurstOrbKind.BIG) {
-            requestToPlaySound(SoundAsset.WILY_BIG_LOB_BURST_SOUND, false)
+            requestToPlaySound(
+                source = SoundAsset.WILY_BIG_LOB_BURST_SOUND,
+                loop = false
+            )
             shake()
             spawnSplitOrb(
                 from = landing,
@@ -728,7 +751,10 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services), I
             )
             return
         }
-        requestToPlaySound(SoundAsset.WILY_LOB_BURST_SOUND, false)
+        requestToPlaySound(
+            source = SoundAsset.WILY_LOB_BURST_SOUND,
+            loop = false
+        )
         spawnSkimPiece(side = -1f)
         spawnSkimPiece(side = 1f)
         spawnArcPiece(side = -1f)
@@ -876,7 +902,8 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services), I
     /** Shorter than a fist's hit. */
     private fun shake() = services.events.submitEvent(
         Event(
-            EventType.SHAKE_CAM, props(
+            key = EventType.SHAKE_CAM,
+            properties = props(
                 ConstKeys.DURATION pairTo SHAKE_DUR,
                 ConstKeys.INTERVAL pairTo SHAKE_INTERVAL,
                 ConstKeys.X pairTo 0f,
@@ -889,11 +916,23 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services), I
         val body = Body(BodyType.ABSTRACT)
         body.physics.applyFrictionX = false
         body.physics.applyFrictionY = false
-        val projectile = Fixture(body, FixtureType.PROJECTILE, GameCircle())
+        val projectile = Fixture(
+            body = body,
+            type = FixtureType.PROJECTILE,
+            rawShape = GameCircle()
+        )
         body.addFixture(projectile)
-        val damager = Fixture(body, FixtureType.DAMAGER, GameCircle())
+        val damager = Fixture(
+            body = body,
+            type = FixtureType.DAMAGER,
+            rawShape = GameCircle()
+        )
         body.addFixture(damager)
-        val damageable = Fixture(body, FixtureType.DAMAGEABLE, GameCircle())
+        val damageable = Fixture(
+            body = body,
+            type = FixtureType.DAMAGEABLE,
+            rawShape = GameCircle()
+        )
         damageable.drawingColor = Color.PURPLE
         body.addFixture(damageable)
         body.preProcess.put(ConstKeys.DEFAULT) {
@@ -918,7 +957,13 @@ class WilyMechBurstOrb(services: MegaServices) : AbstractProjectile(services), I
     }
 
     override fun defineSpritesComponent() = SpritesComponentBuilder()
-        .sprite(TAG, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, DRAW_VALUE)))
+        .sprite(
+            key = TAG,
+            sprite = GameSprite(DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = DRAW_VALUE
+            ))
+        )
         .preProcess { _, sprite -> placeOrb(sprite) }
         .postProcess { _, sprite -> snapToPixelGrid(sprite) }
         .build()

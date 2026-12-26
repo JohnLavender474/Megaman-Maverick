@@ -20,7 +20,12 @@ import kotlin.math.abs
 private const val ROOM_X = 3f
 private const val ROOM_Y = 5f
 private const val MIN_FLIGHT = 6f
-private val ROOM = GameRectangle(ROOM_X * T, ROOM_Y * T, 16f * T, 14f * T)
+private val ROOM = GameRectangle(
+    x = ROOM_X * T,
+    y = ROOM_Y * T,
+    width = 16f * T,
+    height = 14f * T
+)
 
 private fun world(x: Float, y: Float) = Vector2((ROOM_X + x) * T, (ROOM_Y + y) * T)
 
@@ -28,7 +33,12 @@ private fun inRoom(point: Vector2) = Vector2(point).scl(1f / T).sub(ROOM_X, ROOM
 
 /** Mega Man's bounds with his center at [x] and his feet at [feet] (tiles in the room). */
 private fun megaman(x: Float, feet: Float) =
-    GameRectangle((ROOM_X + x - 0.5f) * T, (ROOM_Y + feet) * T, T, STAND_HEIGHT * T)
+    GameRectangle(
+        x = (ROOM_X + x - 0.5f) * T,
+        y = (ROOM_Y + feet) * T,
+        width = T,
+        height = STAND_HEIGHT * T
+    )
 
 /** One aim of the hull at ([hullX], [hullY]); null when no point fits. */
 private fun aimed(
@@ -44,8 +54,14 @@ private fun aimed(
 ): WilyCapsuleSlingshot? {
     val slingshot = WilyCapsuleSlingshot()
     val aims = slingshot.aim(
-        hullCenter = world(hullX, hullY),
-        megamanBounds = megaman(x, feet),
+        hullCenter = world(
+            x = hullX,
+            y = hullY
+        ),
+        megamanBounds = megaman(
+            x = x,
+            feet = feet
+        ),
         room = ROOM,
         bottomBarrel = bottomBarrel,
         random = random,
@@ -57,7 +73,12 @@ private fun aimed(
 }
 
 /** Where Mega Man can stand or hang in the left half of the room: center x and feet. */
-private val PLACES = (3..16).map { it / 2f to floorUnder(it / 2f, 2f) } +
+private val PLACES = (3..16).map {
+    it / 2f to floorUnder(
+        x = it / 2f,
+        feet = 2f
+    )
+} +
     (6..22).map { 0.75f to it / 2f } + (3..9).map { it / 2f to 7f }
 
 /** Places of the hull, from the starts and from the ends of a chain of snaps, both sides. */
@@ -124,7 +145,12 @@ class WilyCapsuleSlingshotTest : DescribeSpec({
             val faults = LinkedHashSet<String>()
             for (hull in hulls(bottomBarrel)) for ((x, feet) in PLACES) for (mirrored in listOf(false, true)) {
                 val placeX = if (mirrored) 16f - x else x
-                if (beside(hull, placeX, feet, bottomBarrel)) continue
+                if (beside(
+                    hull = hull,
+                    x = placeX,
+                    feet = feet,
+                    bottomBarrel = bottomBarrel
+                )) continue
                 for (avoid in listOf(null) + WilyCapsuleSlingshotPoint.entries) if (aimed(
                         x = placeX,
                         feet = feet,
@@ -141,7 +167,12 @@ class WilyCapsuleSlingshotTest : DescribeSpec({
 
     it("strains, flies and bounces on one straight line through the hull's place to the claw, inside the room") {
         for (hull in hulls(false)) for ((x, feet) in PLACES) {
-            val slingshot = aimed(x, feet, hull.x, hull.y) ?: continue
+            val slingshot = aimed(
+                x = x,
+                feet = feet,
+                hullX = hull.x,
+                hullY = hull.y
+            ) ?: continue
             val plant = inRoom(slingshot.plant)
             val stop = inRoom(slingshot.stop)
             val strain = inRoom(slingshot.strain)
@@ -160,7 +191,11 @@ class WilyCapsuleSlingshotTest : DescribeSpec({
                     point.y shouldBeLessThanOrEqual 11.251f
                 }
                 for (k in 0..20) {
-                    val point = inRoom(slingshot.snapPoint(time = k / 40f, duration = 0.5f, out = Vector2()))
+                    val point = inRoom(slingshot.snapPoint(
+                        time = k / 40f,
+                        duration = 0.5f,
+                        out = Vector2()
+                    ))
                     abs(way.crs(Vector2(point).sub(hull))) shouldBeLessThan 0.02f
                 }
             }
@@ -169,8 +204,20 @@ class WilyCapsuleSlingshotTest : DescribeSpec({
 
     it("mirrors every place over the room's middle") {
         for ((x, feet) in PLACES) for (seed in listOf(1L, 1000L, 100000L)) withClue("$x, $feet") {
-            val left = aimed(x, feet, hullX = 11.65f, hullY = 4.35f, random = SeededRandom(seed))
-            val right = aimed(16f - x, feet, hullX = 4.35f, hullY = 4.35f, random = SeededRandom(seed))
+            val left = aimed(
+                x = x,
+                feet = feet,
+                hullX = 11.65f,
+                hullY = 4.35f,
+                random = SeededRandom(seed)
+            )
+            val right = aimed(
+                x = 16f - x,
+                feet = feet,
+                hullX = 4.35f,
+                hullY = 4.35f,
+                random = SeededRandom(seed)
+            )
             (left == null) shouldBe (right == null)
             if (left == null || right == null) return@withClue
             right.point shouldBe left.point
@@ -184,7 +231,14 @@ class WilyCapsuleSlingshotTest : DescribeSpec({
         fun points(x: Float, feet: Float, hullY: Float = 4.35f, bottomBarrel: Boolean = false) =
             SeededRandom(3L).let { random ->
                 (1..60).map {
-                    aimed(x, feet, hullX = 11.65f, hullY = hullY, random = random, bottomBarrel = bottomBarrel)!!.point
+                    aimed(
+                        x = x,
+                        feet = feet,
+                        hullX = 11.65f,
+                        hullY = hullY,
+                        random = random,
+                        bottomBarrel = bottomBarrel
+                    )!!.point
                 }
             }
 
@@ -194,51 +248,114 @@ class WilyCapsuleSlingshotTest : DescribeSpec({
                 (1.5f to 1f) to WilyCapsuleSlingshotPoint.LOW,
                 (0.75f to 11f) to WilyCapsuleSlingshotPoint.CEILING
             )) withClue("Mega Man at $place") {
-                val points = points(place.first, place.second)
+                val points = points(
+                    x = place.first,
+                    feet = place.second
+                )
                 points.count { it == point } shouldBeGreaterThan points.size / 2
                 points.toSet().size shouldBeGreaterThan 1
             }
         }
 
         it("takes any of the lines that meet him, not always the same one") {
-            val points = points(4.2f, 2f)
+            val points = points(
+                x = 4.2f,
+                feet = 2f
+            )
             for (point in listOf(WilyCapsuleSlingshotPoint.LEDGE, WilyCapsuleSlingshotPoint.MID))
                 withClue(point) { points.count { it == point } shouldBeGreaterThan points.size / 4 }
         }
 
         it("never plants on a Mega Man on the wall, nor under him where he has to drop when the hull comes at him") {
-            val high = points(0.75f, 8f)
+            val high = points(
+                x = 0.75f,
+                feet = 8f
+            )
             for (point in listOf(WilyCapsuleSlingshotPoint.HIGH, WilyCapsuleSlingshotPoint.MID)) high shouldNotContain point
-            val rider = points(3f, 7f)
+            val rider = points(
+                x = 3f,
+                feet = 7f
+            )
             rider shouldContain WilyCapsuleSlingshotPoint.PLATFORM
             for (point in listOf(WilyCapsuleSlingshotPoint.LOW, WilyCapsuleSlingshotPoint.LEDGE)) rider shouldNotContain point
         }
 
         it("brings the bottom barrel over Mega Man on the floor only high enough to duck under") {
-            points(3f, 1f, hullY = 5.65f, bottomBarrel = true) shouldNotContain WilyCapsuleSlingshotPoint.LOW
-            points(3f, 1f, hullY = 5.65f, bottomBarrel = true) shouldContain WilyCapsuleSlingshotPoint.LEDGE
-            points(3f, 1f, hullY = 5.65f) shouldContain WilyCapsuleSlingshotPoint.LOW
+            points(
+                x = 3f,
+                feet = 1f,
+                hullY = 5.65f,
+                bottomBarrel = true
+            ) shouldNotContain WilyCapsuleSlingshotPoint.LOW
+            points(
+                x = 3f,
+                feet = 1f,
+                hullY = 5.65f,
+                bottomBarrel = true
+            ) shouldContain WilyCapsuleSlingshotPoint.LEDGE
+            points(
+                x = 3f,
+                feet = 1f,
+                hullY = 5.65f
+            ) shouldContain WilyCapsuleSlingshotPoint.LOW
         }
 
         it("takes another point after a fake") {
             val random = SeededRandom(4L)
             // On a platform there can be one fair point only; there the snap goes where the fake pulled.
             for ((x, feet) in PLACES.filter { it.second != 7f }) for (draw in 1..8) {
-                val fake = aimed(x, feet, hullX = 11.65f, hullY = 4.35f, random = random, fake = true) ?: continue
-                val snap = aimed(x, feet, hullX = 11.65f, hullY = 4.35f, random = random, avoid = fake.point) ?: continue
+                val fake = aimed(
+                    x = x,
+                    feet = feet,
+                    hullX = 11.65f,
+                    hullY = 4.35f,
+                    random = random,
+                    fake = true
+                ) ?: continue
+                val snap = aimed(
+                    x = x,
+                    feet = feet,
+                    hullX = 11.65f,
+                    hullY = 4.35f,
+                    random = random,
+                    avoid = fake.point
+                ) ?: continue
                 withClue("Mega Man at $x, $feet") { (snap.point == fake.point) shouldBe false }
             }
         }
 
         it("waits while Mega Man is in the way of every shot, and shoots when it no longer waits") {
-            aimed(9.5f, 1f, hullX = 11.65f, hullY = 4.35f) shouldBe null
-            (aimed(9.5f, 1f, hullX = 11.65f, hullY = 4.35f, waits = false) == null) shouldBe false
+            aimed(
+                x = 9.5f,
+                feet = 1f,
+                hullX = 11.65f,
+                hullY = 4.35f
+            ) shouldBe null
+            (aimed(
+                x = 9.5f,
+                feet = 1f,
+                hullX = 11.65f,
+                hullY = 4.35f,
+                waits = false
+            ) == null) shouldBe false
         }
     }
 
     it("strains no closer than 0.3 tiles to a Mega Man behind the hull") {
-        val free = aimed(3f, 1f, hullX = 11.65f, hullY = 4.35f, waits = false)!!
-        val blocked = aimed(15.25f, 3f, hullX = 11.65f, hullY = 4.35f, waits = false)!!
+        val free = aimed(
+            x = 3f,
+            feet = 1f,
+            hullX = 11.65f,
+            hullY = 4.35f,
+            waits = false
+        )!!
+        val blocked = aimed(
+            x = 15.25f,
+            feet = 3f,
+            hullX = 11.65f,
+            hullY = 4.35f,
+            waits = false
+        )!!
         inRoom(free.strain).x shouldBe (12.65f plusOrMinus 0.001f)
         inRoom(blocked.strain).x + 2.45f shouldBeLessThan 14.75f
         inRoom(blocked.strain).x shouldBeLessThan inRoom(free.strain).x
@@ -248,7 +365,10 @@ class WilyCapsuleSlingshotTest : DescribeSpec({
         for ((x, startX) in listOf(3f to 11.65f, 7.9f to 11.65f, 8.1f to 4.35f, 15f to 4.35f))
             for ((bottomBarrel, y) in listOf(false to 4.35f, true to 5.65f)) {
                 val start = WilyCapsuleSlingshot().startPoint(
-                    megamanX = world(x, 1f).x,
+                    megamanX = world(
+                        x = x,
+                        y = 1f
+                    ).x,
                     room = ROOM,
                     bottomBarrel = bottomBarrel,
                     out = Vector2()
@@ -259,8 +379,14 @@ class WilyCapsuleSlingshotTest : DescribeSpec({
 
     it("holds the top speed between a short speed-up and a short stop") {
         for (topSpeed in listOf(11f, 13f)) for (distance in listOf(3f, 6f, 9f, 12f)) {
-            val duration = WilyCapsuleSlingshot.snapDuration(distance, topSpeed)
-            fun at(time: Float) = distance * WilyCapsuleSlingshot.snapProgress(time, duration)
+            val duration = WilyCapsuleSlingshot.snapDuration(
+                distance = distance,
+                topSpeed = topSpeed
+            )
+            fun at(time: Float) = distance * WilyCapsuleSlingshot.snapProgress(
+                time = time,
+                duration = duration
+            )
             withClue("$distance tiles at $topSpeed, $duration s") {
                 at(0f) shouldBe 0f
                 at(duration) shouldBe (distance plusOrMinus 0.001f)

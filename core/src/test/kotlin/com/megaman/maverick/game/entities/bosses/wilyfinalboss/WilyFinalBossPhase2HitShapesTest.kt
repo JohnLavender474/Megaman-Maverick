@@ -64,9 +64,15 @@ class WilyFinalBossPhase2HitShapesTest : DescribeSpec({
         val before = rig.boss.getCurrentHealth()
         bullet.body.setCenter(rig.framePoint(point))
         DamageRule { _, _ -> false }.onBegin(
-            bulletFixture(bullet, FixtureType.DAMAGER),
-            rig.touched(bullet, FixtureType.DAMAGEABLE).first(),
-            STEP
+            a = bulletFixture(
+                bullet = bullet,
+                type = FixtureType.DAMAGER
+            ),
+            b = rig.touched(
+                bullet = bullet,
+                type = FixtureType.DAMAGEABLE
+            ).first(),
+            delta = STEP
         )
         rig.boss.getCurrentHealth() shouldBeLessThan before
     }
@@ -77,14 +83,25 @@ class WilyFinalBossPhase2HitShapesTest : DescribeSpec({
             val health = rig.boss.getCurrentHealth()
             for (point in SKULL_POINTS + SKIRT_POINTS) withClue("shield point $point") {
                 val bullet = rig.bulletAt(point)
-                withClue("no damageable shape") { rig.touched(bullet, FixtureType.DAMAGEABLE).shouldBeEmpty() }
-                val shields = rig.touched(bullet, FixtureType.SHIELD)
+                withClue("no damageable shape") {
+                    rig.touched(
+                        bullet = bullet,
+                        type = FixtureType.DAMAGEABLE
+                    ).shouldBeEmpty()
+                }
+                val shields = rig.touched(
+                    bullet = bullet,
+                    type = FixtureType.SHIELD
+                )
                 withClue("a shield") { shields.shouldNotBeEmpty() }
                 val startX = if (point.first < CAPSULE_FRAME_NES_PX / 2) 1f else -1f
                 ProjectileRule(rig.services.rules).onBegin(
-                    bulletFixture(bullet, FixtureType.PROJECTILE),
-                    shields.first(),
-                    STEP
+                    a = bulletFixture(
+                        bullet = bullet,
+                        type = FixtureType.PROJECTILE
+                    ),
+                    b = shields.first(),
+                    delta = STEP
                 )
                 bullet.body.preProcess()
                 withClue("the shot bounces back") {
@@ -99,8 +116,18 @@ class WilyFinalBossPhase2HitShapesTest : DescribeSpec({
             startPhase2()
             for (point in SEAT_POINTS) withClue("enclosure point $point") {
                 val bullet = rig.bulletAt(point)
-                withClue("no shield") { rig.touched(bullet, FixtureType.SHIELD).shouldBeEmpty() }
-                withClue("a damageable shape") { rig.touched(bullet, FixtureType.DAMAGEABLE).shouldNotBeEmpty() }
+                withClue("no shield") {
+                    rig.touched(
+                        bullet = bullet,
+                        type = FixtureType.SHIELD
+                    ).shouldBeEmpty()
+                }
+                withClue("a damageable shape") {
+                    rig.touched(
+                        bullet = bullet,
+                        type = FixtureType.DAMAGEABLE
+                    ).shouldNotBeEmpty()
+                }
             }
             damages(SEAT_POINTS[0])
         }
@@ -108,7 +135,10 @@ class WilyFinalBossPhase2HitShapesTest : DescribeSpec({
         it("gives the barrels and the skirt no damageable shape") {
             startPhase2()
             for (point in OUTSIDE_POINTS) withClue("outside point $point") {
-                rig.touched(rig.bulletAt(point), FixtureType.DAMAGEABLE).shouldBeEmpty()
+                rig.touched(
+                    bullet = rig.bulletAt(point),
+                    type = FixtureType.DAMAGEABLE
+                ).shouldBeEmpty()
             }
         }
 
@@ -124,7 +154,10 @@ class WilyFinalBossPhase2HitShapesTest : DescribeSpec({
             while (y <= SEAM_BOTTOM) {
                 var x = SEAM_LEFT + 0.25f
                 while (x < SEAM_RIGHT) {
-                    val point = rig.framePoint(x = x, y = y)
+                    val point = rig.framePoint(
+                        x = x,
+                        y = y
+                    )
                     if (shields.none { it.contains(point) } && damageables.none { it.contains(point) })
                         gaps.add("($x, $y)")
                     x += 0.5f
@@ -138,8 +171,18 @@ class WilyFinalBossPhase2HitShapesTest : DescribeSpec({
             startPhase2()
             val seam = 64 to WilyCapsuleHitShapes.SEAT_TOP
             val bullet = rig.bulletAt(seam)
-            withClue("a shield") { rig.touched(bullet, FixtureType.SHIELD).shouldNotBeEmpty() }
-            withClue("a damageable shape") { rig.touched(bullet, FixtureType.DAMAGEABLE).shouldNotBeEmpty() }
+            withClue("a shield") {
+                rig.touched(
+                    bullet = bullet,
+                    type = FixtureType.SHIELD
+                ).shouldNotBeEmpty()
+            }
+            withClue("a damageable shape") {
+                rig.touched(
+                    bullet = bullet,
+                    type = FixtureType.DAMAGEABLE
+                ).shouldNotBeEmpty()
+            }
             damages(seam)
         }
 
