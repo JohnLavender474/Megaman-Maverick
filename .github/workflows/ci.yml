@@ -85,6 +85,10 @@ jobs:
         run: python -m pytest
         working-directory: utils/gradle_daemons
 
+      - name: Run review-diff tests
+        run: python -m pytest
+        working-directory: utils/review_diff
+
   utils-node:
     runs-on: ubuntu-latest
 
