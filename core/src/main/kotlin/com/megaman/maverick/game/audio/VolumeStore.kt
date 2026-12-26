@@ -57,6 +57,10 @@ fun applyBootVolumes(
     launchMusicVolume: Float?,
     launchSoundVolume: Float?
 ) {
-    audio.musicVolume = launchMusicVolume ?: store.loadMusicVolume() ?: MegaAudioManager.DEFAULT_VOLUME
-    audio.soundVolume = launchSoundVolume ?: store.loadSoundVolume() ?: MegaAudioManager.DEFAULT_VOLUME
+    audio.musicVolume = launchMusicVolume?.takeIf { it.isFinite() }
+        ?: store.loadMusicVolume()
+        ?: MegaAudioManager.DEFAULT_VOLUME
+    audio.soundVolume = launchSoundVolume?.takeIf { it.isFinite() }
+        ?: store.loadSoundVolume()
+        ?: MegaAudioManager.DEFAULT_VOLUME
 }

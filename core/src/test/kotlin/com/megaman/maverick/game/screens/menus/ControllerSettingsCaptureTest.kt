@@ -31,7 +31,7 @@ private const val FRAMES_PAST_DELAY = 5
 private const val NEW_KEY = Input.Keys.P
 private const val NEW_PAD_CODE = 42
 
-private class CaptureRig(private val isKeyboard: Boolean) {
+private class CaptureRig(private val isKeyboardSettings: Boolean) {
     val settings = PlayerSettings()
 
     private val players = MegaPlayers()
@@ -42,7 +42,7 @@ private class CaptureRig(private val isKeyboard: Boolean) {
     private val screen: ControllerSettingsScreen
 
     val isCapturing: Boolean
-        get() = if (isKeyboard) inputProcessor != null else padListener != null
+        get() = if (isKeyboardSettings) inputProcessor != null else padListener != null
 
     val selectedRow: String?
         get() = screen.getCurrentButtonKey()
@@ -57,7 +57,6 @@ private class CaptureRig(private val isKeyboard: Boolean) {
         every { pad.removeListener(any()) } answers { padListener = null }
         mockkObject(ControllerUtils)
         every { ControllerUtils.getController() } returns pad
-
         val assets = mockk<AssetManager>(relaxed = true)
         val atlas = oneRegionAtlas()
         every { assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
@@ -71,7 +70,7 @@ private class CaptureRig(private val isKeyboard: Boolean) {
             game = game,
             settings = settings,
             store = PlayerSettingsStore(PlayerSlot(0)),
-            isKeyboardSettings = isKeyboard
+            isKeyboardSettings = isKeyboardSettings
         )
         screen.show()
         repeat(FRAMES_PAST_DELAY) { frame() }
@@ -96,12 +95,12 @@ private class CaptureRig(private val isKeyboard: Boolean) {
     }
 
     fun pressNewCode() {
-        if (isKeyboard) inputProcessor!!.keyDown(NEW_KEY) else padListener!!.buttonDown(pad, NEW_PAD_CODE)
+        if (isKeyboardSettings) inputProcessor!!.keyDown(NEW_KEY) else padListener!!.buttonDown(pad, NEW_PAD_CODE)
         isCapturing shouldBe false
     }
 
     fun codeOf(button: MegaControllerButton) =
-        if (isKeyboard) settings.keyCodes[button.index] else settings.padCodes[button.index]
+        if (isKeyboardSettings) settings.keyCodes[button.index] else settings.padCodes[button.index]
 }
 
 class ControllerSettingsCaptureTest : DescribeSpec({
@@ -113,44 +112,38 @@ class ControllerSettingsCaptureTest : DescribeSpec({
 
     afterEach { unmockkAll() }
 
-    listOf(true, false).forEach { isKeyboard ->
-        describe(if (isKeyboard) "keyboard settings" else "controller settings") {
+    listOf(true, false).forEach { isKeyboardSettings ->
+        describe(if (isKeyboardSettings) "keyboard settings" else "controller settings") {
             listOf(MegaControllerButton.START, MegaControllerButton.A).forEach { button ->
                 it("the release of a new code for $button, held past the delay, does not start the capture again") {
-                    val rig = CaptureRig(isKeyboard)
+                    val rig = CaptureRig(isKeyboardSettings)
                     rig.startCapture(button)
-
                     rig.pressNewCode()
                     repeat(FRAMES_PAST_DELAY) { rig.frame(button) }
                     rig.frame()
                     rig.frame()
-
                     rig.isCapturing shouldBe false
-                    rig.codeOf(button) shouldBe if (isKeyboard) NEW_KEY else NEW_PAD_CODE
+                    rig.codeOf(button) shouldBe if (isKeyboardSettings) NEW_KEY else NEW_PAD_CODE
                 }
 
                 it("a new press of $button after that release starts the next capture") {
-                    val rig = CaptureRig(isKeyboard)
+                    val rig = CaptureRig(isKeyboardSettings)
                     rig.startCapture(button)
                     rig.pressNewCode()
                     repeat(FRAMES_PAST_DELAY) { rig.frame(button) }
                     rig.frame()
-
                     rig.tap(button)
                     rig.frame()
-
                     rig.isCapturing shouldBe true
                 }
             }
 
             it("the release of a new code for DOWN, held past the delay, does not move the selection") {
-                val rig = CaptureRig(isKeyboard)
+                val rig = CaptureRig(isKeyboardSettings)
                 rig.startCapture(MegaControllerButton.DOWN)
-
                 rig.pressNewCode()
                 repeat(FRAMES_PAST_DELAY) { rig.frame(MegaControllerButton.DOWN) }
                 rig.frame()
-
                 rig.selectedRow shouldBe MegaControllerButton.DOWN.name
                 rig.tap(MegaControllerButton.UP)
                 rig.selectedRow shouldBe MegaControllerButton.UP.name

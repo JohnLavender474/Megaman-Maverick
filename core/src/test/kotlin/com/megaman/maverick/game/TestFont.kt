@@ -14,5 +14,10 @@ fun mockFontLoading() {
     pages.add(TextureRegion(testTexture(), 0, 0, 1, 1))
     val font = BitmapFont(BitmapFontData(), pages, true)
     mockkObject(BitmapFontHandle.Companion)
-    every { BitmapFontHandle.loadFont(any(), any()) } returns font
+    every {
+        BitmapFontHandle.loadFont(
+            fontSource = any(),
+            fontSize = any()
+        )
+    } returns font
 }

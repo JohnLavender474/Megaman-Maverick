@@ -123,14 +123,14 @@ class GameSettingsPanel(
 
         fontHandles.add(
             MegaFontHandle(
-                { musicVolumeTextCache.get(volumeTenths(game.audio.musicVolume)) },
+                textSupplier = { musicVolumeTextCache.get(volumeTenths(game.audio.musicVolume)) },
                 positionX = 25.2f * ConstVals.PPM,
                 positionY = 10.45f * ConstVals.PPM,
             )
         )
         fontHandles.add(
             MegaFontHandle(
-                { soundVolumeTextCache.get(volumeTenths(game.audio.soundVolume)) },
+                textSupplier = { soundVolumeTextCache.get(volumeTenths(game.audio.soundVolume)) },
                 positionX = 25.2f * ConstVals.PPM,
                 positionY = 9.625f * ConstVals.PPM
             )

@@ -29,7 +29,10 @@ class GameSettingsPanelVolumeTest : DescribeSpec({
     beforeEach {
         FakePreferencesFiles().install()
         mockFontLoading()
-        audio = MegaAudioManager(OrderedMap<SoundAsset, Sound>(), OrderedMap<MusicAsset, Music>())
+        audio = MegaAudioManager(
+            sounds = OrderedMap<SoundAsset, Sound>(),
+            music = OrderedMap<MusicAsset, Music>()
+        )
         store = VolumeStore()
         val assets = mockk<AssetManager>(relaxed = true)
         val atlas = oneRegionAtlas()
@@ -38,7 +41,10 @@ class GameSettingsPanelVolumeTest : DescribeSpec({
         every { game.assets } returns assets
         every { game.audio } returns audio
         every { game.volumeStore } returns store
-        panel = GameSettingsPanel(game, onBack = {})
+        panel = GameSettingsPanel(
+            game = game,
+            onBack = {}
+        )
         panel.init()
     }
 
@@ -64,31 +70,46 @@ class GameSettingsPanelVolumeTest : DescribeSpec({
     rows.forEach { row ->
         describe(row.key) {
             fun volumesAfter(direction: Direction, presses: Int) = (0 until presses).map {
-                panel.buttons[row.key].onNavigate(direction, 0f)
+                panel.buttons[row.key].onNavigate(
+                    direction = direction,
+                    delta = 0f
+                )
                 row.read()
             }
 
             it("LEFT gives each exact tenth from 0.8 down to 0, then wraps to 1") {
                 row.write(0.8f)
 
-                volumesAfter(Direction.LEFT, 10) shouldBe
+                volumesAfter(
+                    direction = Direction.LEFT,
+                    presses = 10
+                ) shouldBe
                     listOf(0.7f, 0.6f, 0.5f, 0.4f, 0.3f, 0.2f, 0.1f, 0f, 1f, 0.9f)
             }
 
             it("RIGHT gives each exact tenth from 0 up to 1, then wraps to 0") {
                 row.write(0f)
 
-                volumesAfter(Direction.RIGHT, 12) shouldBe
+                volumesAfter(
+                    direction = Direction.RIGHT,
+                    presses = 12
+                ) shouldBe
                     listOf(0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1f, 0f, 0.1f)
             }
 
             it("saves the new volume on LEFT and on RIGHT, and not the other volume") {
                 row.write(0.8f)
 
-                panel.buttons[row.key].onNavigate(Direction.LEFT, 0f)
+                panel.buttons[row.key].onNavigate(
+                    direction = Direction.LEFT,
+                    delta = 0f
+                )
                 row.saved() shouldBe 0.7f
 
-                panel.buttons[row.key].onNavigate(Direction.RIGHT, 0f)
+                panel.buttons[row.key].onNavigate(
+                    direction = Direction.RIGHT,
+                    delta = 0f
+                )
                 row.saved() shouldBe 0.8f
                 rows.first { it.key != row.key }.saved() shouldBe null
             }
