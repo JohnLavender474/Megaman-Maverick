@@ -6,7 +6,9 @@ import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.entities.body
+import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.locks.LocksComponent
 import com.maverick.game.engine.locks.isLocked
 import com.maverick.game.engine.players.IPlayer
@@ -22,9 +24,12 @@ import com.megaman.maverick.game.entities.blocks.Lift
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.factories.EntityFactories
 import com.megaman.maverick.game.entities.projectiles.SpiderWeb
+import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.events.PlayerEventKeys
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.players.MegaPlayers
+import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.world.body.FixtureType
 import io.kotest.core.spec.style.DescribeSpec
@@ -64,7 +69,11 @@ class TwoPlayerSitesTest : DescribeSpec({
     beforeEach {
         engine = GameEngine()
         players = MegaPlayers(2)
-        services = testServices(engine = engine, players = players)
+        services = testServices(
+            engine = engine,
+            players = players,
+            rules = GameMode.COOP.rules
+        )
         val atlas = oneRegionAtlas()
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         mockkObject(EntityFactories)
@@ -86,6 +95,8 @@ class TwoPlayerSitesTest : DescribeSpec({
         tick(web)
         return web
     }
+
+    fun deathOf(slot: Int) = Event(EventType.PLAYER_JUST_DIED, props(PlayerEventKeys.SLOT pairTo PlayerSlot(slot)))
 
     describe("SpiderWeb") {
         it("sticks to the player that it touches, and frees that player") {
@@ -119,6 +130,32 @@ class TwoPlayerSitesTest : DescribeSpec({
             other.destroy()
             engine.update(0f)
             player0.isLocked(MegaLockGroup.BEHAVIORS) shouldBe false
+        }
+
+        it("frees only the player that died, and not the partner in another web") {
+            val webs = listOf(web(16f), web(656f))
+
+            webs.forEach { it.onEvent(deathOf(1)) }
+            engine.update(0f)
+
+            player0.isLocked(MegaLockGroup.BEHAVIORS) shouldBe true
+            player1.isLocked(MegaLockGroup.BEHAVIORS) shouldBe false
+        }
+
+        it("with no player in it, stays while the partner of a dead player lives, and goes at the last death") {
+            val free = web(320f)
+
+            player1.destroy()
+            engine.update(0f)
+            free.onEvent(deathOf(1))
+            engine.update(0f)
+            free.existenceState shouldBe EntityExistenceState.LIVE
+
+            player0.destroy()
+            engine.update(0f)
+            free.onEvent(deathOf(0))
+            engine.update(0f)
+            free.existenceState shouldBe EntityExistenceState.UNSPAWNED
         }
     }
 

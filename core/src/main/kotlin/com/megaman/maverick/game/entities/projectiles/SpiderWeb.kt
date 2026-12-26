@@ -32,6 +32,7 @@ import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.locks.lock
 import com.maverick.game.engine.locks.unlock
 import com.maverick.game.engine.players.IPlayer
+import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
@@ -48,8 +49,10 @@ import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
 import com.megaman.maverick.game.entities.factories.EntityFactories
 import com.megaman.maverick.game.entities.factories.impl.ExplosionsFactory
 import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.events.PlayerEventKeys
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.locks.MegaLockReason
+import com.megaman.maverick.game.players.deathResetsLevel
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.getBounds
@@ -133,9 +136,10 @@ class SpiderWeb(services: MegaServices) : AbstractProjectile(services), IAnimate
 
     override fun onEvent(event: Event) {
         when (event.key) {
-            // TODO: each web reacts to any player death, so the death of one player also frees the other player from
-            //  a web (item 047e)
-            EventType.PLAYER_JUST_DIED -> destroy()
+            EventType.PLAYER_JUST_DIED -> {
+                val slot = event.getProperty(PlayerEventKeys.SLOT, PlayerSlot::class)!!
+                if (stuckPlayer?.slot == slot || services.deathResetsLevel(slot)) destroy()
+            }
         }
     }
 

@@ -25,6 +25,7 @@ import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.players.deathResetsLevel
 import com.megaman.maverick.game.utils.extensions.convertToProps
 import com.megaman.maverick.game.world.body.getCenter
 import kotlin.reflect.KClass
@@ -176,7 +177,7 @@ class GauntletMaster(services: MegaServices) : MegaGameEntity(services), IEventL
             EventType.PLAYER_JUST_DIED -> {
                 val slot = event.getProperty(PlayerEventKeys.SLOT, PlayerSlot::class)!!
                 GameLogger.debug(TAG, "onEvent(): key=$key, PLAYER_JUST_DIED: slot=$slot")
-                if (!players.anyOtherPresent(slot)) resetGauntlet()
+                if (services.deathResetsLevel(slot)) resetGauntlet()
             }
 
             EventType.BEGIN_ROOM_TRANS -> if (state != GauntletState.CLEARED) {

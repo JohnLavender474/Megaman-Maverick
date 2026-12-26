@@ -9,6 +9,7 @@ import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.setPlayPhase
 import com.megaman.maverick.game.events.PlayerEventKeys
+import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.testServices
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
@@ -50,6 +51,31 @@ class PlayerDeathEventTest : DescribeSpec({
             first.setPlayPhase(PlayPhase.POST_PLAY)
             players.anyOtherPresent(PlayerSlot(1)) shouldBe false
             first.setPlayPhase(PlayPhase.IN_PLAY)
+        }
+    }
+
+    describe("deathResetsLevel") {
+        fun servicesIn(mode: GameMode) = testServices(
+            players = players,
+            rules = mode.rules
+        )
+
+        it("is true with 1 player") {
+            servicesIn(GameMode.SINGLE).deathResetsLevel(PlayerSlot(0)) shouldBe true
+        }
+
+        it("is true in co-op only for the last player") {
+            val coop = servicesIn(GameMode.COOP)
+            coop.deathResetsLevel(PlayerSlot(0)) shouldBe false
+            second.existenceState = EntityExistenceState.UNSPAWNED
+            coop.deathResetsLevel(PlayerSlot(0)) shouldBe true
+            second.existenceState = EntityExistenceState.LIVE
+        }
+
+        it("is never true in PvP") {
+            second.existenceState = EntityExistenceState.UNSPAWNED
+            servicesIn(GameMode.PVP).deathResetsLevel(PlayerSlot(0)) shouldBe false
+            second.existenceState = EntityExistenceState.LIVE
         }
     }
 })
