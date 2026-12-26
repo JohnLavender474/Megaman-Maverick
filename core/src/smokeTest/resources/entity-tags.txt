@@ -132,6 +132,7 @@ decorations.Whack: Whack
 decorations.WhiteArrowPool: WhiteArrowPool
 decorations.WhiteArrow: WhiteArrow
 decorations.WhiteBurst: WhiteBurst
+decorations.WilyCapsuleArmBreakup: WilyCapsuleArmBreakup
 decorations.WilyFlightArrow: WilyFlightArrow
 decorations.WilyGenerator: WilyGenerator
 decorations.WilyMechCubeDebris: WilyMechCubeDebris

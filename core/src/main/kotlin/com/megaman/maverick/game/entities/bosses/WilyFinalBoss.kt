@@ -159,6 +159,7 @@ import com.megaman.maverick.game.entities.contracts.IFreezableEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.damaged
 import com.megaman.maverick.game.entities.decorations.WarningSign
+import com.megaman.maverick.game.entities.decorations.WilyCapsuleArmBreakup
 import com.megaman.maverick.game.entities.decorations.WilyFlightArrow
 import com.megaman.maverick.game.entities.decorations.WilyMechDestruction
 import com.megaman.maverick.game.entities.decorations.WilyMechSilhouette
@@ -890,6 +891,7 @@ class WilyFinalBoss(services: MegaServices) :
         phase1Handler.reset()
         phase2Handler.reset()
         phase2Handler.removeBarrels()
+        phase2Handler.removeArmBreakup()
         phase3Handler.reset()
         phaseTransitionHandler.reset()
         stopOrbFlightLoop()
@@ -958,6 +960,7 @@ class WilyFinalBoss(services: MegaServices) :
 
         phase1Handler.reset()
         phase2Handler.popUnlaunchedOrbs()
+        if (currentPhase == WilyFinalBossPhase.PHASE_2) phase2Handler.breakArmsApart()
         phase2Handler.reset()
         phase3Handler.popUnlaunchedOrbs()
 
@@ -4524,6 +4527,7 @@ class WilyFinalBoss(services: MegaServices) :
 
         var leftTentacle: WilyCapsuleTentacle? = null
         var rightTentacle: WilyCapsuleTentacle? = null
+        private var armBreakup: WilyCapsuleArmBreakup? = null
 
         private var orbLaunchSpeed = 0f
 
@@ -6758,13 +6762,34 @@ class WilyFinalBoss(services: MegaServices) :
             breakReactionTimer.setToEnd()
         }
 
+        /** The phase ends: the arms go in [reset], and their parts burst one after another in the stand-up. */
+        fun breakArmsApart() {
+            val breakup = MegaEntityFactory.fetch(WilyCapsuleArmBreakup::class)!!
+            leftTentacle?.handPartsTo(breakup)
+            rightTentacle?.handPartsTo(breakup)
+            breakup.spawn(props())
+            armBreakup = breakup
+        }
+
+        /** The parts that have not burst yet follow the hull, which has moved from [from] since the phase ended. */
+        fun moveArmBreakup(from: Vector2) {
+            armBreakup?.hullOffset?.set(body.getCenter())?.sub(from)
+        }
+
+        /** A level reset, a respawn or the boss's end: what is left of the arms goes at once. */
+        fun removeArmBreakup() {
+            armBreakup?.let { if (it.existenceState.liveAfterUpdate) it.destroy() }
+            armBreakup = null
+        }
+
+        /** The arms go with no effect; at the end of the phase, [breakArmsApart] runs first. */
         override fun reset() {
             GameLogger.debug(TAG, "Phase2Handler: reset()")
 
-            leftTentacle?.explodeAndDestroy()
+            leftTentacle?.destroy()
             leftTentacle = null
 
-            rightTentacle?.explodeAndDestroy()
+            rightTentacle?.destroy()
             rightTentacle = null
 
             slingshotSign?.destroy()
@@ -9513,6 +9538,7 @@ class WilyFinalBoss(services: MegaServices) :
                 driftFrom.x + (dockCenter.x - driftFrom.x) * WilyMechStandUp.driftXRatio(to),
                 driftFrom.y + (dockCenter.y - driftFrom.y) * WilyMechStandUp.driftYRatio(to)
             )
+            phase2Handler.moveArmBreakup(driftFrom)
 
             for (heave in 0 until WilyMechStandUp.HEAVES)
                 if (WilyMechStandUp.beatIn(WilyMechStandUp.heaveStart(heave), from, to)) {

@@ -216,6 +216,9 @@ comprehensive listing of the credits for the artwork used in this game.
   - Updated by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
   - Glass, thrusters and damage effects inspired by Claude Fable 5.2's Wily Ship Thruster Flames and the existing claw
     spark, steam and dust effects
+- Wily Capsule claw arm break-up (the bursting joints and claws of phase 2, their pieces and blades)
+  - Original joints and claw by [kwad_rat](https://www.fiverr.com/kwad_rat) (Final Boss (Wily))
+  - Updated by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
 - Wily Ship Thruster Flames
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by [kwad_rat](https://www.fiverr.com/kwad_rat) (Final Boss (Wily)): the thruster puffs

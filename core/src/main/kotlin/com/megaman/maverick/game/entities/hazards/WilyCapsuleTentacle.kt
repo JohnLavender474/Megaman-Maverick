@@ -25,7 +25,7 @@ import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
-import com.megaman.maverick.game.entities.explosions.Explosion
+import com.megaman.maverick.game.entities.decorations.WilyCapsuleArmBreakup
 import com.megaman.maverick.game.entities.special.WavyTentacleOfJoints
 import com.megaman.maverick.game.entities.special.WavyTentacleOfJoints.TentacleState
 import com.megaman.maverick.game.entities.utils.hardMode
@@ -738,26 +738,29 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         }
     }
 
-    fun explodeAndDestroy() {
-        for (joint in jointEntities) {
-            val explosion = MegaEntityFactory.fetch(Explosion::class)!!
-            explosion.spawn(
-                props(
-                    ConstKeys.POSITION pairTo joint.body.getCenter(),
-                    ConstKeys.DAMAGER pairTo false,
-                )
-            )
-        }
-        scissor?.let {
-            val explosion = MegaEntityFactory.fetch(Explosion::class)!!
-            explosion.spawn(
-                props(
-                    ConstKeys.POSITION pairTo it.body.getCenter(),
-                    ConstKeys.DAMAGER pairTo false,
-                )
-            )
-        }
-        destroy()
+    /**
+     * Hands the joints and the claw to [breakup] as they are drawn now; the caller then destroys this arm. An arm whose
+     * joints have not spawned yet has nothing to hand over. The arm hangs from the hull and goes on with it; one whose
+     * claw is in a surface or holds its place in the room bends between the hull and the claw, which stays.
+     */
+    fun handPartsTo(breakup: WilyCapsuleArmBreakup) {
+        val clawIndex = chain.pointCount - 1
+        val clawStays = inFloorContact || holdReached
+        for (i in 0 until jointEntities.size) breakup.addPart(
+            sprite = jointEntities[i].sprites[WilyCapsuleTentacleJoint.TAG],
+            center = jointPositions[i],
+            claw = false,
+            step = i,
+            hullShare = if (clawStays) 1f - i.toFloat() / clawIndex else 1f
+        )
+        val claw = scissor ?: return
+        breakup.addPart(
+            sprite = claw.sprites[WilyCapsuleTentacleScissor.TAG],
+            center = jointPositions[clawIndex],
+            claw = true,
+            step = clawIndex,
+            hullShare = if (clawStays) 0f else 1f
+        )
     }
 
     // --- Per-frame update ---

@@ -46,6 +46,7 @@ flowchart LR
     Palm --> PalmOrb["WilyMechPalmOrb (projectiles)<br/>the orb of the eye in the palm"]
     Boss --> HeadFall["WilyMechHeadFall<br/>fall of the head at a defeat in its sortie"]
     Boss --> Breakup["WilyMechBreakup, WilyMechDestruction (decorations)<br/>break-up of the whole mech at the defeat"]
+    Boss --> ArmBreakup["WilyCapsuleArmBreakup (decorations)<br/>the claw arms burst part by part as phase 2 ends"]
     Boss --> HeadFlame["WilyMechHeadFlame<br/>damager boxes of the flames under the flying head"]
     Boss --> MouthOrbs["WilyMechMouthOrbs<br/>clock and angles of the mouth patterns"]
     Boss --> Lobs["WilyMechLobs<br/>landings, wall bounces and arcs of the lobbed burst orbs"]
@@ -340,6 +341,17 @@ stateDiagram-v2
   fists are live. The boss is in phase 3 from the stand-up's start; no lock, no
   controller change, no music call (owner, 2026-12-18). The flash is a `FOREGROUND` sprite over
   the game camera's view.
+- The claw arms break apart as the stand-up starts (`WilyCapsuleArmBreakup`; owner, 2026-12-25: "let's have a special
+  animation for each tentacle joint blowing up and breaking apart into pieces"):
+  - The arms go at the last hit of phase 2 (`Phase2Handler.breakArmsApart`), and one decoration with no body draws their
+    parts from then on, so nothing of them hurts, blocks or stops a shot. It runs beside the stand-up and delays nothing.
+  - Both arms burst in step from the hull to the claw, one part per 0.1 s: the joints at 0 to 0.3 s, the claw at 0.4 s.
+    0.1 s into its burst a joint throws 4 pieces (0.64 s) and a claw its two blades, which fly up and to both sides and
+    blink (0.8 s). The last blade goes at 1.3 s. One explosion sound per step, for both arms.
+  - A part that waits is drawn as the arm left it and follows the drifting hull until it bursts. When the claw is in a
+    surface or holds its place in the room, it stays there, and the joints follow the hull less the nearer they are to it.
+  - Only the end of phase 2 plays it. A start at phase 3 has no arms, and a level reset, a room change or the boss's end
+    removes the arms or their parts at once, with no effect.
 - The capsule in the stand-up (owner, 2026-12-24: "Let's make it so that the jaw is up, covering Wily, so that he's
   shielded, and the capsule remains a damager through the intro"):
   - The hull and the barrels hurt on contact from the end of phase 2 on, with no gap.
@@ -1507,7 +1519,8 @@ stateDiagram-v2
   the capsule's jets (`PLAYGROUND` 2), the capsule with its glass (3), its barrels and
   their debris and its steam (4), an orb that flies out of its hole (5), the cannon glow and the hit spark, smoke and
   backfire (6), the claw joints (7), the claw tip (8) and its dust and sparks (9), then an orb that is out of its hole
-  and its launch burst (10). No boss sprite draws over a joint (`WilyFinalBossPhase2DrawOrderTest`).
+  and its launch burst (10). No boss sprite draws over a joint (`WilyFinalBossPhase2DrawOrderTest`). The break-up of the
+  arms keeps 7 and 8 for the parts that wait, then their pieces and blades (9) and the bursts (10).
 - The capsule effects (`WilyCapsuleFx`, art notes in the task folder): the glass draws over every face of phases 2
   and 3, in the hull sprite. The two jets burn under the flying capsule, the burst strip while a hop speeds up; they
   hide when it is frozen, cut (`Phase2Handler.jetsCut`), docked or blinking. A hit spark plays where a shot hits, or at the frame's center
