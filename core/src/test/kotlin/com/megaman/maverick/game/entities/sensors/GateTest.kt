@@ -159,7 +159,7 @@ class GateTest : DescribeSpec({
     }
 
     describe("Gate and a player who returned to the checkpoint in another room") {
-        fun pass(gate: Gate) {
+        fun pass(gate: Gate, closingTime: Float = 1f) {
             update(
                 gate = gate,
                 touching = arrayOf(first)
@@ -175,7 +175,7 @@ class GateTest : DescribeSpec({
             )
             update(
                 gate = gate,
-                delta = 1f
+                delta = closingTime
             )
         }
 
@@ -217,6 +217,22 @@ class GateTest : DescribeSpec({
                 props = props(ConstKeys.ROOM pairTo room)
             )
             update(gate)
+            closings.received.size shouldBe 1
+        }
+
+        it("opens again for a touch, and ends its closing, when the player returned while it closes") {
+            val gate = spawnGate()
+            val closings = EventRecorder(EventType.GATE_FINISH_CLOSING)
+            services.events.addListener(closings)
+            pass(
+                gate = gate,
+                closingTime = 0.1f
+            )
+            closings.received.size shouldBe 0
+
+            send(EventType.PLAYER_RETURNED_TO_CHECKPOINT)
+
+            unlockedAndTriggered(gate) shouldBe true
             closings.received.size shouldBe 1
         }
 

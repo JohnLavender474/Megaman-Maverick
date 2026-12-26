@@ -84,7 +84,10 @@ class BlackHoleFall(
 
     fun lookOf(player: IPlayer) = if (stageOf(player) == Stage.SHAFT) looks[player.slot.index] else null
 
-    /** Returns false, and changes nothing, when [player] cannot leave the stage now. */
+    /**
+     * Runs inside the event delivery, so a camera turn or a gate of the same frame can start after it: only [update]
+     * starts the shaft.
+     */
     fun take(player: IPlayer): Boolean {
         if (stageOf(player) != Stage.NONE || !players.isLive(player) || !player.existenceState.liveAfterUpdate)
             return false
@@ -97,7 +100,6 @@ class BlackHoleFall(
             key = SoundAsset.STARKNER_TWINKLE_VANISH_SOUND,
             loop = false
         )
-        if (!anyHumanStays()) beginShaft()
         return true
     }
 

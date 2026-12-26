@@ -162,6 +162,11 @@ private class FallRig(playerCount: Int = 1) {
         return player
     }
 
+    fun takeIntoShaft(player: TestHealthPlayer) {
+        fall.take(player)
+        fall.update(0f)
+    }
+
     fun run(seconds: Float) = repeat(Math.round(seconds / STEP)) { fall.update(STEP) }
 
     fun tears(): List<Vector2> {
@@ -182,17 +187,38 @@ class BlackHoleFallTest : DescribeSpec({
     afterEach { MegaEntityFactory.reset() }
 
     describe("taking a player") {
-        it("starts the shaft at once for a lone player, and holds the player out of play") {
+        it("holds a lone player out of play, and starts the shaft at the next update") {
             val rig = FallRig()
             rig.first.body.physics.velocity.set(50f, -80f)
 
             rig.fall.take(rig.first) shouldBe true
 
-            rig.fall.inShaft shouldBe true
+            rig.fall.inShaft shouldBe false
+            rig.fall.isAway(rig.first) shouldBe true
             rig.fall.active shouldBe true
             rig.first.isHeld() shouldBe true
             rig.first.playPhase shouldBe PlayPhase.PRE_PLAY
             rig.first.body.physics.velocity shouldBe Vector2()
+
+            rig.run(STEP)
+            rig.fall.inShaft shouldBe true
+            rig.first.isHeld() shouldBe true
+        }
+
+        it("starts the shaft of a lone player only after a turn or a gate that began in the frame of the take") {
+            val rig = FallRig()
+            rig.fall.take(rig.first) shouldBe true
+            rig.playerMovesHeld = true
+            rig.run(BlackHoleFall.FALL_TIME + 1f)
+
+            rig.fall.inShaft shouldBe false
+            rig.fall.isAway(rig.first) shouldBe true
+            rig.first.isHeld() shouldBe true
+            rig.returns shouldBe 0
+
+            rig.playerMovesHeld = false
+            rig.run(STEP)
+            rig.fall.inShaft shouldBe true
         }
 
         it("refuses while the player moves are held or the player is refused, and changes nothing") {
@@ -229,7 +255,7 @@ class BlackHoleFallTest : DescribeSpec({
     describe("the shaft") {
         it("lasts the fall time, then returns to the checkpoint once and opens a tear over it") {
             val rig = FallRig()
-            rig.fall.take(rig.first)
+            rig.takeIntoShaft(rig.first)
 
             rig.run(BlackHoleFall.FALL_TIME - 2f * STEP)
             rig.returns shouldBe 0
@@ -246,7 +272,7 @@ class BlackHoleFallTest : DescribeSpec({
 
         it("holds the player until the tear is open, then drops the player with damage recovery") {
             val rig = FallRig()
-            rig.fall.take(rig.first)
+            rig.takeIntoShaft(rig.first)
             while (rig.fall.inShaft) rig.fall.update(STEP)
 
             rig.fall.update(BlackHoleTear.OPEN_TIME - 0.05f)
@@ -263,7 +289,7 @@ class BlackHoleFallTest : DescribeSpec({
         it("covers the world until the frame after the return") {
             val rig = FallRig()
             rig.fall.coversWorld shouldBe false
-            rig.fall.take(rig.first)
+            rig.takeIntoShaft(rig.first)
             rig.fall.coversWorld shouldBe true
 
             while (rig.fall.inShaft) rig.fall.update(STEP)
@@ -279,7 +305,7 @@ class BlackHoleFallTest : DescribeSpec({
             rig.fall.take(rig.second)
             rig.fall.lookOf(rig.second) shouldBe null
             sprite.setSize(7f, 7f)
-            rig.fall.take(rig.first)
+            rig.takeIntoShaft(rig.first)
 
             rig.fall.lookOf(rig.second)!!.width shouldBe 3f
             rig.fall.lookOf(rig.second)!!.height shouldBe 4f
@@ -287,7 +313,7 @@ class BlackHoleFallTest : DescribeSpec({
 
         it("waits at the open tear while the player moves are held") {
             val rig = FallRig()
-            rig.fall.take(rig.first)
+            rig.takeIntoShaft(rig.first)
             while (rig.fall.inShaft) rig.fall.update(STEP)
             rig.playerMovesHeld = true
             rig.run(1f)
@@ -300,7 +326,7 @@ class BlackHoleFallTest : DescribeSpec({
 
         it("costs no life") {
             val rig = FallRig()
-            rig.fall.take(rig.first)
+            rig.takeIntoShaft(rig.first)
             rig.run(BlackHoleFall.FALL_TIME + 1f)
 
             rig.gameState.getLives(PlayerSlot(0)) shouldBe 3
@@ -312,7 +338,7 @@ class BlackHoleFallTest : DescribeSpec({
                 x = 0f,
                 y = FLOOR_TOP + HEIGHT + 1.5f * PPM + 2f
             )
-            rig.fall.take(rig.first)
+            rig.takeIntoShaft(rig.first)
             rig.run(BlackHoleFall.FALL_TIME + STEP)
 
             rig.tears() shouldBe listOf(Vector2(600f, FLOOR_TOP + HEIGHT / 2f + 1.5f * PPM))
@@ -328,7 +354,7 @@ class BlackHoleFallTest : DescribeSpec({
                 width = SIZE,
                 height = 0.9f * PPM
             )
-            rig.fall.take(rig.first)
+            rig.takeIntoShaft(rig.first)
             rig.run(BlackHoleFall.FALL_TIME + STEP)
 
             rig.tears() shouldBe listOf(Vector2(600f, FLOOR_TOP + HEIGHT / 2f + 1.5f * PPM))
@@ -339,7 +365,7 @@ class BlackHoleFallTest : DescribeSpec({
             val rig = FallRig()
             rig.world.clear()
             rig.gravity.set(Direction.DOWN)
-            rig.fall.take(rig.first)
+            rig.takeIntoShaft(rig.first)
             rig.run(BlackHoleFall.FALL_TIME + STEP)
 
             rig.tears() shouldBe
@@ -348,10 +374,11 @@ class BlackHoleFallTest : DescribeSpec({
 
         it("can take the player again after the return") {
             val rig = FallRig()
-            rig.fall.take(rig.first)
+            rig.takeIntoShaft(rig.first)
             rig.run(BlackHoleFall.FALL_TIME + 1f)
 
             rig.fall.take(rig.first) shouldBe true
+            rig.fall.update(0f)
             rig.fall.shaftTime shouldBe 0f
         }
     }
@@ -425,6 +452,7 @@ class BlackHoleFallTest : DescribeSpec({
             rig.fall.take(rig.second!!)
             rig.run(2f)
             rig.fall.take(rig.first) shouldBe true
+            rig.fall.update(0f)
 
             rig.fall.inShaft shouldBe true
             rig.fall.shaftTime shouldBe 0f
@@ -462,7 +490,7 @@ class BlackHoleFallTest : DescribeSpec({
         it("starts the shaft when the partner is out of play") {
             val rig = FallRig(playerCount = 2)
             rig.first.setPlayPhase(PlayPhase.POST_PLAY)
-            rig.fall.take(rig.second!!)
+            rig.takeIntoShaft(rig.second!!)
 
             rig.fall.inShaft shouldBe true
         }
@@ -470,7 +498,7 @@ class BlackHoleFallTest : DescribeSpec({
         it("takes a bot along with the only human player") {
             val rig = FallRig(playerCount = 2)
             rig.players.setBot(PlayerSlot(1))
-            rig.fall.take(rig.first)
+            rig.takeIntoShaft(rig.first)
 
             rig.fall.inShaft shouldBe true
             rig.second!!.isHeld() shouldBe true
@@ -480,7 +508,7 @@ class BlackHoleFallTest : DescribeSpec({
     describe("the end of a fall from outside") {
         it("frees the player at a reset, in the shaft and away") {
             val shaft = FallRig()
-            shaft.fall.take(shaft.first)
+            shaft.takeIntoShaft(shaft.first)
             shaft.fall.reset()
             shaft.fall.active shouldBe false
             shaft.fall.inShaft shouldBe false

@@ -16,7 +16,7 @@ sequenceDiagram
     S->>F: take(player)
     alt taken
         S->>H: ON_TAKEN: the hole fades out
-        F->>F: AWAY or SHAFT, then ARRIVING
+        F->>F: AWAY, at the next update SHAFT for a lone player, then ARRIVING
     else refused
         Note over H: the hole asks again while the player stays in the core
     end
@@ -33,8 +33,10 @@ of the view holds a player, for a frozen player, and in PvP. The core then only 
 | Away | Another human player is in the stage (co-op) | Runs on for the partner; the player is hidden and held | Next to the partner, as `SlotRespawn` places a player |
 
 Both take `FALL_TIME`. When the partner of an away player dies or falls too, the shaft starts for all.
-After a death it first waits for the end of a camera turn, a room transition or a gate: the return to the checkpoint
-would cut them off, and the locks that their end releases would stay.
+
+`take` only puts the player in the away phase; `update` starts the shaft. It first waits for the end of a camera turn, a
+room transition or a gate: the return to the checkpoint would cut them off, and the locks that their end releases would
+stay. `take` runs inside the event delivery, so a turn or a gate of the same frame can start right after it.
 
 ## Parts
 
@@ -47,7 +49,8 @@ would cut them off, and the locks that their end releases would stay.
 ## Rules
 
 - The return sends no `LEVEL_RESET`. A part of the level that must follow the player to another room listens to
-  `PLAYER_RETURNED_TO_CHECKPOINT`, as `Gate` does: a passed gate opens again, or the player could not go back through it.
+  `PLAYER_RETURNED_TO_CHECKPOINT`, as `Gate` does: a passed gate opens again, also when it still closes, or
+  the player could not go back through it.
 - A return to another room sends `SET_TO_ROOM_NO_TRANS`. `GauntletMaster` then ends its wave, as when the player walks
   out; a checkpoint in the gauntlet's own room keeps the wave.
 - The hole that took a player closes, so it does not take the same player again at the return.

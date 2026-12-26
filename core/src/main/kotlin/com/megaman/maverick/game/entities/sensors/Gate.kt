@@ -220,12 +220,18 @@ class Gate(services: MegaServices) : MegaGameEntity(services), IBodyEntity, IAud
                 }
             }
 
-            EventType.PLAYER_RETURNED_TO_CHECKPOINT -> if (resettable && state == GateState.CLOSED) {
+            EventType.PLAYER_RETURNED_TO_CHECKPOINT -> if (
+                resettable && state.equalsAny(GateState.CLOSING, GateState.CLOSED)
+            ) {
                 GameLogger.debug(
                     TAG,
                     "onEvent(): nextRoomKey=$nextRoomKey, mapObjectId=$mapObjectId, PLAYER_RETURNED_TO_CHECKPOINT: reopen"
                 )
 
+                if (state == GateState.CLOSING) {
+                    timer.reset()
+                    services.events.submitEvent(Event(EventType.GATE_FINISH_CLOSING))
+                }
                 state = GateState.OPENABLE
                 transitionFinished = false
             }
