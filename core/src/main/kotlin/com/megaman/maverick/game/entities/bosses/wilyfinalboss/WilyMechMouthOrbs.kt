@@ -12,7 +12,8 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
  * these orbs rebound and bounce back into the room, once the floor orbs have burst.
  *
  * [LOB_TAUNT] is one orb to the side of the room away from Mega Man, in some of the taunts, with no shots at the walls.
- * [ELECTRIC_AND_FAN] has its own card: an electric orb (`WilyMechElectricOrb`) and a volley of the [AIMED_FAN] take turns.
+ * [ELECTRIC_AND_FAN] has its own card: an electric orb (`WilyMechElectricOrb`) and an aimed fan, wider
+ * than that of [AIMED_FAN], take turns.
  */
 enum class WilyMechMouthPattern(val lobs: Boolean) {
     AIMED_FAN(lobs = false),
@@ -57,6 +58,13 @@ class WilyMechMouthOrbs(
         private const val FAN_VOLLEYS_HARD = 4
         private const val FAN_INTERVAL = 0.8f
         private const val FAN_INTERVAL_HARD = 0.6f
+
+        /**
+         * The fans behind the pillars (owner, 2026-12-25: "a bit more spread out and dodge-able"). Under the mouth they
+         * leave Mega Man a place 1.6 times his width, in hard mode 2 times; [FAN_STEP] leaves 1.25 times.
+         */
+        private const val ELECTRIC_FAN_STEP = 24f
+        private const val ELECTRIC_FAN_STEP_HARD = 28f
 
         private const val GAPS_STEP = 20f
         private const val GAPS_VOLLEYS = 4
@@ -116,7 +124,8 @@ class WilyMechMouthOrbs(
     private var clock = 0f
     private var shotsFired = 0
     private var electricShots = 0
-    private var electricInterval = 0f
+    private var electricVolleyDelay = 0f
+    private var electricOrbDelay = 0f
 
     val lastShotWasElectric: Boolean
         get() = shotsFired > 0 && isElectric(shotsFired - 1)
@@ -134,19 +143,22 @@ class WilyMechMouthOrbs(
     /**
      * Starts [WilyMechMouthPattern.ELECTRIC_AND_FAN] with [shots] orbs and volleys in all, an orb first.
      *
-     * @param interval From an orb to the volley, and from that to the next orb. Two pillars never burn at once while it is
-     * at least 0.6 s, or 0.5 s in hard mode. The next orb leaves after the last pillar has burned out (no third threat
-     * beside the volley) when twice the interval is at least 1.75 s, or 1.52 s in hard mode: the longest flight, the
+     * @param volleyDelay From an orb to its volley. The pillar has burned out before the pellets are down at Mega Man when
+     * it is at least 1.1 s, or 0.95 s in hard mode: the longest flight, the warning and the burn of a pillar, less the
+     * flight of a pellet.
+     * @param orbDelay From a volley to the next orb. That orb leaves after the last pillar has burned out (no third threat
+     * beside the volley) when both delays together are at least 1.75 s, or 1.52 s in hard mode: the longest flight, the
      * warning and the burn of a pillar.
      */
-    fun startElectric(shots: Int, interval: Float, hardMode: Boolean) {
+    fun startElectric(shots: Int, volleyDelay: Float, orbDelay: Float, hardMode: Boolean) {
         start(
             pattern = WilyMechMouthPattern.ELECTRIC_AND_FAN,
             hardMode = hardMode,
             sweepsFromLeft = true
         )
         electricShots = shots
-        electricInterval = interval
+        electricVolleyDelay = volleyDelay
+        electricOrbDelay = orbDelay
     }
 
     fun stop() {
@@ -224,6 +236,8 @@ class WilyMechMouthOrbs(
     }
 
     private fun shotTime(shot: Int): Float {
+        if (pattern == WilyMechMouthPattern.ELECTRIC_AND_FAN)
+            return WilyVolleyWarmUp.LEAD + (shot + 1) / 2 * electricVolleyDelay + shot / 2 * electricOrbDelay
         if (!pattern.lobs) return WilyVolleyWarmUp.LEAD + shot * shotInterval()
         val lastFloorShot = floorShotCount() - 1
         val floorTime = minOf(shot, lastFloorShot) * shotInterval()
@@ -245,16 +259,18 @@ class WilyMechMouthOrbs(
         WilyMechMouthPattern.AIMED_FAN -> if (firesHardVersion) FAN_INTERVAL_HARD else FAN_INTERVAL
         WilyMechMouthPattern.ALTERNATING_GAPS -> if (firesHardVersion) GAPS_INTERVAL_HARD else GAPS_INTERVAL
         WilyMechMouthPattern.SWEEP -> if (firesHardVersion) SWEEP_INTERVAL_HARD else SWEEP_INTERVAL
-        WilyMechMouthPattern.LOB_PAIR, WilyMechMouthPattern.LOB_TAUNT -> 0f
+        WilyMechMouthPattern.LOB_PAIR, WilyMechMouthPattern.LOB_TAUNT, WilyMechMouthPattern.ELECTRIC_AND_FAN -> 0f
         WilyMechMouthPattern.LOB_WALK -> if (firesHardVersion) WALK_INTERVAL_HARD else WALK_INTERVAL
         WilyMechMouthPattern.LOB_SPLITTER -> SPLITTER_INTERVAL
-        WilyMechMouthPattern.ELECTRIC_AND_FAN -> electricInterval
     }
 
     private fun fireShot(shot: Int) {
         val gapInMiddle = shot % 2 == 1
         when (pattern) {
-            WilyMechMouthPattern.AIMED_FAN -> fireFan(gapInMiddle)
+            WilyMechMouthPattern.AIMED_FAN -> fireFan(
+                gapInMiddle = gapInMiddle,
+                step = FAN_STEP
+            )
 
             WilyMechMouthPattern.ALTERNATING_GAPS -> fireSpread(
                 orbs = if (gapInMiddle) 8 else 7,
@@ -274,13 +290,16 @@ class WilyMechMouthOrbs(
                 if (shot < floorShotCount()) lob(shot, sweepSign > 0f) else lobAtWalls()
 
             WilyMechMouthPattern.ELECTRIC_AND_FAN ->
-                if (isElectric(shot)) shootElectricOrb(shot / 2) else fireFan(gapInMiddle = shot / 2 % 2 == 1)
+                if (isElectric(shot)) shootElectricOrb(shot / 2) else fireFan(
+                    gapInMiddle = shot / 2 % 2 == 1,
+                    step = if (firesHardVersion) ELECTRIC_FAN_STEP_HARD else ELECTRIC_FAN_STEP
+                )
         }
     }
 
-    private fun fireFan(gapInMiddle: Boolean) = fireSpread(
+    private fun fireFan(gapInMiddle: Boolean, step: Float) = fireSpread(
         orbs = (if (firesHardVersion) 5 else 3) + if (gapInMiddle) 1 else 0,
-        step = FAN_STEP,
+        step = step,
         aimed = true
     )
 

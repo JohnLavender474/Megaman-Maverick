@@ -699,27 +699,35 @@ stateDiagram-v2
 - The electric orbs (owner, 2026-12-24: "electric orbs that when they hit a surface create a huge electric pillar",
   in turn with a "volley" in the same attack; card `ELECTRIC_ORBS`, state `MOUTH_ORBS`; `WilyMechElectricOrb`,
   `WilyMechElectricAim`; art `phase_3/electric_orb/`): the plate opens as for the mouth orbs, and an electric orb and a volley
-  of the aimed fan take turns, an orb first.
-  - Shots in all: 3, 4 and 4 by stage (hard one more, at most 4: `ELECTRIC_SHOTS_HARD_MAX`), 1.1, 1.1 and 0.9 s apart
-    (hard 0.9, 0.9 and 0.8 s; owner, 2026-12-24, after a play test: "a bit more delay between electric-pillar orbs and
-    volleys", 0.25 to 0.3 s on each). A card has two pillars at most and ends on a volley: orb, volley, orb, volley
-    (owner, 2026-12-25, after a play test: "pillar -> volley -> pillar -> volley -> pillar. The last pillar needs to be
-    removed."). The plate is open as for every mouth pattern (`WilyMechMouthOrbs.openDuration`, nothing caps it): 2.9,
-    4.0 and 3.4 s (hard 3.4, 3.4 and 3.1 s). Wily is open to hits all along. Stage 2 passes the 3.4 s that the owner
-    earlier wanted as the most in normal mode; the later wish for more delay wins, and the shot counts stay.
+  of an aimed fan take turns, an orb first.
+  - Shots in all: 3, 4 and 4 by stage (hard one more, at most 4: `ELECTRIC_SHOTS_HARD_MAX`). A card has two pillars at
+    most, and with 4 shots it ends on a volley: orb, volley, orb, volley (owner, 2026-12-25, after a play test: "pillar
+    -> volley -> pillar -> volley -> pillar. The last pillar needs to be removed.").
+  - A volley leaves 1.2, 1.2 and 1.1 s after its orb by stage (hard 1.15, 1.15 and 1.05 s), and the next orb 1.1, 1.1 and
+    0.9 s after the volley (hard 0.9, 0.9 and 0.8 s). The owner asked for more delay twice: 2026-12-24, and 2026-12-25 on
+    hard mode ("the attacks can pile up and become way too much for the player to dodge [...] tone down the volleys that
+    follow electric pillars: a bit more delay, a bit more spread out and dodge-able"). Before that, the volley came
+    0.8 to 0.9 s after the orb in hard mode, so its pellets reached Mega Man while the pillar beside him could still burn.
+  - The fan has its own step, 24 degrees (hard 28) in place of 20, with the same 3 and 4 pellets in turn (hard 5 and 6):
+    the first one is on Mega Man, the second has its gap on him. The fan of the mouth orbs keeps its 20 degrees.
+  - The plate is open as for every mouth pattern (`WilyMechMouthOrbs.openDuration`, nothing caps it): 3.0, 4.2 and 3.8 s
+    (hard 3.9, 3.9 and 3.6 s). Wily is open to hits all along. Stages 2 and 3 pass the 3.4 s that the owner earlier wanted
+    as the most in normal mode; the later wishes for more delay win, and the shot counts stay.
   - The orb (18 art px) flies straight at 12 tiles per second (hard 14.5), 0.5 to 0.75 s, and hurts. At the surface a
     thin line crackles over the pillar's whole length for 0.5 s (hard 0.4 s), harmless: it is the only warning. Then the
     pillar burns for 0.5 s and fades for 0.2 s, harmless again. Two pillars never burn at once. The next orb leaves after
-    the last pillar has burned out, in every stage and mode, also at the longest flight (0.75 s, hard 0.62 s): twice the
-    interval (at least 1.8 s, hard 1.6 s) is more than the flight, warning and burn of
-    a pillar, at most 1.75 s (hard 1.52 s).
+    the last pillar has burned out, in every stage and mode, also at the longest flight (0.75 s, hard 0.62 s): the two
+    delays together (at least 2 s, hard 1.85 s) are more than the flight, warning and burn of a pillar, at most 1.75 s
+    (hard 1.52 s). A pillar has also burned out before the pellets of its volley come down to a standing Mega Man, at
+    least 0.69 s (hard 0.58 s) after their shot.
   - A pillar is drawn 46 art px thick and hurts over 40. From the floor or the ceiling it covers the full height, from a
     wall the full width. The direction alternates: Mega Man down low gets one out of the floor at his place, then one
     across; high on a wall (center over art y 136) he gets the one across at his height, then one out of the ceiling
     down his wall.
   - The way out: a pillar beside a wall touches it or leaves at least 48 art px, and the rest of the room is free. One
     across ends at art y 179 or higher, so who stands or slides on the floor (184) is safe under it; it is too thick to
-    jump over. The volley after it leaves more than Mega Man's width between two pellets on the floor.
+    jump over. The volley after it leaves a place 1.6 times Mega Man's width (hard 2 times) between two pellets on
+    the floor under the mouth, and more to the sides.
   - It draws over the mech, the plate and the fists, and passes through them; both fists are away in this card. It meets
     no shot, and it never hurts Wily, a barrel or a fist.
   - The card ends when the plate closes and the last pillar burns (`electricOrbsCome`). Only a card that keeps both

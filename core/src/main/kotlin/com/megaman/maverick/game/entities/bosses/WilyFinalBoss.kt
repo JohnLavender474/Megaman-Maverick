@@ -8089,7 +8089,8 @@ class WilyFinalBoss(services: MegaServices) :
             mouthOrbs.startElectric(
                 shots = if (hardMode) minOf(stage.electricShots + 1, Phase3ConstVals.ELECTRIC_SHOTS_HARD_MAX)
                 else stage.electricShots,
-                interval = if (hardMode) stage.electricIntervalHard else stage.electricInterval,
+                volleyDelay = if (hardMode) stage.electricVolleyDelayHard else stage.electricVolleyDelay,
+                orbDelay = if (hardMode) stage.electricOrbDelayHard else stage.electricOrbDelay,
                 hardMode = hardMode
             )
             openPlateForStartedMouthOrbs()
