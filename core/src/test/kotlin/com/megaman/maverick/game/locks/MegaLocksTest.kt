@@ -1,7 +1,7 @@
 package com.megaman.maverick.game.locks
 
 import com.maverick.game.engine.behaviors.BehaviorsComponent
-import com.maverick.game.engine.behaviors.IBehavior
+import com.maverick.game.engine.behaviors.FunctionalBehaviorImpl
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.entities.GameEntity
 import com.maverick.game.engine.locks.LocksComponent
@@ -9,9 +9,9 @@ import com.maverick.game.engine.locks.lock
 import com.maverick.game.engine.locks.unlock
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
-import io.mockk.every
 import io.mockk.mockk
-import io.mockk.verify
+
+private const val DELTA = 0.05f
 
 private class LockedEntity : GameEntity(mockk(relaxed = true)) {
     override fun onSpawn(spawnProps: Properties) {}
@@ -29,8 +29,14 @@ class MegaLocksTest : DescribeSpec({
     }
 
     describe("behaviorsLockHook") {
-        it("disallows all behaviors on each behaviors lock, and allows them again only when the group is free") {
-            val behavior = mockk<IBehavior>(relaxed = true) { every { isActive() } returns true }
+        it("ends a running behavior once, and allows it again only when the group is free") {
+            var pressed = true
+            var ends = 0
+            val behavior = FunctionalBehaviorImpl(
+                evaluate = { pressed },
+                end = { ends++ }
+            )
+            behavior.update(DELTA)
             val behaviors = BehaviorsComponent().also { it.addBehavior("jump", behavior) }
             val entity = LockedEntity()
             entity.addComponent(LocksComponent(MegaLockGroup.entries.size, behaviorsLockHook(entity)))
@@ -40,13 +46,18 @@ class MegaLocksTest : DescribeSpec({
             entity.lock(MegaLockGroup.BEHAVIORS, MegaLockReason.SPIDER_WEB)
 
             behaviors.isBehaviorAllowed("jump") shouldBe false
-            verify(exactly = 2) { behavior.end() }
+            behaviors.isBehaviorActive("jump") shouldBe false
+            ends shouldBe 1
 
             entity.unlock(MegaLockGroup.BEHAVIORS, MegaLockReason.SPAWN)
             behaviors.isBehaviorAllowed("jump") shouldBe false
 
             entity.unlock(MegaLockGroup.BEHAVIORS, MegaLockReason.SPIDER_WEB)
             behaviors.isBehaviorAllowed("jump") shouldBe true
+
+            pressed = false
+            behavior.update(DELTA)
+            ends shouldBe 1
         }
 
         it("does not touch behaviors for another group") {

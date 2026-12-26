@@ -595,7 +595,6 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), IBodyEntit
             -ENTRY_MAX_FALL_SPEED * ConstVals.PPM,
             -ENTRY_MIN_FALL_SPEED * ConstVals.PPM
         )
-        player.getComponent(BehaviorsComponent::class)?.reset()
         player.lock(MegaLockGroup.MOVEMENT, MegaLockReason.SAND_TORNADO)
         player.lock(MegaLockGroup.BEHAVIORS, MegaLockReason.SAND_TORNADO)
         ride(player, slot, delta)

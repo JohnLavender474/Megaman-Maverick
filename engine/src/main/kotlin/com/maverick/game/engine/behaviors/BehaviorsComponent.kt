@@ -33,10 +33,7 @@ class BehaviorsComponent() : IGameComponent {
     fun setBehaviorAllowed(key: Any, allowed: Boolean) {
         if (!behaviors.containsKey(key)) throw IllegalArgumentException("Key must be associated to an already added behavior")
         allowedBehaviors.put(key, allowed)
-        if (!allowed) {
-            val behavior = behaviors.get(key)
-            if (behavior.isActive()) behavior.end()
-        }
+        if (!allowed) behaviors.get(key).reset()
     }
 
     fun setBehaviorsAllowed(function: (Any, IBehavior) -> Boolean) {
