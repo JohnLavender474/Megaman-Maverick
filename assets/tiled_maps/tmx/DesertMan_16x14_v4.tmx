@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.11" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="750" height="125" tilewidth="32" tileheight="32" infinite="0" nextlayerid="26" nextobjectid="2177">
+<map version="1.11" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="750" height="125" tilewidth="32" tileheight="32" infinite="0" nextlayerid="26" nextobjectid="2189">
  <tileset firstgid="1" source="../tsx/desert_man_tileset.tsx"/>
  <layer id="18" name="tiles3" width="750" height="125">
   <data encoding="csv">
@@ -2927,6 +2927,66 @@
   <object id="2116" name="SandstormDecor" x="12128" y="544" width="32" height="32">
    <properties>
     <property name="region" value="lee_face"/>
+   </properties>
+  </object>
+  <object id="2177" name="SandstormDecor" x="12416" y="544" width="32" height="32">
+   <properties>
+    <property name="region" value="drift_2x2_d"/>
+   </properties>
+  </object>
+  <object id="2178" name="SandstormDecor" x="12448" y="512" width="32" height="32">
+   <properties>
+    <property name="region" value="drift_2x2_a"/>
+   </properties>
+  </object>
+  <object id="2179" name="SandstormDecor" x="12448" y="544" width="32" height="32">
+   <properties>
+    <property name="region" value="drift_2x2_c"/>
+   </properties>
+  </object>
+  <object id="2180" name="SandstormDecor" x="12544" y="544" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_face"/>
+   </properties>
+  </object>
+  <object id="2181" name="SandstormDecor" x="12576" y="544" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_bloom"/>
+   </properties>
+  </object>
+  <object id="2182" name="SandstormDecor" x="12608" y="544" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_end"/>
+   </properties>
+  </object>
+  <object id="2183" name="SandstormDecor" x="12992" y="544" width="32" height="32">
+   <properties>
+    <property name="region" value="drift_2x1_b"/>
+   </properties>
+  </object>
+  <object id="2184" name="SandstormDecor" x="13024" y="544" width="32" height="32">
+   <properties>
+    <property name="region" value="drift_2x1_a"/>
+   </properties>
+  </object>
+  <object id="2185" name="SandstormDecor" x="13120" y="544" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_end"/>
+   </properties>
+  </object>
+  <object id="2186" name="SandstormDecor" x="13568" y="544" width="32" height="32">
+   <properties>
+    <property name="region" value="drift_1x1"/>
+   </properties>
+  </object>
+  <object id="2187" name="SandstormDecor" x="13664" y="544" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_face"/>
+   </properties>
+  </object>
+  <object id="2188" name="SandstormDecor" x="13696" y="544" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_bloom"/>
    </properties>
   </object>
   <object id="2130" name="DesertSupport" x="13824" y="416" width="64" height="96">
