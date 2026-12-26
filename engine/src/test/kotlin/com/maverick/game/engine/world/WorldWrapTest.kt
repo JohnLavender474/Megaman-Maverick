@@ -73,7 +73,10 @@ class WorldWrapTest : DescribeSpec({
         collisionHandler = object : ICollisionHandler {
             override fun handleCollision(body1: IBody, body2: IBody): Boolean {
                 onCollision(body1)
-                return collide && StandardCollisionHandler.handleCollision(body1, body2)
+                return collide && StandardCollisionHandler.handleCollision(
+                    body1 = body1,
+                    body2 = body2
+                )
             }
         },
         contactFilter = object : IContactFilter {
@@ -394,8 +397,21 @@ class WorldWrapTest : DescribeSpec({
         it("the step start moves with the body for the pass across the edge, and is then the same float again") {
             val startX = -3.3f
             collide = true
-            addBody(BodyType.STATIC, 90f, 10f, 10f, 10f)
-            val body = addBody(BodyType.DYNAMIC, startX, 10f, 10f, 10f, wraps = true)
+            addBody(
+                type = BodyType.STATIC,
+                x = 90f,
+                y = 10f,
+                width = 10f,
+                height = 10f
+            )
+            val body = addBody(
+                type = BodyType.DYNAMIC,
+                x = startX,
+                y = 10f,
+                width = 10f,
+                height = 10f,
+                wraps = true
+            )
             body.physics.velocity.x = -50f
             val seenStarts = Array<Float>()
             onCollision = { seenStarts.add(it.getStepStart(Vector2()).x) }

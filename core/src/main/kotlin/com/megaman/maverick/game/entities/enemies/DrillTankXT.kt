@@ -419,8 +419,10 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
         drilledCellCracks.clear()
     }
 
-    // A culled cell is freed to the pool and can spawn again as another cell, so the instance in `drilledCells` is the
-    // drilled cell only while it still holds the crack of the bout.
+    /**
+     * A culled cell is freed to the pool and can spawn again as another cell, so the instance in `drilledCells` is the
+     * drilled cell only while it still holds the crack of the bout.
+     */
     private fun isStillDrilled(index: Int) = drilledCells[index].crack === drilledCellCracks[index]
 
     private fun drilledBlockBroken(): Boolean {
