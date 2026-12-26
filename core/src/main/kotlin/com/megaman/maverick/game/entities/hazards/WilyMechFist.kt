@@ -1607,6 +1607,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
      * which is the slam fist's own: that fist throws its own waves there.
      */
     private fun throwWaves() {
+        val crash = WilyMechFistWave.newCrash()
         val half = WilyMechFistMotion.FIST_SHORT / 2f
         if (pose != WilyMechFistPose.DOWN) {
             val wallX = mirrorX(WilyMechFistMotion.FAR_WALL_X)
@@ -1616,14 +1617,16 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 artY = flightEnd.y - half,
                 headingX = 0f,
                 headingY = 1f,
-                reach = reach
+                reach = reach,
+                crash = crash
             )
             throwWave(
                 artX = wallX,
                 artY = flightEnd.y + half,
                 headingX = 0f,
                 headingY = -1f,
-                reach = reach
+                reach = reach,
+                crash = crash
             )
         } else for (i in 0..1) {
             val headingX = if (i == 0) -1f else 1f
@@ -1640,14 +1643,15 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 headingX = headingX,
                 headingY = 0f,
                 reach = if (slamsBeforeCubes) WilyMechFistWaveCourse.REACH_BEFORE_CUBES
-                else WilyMechFistWaveCourse.REACH
+                else WilyMechFistWaveCourse.REACH,
+                crash = crash
             )
         }
         services.audio.playSound(SoundAsset.REACTOR_SHOCKWAVE_SOUND, false)
     }
 
-    /** @param headingY 1 for up. */
-    private fun throwWave(artX: Float, artY: Float, headingX: Float, headingY: Float, reach: Float) {
+    /** @param headingY 1 for up. @param crash the token that the waves of one crash share ([WilyMechFistWave.newCrash]). */
+    private fun throwWave(artX: Float, artY: Float, headingX: Float, headingY: Float, reach: Float, crash: Int) {
         val speed =
             if (services.gameState.hardMode) WilyMechFistWaveCourse.SPEED_HARD else WilyMechFistWaveCourse.SPEED
         MegaEntityFactory.fetch(WilyMechFistWave::class)!!.spawn(
@@ -1664,6 +1668,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                     .scl(speed * ConstVals.PPM),
                 ConstKeys.ROOM pairTo room,
                 ConstKeys.LENGTH pairTo reach,
+                WilyMechFistWave.CRASH pairTo crash,
                 ConstKeys.CULL_OUT_OF_BOUNDS pairTo false
             )
         )

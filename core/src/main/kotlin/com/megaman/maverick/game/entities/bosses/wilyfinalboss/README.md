@@ -352,8 +352,12 @@ stateDiagram-v2
   - The arms go at the last hit of phase 2 (`Phase2Handler.breakArmsApart`), and one decoration with no body draws their
     parts from then on, so nothing of them hurts, blocks or stops a shot. It runs beside the stand-up and delays nothing.
   - Both arms burst in step from the hull to the claw, one part per 0.1 s: the joints at 0 to 0.3 s, the claw at 0.4 s.
-    0.1 s into its burst a joint throws 4 pieces (0.64 s) and a claw its two blades, which fly up and to both sides and
-    blink (0.8 s). The last blade goes at 1.3 s. One explosion sound per step, for both arms.
+    0.1 s into its burst a joint throws 4 pieces and a claw its two blades, which fly up and to both sides and blink.
+    One explosion sound per step, for both arms.
+  - A piece or a blade never goes in sight (owner, 2026-12-25: they "leave the screen before they're culled"). It falls
+    past the floor and goes once it is wholly below the camera's view, or beside it and moving away; one that is over
+    the view falls back in. The longest fall, a blade from the top of the room, ends at about 2.1 s, while the plate
+    shuts (1.3 s), the second heave starts (1.5 s) and the capsule ends its drift (2 s).
   - A part that waits is drawn as the arm left it and follows the drifting hull until it bursts. When the claw is in a
     surface or holds its place in the room, it stays there, and the joints follow the hull less the nearer they are to it.
   - Only the end of phase 2 plays it. A start at phase 3 has no arms, and a level reset, a room change or the boss's end
@@ -535,6 +539,15 @@ stateDiagram-v2
     left the top before he can jump there from the floor.
   - The way out: a jump over a wave, or, beside a slam or a dive, the top of the stuck fist (40 art px over the floor). A
     player on the wall over a level ram leaves it before the crash.
+  - Two waves of different crashes that touch each other both dissipate where they meet, harmless from that frame on
+    (owner, 2026-12-25: "Make sure that if two red waves run into each other, then they both dissipate."). It holds
+    head on, one behind the other and in a corner alike. `WilyMechFistWave.meetOthers` checks each running wave's body
+    against the live waves (`live`) every frame, since the waves place themselves and no contact reaches them: the
+    bodies need several frames to pass (0.43 tiles a frame head on at 60 fps in hard mode, against 3 tiles of body), so
+    none slips through. The waves of one crash share a token (`WilyMechFistWave.CRASH`, from `newCrash`, set in
+    `WilyMechFist.throwWaves`) and never cancel each other. A growing wave takes part (it is drawn and on its way); a
+    dissipating one does not, so it cancels nobody. A change of a reach or a start place keeps that no wave of a card
+    meets another by its own design (the rows below): a meeting ends both.
   - A hit never ends, stops or slows a wave: it runs on through Mega Man to the end of its way (owner, 2026-12-24: "When
     Mega Man is hit by a red shock wave (spawned from the red fist), the shock wave should continue moving instead of
     dissipating."). Nothing in the code ended it at a hit; the wave down a wall used to end in the middle of the floor,
@@ -544,7 +557,7 @@ stateDiagram-v2
     | Card | Reach | Gone after its crash (hard) | Why no farther |
     |---|---|---|---|
     | Rams, punch and plate | 248, the other wall | 1.75 s (1.35 s) at most | |
-    | Double punch, the first fist | 160 | 1.05 s (0.8 s) | gone before the second wave leaves its fist, so the two never meet |
+    | Double punch, the first fist | 160 | 1.05 s (0.8 s) | gone before the second wave leaves its fist, so the two never meet (if they did, both would dissipate) |
     | Double punch, the second fist | 192 | 1.35 s (1.05 s) | the first fist is still stuck there, and he may duck under it |
     | Sortie | 192 | 1.25 s (0.95 s) | gone before the head leaves its dock (1.32 s), so none runs under the flying head |
     | Slam + punch | 124, the middle | 0.8 s (0.65 s) | the slam's wave runs the same way just ahead: no jump clears both |
@@ -711,9 +724,20 @@ stateDiagram-v2
     0.1 s after the shot; its burst hurts for 0.15 s, 13 art px around it (20 for the big one).
   - The pieces: two skim the floor to both sides for 84 art px (to jump), and two fly an arc that goes over a standing
     Mega Man and lands 62 art px out.
-  - A full charged shot of a player (`ChargedShot.fullyCharged`: Mega Man, Mega Man X) breaks an orb where it is, in the
-    air, at a wall or at rest, and flies on (owner, 2026-12-25, after a play test in hard mode: "the attacks can pile up
-    and become way too much for the player to dodge"). It never bounces off a landed orb. The orb goes with the harmless
+  - Every attack of a player hurts an orb, always: in the slot too, in the air, at a wall, at rest until its burst
+    (owner, 2026-12-25: "Make sure that bouncy orbs are always damaged by charged shots, bullets, and other projectiles
+    from Mega Man."). This replaces the iron orb that let shots pass in the air and bounced them off at rest. So an orb
+    can stop a shot at Wily's head.
+    - A big orb has 20 health and a medium one 10; any hit ends a piece. A hit costs what the attack does to a medium
+      enemy (`StandardDamageNegotiator`), at least 5: a bullet 5, a half charge or Proto Man's shot 10
+      (`WilyMechBurstOrb.damageFrom`). A full charge, an axe, a moon scythe, a big reactor shot and a sabre slash of full
+      strength break any orb at once.
+    - Each attack counts once per orb, also one that pierces, a swing of the sabre, and a shot with its own blast
+      (`CountedPlayerAttacks`, shared with the orbs of phase 2).
+    - A hit that does not break the orb makes the enemy damage sound, and the orb blinks out and in for 0.15 s. The shot
+      ends as on an enemy. A charged shot flies on through an orb that it breaks, as through an enemy that it kills.
+  - An orb whose health runs out breaks where it is, in the air, at a wall or at rest (owner, 2026-12-25, after a play test
+    in hard mode: "the attacks can pile up and become way too much for the player to dodge"). It goes with the harmless
     spark, not with its burst, whose art is flat for the floor. What comes out starts at the orb's center.
     - The big orb breaks into 2 medium orbs (`SPLIT`), which land 64 art px to each side, both on the open side near a
       wall, and go on as after its own burst: 2 more arcs, rest, burst.
@@ -724,14 +748,11 @@ stateDiagram-v2
       a burst on the floor: from higher up its arc takes longer (medium orbs 0.7 to 1.05 s, hard 0.6 to 0.9 s; pieces
       0.8 to 1.3 s). Its landing keeps clear of the shooter's place at the hit (`WilyMechLobs.clearLandingX`): a medium orb
       by half a bounce (31 art px), short of him, so that its next arc goes over him; a piece by 24.
-    - What comes out ignores the shot that made it for good (its `spawnOrder` as `ConstKeys.SOURCE`), also after that
-      shot has bounced. Another shot breaks a medium orb after its first 0.1 s, a piece at once.
+    - What comes out ignores every attack that hit the orb it comes from (its `CountedPlayerAttacks` as
+      `ConstKeys.SOURCE`), and the blast of that shot. The small shots of a burst reactor shot are new shots. Any other
+      attack hurts what comes out from its first frame.
     - A broken orb never lives on longer than one that is left alone, so the card's end below needs no rule of its own:
       it can only come earlier, and never before the plate has closed after the pattern's last shot.
-  - For all other shots an orb is iron. "Landed" is the rest on the floor after the last arc. A landed orb bounces them off
-    with the shield ding, takes no damage and keeps its fuse (owner, 2026-12-24). In the air, and through all its bounces,
-    they pass through it, so that it never protects Wily: there it can cross the line of a wall shot, or of a needle, an
-    axe or a moon scythe that rises from the floor to the head. They also pass through the pieces.
   - The wooden shield of Mega Man (the Axe Swinger's; no other shield) throws an orb of any size back, in the air or at
     rest, with the shield ding (owner, 2026-12-25, after a play test: "should protect against pellets (they dissipate on
     contact with the shield) and should bounce the bouncy skull orbs back").
@@ -1499,7 +1520,7 @@ stateDiagram-v2
   head window leaves time for two hits (1.7 s or more). A mouth pattern's last shot leaves while the plate is open; lobbed
   orbs may end later. A floor orb and its pieces stay below the line of fire to the open head at the walls; only the wall
   orbs cross it, not in the first 2.8 s of the open plate. Every lob leaves a way through on the floor.
-  An orb bounces shots only once it rests on the floor.
+  Every attack of a player hurts a lobbed orb in each state before its burst; no shot passes through one or bounces off.
 - A shield of the jaw plate or of the chin never covers the damageable box of phase 3 or a level line of fire to it, also
   while the head is off its dock.
 - The whole drawn jaw plate hurts in every frame of the fight: a change of its drops or its art keeps the boxes
