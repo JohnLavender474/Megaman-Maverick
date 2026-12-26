@@ -9,7 +9,6 @@ import com.badlogic.gdx.utils.viewport.FitViewport
 import com.badlogic.gdx.utils.viewport.Viewport
 import com.maverick.game.engine.camera.CameraOrientation
 import com.maverick.game.engine.camera.CameraRotation
-import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.extensions.roundXYToWholeUnits
@@ -18,7 +17,6 @@ import com.maverick.game.engine.common.interfaces.Updatable
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sorting.IComparableDrawable
-import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpriteMatrix
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.events.IEventListener
@@ -129,7 +127,6 @@ open class Background(
     fun updateViewportSize(width: Int, height: Int) = viewport.update(width, height)
 
     override fun update(delta: Float) {
-        GameLogger.debug(TAG, "Updating background: ${(backgroundSprites[0, 0] as GameSprite).boundingRectangle}")
         val rotation = rotation ?: return
         rotation.step(delta)
         orientation.write(rotation.angle)
