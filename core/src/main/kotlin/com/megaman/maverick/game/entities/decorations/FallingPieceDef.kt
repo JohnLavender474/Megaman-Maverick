@@ -26,7 +26,7 @@ enum class FallingPieceDef(
         spin = null,
         blink = 0.033f
     ),
-    CHUNK(
+    DRILLED_BLOCK_CHUNK(
         gravity = -35f,
         fallClamp = 12f,
         frictionX = false,

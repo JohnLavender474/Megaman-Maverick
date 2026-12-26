@@ -142,8 +142,7 @@ open class BreakableBlock(services: MegaServices) : Block(services), ISpritesEnt
         breakWithConnectedBlocks()
 
         val sound = if (type == PRECIOUS_TYPE) SoundAsset.PINK_BLOCK_EXPLODE_SOUND else SoundAsset.THUMP_SOUND
-        if (services.audio.isSoundPlaying(sound)) services.audio.stopSound(sound)
-        services.audio.playSound(sound, loop = false)
+        services.audio.restartSound(sound)
     }
 
     private fun breakWithConnectedBlocks() {

@@ -18,8 +18,8 @@ flowchart LR
     Driller -- "see-through pieces" --> Masks["CrackMasks<br/>open pixels per frame"]
 ```
 
-- `CrackableBlock`: a wall of any size that only cracks. It keeps a `WallCracks` list in world coordinates and draws
-  the cracks inside its bounds.
+- `CrackableBlock`: a wall of any size that only cracks. It needs a map-object id. It keeps a `WallCracks` list in
+  world coordinates and draws the cracks inside its bounds.
 - `DrillableBlock`: one tile. Each drill bout advances its crack one stage; after the bout of the last stage it breaks
   (it throws its own chunks, `DrillableBlock/chunk_*`, no rubble) and stays gone for the level: `canSpawn` refuses a
   broken tile, so its spawner cannot bring it back. It needs a map-object id. Its tile sprite is drawn by the entity, so the map paints no tile under it; the
@@ -60,7 +60,8 @@ sequenceDiagram
   where it was at the start of the physics step, so that it does not catch on the seam between two tiles. The sides
   are tried in the order top, bottom, left, right, so a body that hits an outer corner diagonally is pushed up or down
   (owner, 2026-12-07: a jump into the underside corner bumps the head). A side that another solid block lies against
-  (a block with no one-way, slope or ceiling label, and no block filter that lets the body through) does not push:
+  (a block with no one-way, press-up-fall-through (`PRESS_UP_FALL_THRU`), slope or ceiling label, and no block filter
+  that lets the body through) does not push when that block spans the whole overlap of the body and the tile:
   the neighbour handles the body, so a body that slides or jumps along a wall of these tiles does not stop at a seam.
   When no side applies (the body overlapped the tile at the start of the step, or every side it came from is
   covered), the standard push runs, and it can push toward a covered side. The handler finds the neighbour in the

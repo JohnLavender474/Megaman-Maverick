@@ -92,7 +92,12 @@ class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 SPEEDS_X[random.nextInt(0, SPEEDS_X.size - 1)] * ConstVals.PPM,
                 SPEEDS_Y[random.nextInt(0, SPEEDS_Y.size - 1)] * ConstVals.PPM
             )
-            spawn(def, key, GameObjectPools.fetch(Vector2::class).set(position), velocity)
+            spawn(
+                def = def,
+                key = key,
+                position = GameObjectPools.fetch(Vector2::class).set(position),
+                velocity = velocity
+            )
         }
     }
 

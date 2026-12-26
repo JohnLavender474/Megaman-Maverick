@@ -1,13 +1,12 @@
 package com.megaman.maverick.game.entities.blocks
 
 /**
- * The open (black) pixels of each crack decal frame, one bitmask per art row (row 0 at the top), bit d = the column d
- * art px deep from the wall face. Made from crack_grow_{1,2,3}.png; CrackMasksTest checks it against the PNGs, so
- * redo it when the art changes.
+ * One bitmask per art row of each crack frame (row 0 at the top): bit d = an open pixel d art px deep from the face.
+ * Made from crack_grow_{1,2,3}.png: redo it when the art changes (CrackMasksTest checks it).
  */
 object CrackMasks {
 
-    const val SIZE = WallCrackArt.ART_SIZE
+    const val ART_SIZE = WallCrackArt.ART_SIZE
 
     private val ROWS = intArrayOf(
             0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
@@ -28,8 +27,8 @@ object CrackMasks {
     )
 
     fun isOpen(stage: Int, frame: Int, row: Int, depth: Int): Boolean {
-        if (row !in 0 until SIZE || depth !in 0 until SIZE) return false
-        val index = ((stage - 1) * WallCrack.GROWTH_FRAMES + frame) * SIZE + row
+        if (row !in 0 until ART_SIZE || depth !in 0 until ART_SIZE) return false
+        val index = ((stage - 1) * WallCrack.GROWTH_FRAMES + frame) * ART_SIZE + row
         return (ROWS[index] and (1 shl depth)) != 0
     }
 }

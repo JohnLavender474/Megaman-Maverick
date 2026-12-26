@@ -8,8 +8,8 @@ import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
+import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.world.body.getBounds
 
 class CrackableBlock(services: MegaServices) : Block(services), ISpritesEntity {
@@ -17,7 +17,7 @@ class CrackableBlock(services: MegaServices) : Block(services), ISpritesEntity {
     companion object {
         const val TAG = "CrackableBlock"
 
-        private const val BOUNDS_TOLERANCE = 1f
+        private const val BOUNDS_TOLERANCE = 0.03125f * ConstVals.PPM
     }
 
     private var cracks: WallCracks? = null
@@ -25,18 +25,21 @@ class CrackableBlock(services: MegaServices) : Block(services), ISpritesEntity {
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
-        WallCrackArt.load(services, WallCrackArt.DRILL_CRACK_REGION_KEY)
+        WallCrackArt.load(
+            services = services,
+            regionKey = WallCrackArt.DRILL_CRACK_REGION_KEY
+        )
         super.init()
-        val component = SpritesComponent()
-        component.putSprite(crackSpriteKey(0), addCrackSprite())
-        component.putPreProcess(crackSpriteKey(0)) { _, _ -> placeCrackSprites() }
-        addComponent(component)
+        addComponent(defineSpritesComponent())
     }
 
     override fun onSpawn(spawnProps: Properties) {
         super.onSpawn(spawnProps)
-        val id = mapObjectId
-        cracks = if (id != null) services.levelState.wallCracksOf(id) else null
+        val id = mapObjectIdForDamage(
+            tag = TAG,
+            spawnProps = spawnProps
+        )
+        cracks = services.levelState.wallCracksOf(id)
         GameLogger.debug(TAG, "onSpawn(): mapObjectId=$id, cracks=${cracks?.cracks?.size}")
     }
 
@@ -45,11 +48,28 @@ class CrackableBlock(services: MegaServices) : Block(services), ISpritesEntity {
         cracks = null
     }
 
-    /** Gives `null` when this block has no map-object id, or when the crack at this point is already a hole. */
-    fun drill(faceX: Float, floorY: Float, drilledFromLeft: Boolean) = cracks?.drill(faceX, floorY, drilledFromLeft)
+    /** Gives `null` when the crack at this point is already a hole, or when this block is destroyed. */
+    fun drill(faceX: Float, floorY: Float, drilledFromLeft: Boolean) = cracks?.drill(
+        faceX = faceX,
+        floorY = floorY,
+        drilledFromLeft = drilledFromLeft
+    )
 
-    fun crackAt(faceX: Float, floorY: Float, drilledFromLeft: Boolean) =
-        cracks?.crackAt(faceX, floorY, drilledFromLeft)
+    fun crackAt(faceX: Float, floorY: Float, drilledFromLeft: Boolean) = cracks?.crackAt(
+        faceX = faceX,
+        floorY = floorY,
+        drilledFromLeft = drilledFromLeft
+    )
+
+    private fun defineSpritesComponent(): SpritesComponent {
+        val component = SpritesComponent()
+        component.putSprite(
+            key = crackSpriteKey(0),
+            sprite = addCrackSprite()
+        )
+        component.putPreProcess(crackSpriteKey(0)) { _, _ -> placeCrackSprites() }
+        return component
+    }
 
     private fun placeCrackSprites() {
         var used = 0
@@ -64,7 +84,12 @@ class CrackableBlock(services: MegaServices) : Block(services), ISpritesEntity {
                     crack.floorY > bounds.getMaxY() + BOUNDS_TOLERANCE
                 ) continue
                 if (used == crackSprites.size) sprites.put(crackSpriteKey(used), addCrackSprite())
-                WallCrackArt.place(crackSprites[used], crack, WallCrackArt.DRILL_CRACK_REGION_KEY, offsetX = 0f)
+                WallCrackArt.place(
+                    sprite = crackSprites[used],
+                    crack = crack,
+                    regionKey = WallCrackArt.DRILL_CRACK_REGION_KEY,
+                    offsetX = 0f
+                )
                 used++
             }
         }
@@ -72,7 +97,12 @@ class CrackableBlock(services: MegaServices) : Block(services), ISpritesEntity {
     }
 
     private fun addCrackSprite(): GameSprite {
-        val sprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, WallCrackArt.SPRITE_PRIORITY_VALUE))
+        val sprite = GameSprite(
+            DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = WallCrackArt.SPRITE_PRIORITY_VALUE
+            )
+        )
         sprite.hidden = true
         crackSprites.add(sprite)
         return sprite

@@ -29,6 +29,7 @@ import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
 import com.maverick.game.engine.drawables.sprites.setPosition
+import com.maverick.game.engine.drawables.sprites.splitAndFlatten
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
 import com.maverick.game.engine.entities.contracts.IDrawableShapesEntity
@@ -55,6 +56,7 @@ import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.projectiles.Rock
 import com.megaman.maverick.game.entities.projectiles.Rock.RockSize
+import com.megaman.maverick.game.entities.utils.TickFrames
 import com.megaman.maverick.game.utils.AnimationUtils
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getBoundingRectangle
@@ -89,9 +91,9 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
         private const val DRILL_ROCK_MIN_Y_IMPULSE = 4f
         private const val DRILL_ROCK_MAX_Y_IMPULSE = 12f
         private const val DRILL_COLUMN_CELLS = 2
-        private const val DRILLED_CELL_SHAKE = 2f
+        private const val DRILLED_CELL_SHAKE = 0.0625f * ConstVals.PPM
         private const val DRILLED_CELL_SHAKE_DUR = 0.05f
-        private const val UPPER_CELL_SHAKE = 2f
+        private const val UPPER_CELL_SHAKE = 0.0625f * ConstVals.PPM
         private const val UPPER_CELL_SHAKE_DUR = 0.1f
 
         private const val DIE_DUR = 1f
@@ -103,7 +105,6 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
         private const val GRAVITY = 22.5f
         private const val GROUND_GRAVITY = 1.5f
 
-        private const val ART_PX = 2f
         private const val BODY_SPRITE_WIDTH = 3f * ConstVals.PPM
         private const val BODY_SPRITE_HEIGHT = 2f * ConstVals.PPM
         private const val BODY_ART_WIDTH = 48
@@ -131,9 +132,9 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
         private const val DRILL_HOT_LEVELS = 2
         private const val DRILL_WARM_DUR = 0.1f
 
-        private const val CONE_LENGTH = 50f
-        private const val CONE_HEIGHT = 22f
-        private const val CONE_TIP_Y = 11f
+        private const val CONE_LENGTH = 1.5625f * ConstVals.PPM
+        private const val CONE_HEIGHT = 0.6875f * ConstVals.PPM
+        private const val CONE_TIP_Y = 0.34375f * ConstVals.PPM
 
         private const val EFFECT_ART_WIDTH = 16
         private const val EFFECT_ART_HEIGHT = 24
@@ -167,12 +168,6 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
         private val sparksFrames = Array<TextureRegion>()
         private val gritFrames = Array<TextureRegion>()
         private val housingFrames = Array<TextureRegion>()
-
-        private fun loadFrames(
-            strip: TextureRegion, frames: Int, width: Int, height: Int, out: Array<TextureRegion>
-        ) {
-            for (frame in 0 until frames) out.add(TextureRegion(strip, 0, frame * height, width, height))
-        }
     }
 
     private enum class DrillTankXTState { SLEEP, SURPRISED, MOVE, DRILL, DIE }
@@ -215,7 +210,7 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
     private var drillSpinTime = 0f
     private var drilledBlock: Block? = null
     private var drillFaceX = 0f
-    private var grinding = false
+    private var isDrillGrinding = false
     private var grindFloorY = 0f
     private val grindCracks = Array<WallCrack>()
     private val drilledCells = Array<DrillableBlock>()
@@ -225,16 +220,38 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
             val atlas = services.assets.getTextureAtlas(TextureAsset.ENEMIES_1.source)
-            AnimationUtils.loadRegions(TAG, atlas, regionKeys, regions)
-            regions.put("drill", TextureRegion(regions["move"], 0, 0, BODY_ART_WIDTH, BODY_ART_HEIGHT))
-            loadFrames(regions[DRILL_SPRITE_KEY], DRILL_SPIN_FRAMES, DRILL_ART_WIDTH, DRILL_ART_HEIGHT, drillSpinFrames)
-            loadFrames(
-                regions[DRILL_HOT_SPRITE_KEY], DRILL_HOT_LEVELS * DRILL_SPIN_FRAMES, DRILL_ART_WIDTH, DRILL_ART_HEIGHT,
-                drillHotFrames
+            AnimationUtils.loadRegions(
+                tag = TAG,
+                atlas = atlas,
+                keys = regionKeys,
+                regions = regions
             )
-            loadFrames(regions[SPARKS_SPRITE_KEY], SPARKS_FRAMES, EFFECT_ART_WIDTH, EFFECT_ART_HEIGHT, sparksFrames)
-            loadFrames(regions[GRIT_SPRITE_KEY], GRIT_FRAMES, EFFECT_ART_WIDTH, EFFECT_ART_HEIGHT, gritFrames)
-            loadFrames(regions[HOUSING_SPRITE_KEY], HOUSING_FRAMES, HOUSING_ART_WIDTH, HOUSING_ART_HEIGHT, housingFrames)
+            regions.put("drill", TextureRegion(regions["move"], 0, 0, BODY_ART_WIDTH, BODY_ART_HEIGHT))
+            regions[DRILL_SPRITE_KEY].splitAndFlatten(
+                rows = DRILL_SPIN_FRAMES,
+                columns = 1,
+                out = drillSpinFrames
+            )
+            regions[DRILL_HOT_SPRITE_KEY].splitAndFlatten(
+                rows = DRILL_HOT_LEVELS * DRILL_SPIN_FRAMES,
+                columns = 1,
+                out = drillHotFrames
+            )
+            regions[SPARKS_SPRITE_KEY].splitAndFlatten(
+                rows = SPARKS_FRAMES,
+                columns = 1,
+                out = sparksFrames
+            )
+            regions[GRIT_SPRITE_KEY].splitAndFlatten(
+                rows = GRIT_FRAMES,
+                columns = 1,
+                out = gritFrames
+            )
+            regions[HOUSING_SPRITE_KEY].splitAndFlatten(
+                rows = HOUSING_FRAMES,
+                columns = 1,
+                out = housingFrames
+            )
         }
         super.init()
         addComponent(defineAnimationsComponent())
@@ -251,7 +268,7 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
         setState(DrillTankXTState.SLEEP)
         stateTimers.values().forEach { it.reset() }
         drilledBlock = null
-        grinding = false
+        isDrillGrinding = false
         grindCracks.clear()
         drilledCells.clear()
 
@@ -306,7 +323,7 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
                     body.physics.velocity.setZero()
             }
 
-            if (grinding) {
+            if (isDrillGrinding) {
                 for (index in 0 until grindCracks.size) grindCracks[index].grow(grindTime())
                 for (index in 0 until drilledCells.size) shakeCell(drilledCells[index])
             }
@@ -331,13 +348,17 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
     }
 
     private fun startGrind() {
-        grinding = true
+        isDrillGrinding = true
         grindFloorY = body.getY()
         val block = drilledBlock
         val drilledFromLeft = isFacing(Facing.RIGHT)
         if (block is DrillableBlock) drillCellColumn(drilledFromLeft)
         else if (block is CrackableBlock && block.existenceState.liveNow) {
-            val crack = block.drill(drillFaceX, grindFloorY, drilledFromLeft)
+            val crack = block.drill(
+                faceX = drillFaceX,
+                floorY = grindFloorY,
+                drilledFromLeft = drilledFromLeft
+            )
             if (crack != null) grindCracks.add(crack)
         }
         for (index in 0 until grindCracks.size) grindCracks[index].grow(0f)
@@ -347,19 +368,26 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
     private fun drillCellColumn(drilledFromLeft: Boolean) {
         val x = drillFaceX + facing.value * 0.5f * ConstVals.PPM
         for (row in 0 until DRILL_COLUMN_CELLS) {
-            val cell = drillableBlockAt(x, grindFloorY + (row + 0.5f) * ConstVals.PPM)
+            val cell = drillableBlockAt(
+                x = x,
+                y = grindFloorY + (row + 0.5f) * ConstVals.PPM
+            )
             if (cell == null) continue
             val kind = if (row == 0) DrillableBlockCrackKind.DRILL else DrillableBlockCrackKind.VIBRATION
-            grindCracks.add(cell.drill(drilledFromLeft, kind))
+            val crack = cell.drill(
+                drilledFromLeft = drilledFromLeft,
+                kind = kind
+            )
+            grindCracks.add(crack)
             drilledCells.add(cell)
             shakeCell(cell)
         }
     }
 
     private fun shakeCell(cell: DrillableBlock) {
-        val drilled = cell.crackKind == DrillableBlockCrackKind.DRILL
-        val amplitude = if (drilled) DRILLED_CELL_SHAKE else UPPER_CELL_SHAKE
-        val period = if (drilled) DRILLED_CELL_SHAKE_DUR else UPPER_CELL_SHAKE_DUR
+        val isDrilledCell = cell.crackKind == DrillableBlockCrackKind.DRILL
+        val amplitude = if (isDrilledCell) DRILLED_CELL_SHAKE else UPPER_CELL_SHAKE
+        val period = if (isDrilledCell) DRILLED_CELL_SHAKE_DUR else UPPER_CELL_SHAKE_DUR
         cell.drawShakeX = if ((grindTime() / period).toInt() % 2 == 0) amplitude else 0f
     }
 
@@ -368,13 +396,17 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
         for (index in 0 until blocks.size) {
             val block = blocks[index]
             if (block !is DrillableBlock || !block.existenceState.liveNow) continue
-            if (block.body.getBounds().contains(x, y)) return block
+            val containsPoint = block.body.getBounds().contains(
+                x = x,
+                y = y
+            )
+            if (containsPoint) return block
         }
         return null
     }
 
     private fun endGrind() {
-        grinding = false
+        isDrillGrinding = false
         for (index in 0 until grindCracks.size) grindCracks[index].stopGrowing()
         grindCracks.clear()
         for (index in 0 until drilledCells.size) drilledCells[index].endDrillBout()
@@ -390,7 +422,11 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
         if (state != DrillTankXTState.DRILL) return null
         val drilledFromLeft = isFacing(Facing.RIGHT)
         return when (val block = drilledBlock) {
-            is CrackableBlock -> block.crackAt(drillFaceX, body.getY(), drilledFromLeft)
+            is CrackableBlock -> block.crackAt(
+                faceX = drillFaceX,
+                floorY = body.getY(),
+                drilledFromLeft = drilledFromLeft
+            )
             is DrillableBlock -> {
                 val crack = block.crack
                 if (block.broken || crack == null || block.crackKind != DrillableBlockCrackKind.DRILL ||
@@ -414,7 +450,7 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
     }
 
     private fun drillTipX(): Float {
-        val thrust = thrustArtPixels() * ART_PX
+        val thrust = thrustArtPixels() * TickFrames.SCALE
         return if (isFacing(Facing.LEFT)) body.getMaxX() - BODY_SPRITE_WIDTH - thrust
         else body.getX() + BODY_SPRITE_WIDTH + thrust
     }
@@ -423,11 +459,18 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
         val tipX = drillTipX()
         val baseX = tipX - facing.value * CONE_LENGTH
         val y = body.getY()
-        drillCone.setVertices(tipX, y + CONE_TIP_Y, baseX, y + CONE_HEIGHT, baseX, y)
+        drillCone.setVertices(
+            ax = tipX,
+            ay = y + CONE_TIP_Y,
+            bx = baseX,
+            by = y + CONE_HEIGHT,
+            cx = baseX,
+            cy = y
+        )
     }
 
     private fun drillHeatLevel(): Int? {
-        if (grinding) return if (grindTime() < DRILL_WARM_DUR) DRILL_WARM_LEVEL else DRILL_HOT_LEVEL
+        if (isDrillGrinding) return if (grindTime() < DRILL_WARM_DUR) DRILL_WARM_LEVEL else DRILL_HOT_LEVEL
         if (state != DrillTankXTState.DRILL) return null
         val pullBackTime = grindTime() - GRIND_DUR
         return if (pullBackTime >= 0f && pullBackTime < DRILL_WARM_DUR) DRILL_WARM_LEVEL else null
@@ -436,7 +479,7 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
     private fun drillClipArtPx(tipX: Float): Int {
         if (state != DrillTankXTState.DRILL || drilledBlockBroken()) return 0
         val pastFace = if (isFacing(Facing.LEFT)) drillFaceX - tipX else tipX - drillFaceX
-        return ceil(pastFace / ART_PX).toInt().coerceIn(0, DRILL_ART_WIDTH)
+        return ceil(pastFace / TickFrames.SCALE).toInt().coerceIn(0, DRILL_ART_WIDTH)
     }
 
     private fun drillFrame(): TextureRegion {
@@ -501,12 +544,20 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
         body.addFixture(drillTipFixture)
         debugShapes.add { drillTipFixture.getShape() }
 
-        val drillDamagerFixture = Fixture(body, FixtureType.DAMAGER, drillCone)
+        val drillDamagerFixture = Fixture(
+            body = body,
+            type = FixtureType.DAMAGER,
+            rawShape = drillCone
+        )
         drillDamagerFixture.attachedToBody = false
         body.addFixture(drillDamagerFixture)
         debugShapes.add { drillDamagerFixture }
 
-        val drillShieldFixture = Fixture(body, FixtureType.SHIELD, drillCone)
+        val drillShieldFixture = Fixture(
+            body = body,
+            type = FixtureType.SHIELD,
+            rawShape = drillCone
+        )
         drillShieldFixture.attachedToBody = false
         body.addFixture(drillShieldFixture)
         debugShapes.add { drillShieldFixture }
@@ -614,23 +665,66 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
     }
 
     override fun defineSpritesComponent() = SpritesComponentBuilder()
-        .sprite(TAG, GameSprite().also { sprite -> sprite.setSize(BODY_SPRITE_WIDTH, BODY_SPRITE_HEIGHT) })
+        .sprite(
+            key = TAG,
+            sprite = GameSprite().also { sprite -> sprite.setSize(BODY_SPRITE_WIDTH, BODY_SPRITE_HEIGHT) }
+        )
         .preProcess { _, sprite ->
             val position = if (isFacing(Facing.LEFT)) Position.BOTTOM_RIGHT else Position.BOTTOM_LEFT
             sprite.setPosition(body.getPositionPoint(position), position)
             sprite.setFlip(isFacing(Facing.RIGHT), false)
             sprite.hidden = damageBlink
         }
-        .sprite(DRILL_SPRITE_KEY, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, DRILL_SPRITE_PRIORITY_VALUE)))
+        .sprite(
+            key = DRILL_SPRITE_KEY,
+            sprite = GameSprite(
+                DrawingPriority(
+                    section = DrawingSection.PLAYGROUND,
+                    value = DRILL_SPRITE_PRIORITY_VALUE
+                )
+            )
+        )
         .preProcess { _, sprite -> placeDrillSprite(sprite) }
-        .sprite(HOUSING_SPRITE_KEY, GameSprite())
+        .sprite(
+            key = HOUSING_SPRITE_KEY,
+            sprite = GameSprite()
+        )
         .preProcess { _, sprite -> placeHousingSprite(sprite) }
-        .sprite(seeThroughSpriteKey(0), addSeeThroughSprite())
+        .sprite(
+            key = seeThroughSpriteKey(0),
+            sprite = addSeeThroughSprite()
+        )
         .preProcess { _, _ -> placeSeeThroughSprites() }
-        .sprite(SPARKS_SPRITE_KEY, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, SPARKS_SPRITE_PRIORITY_VALUE)))
-        .preProcess { _, sprite -> placeEffectSprite(sprite, if (grinding) sparksFrames[sparksFrame()] else null) }
-        .sprite(GRIT_SPRITE_KEY, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, GRIT_SPRITE_PRIORITY_VALUE)))
-        .preProcess { _, sprite -> placeEffectSprite(sprite, if (grinding) gritFrames[gritFrame()] else null) }
+        .sprite(
+            key = SPARKS_SPRITE_KEY,
+            sprite = GameSprite(
+                DrawingPriority(
+                    section = DrawingSection.PLAYGROUND,
+                    value = SPARKS_SPRITE_PRIORITY_VALUE
+                )
+            )
+        )
+        .preProcess { _, sprite ->
+            placeEffectSprite(
+                sprite = sprite,
+                frame = if (isDrillGrinding) sparksFrames[sparksFrame()] else null
+            )
+        }
+        .sprite(
+            key = GRIT_SPRITE_KEY,
+            sprite = GameSprite(
+                DrawingPriority(
+                    section = DrawingSection.PLAYGROUND,
+                    value = GRIT_SPRITE_PRIORITY_VALUE
+                )
+            )
+        )
+        .preProcess { _, sprite ->
+            placeEffectSprite(
+                sprite = sprite,
+                frame = if (isDrillGrinding) gritFrames[gritFrame()] else null
+            )
+        }
         .build()
 
     private fun placeDrillSprite(sprite: GameSprite) {
@@ -639,8 +733,8 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
         val clipArtPx = drillClipArtPx(tipX)
         val visibleArtPx = DRILL_ART_WIDTH - clipArtPx
         sprite.setRegion(drillFrame(), clipArtPx, 0, visibleArtPx, DRILL_ART_HEIGHT)
-        sprite.setSize(visibleArtPx * ART_PX, DRILL_ART_HEIGHT * ART_PX)
-        val x = if (facingLeft) tipX + clipArtPx * ART_PX else tipX - DRILL_ART_WIDTH * ART_PX
+        sprite.setSize(visibleArtPx * TickFrames.SCALE, DRILL_ART_HEIGHT * TickFrames.SCALE)
+        val x = if (facingLeft) tipX + clipArtPx * TickFrames.SCALE else tipX - DRILL_ART_WIDTH * TickFrames.SCALE
         sprite.setPosition(x, body.getY())
         sprite.setFlip(!facingLeft, false)
         sprite.hidden = damageBlink || visibleArtPx == 0
@@ -654,19 +748,42 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
             val frame = drillFrame()
             val stage = crack.stage
             val crackFrame = crack.shownFrame()
-            val rowOffset = ((body.getY() - crack.floorY) / ART_PX).roundToInt()
+            val rowOffset = ((body.getY() - crack.floorY) / TickFrames.SCALE).roundToInt()
             for (drillRow in 0 until DRILL_ART_HEIGHT) {
-                val crackRow = CrackMasks.SIZE - DRILL_ART_HEIGHT - rowOffset + drillRow
+                val crackRow = CrackMasks.ART_SIZE - DRILL_ART_HEIGHT - rowOffset + drillRow
                 var depth = 0
-                while (depth < CrackMasks.SIZE) {
-                    if (!seeThroughAt(stage, crackFrame, crackRow, depth, tipX)) {
+                while (depth < CrackMasks.ART_SIZE) {
+                    val isSeeThrough = seeThroughAt(
+                        stage = stage,
+                        crackFrame = crackFrame,
+                        crackRow = crackRow,
+                        depth = depth,
+                        tipX = tipX
+                    )
+                    if (!isSeeThrough) {
                         depth++
                         continue
                     }
                     val firstDepth = depth
-                    while (depth < CrackMasks.SIZE && seeThroughAt(stage, crackFrame, crackRow, depth, tipX)) depth++
+                    while (
+                        depth < CrackMasks.ART_SIZE &&
+                        seeThroughAt(
+                            stage = stage,
+                            crackFrame = crackFrame,
+                            crackRow = crackRow,
+                            depth = depth,
+                            tipX = tipX
+                        )
+                    ) depth++
                     if (used == seeThroughSprites.size) sprites.put(seeThroughSpriteKey(used), addSeeThroughSprite())
-                    placeSeeThroughSprite(seeThroughSprites[used], frame, drillRow, firstDepth, depth - 1, tipX)
+                    placeSeeThroughSprite(
+                        sprite = seeThroughSprites[used],
+                        frame = frame,
+                        drillRow = drillRow,
+                        firstDepth = firstDepth,
+                        lastDepth = depth - 1,
+                        tipX = tipX
+                    )
                     used++
                 }
             }
@@ -675,11 +792,19 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
     }
 
     private fun seeThroughAt(stage: Int, crackFrame: Int, crackRow: Int, depth: Int, tipX: Float) =
-        CrackMasks.isOpen(stage, crackFrame, crackRow, depth) && drillColumnAt(depth, tipX) in 0 until DRILL_ART_WIDTH
+        CrackMasks.isOpen(
+            stage = stage,
+            frame = crackFrame,
+            row = crackRow,
+            depth = depth
+        ) && drillArtColumnAt(
+            depth = depth,
+            tipX = tipX
+        ) in 0 until DRILL_ART_WIDTH
 
-    private fun drillColumnAt(depth: Int, tipX: Float): Int {
-        val pixelCenterX = drillFaceX + facing.value * (depth + 0.5f) * ART_PX
-        return floor(-facing.value * (pixelCenterX - tipX) / ART_PX).toInt()
+    private fun drillArtColumnAt(depth: Int, tipX: Float): Int {
+        val pixelCenterX = drillFaceX + facing.value * (depth + 0.5f) * TickFrames.SCALE
+        return floor(-facing.value * (pixelCenterX - tipX) / TickFrames.SCALE).toInt()
     }
 
     private fun placeSeeThroughSprite(
@@ -687,18 +812,28 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
     ) {
         val facingLeft = isFacing(Facing.LEFT)
         val columns = lastDepth - firstDepth + 1
-        sprite.setRegion(frame, drillColumnAt(lastDepth, tipX), drillRow, columns, 1)
-        sprite.setSize(columns * ART_PX, ART_PX)
+        val firstArtColumn = drillArtColumnAt(
+            depth = lastDepth,
+            tipX = tipX
+        )
+        sprite.setRegion(frame, firstArtColumn, drillRow, columns, 1)
+        sprite.setSize(columns * TickFrames.SCALE, TickFrames.SCALE)
         val block = drilledBlock
         val shakeX = if (block is DrillableBlock) block.drawShakeX else 0f
-        val x = shakeX + if (facingLeft) drillFaceX - (lastDepth + 1) * ART_PX else drillFaceX + firstDepth * ART_PX
-        sprite.setPosition(x, body.getY() + (DRILL_ART_HEIGHT - 1 - drillRow) * ART_PX)
+        val x = shakeX + if (facingLeft) drillFaceX - (lastDepth + 1) * TickFrames.SCALE
+        else drillFaceX + firstDepth * TickFrames.SCALE
+        sprite.setPosition(x, body.getY() + (DRILL_ART_HEIGHT - 1 - drillRow) * TickFrames.SCALE)
         sprite.setFlip(!facingLeft, false)
         sprite.hidden = false
     }
 
     private fun addSeeThroughSprite(): GameSprite {
-        val sprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, DRILL_SPRITE_PRIORITY_VALUE))
+        val sprite = GameSprite(
+            DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = DRILL_SPRITE_PRIORITY_VALUE
+            )
+        )
         sprite.hidden = true
         seeThroughSprites.add(sprite)
         return sprite
@@ -719,9 +854,9 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
         sprite.hidden = thrust == 0 || damageBlink
         if (sprite.hidden) return
         sprite.setRegion(housingFrames[min(thrust, HOUSING_FRAMES) - 1])
-        sprite.setSize(HOUSING_ART_WIDTH * ART_PX, HOUSING_ART_HEIGHT * ART_PX)
-        val x = if (isFacing(Facing.LEFT)) body.getMaxX() - BODY_SPRITE_WIDTH + HOUSING_ART_X * ART_PX
-        else body.getX() + BODY_SPRITE_WIDTH - (HOUSING_ART_X + HOUSING_ART_WIDTH) * ART_PX
+        sprite.setSize(HOUSING_ART_WIDTH * TickFrames.SCALE, HOUSING_ART_HEIGHT * TickFrames.SCALE)
+        val x = if (isFacing(Facing.LEFT)) body.getMaxX() - BODY_SPRITE_WIDTH + HOUSING_ART_X * TickFrames.SCALE
+        else body.getX() + BODY_SPRITE_WIDTH - (HOUSING_ART_X + HOUSING_ART_WIDTH) * TickFrames.SCALE
         sprite.setPosition(x, body.getY())
         sprite.setFlip(isFacing(Facing.RIGHT), false)
     }
@@ -730,9 +865,9 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
         sprite.hidden = frame == null
         if (frame == null) return
         sprite.setRegion(frame)
-        sprite.setSize(EFFECT_ART_WIDTH * ART_PX, EFFECT_ART_HEIGHT * ART_PX)
+        sprite.setSize(EFFECT_ART_WIDTH * TickFrames.SCALE, EFFECT_ART_HEIGHT * TickFrames.SCALE)
         val facingLeft = isFacing(Facing.LEFT)
-        val x = if (facingLeft) drillFaceX else drillFaceX - EFFECT_ART_WIDTH * ART_PX
+        val x = if (facingLeft) drillFaceX else drillFaceX - EFFECT_ART_WIDTH * TickFrames.SCALE
         sprite.setPosition(x, grindFloorY)
         sprite.setFlip(facingLeft, false)
     }
