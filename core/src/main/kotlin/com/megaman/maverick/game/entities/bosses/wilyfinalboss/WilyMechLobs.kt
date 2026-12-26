@@ -2,6 +2,7 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.math.Vector2
 import kotlin.math.abs
+import kotlin.math.sign
 import kotlin.math.sqrt
 
 /**
@@ -84,6 +85,25 @@ object WilyMechLobs {
             else -> if (second) right else left
         }
     }
+
+    /**
+     * [landingX], or a place at least [clearance] from [playerX] on the same side of [fromX]: short of Mega Man where
+     * there is space, else past him.
+     */
+    fun clearLandingX(fromX: Float, landingX: Float, playerX: Float, clearance: Float): Float {
+        if (abs(landingX - playerX) >= clearance) return landingX
+        val side = sign(landingX - fromX)
+        val short = playerX - side * clearance
+        return if ((short - fromX) * side >= 0f) short else playerX + side * clearance
+    }
+
+    /** [rise], or as much of it as fits under the ceiling for an orb of [radius] that starts at the art [y]. */
+    fun riseUnderCeiling(rise: Float, y: Float, radius: Float) =
+        minOf(rise, y - radius - WilyMechElectricAim.CEILING_Y).coerceAtLeast(0f)
+
+    /** The seconds of an [arc] that rises [rise] and comes down [dy] up under [gravity]. */
+    fun arcDuration(dy: Float, rise: Float, gravity: Float) =
+        (sqrt(2f * rise) + sqrt(2f * (rise - dy))) / sqrt(gravity)
 
     /**
      * Puts into [velocity] the launch that rises [rise] and comes down [dx] to the side and [dy] up after [duration]
