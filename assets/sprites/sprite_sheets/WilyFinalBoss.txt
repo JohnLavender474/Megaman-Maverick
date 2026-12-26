@@ -1,25 +1,25 @@
 WilyFinalBoss-0.png
-size: 4096, 3963
+size: 4016, 3984
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
 WilySkullHead
   rotate: false
-  xy: 2128, 2816
+  xy: 2384, 2816
   size: 256, 256
   orig: 256, 256
   offset: 0, 0
   index: -1
 WilyPlaneBody
   rotate: false
-  xy: 1872, 2816
+  xy: 2128, 2816
   size: 256, 256
   orig: 256, 256
   offset: 0, 0
   index: -1
 WilyCapsuleOrb/pause
   rotate: false
-  xy: 1984, 3824
+  xy: 2736, 3824
   size: 384, 48
   orig: 384, 48
   offset: 0, 0
@@ -75,35 +75,35 @@ WilyCapsuleOrb/explosion
   index: -1
 phase_3/scared
   rotate: false
-  xy: 384, 2816
+  xy: 640, 2816
   size: 128, 256
   orig: 128, 256
   offset: 0, 0
   index: -1
 phase_3/palm_orb/orb
   rotate: false
-  xy: 2920, 3940
+  xy: 784, 3968
   size: 64, 16
   orig: 64, 16
   offset: 0, 0
   index: -1
 phase_3/palm_orb/muzzle
   rotate: false
-  xy: 3964, 3908
+  xy: 1568, 3944
   size: 72, 24
   orig: 72, 24
   offset: 0, 0
   index: -1
 phase_3/palm_orb/burst
   rotate: false
-  xy: 1678, 3908
+  xy: 3182, 3912
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: -1
 phase_3/orb_glow
   rotate: false
-  xy: 1744, 2816
+  xy: 2000, 2816
   size: 128, 256
   orig: 128, 256
   offset: 0, 0
@@ -124,21 +124,21 @@ phase_3/mech/spike/broken
   index: -1
 phase_3/mech/socket/spark
   rotate: false
-  xy: 2872, 3940
+  xy: 736, 3968
   size: 48, 16
   orig: 48, 16
   offset: 0, 0
   index: -1
 phase_3/mech/socket/hatch
   rotate: false
-  xy: 0, 3940
+  xy: 1640, 3944
   size: 114, 23
   orig: 114, 23
   offset: 0, 0
   index: -1
 phase_3/mech/jaw_plate/seam_spark
   rotate: false
-  xy: 2824, 3940
+  xy: 688, 3968
   size: 48, 16
   orig: 48, 16
   offset: 0, 0
@@ -180,7 +180,7 @@ phase_3/mech/jaw_plate/broken
   index: -1
 phase_3/mech/jaw_plate/barrel
   rotate: false
-  xy: 2584, 3940
+  xy: 448, 3968
   size: 240, 16
   orig: 240, 16
   offset: 0, 0
@@ -194,49 +194,49 @@ phase_3/mech/head/damage
   index: -1
 phase_3/mech/fx/platform_chunk
   rotate: false
-  xy: 2488, 3940
+  xy: 352, 3968
   size: 96, 16
   orig: 96, 16
   offset: 0, 0
   index: -1
 phase_3/mech/fx/platform
   rotate: false
-  xy: 2456, 3940
+  xy: 320, 3968
   size: 32, 16
   orig: 32, 16
   offset: 0, 0
   index: -1
 phase_3/mech/fx/impact_puff
   rotate: false
-  xy: 1166, 3908
+  xy: 2670, 3912
   size: 512, 32
   orig: 512, 32
   offset: 0, 0
   index: -1
 phase_3/mech/fx/impact_heap
   rotate: false
-  xy: 3644, 3908
+  xy: 1248, 3944
   size: 320, 24
   orig: 320, 24
   offset: 0, 0
   index: -1
 phase_3/mech/fx/impact_dust
   rotate: false
-  xy: 1038, 3908
+  xy: 2542, 3912
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: -1
 phase_3/mech/fx/impact_collar
   rotate: false
-  xy: 2136, 3940
+  xy: 0, 3968
   size: 320, 16
   orig: 320, 16
   offset: 0, 0
   index: -1
 phase_3/mech/fx/impact_chunk
   rotate: false
-  xy: 3176, 3940
+  xy: 1072, 3968
   size: 64, 8
   orig: 64, 8
   offset: 0, 0
@@ -250,77 +250,77 @@ phase_3/mech/fx/fist_blast
   index: -1
 phase_3/mech/fx/ember_trail
   rotate: false
-  xy: 2056, 3940
+  xy: 3696, 3944
   size: 80, 16
   orig: 80, 16
   offset: 0, 0
   index: -1
 phase_3/mech/fx/crash_wave_dissipate
   rotate: false
-  xy: 1696, 3824
+  xy: 2448, 3824
   size: 288, 48
   orig: 288, 48
   offset: 0, 0
   index: -1
 phase_3/mech/fx/crash_wave
   rotate: false
-  xy: 1312, 3824
+  xy: 2064, 3824
   size: 384, 48
   orig: 384, 48
   offset: 0, 0
   index: -1
 phase_3/mech/fx/arena_wall_step_right
   rotate: false
-  xy: 974, 3908
+  xy: 2478, 3912
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 phase_3/mech/fx/arena_wall_step_left
   rotate: false
-  xy: 910, 3908
+  xy: 2414, 3912
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 phase_3/mech/fx/arena_ground_chunk
   rotate: false
-  xy: 1992, 3940
+  xy: 3632, 3944
   size: 64, 16
   orig: 64, 16
   offset: 0, 0
   index: -1
 phase_3/mech/fx/arena_bump
   rotate: false
-  xy: 1864, 3940
+  xy: 3504, 3944
   size: 128, 16
   orig: 128, 16
   offset: 0, 0
   index: -1
 phase_3/mech/fist_piece/skull_cube
   rotate: false
-  xy: 586, 3940
+  xy: 2226, 3944
   size: 26, 19
   orig: 26, 19
   offset: 0, 0
   index: -1
 phase_3/mech/fist_piece/rocket_bar
   rotate: false
-  xy: 896, 3908
+  xy: 2400, 3912
   size: 14, 32
   orig: 14, 32
   offset: 0, 0
   index: -1
 phase_3/mech/fist_piece/lower_cube
   rotate: false
-  xy: 1986, 3908
+  xy: 3490, 3912
   size: 26, 25
   orig: 26, 25
   offset: 0, 0
   index: -1
 phase_3/mech/fist_piece/finger_bar
   rotate: false
-  xy: 2816, 3824
+  xy: 3568, 3824
   size: 18, 43
   orig: 18, 43
   offset: 0, 0
@@ -348,161 +348,161 @@ phase_3/mech/fist_palm/open
   index: -1
 phase_3/mech/fist_palm/eye/spark
   rotate: false
-  xy: 832, 3908
+  xy: 2336, 3912
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 phase_3/mech/fist_palm/eye/shutter
   rotate: false
-  xy: 768, 3908
+  xy: 2272, 3912
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 phase_3/mech/fist_palm/eye/shoot
   rotate: false
-  xy: 608, 3908
+  xy: 2112, 3912
   size: 160, 32
   orig: 160, 32
   offset: 0, 0
   index: -1
 phase_3/mech/fist_palm/eye/pop
   rotate: false
-  xy: 416, 3908
+  xy: 1920, 3912
   size: 192, 32
   orig: 192, 32
   offset: 0, 0
   index: -1
 phase_3/mech/fist_palm/eye/look
   rotate: false
-  xy: 256, 3908
+  xy: 1760, 3912
   size: 160, 32
   orig: 160, 32
   offset: 0, 0
   index: -1
 phase_3/mech/fist_palm/eye/hurt
   rotate: false
-  xy: 160, 3908
+  xy: 1664, 3912
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 phase_3/mech/fist_palm/eye/cracked
   rotate: false
-  xy: 0, 3908
+  xy: 1504, 3912
   size: 160, 32
   orig: 160, 32
   offset: 0, 0
   index: -1
 phase_3/mech/fist_palm/eye/charge_up_steep
   rotate: false
-  xy: 3940, 3872
+  xy: 1376, 3912
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: -1
 phase_3/mech/fist_palm/eye/charge_up
   rotate: false
-  xy: 3812, 3872
+  xy: 1248, 3912
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: -1
 phase_3/mech/fist_palm/eye/charge_level
   rotate: false
-  xy: 3684, 3872
+  xy: 1120, 3912
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: -1
 phase_3/mech/fist_palm/eye/charge_down_steep
   rotate: false
-  xy: 3556, 3872
+  xy: 992, 3912
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: -1
 phase_3/mech/fist_palm/eye/charge_down
   rotate: false
-  xy: 3428, 3872
+  xy: 864, 3912
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: -1
 phase_3/mech/fist_junk/vent
   rotate: false
-  xy: 200, 3940
+  xy: 1840, 3944
   size: 54, 22
   orig: 54, 22
   offset: 0, 0
   index: -1
 phase_3/mech/fist_junk/skull
   rotate: false
-  xy: 1810, 3940
+  xy: 3450, 3944
   size: 54, 16
   orig: 54, 16
   offset: 0, 0
   index: -1
 phase_3/mech/fist_junk/nozzle
   rotate: false
-  xy: 526, 3940
+  xy: 2166, 3944
   size: 60, 20
   orig: 60, 20
   offset: 0, 0
   index: -1
 phase_3/mech/fist_junk/finger_d
   rotate: false
-  xy: 828, 3940
+  xy: 2468, 3944
   size: 54, 18
   orig: 54, 18
   offset: 0, 0
   index: -1
 phase_3/mech/fist_junk/finger_c
   rotate: false
-  xy: 774, 3940
+  xy: 2414, 3944
   size: 54, 18
   orig: 54, 18
   offset: 0, 0
   index: -1
 phase_3/mech/fist_junk/finger_b
   rotate: false
-  xy: 720, 3940
+  xy: 2360, 3944
   size: 54, 18
   orig: 54, 18
   offset: 0, 0
   index: -1
 phase_3/mech/fist_junk/finger_a
   rotate: false
-  xy: 666, 3940
+  xy: 2306, 3944
   size: 54, 18
   orig: 54, 18
   offset: 0, 0
   index: -1
 phase_3/mech/fist_junk/cuff
   rotate: false
-  xy: 3332, 3872
+  xy: 768, 3912
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 phase_3/mech/fist_junk/bolt
   rotate: false
-  xy: 3272, 3940
+  xy: 1168, 3968
   size: 12, 4
   orig: 12, 4
   offset: 0, 0
   index: -1
 phase_3/mech/fist_junk/armor_white
   rotate: false
-  xy: 612, 3940
+  xy: 2252, 3944
   size: 54, 18
   orig: 54, 18
   offset: 0, 0
   index: -1
 phase_3/mech/fist_junk/armor_orange
   rotate: false
-  xy: 158, 3940
+  xy: 1798, 3944
   size: 42, 22
   orig: 42, 22
   offset: 0, 0
@@ -537,7 +537,7 @@ phase_3/mech/fist_down/off
   index: -1
 phase_3/mech/fist_down/glow
   rotate: false
-  xy: 2564, 3872
+  xy: 0, 3912
   size: 768, 32
   orig: 768, 32
   offset: 0, 0
@@ -600,42 +600,42 @@ phase_3/mech/fist_dive/aura
   index: -1
 phase_3/mech/fist/tell
   rotate: false
-  xy: 1184, 3824
+  xy: 1936, 3824
   size: 128, 48
   orig: 128, 48
   offset: 0, 0
   index: -1
 phase_3/mech/fist/stuck_wall
   rotate: false
-  xy: 1120, 3824
+  xy: 1872, 3824
   size: 64, 48
   orig: 64, 48
   offset: 0, 0
   index: -1
 phase_3/mech/fist/red
   rotate: false
-  xy: 928, 3824
+  xy: 1680, 3824
   size: 192, 48
   orig: 192, 48
   offset: 0, 0
   index: -1
 phase_3/mech/fist/off
   rotate: false
-  xy: 608, 3824
+  xy: 1360, 3824
   size: 320, 48
   orig: 320, 48
   offset: 0, 0
   index: -1
 phase_3/mech/fist/light
   rotate: false
-  xy: 288, 3824
+  xy: 1040, 3824
   size: 320, 48
   orig: 320, 48
   offset: 0, 0
   index: -1
 phase_3/mech/fist/jet
   rotate: false
-  xy: 0, 3824
+  xy: 752, 3824
   size: 288, 48
   orig: 288, 48
   offset: 0, 0
@@ -649,21 +649,21 @@ phase_3/mech/fist/glow
   index: -1
 phase_3/mech/fist/flame
   rotate: false
-  xy: 4032, 3760
+  xy: 688, 3824
   size: 64, 48
   orig: 64, 48
   offset: 0, 0
   index: -1
 phase_3/mech/fist/dead
   rotate: false
-  xy: 3968, 3760
+  xy: 624, 3824
   size: 64, 48
   orig: 64, 48
   offset: 0, 0
   index: -1
 phase_3/mech/fist/crack
   rotate: false
-  xy: 3840, 3760
+  xy: 496, 3824
   size: 128, 48
   orig: 128, 48
   offset: 0, 0
@@ -677,7 +677,7 @@ phase_3/mech/fist/aura
   index: -1
 phase_3/mech/destruction/rupture
   rotate: false
-  xy: 3504, 3760
+  xy: 160, 3824
   size: 336, 48
   orig: 336, 48
   offset: 0, 0
@@ -691,14 +691,14 @@ phase_3/mech/destruction/plate_split
   index: -1
 phase_3/mech/destruction/plate
   rotate: false
-  xy: 2524, 3872
+  xy: 3328, 3872
   size: 40, 32
   orig: 40, 32
   offset: 0, 0
   index: 4
 phase_3/mech/destruction/plate
   rotate: false
-  xy: 2484, 3872
+  xy: 3288, 3872
   size: 40, 32
   orig: 40, 32
   offset: 0, 0
@@ -733,70 +733,70 @@ phase_3/mech/destruction/head_split
   index: -1
 phase_3/mech/destruction/head
   rotate: false
-  xy: 2444, 3872
+  xy: 3248, 3872
   size: 40, 32
   orig: 40, 32
   offset: 0, 0
   index: 10
 phase_3/mech/destruction/head
   rotate: false
-  xy: 2404, 3872
+  xy: 3208, 3872
   size: 40, 32
   orig: 40, 32
   offset: 0, 0
   index: 9
 phase_3/mech/destruction/head
   rotate: false
-  xy: 3778, 3824
+  xy: 536, 3872
   size: 40, 40
   orig: 40, 40
   offset: 0, 0
   index: 8
 phase_3/mech/destruction/head
   rotate: false
-  xy: 3746, 3824
+  xy: 504, 3872
   size: 32, 40
   orig: 32, 40
   offset: 0, 0
   index: 7
 phase_3/mech/destruction/head
   rotate: false
-  xy: 3706, 3824
+  xy: 464, 3872
   size: 40, 40
   orig: 40, 40
   offset: 0, 0
   index: 6
 phase_3/mech/destruction/head
   rotate: false
-  xy: 3674, 3824
+  xy: 432, 3872
   size: 32, 40
   orig: 32, 40
   offset: 0, 0
   index: 5
 phase_3/mech/destruction/head
   rotate: false
-  xy: 3472, 3760
+  xy: 128, 3824
   size: 32, 48
   orig: 32, 48
   offset: 0, 0
   index: 4
 phase_3/mech/destruction/head
   rotate: false
-  xy: 2364, 3872
+  xy: 3168, 3872
   size: 40, 32
   orig: 40, 32
   offset: 0, 0
   index: 3
 phase_3/mech/destruction/head
   rotate: false
-  xy: 3634, 3824
+  xy: 392, 3872
   size: 40, 40
   orig: 40, 40
   offset: 0, 0
   index: 2
 phase_3/mech/destruction/head
   rotate: false
-  xy: 2332, 3872
+  xy: 3136, 3872
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
@@ -817,7 +817,7 @@ phase_3/mech/destruction/body
   index: 12
 phase_3/mech/destruction/body
   rotate: false
-  xy: 3562, 3824
+  xy: 320, 3872
   size: 72, 40
   orig: 72, 40
   offset: 0, 0
@@ -838,14 +838,14 @@ phase_3/mech/destruction/body
   index: 9
 phase_3/mech/destruction/body
   rotate: false
-  xy: 3400, 3760
+  xy: 56, 3824
   size: 72, 48
   orig: 72, 48
   offset: 0, 0
   index: 8
 phase_3/mech/destruction/body
   rotate: false
-  xy: 3344, 3760
+  xy: 0, 3824
   size: 56, 48
   orig: 56, 48
   offset: 0, 0
@@ -880,7 +880,7 @@ phase_3/mech/destruction/body
   index: 3
 phase_3/mech/destruction/body
   rotate: false
-  xy: 3272, 3760
+  xy: 3944, 3760
   size: 72, 48
   orig: 72, 48
   offset: 0, 0
@@ -915,7 +915,7 @@ phase_3/mech/body/damage
   index: -1
 phase_3/laugh
   rotate: false
-  xy: 128, 2816
+  xy: 384, 2816
   size: 128, 256
   orig: 128, 256
   offset: 0, 0
@@ -936,154 +936,154 @@ phase_3/frozen
   index: -1
 phase_3/electric_orb/pop
   rotate: false
-  xy: 2204, 3872
+  xy: 3008, 3872
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: -1
 phase_3/electric_orb/orb
   rotate: false
-  xy: 1948, 3872
+  xy: 2752, 3872
   size: 256, 32
   orig: 256, 32
   offset: 0, 0
   index: -1
 phase_3/electric_orb/fade
   rotate: false
-  xy: 1560, 2816
+  xy: 1816, 2816
   size: 184, 256
   orig: 184, 256
   offset: 0, 0
   index: -1
 phase_3/electric_orb/crackle
   rotate: false
-  xy: 1100, 2816
+  xy: 1356, 2816
   size: 460, 256
   orig: 460, 256
   offset: 0, 0
   index: -1
 phase_3/electric_orb/contact
   rotate: false
-  xy: 2540, 3908
+  xy: 144, 3944
   size: 1104, 24
   orig: 1104, 24
   offset: 0, 0
   index: -1
 phase_3/electric_orb/charge
   rotate: false
-  xy: 2632, 3760
+  xy: 3304, 3760
   size: 640, 48
   orig: 640, 48
   offset: 0, 0
   index: -1
 phase_3/electric_orb/burn
   rotate: false
-  xy: 640, 2816
+  xy: 896, 2816
   size: 460, 256
   orig: 460, 256
   offset: 0, 0
   index: -1
 phase_3/cube/spray
   rotate: false
-  xy: 3402, 3824
+  xy: 160, 3872
   size: 160, 40
   orig: 160, 40
   offset: 0, 0
   index: -1
 phase_3/cube/launch
   rotate: false
-  xy: 2396, 3908
+  xy: 0, 3944
   size: 144, 24
   orig: 144, 24
   offset: 0, 0
   index: -1
 phase_3/cube/kick
   rotate: false
-  xy: 2300, 3908
+  xy: 3852, 3912
   size: 96, 24
   orig: 96, 24
   offset: 0, 0
   index: -1
 phase_3/cube/junk/wedge
   rotate: false
-  xy: 3160, 3940
+  xy: 1056, 3968
   size: 16, 8
   orig: 16, 8
   offset: 0, 0
   index: -1
 phase_3/cube/junk/sliver
   rotate: false
-  xy: 3144, 3940
+  xy: 1040, 3968
   size: 16, 8
   orig: 16, 8
   offset: 0, 0
   index: -1
 phase_3/cube/junk/needle
   rotate: false
-  xy: 3252, 3940
+  xy: 1148, 3968
   size: 12, 6
   orig: 12, 6
   offset: 0, 0
   index: -1
 phase_3/cube/junk/flake
   rotate: false
-  xy: 3240, 3940
+  xy: 1136, 3968
   size: 12, 6
   orig: 12, 6
   offset: 0, 0
   index: -1
 phase_3/cube/junk/corner
   rotate: false
-  xy: 3068, 3940
+  xy: 932, 3968
   size: 24, 12
   orig: 24, 12
   offset: 0, 0
   index: -1
 phase_3/cube/junk/chip
   rotate: false
-  xy: 3264, 3940
+  xy: 1160, 3968
   size: 8, 4
   orig: 8, 4
   offset: 0, 0
   index: -1
 phase_3/cube/junk/blade
   rotate: false
-  xy: 3044, 3940
+  xy: 908, 3968
   size: 24, 12
   orig: 24, 12
   offset: 0, 0
   index: -1
 phase_3/cube/idle
   rotate: false
-  xy: 2252, 3908
+  xy: 3804, 3912
   size: 48, 24
   orig: 48, 24
   offset: 0, 0
   index: -1
 phase_3/cube/dust
   rotate: false
-  xy: 334, 3940
+  xy: 1974, 3944
   size: 192, 20
   orig: 192, 20
   offset: 0, 0
   index: -1
 phase_3/cube/break
   rotate: false
-  xy: 2156, 3908
+  xy: 3708, 3912
   size: 96, 24
   orig: 96, 24
   offset: 0, 0
   index: -1
 phase_3/cube/appear
   rotate: false
-  xy: 2060, 3908
+  xy: 3612, 3912
   size: 96, 24
   orig: 96, 24
   offset: 0, 0
   index: -1
 phase_3/burst_orb/piece
   rotate: false
-  xy: 1714, 3940
+  xy: 3354, 3944
   size: 96, 16
   orig: 96, 16
   offset: 0, 0
@@ -1097,7 +1097,7 @@ phase_3/burst_orb/big_burst
   index: -1
 phase_3/burst_orb/big
   rotate: false
-  xy: 2104, 3760
+  xy: 2776, 3760
   size: 528, 48
   orig: 528, 48
   offset: 0, 0
@@ -1111,7 +1111,7 @@ phase_3/burst_orb/ball_burst
   index: -1
 phase_3/burst_orb/ball
   rotate: false
-  xy: 1596, 3872
+  xy: 2400, 3872
   size: 352, 32
   orig: 352, 32
   offset: 0, 0
@@ -1125,35 +1125,35 @@ phase_3/angry
   index: -1
 phase_2/thrusters/idle
   rotate: false
-  xy: 1954, 3908
+  xy: 3458, 3912
   size: 32, 26
   orig: 32, 26
   offset: 0, 0
   index: -1
 phase_2/thrusters/burst
   rotate: false
-  xy: 1922, 3908
+  xy: 3426, 3912
   size: 32, 26
   orig: 32, 26
   offset: 0, 0
   index: -1
 phase_2/strained
   rotate: false
-  xy: 512, 2816
+  xy: 768, 2816
   size: 128, 256
   orig: 128, 256
   offset: 0, 0
   index: -1
 phase_2/scissors/plant
   rotate: false
-  xy: 1548, 3872
+  xy: 2352, 3872
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 phase_2/scissors/closed
   rotate: false
-  xy: 1500, 3872
+  xy: 2304, 3872
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
@@ -1165,44 +1165,72 @@ phase_2/scissors/chop
   orig: 48, 128
   offset: 0, 0
   index: -1
+phase_2/scissors/break
+  rotate: false
+  xy: 2440, 3760
+  size: 336, 48
+  orig: 336, 48
+  offset: 0, 0
+  index: -1
+phase_2/scissors/blades
+  rotate: false
+  xy: 3564, 3912
+  size: 48, 24
+  orig: 48, 24
+  offset: 0, 0
+  index: -1
 phase_2/scared
   rotate: false
-  xy: 384, 2816
+  xy: 640, 2816
   size: 128, 256
   orig: 128, 256
   offset: 0, 0
   index: -1
 phase_2/orb_glow
   rotate: false
-  xy: 256, 2816
+  xy: 512, 2816
   size: 128, 256
   orig: 128, 256
   offset: 0, 0
   index: -1
 phase_2/laugh
   rotate: false
-  xy: 128, 2816
+  xy: 384, 2816
   size: 128, 256
   orig: 128, 256
   offset: 0, 0
   index: -1
+phase_2/joints/pieces
+  rotate: false
+  xy: 1008, 3968
+  size: 32, 8
+  orig: 32, 8
+  offset: 0, 0
+  index: -1
+phase_2/joints/burst
+  rotate: false
+  xy: 2104, 3760
+  size: 336, 48
+  orig: 336, 48
+  offset: 0, 0
+  index: -1
 phase_2/joints/2
   rotate: false
-  xy: 1698, 3940
+  xy: 3338, 3944
   size: 16, 16
   orig: 16, 16
   offset: 0, 0
   index: -1
 phase_2/joints/1
   rotate: false
-  xy: 1682, 3940
+  xy: 3322, 3944
   size: 16, 16
   orig: 16, 16
   offset: 0, 0
   index: -1
 phase_2/joints/0
   rotate: false
-  xy: 1666, 3940
+  xy: 3306, 3944
   size: 16, 16
   orig: 16, 16
   offset: 0, 0
@@ -1223,21 +1251,21 @@ phase_2/glass
   index: -1
 phase_2/fx/steam
   rotate: false
-  xy: 3664, 2816
+  xy: 3920, 2816
   size: 32, 192
   orig: 32, 192
   offset: 0, 0
   index: -1
 phase_2/fx/hit_spark
   rotate: false
-  xy: 3242, 3824
+  xy: 0, 3872
   size: 160, 40
   orig: 160, 40
   offset: 0, 0
   index: -1
 phase_2/fx/damage_smoke
   rotate: false
-  xy: 1308, 3872
+  xy: 2112, 3872
   size: 192, 32
   orig: 192, 32
   offset: 0, 0
@@ -1258,7 +1286,7 @@ phase_2/fx/claw_dust
   index: -1
 phase_2/fx/backfire
   rotate: false
-  xy: 1180, 3872
+  xy: 1984, 3872
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
@@ -1272,7 +1300,7 @@ phase_2/frozen
   index: -1
 phase_2/collapse
   rotate: false
-  xy: 0, 2816
+  xy: 256, 2816
   size: 128, 256
   orig: 128, 256
   offset: 0, 0
@@ -1286,7 +1314,7 @@ phase_2/cannon/launch_muzzle
   index: -1
 phase_2/cannon/idle
   rotate: false
-  xy: 1052, 3872
+  xy: 1856, 3872
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
@@ -1300,28 +1328,28 @@ phase_2/cannon/charge_up
   index: -1
 phase_2/barrel/intact_right
   rotate: false
-  xy: 1020, 3872
+  xy: 1824, 3872
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 phase_2/barrel/intact
   rotate: false
-  xy: 988, 3872
+  xy: 1792, 3872
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 phase_2/barrel/frozen_damaged
   rotate: false
-  xy: 956, 3872
+  xy: 1760, 3872
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 phase_2/barrel/frozen
   rotate: false
-  xy: 924, 3872
+  xy: 1728, 3872
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
@@ -1335,42 +1363,42 @@ phase_2/barrel/debris
   index: -1
 phase_2/barrel/damaged
   rotate: false
-  xy: 892, 3872
+  xy: 1696, 3872
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 phase_2/barrel/broken
   rotate: false
-  xy: 860, 3872
+  xy: 1664, 3872
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 phase_2/barrel/bottom/mount
   rotate: false
-  xy: 3012, 3940
+  xy: 876, 3968
   size: 32, 12
   orig: 32, 12
   offset: 0, 0
   index: -1
 phase_2/barrel/bottom/intact
   rotate: false
-  xy: 828, 3872
+  xy: 1632, 3872
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 phase_2/barrel/bottom/frozen_damaged
   rotate: false
-  xy: 796, 3872
+  xy: 1600, 3872
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 phase_2/barrel/bottom/frozen
   rotate: false
-  xy: 764, 3872
+  xy: 1568, 3872
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
@@ -1384,14 +1412,14 @@ phase_2/barrel/bottom/debris
   index: -1
 phase_2/barrel/bottom/damaged
   rotate: false
-  xy: 732, 3872
+  xy: 1536, 3872
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 phase_2/barrel/bottom/broken
   rotate: false
-  xy: 700, 3872
+  xy: 1504, 3872
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
@@ -1405,7 +1433,7 @@ phase_2/angry
   index: -1
 phase_1/tilt_frozen
   rotate: false
-  xy: 3840, 2048
+  xy: 0, 2816
   size: 256, 256
   orig: 256, 256
   offset: 0, 0
@@ -1419,42 +1447,42 @@ phase_1/tilt
   index: -1
 phase_1/thruster_side_s
   rotate: false
-  xy: 1602, 3940
+  xy: 3242, 3944
   size: 64, 16
   orig: 64, 16
   offset: 0, 0
   index: -1
 phase_1/thruster_side_m
   rotate: false
-  xy: 1538, 3940
+  xy: 3178, 3944
   size: 64, 16
   orig: 64, 16
   offset: 0, 0
   index: -1
 phase_1/thruster_side_l
   rotate: false
-  xy: 1474, 3940
+  xy: 3114, 3944
   size: 64, 16
   orig: 64, 16
   offset: 0, 0
   index: -1
 phase_1/thruster_down_s
   rotate: false
-  xy: 668, 3872
+  xy: 1472, 3872
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 phase_1/thruster_down_m
   rotate: false
-  xy: 636, 3872
+  xy: 1440, 3872
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 phase_1/thruster_down_l
   rotate: false
-  xy: 604, 3872
+  xy: 1408, 3872
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
@@ -1475,7 +1503,7 @@ phase_1/swoop
   index: -1
 phase_1/speed_streak
   rotate: false
-  xy: 1282, 3940
+  xy: 2922, 3944
   size: 192, 16
   orig: 192, 16
   offset: 0, 0
@@ -1601,14 +1629,14 @@ phase_1/afterimage_fly_by
   index: -1
 defeated/still
   rotate: false
-  xy: 572, 3872
+  xy: 1376, 3872
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 defeated/jump
   rotate: false
-  xy: 540, 3872
+  xy: 1344, 3872
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
@@ -1622,196 +1650,196 @@ defeated/beg
   index: -1
 breakup/wreck
   rotate: false
-  xy: 3408, 2816
+  xy: 3664, 2816
   size: 256, 224
   orig: 256, 224
   offset: 0, 0
   index: -1
 breakup/stage
   rotate: false
-  xy: 3152, 2816
+  xy: 3408, 2816
   size: 256, 224
   orig: 256, 224
   offset: 0, 0
   index: 4
 breakup/stage
   rotate: false
-  xy: 2896, 2816
+  xy: 3152, 2816
   size: 256, 224
   orig: 256, 224
   offset: 0, 0
   index: 3
 breakup/stage
   rotate: false
-  xy: 2640, 2816
+  xy: 2896, 2816
   size: 256, 224
   orig: 256, 224
   offset: 0, 0
   index: 2
 breakup/stage
   rotate: false
-  xy: 2384, 2816
+  xy: 2640, 2816
   size: 256, 224
   orig: 256, 224
   offset: 0, 0
   index: 1
 breakup/pieces/wing_tip_right
   rotate: false
-  xy: 280, 3872
+  xy: 1084, 3872
   size: 68, 34
   orig: 68, 34
   offset: 0, 0
   index: -1
 breakup/pieces/wing_left
   rotate: false
-  xy: 2460, 3824
+  xy: 3212, 3824
   size: 92, 46
   orig: 92, 46
   offset: 0, 0
   index: -1
 breakup/pieces/thruster_small_left
   rotate: false
-  xy: 2012, 3908
+  xy: 3516, 3912
   size: 48, 24
   orig: 48, 24
   offset: 0, 0
   index: -1
 breakup/pieces/thruster_right
   rotate: false
-  xy: 2368, 3824
+  xy: 3120, 3824
   size: 92, 46
   orig: 92, 46
   offset: 0, 0
   index: -1
 breakup/pieces/tailplane_right
   rotate: false
-  xy: 2984, 3940
+  xy: 848, 3968
   size: 28, 14
   orig: 28, 14
   offset: 0, 0
   index: -1
 breakup/pieces/tail_fin
   rotate: false
-  xy: 114, 3940
+  xy: 1754, 3944
   size: 44, 22
   orig: 44, 22
   offset: 0, 0
   index: -1
 breakup/pieces/spike_right
   rotate: false
-  xy: 294, 3940
+  xy: 1934, 3944
   size: 40, 20
   orig: 40, 20
   offset: 0, 0
   index: -1
 breakup/pieces/spike_left
   rotate: false
-  xy: 254, 3940
+  xy: 1894, 3944
   size: 40, 20
   orig: 40, 20
   offset: 0, 0
   index: -1
 breakup/pieces/pod_plate_left
   rotate: false
-  xy: 1806, 3908
+  xy: 3310, 3912
   size: 60, 30
   orig: 60, 30
   offset: 0, 0
   index: -1
 breakup/junk/wing_shard
   rotate: false
-  xy: 1250, 3940
+  xy: 2890, 3944
   size: 32, 16
   orig: 32, 16
   offset: 0, 0
   index: -1
 breakup/junk/thrust_ring
   rotate: false
-  xy: 1218, 3940
+  xy: 2858, 3944
   size: 32, 16
   orig: 32, 16
   offset: 0, 0
   index: -1
 breakup/junk/spike
   rotate: false
-  xy: 1186, 3940
+  xy: 2826, 3944
   size: 32, 16
   orig: 32, 16
   offset: 0, 0
   index: -1
 breakup/junk/scrap
   rotate: false
-  xy: 3128, 3940
+  xy: 992, 3968
   size: 16, 8
   orig: 16, 8
   offset: 0, 0
   index: -1
 breakup/junk/plate_purple
   rotate: false
-  xy: 1154, 3940
+  xy: 2794, 3944
   size: 32, 16
   orig: 32, 16
   offset: 0, 0
   index: -1
 breakup/junk/plate_gray
   rotate: false
-  xy: 1122, 3940
+  xy: 2762, 3944
   size: 32, 16
   orig: 32, 16
   offset: 0, 0
   index: -1
 breakup/junk/plate_bone
   rotate: false
-  xy: 1090, 3940
+  xy: 2730, 3944
   size: 32, 16
   orig: 32, 16
   offset: 0, 0
   index: -1
 breakup/junk/pipe
   rotate: false
-  xy: 1058, 3940
+  xy: 2698, 3944
   size: 32, 16
   orig: 32, 16
   offset: 0, 0
   index: -1
 breakup/junk/gear
   rotate: false
-  xy: 1026, 3940
+  xy: 2666, 3944
   size: 32, 16
   orig: 32, 16
   offset: 0, 0
   index: -1
 breakup/junk/ember
   rotate: false
-  xy: 3112, 3940
+  xy: 976, 3968
   size: 16, 8
   orig: 16, 8
   offset: 0, 0
   index: -1
 breakup/junk/bolt
   rotate: false
-  xy: 3092, 3940
+  xy: 956, 3968
   size: 20, 10
   orig: 20, 10
   offset: 0, 0
   index: -1
 breakup/fx/spark
   rotate: false
-  xy: 412, 3872
+  xy: 1216, 3872
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: -1
 breakup/fx/smoke
   rotate: false
-  xy: 946, 3940
+  xy: 2586, 3944
   size: 80, 16
   orig: 80, 16
   offset: 0, 0
   index: -1
 breakup/fx/flame
   rotate: false
-  xy: 882, 3940
+  xy: 2522, 3944
   size: 64, 16
   orig: 64, 16
   offset: 0, 0
@@ -1846,119 +1874,119 @@ breakup/fx/blowout
   index: -1
 breakup/chunks/wing_stub_right
   rotate: false
-  xy: 2728, 3824
+  xy: 3480, 3824
   size: 88, 44
   orig: 88, 44
   offset: 0, 0
   index: -1
 breakup/chunks/wing_stub_left
   rotate: false
-  xy: 348, 3872
+  xy: 1152, 3872
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 breakup/chunks/thruster_small_right
   rotate: false
-  xy: 1866, 3908
+  xy: 3370, 3912
   size: 56, 28
   orig: 56, 28
   offset: 0, 0
   index: -1
 breakup/chunks/thruster_left
   rotate: false
-  xy: 2918, 3824
+  xy: 3670, 3824
   size: 84, 42
   orig: 84, 42
   offset: 0, 0
   index: -1
 breakup/chunks/tail_stub
   rotate: false
-  xy: 3970, 3824
+  xy: 728, 3872
   size: 76, 38
   orig: 76, 38
   offset: 0, 0
   index: -1
 breakup/chunks/ring_top
   rotate: false
-  xy: 72, 3872
+  xy: 876, 3872
   size: 72, 36
   orig: 72, 36
   offset: 0, 0
   index: -1
 breakup/chunks/ring_right
   rotate: false
-  xy: 2640, 3824
+  xy: 3392, 3824
   size: 88, 44
   orig: 88, 44
   offset: 0, 0
   index: -1
 breakup/chunks/ring_left
   rotate: false
-  xy: 3894, 3824
+  xy: 652, 3872
   size: 76, 38
   orig: 76, 38
   offset: 0, 0
   index: -1
 breakup/chunks/ring_bottom
   rotate: false
-  xy: 3162, 3824
+  xy: 3914, 3824
   size: 80, 40
   orig: 80, 40
   offset: 0, 0
   index: -1
 breakup/chunks/pod_top_right
   rotate: false
-  xy: 2834, 3824
+  xy: 3586, 3824
   size: 84, 42
   orig: 84, 42
   offset: 0, 0
   index: -1
 breakup/chunks/pod_top_left
   rotate: false
-  xy: 0, 3872
+  xy: 804, 3872
   size: 72, 36
   orig: 72, 36
   offset: 0, 0
   index: -1
 breakup/chunks/pod_side_left
   rotate: false
-  xy: 212, 3872
+  xy: 1016, 3872
   size: 68, 34
   orig: 68, 34
   offset: 0, 0
   index: -1
 breakup/chunks/pod_low_right
   rotate: false
-  xy: 3082, 3824
+  xy: 3834, 3824
   size: 80, 40
   orig: 80, 40
   offset: 0, 0
   index: -1
 breakup/chunks/pod_front_left
   rotate: false
-  xy: 3002, 3824
+  xy: 3754, 3824
   size: 80, 40
   orig: 80, 40
   offset: 0, 0
   index: -1
 breakup/chunks/core
   rotate: false
-  xy: 2552, 3824
+  xy: 3304, 3824
   size: 88, 44
   orig: 88, 44
   offset: 0, 0
   index: -1
 breakup/chunks/belly_right
   rotate: false
-  xy: 144, 3872
+  xy: 948, 3872
   size: 68, 34
   orig: 68, 34
   offset: 0, 0
   index: -1
 breakup/chunks/belly_left
   rotate: false
-  xy: 3818, 3824
+  xy: 576, 3872
   size: 76, 38
   orig: 76, 38
   offset: 0, 0
