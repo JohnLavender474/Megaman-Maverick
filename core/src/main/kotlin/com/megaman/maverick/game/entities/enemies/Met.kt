@@ -37,8 +37,10 @@ import com.maverick.game.engine.drawables.sprites.setPosition
 import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IBodyEntity
+import com.maverick.game.engine.entities.isBehaviorActive
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.events.IEventListener
+import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.state.EnumStateMachineBuilder
 import com.maverick.game.engine.state.StateMachine
 import com.maverick.game.engine.updatables.UpdatablesComponent
@@ -51,6 +53,7 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.damage.dmgNeg
 import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.EntityType
@@ -77,6 +80,7 @@ import com.megaman.maverick.game.entities.utils.GroundProbe
 import com.megaman.maverick.game.entities.utils.HalfDomeShield
 import com.megaman.maverick.game.entities.utils.JumpPlan
 import com.megaman.maverick.game.entities.utils.JumpPlanner
+import com.megaman.maverick.game.entities.utils.WallKickDef
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
@@ -94,7 +98,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
     enum class MetState {
         SHIELDING, POP_UP, RUNNING, JUMP_CROUCH, JUMPING, STUNNED, HELMET_LAND, FETCH_HELMET, PICKUP_HELMET, CRY,
-        DESPERATE_WIND_UP, DESPERATE_RUN, DESPERATE_PAUSE, SHELTERING, BLOWN_AWAY
+        DESPERATE_WIND_UP, DESPERATE_RUN, DESPERATE_PAUSE, SHELTERING, BLOWN_AWAY, WALL_CLING
     }
 
     companion object {
@@ -107,6 +111,12 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         const val RUN_ONLY = "run_only"
         const val RUNNING_ALLOWED = "running_allowed"
 
+        /**
+         * Boolean spawn prop, default true. With false the Met spawns as one whose helmet is broken: no helmet, no
+         * cry, straight to [MetState.DESPERATE_RUN]. It does not combine with [RUN_ONLY], which has a helmet to show.
+         */
+        const val HELMET = "helmet"
+
         private var atlas: TextureAtlas? = null
 
         private const val SHIELDING_DURATION = 1.15f
@@ -116,6 +126,14 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         private const val POP_UP_DURATION = 0.5f
         private const val MAX_JUMP_DURATION = 2f
         private const val JUMP_CROUCH_DURATION = 0.2f
+
+        private const val WALL_CLING_DURATION = 0.15f
+        private const val WALL_CLING_FALL_SPEED = 1.5f
+        private const val WALL_CLING_PRESS_SPEED = 4f
+        private const val WALL_KICK_SPEED_AWAY = 8f
+        private const val WALL_KICK_SPEED_UP = 14f
+        private const val SIDE_WIDTH = 0.1f
+        private const val SIDE_HEIGHT = 0.5f
 
         private const val HELMET_APEX_HALF = 1.5f
         private const val HELMET_APEX_FULL = 3f
@@ -140,6 +158,12 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         private const val MAX_SAFE_DROP = 4f
         private const val PLAYER_ABOVE_MIN = 1.5f
         private const val PLAYER_ABOVE_MAX_DX = 6f
+        private const val PLAYER_ON_WALL_DELAY = 0.3f
+        private const val PLAYER_MAX_TIME_BETWEEN_WALLS = 1f
+        private const val MAX_TIME_WITHOUT_SUCCESS = 2f
+        private const val SUCCESS_MIN_APPROACH = 0.5f
+        private const val WAIT_ARRIVAL_TOLERANCE = 0.1f
+        private const val WAIT_MIN_FOLLOW_DISTANCE = 0.5f
         private const val GAP_MIN_PROGRESS = 1.5f
         private const val STEP_MIN_RISE = 0.5f
         private const val PLATFORM_MIN_RISE = 1f
@@ -182,12 +206,17 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         private const val BULLET_TRAJECTORY_X = 15f
         private const val BULLET_TRAJECTORY_Y = 0.25f
 
+        /** A player who jumps from the floor of the Met is at most 3 tiles from the line of the shot. */
+        private const val SHOT_MAX_GAP = 4f
+
         private const val VELOCITY_CLAMP_X = 8f
         private const val VELOCITY_CLAMP_Y = 18f
 
         private val GAP_JUMPS = gdxArrayOf(Vector2(4f, 10f), Vector2(6f, 10f), Vector2(8f, 10f), Vector2(8f, 12f))
         private val STEP_JUMPS = gdxArrayOf(Vector2(2f, 10f), Vector2(3f, 12f), Vector2(4f, 13f))
         private val PLATFORM_JUMPS = gdxArrayOf(Vector2(2f, 16f), Vector2(3f, 16f), Vector2(4f, 16f), Vector2(5f, 16f))
+        private val WIDE_TOUCH_JUMPS = gdxArrayOf(Vector2(8f, 16f), Vector2(8f, 12f), Vector2(8f, 8f))
+        private val TOUCH_JUMPS = Array(PLATFORM_JUMPS).also { it.addAll(WIDE_TOUCH_JUMPS) }
         private val HOP_JUMPS = gdxArrayOf(Vector2(0f, 10f), Vector2(2f, 10f), Vector2(-2f, 10f))
 
         private val TRANSITIONS = objectMapOf(
@@ -206,7 +235,12 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 MetState.JUMPING, MetState.RUNNING, MetState.SHIELDING, MetState.STUNNED, MetState.DESPERATE_RUN
             ),
             MetState.JUMPING pairTo gdxArrayOf(
-                MetState.SHIELDING, MetState.STUNNED, MetState.DESPERATE_RUN, MetState.FETCH_HELMET, MetState.CRY
+                MetState.SHIELDING, MetState.STUNNED, MetState.DESPERATE_RUN, MetState.FETCH_HELMET, MetState.CRY,
+                MetState.WALL_CLING
+            ),
+            MetState.WALL_CLING pairTo gdxArrayOf(
+                MetState.JUMPING, MetState.SHIELDING, MetState.STUNNED, MetState.DESPERATE_RUN, MetState.FETCH_HELMET,
+                MetState.CRY
             ),
             MetState.STUNNED pairTo gdxArrayOf(
                 MetState.HELMET_LAND, MetState.FETCH_HELMET, MetState.CRY, MetState.DESPERATE_RUN
@@ -226,7 +260,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             MetState.BLOWN_AWAY pairTo gdxArrayOf(MetState.FETCH_HELMET, MetState.CRY, MetState.DESPERATE_RUN)
         )
 
-        private val TYPES = gdxArrayOf("", "Snow")
+        private val TYPES = MET_TYPE_FOLDERS.orderedKeys()
         private val TYPE_POSE_KEYS = ObjectMap<String, kotlin.Array<String>>().also { keys ->
             for (i in 0 until TYPES.size) {
                 val type = TYPES[i]
@@ -239,7 +273,8 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         LAY_DOWN("LayDown"), POP_UP("PopUp"), RUN("Run"), JUMP_CROUCH("JumpCrouch"), JUMP("Jump"),
         NO_HELMET_JUMP("NoHelmetJump"), STUNNED("Stunned"), HELMET_LAND("HelmetLand"), WORRIED_RUN("WorriedRun"),
         PICKUP("Pickup"), CRY("Cry"), NO_HELMET_STAND("NoHelmetStand"), NO_HELMET_RUN("NoHelmetRun"),
-        NO_HELMET_WIND_UP("NoHelmetWindUp"), BLOWN("Blown"), BLOWN_CRY("BlownCry")
+        NO_HELMET_WIND_UP("NoHelmetWindUp"), BLOWN("Blown"), BLOWN_CRY("BlownCry"),
+        WALL_CLING("WallCling"), NO_HELMET_WALL_CLING("NoHelmetWallCling")
     }
 
     override val eventKeyMask = objectSetOf<Any>(EventType.PUSH_HAZARD_PHASE)
@@ -279,6 +314,10 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     private lateinit var groundProbe: GroundProbe
     private lateinit var jumpPlanner: JumpPlanner
     private val jumpPlan = JumpPlan()
+    private var jumpGoal: ((GameRectangle) -> Boolean)? = null
+    private var jumpGoalFacing = Facing.RIGHT
+    private var jumpMinLandingY = 0f
+    private var jumpDirection = Direction.UP
     private val planStart = GameRectangle()
     private val localLanding = GameRectangle()
     private val localTarget = GameRectangle()
@@ -289,16 +328,22 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     private val supportBounds = GameRectangle()
     private val localSupport = GameRectangle()
     private val playerBounds = GameRectangle()
+    private val localPlayer = GameRectangle()
+    private var watchedPlayer: IPlayer? = null
+    private val playerOnWallTimer = Timer(PLAYER_ON_WALL_DELAY)
+    private val playerBetweenWallsTimer = Timer(PLAYER_MAX_TIME_BETWEEN_WALLS)
+    private val withoutSuccessTimer = Timer(MAX_TIME_WITHOUT_SUCCESS)
+    private var nearestDistanceToPlayer = Float.POSITIVE_INFINITY
 
     private val gapGoal: (GameRectangle) -> Boolean = { landing ->
         GravityFrame.toLocal(direction, landing, localLanding)
-        (localLanding.getX() - planStart.getX()) * facing.value >= GAP_MIN_PROGRESS * ConstVals.PPM &&
+        (localLanding.getX() - planStart.getX()) * jumpGoalFacing.value >= GAP_MIN_PROGRESS * ConstVals.PPM &&
             landsOnBothFeet(localLanding)
     }
     private val stepGoal: (GameRectangle) -> Boolean = { landing ->
         GravityFrame.toLocal(direction, landing, localLanding)
         localLanding.getY() - planStart.getY() >= STEP_MIN_RISE * ConstVals.PPM &&
-            (localLanding.getX() - planStart.getX()) * facing.value > 0f && landsOnBothFeet(localLanding)
+            (localLanding.getX() - planStart.getX()) * jumpGoalFacing.value > 0f && landsOnBothFeet(localLanding)
     }
     private val platformGoal: (GameRectangle) -> Boolean = { landing ->
         GravityFrame.toLocal(direction, landing, localLanding)
@@ -306,6 +351,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             abs(centerX(localLanding) - centerX(localTarget)) <
             abs(centerX(planStart) - centerX(localTarget)) && landsOnBothFeet(localLanding)
     }
+    private val touchPlayerGoal: (GameRectangle) -> Boolean = { false }
     private val hopGoal: (GameRectangle) -> Boolean = { landing ->
         GravityFrame.toLocal(direction, landing, localLanding)
         landsOnBothFeet(localLanding)
@@ -345,6 +391,8 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             (state == MetState.STUNNED && stunShotTouchesMe()) || (state == MetState.SHELTERING && !runningToLee)
     private val desperate: Boolean
         get() = state == MetState.DESPERATE_RUN || state == MetState.DESPERATE_PAUSE
+    private val waitsBelowPlayer: Boolean
+        get() = withoutSuccessTimer.isFinished()
     private val hardMode: Boolean
         get() = services.gameState.getDifficultyMode() == DifficultyMode.HARD
 
@@ -365,7 +413,13 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             maxSpeedForward = VELOCITY_CLAMP_X,
             maxSpeedUp = VELOCITY_CLAMP_Y,
             maxFlightTime = MAX_JUMP_DURATION,
-            fixedStep = { services.settings.performance.fixedStep }
+            fixedStep = { services.settings.performance.fixedStep },
+            wallKick = WallKickDef(
+                speedAway = WALL_KICK_SPEED_AWAY,
+                speedUp = WALL_KICK_SPEED_UP,
+                clingDuration = WALL_CLING_DURATION,
+                clingFallSpeed = WALL_CLING_FALL_SPEED
+            )
         )
         stateMachine = buildStateMachine()
         pushComponent = PushComponent(body, objectMapOf(BLOW_AWAY_KIND pairTo STORM_PUSH_SCALE))
@@ -392,6 +446,11 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         )
 
         val sheltersFromStorm = spawnProps.getOrDefault(ConstKeys.SHELTER, false, Boolean::class)
+        val spawnsWithHelmet = spawnProps.getOrDefault(HELMET, true, Boolean::class)
+        if (!spawnsWithHelmet && runOnly) throw IllegalArgumentException(
+            "$TAG (id=$mapObjectId) has $HELMET=false and $RUN_ONLY=true. A run-only Met wears its helmet: " +
+                "remove one of the two."
+        )
         if (sheltersFromStorm && runOnly) throw IllegalArgumentException(
             "$TAG (id=$mapObjectId) has ${ConstKeys.SHELTER}=true and $RUN_ONLY=true. A run-only Met does not " +
                 "shelter: remove one of the two."
@@ -410,8 +469,8 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         frozen = false
 
         helmetHits = 0
-        wearingHelmet = true
-        helmetBroken = false
+        wearingHelmet = spawnsWithHelmet
+        helmetBroken = !spawnsWithHelmet
         fetching = false
         stunFull = false
         stunTime = 0f
@@ -419,6 +478,11 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         helmet = null
         stunShot = null
         leftGround = false
+        jumpGoal = null
+        watchedPlayer = null
+        playerOnWallTimer.reset()
+        playerBetweenWallsTimer.reset()
+        forgetLackOfSuccess()
         liftedByPush = false
         runSpeedLostToHeadwind = 0f
         blownCryCarriedVelocityX = 0f
@@ -427,7 +491,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         judgedShots.clear()
         jumpCheckTimer.resetDuration(JUMP_CHECK_DELAY)
         stateMachine.reset()
-        enterState(MetState.SHIELDING)
+        if (spawnsWithHelmet) enterState(MetState.SHIELDING) else requestState(MetState.DESPERATE_RUN)
     }
 
     override fun onDestroy() {
@@ -437,6 +501,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         shelterHazard = null
         frozen = false
         judgedShots.clear()
+        watchedPlayer = null
         helmet?.release()
         helmet = null
     }
@@ -546,24 +611,66 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
     private fun breakHelmet() {
         GameLogger.debug(TAG, "breakHelmet()")
-        MetHelmet.throwPieces(type == "Snow", body.getCenter(), services.random)
+        MetHelmet.throwPieces(
+            type = type,
+            position = body.getCenter(),
+            random = services.random
+        )
         wearingHelmet = false
         requestToPlaySound(SoundAsset.ENEMY_DAMAGE_SOUND, loop = false)
         requestState(MetState.DESPERATE_RUN)
     }
 
+    /** The world velocity of the shot: [BULLET_TRAJECTORY_X] along the facing and [BULLET_TRAJECTORY_Y] up. */
+    private fun shotTrajectory(): Vector2 = GravityFrame.velocityToWorld(
+        direction = direction,
+        localX = BULLET_TRAJECTORY_X * facing.value,
+        localY = BULLET_TRAJECTORY_Y,
+        out = GameObjectPools.fetch(Vector2::class)
+    ).scl(ConstVals.PPM.toFloat())
+
+    /**
+     * The shot flies straight, so it matters to the player (it can hit him, or it is a hazard near him that he must
+     * dodge) only when its line passes within [SHOT_MAX_GAP] of his body, measured along the up axis of the Met.
+     * Otherwise the player is too far above or below the line for the shot to change his choices.
+     */
+    private fun shotCanMatter(): Boolean {
+        val velocity = GravityFrame.velocityToLocal(
+            direction = direction,
+            world = shotTrajectory(),
+            out = GameObjectPools.fetch(Vector2::class)
+        )
+        GravityFrame.toLocal(
+            direction = direction,
+            world = body.getBounds(worldBounds),
+            out = localBody
+        )
+        val originX = centerX(localBody)
+        val originY = localBody.getY() + localBody.getHeight() / 2f
+        GravityFrame.toLocal(
+            direction = direction,
+            world = targetPlayer.body.getBounds(playerBounds),
+            out = localBody
+        )
+        val lineY = originY + velocity.y / velocity.x * (centerX(localBody) - originX)
+        val gap = maxOf(localBody.getY() - lineY, lineY - localBody.getMaxY(), 0f)
+        return gap <= SHOT_MAX_GAP * ConstVals.PPM
+    }
+
     private fun shoot() {
         GameLogger.debug(TAG, "shoot()")
 
-        val trajectory = (when (direction) {
-            Direction.UP -> GameObjectPools.fetch(Vector2::class).set(BULLET_TRAJECTORY_X * facing.value, BULLET_TRAJECTORY_Y)
-            Direction.DOWN -> GameObjectPools.fetch(Vector2::class).set(BULLET_TRAJECTORY_X * facing.value, -BULLET_TRAJECTORY_Y)
-            Direction.LEFT -> GameObjectPools.fetch(Vector2::class).set(BULLET_TRAJECTORY_Y, BULLET_TRAJECTORY_X * facing.value)
-            Direction.RIGHT -> GameObjectPools.fetch(Vector2::class).set(BULLET_TRAJECTORY_Y, -BULLET_TRAJECTORY_X * facing.value)
-        }).scl(ConstVals.PPM.toFloat())
+        val trajectory = shotTrajectory()
 
         val offset = 0.1f * ConstVals.PPM
-        val spawn = body.getCenter().add(offset * facing.value, if (direction == Direction.DOWN) offset else -offset)
+        val spawn = body.getCenter().add(
+            GravityFrame.velocityToWorld(
+                direction = direction,
+                localX = offset * facing.value,
+                localY = -offset,
+                out = GameObjectPools.fetch(Vector2::class)
+            )
+        )
 
         val spawnProps = props(
             ConstKeys.OWNER pairTo this, ConstKeys.TRAJECTORY pairTo trajectory, ConstKeys.POSITION pairTo spawn
@@ -622,9 +729,21 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             }
             MetState.JUMPING -> {
                 leftGround = false
+                facing = jumpPlan.facing
                 body.physics.velocity.set(jumpPlan.worldVelocity)
                 cancelPushOnJumpTrack()
                 stateTimer.resetDuration(MAX_JUMP_DURATION)
+            }
+            MetState.WALL_CLING -> {
+                facing = jumpPlan.facing
+                GravityFrame.velocityToWorld(
+                    direction = direction,
+                    localX = -facing.value * WALL_CLING_PRESS_SPEED * ConstVals.PPM,
+                    localY = -WALL_CLING_FALL_SPEED * ConstVals.PPM,
+                    out = body.physics.velocity
+                )
+                cancelPushOnJumpTrack()
+                stateTimer.resetDuration(WALL_CLING_DURATION)
             }
             MetState.STUNNED -> {
                 stopRunning()
@@ -662,11 +781,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             }
             MetState.DESPERATE_RUN -> {
                 facePlayer()
-                val ahead = groundAhead(
-                    speed = runSpeed * DESPERATE_SPEED_SCALAR,
-                    delta = frameDelta
-                )
-                blockedAhead = ahead != GroundAhead.FLOOR && ahead != GroundAhead.SAFE_DROP
+                blockedAhead = !canWalkOn(runSpeed * DESPERATE_SPEED_SCALAR)
                 stateTimer.resetDuration(DESPERATE_RUN_DURATION)
             }
             MetState.DESPERATE_PAUSE -> {
@@ -723,12 +838,15 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             if (frozen) {
                 if (wearingHelmet && state != MetState.SHIELDING && state != MetState.STUNNED)
                     requestState(MetState.SHIELDING)
+                else if (state == MetState.WALL_CLING) endJump()
                 if (body.isSensing(BodySense.FEET_ON_GROUND)) stopRunning()
                 return@add
             }
 
             updateRunSpeedLostToHeadwind(delta)
             if (blowAwayIfFullPush()) return@add
+            watchPlayerOnWall(delta)
+            watchLackOfSuccess(delta)
             if (hardMode) dodgeIncomingShots()
             if (shelterHazard != null) updateStormShelter(delta)
 
@@ -747,9 +865,57 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 MetState.DESPERATE_RUN -> updateDesperateRun(delta)
                 MetState.DESPERATE_PAUSE -> updateDesperatePause(delta)
                 MetState.SHELTERING -> updateSheltering(delta)
+                MetState.WALL_CLING -> updateWallCling(delta)
                 MetState.BLOWN_AWAY -> {}
             }
         }
+    }
+
+    /** The hold time adds up over the hops between walls: a player who kicks between walls counts too. */
+    private fun watchPlayerOnWall(delta: Float) {
+        val player = targetPlayer
+        if (player !== watchedPlayer) {
+            watchedPlayer = player
+            playerOnWallTimer.reset()
+        }
+        if (player.isBehaviorActive(BehaviorType.WALL_SLIDING)) {
+            playerOnWallTimer.update(delta)
+            playerBetweenWallsTimer.reset()
+            return
+        }
+        playerBetweenWallsTimer.update(delta)
+        val leftWall = playerBetweenWallsTimer.isFinished() || player.body.isSensing(BodySense.FEET_ON_GROUND) ||
+            player.isBehaviorActive(BehaviorType.CLIMBING)
+        if (leftWall) playerOnWallTimer.reset()
+    }
+
+    /**
+     * Success is a touch of the player, a jump at the player, or a new smallest distance to the player. Once the Met
+     * waits, the distance no longer counts: a player who slides down toward it must not make it run again.
+     */
+    private fun watchLackOfSuccess(delta: Float) {
+        val jumping = state == MetState.JUMPING || state == MetState.WALL_CLING
+        if (!playerOnWallTimer.isFinished() || !(desperate || jumping)) {
+            forgetLackOfSuccess()
+            return
+        }
+        if ((jumping && jumpGoal === touchPlayerGoal) || touchesPlayer()) {
+            withoutSuccessTimer.reset()
+            return
+        }
+        if (waitsBelowPlayer) return
+        val distance = body.getCenter().dst(targetPlayer.body.getCenter())
+        if (distance <= nearestDistanceToPlayer - SUCCESS_MIN_APPROACH * ConstVals.PPM) {
+            nearestDistanceToPlayer = distance
+            withoutSuccessTimer.reset()
+            return
+        }
+        withoutSuccessTimer.update(delta)
+    }
+
+    private fun forgetLackOfSuccess() {
+        withoutSuccessTimer.reset()
+        nearestDistanceToPlayer = Float.POSITIVE_INFINITY
     }
 
     private fun blowAwayIfFullPush(): Boolean {
@@ -881,13 +1047,13 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         }
 
         facePlayer()
-        if (stateTimer.isAtBeginning()) shoot()
+        if (stateTimer.isAtBeginning() && shotCanMatter()) shoot()
         stateTimer.update(delta)
         if (!stateTimer.isFinished()) return
 
         when {
             !runningAllowed -> requestState(MetState.SHIELDING)
-            tryJumpUpTo(targetPlayer.body.getBounds(playerBounds)) -> jumpUpToLedge(stepJump = false)
+            tryJumpUpToPlayer() -> jumpUpToLedge(stepJump = false)
             !runOrJumpAhead(runSpeed, delta, targetPlayer.body.getBounds(playerBounds)) -> requestState(MetState.SHIELDING)
             state == MetState.POP_UP -> requestState(MetState.RUNNING)
         }
@@ -902,7 +1068,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         jumpCheckTimer.update(delta)
         if (jumpCheckTimer.isFinished()) {
             jumpCheckTimer.resetDuration(JUMP_CHECK_DELAY)
-            if (tryJumpUpTo(targetPlayer.body.getBounds(playerBounds))) {
+            if (tryJumpUpToPlayer()) {
                 jumpUpToLedge(stepJump = false)
                 return
             }
@@ -934,17 +1100,22 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         requestState(if (planCrouchedJumpAgain()) MetState.JUMPING else MetState.RUNNING)
     }
 
-    private fun planCrouchedJumpAgain(): Boolean {
-        val target = targetPlayer.body.getBounds(playerBounds)
-        return if (crouchedForStepJump) planJump(STEP_JUMPS, stepGoal, target) else tryJumpUpTo(target)
-    }
+    private fun planCrouchedJumpAgain() =
+        if (crouchedForStepJump) planStepJump(targetPlayer.body.getBounds(playerBounds)) else tryJumpUpToPlayer()
 
     private fun updateJumping(delta: Float) {
         stateTimer.update(delta)
+        endClimbAtTouch()
         val onGround = body.isSensing(BodySense.FEET_ON_GROUND)
         if (!onGround) leftGround = true
-        if (!(leftGround && onGround && !rising()) && !stateTimer.isFinished()) return
+        if (!(leftGround && onGround && !rising()) && !stateTimer.isFinished()) {
+            if (leftGround && !onGround && planKickFromTouchedWall()) requestState(MetState.WALL_CLING)
+            return
+        }
+        endJump()
+    }
 
+    private fun endJump() {
         stopRunning()
         requestState(
             when {
@@ -956,14 +1127,78 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         )
     }
 
+    private fun endClimbAtTouch() {
+        if (jumpGoal === touchPlayerGoal && touchesPlayer()) jumpGoal = null
+    }
+
+    private fun touchesPlayer() =
+        targetPlayer.body.getBounds(playerBounds).overlaps(body.getBounds(worldBounds))
+
     /**
-     * Runs on entering JUMPING and in the body postProcess, where the push of the step is recorded: the push is a move
-     * in processContacts, after the move by speed, so the cancel speed undoes it on the next step (one step late). It
-     * keeps any other change to the speed, and the X clamp makes room for it in JUMPING. Only for UP and DOWN gravity:
-     * the push is along world x, so for LEFT and RIGHT gravity it acts along the fall, and the Met drifts as before.
+     * Plans again in each frame that slides down a wall face, not once per contact: the side fixture touches the wall
+     * before the planned arc does, and from that higher place the last kick can just miss a narrow ledge.
+     */
+    private fun planKickFromTouchedWall(): Boolean {
+        val goal = jumpGoal ?: return false
+        if (direction != jumpDirection) return false
+        val track = GameObjectPools.fetch(Vector2::class).set(body.physics.velocity)
+        track.x -= jumpPushCancelX
+        val local = GravityFrame.velocityToLocal(
+            direction = direction,
+            world = track,
+            out = GameObjectPools.fetch(Vector2::class)
+        )
+        val side = if (local.x > 0f) Facing.RIGHT else Facing.LEFT
+        if (local.x == 0f || local.y > 0f || !isTouchingWall(side)) return false
+        if (goal === touchPlayerGoal) {
+            if (!playerOnWallTimer.isFinished()) return false
+            aimAtPlayer()
+        }
+        return jumpPlanner.planKick(
+            side = side,
+            direction = direction,
+            localVelocityX = local.x,
+            localVelocityY = local.y,
+            minLandingY = jumpMinLandingY,
+            goal = goal,
+            out = jumpPlan,
+            touchTarget = if (goal === touchPlayerGoal) localPlayer else null
+        )
+    }
+
+    /** [side] is in the frame of [GravityFrame], which mirrors DOWN and RIGHT; the side fixtures only rotate. */
+    private fun isTouchingWall(side: Facing): Boolean {
+        val mirrored = direction == Direction.DOWN || direction == Direction.RIGHT
+        val leftFixture = (side == Facing.LEFT) != mirrored
+        return body.isSensing(
+            if (leftFixture) BodySense.SIDE_TOUCHING_BLOCK_LEFT else BodySense.SIDE_TOUCHING_BLOCK_RIGHT
+        )
+    }
+
+    private fun updateWallCling(delta: Float) {
+        endClimbAtTouch()
+        val holdsWall = direction == jumpDirection && !body.isSensing(BodySense.FEET_ON_GROUND) &&
+            jumpPlanner.canCling(
+                side = facing.opposite(),
+                direction = direction
+            )
+        if (!holdsWall) {
+            endJump()
+            return
+        }
+        stateTimer.update(delta)
+        if (stateTimer.isFinished()) requestState(MetState.JUMPING)
+    }
+
+    /**
+     * Runs on entering JUMPING or WALL_CLING and in the body postProcess, where the push of the step is recorded: the
+     * push is a move in processContacts, after the move by speed, so the cancel speed undoes it on the next step (one
+     * step late). It keeps any other change to the speed, and the X clamp makes room for it in both states. Only for UP
+     * and DOWN gravity: the push is along world x, so for LEFT and RIGHT gravity it acts along the fall, and the Met
+     * drifts as before.
      */
     private fun cancelPushOnJumpTrack() {
-        if (state != MetState.JUMPING || !direction.isVertical()) return
+        if ((state != MetState.JUMPING && state != MetState.WALL_CLING) || !direction.isVertical()) return
         val cancelX = -pushComponent.pushVelocityXOfAllKinds()
         body.physics.velocity.x += cancelX - jumpPushCancelX
         jumpPushCancelX = cancelX
@@ -1059,10 +1294,15 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         val planNow = jumpCheckTimer.isFinished()
         if (planNow) {
             jumpCheckTimer.resetDuration(JUMP_CHECK_DELAY_DESPERATE)
-            if (tryJumpUpTo(targetPlayer.body.getBounds(playerBounds))) {
+            if (tryJumpUpToPlayer(runSpeed * DESPERATE_SPEED_SCALAR)) {
                 jumpUpToLedge(stepJump = false)
                 return
             }
+        }
+
+        if (waitsBelowPlayer) {
+            runBelowPlayer(delta)
+            return
         }
 
         blockedAhead = !runOrJumpAhead(
@@ -1077,10 +1317,78 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
     private fun updateDesperatePause(delta: Float) {
         stopRunning()
+        if (waitsBelowPlayer) {
+            updateWaitBelowPlayer(delta)
+            return
+        }
         facePlayer()
         stateTimer.update(delta)
         if (stateTimer.isFinished()) requestState(MetState.DESPERATE_RUN)
     }
+
+    /** The stateTimer goes to its end, so that the Met runs at once when the wait ends. */
+    private fun updateWaitBelowPlayer(delta: Float) {
+        stateTimer.setToEnd()
+        val distance = sidewaysDistanceToPlayer()
+        if (distance > WAIT_ARRIVAL_TOLERANCE * ConstVals.PPM) faceTarget(playerBounds)
+        if (!body.isSensing(BodySense.FEET_ON_GROUND)) return
+
+        jumpCheckTimer.update(delta)
+        if (jumpCheckTimer.isFinished()) {
+            jumpCheckTimer.resetDuration(JUMP_CHECK_DELAY_DESPERATE)
+            if (tryJumpUpToPlayer(runSpeed * DESPERATE_SPEED_SCALAR)) {
+                jumpUpToLedge(stepJump = false)
+                return
+            }
+        }
+
+        val playerMovedAway = distance > WAIT_MIN_FOLLOW_DISTANCE * ConstVals.PPM &&
+            targetPlayer.isBehaviorActive(BehaviorType.WALL_SLIDING)
+        if (!playerMovedAway) return
+        val canFollow = hasFloorAhead(
+            speed = runSpeed * DESPERATE_SPEED_SCALAR,
+            delta = delta
+        )
+        if (canFollow) requestState(MetState.DESPERATE_RUN)
+    }
+
+    /** Stays on the present ground, also at a safe drop, so that the Met does not leave a ledge below the player. */
+    private fun runBelowPlayer(delta: Float) {
+        val distance = sidewaysDistanceToPlayer()
+        val step = maxOf(delta, services.settings.performance.fixedStep)
+        val speed = minOf(runSpeed * DESPERATE_SPEED_SCALAR, distance / (step * ConstVals.PPM))
+        faceTarget(playerBounds)
+        val hasFloorAhead = hasFloorAhead(
+            speed = speed,
+            delta = delta
+        )
+        if (distance <= WAIT_ARRIVAL_TOLERANCE * ConstVals.PPM || !hasFloorAhead) {
+            requestState(MetState.DESPERATE_PAUSE)
+            return
+        }
+        blockedAhead = false
+        setRunVelocity(maxOf(speed - runSpeedLostToHeadwind, 0f))
+    }
+
+    private fun sidewaysDistanceToPlayer(): Float {
+        GravityFrame.toLocal(
+            direction = direction,
+            world = targetPlayer.body.getBounds(playerBounds),
+            out = localTarget
+        )
+        GravityFrame.toLocal(
+            direction = direction,
+            world = body.getBounds(worldBounds),
+            out = planStart
+        )
+        return abs(centerX(localTarget) - centerX(planStart))
+    }
+
+    private fun hasFloorAhead(speed: Float, delta: Float) =
+        groundAhead(
+            speed = speed,
+            delta = delta
+        ) == GroundAhead.FLOOR
 
     private fun groundAhead(speed: Float, delta: Float): GroundAhead {
         val step = maxOf(delta, services.settings.performance.fixedStep)
@@ -1090,6 +1398,14 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             lead = speed * step * ConstVals.PPM,
             maxDrop = MAX_SAFE_DROP * ConstVals.PPM
         )
+    }
+
+    private fun canWalkOn(speed: Float): Boolean {
+        val ahead = groundAhead(
+            speed = speed,
+            delta = frameDelta
+        )
+        return ahead == GroundAhead.FLOOR || ahead == GroundAhead.SAFE_DROP
     }
 
     private fun runOrJumpAhead(speed: Float, delta: Float, target: GameRectangle, mayPlanJumps: Boolean = true): Boolean {
@@ -1102,11 +1418,11 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 setRunVelocity(maxOf(speed - runSpeedLostToHeadwind, 0f))
                 return true
             }
-            GroundAhead.PIT -> if (mayPlanJumps && isAhead(target) && planJump(GAP_JUMPS, gapGoal, target)) {
+            GroundAhead.PIT -> if (mayPlanJumps && isPastFront(target) && planGapJump(target)) {
                 requestState(MetState.JUMPING)
                 return true
             }
-            GroundAhead.WALL -> if (mayPlanJumps && planJump(STEP_JUMPS, stepGoal, target)) {
+            GroundAhead.WALL -> if (mayPlanJumps && planStepJump(target)) {
                 jumpUpToLedge(stepJump = true)
                 return true
             }
@@ -1116,7 +1432,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         return false
     }
 
-    private fun tryJumpUpTo(target: GameRectangle): Boolean {
+    private fun tryJumpUpTo(target: GameRectangle, speed: Float = runSpeed): Boolean {
         if (!body.isSensing(BodySense.FEET_ON_GROUND)) return false
         GravityFrame.toLocal(direction, target, localTarget)
         GravityFrame.toLocal(direction, body.getBounds(worldBounds), planStart)
@@ -1124,15 +1440,124 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         if (abs(centerX(localTarget) - centerX(planStart)) > PLAYER_ABOVE_MAX_DX * ConstVals.PPM) return false
         val previousFacing = facing
         facing = if (centerX(localTarget) > centerX(planStart)) Facing.RIGHT else Facing.LEFT
-        if (jumpPlanner.plan(facing, direction, PLATFORM_JUMPS, platformGoal, jumpPlan)) return true
+        val planned = planJump(
+            candidates = PLATFORM_JUMPS,
+            goal = platformGoal,
+            target = target,
+            minRise = PLATFORM_MIN_RISE,
+            mayKick = !canWalkOn(speed)
+        )
+        if (planned) return true
         facing = previousFacing
         return false
     }
 
-    private fun planJump(candidates: Array<Vector2>, goal: (GameRectangle) -> Boolean, target: GameRectangle): Boolean {
+    private fun tryJumpUpToPlayer(speed: Float = runSpeed): Boolean {
+        val target = targetPlayer.body.getBounds(playerBounds)
+        return tryJumpUpTo(
+            target = target,
+            speed = speed
+        ) || (playerOnWallTimer.isFinished() && tryJumpAtPlayer())
+    }
+
+    /** The Met does not look at its own fall after it touches the player: the owner wants it to risk its death. */
+    private fun tryJumpAtPlayer(): Boolean {
+        if (!body.isSensing(BodySense.FEET_ON_GROUND)) return false
+        aimAtPlayer()
+        GravityFrame.toLocal(
+            direction = direction,
+            world = body.getBounds(worldBounds),
+            out = planStart
+        )
+        if (localPlayer.getY() < planStart.getMaxY()) return false
+        val dx = centerX(localPlayer) - centerX(planStart)
+        if (abs(dx) > PLAYER_ABOVE_MAX_DX * ConstVals.PPM) return false
+        val towardPlayer = if (dx > 0f) Facing.RIGHT else Facing.LEFT
+        jumpGoal = touchPlayerGoal
+        jumpDirection = direction
+        val planned = jumpPlanner.planWithKicks(
+            facing = towardPlayer,
+            direction = direction,
+            candidates = TOUCH_JUMPS,
+            minLandingY = jumpMinLandingY,
+            goal = touchPlayerGoal,
+            out = jumpPlan,
+            touchTarget = localPlayer
+        )
+        if (planned) facing = towardPlayer
+        return planned
+    }
+
+    /** A Met whose top is below the player's feet cannot touch the player, so its lowest useful y is one body lower. */
+    private fun aimAtPlayer() {
+        GravityFrame.toLocal(
+            direction = direction,
+            world = targetPlayer.body.getBounds(playerBounds),
+            out = localPlayer
+        )
+        jumpMinLandingY = localPlayer.getY() - body.getHeight()
+    }
+
+    private fun planGapJump(target: GameRectangle) = planJump(
+        candidates = GAP_JUMPS,
+        goal = gapGoal,
+        target = target,
+        minRise = Float.NEGATIVE_INFINITY
+    )
+
+    private fun planStepJump(target: GameRectangle) = planJump(
+        candidates = STEP_JUMPS,
+        goal = stepGoal,
+        target = target,
+        minRise = STEP_MIN_RISE,
+        mayKick = isPastFront(target)
+    )
+
+    /**
+     * The [goal] reads [jumpGoalFacing], [planStart] and [localTarget] again at each wall contact of the jump, so
+     * nothing may write them while the Met is in JUMPING or WALL_CLING.
+     */
+    private fun planJump(
+        candidates: Array<Vector2>,
+        goal: (GameRectangle) -> Boolean,
+        target: GameRectangle,
+        minRise: Float,
+        mayKick: Boolean = true
+    ): Boolean {
         GravityFrame.toLocal(direction, target, localTarget)
         GravityFrame.toLocal(direction, body.getBounds(worldBounds), planStart)
-        return jumpPlanner.plan(facing, direction, candidates, goal, jumpPlan)
+        jumpGoal = goal
+        jumpGoalFacing = facing
+        jumpDirection = direction
+        jumpMinLandingY = planStart.getY() + minRise * ConstVals.PPM
+        if (!mayKick) {
+            return jumpPlanner.plan(
+                facing = facing,
+                direction = direction,
+                candidates = candidates,
+                goal = goal,
+                out = jumpPlan
+            )
+        }
+        return jumpPlanner.planWithKicks(
+            facing = facing,
+            direction = direction,
+            candidates = candidates,
+            minLandingY = jumpMinLandingY,
+            goal = goal,
+            out = jumpPlan
+        )
+    }
+
+    private fun planHop(): Boolean {
+        jumpGoal = null
+        return jumpPlanner.plan(
+            facing = facing,
+            direction = direction,
+            candidates = HOP_JUMPS,
+            goal = hopGoal,
+            out = jumpPlan
+        )
     }
 
     private fun dodgeIncomingShots() {
@@ -1167,7 +1592,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             requestState(MetState.SHIELDING)
             return
         }
-        if (planJump(HOP_JUMPS, hopGoal, targetPlayer.body.getBounds(playerBounds))) requestState(MetState.JUMPING)
+        if (planHop()) requestState(MetState.JUMPING)
     }
 
     private fun forgetDeadShots() {
@@ -1176,10 +1601,11 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         shotsToForget.clear()
     }
 
-    private fun isAhead(target: GameRectangle): Boolean {
+    /** A target beside the Met, or between it and a wall ahead, is not past its front: a jump on would only leave it. */
+    private fun isPastFront(target: GameRectangle): Boolean {
         GravityFrame.toLocal(direction, target, localTarget)
         GravityFrame.toLocal(direction, body.getBounds(worldBounds), planStart)
-        return (centerX(localTarget) - centerX(planStart)) * facing.value > 0f
+        return (centerX(localTarget) - centerX(planStart)) * facing.value > planStart.getWidth() / 2f
     }
 
     private fun faceTarget(target: GameRectangle) {
@@ -1228,7 +1654,9 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
     /**
      * The world finds contacts after the move and before the floor pushes the Met back up, so a speed into the floor
-     * lowers the shield dome under a standing player's shot. The speed stays at the run speed, which follows a slope.
+     * lowers the shield dome under a standing player's shot. On a slope the speed is the run speed, which follows it. On
+     * flat ground it is 0: a Met that sinks as far as it runs in a step is pushed out sideways at each block seam, as if
+     * at a wall, and never crosses it.
      * [releaseGroundHold] drops it on the first step off the ground, or a run off a ledge starts its fall at that speed.
      * The feet sense the floor before the body reaches it, so the hold also closes [gapAboveFeetBlocks] in one step.
      */
@@ -1240,11 +1668,12 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         )
         heldOnGround = local.y <= 0f
         if (!heldOnGround) return
+        val followSlopeSpeed = if (body.getFeetBlocks().any { it is GroundSlope }) abs(local.x) else 0f
         val closeGapSpeed = gapAboveFeetBlocks() / services.settings.performance.fixedStep
         GravityFrame.velocityToWorld(
             direction = direction,
             localX = local.x,
-            localY = -maxOf(abs(local.x), closeGapSpeed),
+            localY = -maxOf(followSlopeSpeed, closeGapSpeed),
             out = body.physics.velocity
         )
     }
@@ -1330,7 +1759,22 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         feetFixture.drawingColor = Color.GREEN
         debugShapes.add { feetFixture }
 
+        val leftFixture = addSideFixture(
+            body = body,
+            side = ConstKeys.LEFT
+        )
+        val rightFixture = addSideFixture(
+            body = body,
+            side = ConstKeys.RIGHT
+        )
+        debugShapes.add { if (leftFixture.isActive()) leftFixture else null }
+        debugShapes.add { if (rightFixture.isActive()) rightFixture else null }
+
         body.preProcess.put(ConstKeys.DEFAULT) {
+            val clinging = state == MetState.WALL_CLING
+            leftFixture.setActive(clinging || state == MetState.JUMPING)
+            rightFixture.setActive(clinging || state == MetState.JUMPING)
+
             val blownAway = state == MetState.BLOWN_AWAY
             val waitingForLiftOff = blownAway && !stateTimer.isFinished()
             val clampX = when {
@@ -1347,7 +1791,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
             val poweredRise = blownAway && liftedByPush && !frozen
             val gravity = when {
-                waitingForLiftOff || poweredRise -> 0f
+                waitingForLiftOff || poweredRise || clinging -> 0f
                 blownAway -> BLOWN_GRAVITY
                 body.isSensing(BodySense.FEET_ON_GROUND) -> GRAVITY_ON_GROUND
                 else -> GRAVITY_IN_AIR
@@ -1395,6 +1839,23 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         return component
     }
 
+    /** Active only in a jump: the fixture finds wall faces, and it must not carry the Met along with a moving block. */
+    private fun addSideFixture(body: Body, side: String): Fixture {
+        val fixture = Fixture(
+            body = body,
+            type = FixtureType.SIDE,
+            rawShape = GameRectangle().setSize(SIDE_WIDTH * ConstVals.PPM, SIDE_HEIGHT * ConstVals.PPM),
+            active = false
+        )
+        fixture.putProperty(ConstKeys.SIDE, side)
+        fixture.offsetFromBodyAttachment.x = (if (side == ConstKeys.LEFT) -1f else 1f) * body.getWidth() / 2f
+        fixture.setReceiver(Receivers.STICK_TO_BLOCK) { _, _ -> false }
+        fixture.setReceiver(Receivers.FILTER) { it.getType() == FixtureType.BLOCK }
+        fixture.drawingColor = Color.YELLOW
+        body.addFixture(fixture)
+        return fixture
+    }
+
     private fun airborneNoHelmetPoseOr(groundPose: MetPose) =
         if (body.isSensing(BodySense.FEET_ON_GROUND)) groundPose else MetPose.NO_HELMET_JUMP
 
@@ -1405,7 +1866,9 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         component.putPreProcess { _, _ ->
             sprite.hidden = damageBlink
 
-            val flipX = facing == Facing.LEFT
+            val facesLeft = facing == Facing.LEFT
+            // TODO: the sprite faces the wrong way for RIGHT gravity in the other states
+            val flipX = if (state == MetState.WALL_CLING && direction == Direction.RIGHT) !facesLeft else facesLeft
             val flipY = direction == Direction.DOWN
             sprite.setFlip(flipX, flipY)
 
@@ -1440,6 +1903,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                     MetState.RUNNING -> MetPose.RUN
                     MetState.JUMP_CROUCH -> MetPose.JUMP_CROUCH
                     MetState.JUMPING -> if (wearingHelmet) MetPose.JUMP else MetPose.NO_HELMET_JUMP
+                    MetState.WALL_CLING -> if (wearingHelmet) MetPose.WALL_CLING else MetPose.NO_HELMET_WALL_CLING
                     MetState.STUNNED -> MetPose.STUNNED
                     MetState.HELMET_LAND -> MetPose.HELMET_LAND
                     MetState.FETCH_HELMET -> airborneNoHelmetPoseOr(MetPose.WORRIED_RUN)
@@ -1457,7 +1921,9 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         }
         val animations = objectMapOf<String, IAnimation>("frozen" pairTo Animation(atlas!!.findRegion("Met/frozen"), loop = false))
         // TODO: the SnowMet frames are not NES palette colors (art.md); recolor them in a future art branch
-        arrayOf("" to "Met", "Snow" to "SnowMet").forEach { (prefix, folder) ->
+        MET_TYPE_FOLDERS.forEach { entry ->
+            val prefix = entry.key
+            val folder = entry.value
             animations.put("${prefix}Run", Animation(atlas!!.findRegion("$folder/Run"), 1, 2, 0.125f, loop = true))
             animations.put("${prefix}PopUp", Animation(atlas!!.findRegion("$folder/PopUp"), loop = false))
             animations.put("${prefix}LayDown", Animation(atlas!!.findRegion("$folder/LayDown"), loop = false))
@@ -1471,6 +1937,11 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             animations.put(
                 "${prefix}Jump",
                 Animation(atlas!!.findRegion("$folder/Jump"), 1, JUMP_FRAMES, JUMP_FRAME_DURATION, loop = true)
+            )
+            animations.put("${prefix}WallCling", Animation(atlas!!.findRegion("$folder/WallCling"), loop = false))
+            animations.put(
+                "${prefix}NoHelmetWallCling",
+                Animation(atlas!!.findRegion("$folder/NoHelmetWallCling"), loop = false)
             )
             animations.put("${prefix}Stunned", Animation(atlas!!.findRegion("$folder/Stunned"), 1, 4, 0.1f, loop = true))
             animations.put(

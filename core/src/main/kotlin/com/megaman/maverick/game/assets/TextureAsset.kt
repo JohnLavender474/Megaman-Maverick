@@ -98,7 +98,9 @@ enum class TextureAsset(src: String) : IAsset {
     SMB3_EFFECTS("SMB3_Effects.txt"),
     SMB3_BLOCKS("SMB3_Blocks.txt"),
     SMB3_ITEMS("SMB3_Items.txt"),
-    SMB3_SPECIALS("SMB3_Specials.txt");
+    SMB3_SPECIALS("SMB3_Specials.txt"),
+    CHRISTMAS_1("Christmas1.txt"),
+    BACKGROUNDS_15("Backgrounds15.txt");
 
     companion object {
         fun valuesAsIAssetArray(): Array<IAsset> {

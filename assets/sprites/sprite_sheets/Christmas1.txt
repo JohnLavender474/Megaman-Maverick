@@ -1,0 +1,236 @@
+Christmas1.png
+size: 966, 134
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+ChristmasPresent/gold
+  rotate: false
+  xy: 129, 1
+  size: 48, 24
+  orig: 48, 24
+  offset: 0, 0
+  index: -1
+ChristmasPresent/green
+  rotate: false
+  xy: 179, 1
+  size: 48, 24
+  orig: 48, 24
+  offset: 0, 0
+  index: -1
+ChristmasPresent/red
+  rotate: false
+  xy: 229, 1
+  size: 48, 24
+  orig: 48, 24
+  offset: 0, 0
+  index: -1
+ElfHammer
+  rotate: false
+  xy: 29, 1
+  size: 64, 16
+  orig: 64, 16
+  offset: 0, 0
+  index: -1
+JackInTheBox/bob
+  rotate: false
+  xy: 329, 35
+  size: 128, 48
+  orig: 128, 48
+  offset: 0, 0
+  index: -1
+JackInTheBox/closed
+  rotate: false
+  xy: 459, 35
+  size: 32, 48
+  orig: 32, 48
+  offset: 0, 0
+  index: -1
+JackInTheBox/open
+  rotate: false
+  xy: 493, 35
+  size: 96, 48
+  orig: 96, 48
+  offset: 0, 0
+  index: -1
+JackInTheBox/shake
+  rotate: false
+  xy: 591, 35
+  size: 64, 48
+  orig: 64, 48
+  offset: 0, 0
+  index: -1
+MechaReindeer/charge_nose
+  rotate: false
+  xy: 657, 35
+  size: 96, 48
+  orig: 96, 48
+  offset: 0, 0
+  index: -1
+MechaReindeer/fly
+  rotate: false
+  xy: 755, 35
+  size: 192, 48
+  orig: 192, 48
+  offset: 0, 0
+  index: -1
+MechaReindeer/rear
+  rotate: false
+  xy: 1, 85
+  size: 96, 48
+  orig: 96, 48
+  offset: 0, 0
+  index: -1
+MechaReindeer/run
+  rotate: false
+  xy: 99, 85
+  size: 192, 48
+  orig: 192, 48
+  offset: 0, 0
+  index: -1
+MechaSanta/defeated
+  rotate: false
+  xy: 293, 85
+  size: 96, 48
+  orig: 96, 48
+  offset: 0, 0
+  index: -1
+MechaSanta/hurt
+  rotate: false
+  xy: 391, 85
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: -1
+MechaSanta/laugh
+  rotate: false
+  xy: 441, 85
+  size: 96, 48
+  orig: 96, 48
+  offset: 0, 0
+  index: -1
+MechaSanta/sit
+  rotate: false
+  xy: 539, 85
+  size: 96, 48
+  orig: 96, 48
+  offset: 0, 0
+  index: -1
+MechaSanta/sled
+  rotate: false
+  xy: 279, 1
+  size: 128, 32
+  orig: 128, 32
+  offset: 0, 0
+  index: -1
+MechaSanta/sled_damaged
+  rotate: false
+  xy: 409, 1
+  size: 128, 32
+  orig: 128, 32
+  offset: 0, 0
+  index: -1
+MechaSanta/throw
+  rotate: false
+  xy: 637, 85
+  size: 144, 48
+  orig: 144, 48
+  offset: 0, 0
+  index: -1
+MechaSanta/whip
+  rotate: false
+  xy: 783, 85
+  size: 96, 48
+  orig: 96, 48
+  offset: 0, 0
+  index: -1
+ReindeerNoseShot
+  rotate: false
+  xy: 95, 1
+  size: 32, 16
+  orig: 32, 16
+  offset: 0, 0
+  index: -1
+ToyCork
+  rotate: false
+  xy: 1, 1
+  size: 8, 8
+  orig: 8, 8
+  offset: 0, 0
+  index: -1
+ToyPlane/bomb
+  rotate: false
+  xy: 11, 1
+  size: 16, 8
+  orig: 16, 8
+  offset: 0, 0
+  index: -1
+ToyPlane/drop
+  rotate: false
+  xy: 539, 1
+  size: 64, 32
+  orig: 64, 32
+  offset: 0, 0
+  index: -1
+ToyPlane/fly
+  rotate: false
+  xy: 605, 1
+  size: 64, 32
+  orig: 64, 32
+  offset: 0, 0
+  index: -1
+ToySoldier/aim
+  rotate: false
+  xy: 671, 1
+  size: 64, 32
+  orig: 64, 32
+  offset: 0, 0
+  index: -1
+ToySoldier/march
+  rotate: false
+  xy: 737, 1
+  size: 128, 32
+  orig: 128, 32
+  offset: 0, 0
+  index: -1
+ToySoldier/shoot
+  rotate: false
+  xy: 867, 1
+  size: 64, 32
+  orig: 64, 32
+  offset: 0, 0
+  index: -1
+ToySoldier/stand
+  rotate: false
+  xy: 933, 1
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+WorkshopElf/jump
+  rotate: false
+  xy: 1, 35
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+WorkshopElf/run
+  rotate: false
+  xy: 35, 35
+  size: 128, 32
+  orig: 128, 32
+  offset: 0, 0
+  index: -1
+WorkshopElf/stand
+  rotate: false
+  xy: 165, 35
+  size: 64, 32
+  orig: 64, 32
+  offset: 0, 0
+  index: -1
+WorkshopElf/throw
+  rotate: false
+  xy: 231, 35
+  size: 96, 32
+  orig: 96, 32
+  offset: 0, 0
+  index: -1

@@ -398,6 +398,14 @@ object MaverickLevels {
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
+    val FIX_TEST_BLOCK_SEAMS = LevelDefinition(
+        name = "FIX_TEST_BLOCK_SEAMS",
+        type = LevelType.TEST_LEVEL,
+        tmxMapSource = "FixTestBlockSeams.tmx",
+        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
+    )
+
     val SMB3_1 = LevelDefinition(
         name = "SMB3_1",
         type = LevelType.MARIO_LEVEL,
@@ -435,6 +443,15 @@ object MaverickLevels {
                 healthTanks = MegaHealthTank.entries.associateWith { ConstVals.MAX_HEALTH }
             )
         )
+    )
+
+    // TODO: the stage and the boss fight could use a bit more polish
+    val CHRISTMAS_STAGE = LevelDefinition(
+        name = "CHRISTMAS_STAGE",
+        type = LevelType.EXTRA_LEVEL,
+        tmxMapSource = "ChristmasStage_v1.tmx",
+        music = MusicAsset.CHRISTMAS_STAGE_MUSIC,
+        screenOnCompletion = { ScreenEnum.EXTRAS_SCREEN.name }
     )
 
     // TODO: Gauntlet 2 is retired: its waves need JetMet, and CeilingCrusher has a pooled scratch object fault; restore
@@ -520,9 +537,11 @@ object MaverickLevels {
         FIX_TEST_LAVA_DROP_CULL,
         FIX_TEST_GRAVITY_OFFSETS,
         FIX_TEST_GRAVITY_TURN,
+        FIX_TEST_BLOCK_SEAMS,
         SMB3_1,
         GAUNTLET_1,
-        X6_INTRO
+        X6_INTRO,
+        CHRISTMAS_STAGE
     )
 
     fun ofType(type: LevelType): Array<LevelDefinition> {

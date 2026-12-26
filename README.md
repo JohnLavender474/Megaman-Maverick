@@ -232,6 +232,8 @@ comprehensive listing of the credits for the artwork used in this game.
   - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Guts Tank - [Mister Mike](https://www.spriters-resource.com/nes/mm2/sheet/2317/)
 - Penpen Maker - [Mister Mike](https://www.spriters-resource.com/nes/mm3/sheet/77911/) (currently not used)
+- Mecha Santa (Santa, the sled, the reindeer, the nose shots and the presents)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Sphinx - [Mister Mike](https://www.spriters-resource.com/custom_edited/megamancustoms/sheet/108177/) (currently not used)
 
 #### Dr. Wily
@@ -325,6 +327,17 @@ comprehensive listing of the credits for the artwork used in this game.
 - Met and Snow Met: jump crouch and jump; Met blown away by the sandstorm (cry and tumble)
   - Original by Capcom, sourced from https://www.spriters-resource.com/
   - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Met and Snow Met: wall cling
+  - Original by Capcom, sourced from https://www.spriters-resource.com/
+  - Updated by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+- Santa Met (all frames, helmet and helmet pieces)
+  - Original: the Snow Met sprites above, by Capcom, sourced from https://www.spriters-resource.com/
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Candy-cane Sniper Joe
+  - Original by Mister Mike ([Sniper Joe Expanded](https://www.spriters-resource.com/custom_edited/megamancustoms/sheet/159822/))
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Toy Soldier, Jack-in-the-Box, Workshop Elf and Toy Plane, and their projectiles
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - All other enemy sprites made by Capcom and sourced from https://www.spriters-resource.com/
 
 #### Hazards and Effects
@@ -456,6 +469,8 @@ List of creators and the stages in which their artwork is used. Some stages cont
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by [SamuelX4](https://www.deviantart.com/samuelx4): the girders, the blue pillars and the palette of the
     Moon Man tileset
+- Christmas Stage (the `christmas_outdoor`, `christmas_lodge` and `christmas_factory` tilesets and all backgrounds)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 
 ### Music
 
@@ -494,6 +509,9 @@ List of creators and the stages in which their artwork is used. Some stages cont
   - Wily Stage 2 - [8-bit Robotics - Cybernetic Factory](https://oragus.itch.io/8-bit-robotics)
 - [MetallicWarrior]
   - Final Boss Fight - [Our Blood Boils (VRC6)](https://youtu.be/n0oa6aMa-dA)
+- Christmas Stage and Mecha Santa fight: own arrangements, made by a script by Claude Opus 5.6, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Christmas Stage - "Jingle Bells" (James Lord Pierpont, 1857) and "Deck the Halls" (traditional)
+  - Mecha Santa fight - "Carol of the Bells" (Mykola Leontovych, 1916)
 - Capcom
   - Logo Intro - [MM6 Capcom Logo](https://downloads.khinsider.com/game-soundtracks/album/megaman-6-original-soundtrack/01%2520Capcom%2520Logo.mp3)
 
@@ -515,6 +533,7 @@ List of creators and the stages in which their artwork is used. Some stages cont
 - `floating_can_knock_off.ogg`: synthesized NES-style by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - `mud_splash.ogg`: synthesized NES-style by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - `gator_chomp.ogg`, `gator_chomp_mud.ogg`, `gator_hop.ogg` and `gator_leap_mud.ogg`: synthesized NES-style by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- `jingle.ogg`, `ho_ho_ho.ogg` and `jack_box.ogg`: synthesized NES-style by Claude Opus 5.6, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 
 Sounds belong to Capcom (Megaman-ripped sound effects) and Nintendo (Mario-ripped sound effects)
 
