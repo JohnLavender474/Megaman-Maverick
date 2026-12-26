@@ -41,6 +41,18 @@ private fun anchorAt(station: Int, leftClaw: Boolean): Vector2 {
     )
 }
 
+/** Whether a charge from [station] is never dealt at a Mega Man on the platform on the side of the claw. */
+private fun chargeSparesPlatform(station: Int, leftClaw: Boolean): Boolean {
+    val hull = WilyCapsuleStations.position(station, GameRectangle(0f, 0f, 16f * T, 14f * T), Vector2()).scl(1f / T)
+    val rider = WilyCapsuleStations.platformSpace(
+        index = if (leftClaw) 0 else 1,
+        margin = 0f,
+        out = GameRectangle()
+    )
+    val places = listOf(rider.getX(), rider.getMaxX())
+    return places.all { hull.dst(it, rider.getCenter(Vector2()).y) < Phase2ConstVals.CHARGE_MIN_START_DISTANCE }
+}
+
 class WilyCapsuleTellsTest : DescribeSpec({
 
     val restPose = pose(WilyCapsuleCard.REST, leftClaw = true, attackerLeft = true)
@@ -252,7 +264,7 @@ class WilyCapsuleTellsTest : DescribeSpec({
             }
         }
 
-        it("swings the claws of a charge to their pose on a path that passes no platform, up over the hull if it must") {
+        it("swings the claws of a charge wide if that path is clear, else up over the hull, and passes only a platform too near for a charge") {
             for (station in 0 until WilyCapsuleStations.COUNT) for (leftClaw in listOf(true, false)) {
                 val anchor = anchorAt(station, leftClaw)
                 val inward = if (leftClaw) 1f else -1f
@@ -277,7 +289,7 @@ class WilyCapsuleTellsTest : DescribeSpec({
                     val wide = pose(WilyCapsuleCard.CHARGE, leftClaw = leftClaw, attackerLeft = true)
                     withClue("station $station left claw $leftClaw from $from to $to") {
                         (to == wide) shouldBe !crosses(wide)
-                        if (!crosses(from)) crosses(to) shouldBe false
+                        if (!crosses(from) && crosses(to)) chargeSparesPlatform(station, leftClaw) shouldBe true
                     }
                 }
             }

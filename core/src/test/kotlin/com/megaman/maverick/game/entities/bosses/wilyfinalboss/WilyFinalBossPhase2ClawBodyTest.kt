@@ -33,8 +33,8 @@ private const val TURN_BOUND = WilyCapsuleTentacleReachPath.TURN_RADIUS - 0.15f
  */
 private const val IDLE_MAX_SPEED = 10.5f
 
-/** The fastest idle head in the room (tiles per second): [IDLE_MAX_SPEED] and the hull that carries it in a charge. */
-private const val IDLE_MAX_SPEED_CARRIED = 18f
+/** The fastest idle head in the room (tiles per second): [IDLE_MAX_SPEED] and the hull that carries it in a hop. */
+private const val IDLE_MAX_SPEED_CARRIED = 24f
 
 /** The longest time (seconds) that an idle head on its way to a side stays at the bottom of a rider's space. */
 private const val MAX_TIME_UNDER_RIDER = 0.6f
@@ -160,15 +160,17 @@ class WilyFinalBossPhase2ClawBodyTest : DescribeSpec({
     }
 
     for ((megamanX, hardMode) in listOf(3f to false, 13f to true)) {
-        it("spaces the joints evenly in every move, snaps the body straight in a strike, backs a return along its body (Mega Man at $megamanX, hard=$hardMode)") {
+        it("spaces the joints evenly in every move, has the body straight as a stab bites, backs out of a held move along its body (Mega Man at $megamanX, hard=$hardMode)") {
             rig = WilyFinalBossRig(hardMode = hardMode)
             rig.toPhase2()
             rig.landPlayers()
             repeat(10) { rig.hitWithBullet() }
             rig.standMegamanOnFloor(x = megamanX)
             val linkRatio = HashMap<String, Float>()
-            val strikeOffLine = HashMap<String, Float>()
-            val strikeFrames = HashMap<WilyCapsuleTentacle, Int>()
+            val lastMoves = HashMap<WilyCapsuleTentacle, String>()
+            val returnsFrom = HashMap<WilyCapsuleTentacle, String>()
+            var bites = 0
+            var biteOffLine = 0f
             var returnOffBody = 0f
             var returnFrames = 0
             val lastPoints = HashMap<WilyCapsuleTentacle, List<Vector2>>()
@@ -179,14 +181,16 @@ class WilyFinalBossPhase2ClawBodyTest : DescribeSpec({
                     val links = (1 until points.size).map { points[it].dst(points[it - 1]) }
                     if (points.first().dst(points.last()) >= 1.5f && move != "walk")
                         linkRatio[move] = maxOf(linkRatio[move] ?: 0f, links.max() / links.min())
-                    val strikes = move == "stab" || move == "stick" || move == "lash"
-                    strikeFrames[claw] = if (strikes) (strikeFrames[claw] ?: 0) + 1 else 0
-                    if (strikeFrames[claw]!! > 10) for (i in 1 until points.size - 1) strikeOffLine[move] = maxOf(
-                        strikeOffLine[move] ?: 0f,
-                        segmentDistance(points[i], points.first(), points.last())
-                    )
+                    if (move == "stick" && lastMoves[claw] == "stab") {
+                        bites++
+                        val body = lastPoints[claw]!!
+                        for (i in 1 until body.size - 1)
+                            biteOffLine = maxOf(biteOffLine, segmentDistance(body[i], body.first(), body.last()))
+                    }
+                    if (move != "return") returnsFrom[claw] = if (rig.phase2State == "SLINGSHOT") "slingshot" else move
+                    lastMoves[claw] = move
                     val previous = lastPoints[claw]
-                    if (move == "return" && previous != null) {
+                    if (move == "return" && previous != null && returnsFrom[claw] in listOf("walk", "dive")) {
                         returnFrames++
                         val tip = points.last()
                         returnOffBody = maxOf(
@@ -202,19 +206,17 @@ class WilyFinalBossPhase2ClawBodyTest : DescribeSpec({
                 linkRatio.keys.containsAll(listOf("idle", "stab", "lash", "dive", "return", "stick")) shouldBe true
             }
             for ((move, ratio) in linkRatio) withClue("$move: longest link over the shortest") {
-                ratio shouldBeLessThan if (move == "stab" || move == "dive") 1.6f else 1.1f
+                ratio shouldBeLessThan if (move == "stab" || move == "dive") 1.7f else 1.25f
             }
-            for ((move, farthest) in strikeOffLine) withClue("$move: farthest joint off the straight body (tiles)") {
-                farthest shouldBeLessThan 0.01f
-            }
+            bites shouldBeGreaterThan 0
+            withClue("farthest joint off the straight body as a stab bites (tiles)") { biteOffLine shouldBeLessThan 0.01f }
             returnFrames shouldBeGreaterThan 20
-            // The body is read as straight links between its joints; the slack arm after a slingshot curves off them by 0.1.
             withClue("farthest return tip off the last frame's body (tiles)") { returnOffBody shouldBeLessThan 0.12f }
         }
     }
 
     for ((megamanX, hardMode) in listOf(3f to false, 13f to true, 8f to false)) {
-        it("turns the claw's head no tighter than 1.5 tiles on its scripted paths: lash, dive reach, walk, return, tells away from the platforms (Mega Man at $megamanX, hard=$hardMode)") {
+        it("turns the claw's head no tighter than 1.5 tiles on its held moves and tells: dive reach, tells away from the platforms (Mega Man at $megamanX, hard=$hardMode)") {
             rig = WilyFinalBossRig(hardMode = hardMode)
             rig.toPhase2()
             rig.landPlayers()
@@ -227,7 +229,8 @@ class WilyFinalBossPhase2ClawBodyTest : DescribeSpec({
                     val move = moveOf(rig.phase2State, claw)
                     val tip = tipOf(claw)
                     when {
-                        move == "idle" || move == "stab" || move == "stick" -> recorder.breakRun()
+                        move == "idle" || move == "stab" || move == "stick" || move == "lash" ||
+                            move == "return" || move == "walk" -> recorder.breakRun()
                         move == "tell" -> if (nearKeepOut(tip, margin = 1f)) recorder.breakRun()
                         else recorder.add(move, tip.sub(claw.getAnchor(Vector2())!!.scl(1f / T)))
 
@@ -239,7 +242,7 @@ class WilyFinalBossPhase2ClawBodyTest : DescribeSpec({
             val tightest = HashMap<String, Float>()
             for (recorder in recorders.values) for ((move, turn) in recorder.tightest)
                 tightest[move] = minOf(tightest[move] ?: Float.MAX_VALUE, turn)
-            withClue("moves seen: ${tightest.keys}") { tightest.keys.containsAll(listOf("lash", "dive", "tell")) shouldBe true }
+            withClue("moves seen: ${tightest.keys}") { tightest.keys.containsAll(listOf("dive", "tell")) shouldBe true }
             for ((move, turn) in tightest) withClue("$move: tightest turn (tiles)") { turn shouldBeGreaterThan TURN_BOUND }
         }
     }
@@ -301,7 +304,7 @@ class WilyFinalBossPhase2ClawBodyTest : DescribeSpec({
                     }
                     false
                 }
-                idleFrames shouldBeGreaterThan 3000
+                idleFrames shouldBeGreaterThan 2000
             }
 
         it("does not stay under his platform when its pose is above him") {

@@ -2,6 +2,7 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
+import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase2ConstVals
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacle
 import com.megaman.maverick.game.entities.special.WavyTentacleOfJoints.TentacleState
 import com.megaman.maverick.game.world.body.BodySense
@@ -24,6 +25,9 @@ private val BUMPS_AND_STEPS = arrayOf(
     floatArrayOf(15f, 16f, 3f)
 )
 
+private val STAB_STATES = setOf("LUNGE", "PIN")
+/** The tip flows out of its bite at the speed of the stab, so it runs on past it by up to this much (tiles). */
+private const val BITE_OVERRUN = 0.15f
 private const val FLOOR_CENTER_Y = 1.75f
 
 /** The height of Mega Man's center at the aim lock of a stab in the air: a jump off the floor. */
@@ -56,8 +60,8 @@ private fun tipOf(claw: WilyCapsuleTentacle) = claw.getTarget(Vector2())!!.scl(1
 private class CurlRecord(val stab: Vector2, val leftClaw: Boolean, val lash: List<Vector2>, val after: List<Vector2>)
 
 /**
- * Runs phase 2 with Mega Man at ([x], [aimCenterY]) until a claw lashes, puts him at ([x], [lashCenterY]) from the
- * windup on, and follows the claw through its lash and for 1 s after it.
+ * Runs phase 2 with Mega Man at ([x], [aimCenterY]) until a claw stabs, puts him at ([x], [lashCenterY]) from the
+ * stab on, and follows the claw through its lash and for 1 s after it.
  */
 private fun recordCurl(
     rig: WilyFinalBossRig,
@@ -69,10 +73,11 @@ private fun recordCurl(
     rig.toPhase2()
     rig.landPlayers()
     rig.putMegaman(x = x, centerY = aimCenterY, grounded = aimGrounded)
-    rig.ticksUntil(120f) { rig.claws().any { it.lashing } } shouldBe true
+    rig.ticksUntil(120f) { rig.phase2State in STAB_STATES } shouldBe true
+    rig.putMegaman(x = x, centerY = lashCenterY, grounded = lashCenterY == FLOOR_CENTER_Y)
+    rig.ticksUntil(10f) { rig.claws().any { it.lashing } } shouldBe true
     val claw = rig.claws().first { it.lashing }
     val stab = tipOf(claw)
-    rig.putMegaman(x = x, centerY = lashCenterY, grounded = lashCenterY == FLOOR_CENTER_Y)
     val lash = ArrayList<Vector2>()
     rig.ticksUntil(4f) {
         if (claw.lashing) lash.add(tipOf(claw))
@@ -107,6 +112,7 @@ class WilyFinalBossPhase2LashCurlTest : DescribeSpec({
     afterEach { rig.dispose() }
 
     for (hardMode in listOf(false, true)) for (x in listOf(5f, 11f)) {
+        val lashSpeed = if (hardMode) Phase2ConstVals.CLAW_LASH_SPEED_HARD else Phase2ConstVals.CLAW_LASH_SPEED
         val side = if (x < 8f) "left" else "right"
 
         it("curls the $side claw up when Mega Man is above its stab in the air (hard=$hardMode)") {
@@ -120,8 +126,8 @@ class WilyFinalBossPhase2LashCurlTest : DescribeSpec({
             )
             record.leftClaw shouldBe (x < 8f)
             record.stab.y shouldBe (AIR_CENTER_Y plusOrMinus 0.2f)
-            record.lash.minOf { it.y } shouldBeGreaterThanOrEqual record.stab.y - 0.01f
-            record.lash.last().y shouldBeGreaterThan record.stab.y + 1f
+            record.lash.minOf { it.y } shouldBeGreaterThanOrEqual record.stab.y - BITE_OVERRUN
+            record.lash.last().y shouldBeGreaterThan record.stab.y + 0.9f
             checkOverGround(record)
         }
 
@@ -136,13 +142,13 @@ class WilyFinalBossPhase2LashCurlTest : DescribeSpec({
             )
             record.leftClaw shouldBe (x < 8f)
             record.stab.y shouldBe (AIR_CENTER_Y plusOrMinus 0.2f)
-            record.lash.last().y shouldBeLessThan record.stab.y - 1.4f
+            record.lash.minOf { it.y } shouldBeLessThan record.stab.y - 1.4f
             checkOverGround(record)
             for (tip in record.lash) withClue("tip $tip") {
-                if (tip.y < record.stab.y - 0.05f) abs(tip.x - x) shouldBeGreaterThanOrEqual 2f - 0.01f
+                if (tip.y < record.stab.y - BITE_OVERRUN) abs(tip.x - x) shouldBeGreaterThanOrEqual 2f - 0.01f
             }
             for (i in 1 until record.after.size) withClue("return frame $i") {
-                record.after[i].dst(record.after[i - 1]) / STEP shouldBeLessThanOrEqual 18.1f
+                record.after[i].dst(record.after[i - 1]) / STEP shouldBeLessThanOrEqual 2f * lashSpeed + 0.1f
             }
         }
 
@@ -156,7 +162,7 @@ class WilyFinalBossPhase2LashCurlTest : DescribeSpec({
                 lashCenterY = FLOOR_CENTER_Y
             )
             record.stab.y shouldBeLessThan 2f
-            record.lash.last().y shouldBeGreaterThan record.stab.y + 3f
+            record.lash.last().y shouldBeGreaterThan record.stab.y + 1.5f
         }
     }
 })

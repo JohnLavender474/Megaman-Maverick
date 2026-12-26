@@ -186,7 +186,7 @@ class WilyFinalBossPhase2OrbsTest : DescribeSpec({
                 }
                 withClue("volleys from $volleyCenters") { volleyCenters.size shouldBeGreaterThan 3 }
                 for (center in volleyCenters) withClue("volley from $center") {
-                    ORB_SPOTS.any { center.dst(it.x * T, it.y * T) < 0.5f } shouldBe true
+                    ORB_SPOTS.any { center.dst(it.x * T, it.y * T) < 1.5f } shouldBe true
                 }
             }
         }

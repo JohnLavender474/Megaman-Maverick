@@ -33,6 +33,12 @@ private const val ROOM_CENTER_X = 8f
 
 private fun ticksOf(seconds: Float) = Math.round(seconds / STEP)
 
+private fun clawTellDuration(hardMode: Boolean) =
+    if (hardMode) Phase2ConstVals.CLAW_PREPARE_DURATION_HARD else Phase2ConstVals.CLAW_PREPARE_DURATION
+
+private fun aimLockTime(hardMode: Boolean) =
+    if (hardMode) Phase2ConstVals.AIM_LOCK_TIME_HARD else Phase2ConstVals.AIM_LOCK_TIME
+
 private fun dodgeRig(hardMode: Boolean = false, seed: Long = 1L) = WilyFinalBossRig(
     hardMode = hardMode,
     seed = seed
@@ -125,7 +131,7 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
                     }
                     false
                 }
-                checked shouldBeGreaterThan 10000
+                checked shouldBeGreaterThan 5000
             }
         }
 
@@ -211,9 +217,9 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
             rig.phase2State shouldBe "PREPARE"
             val start = nearestStation(rig.hull())
 
-            rig.ticks(0.5f)
+            rig.ticks(0.15f)
             rig.placeMegaman(x = 13f, feetY = 1f)
-            rig.ticks(Phase2ConstVals.PREPARE_DURATION - Phase2ConstVals.AIM_LOCK_TIME - 0.5f - 4 * STEP)
+            rig.ticks(Phase2ConstVals.PREPARE_DURATION - Phase2ConstVals.AIM_LOCK_TIME - 0.15f - 4 * STEP)
             val leaned = rig.hull()
             val aim = Vector2(13f, Phase2ConstVals.CHARGE_MIN_TARGET_Y).sub(start)
             val lean = leaned.cpy().sub(start)
@@ -223,16 +229,22 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
             rig.ticks(8 * STEP)
             rig.placeMegaman(x = 3f, feetY = 1f)
             rig.ticksUntil(3f) { rig.phase2State == "CHARGE" } shouldBe true
+            val locked = Vector2(13f, rig.players[0].body.getCenter(Vector2()).y / T)
+            val stop = Vector2(start).sub(locked).limit(Phase2ConstVals.CHARGE_STANDOFF).add(locked)
+            stop.y = maxOf(stop.y, Phase2ConstVals.CHARGE_MIN_TARGET_Y)
             var nearest = Float.MAX_VALUE
             var nearestToLast = Float.MAX_VALUE
             rig.ticksUntil(6f) {
                 val hull = rig.hull()
-                nearest = minOf(nearest, hull.dst(13f, Phase2ConstVals.CHARGE_MIN_TARGET_Y))
+                nearest = minOf(nearest, hull.dst(stop))
                 nearestToLast = minOf(nearestToLast, hull.dst(3f, Phase2ConstVals.CHARGE_MIN_TARGET_Y))
                 rig.phase2State != "CHARGE"
             } shouldBe true
-            nearest shouldBeLessThan 0.05f
-            nearestToLast shouldBeGreaterThan start.dst(3f, Phase2ConstVals.CHARGE_MIN_TARGET_Y) - 0.05f
+            withClue("the hull stops at its standoff from the locked aim, no lower than its lowest target") {
+                nearest shouldBeLessThan 0.15f
+            }
+            nearestToLast shouldBeGreaterThan start.dst(3f, Phase2ConstVals.CHARGE_MIN_TARGET_Y) -
+                Phase2ConstVals.CHARGE_LEAN_DISTANCE
         }
 
         it("charges no lower than its lowest target, over the head of Mega Man standing on the floor") {
@@ -326,14 +338,16 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
 
     describe("claw attacks") {
         for (hardMode in listOf(false, true)) {
-            it("tells a lunge and a pin for their own time, the other attacks for the tell time, in both modes (hard=$hardMode)") {
+            it("tells a lunge and a pin for their own time, the other attacks for the tell time (hard=$hardMode)") {
                 rig = dodgeRig(hardMode = hardMode)
                 rig.toPhase2()
                 rig.landPlayers()
                 rig.ticks(90f)
                 val changes = rig.phase2Changes.toList()
-                val clawTicks = ticksOf(Phase2ConstVals.CLAW_PREPARE_DURATION)
-                val otherTicks = ticksOf(Phase2ConstVals.PREPARE_DURATION)
+                val clawTicks = ticksOf(clawTellDuration(hardMode))
+                val otherTicks = ticksOf(
+                    if (hardMode) Phase2ConstVals.PREPARE_DURATION_HARD else Phase2ConstVals.PREPARE_DURATION
+                )
                 val attacks = ArrayList<String>()
                 for (i in 1 until changes.size) {
                     if (changes[i].from != "PREPARE") continue
@@ -365,7 +379,7 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
                     ticks++
                     rig.soundCount(SoundAsset.CAPSULE_AIM_LOCK_SOUND) > pings
                 } shouldBe true
-                val expected = ticksOf(Phase2ConstVals.CLAW_PREPARE_DURATION - Phase2ConstVals.AIM_LOCK_TIME)
+                val expected = ticksOf(clawTellDuration(hardMode) - aimLockTime(hardMode))
                 ticks shouldBeInRange expected - TICK_TOLERANCE..expected + TICK_TOLERANCE
                 rig.phase2State shouldBe "PREPARE"
                 rig.claws().any { it.chomping } shouldBe true

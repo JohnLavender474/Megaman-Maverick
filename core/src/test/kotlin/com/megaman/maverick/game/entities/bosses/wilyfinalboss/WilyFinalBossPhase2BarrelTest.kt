@@ -1,11 +1,11 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.math.Vector2
-import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.EntityExistenceState
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.contracts.IProjectileEntity
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleBarrel
+import com.megaman.maverick.game.entities.projectiles.Axe
 import com.megaman.maverick.game.entities.projectiles.ChargedShot
 import com.megaman.maverick.game.entities.projectiles.MoonScythe
 import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb
@@ -40,6 +40,10 @@ private object BreakReaction {
     const val DURATION = WilyFinalBoss.Phase2ConstVals.BREAK_REACTION_DURATION
     const val SCARED = WilyFinalBoss.Phase2ConstVals.BREAK_REACTION_SCARED_DURATION
 }
+
+/** The health that a hit takes off a barrel: a full charged shot, an axe and a moon scythe are heavy. */
+private const val SHOT_COST = 5
+private const val HEAVY_SHOT_COST = 6
 
 class WilyFinalBossPhase2BarrelTest : DescribeSpec({
 
@@ -92,7 +96,7 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
     fun bossCenter() = rig.boss.body.getCenter(Vector2())
 
     describe("a phase 2 side barrel") {
-        it("bounces a buster shot back, takes 1 health from it, and costs the boss none") {
+        it("bounces a buster shot back, loses 5 health, and costs the boss none") {
             startPhase2()
             val barrel = barrel(right = false)
             val bossHealth = rig.boss.getCurrentHealth()
@@ -105,7 +109,7 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
                 bullet.existenceState shouldBe EntityExistenceState.LIVE
                 bullet.body.physics.velocity.x shouldBeLessThan 0f
             }
-            barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH - 1
+            barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH - SHOT_COST
             rig.boss.getCurrentHealth() shouldBe bossHealth
         }
 
@@ -116,23 +120,30 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
             shields.size shouldBeGreaterThan 1
             val bullet = rig.bulletAt(LEFT_BARREL_POINT)
             shields.forEach { it.receiver(Receivers.HIT_BY_PROJECTILE)!!.invoke(bullet) }
-            barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH - 1
+            barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH - SHOT_COST
             rig.ticks(WilyCapsuleBarrel.HIT_PAUSE_DURATION - 0.1f)
             hit(barrel, bullet)
-            barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH - 1
+            barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH - SHOT_COST
             rig.ticks(0.2f)
             hit(barrel, bullet)
-            barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH - 2
+            barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH - 2 * SHOT_COST
         }
 
-        it("loses 2 health to a full charged shot, and 1 to a half charged shot or a special weapon") {
+        it("loses 6 health to a full charged shot, an axe and a moon scythe, and 5 to a half charged shot") {
             startPhase2()
             val barrel = barrel(right = false)
             val player = rig.players[0]
             val full = mockk<ChargedShot> { every { owner } returns player; every { fullyCharged } returns true }
             val half = mockk<ChargedShot> { every { owner } returns player; every { fullyCharged } returns false }
+            val axe = mockk<Axe> { every { owner } returns player }
             val scythe = mockk<MoonScythe> { every { owner } returns player }
-            for ((shot, cost) in listOf(full to 2, half to 1, scythe to 1)) {
+            val costs = listOf(
+                full to HEAVY_SHOT_COST,
+                half to SHOT_COST,
+                axe to HEAVY_SHOT_COST,
+                scythe to HEAVY_SHOT_COST
+            )
+            for ((shot, cost) in costs) {
                 val before = barrel.health
                 barrel.endHitPause()
                 hit(barrel, shot)
@@ -141,7 +152,7 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
         }
 
         for (hardMode in listOf(false, true)) {
-            val shots = WilyCapsuleBarrel.MAX_HEALTH
+            val shots = WilyCapsuleBarrel.MAX_HEALTH / SHOT_COST
             it("breaks on the ${shots}th buster shot and costs the boss no health (hard=$hardMode)") {
                 startPhase2(hardMode = hardMode)
                 val barrel = barrel(right = true)
@@ -272,12 +283,13 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
             orbs.single().body.getCenter(Vector2()).x shouldBeGreaterThan rig.boss.body.getCenter(Vector2()).x
         }
 
-        it("fires no volley when both barrels are broken") {
+        it("fires no volley while both barrels are broken") {
             startPhase2()
             breakBarrel(barrel(right = false))
             breakBarrel(barrel(right = true))
             val logged = rig.spawnLog.size
-            rig.ticks(60f)
+            rig.ticks(WilyCapsuleBarrel.BROKEN_DURATION - 1f)
+            rig.barrels().all { it.broken } shouldBe true
             (logged until rig.spawnLog.size).map { rig.spawnLog[it] }.filterIsInstance<WilyCapsuleOrb>().shouldBeEmpty()
         }
 
@@ -298,29 +310,39 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
             }
         }
 
-        it("carries into phase 3 as it was: the broken one stays broken, takes no hit, and hurts only once docked") {
+        for (hardMode in listOf(false, true)) {
+            val duration = if (hardMode) WilyCapsuleBarrel.BROKEN_DURATION_HARD else WilyCapsuleBarrel.BROKEN_DURATION
+            it("comes back whole after it was broken for ${duration.toInt()} s, not while a player is in its place (hard=$hardMode)") {
+                startPhase2(hardMode = hardMode)
+                val barrel = barrel(right = false)
+                breakBarrel(barrel)
+                rig.ticks(duration)
+                barrel.broken shouldBe true
+                rig.ticksUntil(30f) {
+                    rig.players[0].body.setCenter(barrel.body.getCenter(Vector2()))
+                    !barrel.broken
+                } shouldBe false
+                rig.players[0].body.setCenter(1.5f * T, 1.75f * T)
+                rig.ticksUntil(30f) { !barrel.broken } shouldBe true
+                barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH
+                fixturesOf(barrel, FixtureType.SHIELD).shouldNotBeEmpty()
+            }
+        }
+
+        it("takes hits in the stand-up of phase 3, and keeps only those: the damage of phase 2 is mended") {
             startPhase2()
             breakBarrel(barrel(right = false))
+            shoot(barrel(right = true))
             rig.killPhase()
             rig.tick()
             withClue("the capsule shows phase 3 art") { rig.animKey!!.startsWith("phase_3/") shouldBe true }
-            val barrels = rig.barrels()
-            barrels shouldHaveSize 2
-            barrel(right = false).broken shouldBe true
-            barrel(right = true).broken shouldBe false
             rig.ticks(1f)
-            for (barrel in barrels) withClue("stand-up, right=${barrel.right}") {
-                fixturesOf(barrel, FixtureType.SHIELD).shouldBeEmpty()
-                fixturesOf(barrel, FixtureType.DAMAGER).shouldBeEmpty()
-            }
+            barrel(right = false).broken shouldBe true
+            shoot(barrel(right = true))
+            barrel(right = true).health shouldBe WilyCapsuleBarrel.MAX_HEALTH - 2 * SHOT_COST
             check(rig.untilPhaseStarts(maxSeconds = 40f)) { "phase 3 did not start" }
-            for (barrel in barrels) withClue("docked, right=${barrel.right}") {
-                fixturesOf(barrel, FixtureType.SHIELD).shouldBeEmpty()
-                fixturesOf(barrel, FixtureType.DAMAGER).size shouldBe if (barrel.broken) 3 else 7
-                val sprites = barrel.getComponent(SpritesComponent::class)!!
-                sprites.preProcess(0f)
-                withClue("drawn") { sprites.sprites[WilyCapsuleBarrel.TAG]!!.hidden shouldBe false }
-            }
+            barrel(right = false).health shouldBe WilyCapsuleBarrel.MAX_HEALTH
+            barrel(right = true).health shouldBe WilyCapsuleBarrel.MAX_HEALTH - SHOT_COST
         }
     }
 })

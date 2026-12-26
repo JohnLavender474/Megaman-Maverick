@@ -15,6 +15,7 @@ import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb.WilyCapsule
 import com.megaman.maverick.game.world.body.FixtureType
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 
 private const val PX = ConstVals.PPM.toFloat()
@@ -37,7 +38,10 @@ class WilyCapsuleOrbHealthTest : DescribeSpec({
         return liveOrbs()
     }
 
-    fun <T : AbstractProjectile> owned(projectile: T) = projectile.also { it.owner = rig.players[0] }
+    fun <T : AbstractProjectile> owned(projectile: T) = projectile.also {
+        it.init()
+        it.owner = rig.players[0]
+    }
 
     fun bullet() = rig.spawnBullet(Vector2(), Vector2())
 
@@ -48,7 +52,10 @@ class WilyCapsuleOrbHealthTest : DescribeSpec({
         field.setBoolean(it, full)
     }
 
-    fun gem() = PreciousGem(rig.services).also { it.owner = rig.players[0] }
+    fun gem() = PreciousGem(rig.services).also {
+        it.init()
+        it.owner = rig.players[0]
+    }
 
     /** One hit as the damage rule makes it: only when the orb can be damaged by [damager]. */
     fun hit(orb: WilyCapsuleOrb, damager: IDamagerEntity): Boolean {
@@ -74,7 +81,7 @@ class WilyCapsuleOrbHealthTest : DescribeSpec({
             "moon scythe" to { r -> { owned(MoonScythe(r.services)) } },
             "precious gem" to { _ -> { gem() } },
             "axe" to { r -> { owned(Axe(r.services)) } }
-        ).zip(listOf(2, 3, 6, 2, 1, 1)).forEach { (shot, expected) ->
+        ).zip(listOf(1, 2, 3, 1, 1, 1)).forEach { (shot, expected) ->
             it("is destroyed by $expected ${shot.first} hits") {
                 val orb = volley().first()
                 hitsToDestroy(orb, shot.second(rig)) shouldBe expected
@@ -90,21 +97,21 @@ class WilyCapsuleOrbHealthTest : DescribeSpec({
             withClue("pausing") { hit(orb, bullet()) shouldBe true }
             rig.ticksUntil(10f) { orb.orbState == WilyCapsuleOrbState.FLYING } shouldBe true
             withClue("flying") { hit(orb, bullet()) shouldBe true }
-            orb.health shouldBe WilyCapsuleOrb.MAX_HEALTH - 15
-            orb.pop()
+            orb.orbState shouldBe WilyCapsuleOrbState.EXPLODING
             withClue("exploding") { hit(orb, chargedShot(full = true)) shouldBe false }
         }
 
         it("counts a piercing shot once while it touches, and a new one again") {
             val orb = volley().first()
-            val scythe = owned(MoonScythe(rig.services))
-            scythe.existenceState = EntityExistenceState.LIVE
-            hit(orb, scythe) shouldBe true
+            val shot = chargedShot(full = false)
+            shot.existenceState = EntityExistenceState.LIVE
+            hit(orb, shot) shouldBe true
+            val health = orb.health
             rig.tick()
-            hit(orb, scythe) shouldBe false
-            orb.health shouldBe WilyCapsuleOrb.MAX_HEALTH - 15
-            hit(orb, owned(MoonScythe(rig.services))) shouldBe true
-            orb.orbState shouldBe WilyCapsuleOrbState.EXPLODING
+            hit(orb, shot) shouldBe false
+            orb.health shouldBe health
+            hit(orb, chargedShot(full = false)) shouldBe true
+            orb.health shouldBeLessThan health
         }
 
         it("is not hurt by a shot that is not a player's") {

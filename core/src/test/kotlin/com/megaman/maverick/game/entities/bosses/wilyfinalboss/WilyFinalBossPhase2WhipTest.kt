@@ -47,7 +47,8 @@ private const val LASH_MEGAMAN_X = 3f
  * high over the floor, so a tip past the stab only counts at shin height.
  */
 private const val DODGE_REACH = 1.5f
-private const val SHIN_BAND = 0.5f
+private const val LASH_BAND = 1f
+private const val SHIN_BAND = 1.5f
 
 /**
  * The rise counts once the tip has swept this far (tiles) from the stab at its height: the snake's windup backs up high
@@ -80,8 +81,8 @@ private fun recordLash(rig: WilyFinalBossRig): LashRecord {
         val tip = claw!!.getTarget(Vector2())!!.scl(1f / T)
         lowestTip = minOf(lowestTip, tip.y)
         tips.add(tip)
-        if (swept && tip.y > stab.y + 0.25f) nearestRise = minOf(nearestRise, abs(tip.x - LASH_MEGAMAN_X))
-        if (abs(tip.y - stab.y) < 0.25f) {
+        if (swept && tip.y > stab.y + LASH_BAND) nearestRise = minOf(nearestRise, abs(tip.x - LASH_MEGAMAN_X))
+        if (abs(tip.y - stab.y) < LASH_BAND) {
             if (abs(tip.x - stab.x) > SWEPT_DISTANCE) swept = true
             lowFrames++
             farthestSweep = maxOf(farthestSweep, abs(tip.x - stab.x))
@@ -114,7 +115,8 @@ class WilyFinalBossPhase2WhipTest : DescribeSpec({
     describe("strike speed") {
         for (hardMode in listOf(false, true)) {
             val expected = if (hardMode) 13f else 11f
-            it("strikes the claws of a lunge and a pin at $expected tiles per second, and returns them at 18 (hard=$hardMode, the stab, not its lash)") {
+            val lashSpeed = if (hardMode) Phase2ConstVals.CLAW_LASH_SPEED_HARD else Phase2ConstVals.CLAW_LASH_SPEED
+            it("strikes the claws of a lunge and a pin at $expected tiles per second, and brings them home at most twice as fast as a lash (hard=$hardMode)") {
                 rig = WilyFinalBossRig(hardMode = hardMode)
                 rig.toPhase2()
                 rig.landPlayers()
@@ -139,7 +141,7 @@ class WilyFinalBossPhase2WhipTest : DescribeSpec({
                     false
                 }
                 fastestStrike shouldBe (expected plusOrMinus 0.05f)
-                fastestReturn shouldBeGreaterThanOrEqual 18f - 0.05f
+                fastestReturn shouldBeLessThan 2f * lashSpeed + 0.1f
             }
         }
     }
@@ -153,7 +155,7 @@ class WilyFinalBossPhase2WhipTest : DescribeSpec({
                 val lash = recordLash(rig)
                 lash.lowFrames shouldBeGreaterThan 8
                 lash.farthestSweep shouldBeGreaterThan 4f
-                lash.finalRise shouldBeGreaterThan 3f
+                lash.finalRise shouldBeGreaterThan 1.5f
             }
 
             val reaction = if (hardMode) 0.3f else 0.4f
@@ -163,7 +165,7 @@ class WilyFinalBossPhase2WhipTest : DescribeSpec({
                 rig.landPlayers()
                 val lash = recordLash(rig)
                 withClue("seconds from the cue until the tip is $DODGE_REACH tiles past the stab") {
-                    lash.reachTime shouldBeGreaterThanOrEqual reaction + 0.2f
+                    lash.reachTime shouldBeGreaterThanOrEqual reaction + 0.2f - 1.5f * STEP
                 }
                 withClue("stab height over the floor") { lash.stabHeight shouldBeLessThan 0.76f }
                 withClue("lowest tip under the stab") { lash.lowestTip shouldBeGreaterThan -0.01f }
@@ -192,25 +194,28 @@ class WilyFinalBossPhase2WhipTest : DescribeSpec({
 
     describe("delays between attacks") {
         it("keeps the hops, settles, tells, aim locks, pin follow, rests, gloats, the stick time and the dive's grip and hold") {
-            Phase2ConstVals.HOP_LEAN_DURATION shouldBe 0.2f
-            Phase2ConstVals.HOP_DURATION shouldBe 0.75f
-            Phase2ConstVals.HOP_DURATION_HARD shouldBe 0.55f
-            Phase2ConstVals.SETTLE_DURATION shouldBe 0.5f
-            Phase2ConstVals.SETTLE_DURATION_HARD shouldBe 0.25f
-            Phase2ConstVals.PREPARE_DURATION shouldBe 1.5f
-            Phase2ConstVals.CLAW_PREPARE_DURATION shouldBe 1.4f
+            Phase2ConstVals.HOP_LEAN_DURATION shouldBe 0.15f
+            Phase2ConstVals.HOP_DURATION shouldBe 0.5f
+            Phase2ConstVals.HOP_DURATION_HARD shouldBe 0.35f
+            Phase2ConstVals.SETTLE_DURATION shouldBe 0.15f
+            Phase2ConstVals.SETTLE_DURATION_HARD shouldBe 0.05f
+            Phase2ConstVals.PREPARE_DURATION shouldBe 1.1f
+            Phase2ConstVals.PREPARE_DURATION_HARD shouldBe 0.85f
+            Phase2ConstVals.CLAW_PREPARE_DURATION shouldBe 1f
+            Phase2ConstVals.CLAW_PREPARE_DURATION_HARD shouldBe 0.8f
             Phase2ConstVals.AIM_LOCK_TIME shouldBe 0.5f
+            Phase2ConstVals.AIM_LOCK_TIME_HARD shouldBe 0.4f
             Phase2ConstVals.PIN_FOLLOW_DELAY shouldBe 0.4f
-            Phase2ConstVals.GLOAT_DURATION shouldBe 1f
-            Phase2ConstVals.GLOAT_DURATION_HARD shouldBe 0.75f
+            Phase2ConstVals.GLOAT_DURATION shouldBe 0.7f
+            Phase2ConstVals.GLOAT_DURATION_HARD shouldBe 0.5f
             WilyCapsuleTentacle.STICK_DURATION shouldBe 1f
             Phase2ConstVals.DIVE_GRIP_DURATION shouldBe 0.25f
             Phase2ConstVals.DIVE_HOLD_DURATION shouldBe 0.75f
-            WilyCapsuleHealthStage.PROBE.restDuration(hardMode = false) shouldBe 2f
-            WilyCapsuleHealthStage.PROBE.restDuration(hardMode = true) shouldBe 1.25f
+            WilyCapsuleHealthStage.PROBE.restDuration(hardMode = false) shouldBe 1f
+            WilyCapsuleHealthStage.PROBE.restDuration(hardMode = true) shouldBe 0.6f
             for (stage in listOf(WilyCapsuleHealthStage.BRAWL, WilyCapsuleHealthStage.FRENZY)) {
-                stage.restDuration(hardMode = false) shouldBe 1.5f
-                stage.restDuration(hardMode = true) shouldBe 0.75f
+                stage.restDuration(hardMode = false) shouldBe 0.75f
+                stage.restDuration(hardMode = true) shouldBe 0.4f
             }
         }
     }

@@ -37,14 +37,14 @@ private val OLD_MEAN_GAP = mapOf(
 private const val HARD_GAP_SAVING = 0.6f
 
 /** A volley hover's capsule holds still at its orb spot at most this long (seconds) before the volley flies. */
-private const val SPOT_STILL_MAX = 0.6f
+private const val SPOT_STILL_MAX = 0.65f
 
 /**
  * The volleys a minute stay at least this many: the clock runs in the tells too, so the shorter hovers keep about the
  * rate of `b686f4dfc` (3.5 normal, 3.9 hard). The slower slingshot (owner, 2026-12-21) took the hard frenzy from 3 to
- * 2.8, as the clock holds in an attack.
+ * 2.8, as the clock holds in an attack, and the longer attacks of the final tuning to 2.2.
  */
-private const val MIN_VOLLEYS_PER_MINUTE = 2.75f
+private const val MIN_VOLLEYS_PER_MINUTE = 2.2f
 
 private class CadenceRun(val gaps: List<Float>, val spotStills: List<Float>, val seconds: Float)
 

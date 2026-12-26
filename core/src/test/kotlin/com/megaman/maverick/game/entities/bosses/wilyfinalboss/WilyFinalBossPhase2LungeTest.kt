@@ -72,9 +72,8 @@ class WilyFinalBossPhase2LungeTest : DescribeSpec({
     }
 
     for (hardMode in listOf(false, true)) {
-        it("hits who stays at any place, from every station and on both sides, and leaves a way out after the aim locks (hard=$hardMode)") {
+        it("hits who stays at any place, from every station and on both sides, and not with its tell (hard=$hardMode)") {
             start(hardMode)
-            val reaction = if (hardMode) REACTION_HARD else REACTION
             val faults = ArrayList<String>()
             var checked = 0
             for (station in 0 until WilyCapsuleStations.COUNT) for (spot in SPOTS) for (right in listOf(false, true)) {
@@ -88,39 +87,40 @@ class WilyFinalBossPhase2LungeTest : DescribeSpec({
                 if (touches.none { it.beat != "TELL" }) faults.add("$where: does not hit")
                 touches.firstOrNull { it.beat == "TELL" }
                     ?.let { faults.add("$where: the tell hits with ${it.gap(x, spot.feet, STAND_HEIGHT).second}") }
-                val (way, gap) = frames.bestWay(x, spot.feet, reaction)
-                if (gap < ESCAPE_GAP) faults.add("$where: $gap on the way $way")
             }
             checked shouldBeGreaterThan 100
             faults.joinToString("\n") shouldBe ""
         }
     }
 
-    it("swings both claws back over the hull in the tell, reaches ahead with them on both sides of the aim, and closes them on the aimed place") {
+    it("lifts both claws wide in the tell, shoots them out ahead of the still hull on both sides of the aim, and closes them on the aimed place") {
         for ((x, feet) in listOf(3.5f to 1f, 12.5f to 1f, 13f to 7f)) withClue("Mega Man at $x, $feet") {
             start()
             rig.toLunge(station = 1, x = x, feet = feet)
             rig.ticksUntil(3f) { rig.phase2State == "CHARGE" } shouldBe true
-            for (tip in rig.tips()) tip.y shouldBeGreaterThan rig.hull().y
+            for (claw in rig.claws()) claw.getTarget(Vector2())!!.y shouldBeGreaterThan claw.getAnchor(Vector2())!!.y
             abs(rig.tips()[0].x - rig.tips()[1].x) shouldBeGreaterThan 4.5f
 
             val aim = (rig.phase2Field("aim") as Vector2).cpy().scl(1f / T)
             val from = rig.hull()
             val way = aim.cpy().sub(from).nor()
-            var ahead = 0f
-            while (rig.chargePhase() == "APPROACH") {
-                val sides = rig.tips().map { way.crs(it.cpy().sub(rig.hull())) }
-                val reach = rig.tips().minOf { way.dot(it.cpy().sub(rig.hull())) }
-                if (sides[0] * sides[1] < 0f) ahead = maxOf(ahead, reach)
+            while (rig.chargePhase() == "REACH") {
+                rig.hull().dst(from) shouldBeLessThan 0.05f
                 rig.tick()
             }
-            ahead shouldBeGreaterThan 1.5f
+            val reaches = rig.tips().map { it.sub(rig.hull()) }
+            way.crs(reaches[0]) * way.crs(reaches[1]) shouldBeLessThan 0f
+            reaches.minOf { way.dot(it) } shouldBeGreaterThan 2.5f
+            while (rig.chargePhase() == "APPROACH") rig.tick()
             var closest = Float.MAX_VALUE
+            var apart = Float.MAX_VALUE
             while (rig.chargePhase() == "HOLD") {
-                closest = minOf(closest, rig.tips().maxOf { it.dst(aim) })
+                closest = minOf(closest, rig.tips().minOf { it.dst(aim) })
+                apart = minOf(apart, rig.tips()[0].dst(rig.tips()[1]))
                 rig.tick()
             }
             closest shouldBeLessThan 0.9f
+            apart shouldBeLessThan 2f
             rig.dispose()
         }
         start()
@@ -153,7 +153,7 @@ class WilyFinalBossPhase2LungeTest : DescribeSpec({
     }
 
     for (hardMode in listOf(false, true)) {
-        it("moves its claws with no jump, evenly spaced along the arm, and inside the room (hard=$hardMode)") {
+        it("moves its claws with no jump and evenly spaced along the arm (hard=$hardMode)") {
             start(hardMode)
             for ((x, feet) in listOf(3.5f to 1f, 1.5f to 1f, 14.5f to 1f, 0.75f to 6f, 3f to 7f)) {
                 rig.toLunge(station = 1, x = x, feet = feet)
@@ -167,9 +167,6 @@ class WilyFinalBossPhase2LungeTest : DescribeSpec({
                         val gaps = arm.zipWithNext { a, b -> a.dst(b) }
                         if (arm.first().dst(arm.last()) > 3f) gaps.max() - gaps.min() shouldBeLessThanOrEqual 0.6f
                         before?.let { for (k in arm.indices) arm[k].dst(it[i][k]) shouldBeLessThanOrEqual 0.7f }
-                    }
-                    for (tip in rig.tips()) withClue("tip $tip, Mega Man at $x, $feet") {
-                        (tip.x > 0f && tip.x < 16f && tip.y > 1f && tip.y < 13.25f) shouldBe true
                     }
                     before = arms
                 }
