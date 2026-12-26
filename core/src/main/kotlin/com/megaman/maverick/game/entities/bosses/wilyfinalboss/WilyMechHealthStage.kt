@@ -29,9 +29,10 @@ enum class WilyMechCard {
  * jaw plate stays open; a mouth pattern can hold it open for longer ([WilyMechMouthOrbs.openDuration]).
  * Each [tauntOrbInterval]th taunt comes with one lobbed orb ([WilyMechMouthPattern.LOB_TAUNT]); 0 for none.
  * [levelRams] (of [WilyMechCard.PUNCH]), [diveRams] (of [WilyMechCard.DIVE_PUNCH]), [cubes], [palmShots] and
- * [electricShots] (orbs and volleys of [WilyMechCard.ELECTRIC_ORBS] in all, one each [electricInterval]) are the counts
- * of normal mode; hard mode adds one to each, but never more than 4 electric shots: an electric card has two orbs at
- * most and ends on a volley. [mouthPatterns] take turns; the count of mouth cards runs on over the stages, so in each
+ * [electricShots] (orbs and volleys of [WilyMechCard.ELECTRIC_ORBS] in all) are the counts of normal mode;
+ * hard mode adds one to each, but never more than 4 electric shots: an electric card has two orbs at most, and with 4
+ * shots it ends on a volley. A volley leaves [electricVolleyDelay] after an orb, and the next orb [electricOrbDelay]
+ * after that volley. [mouthPatterns] take turns; the count of mouth cards runs on over the stages, so in each
  * stage the even places are lobs and the odd ones pellets, and the two alternate through the whole fight.
  */
 enum class WilyMechHealthStage(
@@ -48,8 +49,10 @@ enum class WilyMechHealthStage(
     val cubes: Int,
     val palmShots: Int,
     val electricShots: Int,
-    val electricInterval: Float,
-    val electricIntervalHard: Float,
+    val electricVolleyDelay: Float,
+    val electricVolleyDelayHard: Float,
+    val electricOrbDelay: Float,
+    val electricOrbDelayHard: Float,
     val mouthPatterns: Array<WilyMechMouthPattern>,
     val round: Array<WilyMechCard>
 ) {
@@ -67,8 +70,10 @@ enum class WilyMechHealthStage(
         cubes = 3,
         palmShots = 3,
         electricShots = 3,
-        electricInterval = 1.1f,
-        electricIntervalHard = 0.9f,
+        electricVolleyDelay = 1.2f,
+        electricVolleyDelayHard = 1.15f,
+        electricOrbDelay = 1.1f,
+        electricOrbDelayHard = 0.9f,
         mouthPatterns = gdxArrayOf(WilyMechMouthPattern.LOB_PAIR, WilyMechMouthPattern.AIMED_FAN),
         round = gdxArrayOf(
             WilyMechCard.PUNCH,
@@ -99,8 +104,10 @@ enum class WilyMechHealthStage(
         cubes = 4,
         palmShots = 4,
         electricShots = 4,
-        electricInterval = 1.1f,
-        electricIntervalHard = 0.9f,
+        electricVolleyDelay = 1.2f,
+        electricVolleyDelayHard = 1.15f,
+        electricOrbDelay = 1.1f,
+        electricOrbDelayHard = 0.9f,
         mouthPatterns = gdxArrayOf(
             WilyMechMouthPattern.LOB_WALK,
             WilyMechMouthPattern.ALTERNATING_GAPS,
@@ -137,8 +144,10 @@ enum class WilyMechHealthStage(
         cubes = 4,
         palmShots = 4,
         electricShots = 4,
-        electricInterval = 0.9f,
-        electricIntervalHard = 0.8f,
+        electricVolleyDelay = 1.1f,
+        electricVolleyDelayHard = 1.05f,
+        electricOrbDelay = 0.9f,
+        electricOrbDelayHard = 0.8f,
         mouthPatterns = gdxArrayOf(
             WilyMechMouthPattern.LOB_SPLITTER,
             WilyMechMouthPattern.SWEEP,
