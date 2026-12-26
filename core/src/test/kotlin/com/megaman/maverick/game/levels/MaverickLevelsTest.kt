@@ -19,7 +19,8 @@ class MaverickLevelsTest : DescribeSpec({
                 "REFACTOR_TEST_078", "REFACTOR_TEST_109", "REFACTOR_TEST_178", "REFACTOR_TEST_182",
                 "REFACTOR_TEST_183", "REFACTOR_TEST_191", "REFACTOR_TEST_204", "REFACTOR_TEST_017",
                 "REFACTOR_TEST_078J", "FIX_TEST_SPAWNER_REARM", "FIX_TEST_LAVA_DROP_CULL", "FIX_TEST_GRAVITY_OFFSETS",
-                "FIX_TEST_GRAVITY_TURN", "SMB3_1", "GAUNTLET_1", "X6_INTRO"
+                "FIX_TEST_GRAVITY_TURN", "FIX_TEST_BLOCK_SEAMS", "SMB3_1", "GAUNTLET_1", "X6_INTRO",
+                "CHRISTMAS_STAGE"
             )
         }
 
@@ -60,6 +61,7 @@ class MaverickLevelsTest : DescribeSpec({
         it("mark the extra, test and Mario levels") {
             MaverickLevels.GAUNTLET_1.type shouldBe LevelType.EXTRA_LEVEL
             MaverickLevels.X6_INTRO.type shouldBe LevelType.EXTRA_LEVEL
+            MaverickLevels.CHRISTMAS_STAGE.type shouldBe LevelType.EXTRA_LEVEL
             MaverickLevels.MOON_MAN.type shouldBe LevelType.ROBOT_MASTER_LEVEL
             MaverickLevels.TEST_1.type shouldBe LevelType.TEST_LEVEL
             MaverickLevels.SMB3_1.type shouldBe LevelType.MARIO_LEVEL

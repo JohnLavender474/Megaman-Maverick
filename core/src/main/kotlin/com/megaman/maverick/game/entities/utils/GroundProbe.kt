@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.entities.utils
 
 import com.badlogic.gdx.math.MathUtils
+import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.extensions.gdxArrayOf
@@ -13,10 +14,13 @@ import com.maverick.game.engine.world.container.IWorldContainer
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.levels.LevelState
 import com.megaman.maverick.game.world.body.BodyLabel
+import com.megaman.maverick.game.world.body.FixtureLabel
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBlockFilters
+import com.megaman.maverick.game.world.body.getBody
 import com.megaman.maverick.game.world.body.getEntity
 import com.megaman.maverick.game.world.body.hasBodyLabel
+import com.megaman.maverick.game.world.body.hasFixtureLabel
 
 enum class GroundAhead { FLOOR, SAFE_DROP, PIT, WALL }
 
@@ -24,6 +28,7 @@ class GroundProbe(private val owner: IBodyEntity, private val levelState: LevelS
 
     companion object {
         const val NO_GROUND = Float.NEGATIVE_INFINITY
+        const val NO_WALL = Float.NEGATIVE_INFINITY
         private const val EDGE_TOLERANCE = 0.01f
         private const val FLOOR_TOLERANCE = 0.1f
         private const val SCAN_STRIP_WIDTH = 0.1f
@@ -43,9 +48,18 @@ class GroundProbe(private val owner: IBodyEntity, private val levelState: LevelS
     private var queryDirection = Direction.UP
     private var found = false
     private var highestSurface = NO_GROUND
+    private var wallSide = Facing.RIGHT
+    private var wallRefused = false
+    private var nearestFace = NO_WALL
+    private val wallMove = Vector2()
 
     private val blockingAction: (IBody, IWorldContainer) -> Boolean = { body, _ ->
         if (blocks(body)) found = true
+        !found
+    }
+
+    private val groundAction: (IBody, IWorldContainer) -> Boolean = { body, _ ->
+        if (isGround(body)) found = true
         !found
     }
 
@@ -62,6 +76,14 @@ class GroundProbe(private val owner: IBodyEntity, private val levelState: LevelS
                 highestSurface = surface
         }
         true
+    }
+
+    private val wallAction: (IFixture, IWorldContainer) -> Boolean = { fixture, _ ->
+        if (fixture.isActive() && fixture.getShape().overlaps(queryArea)) when (fixture.getType()) {
+            FixtureType.DEATH, FixtureType.ICE -> wallRefused = true
+            FixtureType.BLOCK -> addWall(fixture)
+        }
+        !wallRefused
     }
 
     fun checkAhead(facing: Facing, direction: Direction, lead: Float, maxDrop: Float): GroundAhead {
@@ -103,6 +125,14 @@ class GroundProbe(private val owner: IBodyEntity, private val levelState: LevelS
         return found
     }
 
+    /** Also true for one-way platforms and for the whole box of a slope, which [overlapsBlockingSolid] lets through. */
+    fun overlapsGround(area: GameRectangle): Boolean {
+        queryArea.set(area)
+        found = false
+        container().forEachBody(minCellX(), minCellY(), maxCellX(), maxCellY(), groundAction)
+        return found
+    }
+
     fun overlapsDeath(area: GameRectangle): Boolean {
         queryArea.set(area)
         found = false
@@ -118,6 +148,49 @@ class GroundProbe(private val owner: IBodyEntity, private val levelState: LevelS
         container().forEachBody(minCellX(), minCellY(), maxCellX(), maxCellY(), surfaceAction)
         return highestSurface
     }
+
+    /**
+     * The face must cover the middle of the height of [area]. One block in [area] that moves, or that does not count
+     * for side touches, refuses the whole face, and so does ice or DEATH.
+     */
+    fun findClingFace(area: GameRectangle, direction: Direction, side: Facing): Float {
+        queryArea.set(area)
+        queryDirection = direction
+        wallSide = side
+        GravityFrame.toLocal(
+            direction = direction,
+            world = area,
+            out = localQueryArea
+        )
+        wallRefused = false
+        nearestFace = NO_WALL
+        container().forEachFixture(minCellX(), minCellY(), maxCellX(), maxCellY(), wallAction)
+        return if (wallRefused) NO_WALL else nearestFace
+    }
+
+    private fun addWall(fixture: IFixture) {
+        val body = fixture.getBody()
+        if (!body.physics.collisionOn || PASSABLE_LABELS.any { body.hasBodyLabel(it) }) return
+        if (fixture.hasFixtureLabel(FixtureLabel.NO_SIDE_TOUCHIE) || !isSolidFor(body) || moves(body)) {
+            wallRefused = true
+            return
+        }
+        GravityFrame.toLocal(
+            direction = queryDirection,
+            world = body.getBounds(bodyBounds),
+            out = localBodyBounds
+        )
+        val middle = localQueryArea.getY() + localQueryArea.getHeight() / 2f
+        if (localBodyBounds.getY() > middle || localBodyBounds.getMaxY() < middle) return
+        val face = if (wallSide == Facing.RIGHT) localBodyBounds.getX() else localBodyBounds.getMaxX()
+        nearestFace = when {
+            nearestFace == NO_WALL -> face
+            wallSide == Facing.RIGHT -> minOf(nearestFace, face)
+            else -> maxOf(nearestFace, face)
+        }
+    }
+
+    private fun moves(body: IBody) = !body.physics.velocity.isZero || !body.getStepMove(wallMove).isZero
 
     private fun container() = levelState.worldContainer
         ?: throw IllegalStateException("No world container: the level screen sets it at level start")

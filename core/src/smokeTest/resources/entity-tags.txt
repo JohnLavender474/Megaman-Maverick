@@ -61,6 +61,7 @@ bosses.GutsTankFist: GutsTankFist
 bosses.GutsTank: GutsTank
 bosses.InfernoMan: InfernoMan
 bosses.MechaDragon: MechaDragon
+bosses.MechaSanta: MechaSanta
 bosses.MoonHead: MoonHead
 bosses.MoonMan: MoonMan
 bosses.PenguinMiniBoss: PenguinMiniBoss
@@ -202,6 +203,7 @@ enemies.IceFox: IceFox
 enemies.IceSkaterPeng: IceSkaterPeng
 enemies.IcicleTelly: IcicleTelly
 enemies.Imorm: Imorm
+enemies.JackInTheBox: JackInTheBox
 enemies.JetpackBlaster: JetpackBlaster
 enemies.Jetto: Jetto
 enemies.Junkroid: Junkroid
@@ -263,6 +265,8 @@ enemies.TestEnemy: TestEnemy
 enemies.TorikoPlundge: TorikoPlundge
 enemies.TotemPolem: TotemPolem
 enemies.ToxicBarrelBot: ToxicBarrelBot
+enemies.ToyPlane: ToyPlane
+enemies.ToySoldier: ToySoldier
 enemies.Tropish: Tropish
 enemies.TurnBlaster: TurnBlaster
 enemies.UFOhNoBot: UFOhNoBot
@@ -271,6 +275,7 @@ enemies.UpNDown: UpNDown
 enemies.UziJoe: UziJoe
 enemies.WalrusBot: WalrusBot
 enemies.Wanaan: Wanaan
+enemies.WorkshopElf: WorkshopElf
 enemies.YellowTiggerSquirt: YellowTiggerSquirt
 explosions.AsteroidExplosion: AsteroidExplosion
 explosions.BigAssMaverickRobotOrbExplosion: BigAssMaverickRobotOrbExplosion
@@ -323,6 +328,7 @@ hazards.LavaDropSupplier: LavaDropSupplier
 hazards.Lava: Lava
 hazards.LavaRiver: LavaRiver
 hazards.MagmaFlame: MagmaFlame
+hazards.MechaReindeer: MechaReindeer
 hazards.MetHelmet: MetHelmet
 hazards.PipePuff: PipePuff
 hazards.PreciousCubeChute: PreciousCubeChute
@@ -371,6 +377,7 @@ projectiles.CacaFlame: CacaFlame
 projectiles.CactusMissile: CactusMissile
 projectiles.CaveRock: CaveRock
 projectiles.ChargedShot: ChargedShot
+projectiles.ChristmasPresent: ChristmasPresent
 projectiles.Cokonut: Cokonut
 projectiles.D1000Bomb: D1000Bomb
 projectiles.DarkSerketClaw: DarkSerketClaw
@@ -378,6 +385,7 @@ projectiles.DeathBomb: DeathBomb
 projectiles.DuoBall: DuoBall
 projectiles.ElecBall: ElecBall
 projectiles.ElectricBall: ElectricBall
+projectiles.ElfHammer: ElfHammer
 projectiles.EnemyShot: EnemyShot
 projectiles.ExplodingBall: ExplodingBall
 projectiles.FallingIcicle: FallingIcicle
@@ -413,6 +421,7 @@ projectiles.PurpleBlast: PurpleBlast
 projectiles.ReactorMonkeyBall: ReactorMonkeyBall
 projectiles.ReactorShockwave: ReactorShockwave
 projectiles.ReactorShot: ReactorShot
+projectiles.ReindeerNoseShot: ReindeerNoseShot
 projectiles.RocketBomb: RocketBomb
 projectiles.Rock: Rock
 projectiles.SealionBall: SealionBall
@@ -434,6 +443,8 @@ projectiles.TeardropBlast: TeardropBlast
 projectiles.TimberWalkerChipWave: TimberWalkerChipWave
 projectiles.TimberWalkerLog: TimberWalkerLog
 projectiles.ToxicGoopShot: ToxicGoopShot
+projectiles.ToyCork: ToyCork
+projectiles.ToyPlaneBomb: ToyPlaneBomb
 projectiles.TubeBeam: TubeBeam
 projectiles.UFOBomb: UFOBomb
 projectiles.WilyPlaneBomb: WilyPlaneBomb

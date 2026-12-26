@@ -115,6 +115,13 @@ class SniperJoe(services: MegaServices) : AbstractEnemy(services), IAnimatedEnti
                 "turn" pairTo AnimationDef(),
                 "jump" pairTo AnimationDef(2, 1, 0.1f, false),
                 "frozen" pairTo AnimationDef()
+            ),
+            SniperJoeType.CANDY_CANE pairTo orderedMapOf(
+                "idle" pairTo AnimationDef(2, 1, gdxArrayOf(1f, 0.15f), true),
+                "shoot" pairTo AnimationDef(3, 1, 0.1f, false),
+                "turn" pairTo AnimationDef(2, 1, 0.1f, false),
+                "jump" pairTo AnimationDef(),
+                "frozen" pairTo AnimationDef()
             )
         )
         private val regions = ObjectMap<String, TextureRegion>()
@@ -126,7 +133,7 @@ class SniperJoe(services: MegaServices) : AbstractEnemy(services), IAnimatedEnti
         private fun animationKey(type: SniperJoeType, state: SniperJoeState) = ANIMATION_KEYS[type.ordinal][state.ordinal]
     }
 
-    private enum class SniperJoeType { ORANGE, SNOW, FIRE }
+    private enum class SniperJoeType { ORANGE, SNOW, FIRE, CANDY_CANE }
 
     private enum class SniperJoeState { IDLE, TURN, SHOOT, JUMP, FROZEN }
 
@@ -506,7 +513,7 @@ class SniperJoe(services: MegaServices) : AbstractEnemy(services), IAnimatedEnti
         )
 
         when (type) {
-            SniperJoeType.ORANGE -> {
+            SniperJoeType.ORANGE, SniperJoeType.CANDY_CANE -> {
                 when (direction) {
                     Direction.UP, Direction.DOWN ->
                         trajectory.set(BULLET_SPEED * ConstVals.PPM * facing.value, 0f)
