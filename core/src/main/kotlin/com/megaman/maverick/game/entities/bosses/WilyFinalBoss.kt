@@ -2823,25 +2823,23 @@ class WilyFinalBoss(services: MegaServices) :
         /** Times PPM is the shake event's Y; the camera shake scales it by PPM again: 0.002 is about 2 game px. */
         const val LAZOR_SHAKE_Y = 0.002f
 
-        // Two neighbors are at least 0.35 apart in x: about 2.2 tiles at the height of a standing Mega Man, so that he
-        // fits between them (1.5 tiles for him and a pellet). A wider fan makes the outer pellets faster.
         val PELLET_SPREAD_1 = WilyPlasmaVolleyPattern.Spread(
             gdxArrayOf(
-                Vector2(-1.05f, -1f),
-                Vector2(-0.7f, -1f),
+                Vector2(-0.75f, -1f),
+                Vector2(-0.5f, -1f),
                 Vector2(0f, -1f),
-                Vector2(0.7f, -1f),
-                Vector2(1.05f, -1f)
+                Vector2(0.5f, -1f),
+                Vector2(0.75f, -1f)
             )
         )
         val PELLET_SPREAD_2 = WilyPlasmaVolleyPattern.Spread(
             gdxArrayOf(
-                Vector2(-1.2f, -1f),
-                Vector2(-0.85f, -1f),
+                Vector2(-1f, -1f),
+                Vector2(-0.75f, -1f),
                 Vector2(-0.5f, -1f),
                 Vector2(0.5f, -1f),
-                Vector2(0.85f, -1f),
-                Vector2(1.2f, -1f)
+                Vector2(0.75f, -1f),
+                Vector2(1f, -1f)
             )
         )
         val PELLET_AIMED_AT_PLAYER = WilyPlasmaVolleyPattern.AimedAtPlayer(gdxArrayOf(-22.5f, 0f, 22.5f))

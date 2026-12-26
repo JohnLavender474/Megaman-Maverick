@@ -111,14 +111,13 @@ flowchart LR
   volleys asked for a very fast reaction, and one for a stand half off a ledge). With the fixed delay before, some fired
   as the ship crossed the room: the beams made Mega Man run and hop, and the gaps fell on the edges of the floor bumps.
   Hard mode fires three volleys at the last two turns, normal mode two.
-- The pellets of a phase 1 volley are far enough apart for a standing Mega Man to fit between any two of them (owner:
-  "the pellets in the volley shots need to be more spread out"): at least 2.4 tiles at the floor in the lazor attack
-  (1.7 before), and 22.5 degrees in the barrage (15 before), about 2.8 tiles at the floor below the ship. The middle gap
-  of the 6-pellet lazor volley was wide already (6.8 tiles) and did not change.
+- The pellets of a barrage volley fly 22.5 degrees apart (owner, 2026-12-26: "the pellets in the volley shots need to be
+  more spread out"; 15 before), about 2.8 tiles at the floor below the ship. The owner wants the lazor volleys as they
+  are: their fans did not change.
 - Every pellet of the fight, in phase 1 and out of the phase 3 mouth, flies at 7 tiles per second in both modes
   (`WilyPlasmaPellet.SPEED`; owner, 2026-12-25: "Make sure that the speed of pellets is the same across all 3 phases";
   before, 10 in phase 1, 7.5 or 9 in phase 3). In a lazor volley it is the speed down, so that all pellets of the volley
-  land together: its diagonals fly at 7.8 to 10.9. Phase 2 has no pellets. The lazor volleys fire 8 to 20 degrees of the sway
+  land together: its diagonals fly at 7.8 to 9.9. Phase 2 has no pellets. The lazor volleys fire 8 to 20 degrees of the sway
   earlier than at 10, so that their pellets land while the beams are still slow. At 6.5 the fastest sway leaves no
   such place for three volleys at a turn.
 
