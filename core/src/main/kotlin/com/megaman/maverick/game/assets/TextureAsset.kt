@@ -58,6 +58,9 @@ enum class TextureAsset(src: String) : IAsset {
     MEGAMAN_RUSH_JETPACK("Megaman_v3_RUSH_JET.txt"),
     MEGAMAN_SQUINT("MegamanSquint.txt"),
     SANDSTORM("Sandstorm.txt"),
+    STORM_SHEETS("StormSheets.txt"),
+    WINDBREAKS("Windbreaks.txt"),
+    PUMPWORKS("Pumpworks.txt"),
     MEGAMAN_TRAIL_SPRITE("MegamanTrailSprite.txt"),
     MEGAMAN_TRAIL_SPRITE_V2("MegamanTrailSprite_v2.txt"),
     GATES("Gates.txt"),
@@ -94,7 +97,9 @@ enum class TextureAsset(src: String) : IAsset {
     SMB3_EFFECTS("SMB3_Effects.txt"),
     SMB3_BLOCKS("SMB3_Blocks.txt"),
     SMB3_ITEMS("SMB3_Items.txt"),
-    SMB3_SPECIALS("SMB3_Specials.txt");
+    SMB3_SPECIALS("SMB3_Specials.txt"),
+    CHRISTMAS_1("Christmas1.txt"),
+    BACKGROUNDS_15("Backgrounds15.txt");
 
     companion object {
         fun valuesAsIAssetArray(): Array<IAsset> {

@@ -12,6 +12,8 @@ import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.input.InputFrame
 import com.maverick.game.engine.input.InputSource
 import com.maverick.game.engine.locks.LocksComponent
+import com.maverick.game.engine.locks.lock
+import com.maverick.game.engine.locks.unlock
 import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.points.Points
 import com.maverick.game.engine.points.PointsComponent
@@ -35,6 +37,7 @@ import com.megaman.maverick.game.controllers.SelectButtonAction
 import com.megaman.maverick.game.entities.state.*
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.locks.MegaLockGroup
+import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.setBodySense
@@ -323,6 +326,19 @@ class MegamanXMovesTest : DescribeSpec({
         }
     }
 
+    it("keeps a strong upward launch and still caps falling speed") {
+        body.physics.velocity.y = 26f * ConstVals.PPM
+        body.preProcess()
+        body.process(DELTA)
+        body.physics.velocity.y shouldBe
+            ((26f + MegamanXValues.JUMP_GRAVITY * DELTA) * ConstVals.PPM plusOrMinus TOLERANCE)
+
+        body.physics.velocity.y = -26f * ConstVals.PPM
+        body.preProcess()
+        body.process(DELTA)
+        body.physics.velocity.y shouldBe (-MegamanXValues.FALL_MAX * ConstVals.PPM plusOrMinus TOLERANCE)
+    }
+
     describe("the air dash") {
         fun startDash(vararg extra: Pair<MegaControllerButton, ButtonStatus>) {
             hold(MegaControllerButton.A to ButtonStatus.JUST_PRESSED, *extra)
@@ -337,6 +353,27 @@ class MegamanXMovesTest : DescribeSpec({
             body.physics.gravityOn shouldBe false
             body.physics.velocity.x shouldBe 0f
             body.physics.velocity.y shouldBe 0f
+        }
+
+        it("can dash away from a wall under the tornado lock once other movement locks are gone") {
+            x.lock(
+                group = MegaLockGroup.MOVEMENT,
+                reason = MegaLockReason.SAND_TORNADO
+            )
+            x.lock(
+                group = MegaLockGroup.MOVEMENT,
+                reason = MegaLockReason.CAMERA_ROTATION
+            )
+            touchWall(Facing.RIGHT)
+            startDash(MegaControllerButton.LEFT to ButtonStatus.JUST_PRESSED)
+            active(BehaviorType.AIR_DASHING) shouldBe false
+            x.unlock(
+                group = MegaLockGroup.MOVEMENT,
+                reason = MegaLockReason.CAMERA_ROTATION
+            )
+            startDash(MegaControllerButton.LEFT to ButtonStatus.JUST_PRESSED)
+            active(BehaviorType.AIR_DASHING) shouldBe true
+            x.facing shouldBe Facing.LEFT
         }
 
         it("moves at the dash speed after the hover") {

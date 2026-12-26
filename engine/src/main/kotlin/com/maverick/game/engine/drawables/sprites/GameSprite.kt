@@ -71,7 +71,9 @@ open class GameSprite(
     var drawOffsetX = 0f
     var drawOffsetY = 0f
     var wrapOffsetX = 0f
+    var sliceOffsets: SpriteSliceOffsets? = null
 
+    /** A subclass that overrides this without calling super ignores [sliceOffsets]. */
     override fun draw(drawer: Batch) {
         if (hidden || texture == null) return
         drawShifted(drawer, drawOffsetX, drawOffsetY)
@@ -79,6 +81,16 @@ open class GameSprite(
     }
 
     private fun drawShifted(drawer: Batch, offsetX: Float, offsetY: Float) {
+        val slices = sliceOffsets
+        if (slices != null && !slices.offsets.isEmpty) {
+            slices.draw(
+                drawer = drawer,
+                sprite = this,
+                offsetX = offsetX,
+                offsetY = offsetY
+            )
+            return
+        }
         if (offsetX == 0f && offsetY == 0f) {
             drawer.draw(texture, getVertices(), 0, VERTICES_SIZE)
             return

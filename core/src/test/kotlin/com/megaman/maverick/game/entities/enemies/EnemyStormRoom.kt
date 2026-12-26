@@ -10,6 +10,7 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.entities.special.SandstormZone
 import com.megaman.maverick.game.entities.special.asStormZone
 import com.megaman.maverick.game.entities.special.wakeStormZones
+import com.megaman.maverick.game.weather.ShelterField
 import com.megaman.maverick.game.weather.mapLayer
 import com.megaman.maverick.game.weather.tileRect
 import com.megaman.maverick.game.weather.tiledMap
@@ -23,14 +24,15 @@ const val BLOWN_SPREAD_DEGREES = 6f
 val STORM_FLOOR = floatArrayOf(-30f, 0f, 60f, 1f)
 
 /**
- * A [MetRig] room with [solids] (in tiles: x, y, width, height) as blocks and as the storm map, and a sandstorm zone
- * from x -25 to 25 that [spawnZone] adds. The rig's random answers the blown launch angles with [angleFractions] of
+ * A [MetRig] room with [solids] (in tiles: x, y, width, height) as blocks and as the storm map, [lees] as StormLee
+ * rects of the storm map, and a sandstorm zone from x -25 to 25 that [spawnZone] adds. The rig's random answers the blown launch angles with [angleFractions] of
  * the spread (0.5 is the old diagonal); with none, it is seeded.
  */
 class EnemyStormRoom(
     cameraTiles: Float = 400f,
     angleFractions: FloatArray = floatArrayOf(0.5f),
-    solids: List<FloatArray> = listOf(STORM_FLOOR)
+    solids: List<FloatArray> = listOf(STORM_FLOOR),
+    lees: List<FloatArray> = emptyList()
 ) {
 
     val random: GameRandom = SpreadScriptedRandom(BLOWN_SPREAD_DEGREES, *angleFractions)
@@ -46,8 +48,17 @@ class EnemyStormRoom(
     init {
         solids.forEach { (x, y, width, height) -> rig.block(x, y, width, height) }
         val blocks = solids.map { (x, y, width, height) -> tileRect(x, y, width, height) }.toTypedArray()
-        rig.services.levelState.tiledMapLoadResult =
-            TiledMapLoadResult(tiledMap(mapLayer(ConstKeys.BLOCKS, *blocks)), ObjectMap(), 60, 14, 32, 32)
+        val leeRects = lees.map { (x, y, width, height) ->
+            tileRect(
+                x = x,
+                y = y,
+                width = width,
+                height = height,
+                name = ShelterField.LEE
+            )
+        }.toTypedArray()
+        val map = tiledMap(mapLayer(ConstKeys.BLOCKS, *blocks), mapLayer(ConstKeys.STORM_SHELTER, *leeRects))
+        rig.services.levelState.tiledMapLoadResult = TiledMapLoadResult(map, ObjectMap(), 60, 14, 32, 32)
         rig.placePlayer(28f, 1f)
     }
 

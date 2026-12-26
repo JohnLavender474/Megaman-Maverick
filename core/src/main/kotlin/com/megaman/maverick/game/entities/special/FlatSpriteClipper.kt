@@ -3,7 +3,7 @@ package com.megaman.maverick.game.entities.special
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.maverick.game.engine.drawables.sprites.GameSprite
 
-/** Draws the part of a sprite that is in a rectangle in one flat color, at any rotation, scale or flip. */
+/** Draws the part of a sprite that is in a rectangle, tinted in one color, at any rotation, scale or flip. */
 internal class FlatSpriteClipper {
 
     companion object {
@@ -44,6 +44,8 @@ internal class FlatSpriteClipper {
         }
     }
 
+    // TODO: a sprite with GameSprite.sliceOffsets (Megaman in a black hole's pull) draws here unsliced, so its mud
+    //  silhouette stays straight; seen only if a black hole and mud share a room (item 208, #570)
     private fun load(sprite: GameSprite) {
         val vertices = sprite.vertices
         count = 4

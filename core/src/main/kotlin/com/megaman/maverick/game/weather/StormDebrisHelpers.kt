@@ -40,27 +40,6 @@ fun DebrisPieces.bounceOnceOffFloorTop(i: Int, lastY: Float, map: StormRoomMap):
     return true
 }
 
-fun DebrisPieces.hop(
-    i: Int,
-    delta: Float,
-    map: StormRoomMap,
-    wind: Facing,
-    def: StormDebrisDef,
-    groundSearchDepth: Float
-): Boolean {
-    val nextX = x[i] + velocityX[i] * delta
-    val hitFace = map.isBlockAtWorld(nextX + wind.value * def.reach, y[i] + def.stepUp)
-    if (!hitFace) x[i] = nextX
-    velocityY[i] -= def.gravity * delta
-    y[i] += velocityY[i] * delta
-    val ground = map.floorTopBelow(x[i], y[i] + def.stepUp, groundSearchDepth)
-    if (!ground.isNaN() && y[i] <= ground) {
-        y[i] = ground
-        velocityY[i] = def.hopSpeed
-    }
-    return hitFace
-}
-
 fun drawDebrisPiece(
     batch: Batch,
     region: TextureRegion,
@@ -74,6 +53,18 @@ fun drawDebrisPiece(
     val left = snapToGrid(centerX - half)
     val bottom = snapToGrid(centerY - half)
     batch.draw(region, left, bottom, half, half, size, size, scaleX, 1f, rotation)
+}
+
+fun drawDebrisRect(
+    batch: Batch,
+    region: TextureRegion,
+    left: Float,
+    bottom: Float,
+    width: Float,
+    height: Float,
+    scaleX: Float
+) {
+    batch.draw(region, snapToGrid(left), snapToGrid(bottom), width / 2f, height / 2f, width, height, scaleX, 1f, 0f)
 }
 
 private fun snapToGrid(value: Float) = floor(value / GRID) * GRID

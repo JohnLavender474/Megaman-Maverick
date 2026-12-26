@@ -17,7 +17,11 @@ class StormCycleTest : DescribeSpec({
         changes = Array()
     }
 
-    fun advanceTo(time: Float, from: Float) = cycle.update(time - from, record)
+    fun advanceTo(time: Float, from: Float) = cycle.update(
+        delta = time - from,
+        holdAtCalmEnd = false,
+        onPhaseChange = record
+    )
 
     describe("the phase times") {
 
@@ -56,7 +60,11 @@ class StormCycleTest : DescribeSpec({
 
         it("gives the time in the current phase") {
             cycle.reset(calm = 3f, telegraph = 1.5f, gust = 2.5f, offset = 0f)
-            cycle.update(4.75f, record)
+            cycle.update(
+                delta = 4.75f,
+                holdAtCalmEnd = false,
+                onPhaseChange = record
+            )
 
             cycle.phase shouldBe StormPhase.GUST
             cycle.timeInPhase shouldBe (0.25f plusOrMinus 0.0001f)
@@ -72,7 +80,11 @@ class StormCycleTest : DescribeSpec({
             cycle.timeInPhase shouldBe (1f plusOrMinus 0.0001f)
             changes.size shouldBe 0
 
-            cycle.update(0.6f, record)
+            cycle.update(
+                delta = 0.6f,
+                holdAtCalmEnd = false,
+                onPhaseChange = record
+            )
             cycle.phase shouldBe StormPhase.GUST
         }
 
@@ -88,7 +100,11 @@ class StormCycleTest : DescribeSpec({
 
         it("restarts at calm") {
             cycle.reset(calm = 3f, telegraph = 1.5f, gust = 2.5f, offset = 0f)
-            cycle.update(5f, record)
+            cycle.update(
+                delta = 5f,
+                holdAtCalmEnd = false,
+                onPhaseChange = record
+            )
             cycle.phase shouldBe StormPhase.GUST
 
             cycle.reset(calm = 3f, telegraph = 1.5f, gust = 2.5f, offset = 0f)
@@ -103,7 +119,11 @@ class StormCycleTest : DescribeSpec({
         it("ends in the right phase and reports each change in order") {
             cycle.reset(calm = 3f, telegraph = 1.5f, gust = 2.5f, offset = 0f)
 
-            cycle.update(7.5f, record)
+            cycle.update(
+                delta = 7.5f,
+                holdAtCalmEnd = false,
+                onPhaseChange = record
+            )
 
             cycle.phase shouldBe StormPhase.CALM
             cycle.timeInPhase shouldBe (0.5f plusOrMinus 0.0001f)
@@ -113,7 +133,11 @@ class StormCycleTest : DescribeSpec({
         it("reports a phase with no duration and goes on to the next one") {
             cycle.reset(calm = 1f, telegraph = 0f, gust = 1f, offset = 0f)
 
-            cycle.update(1.5f, record)
+            cycle.update(
+                delta = 1.5f,
+                holdAtCalmEnd = false,
+                onPhaseChange = record
+            )
 
             cycle.phase shouldBe StormPhase.GUST
             changes.toList() shouldBe listOf(StormPhase.TELEGRAPH, StormPhase.GUST)

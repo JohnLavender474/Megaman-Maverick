@@ -1,0 +1,33 @@
+Windbreaks.png
+size: 1796, 774
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+Decor/windbreak_3x3
+  rotate: false
+  xy: 1, 1
+  size: 768, 288
+  orig: 768, 288
+  offset: 0, 0
+  index: -1
+Decor/windbreak_4x3
+  rotate: false
+  xy: 771, 1
+  size: 1024, 288
+  orig: 1024, 288
+  offset: 0, 0
+  index: -1
+Decor/windbreak_5x2
+  rotate: false
+  xy: 1, 291
+  size: 1280, 192
+  orig: 1280, 192
+  offset: 0, 0
+  index: -1
+Decor/windbreak_5x3
+  rotate: false
+  xy: 1, 485
+  size: 1280, 288
+  orig: 1280, 288
+  offset: 0, 0
+  index: -1

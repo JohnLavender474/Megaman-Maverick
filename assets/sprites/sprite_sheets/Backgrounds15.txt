@@ -1,0 +1,47 @@
+Backgrounds15.png
+size: 514, 1964
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+Christmas/blizzard_sky
+  rotate: false
+  xy: 1, 1
+  size: 512, 448
+  orig: 512, 448
+  offset: 0, 0
+  index: -1
+Christmas/blizzard_town
+  rotate: false
+  xy: 1, 451
+  size: 512, 224
+  orig: 512, 224
+  offset: 0, 0
+  index: -1
+Christmas/factory_bg
+  rotate: false
+  xy: 1, 677
+  size: 512, 448
+  orig: 512, 448
+  offset: 0, 0
+  index: -1
+Christmas/night_hills
+  rotate: false
+  xy: 1, 1127
+  size: 512, 224
+  orig: 512, 224
+  offset: 0, 0
+  index: -1
+Christmas/night_pines
+  rotate: false
+  xy: 1, 1353
+  size: 512, 160
+  orig: 512, 160
+  offset: 0, 0
+  index: -1
+Christmas/night_sky
+  rotate: false
+  xy: 1, 1515
+  size: 512, 448
+  orig: 512, 448
+  offset: 0, 0
+  index: -1

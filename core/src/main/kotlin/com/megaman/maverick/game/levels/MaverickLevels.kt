@@ -41,7 +41,7 @@ object MaverickLevels {
         type = LevelType.ROBOT_MASTER_LEVEL,
         mugshotAtlas = "FACES_1",
         mugshotRegion = "Moon Man",
-        tmxMapSource = "MoonMan_16x14_v5.tmx",
+        tmxMapSource = "MoonMan_16x14_v6.tmx",
         music = MusicAsset.MMX5_DARK_DIZZY_MUSIC,
         screenOnCompletion = RobotMasterLevelOnCompletion
     )
@@ -350,6 +350,14 @@ object MaverickLevels {
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
+    val REFACTOR_TEST_078J = LevelDefinition(
+        name = "REFACTOR_TEST_078J",
+        type = LevelType.TEST_LEVEL,
+        tmxMapSource = "RefactorTest078j.tmx",
+        music = MusicAsset.MMX5_DARK_DIZZY_MUSIC,
+        screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
+    )
+
     val FIX_TEST_SPAWNER_REARM = LevelDefinition(
         name = "FIX_TEST_SPAWNER_REARM",
         type = LevelType.TEST_LEVEL,
@@ -378,6 +386,14 @@ object MaverickLevels {
         name = "FIX_TEST_GRAVITY_TURN",
         type = LevelType.TEST_LEVEL,
         tmxMapSource = "FixTestGravityTurn.tmx",
+        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
+    )
+
+    val FIX_TEST_BLOCK_SEAMS = LevelDefinition(
+        name = "FIX_TEST_BLOCK_SEAMS",
+        type = LevelType.TEST_LEVEL,
+        tmxMapSource = "FixTestBlockSeams.tmx",
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
@@ -419,6 +435,15 @@ object MaverickLevels {
                 healthTanks = MegaHealthTank.entries.associateWith { ConstVals.MAX_HEALTH }
             )
         )
+    )
+
+    // TODO: the stage and the boss fight could use a bit more polish
+    val CHRISTMAS_STAGE = LevelDefinition(
+        name = "CHRISTMAS_STAGE",
+        type = LevelType.EXTRA_LEVEL,
+        tmxMapSource = "ChristmasStage_v1.tmx",
+        music = MusicAsset.CHRISTMAS_STAGE_MUSIC,
+        screenOnCompletion = { ScreenEnum.EXTRAS_SCREEN.name }
     )
 
     // TODO: Gauntlet 2 is retired: its waves need JetMet, and CeilingCrusher has a pooled scratch object fault; restore
@@ -498,13 +523,16 @@ object MaverickLevels {
         REFACTOR_TEST_191,
         REFACTOR_TEST_204,
         REFACTOR_TEST_017,
+        REFACTOR_TEST_078J,
         FIX_TEST_SPAWNER_REARM,
         FIX_TEST_LAVA_DROP_CULL,
         FIX_TEST_GRAVITY_OFFSETS,
         FIX_TEST_GRAVITY_TURN,
+        FIX_TEST_BLOCK_SEAMS,
         SMB3_1,
         GAUNTLET_1,
-        X6_INTRO
+        X6_INTRO,
+        CHRISTMAS_STAGE
     )
 
     fun ofType(type: LevelType): Array<LevelDefinition> {

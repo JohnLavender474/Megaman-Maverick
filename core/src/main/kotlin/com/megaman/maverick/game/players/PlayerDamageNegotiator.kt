@@ -21,6 +21,7 @@ import com.megaman.maverick.game.entities.bosses.ElecDevilBodyPiece
 import com.megaman.maverick.game.entities.bosses.ElecDevilBodyPieces
 import com.megaman.maverick.game.entities.bosses.ElecDevilClaw
 import com.megaman.maverick.game.entities.bosses.GlacierMan
+import com.megaman.maverick.game.entities.bosses.MechaSanta
 import com.megaman.maverick.game.entities.bosses.ReactorMonkey
 import com.megaman.maverick.game.entities.bosses.TimberWalker
 import com.megaman.maverick.game.entities.contracts.IHazard
@@ -35,8 +36,10 @@ import com.megaman.maverick.game.entities.explosions.BigAssMaverickRobotOrbExplo
 import com.megaman.maverick.game.entities.explosions.ElecExplosion
 import com.megaman.maverick.game.entities.hazards.D1000CeilingDebris
 import com.megaman.maverick.game.entities.hazards.Laser
+import com.megaman.maverick.game.entities.hazards.MechaReindeer
 import com.megaman.maverick.game.entities.hazards.SmallIceCube
 import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
+import com.megaman.maverick.game.entities.projectiles.ChristmasPresent
 import com.megaman.maverick.game.entities.projectiles.D1000Bomb
 import com.megaman.maverick.game.entities.projectiles.ElecBall
 import com.megaman.maverick.game.entities.projectiles.EnemyShot
@@ -44,6 +47,7 @@ import com.megaman.maverick.game.entities.projectiles.FallingIcicle
 import com.megaman.maverick.game.entities.projectiles.Needle
 import com.megaman.maverick.game.entities.projectiles.ReactorMonkeyBall
 import com.megaman.maverick.game.entities.projectiles.ReactorShockwave
+import com.megaman.maverick.game.entities.projectiles.ReindeerNoseShot
 import com.megaman.maverick.game.entities.projectiles.Snowhead
 import com.megaman.maverick.game.entities.projectiles.TimberWalkerChipWave
 import com.megaman.maverick.game.entities.projectiles.TimberWalkerLog
@@ -93,6 +97,10 @@ class PlayerDamageNegotiator(private val player: MegaGameEntity) : IDamageNegoti
         Snowhead.TAG pairTo dmgNeg { if ((it as Snowhead).owner is GlacierMan) 3 else fallbackDamage(it) },
         SmallIceCube.TAG pairTo dmgNeg { if ((it as SmallIceCube).owner is GlacierMan) 3 else fallbackDamage(it) },
         FallingIcicle.TAG pairTo dmgNeg { if ((it as FallingIcicle).owner is GlacierMan) 3 else fallbackDamage(it) },
+        MechaSanta.TAG pairTo dmgNeg(3),
+        MechaReindeer.TAG pairTo dmgNeg(3),
+        ChristmasPresent.TAG pairTo dmgNeg(3),
+        ReindeerNoseShot.TAG pairTo dmgNeg(2),
         ReactorMonkey.TAG pairTo dmgNeg(4),
         ReactorMonkeyBall.TAG pairTo dmgNeg {
             if ((it as ReactorMonkeyBall).owner is ReactorMonkey) 3 else fallbackDamage(it)

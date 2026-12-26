@@ -54,7 +54,7 @@ Asteroid/Blue/chip6
   index: -1
 Asteroid/Blue
   rotate: false
-  xy: 504, 16
+  xy: 528, 16
   size: 384, 32
   orig: 384, 32
   offset: 0, 0
@@ -166,7 +166,7 @@ BigAssMaverickRobotOrb/orange/ball
   index: -1
 BigAssMaverickRobotOrb/orange/hit
   rotate: false
-  xy: 560, 512
+  xy: 576, 512
   size: 192, 192
   orig: 192, 192
   offset: 0, 0
@@ -180,7 +180,7 @@ BigAssMaverickRobotOrb/purple/ball
   index: -1
 BigAssMaverickRobotOrb/purple/hit
   rotate: false
-  xy: 752, 512
+  xy: 768, 512
   size: 192, 192
   orig: 192, 192
   offset: 0, 0
@@ -320,7 +320,7 @@ ElecBall/hit_yellow
   index: -1
 ElecBall/orb
   rotate: false
-  xy: 944, 512
+  xy: 960, 512
   size: 64, 192
   orig: 64, 192
   offset: 0, 0
@@ -425,7 +425,7 @@ FireWall/disintegrate
   index: -1
 FireWall/fire
   rotate: false
-  xy: 512, 512
+  xy: 528, 512
   size: 48, 144
   orig: 48, 144
   offset: 0, 0
@@ -922,7 +922,7 @@ RollingBotShot
   index: -1
 SealionBall
   rotate: false
-  xy: 456, 16
+  xy: 480, 16
   size: 48, 30
   orig: 48, 30
   offset: 0, 0
@@ -997,16 +997,51 @@ SpiderWeb/White
   orig: 32, 32
   offset: 0, 0
   index: -1
-SubmarineMissile
+StarknerBeam
+  rotate: false
+  xy: 512, 512
+  size: 16, 128
+  orig: 16, 128
+  offset: 0, 0
+  index: -1
+StarknerFlare
+  rotate: false
+  xy: 456, 16
+  size: 8, 24
+  orig: 8, 24
+  offset: 0, 0
+  index: -1
+StarknerGlint
+  rotate: false
+  xy: 464, 16
+  size: 8, 24
+  orig: 8, 24
+  offset: 0, 0
+  index: -1
+StarknerGlitter
+  rotate: false
+  xy: 472, 16
+  size: 8, 24
+  orig: 8, 24
+  offset: 0, 0
+  index: -1
+StarknerShard
   rotate: false
   xy: 784, 0
+  size: 8, 16
+  orig: 8, 16
+  offset: 0, 0
+  index: -1
+SubmarineMissile
+  rotate: false
+  xy: 792, 0
   size: 64, 16
   orig: 64, 16
   offset: 0, 0
   index: -1
 ToxicGoopShot
   rotate: false
-  xy: 848, 0
+  xy: 856, 0
   size: 48, 16
   orig: 48, 16
   offset: 0, 0
@@ -1027,7 +1062,7 @@ TubeBeam_short
   index: -1
 UFOBomb
   rotate: false
-  xy: 896, 0
+  xy: 904, 0
   size: 80, 16
   orig: 80, 16
   offset: 0, 0

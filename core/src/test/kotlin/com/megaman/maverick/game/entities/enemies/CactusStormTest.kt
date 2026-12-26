@@ -1,6 +1,17 @@
 package com.megaman.maverick.game.entities.enemies
 
 import com.badlogic.gdx.math.Vector2
+import com.maverick.game.engine.common.objects.Properties
+import com.maverick.game.engine.entities.contracts.IBodyEntity
+import com.maverick.game.engine.world.body.Body
+import com.maverick.game.engine.world.body.BodyType
+import com.maverick.game.engine.world.body.Fixture
+import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.entities.EntityType
+import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.special.SandstormZone
+import com.megaman.maverick.game.utils.VelocityAlteration
+import com.megaman.maverick.game.utils.VelocityAlterationType
 import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.Animator
 import com.maverick.game.engine.common.objects.pairTo
@@ -11,8 +22,14 @@ import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.projectiles.Needle
 import com.megaman.maverick.game.weather.StormPhase
+import com.megaman.maverick.game.world.body.BodyComponentCreator
+import com.megaman.maverick.game.world.body.FixtureType
+import com.megaman.maverick.game.world.body.Receivers
+import com.megaman.maverick.game.world.body.setReceiver
 import com.megaman.maverick.game.world.push.PushComponent
 import com.megaman.maverick.game.world.push.PushKind
+import com.megaman.maverick.game.world.push.setFullPushSpeedX
+import com.megaman.maverick.game.world.push.setPushKind
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
@@ -29,6 +46,46 @@ private const val STORM_PUSH = 5.5f
 private const val WIND_MIN_LEG = 4.894f
 private const val WIND_MAX_LEG = 6.045f
 private val LEE_ROCK = floatArrayOf(2f, 1f, 1f, 3f)
+
+private class StormPushSource(services: MegaServices) : MegaGameEntity(services), IBodyEntity {
+
+    var pushing = true
+    private val alteration = VelocityAlteration(
+        actionX = VelocityAlterationType.TRANSLATE,
+        actionY = VelocityAlterationType.TRANSLATE
+    )
+
+    override fun init(vararg params: Any) {
+        super.init()
+        val body = Body(BodyType.ABSTRACT)
+        body.physics.collisionOn = false
+        body.physics.gravityOn = false
+        val fixture = Fixture(body, FixtureType.FORCE, GameRectangle())
+        fixture.setPushKind(PushKind.STORM)
+        fixture.setFullPushSpeedX(STORM_PUSH * MET_PPM)
+        fixture.setReceiver(Receivers.VELOCITY_ALTERATION) { _, delta, _ ->
+            alteration.forceX = if (pushing) -STORM_PUSH * MET_PPM * delta else 0f
+            alteration.forceY = 0f
+            alteration
+        }
+        body.addFixture(fixture)
+        body.preProcess.put(ConstKeys.DEFAULT) { (fixture.rawShape as GameRectangle).set(body) }
+        addComponent(
+            BodyComponentCreator.create(
+                entity = this,
+                body = body,
+                doUpdate = { true }
+            )
+        )
+    }
+
+    override fun onSpawn(spawnProps: Properties) {
+        super.onSpawn(spawnProps)
+        body.set(spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!)
+    }
+
+    override fun getType() = EntityType.SPECIAL
+}
 
 class CactusStormTest : DescribeSpec({
 
@@ -82,7 +139,7 @@ class CactusStormTest : DescribeSpec({
 
     describe("the squint") {
 
-        it("shows exactly while the storm pushes at the cactus: from the telegraph veil to the gust end") {
+        it("shows exactly while the storm pushes at the cactus: from the telegraph veil to the end of the gust tail") {
             roomWithZone(STORM_TELEGRAPH_START - 0.5f)
             val cactus = cactus()
 
@@ -103,6 +160,9 @@ class CactusStormTest : DescribeSpec({
                 if (gust) withClue("gust") { cactus.key() shouldBe "big/squint_idle" }
                 !gust
             }
+            room.frames(2)
+            withClue("the push fades through the tail") { cactus.key() shouldBe "big/squint_idle" }
+            room.framesUntil(2f) { !room.zone.inGustTail }
             room.frames(2)
             cactus.key() shouldBe "big/idle"
         }
@@ -177,6 +237,24 @@ class CactusStormTest : DescribeSpec({
                 dx shouldBeGreaterThan -WIND_MAX_LEG * 0.5f - 0.05f
                 (needle.tiles().y - rise.y) shouldBeGreaterThan WIND_MIN_LEG * 0.5f - 0.05f
             }
+        }
+
+        it("drop only while a full storm push reaches the cactus, with no storm zone in the room") {
+            room = EnemyStormRoom()
+            val source = StormPushSource(room.rig.services)
+            source.spawn(
+                props(ConstKeys.BOUNDS pairTo GameRectangle(-2f * MET_PPM, 0f, 5f * MET_PPM, 5f * MET_PPM))
+            ) shouldBe true
+            val cactus = cactus()
+            MegaGameEntities.getOfTag(SandstormZone.TAG).size shouldBe 0
+            room.frame()
+            withClue("pushed: it squints") { cactus.key() shouldBe "big/squint_idle" }
+            withClue("pushed: it sheds every 0.5 s") { shedTimes(cactus, 1.2f).size shouldBe 2 }
+
+            source.pushing = false
+            room.frame()
+            withClue("not pushed: no squint") { cactus.key() shouldBe "big/idle" }
+            withClue("not pushed: no needle") { shedTimes(cactus, 1.2f).size shouldBe 0 }
         }
 
         it("do not drop in the telegraph, though the cactus squints") {

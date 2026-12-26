@@ -34,6 +34,7 @@ import com.megaman.maverick.game.drawables.backgrounds.MoonRidge
 import com.megaman.maverick.game.drawables.backgrounds.MoonSky
 import com.megaman.maverick.game.drawables.backgrounds.ScrollingStars
 import com.megaman.maverick.game.drawables.backgrounds.Space
+import com.megaman.maverick.game.drawables.backgrounds.StarfieldTest
 import com.megaman.maverick.game.drawables.backgrounds.UndergroundPipes
 import com.megaman.maverick.game.drawables.backgrounds.WindyClouds
 import com.megaman.maverick.game.utils.GameObjectPools
@@ -52,6 +53,7 @@ class BackgroundLayerBuilder(private val params: MegaMapLayerBuildersParams) : I
             "DesertNoSunSky" pairTo { game, o -> DesertNoSunSky(game, o) },
             "DesertSunSky" pairTo { game, o -> DesertSunSky(game, o) },
             "Space" pairTo { game, o -> Space(game, o) },
+            "StarfieldTest" pairTo { game, o -> StarfieldTest(game, o) },
             "MoonNebula" pairTo { game, o -> MoonNebula(game, o) },
             "MoonSky" pairTo { game, o -> MoonSky(game, o) },
             "MoonComets" pairTo { game, o -> MoonComets(game, o) },

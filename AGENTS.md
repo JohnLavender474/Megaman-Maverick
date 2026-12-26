@@ -22,7 +22,7 @@ flowchart LR
 | `utils/` | Python tools (each with a `run.sh` and a `run_tests.sh`) and Tiled editor extensions. |
 | `docs/` | The code style and the ways of working. |
 | `temp/` | Working notes and one-time scripts, one folder per task. Git-ignored. |
-| `.agents/skills/` | Shared agent skills: levels, sprites, diagnostics. |
+| `.agents/skills/` | Shared agent skills: levels, sprites, diagnostics, code review. |
 
 The versions are in `gradle.properties`. The run scripts and the build commands are in `README.md`; the test tasks are
 in `engine/README.md` and `core/README.md`.
@@ -39,8 +39,6 @@ Git symlink support.
 
 Read the docs that match the task before you start it, and give them to each subagent that does such a task.
 
-- `docs/ways-of-working/subagents.md`: the model for each kind of work. It is the source of truth when you choose
-  the model of a subagent.
 - `docs/CODE_STYLE.md`: read it before you write or review Kotlin code.
 - `docs/ways-of-working/README.md`: the index of the process rules (commits, branches, tickets, reports, bugs, art,
   levels, play checks). Its table names the file for each kind of task; some files apply to every task.
