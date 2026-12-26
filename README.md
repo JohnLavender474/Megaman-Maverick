@@ -232,6 +232,8 @@ comprehensive listing of the credits for the artwork used in this game.
   - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Guts Tank - [Mister Mike](https://www.spriters-resource.com/nes/mm2/sheet/2317/)
 - Penpen Maker - [Mister Mike](https://www.spriters-resource.com/nes/mm3/sheet/77911/) (currently not used)
+- Mecha Santa (Santa, the sled, the reindeer, the nose shots and the presents)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Sphinx - [Mister Mike](https://www.spriters-resource.com/custom_edited/megamancustoms/sheet/108177/) (currently not used)
 
 #### Dr. Wily
@@ -337,6 +339,17 @@ comprehensive listing of the credits for the artwork used in this game.
 - Met and Snow Met: jump crouch and jump; Met blown away by the sandstorm (cry and tumble)
   - Original by Capcom, sourced from https://www.spriters-resource.com/
   - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Met and Snow Met: wall cling
+  - Original by Capcom, sourced from https://www.spriters-resource.com/
+  - Updated by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+- Santa Met (all frames, helmet and helmet pieces)
+  - Original: the Snow Met sprites above, by Capcom, sourced from https://www.spriters-resource.com/
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Candy-cane Sniper Joe
+  - Original by Mister Mike ([Sniper Joe Expanded](https://www.spriters-resource.com/custom_edited/megamancustoms/sheet/159822/))
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Toy Soldier, Jack-in-the-Box, Workshop Elf and Toy Plane, and their projectiles
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - All other enemy sprites made by Capcom and sourced from https://www.spriters-resource.com/
 
 #### Hazards and Effects
@@ -390,7 +403,7 @@ List of creators and the stages in which their artwork is used. Some stages cont
   - [Mega 8-Bit Pixel Pack](https://assetstore.unity.com/packages/2d/environments/mega-8-bit-pixel-pack-60158)
   - Desert Man
     - Original by [Super Icon Ltd](https://assetstore.unity.com/publishers/5990) ([Mega 8-Bit Pixel Pack](https://assetstore.unity.com/packages/2d/environments/mega-8-bit-pixel-pack-60158))
-    - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+    - Updated by Claude Fable 5.2 and Claude Opus 5.5, AI models by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - [SamuelX4](https://www.deviantart.com/samuelx4)
   - Moon Man
     - Original by [SamuelX4](https://www.deviantart.com/samuelx4)
@@ -422,12 +435,20 @@ List of creators and the stages in which their artwork is used. Some stages cont
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by [Super Icon Ltd](https://assetstore.unity.com/publishers/5990) ([Mega 8-Bit Pixel Pack](https://assetstore.unity.com/packages/2d/environments/mega-8-bit-pixel-pack-60158)): the hills
   - Inspired by Capcom: the sunset
-- Desert Man sandstorm (storm streaks, sand tornado, debris, tumbleweed, lee and drift decor)
-  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Desert Man sandstorm (storm streaks, storm dust sheets, sand tornado, debris, tumbleweed, lee and drift decor, kickable sand piles, sand grain shades, rift sand, calm dust, sunbeams)
+  - Made by Claude Fable 5.2 and Claude Opus 5.5, AI models by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by [Super Icon Ltd](https://assetstore.unity.com/publishers/5990) ([Mega 8-Bit Pixel Pack](https://assetstore.unity.com/packages/2d/environments/mega-8-bit-pixel-pack-60158)): the Desert Man tileset that the decor is drawn for
-- Desert Man storm sky (`DesertSunSky` storm steps)
-  - Original: the Desert Man Backgrounds above (`DesertSunSky`)
+- Desert Man animated windbreak screens and Jetto platform supports
+  - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com/), directed by the developer
+  - Inspired by [Super Icon Ltd](https://assetstore.unity.com/publishers/5990) ([Mega 8-Bit Pixel Pack](https://assetstore.unity.com/packages/2d/environments/mega-8-bit-pixel-pack-60158)): the Desert Man tileset that the supports are drawn for
+- Desert Man pump house and cistern tiles, storm arcade, delivery hall, pumps, pipes, sprinkler garden and flowers
+  - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com/), directed by the developer
+  - Updated by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com/), directed by the developer
   - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by [Super Icon Ltd](https://assetstore.unity.com/publishers/5990) ([Mega 8-Bit Pixel Pack](https://assetstore.unity.com/packages/2d/environments/mega-8-bit-pixel-pack-60158)) and the Desert Man tileset credited above
+- Desert Man storm sky (`DesertSunSky` storm steps and calm haze, rift backdrops and their calm, hazy and dusty views)
+  - Original: the Desert Man Backgrounds above (`DesertSunSky`)
+  - Updated by Claude Fable 5.2 and Claude Opus 5.5, AI models by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Moon Man Backgrounds (`Space`, `MoonNebula`, `MoonSky`, `MoonComets`, `MoonRidge`)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Wily Stage 1 (tileset, backgrounds and the generator)
@@ -448,6 +469,18 @@ List of creators and the stages in which their artwork is used. Some stages cont
 - Precious Woman laser jewel explosion (where a laser beam hits a `PreciousBlock`)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by [oldlavygenes](https://www.deviantart.com/oldlavygenes474): the old asteroid explosion
+- Starkner moves and test map (the turn, telegraph, swell and flash frames, the glow ring, the black hole, the flare,
+  shard, glitter, glint and beam, the meteor crater, the `StarknerTestTiles` tileset and the `StarfieldTest` background)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by [Samuel_X7](https://www.deviantart.com/samuelx4): the Starkner sprite that the new frames build on
+  - Inspired by [SamuelX4](https://www.deviantart.com/samuelx4): the rock of the Moon Man tileset, for the
+    `StarknerTestTiles` rock
+- Moon Man lunar facility (the `MoonFacilityTiles` tileset)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by [SamuelX4](https://www.deviantart.com/samuelx4): the girders, the blue pillars and the palette of the
+    Moon Man tileset
+- Christmas Stage (the `christmas_outdoor`, `christmas_lodge` and `christmas_factory` tilesets and all backgrounds)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 
 ### Music
 
@@ -486,6 +519,9 @@ List of creators and the stages in which their artwork is used. Some stages cont
   - Wily Stage 2 - [8-bit Robotics - Cybernetic Factory](https://oragus.itch.io/8-bit-robotics)
 - [MetallicWarrior]
   - Final Boss Fight - [Our Blood Boils (VRC6)](https://youtu.be/n0oa6aMa-dA)
+- Christmas Stage and Mecha Santa fight: own arrangements, made by a script by Claude Opus 5.6, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Christmas Stage - "Jingle Bells" (James Lord Pierpont, 1857) and "Deck the Halls" (traditional)
+  - Mecha Santa fight - "Carol of the Bells" (Mykola Leontovych, 1916)
 - Capcom
   - Logo Intro - [MM6 Capcom Logo](https://downloads.khinsider.com/game-soundtracks/album/megaman-6-original-soundtrack/01%2520Capcom%2520Logo.mp3)
 
@@ -494,6 +530,10 @@ List of creators and the stages in which their artwork is used. Some stages cont
 - Megaman 5 sounds: https://www.sounds-resource.com/nes/megaman5/sound/3618/
 - Megaman 6 sounds: https://www.sounds-resource.com/nes/megaman6/sound/3619/
 - Sandstorm sounds (`storm_gust_loop`, `storm_telegraph`, `storm_gust_hit`)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Starkner sounds (`starkner_blackhole_loop`, `starkner_supernova_charge`, `starkner_supernova_shot`,
+  `starkner_meteor_fall`, `starkner_meteor_crash`, `starkner_dash`, `starkner_bounce`, `starkner_twinkle_vanish`,
+  `starkner_twinkle_appear`)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Megaman 9 sounds: https://www.sounds-resource.com/xbox_360/megaman9/sound/33185/
 - Megaman 10 sounds: https://www.sounds-resource.com/xbox_360/megaman10/sound/33186/
@@ -504,6 +544,7 @@ List of creators and the stages in which their artwork is used. Some stages cont
 - `pancake.ogg`: synthesized NES-style by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - `mud_splash.ogg`: synthesized NES-style by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - `gator_chomp.ogg`, `gator_chomp_mud.ogg`, `gator_hop.ogg` and `gator_leap_mud.ogg`: synthesized NES-style by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- `jingle.ogg`, `ho_ho_ho.ogg` and `jack_box.ogg`: synthesized NES-style by Claude Opus 5.6, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 
 Sounds belong to Capcom (Megaman-ripped sound effects) and Nintendo (Mario-ripped sound effects)
 

@@ -122,7 +122,11 @@ private fun DrillTankXT.cone(type: IFixtureType): Triangle {
 
 private fun Triangle.vertex(index: Int) = getVertex(index, Vector2())
 
-private fun MetRig.stubDrillTankRegions() {
+/**
+ * `DrillTankXT` caches its regions from the first atlas it reads, for the whole test run: each spec that spawns one
+ * calls this before the spawn.
+ */
+internal fun MetRig.stubDrillTankRegions() {
     val texture = testTexture()
     val anyRegion = AtlasRegion(texture, 0, 0, 64, 64)
     val regions = mapOf(

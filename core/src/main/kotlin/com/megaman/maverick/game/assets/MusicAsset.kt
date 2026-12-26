@@ -120,7 +120,9 @@ enum class MusicAsset(
         loop = false,
         onCompletion = { it.playMusic(VINNYZ_INTRO_BOSS_MUSIC_LOOP, true) }
     ),
-    VINNYZ_CREDITS_MUSIC("vinnyz_credits.ogg");
+    VINNYZ_CREDITS_MUSIC("vinnyz_credits.ogg"),
+    CHRISTMAS_STAGE_MUSIC("christmas_stage.ogg"),
+    CHRISTMAS_BOSS_MUSIC("christmas_boss.ogg");
 
     companion object {
         fun valuesAsIAssetArray(): Array<IAsset> {

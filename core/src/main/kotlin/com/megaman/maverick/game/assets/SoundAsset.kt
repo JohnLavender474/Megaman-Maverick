@@ -106,6 +106,15 @@ enum class SoundAsset(
     POUND_SOUND("pound.ogg", 1f),
     CLAP_OOMPH_SOUND("clap_oomph.ogg", 1f, volume = 1.35f),
     BLACKHOLE_SOUND("blackhole.ogg", 0.35f),
+    STARKNER_BLACKHOLE_LOOP_SOUND("starkner_blackhole_loop.ogg", 1.6f),
+    STARKNER_SUPERNOVA_CHARGE_SOUND("starkner_supernova_charge.ogg", 1f),
+    STARKNER_SUPERNOVA_SHOT_SOUND("starkner_supernova_shot.ogg", 0.3f),
+    STARKNER_METEOR_FALL_SOUND("starkner_meteor_fall.ogg", 0.34f),
+    STARKNER_METEOR_CRASH_SOUND("starkner_meteor_crash.ogg", 0.75f),
+    STARKNER_DASH_SOUND("starkner_dash.ogg", 0.22f),
+    STARKNER_BOUNCE_SOUND("starkner_bounce.ogg", 0.12f),
+    STARKNER_TWINKLE_VANISH_SOUND("starkner_twinkle_vanish.ogg", 0.34f),
+    STARKNER_TWINKLE_APPEAR_SOUND("starkner_twinkle_appear.ogg", 0.34f),
     DIG_SOUND("dig.ogg", 0.25f),
     JET_SOUND("jet.ogg", 1f),
     LASER_BEAM_SOUND("laser_beam.ogg", 1f),
@@ -118,7 +127,10 @@ enum class SoundAsset(
     SMB3_THWOMP_SOUND("smb3_thwomp.ogg", 0.4f),
     SMB3_PIPE_SOUND("smb3_pipe.ogg", 0.75f),
     SMB3_COIN_SOUND("smb3_coin.ogg", 0.9f),
-    SMB3_BEANSTALK_SOUND("smb3_beanstalk.ogg", 1.10f),;
+    SMB3_BEANSTALK_SOUND("smb3_beanstalk.ogg", 1.10f),
+    JINGLE_SOUND("jingle.ogg", 1.5f),
+    HO_HO_HO_SOUND("ho_ho_ho.ogg", 1.75f),
+    JACK_BOX_SOUND("jack_box.ogg", 0.85f);
 
     companion object {
         fun valuesAsIAssetArray(): Array<IAsset> {

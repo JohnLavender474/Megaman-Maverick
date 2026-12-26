@@ -6,16 +6,20 @@ import com.maverick.game.engine.locks.LocksComponent
 import com.maverick.game.engine.players.IPlayer
 import com.megaman.maverick.game.entities.state.*
 import com.megaman.maverick.game.locks.MegaLockGroup
+import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.state.SessionRules
 
 // TODO: stun, freeze and damage can become MOVEMENT lock reasons, so that this rule reads only the lock (item 126)
 val MegaPlayer.playerCanMove: Boolean
-    get() {
-        val movementLocks = require(LocksComponent::class).getLockGroup(MegaLockGroup.MOVEMENT)
-        val stun = require(StunComponent::class)
-        val freeze = require(FreezeComponent::class)
-        return !movementLocks.isLocked() && !stun.stunned && !damaged && !freeze.frozen
-    }
+    get() = canMove()
+
+internal fun MegaPlayer.canMove(except: MegaLockReason? = null): Boolean {
+    val movementLocks = require(LocksComponent::class).getLockGroup(MegaLockGroup.MOVEMENT)
+    val locked = if (except == null) movementLocks.isLocked() else movementLocks.isLockedExcept(except)
+    val stun = require(StunComponent::class)
+    val freeze = require(FreezeComponent::class)
+    return !locked && !stun.stunned && !damaged && !freeze.frozen
+}
 
 val MegaPlayer.playerCanAttack: Boolean
     get() = inPlay && !stunned && !damaged && !teleporting && !frozen &&

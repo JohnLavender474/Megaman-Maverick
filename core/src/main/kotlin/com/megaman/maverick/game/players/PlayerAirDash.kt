@@ -7,9 +7,11 @@ import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.time.Timer
+import com.maverick.game.engine.components.require
 import com.maverick.game.engine.entities.input
 import com.maverick.game.engine.entities.isAnyBehaviorActive
 import com.maverick.game.engine.entities.isBehaviorActive
+import com.maverick.game.engine.locks.LocksComponent
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.controllers.MegaControllerButton
@@ -18,7 +20,8 @@ import com.megaman.maverick.game.entities.state.inPlay
 import com.megaman.maverick.game.entities.state.preserveMomentum
 import com.megaman.maverick.game.entities.state.requestMomentumKill
 import com.megaman.maverick.game.entities.state.teleporting
-import com.megaman.maverick.game.utils.misc.FacingUtils
+import com.megaman.maverick.game.locks.MegaLockGroup
+import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.isSensing
 import kotlin.math.max
@@ -63,16 +66,31 @@ fun playerAirDashBehavior(player: MegaPlayer, params: AirDashParams): IBehavior 
         private var decel = 0f
 
         override fun evaluate(delta: Float): Boolean {
-            if (!player.existenceState.liveAfterUpdate || !player.inPlay || !player.playerCanMove || player.damaged || player.teleporting ||
+            if (!player.existenceState.liveAfterUpdate || !player.inPlay ||
+                !player.canMove(except = MegaLockReason.SAND_TORNADO) || player.teleporting ||
                 maxTimer.isFinished() ||
                 player.isAnyBehaviorActive(BehaviorType.CLIMBING, BehaviorType.JETPACKING, BehaviorType.WALL_SLIDING) ||
-                FacingUtils.isFacingBlock(player) || params.blocked()
+                touchesWall(dashFacing()) || params.blocked()
             ) return false
 
             if (player.isBehaviorActive(BehaviorType.AIR_DASHING)) return !minTimer.isFinished() || params.held()
 
             return params.canStart()
         }
+
+        private fun dashFacing(): Facing {
+            val movementLocks = player.require(LocksComponent::class).getLockGroup(MegaLockGroup.MOVEMENT)
+            if (!movementLocks.isLockedBy(MegaLockReason.SAND_TORNADO)) return player.facing
+            return when {
+                player.isRunSidePressed(Facing.LEFT) -> Facing.LEFT
+                player.isRunSidePressed(Facing.RIGHT) -> Facing.RIGHT
+                else -> player.facing
+            }
+        }
+
+        private fun touchesWall(facing: Facing) = player.body.isSensing(
+            if (facing == Facing.LEFT) BodySense.SIDE_TOUCHING_BLOCK_LEFT else BodySense.SIDE_TOUCHING_BLOCK_RIGHT
+        )
 
         override fun init(vararg args: Any) {
             GameLogger.debug(TAG, "init()")
@@ -83,6 +101,7 @@ fun playerAirDashBehavior(player: MegaPlayer, params: AirDashParams): IBehavior 
 
             player.body.physics.gravityOn = false
 
+            player.facing = dashFacing()
             params.onStart()
 
             if (player.direction.isVertical()) impulse.y = 0f else impulse.x = 0f
@@ -109,9 +128,7 @@ fun playerAirDashBehavior(player: MegaPlayer, params: AirDashParams): IBehavior 
                 return
             }
 
-            if (player.isFacing(Facing.LEFT) && player.body.isSensing(BodySense.SIDE_TOUCHING_BLOCK_LEFT) ||
-                player.isFacing(Facing.RIGHT) && player.body.isSensing(BodySense.SIDE_TOUCHING_BLOCK_RIGHT)
-            ) return
+            if (touchesWall(player.facing)) return
 
             if (player.facing != lastFacing) impulse.scl(-1f)
             lastFacing = player.facing

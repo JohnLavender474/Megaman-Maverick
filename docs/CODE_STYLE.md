@@ -12,7 +12,7 @@ them.
 
 - **LibGDX collections** for fields, parameters, return types and data types: `Array`, `ObjectMap`, `OrderedMap`,
   `ObjectSet`, not Kotlin's `List`, `Map` or `Set`. Helpers: `gdxArrayOf`, `objectMapOf`, `objectSetOf`,
-  `orderedMapOf`.
+  `orderedMapOf`. Test code is exempt: it may use Kotlin's `listOf`, `mapOf` and `setOf` (owner, 2026-12-24, PR #615).
 
   ```kotlin
   class SabreParams(val moves: ObjectMap<SabreState, Array<SabreMove>>)   // not Map<SabreState, List<SabreMove>>
@@ -77,9 +77,23 @@ them.
 
   ```kotlin
   // weather/: the mechanism, with no tumbleweed values
-  fun DebrisPieces.hop(i: Int, delta: Float, map: StormRoomMap, wind: Facing, def: StormDebrisDef, ...): Boolean
-  // entities/special/SandstormDebris.kt: the tunings of the sandstorm
-  val TUMBLEWEED = StormDebrisDef(capacity = 4, size = 48f, hopHeight = 44f, hopTime = 0.3125f, ...)
+  fun hasClearRun(map: StormRoomMap, x: Float, floorY: Float, wind: Facing, run: Float, def: StormDebrisDef): Boolean
+  // entities/decorations/Tumbleweed.kt: the tunings of the sandstorm tumbleweed
+  val DEF = StormDebrisDef(capacity = 4, size = 48f, hopHeight = 44f, hopTime = 0.3125f, ...)
+  ```
+
+- **React to what reaches the body, not to the entity that makes it** (owner, 2026-12-16, branch `078o`). An entity
+  that a force or a hazard affects reads its contacts, its body senses, the push that it records in `PushComponent`
+  (`pushVelocityX`, `sourceVelocityX`, `isPushedBy`, `isFullPush`) and events of a kind. It does not hold or look up
+  the concrete entity that makes the force (no `SandstormZone`, `StormPhase` or `ShelterField` in a Met or a Cactus).
+  When it must act before the contact (to get ready, or to seek cover), an event gives it a small interface with a
+  kind (`PushHazard` in `PUSH_HAZARD_PHASE`), and it filters on the kind. Exceptions: an entity with its own parts and
+  spawns (a Met passes its push to its helmet), and the system that owns the hazard (the zone, its tornado bound to
+  it by a map property, its decor and its sky).
+
+  ```kotlin
+  val pushX = pushComponent.sourceVelocityX(PushKind.STORM)   // not zone.pushVelocityXAt(body.getBounds())
+  if (hazard.pushKind != BLOW_AWAY_KIND) return               // hazard: a PushHazard, not a SandstormZone
   ```
 
 ## Calls
@@ -88,6 +102,9 @@ them.
   Kotlin function or constructor gets two or more arguments, name each argument and put each on its own line. A call
   with one argument needs no name. Kotlin cannot name the arguments of a Java method (for example LibGDX
   `Vector2.set(x, y)` or `OrderedMap.put(key, value)`) or of a lambda, so those calls stay positional.
+  Two more kinds of call may stay positional on one line (owner, 2026-12-24, PR #615): a Kotlin standard library
+  function, such as `maxOf(a, b)`, and a read of `Properties`, such as `get(key, Type::class)` or
+  `getOrDefault(key, default, Type::class)`.
 
   ```kotlin
   spawnShot(

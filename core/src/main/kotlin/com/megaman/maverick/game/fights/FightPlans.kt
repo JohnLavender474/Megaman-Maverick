@@ -13,6 +13,7 @@ import com.megaman.maverick.game.entities.bosses.GlacierMan
 import com.megaman.maverick.game.entities.bosses.GutsTank
 import com.megaman.maverick.game.entities.bosses.InfernoMan
 import com.megaman.maverick.game.entities.bosses.MechaDragon
+import com.megaman.maverick.game.entities.bosses.MechaSanta
 import com.megaman.maverick.game.entities.bosses.MoonHead
 import com.megaman.maverick.game.entities.bosses.MoonMan
 import com.megaman.maverick.game.entities.bosses.PenguinMiniBoss
@@ -33,6 +34,7 @@ object FightPlans {
             D1000.TAG -> MusicAsset.MMX6_D1000_MUSIC
             ElecDevil.TAG -> MusicAsset.JX_SHADOW_DEVIL_8BIT_REMIX_MUSIC
             GutsTank.TAG -> MusicAsset.MMX6_SIGMA_2_BATTLE_INTRO_MUSIC
+            MechaSanta.TAG -> MusicAsset.CHRISTMAS_BOSS_MUSIC
             TimberWoman.TAG, MoonMan.TAG, ReactorMan.TAG,
             GlacierMan.TAG, DesertMan.TAG, InfernoMan.TAG, RodentMan.TAG, PreciousWoman.TAG,
             SigmaRat.TAG,
