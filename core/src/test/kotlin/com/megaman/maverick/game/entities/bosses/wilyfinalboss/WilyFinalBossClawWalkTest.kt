@@ -1,7 +1,6 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.math.Vector2
-import com.maverick.game.engine.common.shapes.GameRectangle
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase2ConstVals
 import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb
@@ -20,7 +19,10 @@ private const val TICK_TOLERANCE = 3
 /** The floor top of the rig's room: `lazor_ground_1` is the bottom tile row. */
 private const val FLOOR_Y = T
 
-private val ROOM = GameRectangle(0f, 0f, 16f * T, 14f * T)
+private val AIMED_STAMPS = Phase2ConstVals.WALK_ATTACK_STAMPS.sum()
+
+/** The places under the platforms where a stamp comes down on Mega Man: his center x and his feet, in tiles. */
+private val STAMP_PLACES = SPOTS.filter { it.feet <= 4f }
 
 private fun ticksOf(seconds: Float) = Math.round(seconds / STEP)
 
@@ -31,39 +33,55 @@ private class WalkStep(
     val plantTick: Int,
     val hang: Vector2,
     val plant: Vector2,
-    val otherFootX: Float,
-    val chompTicks: Int
-)
+    val chompTicks: Int,
+    val hitsStanding: Boolean,
+    val hitsDucking: Boolean
+) {
+    /** An aimed stamp chops before it falls; a step of a back-off does not. */
+    val aimed: Boolean
+        get() = chompTicks > 0
+}
 
 private class WalkRun(
     val steps: List<WalkStep>,
     val walkTicks: Int,
     val hullYs: List<Float>,
-    val raises: Int,
+    val mostLiftedClaws: Int,
     val maxRaiseDriftX: Float,
     val maxCannonClockDrift: Float,
     val orbSpawnsInWalk: Int,
     val stamps: Int,
     val shakes: Int
-)
+) {
+    val aimedSteps = steps.filter { it.aimed }
+}
 
-/** Brings phase 2 to 20 HP (the brawl), puts Mega Man on the floor at [megamanX] tiles and records one walk. */
-private fun runWalk(hardMode: Boolean, megamanX: Float): WalkRun {
-    val rig = WilyFinalBossRig(hardMode = hardMode)
+private fun walkHullY(hardMode: Boolean): Float {
+    val height = if (hardMode) WilyCapsuleWalkGait.HULL_HEIGHT_OVER_BARREL else WilyCapsuleWalkGait.HULL_HEIGHT
+    return FLOOR_Y + height * T
+}
+
+/** Brings phase 2 to 20 HP (the brawl), stands Mega Man at [megamanX] and [feet] tiles and records one walk. */
+private fun runWalk(hardMode: Boolean, megamanX: Float, feet: Float = 1f): WalkRun {
+    val rig = WilyFinalBossRig(
+        hardMode = hardMode,
+        editSpawnProps = ::putBumpsAndSteps
+    )
     try {
         rig.toPhase2()
         rig.landPlayers()
         repeat(10) { rig.hitWithBullet() shouldBe true }
-        rig.players[0].body.setCenter(megamanX * T, FLOOR_Y + 0.75f * T)
+        rig.putMegaman(
+            x = megamanX,
+            feet = feet
+        )
         rig.ticksUntil(240f) { rig.phase2State == "WALK" } shouldBe true
         val claws = rig.claws()
-        val walkY = FLOOR_Y + WilyCapsuleWalkGait.HULL_HEIGHT * T
         val startPlanted = BooleanArray(2)
         rig.ticksUntil(5f) {
             for (i in 0..1) if (claws[i].planted) startPlanted[i] = true
-            startPlanted.all { it } && abs(rig.boss.body.getCenter(Vector2()).y - walkY) < 0.01f
+            startPlanted.all { it } && abs(rig.boss.body.getCenter(Vector2()).y - walkHullY(hardMode)) < 0.01f
         } shouldBe true
-        // The boss reads the plants of a tick in the next one, so the stamp of the last start plant comes one tick late.
         rig.tick()
         val shakesBefore = rig.eventsOf(EventType.SHAKE_CAM)
         val stampsBefore = rig.soundRequests().count { it == SoundAsset.CAPSULE_WALK_STAMP_SOUND }
@@ -72,14 +90,13 @@ private fun runWalk(hardMode: Boolean, megamanX: Float): WalkRun {
         val hullYs = ArrayList<Float>()
         val hangTicks = IntArray(2) { -1 }
         val hangs = Array(2) { Vector2() }
-        val others = FloatArray(2)
         val chomps = IntArray(2)
         val wasPlanted = BooleanArray(2) { true }
         val wasHanging = BooleanArray(2)
         val tip = Vector2()
         val raising = BooleanArray(2)
-        val liftFootX = FloatArray(2)
-        var raises = 0
+        val liftFoot = Array(2) { Vector2() }
+        var mostLiftedClaws = 0
         var maxRaiseDriftX = 0f
         rig.idlePhase2OrbClock()
         val cannonClock = rig.cannonTimeRatio
@@ -95,27 +112,33 @@ private fun runWalk(hardMode: Boolean, megamanX: Float): WalkRun {
             orbs += rig.spawnLog.count { it is WilyCapsuleOrb } - orbsBefore
             hullYs.add(rig.boss.body.getCenter(Vector2()).y)
             maxCannonClockDrift = maxOf(maxCannonClockDrift, abs(rig.cannonTimeRatio - cannonClock))
+            mostLiftedClaws = maxOf(mostLiftedClaws, claws.count { !it.planted })
             for (i in 0..1) {
                 val claw = claws[i]
                 val hanging = claw.holdReached && !claw.planted
-                if (hanging && !wasHanging[i]) {
-                    hangTicks[i] = rig.tickIndex - 1
-                    claw.getTarget(hangs[i])
-                    others[i] = claws[1 - i].getTarget(Vector2())!!.x
-                    chomps[i] = 0
+                if (hanging) {
+                    if (!wasHanging[i]) chomps[i] = 0
+                    if (!wasHanging[i] || claw.getTarget(tip)!!.dst(hangs[i]) > 0.01f) {
+                        hangTicks[i] = rig.tickIndex - 1
+                        claw.getTarget(hangs[i])
+                    }
                 }
                 if (claw.chomping) chomps[i]++
                 claw.getTarget(tip)
                 if (!claw.planted && wasPlanted[i]) {
-                    raising[i] = true
-                    raises++
-                    liftFootX[i] = tip.x
+                    raising[i] = claw.plantDirection.x == 0f
+                    liftFoot[i].set(tip)
                 }
                 if (raising[i]) {
                     if (tip.y >= FLOOR_Y + WilyCapsuleWalkGait.HANG_HEIGHT * T - 0.01f) raising[i] = false
-                    else maxRaiseDriftX = maxOf(maxRaiseDriftX, abs(tip.x - liftFootX[i]))
+                    else maxRaiseDriftX = maxOf(maxRaiseDriftX, abs(tip.x - liftFoot[i].x))
                 }
                 if (claw.planted && !wasPlanted[i] && hangTicks[i] >= 0) {
+                    val frame = AttackFrame(
+                        beat = "stamp",
+                        sinceLock = 0f,
+                        rig = rig
+                    )
                     steps.add(
                         WalkStep(
                             leftClaw = i == 0,
@@ -123,8 +146,17 @@ private fun runWalk(hardMode: Boolean, megamanX: Float): WalkRun {
                             plantTick = rig.tickIndex - 1,
                             hang = Vector2(hangs[i]),
                             plant = claw.getTarget(Vector2())!!,
-                            otherFootX = others[i],
-                            chompTicks = chomps[i]
+                            chompTicks = chomps[i],
+                            hitsStanding = frame.hits(
+                                x = megamanX,
+                                feet = feet,
+                                height = STAND_HEIGHT
+                            ),
+                            hitsDucking = frame.hits(
+                                x = megamanX,
+                                feet = feet,
+                                height = DUCK_HEIGHT
+                            )
                         )
                     )
                     hangTicks[i] = -1
@@ -137,7 +169,7 @@ private fun runWalk(hardMode: Boolean, megamanX: Float): WalkRun {
             steps = steps,
             walkTicks = ticks,
             hullYs = hullYs,
-            raises = raises,
+            mostLiftedClaws = mostLiftedClaws,
             maxRaiseDriftX = maxRaiseDriftX,
             maxCannonClockDrift = maxCannonClockDrift,
             orbSpawnsInWalk = orbs,
@@ -149,56 +181,68 @@ private fun runWalk(hardMode: Boolean, megamanX: Float): WalkRun {
     }
 }
 
+private fun AttackFrame.hits(x: Float, feet: Float, height: Float) = gap(
+    x = x,
+    feet = feet,
+    height = height
+).first <= 0f
+
 class WilyFinalBossClawWalkTest : DescribeSpec({
 
-    val normal by lazy { runWalk(hardMode = false, megamanX = 4f) }
-    val hard by lazy { runWalk(hardMode = true, megamanX = 4f) }
+    val normal by lazy {
+        runWalk(
+            hardMode = false,
+            megamanX = 3f
+        )
+    }
+    val hard by lazy {
+        runWalk(
+            hardMode = true,
+            megamanX = 3f
+        )
+    }
 
     describe("claw walk") {
-        it("takes the walk's steps, one claw at a time, the claws in turn") {
+        it("aims ${Phase2ConstVals.WALK_ATTACK_STAMPS[0]} stamps, claws in turn, then backs off and aims the rest") {
             for (run in listOf(normal, hard)) {
-                run.steps.size shouldBe Phase2ConstVals.WALK_STEPS
-                for (i in 1 until run.steps.size) withClue("step $i") {
-                    run.steps[i].leftClaw shouldBe !run.steps[i - 1].leftClaw
+                run.aimedSteps.size shouldBe AIMED_STAMPS
+                val firstAttack = run.steps.take(Phase2ConstVals.WALK_ATTACK_STAMPS[0])
+                firstAttack.all { it.aimed } shouldBe true
+                firstAttack.zipWithNext { before, after -> after.leftClaw shouldBe !before.leftClaw }
+                withClue("back-off steps between the attacks") {
+                    run.steps.drop(firstAttack.size).takeWhile { !it.aimed }.size shouldBeGreaterThanOrEqual 1
                 }
+                run.steps.last().aimed shouldBe true
             }
         }
 
-        it("holds the hull level at the walk height over the floor, in reach of floor jump shots") {
-            for (run in listOf(normal, hard)) for (y in run.hullYs) {
-                y shouldBe (FLOOR_Y + WilyCapsuleWalkGait.HULL_HEIGHT * T plusOrMinus 0.01f)
-            }
+        it("keeps one claw planted at all times") {
+            for (run in listOf(normal, hard)) run.mostLiftedClaws shouldBe 1
         }
 
-        it("hangs the lifted claw over Mega Man, then plants it on the floor below, where he stands") {
-            for (run in listOf(normal, hard)) for ((i, step) in run.steps.withIndex()) withClue("step $i") {
-                val targetX = WilyCapsuleWalkGait.stepTargetX(
-                    otherFootX = step.otherFootX,
-                    stepsLeftFoot = step.leftClaw,
-                    megamanX = 4f * T,
-                    room = ROOM
-                )
-                step.hang.x shouldBe (targetX plusOrMinus 0.01f)
-                step.hang.y shouldBe (FLOOR_Y + WilyCapsuleWalkGait.HANG_HEIGHT * T plusOrMinus 0.01f)
+        it("holds the hull level at the walk height, higher in hard mode for the bottom barrel") {
+            for ((run, hardMode) in listOf(normal to false, hard to true)) for (y in run.hullYs)
+                y shouldBe (walkHullY(hardMode) plusOrMinus 0.01f)
+        }
+
+        it("plants a floor stamp straight below its hang") {
+            for (run in listOf(normal, hard)) for ((i, step) in run.aimedSteps.withIndex()) withClue("stamp $i") {
                 step.plant.x shouldBe (step.hang.x plusOrMinus 0.01f)
-                step.plant.y shouldBe (FLOOR_Y + WilyCapsuleWalkGait.PLANT_HEIGHT * T plusOrMinus 0.01f)
-            }
-            normal.steps.count { it.plant.x == 4f * T } shouldBeGreaterThanOrEqual 1
-        }
-
-        it("lifts each claw straight up before it moves sideways, so a lifted claw never sweeps low") {
-            for (run in listOf(normal, hard)) {
-                run.raises shouldBe Phase2ConstVals.WALK_STEPS
-                run.maxRaiseDriftX shouldBe (0f plusOrMinus 0.01f)
+                step.hang.y - step.plant.y shouldBe
+                    ((WilyCapsuleWalkGait.HANG_HEIGHT - WilyCapsuleWalkGait.PLANT_HEIGHT) * T plusOrMinus 0.01f)
             }
         }
 
-        it("gives the same tell before each stamp in both modes: a still hang, then two chops") {
+        it("lifts each floor foot straight up before it moves sideways, so a lifted claw never sweeps low") {
+            for (run in listOf(normal, hard)) run.maxRaiseDriftX shouldBe (0f plusOrMinus 0.01f)
+        }
+
+        it("gives the same tell before each aimed stamp in both modes: a still hang, then two chops") {
             val tellTicks = ticksOf(Phase2ConstVals.WALK_HANG_DURATION + Phase2ConstVals.WALK_CHOP_DURATION)
-            for (run in listOf(normal, hard)) for ((i, step) in run.steps.withIndex()) withClue("step $i") {
+            val chopTicks = ticksOf(Phase2ConstVals.WALK_CHOP_DURATION)
+            for (run in listOf(normal, hard)) for ((i, step) in run.aimedSteps.withIndex()) withClue("stamp $i") {
                 step.plantTick - step.hangTick shouldBeGreaterThanOrEqual tellTicks
-                step.chompTicks shouldBeInRange ticksOf(Phase2ConstVals.WALK_CHOP_DURATION) - TICK_TOLERANCE..
-                    ticksOf(Phase2ConstVals.WALK_CHOP_DURATION) + TICK_TOLERANCE
+                step.chompTicks shouldBeInRange (chopTicks - TICK_TOLERANCE)..(chopTicks + TICK_TOLERANCE)
             }
         }
 
@@ -218,6 +262,21 @@ class WilyFinalBossClawWalkTest : DescribeSpec({
 
         it("walks faster in hard mode") {
             hard.walkTicks shouldBeLessThan normal.walkTicks
+        }
+    }
+
+    describe("a still Mega Man") {
+        for (spot in STAMP_PLACES) for (right in listOf(false, true)) {
+            val x = spot.x(right)
+            it("is hit by a stamp, standing or ducking, on the ${spot.name} at x $x") {
+                val run = runWalk(
+                    hardMode = false,
+                    megamanX = x,
+                    feet = spot.feet
+                )
+                withClue("standing") { run.aimedSteps.any { it.hitsStanding } shouldBe true }
+                withClue("ducking") { run.aimedSteps.any { it.hitsDucking } shouldBe true }
+            }
         }
     }
 

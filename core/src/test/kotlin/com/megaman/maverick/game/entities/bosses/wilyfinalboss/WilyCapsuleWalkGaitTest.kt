@@ -1,13 +1,12 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
+import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.shapes.GameRectangle
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
-import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.floats.shouldBeGreaterThanOrEqual
-import io.kotest.matchers.floats.shouldBeLessThanOrEqual
 import io.kotest.matchers.shouldBe
 import kotlin.math.abs
 
@@ -41,62 +40,125 @@ class WilyCapsuleWalkGaitTest : DescribeSpec({
         }
     }
 
-    describe("stepTargetX") {
-        fun left(otherX: Float, megamanX: Float) = WilyCapsuleWalkGait.stepTargetX(
-            otherFootX = otherX * T,
-            stepsLeftFoot = true,
-            megamanX = megamanX * T,
-            room = ROOM
-        ) / T
+    describe("the stamp of an attack") {
+        fun megaman(x: Float, feet: Float) = GameRectangle(
+            (x - 0.5f) * T,
+            feet * T,
+            T,
+            1.5f * T
+        )
 
-        fun right(otherX: Float, megamanX: Float) = WilyCapsuleWalkGait.stepTargetX(
-            otherFootX = otherX * T,
-            stepsLeftFoot = false,
-            megamanX = megamanX * T,
-            room = ROOM
-        ) / T
+        fun floorFoot(x: Float) = WilyCapsuleWalkSpot().also { foot -> foot.plant.set(x * T, 2f * T) }
 
-        it("comes down on Mega Man when he is in reach") {
-            left(otherX = 10f, megamanX = 5f) shouldBe 5f
-            right(otherX = 5f, megamanX = 12f) shouldBe 12f
+        fun stamp(leftFoot: Boolean, otherX: Float, megaman: GameRectangle): WilyCapsuleWalkSpot {
+            val out = WilyCapsuleWalkSpot()
+            WilyCapsuleWalkGait.stampSpot(
+                leftFoot = leftFoot,
+                other = floorFoot(otherX),
+                megaman = megaman,
+                grounds = grounds,
+                room = ROOM,
+                out = out
+            )
+            return out
         }
 
-        it("keeps the feet between the least and the most gap apart, the left foot on the left") {
-            left(otherX = 10f, megamanX = 8f) shouldBe 10f - WilyCapsuleWalkGait.MIN_FOOT_GAP
-            left(otherX = 12f, megamanX = 2f) shouldBe 12f - WilyCapsuleWalkGait.MAX_FOOT_GAP
-            right(otherX = 5f, megamanX = 6f) shouldBe 5f + WilyCapsuleWalkGait.MIN_FOOT_GAP
-            right(otherX = 4f, megamanX = 14f) shouldBe 4f + WilyCapsuleWalkGait.MAX_FOOT_GAP
+        it("comes down on Mega Man when he is in reach, with its sole on his floor, after a hang over his head") {
+            val spot = stamp(
+                leftFoot = false,
+                otherX = 4f,
+                megaman = megaman(x = 8f, feet = 1f)
+            )
+            spot.onWall shouldBe false
+            spot.plant.x shouldBe 8f * T
+            spot.plant.y shouldBe (1f + WilyCapsuleWalkGait.PLANT_HEIGHT) * T
+            spot.hang.x shouldBe 8f * T
+            spot.hang.y shouldBe (1f + WilyCapsuleWalkGait.HANG_HEIGHT) * T
         }
 
-        it("keeps a foot off the wall steps, so a Mega Man there is out of reach") {
-            left(otherX = 9f, megamanX = 0.5f) shouldBe WilyCapsuleWalkGait.FOOT_WALL_MARGIN
-            right(otherX = 7f, megamanX = 15.5f) shouldBe 16f - WilyCapsuleWalkGait.FOOT_WALL_MARGIN
+        it("keeps two floor feet between the least and the most gap apart, the left foot on the left") {
+            stamp(
+                leftFoot = true,
+                otherX = 8f,
+                megaman = megaman(x = 8f, feet = 1f)
+            ).plant.x shouldBe (8f - WilyCapsuleWalkGait.MIN_FOOT_GAP) * T
+            stamp(
+                leftFoot = false,
+                otherX = 4f,
+                megaman = megaman(x = 14f, feet = 1f)
+            ).plant.x shouldBe (4f + WilyCapsuleWalkGait.MAX_FOOT_GAP) * T
+        }
+
+        it("lands beside a bump, not on it, when Mega Man stands on the floor next to it") {
+            val spot = stamp(
+                leftFoot = false,
+                otherX = 2f,
+                megaman = megaman(x = 6.6f, feet = 1f)
+            )
+            spot.plant.x shouldBe 7f * T
+            spot.plant.y shouldBe (1f + WilyCapsuleWalkGait.PLANT_HEIGHT) * T
+        }
+
+        for (leftWall in listOf(true, false)) {
+            val wall = if (leftWall) "left" else "right"
+
+            it("goes to the $wall wall at Mega Man's height when he stands on the wall step or is on the wall") {
+                val x = if (leftWall) 0.75f else 15.25f
+                for (feet in listOf(3f, 3.5f, 8f)) withClue("feet at $feet") {
+                    val spot = stamp(
+                        leftFoot = leftWall,
+                        otherX = 8f,
+                        megaman = megaman(x = x, feet = feet)
+                    )
+                    spot.direction shouldBe Vector2(if (leftWall) -1f else 1f, 0f)
+                    val height = (feet + 0.75f - 1f)
+                        .coerceIn(WilyCapsuleWalkGait.WALL_MIN_HEIGHT, WilyCapsuleWalkGait.WALL_MAX_HEIGHT)
+                    spot.plant.y shouldBe (1f + height) * T
+                    spot.hang.y shouldBe spot.plant.y
+                }
+            }
+
+            it("only sends the $wall claw to the $wall wall") {
+                val spot = stamp(
+                    leftFoot = !leftWall,
+                    otherX = 8f,
+                    megaman = megaman(x = if (leftWall) 0.75f else 15.25f, feet = 3f)
+                )
+                spot.onWall shouldBe false
+            }
         }
     }
 
-    describe("startHullX") {
-        it("plants both start feet at least the clearance away from Mega Man, inside the walk range") {
-            var megamanX = 0f
-            while (megamanX <= 16f) {
-                for (currentX in listOf(4.5f, 6.5f, 8f, 9.5f, 11.5f)) withClue("Mega Man at $megamanX, hull at $currentX") {
-                    val hullX = WilyCapsuleWalkGait.startHullX(
-                        megamanX = megamanX * T,
-                        currentX = currentX * T,
-                        room = ROOM
-                    ) / T
-                    val half = WilyCapsuleWalkGait.START_FOOT_GAP / 2f
-                    hullX - half shouldBeGreaterThanOrEqual WilyCapsuleWalkGait.FOOT_WALL_MARGIN
-                    hullX + half shouldBeLessThanOrEqual 16f - WilyCapsuleWalkGait.FOOT_WALL_MARGIN
-                    minOf(abs(hullX - half - megamanX), abs(hullX + half - megamanX)) shouldBeGreaterThanOrEqual
-                        WilyCapsuleWalkGait.START_FOOT_CLEARANCE
+    describe("a back-off") {
+        it("holds the far wall with that wall's claw and keeps the floor foot clear of Mega Man") {
+            for (toLeftWall in listOf(true, false)) for (step in 4..60) withClue("to the left $toLeftWall, step $step") {
+                val megamanX = step * 0.25f
+                val megaman = GameRectangle(
+                    (megamanX - 0.5f) * T,
+                    T,
+                    T,
+                    1.5f * T
+                )
+                val left = WilyCapsuleWalkSpot()
+                val right = WilyCapsuleWalkSpot()
+                listOf(true to left, false to right).forEach { (leftFoot, out) ->
+                    WilyCapsuleWalkGait.backOffSpot(
+                        leftFoot = leftFoot,
+                        toLeftWall = toLeftWall,
+                        megaman = megaman,
+                        grounds = grounds,
+                        room = ROOM,
+                        out = out
+                    )
                 }
-                megamanX += 0.25f
+                left.onWall shouldBe toLeftWall
+                right.onWall shouldBe !toLeftWall
+                val megamanIsFar = if (toLeftWall) megamanX >= 8f else megamanX <= 8f
+                if (megamanIsFar) {
+                    val floorFoot = if (toLeftWall) right else left
+                    abs(floorFoot.plant.x / T - megamanX) shouldBeGreaterThanOrEqual WilyCapsuleWalkGait.BACK_OFF_CLEARANCE
+                }
             }
-        }
-
-        it("stays at the current x when the start feet are clear of Mega Man there") {
-            WilyCapsuleWalkGait.startHullX(megamanX = 8f * T, currentX = 6.5f * T, room = ROOM) shouldBe
-                (6.5f * T plusOrMinus 0.001f)
         }
     }
 })
