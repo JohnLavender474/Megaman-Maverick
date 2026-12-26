@@ -1437,16 +1437,9 @@ class DrillTankXTDrillTest : DescribeSpec({
             }
         }
 
-        it("does not shake a block that took the pooled instance of a drilled cell that was culled mid-grind") {
-            val tank = drillableScene(-1)
-            val drilled = MegaGameEntities.getOfId(
-                drillableCellId(
-                    column = -1,
-                    row = 0
-                )
-            ).first() as DrillableBlock
+        /** Culls the drilled cell mid-grind and respawns its instance as the cell of column -6; runs one left bout. */
+        fun cullDrilledCellMidGrind(tank: DrillTankXT, drilled: DrillableBlock, afterSwap: (DrillableBlock) -> Unit) {
             var swapped = false
-            var strangerShakes = 0
             nextLeftBout(
                 sequence = DELTA_SEQUENCES[1],
                 tank = tank
@@ -1469,10 +1462,58 @@ class DrillTankXTDrillTest : DescribeSpec({
                         )
                     ) shouldBe true
                     swapped = true
-                } else if (swapped && drilled.drawShakeX != 0f) strangerShakes++
+                } else if (swapped) afterSwap(drilled)
             }
             swapped.shouldBeTrue()
+        }
+
+        fun drilledCellOfColumnMinus1() = MegaGameEntities.getOfId(
+            drillableCellId(
+                column = -1,
+                row = 0
+            )
+        ).first() as DrillableBlock
+
+        it("does not shake a block that took the pooled instance of a drilled cell that was culled mid-grind") {
+            val tank = drillableScene(-1)
+            var strangerShakes = 0
+            cullDrilledCellMidGrind(
+                tank = tank,
+                drilled = drilledCellOfColumnMinus1()
+            ) { if (it.drawShakeX != 0f) strangerShakes++ }
             strangerShakes shouldBe 0
+        }
+
+        it("does not break a block at the last crack stage that took the pooled instance of a culled drilled cell") {
+            val tank = drillableScene(-1)
+            val drilled = drilledCellOfColumnMinus1()
+            val prepared = drillable(
+                column = -6,
+                row = 0
+            )
+            rig.engine.update(0f)
+            repeat(WallCracks.MAX_STAGE) {
+                prepared.drill(
+                    drilledFromLeft = true,
+                    kind = DrillableBlockCrackKind.DRILL
+                )
+            }
+            damageOf(
+                column = -6,
+                row = 0
+            ).crack.shouldNotBeNull().stage shouldBe WallCracks.MAX_STAGE
+            prepared.destroy()
+            rig.engine.update(0f)
+            cullDrilledCellMidGrind(
+                tank = tank,
+                drilled = drilled
+            ) {}
+            damageOf(
+                column = -6,
+                row = 0
+            ).broken.shouldBeFalse()
+            drilled.broken.shouldBeFalse()
+            drilled.existenceState.liveNow.shouldBeTrue()
         }
 
         it("keeps the upper cell free of drill pieces: pieces stay in the drilled cell") {
