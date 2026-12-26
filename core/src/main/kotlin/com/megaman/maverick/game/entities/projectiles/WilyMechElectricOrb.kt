@@ -284,14 +284,14 @@ class WilyMechElectricOrb(services: MegaServices) : AbstractProjectile(services)
         .preProcess { _, sprite ->
             placeContact(
                 sprite = sprite,
-                far = false
+                onFarSurface = false
             )
         }
         .sprite(FAR_CONTACT, sprite(CONTACT_DRAW_VALUE))
         .preProcess { _, sprite ->
             placeContact(
                 sprite = sprite,
-                far = true
+                onFarSurface = true
             )
         }
         .build()

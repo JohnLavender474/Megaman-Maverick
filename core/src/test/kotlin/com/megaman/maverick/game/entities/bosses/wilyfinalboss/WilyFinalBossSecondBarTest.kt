@@ -162,7 +162,7 @@ class WilyFinalBossSecondBarTest : DescribeSpec({
                 Triple(true, DifficultyMode.NORMAL, 12f),
                 Triple(true, DifficultyMode.HARD, 13f)
             ).forEach { (secondBar, difficulty, expected) ->
-                rig.setPhase1Field("secondBar", secondBar)
+                rig.setPhase1Field("inSecondBar", secondBar)
                 rig.services.gameState.setDifficultyMode(difficulty)
                 withClue("second bar $secondBar, $difficulty") { rig.phase1Tuned(values) shouldBe expected }
             }
@@ -198,12 +198,12 @@ class WilyFinalBossSecondBarTest : DescribeSpec({
 
         it("starts the second bar, with the roar pending, when health phase 2 starts") {
             rig.spawnBoss()
-            rig.phase1Field("secondBar") shouldBe false
+            rig.phase1Field("inSecondBar") shouldBe false
             repeat(14) { rig.hitWithBullet() }
-            rig.phase1Field("secondBar") shouldBe false
+            rig.phase1Field("inSecondBar") shouldBe false
             rig.hitWithBullet()
             rig.boss.healthPhase shouldBe 2
-            rig.phase1Field("secondBar") shouldBe true
+            rig.phase1Field("inSecondBar") shouldBe true
             rig.phase1Field("roarPending") shouldBe true
         }
     }

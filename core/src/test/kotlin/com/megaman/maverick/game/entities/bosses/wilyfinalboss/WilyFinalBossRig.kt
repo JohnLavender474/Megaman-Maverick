@@ -699,7 +699,7 @@ internal class WilyFinalBossRig(
                     tick = ticks,
                     from = (previous as Enum<*>).name,
                     to = (current as Enum<*>).name,
-                    secondBar = phase1Field("secondBar") as Boolean,
+                    secondBar = phase1Field("inSecondBar") as Boolean,
                     comboAttack = (phase1Field("comboAttack") as Enum<*>?)?.name,
                     megaSwoopsLeft = phase1Field("megaSwoopsLeft") as Int,
                     megaBombRunsLeft = phase1Field("megaBombRunsLeft") as Int,
