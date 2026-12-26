@@ -3,6 +3,7 @@ package com.megaman.maverick.game.smoketests
 import com.badlogic.gdx.Application
 import com.badlogic.gdx.ApplicationAdapter
 import com.badlogic.gdx.Gdx
+import com.badlogic.gdx.InputProcessor
 import com.badlogic.gdx.Preferences
 import com.badlogic.gdx.backends.headless.HeadlessApplication
 import com.badlogic.gdx.backends.headless.HeadlessPreferences
@@ -15,15 +16,21 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.LaunchOptions
 import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.MegamanMaverickGameParams
-import com.megaman.maverick.game.controllers.MegaControllerButton
+import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.state.Performance
 import java.io.File
 import java.lang.reflect.Proxy
 import java.nio.IntBuffer
+import kotlin.io.path.createTempDirectory
 
-/** The whole game with no window, no sound and no saved preferences; the test calls each frame. */
-class HeadlessGame(options: LaunchOptions) {
+/**
+ * The whole game with no window and no sound; the test calls each frame.
+ *
+ * @param preferencesFolder holds the saved preferences. The caller owns it, and [dispose] keeps it, so that a later game
+ * can read it. With `null`, the game uses a temporary folder that [dispose] deletes.
+ */
+class HeadlessGame(options: LaunchOptions, private val preferencesFolder: File? = null) {
 
     companion object {
         const val FRAME = 1f / 60f
@@ -35,18 +42,24 @@ class HeadlessGame(options: LaunchOptions) {
         it.pathfinding = "sync"
         it.launchOptions = options
     })
-    val held = HashSet<MegaControllerButton>()
+
+    /** The key codes (`Input.Keys`) that are down; a change takes effect in the next [frame]. */
+    val held = LinkedHashSet<Int>()
     val megaman: Megaman
         get() = game.players.get(PlayerSlot(0)) as Megaman
     var frames = 0
         private set
 
     private val application = HeadlessApplication(object : ApplicationAdapter() {})
-    private val preferencesFile = File.createTempFile("headless-game", ".xml").also { it.delete() }
+    private val folder = preferencesFolder ?: createTempDirectory("headless-game").toFile()
+    private val preferences = HashMap<String, Preferences>()
+    private var delivered = emptySet<Int>()
 
     init {
         Gdx.app = object : Application by application {
-            override fun getPreferences(name: String): Preferences = HeadlessPreferences(FileHandle(preferencesFile))
+            override fun getPreferences(name: String): Preferences = preferences.getOrPut(name) {
+                HeadlessPreferences(FileHandle(File(folder, name)))
+            }
         }
         Gdx.graphics = object : MockGraphics() {
             override fun getDeltaTime() = FRAME
@@ -54,7 +67,13 @@ class HeadlessGame(options: LaunchOptions) {
             override fun getHeight() = (ConstVals.VIEW_HEIGHT * ConstVals.PPM).toInt()
         }
         Gdx.input = object : MockInput() {
-            override fun isKeyPressed(key: Int) = held.any { it.defaultKeyboardKey == key }
+            private var processor: InputProcessor? = null
+
+            override fun isKeyPressed(key: Int) = key in held
+            override fun getInputProcessor() = processor
+            override fun setInputProcessor(processor: InputProcessor?) {
+                this.processor = processor
+            }
         }
         Gdx.gl20 = silentGl()
         Gdx.gl = Gdx.gl20
@@ -67,8 +86,17 @@ class HeadlessGame(options: LaunchOptions) {
     }
 
     fun frame() {
+        sendKeyEvents()
         game.render()
         frames++
+    }
+
+    /** The menus act on the release, so the last frame runs with [key] up. */
+    fun tap(key: Int, frames: Int = 1) {
+        held.add(key)
+        repeat(frames) { frame() }
+        held.remove(key)
+        frame()
     }
 
     fun until(seconds: Float, each: () -> Unit = {}, done: () -> Boolean): Boolean {
@@ -80,10 +108,22 @@ class HeadlessGame(options: LaunchOptions) {
         return done()
     }
 
+    /** [MegaEntityFactory] is global: without its reset, the next game gets pooled entities of this one. */
     fun dispose() {
         game.dispose()
+        MegaEntityFactory.reset()
         application.exit()
-        preferencesFile.delete()
+        if (preferencesFolder == null) folder.deleteRecursively()
+    }
+
+    /** As in LWJGL3, one processor gets all events of a frame, also when an event sets another processor. */
+    private fun sendKeyEvents() {
+        val released = delivered - held
+        val pressed = held - delivered
+        delivered = held.toSet()
+        val processor = Gdx.input.inputProcessor ?: return
+        released.forEach { processor.keyUp(it) }
+        pressed.forEach { processor.keyDown(it) }
     }
 
     private fun silentGl() = Proxy.newProxyInstance(

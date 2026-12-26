@@ -68,7 +68,7 @@ class ChristmasBossSmokeTest : DescribeSpec({
             try {
                 headless.until(1f) { false }
                 headless.megaman.body.setBottomCenterToPoint(Vector2(GATE_X, FLOOR_Y).scl(ConstVals.PPM.toFloat()))
-                headless.held.add(MegaControllerButton.RIGHT)
+                headless.held.add(MegaControllerButton.RIGHT.defaultKeyboardKey)
                 runUntil("the gate", 10f) { boss() != null }
                 headless.held.clear()
 
