@@ -727,6 +727,8 @@ stateDiagram-v2
     0.8 to 0.9 s after the orb in hard mode, so its pellets reached Mega Man while the pillar beside him could still burn.
   - The fan has its own step, 24 degrees (hard 28) in place of 20, with the same 3 and 4 pellets in turn (hard 5 and 6):
     the first one is on Mega Man, the second has its gap on him. The fan of the mouth orbs keeps its 20 degrees.
+    Its pellets fly at 7.5 tiles per second in both modes (owner, 2026-12-25: "slow them a bit"); the other pellets of the
+    mouth fly at 9 in hard mode. The last of them is gone 1.35 s after its shot, before the next pillar can burn (1.5 s).
   - The plate is open as for every mouth pattern (`WilyMechMouthOrbs.openDuration`, nothing caps it): 3.0, 4.2 and 3.8 s
     (hard 3.9, 3.9 and 3.6 s). Wily is open to hits all along. Stages 2 and 3 pass the 3.4 s that the owner earlier wanted
     as the most in normal mode; the later wishes for more delay win, and the shot counts stay.
@@ -736,7 +738,7 @@ stateDiagram-v2
     the last pillar has burned out, in every stage and mode, also at the longest flight (0.75 s, hard 0.62 s): the two
     delays together (at least 2 s, hard 1.85 s) are more than the flight, warning and burn of a pillar, at most 1.75 s
     (hard 1.52 s). A pillar has also burned out before the pellets of its volley come down to a standing Mega Man, at
-    least 0.69 s (hard 0.58 s) after their shot.
+    least 0.69 s after their shot.
   - A pillar is drawn 46 art px thick and hurts over 40. From the floor or the ceiling it covers the full height, from a
     wall the full width. The direction alternates: Mega Man down low gets one out of the floor at his place, then one
     across; high on a wall (center over art y 136) he gets the one across at his height, then one out of the ceiling

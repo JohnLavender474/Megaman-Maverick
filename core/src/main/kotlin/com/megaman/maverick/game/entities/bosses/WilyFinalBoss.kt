@@ -8225,8 +8225,7 @@ class WilyFinalBoss(services: MegaServices) :
                 trajectory.set(targetPlayer.body.getCenter()).sub(mouth)
                 if (trajectory.isZero) trajectory.set(0f, -1f)
             }
-            val speed = if (services.gameState.hardMode) WilyMechMouthOrbs.SPEED_HARD else WilyMechMouthOrbs.SPEED
-            trajectory.nor().scl(speed * ConstVals.PPM).rotateDeg(angle)
+            trajectory.nor().scl(mouthOrbs.pelletSpeed * ConstVals.PPM).rotateDeg(angle)
             val orb = MegaEntityFactory.fetch(WilyPlasmaPellet::class)!!
             orb.spawn(
                 props(
