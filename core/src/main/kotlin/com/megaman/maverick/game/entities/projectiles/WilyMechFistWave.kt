@@ -21,12 +21,17 @@ import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
+import com.megaman.maverick.game.world.body.getBounds
 import kotlin.math.sign
 
 /**
  * Reactor Man's shockwave in red, which a red fist of the phase 3 mech throws as it crashes (`WilyMechFist`). It follows
  * a [WilyMechFistWaveCourse] in place of contacts: the arena's walls and ceiling let a boss's shots pass. It passes the
  * fists, and hurts players only, once it has grown: until then it shows the dissipation backward.
+ *
+ * Two waves of different crashes that touch both dissipate where they meet ([meetOthers]): head on, one behind the other
+ * and in a corner alike. The waves of one crash never cancel each other: they start side by side. A growing wave takes
+ * part, as it is on its way and drawn; a dissipating one does not, as it is gone.
  */
 class WilyMechFistWave(services: MegaServices) : ReactorShockwave(services) {
 
@@ -36,12 +41,24 @@ class WilyMechFistWave(services: MegaServices) : ReactorShockwave(services) {
         private const val DISSIPATE_REGION = "phase_3/mech/fx/crash_wave_dissipate"
         private var region: TextureRegion? = null
         private var dissipateRegion: TextureRegion? = null
+
+        /** [ConstKeys] has no key for it: the crash, from [newCrash], that the wave comes from. */
+        const val CRASH = "crash"
+
+        private var crashes = 0
+
+        /** Every wave between its spawn and its destruction: the waves that [meetOthers] looks at. */
+        private val live = ArrayList<WilyMechFistWave>()
+
+        /** The token that the waves of one crash share. */
+        fun newCrash() = ++crashes
     }
 
     private val course = WilyMechFistWaveCourse()
     private val room = GameRectangle()
     private var time = 0f
     private var grown = false
+    private var crash = 0
 
     override fun waveRegion() = region
         ?: services.assets.getTextureRegion(TextureAsset.WILY_FINAL_BOSS.source, WAVE_REGION).also { region = it }
@@ -53,12 +70,14 @@ class WilyMechFistWave(services: MegaServices) : ReactorShockwave(services) {
     /**
      * @param spawnProps [ConstKeys.OWNER] the boss, [ConstKeys.POSITION] the point of the surface at the fist's edge,
      * [ConstKeys.TRAJECTORY] the velocity along the surface in game px, [ConstKeys.ROOM], [ConstKeys.LENGTH] the reach on
-     * the floor in art px ([WilyMechFistWaveCourse.start]).
+     * the floor in art px ([WilyMechFistWaveCourse.start]), [CRASH] the crash it comes from ([newCrash]).
      */
     override fun onSpawn(spawnProps: Properties) {
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
         super.onSpawn(spawnProps)
         room.set(spawnProps.get(ConstKeys.ROOM, GameRectangle::class)!!)
+        crash = spawnProps.get(CRASH, Int::class)!!
+        if (!live.contains(this)) live.add(this)
         val position = spawnProps.get(ConstKeys.POSITION, Vector2::class)!!
         val trajectory = spawnProps.get(ConstKeys.TRAJECTORY, Vector2::class)!!
         course.start(
@@ -85,6 +104,11 @@ class WilyMechFistWave(services: MegaServices) : ReactorShockwave(services) {
         placeBody()
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+        live.remove(this)
+    }
+
     override fun canDamage(damageable: IDamageableEntity) =
         grown && !dissipating && (damageable as? IGameEntity).asPlayer != null
 
@@ -109,6 +133,23 @@ class WilyMechFistWave(services: MegaServices) : ReactorShockwave(services) {
             }
 
             else -> wave.update(delta)
+        }
+        if (!dissipating) meetOthers()
+    }
+
+    /**
+     * Ends this wave and each live wave of another crash that its body touches, where they are. The waves place
+     * themselves, so no contact reaches them, and a check between the live waves needs none: the two are in reach of
+     * each other for the many frames that their bodies need to pass (at most 0.43 tiles a frame at 60 fps, hard mode,
+     * head on, against 3 tiles of body together). A dissipating wave is skipped.
+     */
+    private fun meetOthers() {
+        val bounds = body.getBounds()
+        for (other in live) {
+            if (other === this || other.dissipating || other.crash == crash) continue
+            if (!bounds.overlaps(other.body.getBounds())) continue
+            other.end()
+            end()
         }
     }
 
