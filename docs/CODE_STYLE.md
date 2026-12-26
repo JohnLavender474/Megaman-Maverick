@@ -192,7 +192,7 @@ them.
 
 - **No blank lines between short statements.** Several one-line calls or assignments in a function or lambda body
   stay in one block. A blank line goes only between real groups: multi-line blocks, a `return` after a block, class
-  members.
+  members. In a spec, a blank line may also go between the arrange, act and assert steps (owner, 2026-12-26, PR #581).
 
   ```kotlin
   override fun onSpawn(spawnProps: Properties) {
@@ -349,7 +349,7 @@ them.
   of its own kind) uses its `TAG`. `core/src/smokeTest/resources/entity-tags.txt` lists the tags of every entity
   class; update it when a class or its tags change.
 - **Texture regions** shared by all instances go in a companion `ObjectMap` and load once in `init()`, before
-  `super.init()`.
+  `super.init()`. The frames of one strip that are read by index may go in an `Array` (owner, 2026-12-26, PR #581).
 - **Components** are built in `define...Component()` methods and added in `init()`. Body fixtures use `FixtureType`;
   build the body component with `BodyComponentCreator.create(this, body, BodyFixtureDef.of(...))`.
 - **Properties.** Build them with `props(ConstKeys.OWNER pairTo this, ConstKeys.POSITION pairTo spawn)`. Read them with
