@@ -33,6 +33,8 @@ of the view holds a player, for a frozen player, and in PvP. The core then only 
 | Away | Another human player is in the stage (co-op) | Runs on for the partner; the player is hidden and held | Next to the partner, as `SlotRespawn` places a player |
 
 Both take `FALL_TIME`. When the partner of an away player dies or falls too, the shaft starts for all.
+After a death it first waits for the end of a camera turn, a room transition or a gate: the return to the checkpoint
+would cut them off, and the locks that their end releases would stay.
 
 ## Parts
 

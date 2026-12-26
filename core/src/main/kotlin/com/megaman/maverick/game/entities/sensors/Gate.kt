@@ -227,6 +227,7 @@ class Gate(services: MegaServices) : MegaGameEntity(services), IBodyEntity, IAud
                 )
 
                 state = GateState.OPENABLE
+                transitionFinished = false
             }
         }
     }

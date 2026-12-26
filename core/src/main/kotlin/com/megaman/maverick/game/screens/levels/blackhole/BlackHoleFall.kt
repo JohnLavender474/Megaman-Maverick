@@ -234,7 +234,7 @@ class BlackHoleFall(
 
     private fun updateAway(player: IPlayer) {
         if (!anyHumanStays()) {
-            beginShaft()
+            if (!held()) beginShaft()
             return
         }
         val time = times[player.slot.index]

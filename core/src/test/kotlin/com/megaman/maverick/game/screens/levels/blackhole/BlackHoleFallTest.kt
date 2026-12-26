@@ -378,6 +378,22 @@ class BlackHoleFallTest : DescribeSpec({
             rig.fall.inShaft shouldBe true
         }
 
+        it("starts the shaft only after the player moves are free when the partner dies while they are held") {
+            val rig = FallRig(playerCount = 2)
+            rig.fall.take(rig.second!!)
+            rig.run(1f)
+            rig.held = true
+            rig.first.existenceState = EntityExistenceState.UNSPAWNED
+            rig.run(BlackHoleFall.FALL_TIME + 1f)
+            rig.fall.inShaft shouldBe false
+            rig.fall.isAway(rig.second) shouldBe true
+            rig.returns shouldBe 0
+
+            rig.held = false
+            rig.run(STEP)
+            rig.fall.inShaft shouldBe true
+        }
+
         it("starts the shaft when the partner is out of play") {
             val rig = FallRig(playerCount = 2)
             rig.first.setPlayPhase(PlayPhase.POST_PLAY)

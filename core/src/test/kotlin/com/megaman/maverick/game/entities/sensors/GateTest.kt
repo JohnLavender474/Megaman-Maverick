@@ -178,6 +178,33 @@ class GateTest : DescribeSpec({
             unlockedAndTriggered(gate) shouldBe true
         }
 
+        it("stays open for the second pass until its transition ends, also after an earlier walk into its room") {
+            val gate = spawnGate()
+            pass(gate)
+            val room = RectangleMapObject().also { it.name = "next_room" }
+            send(
+                key = EventType.END_ROOM_TRANS,
+                props = props(ConstKeys.ROOM pairTo room)
+            )
+            send(EventType.PLAYER_RETURNED_TO_CHECKPOINT)
+            val closings = EventRecorder(EventType.GATE_INIT_CLOSING)
+            services.events.addListener(closings)
+
+            unlockedAndTriggered(gate) shouldBe true
+            update(
+                gate = gate,
+                delta = 1f
+            )
+            closings.received.size shouldBe 0
+
+            send(
+                key = EventType.END_ROOM_TRANS,
+                props = props(ConstKeys.ROOM pairTo room)
+            )
+            update(gate)
+            closings.received.size shouldBe 1
+        }
+
         it("does not unlock a locked gate") {
             val gate = spawnGate(BOSS_KEY to "1")
 
