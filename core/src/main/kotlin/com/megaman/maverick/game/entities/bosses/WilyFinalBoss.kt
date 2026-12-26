@@ -192,6 +192,7 @@ import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.lights.LightSourceUtils
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.locks.MegaLockReason
+import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.players.bodyOverGround
 import com.megaman.maverick.game.updatables.VisualUpdatesComponent
 import com.megaman.maverick.game.utils.AnimationUtils
@@ -365,6 +366,9 @@ class WilyFinalBoss(services: MegaServices) :
 
         private const val PHASE_1_DAMAGE_SCALAR = 2
 
+        /** The touch of a player's needle spin costs as much as one of its needles. */
+        private const val SPIN_DAMAGE = 2
+
         private val regions = ObjectMap<String, TextureRegion>()
 
         /**
@@ -471,6 +475,7 @@ class WilyFinalBoss(services: MegaServices) :
 
         override fun get(damager: IDamagerEntity): Int {
             if (damager is Bullet) return 1
+            if (damager.asPlayer != null) return SPIN_DAMAGE
             // In phase 2 these two pass through the barrels, which is their strength there
             if (currentPhase == WilyFinalBossPhase.PHASE_2 && (damager is Axe || damager is MoonScythe)) return 1
             val actualDamage = super.get(damager)

@@ -1828,16 +1828,21 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private fun maxHealth() = if (services.gameState.hardMode) MAX_HEALTH_HARD else MAX_HEALTH
 
     override fun canBeDamagedBy(damager: IDamagerEntity) =
-        !invincible && damager is IOwnable<*> && damager.owner.asPlayer != null && !countedBefore(damager)
+        !invincible && (isSpin(damager) || (damager is IOwnable<*> && damager.owner.asPlayer != null)) &&
+            !countedBefore(damager)
+
+    /** True for the touch of a player's needle spin: its damager is the player himself, who has no owner. */
+    private fun isSpin(damager: IDamagerEntity) = damager.asPlayer != null
 
     /**
      * True for a shot that already cost this fist health, and for the blast that it burst into: the blast stays on the
      * eye for up to 0.6 s, longer than [WilyMechPalm.HIT_DUR]. A blast has no link to its shot, but it stands still
      * where the shot hit. A sabre slash is one entity for a whole chain of swings, so each of its hits counts. A
-     * precious gem survives its hit and comes round again, so only the eye's pause limits it.
+     * precious gem survives its hit and comes round again, and a player is one entity for all of his spins, so only the
+     * eye's pause limits these two.
      */
     private fun countedBefore(damager: IDamagerEntity): Boolean {
-        if (damager is PlayerSabreSlash || damager is PreciousGem) return false
+        if (damager is PlayerSabreSlash || damager is PreciousGem || isSpin(damager)) return false
         if (countedShots.contains((damager as MegaGameEntity).spawnOrder)) return true
         val isBlast = damager is ChargedShotExplosion || damager is ReactorExplosion || damager is IceBombExplosion
         if (!isBlast) return false
@@ -1848,7 +1853,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     override fun takeDamageFrom(damager: IDamagerEntity): Boolean {
         countedShots.add((damager as MegaGameEntity).spawnOrder)
         countedShotCenters.add().set((damager as IBodyEntity).body.getCenter())
-        health -= if (damager is Bullet || damager is PreciousGem || damager is PreciousShard) 1 else 2
+        val isLight = damager is Bullet || damager is PreciousGem || damager is PreciousShard || isSpin(damager)
+        health -= if (isLight) 1 else 2
         damageBlinkTimer.reset()
         services.audio.playSound(SoundAsset.WILY_EYE_HIT_SOUND, false)
         if (health <= 0) explode()

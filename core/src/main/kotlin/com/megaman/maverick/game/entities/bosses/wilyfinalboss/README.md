@@ -264,7 +264,8 @@ stateDiagram-v2
   charged shot, a moon scythe and an axe cost 6 (6 hits break it with any other shot, 5 with these; owner, 2026-12-22:
   every cost is 2 above the old one, and 2026-12-26: 1 more, twice, so every cost is 4 above the old one), any other shot 5,
   and after a hit no shot costs health for 0.75 s, as
-  `GutsTankFist` (owner, 2026-12-21). The pause also keeps one shot that touches several boxes to one hit. The moon
+  `GutsTankFist` (owner, 2026-12-21). The touch of the needle spin costs 5, with the same pause
+  (`WilyCapsuleBarrel.takeSpinHits`). The pause also keeps one shot that touches several boxes to one hit. The moon
   scythe and the axe cut through a barrel's shields and can go on to hit Wily for 1; they also pass a shield of the
   capsule's skull or skirt while they touch a shield box of a barrel, since those boxes meet the barrel's and a shot a
   tile wide touches both (`WilyCapsuleBarrel.cutsThrough`; owner, 2026-12-22). A charged shot, full or half, that
@@ -623,7 +624,7 @@ stateDiagram-v2
 - The cubes (`CUBES`, `CUBES_SLAM`; `WilyMechCube`): the mouth prints them in the air at places 3.5 tiles or more
   from Mega Man (`WilyMechCubeFormation`; harmless, and no shot hits an unfinished one), they hover, then one by one lock
   on him, flash and draw back 6 art px for 0.3 s, and speed up in 0.1 s on a straight course. They
-  break on him, on a block, out of the room, or by 3 buster shots (any other shot at once). In a cube card both fists
+  break on him, on a block, out of the room, or by 3 buster shots (any other shot, and the touch of the needle spin, at once). In a cube card both fists
   move away from the start of its tell and stay away until the last cube has gone (owner, 2026-12-24: the cubes flew
   through solid fists that rested in their way); no place is on a moved-away fist. A cube still passes through a fist
   that it meets. Behind a slam, 2 cubes hang
@@ -1246,12 +1247,12 @@ stateDiagram-v2
     The shut shutter, in the pop and on the way in, is a shield. The metal boxes leave the ball free, and a shot of
     Mega Man within 3 art px of the open eye meets no shield (`WilyMechFist.meetsPalmEye`), so the eye wins a tie, also
     for the wide shots.
-  - The hits: 1 for a bullet, a precious gem or a shard of one, 2 for another weapon, and none for 0.2 s after one
+  - The hits: 1 for a bullet, a precious gem, a shard of one or the touch of the needle spin, 2 for another weapon, and none for 0.2 s after one
     (`WilyMechPalm.HIT_DUR`), short enough that both passes of a jump count. A shot counts once, together with the blast that it bursts into
     (`WilyMechFist.countedBefore`): a charged shot's blast stays on the eye for 0.6 s and took 2 more every 0.2 s. So a
     full fist takes 3 charged shots, hard 4. Each hit of a sabre chain counts. A precious gem hits again after each
     pause, also while it stays on the eye. It counts 1, because with 2 the four gems of an orbit empty a full fist in
-    about half a second. The hit shows a white flash, then the
+    about half a second. The spin is on for 0.3 s, so one spin that stays on the eye can hit twice. The hit shows a white flash, then the
     dark housing with a flickering sensor line; at half health or less (3, hard 4) a crack runs over the housing and
     sparks. At 0 the fist explodes as it hovers, and its replacement comes as after any other end.
   - The shots: 3 in stage 1, then 4, one more in hard mode, spread evenly over the time that the eye is out. The aim
@@ -1503,6 +1504,11 @@ stateDiagram-v2
 
 ## Rules a change must keep
 
+- While the damager of Mega Man's needle spin is on, its touch hurts all that his other weapons hurt (owner, 2026-12-26:
+  "The spinning body should damage the fists, Wily, the skull orbs, etc."). The damager is then the player himself, who
+  is no `IOwnable` and no projectile, so a rule on who may hurt a part asks `asPlayer` or `rootPlayer` of the damager
+  too. The boss takes 2 (`SPIN_DAMAGE`, as from a needle; 4 in phase 1), once in his own pause. The spin gives Mega Man no
+  protection: what hurts on contact still hurts him.
 - Every offset and anchor is a whole NES px (2 game px); 1 art px of the ship is 1 NES px.
 - Every part of the phase 3 mech draws in `BACKGROUND`, behind the tiles; a new part takes a `WilyMechPose`
   `*_DRAW_VALUE`. A fist and its glow and flame draw over the head

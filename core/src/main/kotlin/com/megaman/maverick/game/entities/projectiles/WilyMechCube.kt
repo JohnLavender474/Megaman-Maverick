@@ -78,7 +78,7 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
     companion object {
         const val TAG = "WilyMechCube"
 
-        /** Buster shots; any other shot of Mega Man breaks a cube at once. */
+        /** Buster shots; any other shot of Mega Man, and the touch of his needle spin, breaks a cube at once. */
         const val MAX_HEALTH = 3
 
         const val AIM_DUR = 0.3f
@@ -250,8 +250,9 @@ class WilyMechCube(services: MegaServices) : AbstractProjectile(services, size =
         breakApart()
     }
 
-    override fun canBeDamagedBy(damager: IDamagerEntity) = !invincible && damager is IProjectileEntity &&
-        damager.owner.asPlayer != null && !damagersHit.contains(damager)
+    override fun canBeDamagedBy(damager: IDamagerEntity) = !invincible &&
+        (damager.asPlayer != null || (damager is IProjectileEntity && damager.owner.asPlayer != null)) &&
+        !damagersHit.contains(damager)
 
     override fun takeDamageFrom(damager: IDamagerEntity): Boolean {
         damagersHit.add(damager)
