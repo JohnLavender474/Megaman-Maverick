@@ -57,6 +57,10 @@ class PopupCanon(services: MegaServices) : AbstractEnemy(services, size = Size.M
     companion object {
         const val TAG = "PopupCanon"
 
+        private const val BODY_WIDTH = 1.25f
+        private const val BODY_HEIGHT = 1.75f
+        private const val DAMAGER_WIDTH = 1.15f
+
         private const val SHOOT_X = 8f
         private const val SHOOT_Y = 2.5f
 
@@ -132,6 +136,14 @@ class PopupCanon(services: MegaServices) : AbstractEnemy(services, size = Size.M
 
         direction =
             Direction.valueOf(spawnProps.getOrDefault(ConstKeys.DIRECTION, ConstKeys.UP, String::class).uppercase())
+        if (direction.isVertical()) body.setSize(
+            width = BODY_WIDTH * ConstVals.PPM,
+            height = BODY_HEIGHT * ConstVals.PPM
+        ) else body.setSize(
+            width = BODY_HEIGHT * ConstVals.PPM,
+            height = BODY_WIDTH * ConstVals.PPM
+        )
+
         val position = DirectionPositionMapper.getInvertedPosition(direction)
         val bounds = spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!
         body.positionOnPoint(bounds.getPositionPoint(position), position)
@@ -199,7 +211,6 @@ class PopupCanon(services: MegaServices) : AbstractEnemy(services, size = Size.M
 
     override fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.ABSTRACT)
-        body.setSize(1.25f * ConstVals.PPM, 1.75f * ConstVals.PPM)
 
         val debugShapes = Array<() -> IDrawableShape?>()
         debugShapes.add { body.getBounds() }
@@ -207,7 +218,7 @@ class PopupCanon(services: MegaServices) : AbstractEnemy(services, size = Size.M
         val bodyFixture = Fixture(body, FixtureType.BODY, GameRectangle(body))
         body.addFixture(bodyFixture)
 
-        val damagerFixture = Fixture(body, FixtureType.DAMAGER, GameRectangle().setWidth(1.15f * ConstVals.PPM))
+        val damagerFixture = Fixture(body, FixtureType.DAMAGER, GameRectangle())
         body.addFixture(damagerFixture)
         debugShapes.add { damagerFixture }
 
@@ -222,17 +233,45 @@ class PopupCanon(services: MegaServices) : AbstractEnemy(services, size = Size.M
                 Size.SMALL -> 0.25f
             } * ConstVals.PPM
 
-            val offsetY = when (transState) {
+            val shift = when (transState) {
                 Size.LARGE -> 0f
                 Size.MEDIUM -> -0.25f
                 Size.SMALL -> -0.525f
             } * ConstVals.PPM
 
-            (damagerFixture.rawShape as GameRectangle).setHeight(height)
-            damagerFixture.offsetFromBodyAttachment.y = offsetY
+            val damagerBounds = damagerFixture.rawShape as GameRectangle
+            val damageableBounds = damageableFixture.rawShape as GameRectangle
+            if (direction.isVertical()) {
+                damagerBounds.setSize(
+                    width = DAMAGER_WIDTH * ConstVals.PPM,
+                    height = height
+                )
+                damageableBounds.setSize(
+                    width = body.getWidth(),
+                    height = height
+                )
+            } else {
+                damagerBounds.setSize(
+                    width = height,
+                    height = DAMAGER_WIDTH * ConstVals.PPM
+                )
+                damageableBounds.setSize(
+                    width = height,
+                    height = body.getHeight()
+                )
+            }
+            (bodyFixture.rawShape as GameRectangle).setSize(
+                width = body.getWidth(),
+                height = body.getHeight()
+            )
 
-            (damageableFixture.rawShape as GameRectangle).setHeight(height)
-            damageableFixture.offsetFromBodyAttachment.y = offsetY
+            when (direction) {
+                Direction.UP -> damagerFixture.offsetFromBodyAttachment.set(0f, shift)
+                Direction.DOWN -> damagerFixture.offsetFromBodyAttachment.set(0f, -shift)
+                Direction.LEFT -> damagerFixture.offsetFromBodyAttachment.set(-shift, 0f)
+                Direction.RIGHT -> damagerFixture.offsetFromBodyAttachment.set(shift, 0f)
+            }
+            damageableFixture.offsetFromBodyAttachment.set(damagerFixture.offsetFromBodyAttachment)
         }
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
